@@ -6,7 +6,7 @@ namespace Unicorn::Xr::Styling
 	/*!
 		\brief A tag attached to and removed from a StylableEntity manually.
 
-		This is similar to CSS's class.
+		This is analogous to CSS's class.
 	*/
 	enum class StyleTag
 	{

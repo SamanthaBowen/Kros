@@ -40,17 +40,13 @@ namespace Unicorn::Xr::Widgets::Features
 
 			virtual ~Feature() = default;
 
-			/*!
-				\return The Source that represents an object location to read or write.
-			*/
+			//! \brief Get the Source that represents an object location to read or write.
 			std::shared_ptr<Sources::Source<T>> GetSource() const
 			{
 				return mWrapperSource.GetInnerSource();
 			}
 
-			/*!
-				\brief Set the Source that represents an object location to read or write.
-			*/
+			//! \brief Set the Source that represents an object location to read or write.
 			void SetSource(std::shared_ptr<Sources::Source<T>> source)
 			{
 				mWrapperSource.SetInnerSource(source);
@@ -63,9 +59,7 @@ namespace Unicorn::Xr::Widgets::Features
 
 			bool CanGetValue() const;
 
-			/*!
-				\return The current value of the binded Source.
-			*/
+			//! \brief Get the current value of the binded Source.
 			const T GetValue() const;
 
 			/*!
@@ -77,15 +71,15 @@ namespace Unicorn::Xr::Widgets::Features
 
 			bool CanSetValue() const;
 
-			/*!
-				\brief Set the current value of the binded Source.
-			*/
+			//! \brief Set the current value of the binded Source.
 			void SetValue(const T &value);
 
-			template <typename Func>
-			boost::signals2::connection AddValueChangedHandler(Func &&func) { return mWrapperSource.AddValueChangedHandler(func); }
-			template <typename Func>
-			void RemoveValueChangedHandler(Func &&func) { mWrapperSource.RemoveValueChangedHandler(func); }
+			//! \param handler A function object with signiture `void (const std::optional<T>& oldValue, const std::optional<T>& newValue)`.
+			template <typename Handler>
+			boost::signals2::connection AddValueChangedHandler(Handler &&handler);
+
+			template <typename Handler>
+			void RemoveValueChangedHandler(Handler &&handler);
 		protected:
 			Sources::WrapperSource<T> *GetWrapperSource()
 			{
@@ -141,35 +135,49 @@ namespace Unicorn::Xr::Widgets::Features
 	}
 
 	template <typename T>
-	bool Feature<T>::CanGetValue() const
+	inline bool Feature<T>::CanGetValue() const
 	{
 		return mWrapperSource.CanGetValue();
 	}
 
 	template <typename T>
-	const T Feature<T>::GetValue() const
+	inline const T Feature<T>::GetValue() const
 	{
 		return mWrapperSource.GetValue();
 	}
 
 	template <typename T>
-	const std::optional<T> Feature<T>::TryGetValue() const
+	inline const std::optional<T> Feature<T>::TryGetValue() const
 	{
 		return mWrapperSource.TryGetValue();
 	}
 
 	template <typename T>
-	bool Feature<T>::CanSetValue() const
+	inline bool Feature<T>::CanSetValue() const
 	{
 		return mWrapperSource.CanSetValue();
 	}
 
 	template <typename T>
-	void Feature<T>::SetValue(const T &value)
+	inline void Feature<T>::SetValue(const T &value)
 	{
 		// TODO: Push SetValue Delta to Undo&Redo History.
 
 		mWrapperSource.SetValue(value);
+	}
+
+	template <typename T>
+	template <typename Handler>
+	inline boost::signals2::connection Feature<T>::AddValueChangedHandler(Handler &&handler)
+	{
+		return mWrapperSource.AddValueChangedHandler(std::forward<Handler>(handler));
+	}
+
+	template <typename T>
+	template <typename Handler>
+	inline void Feature<T>::RemoveValueChangedHandler(Handler &&handler)
+	{
+		mWrapperSource.RemoveValueChangedHandler(std::forward<Handler>(handler));
 	}
 }
 

@@ -6,9 +6,7 @@
 
 namespace Unicorn::Xr::Geometry
 {
-	/*!
-		\brief Represents a SpaceRelation with a timestamp indicating when the relation was correct.
-	*/
+	//! \brief Represents a SpaceRelation with a timestamp indicating when the relation was correct.
 	struct SpaceRelationReport
 	{
 		std::chrono::steady_clock::time_point Time;

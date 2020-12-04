@@ -14,17 +14,15 @@ namespace Unicorn::Xr::Styling
 	enum class BoxThicknessSpecOption
 	{
 		Unspecified,
-		Inherit,
+		Inherit,		//!< Inherit effective value from parent.
 	};
 	
-	/*!
-		\brief Represents a specification of a BoxThickness.
-	*/
+	//! \brief Represents a specification of a BoxThickness.
 	class BoxThicknessSpec
 	{
 		public:
-			static constexpr BoxThicknessSpecOption Unspecified = BoxThicknessSpecOption::Unspecified;
-			static constexpr BoxThicknessSpecOption Inherit = BoxThicknessSpecOption::Inherit;
+			static constexpr BoxThicknessSpecOption Unspecified =	BoxThicknessSpecOption::Unspecified;
+			static constexpr BoxThicknessSpecOption Inherit =		BoxThicknessSpecOption::Inherit;
 			
 			constexpr BoxThicknessSpec();
 			constexpr BoxThicknessSpec(BoxThicknessSpecOption other);

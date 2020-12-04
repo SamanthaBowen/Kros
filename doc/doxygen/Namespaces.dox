@@ -26,15 +26,75 @@
 			\brief %Geolocation Service
 		*/
 		/*!
+			\namespace Unicorn::Aux::Graphics::Colors
+			\ingroup Unicorn_Aux Unicorn_Aux_Graphics_Colors
+			\brief Graphics %Colors Service
+		*/
+		/*!
 			\namespace Unicorn::Aux::Input
 			\ingroup Unicorn_Aux Unicorn_Aux_Input
 			\brief User %Input Service
 		*/
+			/*!
+				\namespace Unicorn::Aux::Input::Components
+				\ingroup Unicorn_Aux Unicorn_Aux_Input
+				\brief %Components
+			*/
 		/*!
 			\namespace Unicorn::Aux::Media
 			\ingroup Unicorn_Aux Unicorn_Aux_Media
 			\brief %Media Streaming Service
 		*/
+			/*!
+				\namespace Unicorn::Aux::Media::Control
+				\ingroup Unicorn_Aux Unicorn_Aux_Media
+				\brief %Control Element
+			*/
+			/*!
+				\namespace Unicorn::Aux::Media::Filters
+				\ingroup Unicorn_Aux Unicorn_Aux_Media
+				\brief General Filter Types
+			*/
+			/*!
+				\namespace Unicorn::Aux::Media::Nodes
+				\ingroup Unicorn_Aux Unicorn_Aux_Media
+				\brief General Nodes Types
+			*/
+			/*!
+				\namespace Unicorn::Aux::Media::Sinks
+				\ingroup Unicorn_Aux Unicorn_Aux_Media
+				\brief General Sink Types
+			*/
+			/*!
+				\namespace Unicorn::Aux::Media::Sources
+				\ingroup Unicorn_Aux Unicorn_Aux_Media
+				\brief General Source Types
+			*/
+			/*!
+				\namespace Unicorn::Aux::Media::Video
+				\ingroup Unicorn_Aux Unicorn_Aux_Media
+				\brief %Video Element
+			*/
+				/*!
+					\namespace Unicorn::Aux::Media::Video::Codecs
+					\ingroup Unicorn_Aux Unicorn_Aux_Media
+					\brief Codec Filter Types
+				*/
+				/*!
+					\namespace Unicorn::Aux::Media::Video::Filters
+					\ingroup Unicorn_Aux Unicorn_Aux_Media
+					\brief Miscellaneous Filter Types
+				*/
+				/*!
+					\namespace Unicorn::Aux::Media::Video::Nodes
+					\ingroup Unicorn_Aux Unicorn_Aux_Media
+					\brief Miscellaneous Node Types
+				*/
+				/*!
+					\namespace Unicorn::Aux::Media::Video::Optics
+					\ingroup Unicorn_Aux Unicorn_Aux_Media
+					\brief %Optics Information Types
+				*/
 	/*!
 		\namespace Unicorn::Xr
 		\ingroup Unicorn_Xr
@@ -44,6 +104,49 @@
 			\namespace Unicorn::Xr::Geometry
 			\ingroup Unicorn_Xr
 			\brief %Geometry Types
+		*/
+		/*!
+			\namespace Unicorn::Xr::Gestures
+			\ingroup Unicorn_Xr
+			\brief %Gesture Types
+		*/
+		/*!
+			\namespace Unicorn::Xr::Input
+			\ingroup Unicorn_Xr
+			\brief %Input Methods and Controllers
+		*/
+			/*!
+				\namespace Unicorn::Xr::Input::Actions
+				\ingroup Unicorn_Xr
+				\brief %Action Types
+			*/
+				/*!
+					\namespace Unicorn::Xr::Input::Actions::Text
+					\brief %Text %Action Types
+				*/
+					/*!
+						\namespace Unicorn::Xr::Input::Actions::Text::Caret
+						\brief %Text Caret %Action Types
+					*/
+			/*!
+				\namespace Unicorn::Xr::Input::Skeletons
+				\ingroup Unicorn_Xr
+				\brief %Skeleton %Input
+			*/
+		/*!
+			\namespace Unicorn::Xr::Layers
+			\ingroup Unicorn_Xr
+			\brief %Layer Types
+		*/
+		/*!
+			\namespace Unicorn::Xr::Reference
+			\ingroup Unicorn_Xr
+			\brief %Reference Values and Test Entities
+		*/
+		/*!
+			\namespace Unicorn::Xr::Sources
+			\ingroup Unicorn_Xr
+			\brief Mutable Value Source Types
 		*/
 		/*!
 			\namespace Unicorn::Xr::Styling
@@ -65,3 +168,48 @@
 				\ingroup Unicorn_Xr
 				\brief \ref Feature Types
 			*/
+	/*!
+		\namespace Unicorn::Sdk::Simulator
+		\ingroup Unicorn_Sdk_Simulator
+		\brief SDK Simulator
+	*/
+		/*!
+			\namespace Unicorn::Sdk::Simulator::Actions
+			\ingroup Unicorn_Sdk_Simulator
+			\brief Action Types
+		*/
+		/*!
+			\namespace Unicorn::Sdk::Simulator::Controllers
+			\ingroup Unicorn_Sdk_Simulator
+			\brief %Input controller types.
+		*/
+		/*!
+			\namespace Unicorn::Sdk::Simulator::Mockups
+			\ingroup Unicorn_Sdk_Simulator
+			\brief Mockup interface manager and applications.
+		*/
+			/*!
+				\namespace Unicorn::Sdk::Simulator::Mockups::Activities
+				\ingroup Unicorn_Sdk_Simulator
+				\brief Mockup Activities.
+			*/
+			/*!
+				\namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
+				\ingroup Unicorn_Sdk_Simulator
+				\brief Station orbiting.
+			*/
+			/*!
+				\namespace Unicorn::Sdk::Simulator::Mockups::Statuses
+				\ingroup Unicorn_Sdk_Simulator
+				\brief Mockup StatusSections.
+			*/
+		/*!
+			\namespace Unicorn::Sdk::Simulator::Reference
+			\ingroup Unicorn_Sdk_Simulator
+			\brief %Reference values.
+		*/
+		/*!
+			\namespace Unicorn::Sdk::Simulator::Viewers
+			\ingroup Unicorn_Sdk_Simulator
+			\brief Viewer types.
+		*/

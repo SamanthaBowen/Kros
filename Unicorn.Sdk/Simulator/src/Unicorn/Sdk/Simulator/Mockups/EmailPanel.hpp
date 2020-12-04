@@ -5,6 +5,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups
 {
+	//! \brief Widget used by mockup email drafting activity.
 	class EmailPanel :
 		public Xr::Widgets::Containers::LinearContainer
 	{

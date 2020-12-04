@@ -13,7 +13,9 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			ActivityIntent();
 			ActivityIntent(std::vector<Utils::Text::utf8> resource);
 
+			//! \brief Get the resource path as a list of path segments.
 			const std::vector<Utils::Text::utf8> &GetResource() const;
+			
 			void SetResource(std::vector<Utils::Text::utf8> resource);
 		private:
 			std::vector<Utils::Text::utf8> mResource;

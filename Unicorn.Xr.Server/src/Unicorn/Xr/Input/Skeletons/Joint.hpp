@@ -14,9 +14,7 @@ namespace Unicorn::Xr::Input::Skeletons
 {
 	class Skeleton;
 
-	/*!
-		\brief Represents a joint of a Skeleton.
-	*/
+	//! \brief Represents a joint of a Skeleton.
 	class Joint final :
 		public Site
 	{
@@ -26,7 +24,9 @@ namespace Unicorn::Xr::Input::Skeletons
 			Joint();
 			virtual ~Joint() override = default;
 
+			//! \brief Get the variable object representing the orientation of the child bone relative to the parent bone.
 			std::shared_ptr<Aux::Input::Variable<const boost::qvm::quat<double>>> GetBendVariable() const;
+			
 			void SetBendVariable(std::shared_ptr<Aux::Input::Variable<const boost::qvm::quat<double>>> bendVariable);
 		private:
 			Bone *mBone;

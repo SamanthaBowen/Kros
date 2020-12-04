@@ -19,6 +19,7 @@ namespace Unicorn::Xr::Styling
 			static const OrientationSpec Unspecified;
 			static constexpr Orientation Horizontal	= Orientation::Horizontal;
 			static constexpr Orientation Vertical	= Orientation::Vertical;
+			// TODO: Where is Primary and Secondary?
 			
 			constexpr OrientationSpec();
 			constexpr OrientationSpec(Orientation orientation);

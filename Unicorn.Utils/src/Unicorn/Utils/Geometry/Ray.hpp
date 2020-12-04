@@ -12,6 +12,7 @@
 namespace Unicorn::Utils::Geometry
 {
 	/*!
+		\ingroup Unicorn_Cpp_Utils
 		\brief Represents a ray, which has a start position and a direction.
 
 		This uses the right-hand convention where positive X is rightwards, positive Y is upwards, and positive Z is backwards.
@@ -19,25 +20,17 @@ namespace Unicorn::Utils::Geometry
 	class Ray
 	{
 		public:
-			/*!
-				\brief Construct a ray at the center of the parent space pointing forward.
-			*/
+			//! \brief Construct a ray at the center of the parent space pointing forward.
 			Ray();
 
-			/*!
-				\brief Construct a ray at the center of the parent space with specified direction.
-			*/
+			//! \brief Construct a ray at the center of the parent space with specified direction.
 			Ray(boost::qvm::vec<double, 3> direction);
 			Ray(const boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3> &start, const boost::qvm::vec<double, 3> &direction);
 
-			/*!
-				\brief Get this ray in a new space given the pose of the parent space relative to the new space.
-			*/
+			//! \brief Get this ray in a new space given the pose of the parent space relative to the new space.
 			Ray Transformed(const Pose &pose) const;
 
-			/*!
-				\brief Get this ray in a new space given the pose of the new space relative to the parent space.
-			*/
+			//! \brief Get this ray in a new space given the pose of the new space relative to the parent space.
 			Ray RelativeTo(const Pose &pose) const;
 
 			const boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3> &GetStart() const;

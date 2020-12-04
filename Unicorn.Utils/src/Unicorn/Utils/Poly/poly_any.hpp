@@ -29,6 +29,7 @@ namespace Unicorn::Utils
 	class poly_any;
 
 	/*!
+		\ingroup Unicorn_Cpp_Utils
 		\brief A container for polymorphic types with value semantics.
 
 		\tparam T The base type of objects to be contained, which must have a clone and hash_code member functions.
@@ -41,9 +42,7 @@ namespace Unicorn::Utils
 		friend class poly_any;
 
 		public:
-			/*!
-				\brief Construct an empty poly_any.
-			*/
+			//! \brief Construct an empty poly_any.
 			constexpr poly_any();
 
 			/*!

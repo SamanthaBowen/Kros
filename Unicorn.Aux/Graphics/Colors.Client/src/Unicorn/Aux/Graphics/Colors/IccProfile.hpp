@@ -20,9 +20,7 @@ namespace Unicorn::Aux::Graphics::Colors
 	template <typename Src, typename Dst>
 	class IccTransform;
 
-	/*!
-		\brief Color space as a ICC (International Color Consortium) Profile.
-	*/
+	//! \brief Color space as a ICC (International Color Consortium) Profile.
 	class IccProfile
 	{
 		template <typename Src, typename Dst>

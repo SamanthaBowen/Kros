@@ -45,24 +45,17 @@ namespace Unicorn::Aux::Input
 		};
 	}
 
-	/*!
-		\brief Append two paths.
-
-		\param lhs The path to be appeneded before.
-		\param rhs The path to append after.
-	*/
 	template <typename L>
 	Path<void> operator /(const Path<L> &lhs, const Path<void> &rhs);
 
-	/*!
-		\brief Append two paths.
-
-		\param lhs The path to be appeneded before.
-		\param rhs The path to append after.
-	*/
 	template <typename L, typename R>
 	Path<R> operator /(const Path<L> &lhs, const Path<R> &rhs);
 
+	/*!
+		\brief Void specialization of Path where void represents an unknown type.
+
+		Since the value type is treated as unknown, this can be implicitly cast from a Path of any value type.
+	*/
 	template <>
 	class Path<void>
 	{
@@ -75,22 +68,16 @@ namespace Unicorn::Aux::Input
 		public:
 			using iterator = std::vector<Component<void>>::const_iterator;
 
-			/*!
-				\brief Construct an empty path.
-			*/
+			//! \brief Construct an empty path.
 			Path() = default;
 
 			template <typename U>
 			Path(const Path<U> &other);
 
-			/*!
-				\brief Construct with a single Component.
-			*/
+			//! \brief Construct with a single Component.
 			Path(Component<void> other);
 
-			/*!
-				\brief Construct by appending.
-			*/
+			//! \brief Construct by appending.
 			Path(const Path<void> &lhs, const Path<void> &rhs);
 			// TODO: Move Reference Versions
 
@@ -99,14 +86,10 @@ namespace Unicorn::Aux::Input
 
 			size_t hash_code() const;
 
-			/*!
-				\brief Get the begin iterator of Components.
-			*/
+			//! \brief Get the begin iterator of Components.
 			iterator begin() const;
 
-			/*!
-				\brief Get the end (after-the-last) iterator of Components.
-			*/
+			//! \brief Get the end (after-the-last) iterator of Components.
 			iterator end() const;
 
 			bool empty() const;
@@ -156,14 +139,10 @@ namespace Unicorn::Aux::Input
 
 			size_t hash_code() const;
 
-			/*!
-				\brief Get the begin iterator of Components.
-			*/
+			//! \brief Get the begin iterator of Components.
 			iterator begin() const;
 
-			/*!
-				\brief Get the end (after-the-last) iterator of Components.
-			*/
+			//! \brief Get the end (after-the-last) iterator of Components.
 			iterator end() const;
 
 			bool empty() const;
@@ -211,24 +190,48 @@ namespace Unicorn::Aux::Input
 		return result;
 	}
 
+	/*!
+		\brief Append two paths.
+
+		\param lhs The path to be appeneded before.
+		\param rhs The Component as a path to append after.
+	*/
 	template <typename L, typename R>
 	inline Path<R> operator /(const Path<L> &lhs, const Component<R> &rhs)
 	{
 		return lhs / Path<R>(rhs);
 	}
 
+	/*!
+		\brief Append two paths.
+
+		\param lhs The Component as a path to be appeneded before.
+		\param rhs The path to append after.
+	*/
 	template <typename L, typename R>
 	inline Path<R> operator /(const Component<L> &lhs, const Path<R> &rhs)
 	{
 		return Path<L>(lhs) / rhs;
 	}
 
+	/*!
+		\brief Append two paths.
+
+		\param lhs The Component as a path to be appeneded before.
+		\param rhs The Component as a path to append after.
+	*/
 	template <typename L, typename R>
 	inline Path<R> operator /(const Component<L> &lhs, const Component<R> &rhs)
 	{
 		return Path<L>(lhs) / Path<R>(rhs);
 	}
 
+	/*!
+		\brief Append two paths.
+
+		\param lhs The path to be appeneded before.
+		\param rhs The path to append after.
+	*/
 	template <typename L>
 	inline Path<void> operator /(const Path<L> &lhs, const Path<void> &rhs)
 	{
@@ -241,6 +244,12 @@ namespace Unicorn::Aux::Input
 		return path;
 	}
 
+	/*!
+		\brief Append two paths.
+
+		\param lhs The path to be appeneded before.
+		\param rhs The path to append after.
+	*/
 	template <typename L, typename R>
 	inline Path<R> operator /(const Path<L> &lhs, const Path<R> &rhs)
 	{

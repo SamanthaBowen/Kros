@@ -20,7 +20,7 @@ namespace Unicorn::Xr::Styling
 	/*!
 		\brief A set of StyleBlocks paired with StyleSelectors.
 
-		This is similar to CSS's stylesheet.
+		This is analogous to CSS's stylesheet.
 	*/
 	class Stylesheet
 	{

@@ -1,0 +1,24 @@
+/*!
+	\mainpage
+	
+	\section intro Introduction to Unicorn
+	
+	%Unicorn is an operating system and operating system interface primarily for portable wearable computers with a virtual reality and augmented reality user interface.
+	
+	The %Unicorn operating system and operating system interface is composed of multiple interface groups. The currently documented ones are
+	
+	- \ref Unicorn_Aux "Auxiliary Services": Designed as as set of common non-microkernel services and macrokernel interfaces.
+	- \ref Unicorn_Xr "XR User Interface": The XR UI framework.
+	- \ref Unicorn_Sdk_Simulator "SDK Simulator": Currently a demonstration of the system with mockup applications, but will eventually be a more lightweight alternative to a full computer emulator for the operating system.
+	- \ref Unicorn_Cpp_Utils "C++ Utilities Library"
+	
+	\section about_doc About the Documentation
+	
+	Not every entity or subproject that exists in %Unicorn is yet documented, and not every documented entity is yet directly accessible by navigating from the modules page. However, I believe all the important entity at least has a description and can be found by navigating from the links on the main page or the Modules page.
+	
+	\section copyright Copyright
+	
+	\author Samantha Bowen
+	\date 2020
+	\copyright All rights reserved.
+*/

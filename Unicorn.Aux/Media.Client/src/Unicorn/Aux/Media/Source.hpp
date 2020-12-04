@@ -15,6 +15,8 @@ namespace Unicorn::Aux::Media
 			std::shared_ptr<SourcePin> GetPin();
 
 			std::unique_ptr<InStream> Open();
+
+			//! \brief Connect a sink to the pin.
 			void Connect(const std::shared_ptr<SinkPin> &sink);
 		protected:
 			Source();

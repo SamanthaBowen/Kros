@@ -13,19 +13,16 @@ namespace Unicorn::Utils
 	class sliced_array_proxy;
 
 	/*!
+		\ingroup Unicorn_Cpp_Utils
 		\brief Represents a way to slice a sequence of elements into a new sequence.
 	*/
 	class slice
 	{
 		public:
-			/*!
-				\brief Construct a slice that includes every element at and after begin.
-			*/
+			//! \brief Construct a slice that includes every element at and after begin.
 			constexpr slice(size_t begin);
 
-			/*!
-				\brief Construct a slice that includes every element at and after begin but before end.
-			*/
+			//! \brief Construct a slice that includes every element at and after begin but before end.
 			constexpr slice(size_t begin, size_t end);
 
 			/*!
@@ -45,9 +42,7 @@ namespace Unicorn::Utils
 
 			size_t hash_code() const;
 
-			/*!
-				\brief Get a proxy represented the sequence of elements made by slicing the given array using this slice.
-			*/
+			//! \brief Get a proxy represented the sequence of elements made by slicing the given array using this slice.
 			template <typename T>
 			constexpr sliced_array_proxy<T> operator()(array_proxy<T> a) const;
 
@@ -62,15 +57,11 @@ namespace Unicorn::Utils
 			constexpr bool is_contiguous() const;	//!< There are no gaps.
 			constexpr size_t size() const;			//!< The total number of elements in the slice.
 
-			/*!
-				\brief Returns ptr.
-			*/
+			//! \brief Returns ptr.
 			template <typename T>
 			constexpr T *begin(T *ptr) const;
 
-			/*!
-				\brief Returns an after-the-last-element pointer of the array pointed to by ptr.
-			*/
+			//! \brief Returns an after-the-last-element pointer of the array pointed to by ptr.
 			template <typename T>
 			constexpr T *end(T *ptr) const;
 		private:

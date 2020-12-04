@@ -9,7 +9,7 @@
 namespace Unicorn::Xr
 {
 	/*!
-		\brief Represents minimum, preferred, and maximum sizes.
+		\brief Represents minimum, preferred, and maximum sizes of a Widget.
 	*/
 	struct SizeConstraints
 	{

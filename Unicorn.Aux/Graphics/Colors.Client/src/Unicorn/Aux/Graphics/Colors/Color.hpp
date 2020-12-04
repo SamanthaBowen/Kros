@@ -11,7 +11,7 @@ namespace Unicorn::Aux::Graphics::Colors
 	struct Colora;
 
 	/*!
-		\brief A universal, absolute, and linear color.
+		\brief Represents an absolute and linear color.
 
 		Values where Red, Green, and Blue are each within the range of [0, 1] correlate to sRGB values (except for sRGB's usual gamma correction).
 		This means Color(1, 0, 0) == sRGB(1, 0, 0), Color(0, 1, 0) == sRGB(0, 1, 0), and Color(0, 0, 1) == sRGB(0, 0, 1).
@@ -25,9 +25,7 @@ namespace Unicorn::Aux::Graphics::Colors
 		float Green;
 		float Blue;
 
-		/*!
-			\brief Construct with Red, Green, and Blue equal to 0.
-		*/
+		//! \brief Construct with Red, Green, and Blue equal to 0.
 		constexpr Color();
 
 		constexpr Color(float red, float green, float blue);
@@ -54,9 +52,7 @@ namespace Unicorn::Aux::Graphics::Colors
 		size_t hash_code() const;
 	};
 
-	/*!
-		\brief Similar to Color, but with an Opacity (Alpha) channel.
-	*/
+	//! \brief Similar to Color, but with an Opacity (Alpha) channel.
 	struct Colora
 	{
 		float Red;
@@ -64,9 +60,7 @@ namespace Unicorn::Aux::Graphics::Colors
 		float Blue;
 		float Alpha;
 
-		/*!
-			\brief Construct with Red, Green, Blue, and Alpha equal to 0.
-		*/
+		//! \brief Construct with Red, Green, Blue, and Alpha equal to 0.
 		constexpr Colora() :
 			Red(0), Green(0), Blue(0), Alpha(0)
 		{
@@ -94,9 +88,7 @@ namespace Unicorn::Aux::Graphics::Colors
 		
 		size_t hash_code() const;
 		
-		/*!
-			\brief Alpha blend the given color over this color.
-		*/
+		//! \brief Alpha blend the given color over this color.
 		constexpr Colora Blend(Colora over) const;
 	};
 

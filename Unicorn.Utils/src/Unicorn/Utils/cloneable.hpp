@@ -8,6 +8,7 @@ namespace Unicorn::Utils
 	// TODO: Free function `T *clone(T ?)`.
 
 	/*!
+		\ingroup Unicorn_Cpp_Utils
 		\brief A base class for cloneable polymorphic types.
 
 		\tparam T The derived type.

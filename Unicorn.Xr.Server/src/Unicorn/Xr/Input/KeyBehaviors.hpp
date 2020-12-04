@@ -8,17 +8,22 @@
 
 namespace Unicorn::Xr::Input
 {
-	/*!
-		\brief Represents the behavior of a keyboard key for the BasicTextInputMethod.
-	*/
+	//! \brief Represents the behavior of a keyboard key for the BasicTextInputMethod.
 	class KeyBehavior
 	{
 		public:
 			virtual ~KeyBehavior() = default;
 
+			//! \brief Get the label to display on a virtual keyboard.
 			virtual Utils::Text::utf8_view GetLabel(BasicTextInputMethod::Context &context) const = 0;
 
+			/*!
+				\brief Get whether the key is a modifier.
+
+				Keys that are considered modifiers can not have their behaviour replaced with custom modifiers like Ctrl.
+			*/
 			bool GetIsModifier() const;
+
 			virtual void HandleClicked(BasicTextInputMethod::Context &context) const = 0;
 			virtual void HandleUnclicked(BasicTextInputMethod::Context &context) const = 0;
 		protected:
@@ -27,9 +32,7 @@ namespace Unicorn::Xr::Input
 			bool mIsModifier;
 	};
 
-	/*!
-		\brief Represents the behavior of a normal keyboard key with different modifiers (such as Shift).
-	*/
+	//! \brief Represents the behavior of a normal keyboard key with different modifiers (such as Shift).
 	class NormalKeyBehavior :
 		public KeyBehavior
 	{
@@ -60,14 +63,28 @@ namespace Unicorn::Xr::Input
 			virtual void HandleClicked(BasicTextInputMethod::Context &context) const override;
 			virtual void HandleUnclicked(BasicTextInputMethod::Context &context) const override;
 
+			/*!
+				\brief Whether whether Caps Lock is treated as a Shift (+1 level) for this key.
+
+				Commonly, this is true for alphabetical keys and false for other keys.
+
+				If this is true, Caps Lock and an actual Shift will cancel.
+			*/
 			constexpr bool GetCapsLockShifts() const;
+
+			/*!
+				\brief Whether whether Num Lock modifies the level for this key.
+
+				Commonly, this is only true for number pad keys.
+			*/
 			constexpr bool GetIsNumPadKey() const;
 
-			constexpr const KeyLevelBehavior &GetLevel0() const;
-			constexpr const KeyLevelBehavior &GetLevel1() const;
-			constexpr const KeyLevelBehavior &GetLevel2() const;
-			constexpr const KeyLevelBehavior &GetLevel3() const;
+			constexpr const KeyLevelBehavior &GetLevel0() const;	//!< Get the behaviour when the current level is 0 (no modifiers).
+			constexpr const KeyLevelBehavior &GetLevel1() const;	//!< Get the behaviour when the current level is 1 (Shift).
+			constexpr const KeyLevelBehavior &GetLevel2() const;	//!< Get the behaviour when the current level is 2 (AltGr).
+			constexpr const KeyLevelBehavior &GetLevel3() const;	//!< Get the behaviour when the current level is 3 (Shift+AltGr).
 
+			//! \brief Get the behaviour when the current level is the same as the specified level.
 			constexpr const KeyLevelBehavior &operator[](uint8_t level) const;
 		private:
 			bool mCapsLockShifts;
@@ -104,13 +121,16 @@ namespace Unicorn::Xr::Input
 			);
 	};
 
-	/*!
-		\brief Represents the behavior of a level modifier keyboard key (e.g. Shift and AltGr).
-	*/
+	//! \brief Represents the behavior of a level modifier keyboard key (e.g. Shift and AltGr).
 	class LevelModifierKeyBehavior :
 		public KeyBehavior
 	{
 		public:
+			/*!
+				\param name The name of this key (e.g. "Shift" or "AltGr").
+				\param symbol The language-neutral symbol of this key (e.g. "⇧" for Shift).
+				\param level The level to add to the current level when this key is active.
+			*/
 			LevelModifierKeyBehavior(Utils::Text::utf8 name, Utils::Text::utf8 symbol, uint8_t level);
 
 			virtual Utils::Text::utf8_view GetLabel(BasicTextInputMethod::Context &context) const override;
@@ -123,9 +143,7 @@ namespace Unicorn::Xr::Input
 			uint8_t mLevel;
 	};
 
-	/*!
-		\brief Represents the behavior of a level lock keyboard key (e.g. Caps Lock).
-	*/
+	//! \brief Represents the behavior of a level lock keyboard key (e.g. Caps Lock).
 	class LevelLockKeyBehavior :
 		public KeyBehavior
 	{
@@ -136,6 +154,10 @@ namespace Unicorn::Xr::Input
 				Num
 			};
 
+			/*!
+				\param name The name of this key (e.g. "Caps Lock").
+				\param symbol The language-neutral symbol of this key (e.g. "⇪" for Caps Lock).
+			*/
 			LevelLockKeyBehavior(Utils::Text::utf8 name, Utils::Text::utf8 symbol, LockType lockType);
 
 			virtual Utils::Text::utf8_view GetLabel(BasicTextInputMethod::Context &context) const override;
@@ -149,15 +171,18 @@ namespace Unicorn::Xr::Input
 	};
 
 	// TODO: Switch to SpecialModifier and have command sequences be stored in KeyboardBehavior.
-	/*!
-		\brief Represents the behavior of a special modifier keyboard key (e.g. Ctrl).
-	*/
+	//! \brief Represents the behavior of a special modifier keyboard key (e.g. Ctrl).
 	class CustomModifierKeyBehavior :
 		public KeyBehavior
 	{
 		friend class Input::BasicTextInputMethod;
 
 		public:
+			/*!
+				\param name The name of this key (e.g. "Ctrl").
+				\param symbol The language-neutral symbol of this key (e.g. "⎈" for Ctrl).
+				\param keys The map from key components to key behaviors to switch to when this key is active.
+			*/
 			CustomModifierKeyBehavior
 			(
 				Utils::Text::utf8 name, Utils::Text::utf8 symbol,
@@ -176,9 +201,7 @@ namespace Unicorn::Xr::Input
 			std::unordered_map<Aux::Input::Component<void>, NormalKeyBehavior> mKeys;
 	};
 
-	/*!
-		\brief Represents the behavior of a keyboard key with no function.
-	*/
+	//! \brief Represents the behavior of a keyboard key with no function.
 	class NullKeyBehavior :
 		public KeyBehavior
 	{

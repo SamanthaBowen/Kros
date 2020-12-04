@@ -5,9 +5,7 @@
 
 namespace Unicorn::Xr
 {
-	/*!
-		\brief Base class of non-Widget entities that can be moved around by the programmer.
-	*/
+	//! \brief Base class of non-Widget entities that can be moved around by the programmer.
 	class MovableEntity :
 		public Entity
 	{

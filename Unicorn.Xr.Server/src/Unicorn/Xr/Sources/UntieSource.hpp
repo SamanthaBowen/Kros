@@ -10,9 +10,7 @@ namespace Unicorn::Xr::Sources
 	template <typename T, size_t Index>
 	class UntieSource;
 
-	/*!
-		\return A Source which adapts the std::pair value from a source into a value from an element.
-	*/
+	//! \brief A Source which adapts the std::pair value from a source into a value from an element.
 	template <typename T0, typename T1, size_t Index>
 	class UntieSource<std::pair<T0, T1>, Index> :
 		public Source<std::tuple_element_t<Index, std::pair<T0, T1>>>

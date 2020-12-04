@@ -149,7 +149,11 @@ namespace Unicorn::Xr
 
 			virtual ~Entity();
 
-			//! \param handler A function object with signiture `void ()`.
+			/*!
+				\brief Add a handler to be invoked during this entity's destructor.
+
+				\param handler A function object with signiture `void ()`.
+			*/
 			template <typename Func>
 			boost::signals2::connection AddDestroyedHandler(Func &&func) { return mDestroyed.connect(func); }
 
@@ -275,20 +279,29 @@ namespace Unicorn::Xr
 			boost::qvm::mat<double, 4, 4> GetWorldToSelfTransformationMatrix() const;
 
 			/*!
-				\brief Get whether this Entity is effectively presented.
+				\brief Get whether this Entity is actually visible.
 
-				Even if whether this is presented is specified to be true by SetSpecifiedIsPresented,
-				if the parent is not effectively presented, then this will not be either.
+				If not visible, this Entity will also not occupy any space within a Container.
 			*/
 			bool GetEffectiveIsPresented() const;
 
 			/*!
-				\brief Get whether this Entity is specified to be presented.
+				\brief Get whether this Entity is specified to be visible.
+
+				If not visible, this Entity will also not occupy any space within a Container.
+
+				Even if whether this is presented is specified to be true,
+				if the parent is not effectively presented, then this will not be either.
 			*/
 			bool GetSpecifiedIsPresented() const;
 
 			/*!
-				\brief Set whether this Entity is specified to be presented.
+				\brief Set whether this Entity is specified to be visible.
+
+				If not visible, this Entity will also not occupy any space within a Container.
+
+				Even if whether this is presented is specified to be true,
+				if the parent is not effectively presented, then this will not be either.
 			*/
 			void SetSpecifiedIsPresented(bool isPresented);
 
@@ -303,9 +316,7 @@ namespace Unicorn::Xr
 			*/
 			virtual std::shared_ptr<Styling::Stylesheet> GetSpecifiedStylesheet() const;
 
-			/*!
-				\brief Get the local bounding box within which Gestures must intersect in order to propogate within this Entity.
-			*/
+			//! \brief Get the local bounding box within which Gestures must intersect in order to propogate within this Entity.
 			Geometry::Box GetGestureBoundingBox() const;
 
 			//! \param handler A function object with the signiture `void (const Geometry::Box &, const Geometry::Box &)`.
@@ -319,9 +330,7 @@ namespace Unicorn::Xr
 			bool GetGrabTargetable() const;		//!< Get if this can be targeted by a Grab gesture.
 			bool GetPushTargetable() const;		//!< Get if this can be targeted by a Push gesture.
 			
-			/*!
-				\brief Set the visibility of a wireframe indicating the Gesture Bounding Box for the purpose of debugging.
-			*/
+			//! \brief Set the visibility of a wireframe indicating the Gesture Bounding Box for the purpose of debugging.
 			void SetIsDebugGestureBoxVisible(bool isDebugGestureBoxVisible);
 		protected:
 			/*!

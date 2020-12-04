@@ -14,41 +14,29 @@
 
 namespace Unicorn::Aux::Input
 {
-	/*!
-		\brief Represents a usage method with inputs and output that can be addressed by Actions.
-	*/
+	//! \brief Represents a usage method with inputs and output that can be addressed by Actions.
 	class InputMethod
 	{
 		public:
 			using FieldKeys =
 				decltype(std::declval<std::unordered_map<Action<void>, std::any>>() | boost::adaptors::map_keys);
 
-			/*!
-				\brief Try to access the value within this InputMethod of the given Action.
-			*/
+			//! \brief Try to access the value within this InputMethod of the given Action.
 			std::optional<std::reference_wrapper<const std::any>> TryAccess(Action<void> action) const;
 			const std::any &Access(Action<void> action) const;
 
-			/*!
-				\brief Try to access the value within this InputMethod of the given Action.
-			*/
+			//! \brief Try to access the value within this InputMethod of the given Action.
 			template <typename T>
 			std::optional<std::reference_wrapper<const T>> TryAccess(Action<T> action) const;
 
-			/*!
-				\brief Access the value within this InputMethod of the given Action.
-			*/
+			//! \brief Access the value within this InputMethod of the given Action.
 			template <typename T>
 			const T &Access(Action<T> action) const;
 
-			/*!
-				\brief Get all the Actions' values.
-			*/
+			//! \brief Get all the Actions' values.
 			FieldKeys GetActions() const;
 		protected:
-			/*!
-				\brief A mutable set of fields that will be used to build an InputMethod.
-			*/
+			//! \brief A mutable set of fields that will be used to build an InputMethod.
 			class InputMethodBuilder
 			{
 				friend InputMethod;

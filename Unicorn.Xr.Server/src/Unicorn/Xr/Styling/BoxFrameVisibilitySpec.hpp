@@ -9,14 +9,12 @@ namespace Unicorn::Xr::Styling
 		Inherit			//!< Inherit effective value from parent.
 	};
 
-	/*!
-		\return Represents a specification of a Widget's box frame's visibility within a Container.
-	*/
+	//! \brief Represents a specification of a Widget's box frame's visibility within a Container.
 	class BoxFrameVisibilitySpec
 	{
 		public:
-			static constexpr BoxFrameVisibilityOption Unspecified = BoxFrameVisibilityOption::Unspecified;
-			static constexpr BoxFrameVisibilityOption Inherit = BoxFrameVisibilityOption::Inherit;
+			static constexpr BoxFrameVisibilityOption Unspecified =	BoxFrameVisibilityOption::Unspecified;
+			static constexpr BoxFrameVisibilityOption Inherit =		BoxFrameVisibilityOption::Inherit;
 
 			constexpr BoxFrameVisibilitySpec();
 			constexpr BoxFrameVisibilitySpec(BoxFrameVisibilityOption other);

@@ -3,7 +3,7 @@
 
 namespace Unicorn::Aux::Media
 {
-	//! \brief Identifies a type of content present in a media stream.
+	//! \brief Identifies a type of content present in a media stream (e.g. Video, Audio, or Captioning).
 	enum class Element
 	{
 		Control,

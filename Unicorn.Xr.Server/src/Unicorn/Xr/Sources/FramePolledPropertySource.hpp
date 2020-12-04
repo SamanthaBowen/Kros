@@ -11,9 +11,7 @@
 
 namespace Unicorn::Xr::Sources
 {
-	/*!
-		\return A Source that is similar to PropertySource, but triggers (and only triggers) ValueChanged on each frame.
-	*/
+	//! \brief A Source that is similar to PropertySource, but triggers (and only triggers) ValueChanged on each frame.
 	template <typename T>
 	class FramePolledPropertySource :
 		public Source<T>,

@@ -11,9 +11,7 @@ namespace Unicorn::Xr
 {
 	class Viewer;
 
-	/*!
-		\brief Represents a View of a Viewer (such as the right eye of a headset display).
-	*/
+	//! \brief Represents a View of a Viewer (such as the right eye of a headset display).
 	class View
 	{
 		friend Viewer;
@@ -23,19 +21,28 @@ namespace Unicorn::Xr
 
 			Viewer *GetViewer() const;
 
-			/*!
-				\brief Get the stereoscopic video channel identifier (if one is specified) of this view.
-			*/
+			//! \brief Get the stereoscopic video channel identifier (if one is specified) of this view.
 			std::optional<Aux::Media::Video::StereoChannel> GetChannel() const;
 
-			/*!
-				\brief Get the Space of the theoretical camera that layer images should be taken from.
-			*/
+			//! \brief Get the Space of the theoretical camera that layer images should be taken from.
 			const Geometry::Space &GetSpace() const;
 
 			Utils::Geometry::Fov GetFov() const;
+
+			/*!
+				\brief Get the aspect ratio of this View's FOV.
+
+				\returns The total horizontal FOV divided by the total vertical FOV.
+			*/
 			double GetAspectRatio() const;
+
+			/*!
+				\brief Get the recommended image resolution.
+
+				The recommended image resolution is analogous to OpenXR's "recommendedImageRect" fields.
+			*/
 			boost::qvm::vec<size_t, 2> GetRecommendedImageResolution() const;
+
 			size_t GetImageArraySize() const;
 			size_t GetImageMipmapCount() const;
 

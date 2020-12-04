@@ -16,6 +16,7 @@ namespace Unicorn::Aux::Media::Video::Codecs
 		public SimpleConverter<Frame, Frame>
 	{
 		public:
+			//\param encoding The destination encoding.
 			StereoCodec(StereoEncoding encoding);
 			virtual ~StereoCodec() = default;
 

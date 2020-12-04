@@ -55,9 +55,7 @@ namespace Unicorn::Xr::Sources
 		};
 	}
 
-	/*!
-		\return A Source that stores its own object to read from and write to.
-	*/
+	//! \brief A Source that stores its own object to read from and write to.
 	template <typename T>
 	class StorageSource :
 		public detail::StorageSourceBase<T>
@@ -100,6 +98,7 @@ namespace Unicorn::Xr::Sources
 			}
 	};
 
+	//! \brief A readonly specialization of StorageSource with a const value type.
 	template <typename T>
 	class StorageSource<T const> :
 		public detail::StorageSourceBase<T const>

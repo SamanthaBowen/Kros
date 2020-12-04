@@ -30,6 +30,7 @@ namespace Unicorn::Aux::Media
 				\return The timestamp information of the completed message relative to the start of the observable portion of the media.
 			*/
 			MediaTimestampInfo GetMediaTimestampInfo() const;
+
 			void SetMediaTimestampInfo(MediaTimestampInfo timestampInfo);
 			void SetMediaTimestampInfo(bool isAbsolute, std::chrono::steady_clock::duration timestamp);
 

@@ -4,7 +4,7 @@
 namespace Unicorn::Aux::Graphics::Colors
 {
 	/*!
-		\brief Represents a color space dependent color encoded as Hue, Saturation, and Value.
+		\brief Represents a color space dependent color encoded as HSV (Hue, Saturation, and Value).
 
 		For unsigned integer types, channel values range from the minimum value (0) to the maximum value.
 		For floating-point types, channel values fit the range [0, 1].
@@ -52,9 +52,7 @@ namespace Unicorn::Aux::Graphics::Colors
 		}
 	};
 
-	/*!
-		\brief Similar to Hsv, but with an Opacity (Alpha) channel.
-	*/
+	//! \brief Similar to Hsv, but with an Opacity (Alpha) channel.
 	template <typename T = float>
 	struct Hsva
 	{

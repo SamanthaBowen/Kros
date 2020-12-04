@@ -8,9 +8,7 @@
 
 namespace Unicorn::Aux::Graphics::Colors
 {
-	/*!
-		\brief Represents a color space independent color encoded as CIE 1931 XYZ.
-	*/
+	//! \brief Represents a color space independent color encoded as CIE 1931 XYZ.
 	struct CieXYZ
 	{
 		using channel_type = float;
@@ -26,9 +24,7 @@ namespace Unicorn::Aux::Graphics::Colors
 			};
 		};
 
-		/*!
-			\brief Construct with uninitialized values.
-		*/
+		//! \brief Construct with uninitialized values.
 		constexpr CieXYZ() :
 			X(),
 			Y(),
@@ -97,9 +93,7 @@ namespace Unicorn::Aux::Graphics::Colors
 			};
 		};
 
-		/*!
-			\brief Construct with uninitialized values.
-		*/
+		//! \brief Construct with uninitialized values.
 		constexpr CieXYZa() :
 			X(), Y(), Z(), A()
 		{

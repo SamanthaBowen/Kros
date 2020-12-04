@@ -10,9 +10,7 @@
 namespace Unicorn::Xr::Sources
 {
 	// TODO: If this violates the conditions of a normal source, perhaps it shouldn't inherit Source?
-	/*!
-		\return Wraps an inner Source that can be changed at runtime.
-	*/
+	//! \brief Wraps an inner Source that can be changed at runtime.
 	template <typename T>
 	class WrapperSource :
 		public Source<T>

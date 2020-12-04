@@ -8,9 +8,7 @@
 
 namespace Unicorn::Xr::Sources
 {
-	/*!
-		\return A Source that converts values between this Source's user and an another Source.
-	*/
+	//! \brief A Source that converts values between this Source's user and an another Source.
 	template <typename T>
 	class AdapterSource :
 		public Source<T>

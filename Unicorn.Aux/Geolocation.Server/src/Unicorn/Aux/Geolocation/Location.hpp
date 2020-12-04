@@ -9,9 +9,7 @@
 
 namespace Unicorn::Aux::Geolocation
 {
-	/*!
-		\brief Represents a position in Earth's reference frame.
-	*/
+	//! \brief Represents a position in Earth's reference frame.
 	class Location
 	{
 		public:
@@ -20,52 +18,34 @@ namespace Unicorn::Aux::Geolocation
 
 			// TODO: constexpr Location() = Center of Earth or Null Island? Though we don't want to contribute to the Null Island problem.
 
-			/*!
-				\brief Construct from ECEF coordinates.
-			*/
+			//! \brief Construct from ECEF coordinates.
 			explicit Location(const boost::qvm::vec<Length, 3> &ecef);
 
-			/*!
-				\brief Construct from ECEF coordinates.
-			*/
+			//! \brief Construct from ECEF coordinates.
 			Location(const Ecef &ecef);
 
-			/*!
-				\brief Construct from WGS coordinates.
-			*/
+			//! \brief Construct from WGS coordinates.
 			Location(const Wgs &wgs);
 
-			/*!
-				\brief Construct from WGS coordinates.
-			*/
+			//! \brief Construct from WGS coordinates.
 			Location(Angle latitude, Angle longitude, Length altitude);
 
 			operator Ecef() const;
 			operator Wgs() const;
 
-			/*!
-				\brief Get the WGS latitude.
-			*/
+			//! \brief Get the WGS latitude.
 			const Angle &GetLatitude() const;
 
-			/*!
-				\brief Get the WGS longitude.
-			*/
+			//! \brief Get the WGS longitude.
 			const Angle &GetLongitude() const;
 
-			/*!
-				\brief Get the WGS altitude.
-			*/
+			//! \brief Get the WGS altitude.
 			const Length &GetAltitude() const;
 
-			/*!
-				\brief Get the ECEF coordinates.
-			*/
+			//! \brief Get the ECEF coordinates.
 			boost::qvm::vec<Length, 3> GetXYZ() const;
 
-			/*!
-				\brief Get the ECEF coordinates, divided by 1 meter.
-			*/
+			//! \brief Get the ECEF coordinates, divided by 1 meter.
 			boost::qvm::vec<double, 3> GetXYZInMeters() const;
 
 			const Length &GetX() const;	//!< Get the ECEF X coordinate.

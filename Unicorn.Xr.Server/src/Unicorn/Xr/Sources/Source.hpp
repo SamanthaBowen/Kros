@@ -7,7 +7,7 @@
 namespace Unicorn::Xr::Sources
 {
 	/*!
-		\return Represents an variable value to read or write.
+		\brief Represents an variable value to read or write.
 
 		\tparam T The value type.
 	*/
@@ -22,8 +22,8 @@ namespace Unicorn::Xr::Sources
 
 			virtual ~Source() = default;
 
-			virtual bool CanGetValue() const = 0;	//!< \return Whether this Source can be read from.
-			virtual const T GetValue() const = 0;	//!< \return The current value.
+			virtual bool CanGetValue() const = 0;	//!< Get whether this Source can be read from.
+			virtual const T GetValue() const = 0;	//!< Get the current value.
 
 			/*!
 				\brief Try to get the current value.
@@ -32,8 +32,8 @@ namespace Unicorn::Xr::Sources
 			*/
 			virtual const std::optional<T> TryGetValue() const = 0;
 
-			virtual bool CanSetValue() const = 0;	//!< \return Whether this Source can be written to.
-			virtual void SetValue(const T &value) = 0;	//!< \brief Set the current value.
+			virtual bool CanSetValue() const = 0;		//!< Get whether this Source can be written to.
+			virtual void SetValue(const T &value) = 0;	//!< Set the current value.
 
 			/*!
 				\brief Try to set the current value.
@@ -45,7 +45,7 @@ namespace Unicorn::Xr::Sources
 			/*!
 				\brief Add handler for the value changed event.
 
-				\param handler A function object with the signiture `void (const std::optional<T> &oldValue, const std::optional<T> &newValue)`.
+				\param handler A function object with the signiture `void (const std::optional<T>& oldValue, const std::optional<T>& newValue)`.
 			*/
 			virtual boost::signals2::connection AddValueChangedHandler(const ValueChangedHandler &handler) = 0;
 	};

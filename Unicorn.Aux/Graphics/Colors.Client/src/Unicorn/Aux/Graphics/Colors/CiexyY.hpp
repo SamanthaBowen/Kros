@@ -5,9 +5,7 @@ namespace Unicorn::Aux::Graphics::Colors
 {
 	struct CieXYZ;
 
-	/*!
-		\brief Represents a color space independent color encoded as CIE 1931 xyY.
-	*/
+	//! \brief Represents a color space independent color encoded as CIE 1931 xyY.
 	struct CiexyY
 	{
 		union

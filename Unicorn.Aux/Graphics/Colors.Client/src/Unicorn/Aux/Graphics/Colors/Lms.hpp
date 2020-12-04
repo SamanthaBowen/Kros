@@ -11,9 +11,7 @@ namespace Unicorn::Aux::Graphics::Colors
 {
 	struct CieXYZ;
 
-	/*!
-		\brief Represents a color space independent color encoded as Long, Medium, and Short (wavelengths).
-	*/
+	//! \brief Represents a color space independent color encoded as LMS (Long, Medium, and Short wavelengths).
 	struct Lms
 	{
 		static inline Lms Bradford(const CieXYZ &obj);

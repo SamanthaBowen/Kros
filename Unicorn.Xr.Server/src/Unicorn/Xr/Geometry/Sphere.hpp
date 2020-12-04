@@ -18,32 +18,37 @@ namespace Unicorn::Xr::Geometry
 {
 	struct Box;
 
-	/*!
-		\brief Describes a sphere with a given center and radius in 3D space.
-	*/
+	//! \brief Describes a sphere with a given center and radius in 3D space.
 	struct Sphere
 	{
 		boost::qvm::vec<Length, 3> Center;
 		Length Radius;
 
-		inline Sphere() :
-			Center(boost::qvm::zero_vec<Length, 3>()),
-			Radius(Length::from_value(0))
-		{
-		}
+		//! \brief Construct with zero center and radius.
+		Sphere();
 
-		inline Sphere(const boost::qvm::vec<Length, 3> &center, Length radius) :
-			Center(center),
-			Radius(radius)
-		{
-		}
+		Sphere(const boost::qvm::vec<Length, 3> &center, Length radius);
 
 		// TODO: Should this function exist?
 		boost::qvm::vec<double, 3> GetCenterInMeters() const;
 
+		//! Get this sphere, with a center relative to the given Pose.
 		Sphere RelativeTo(const Pose &pose) const;
+
 		bool Intersects(const Box &box) const;
 	};
+
+	inline Sphere::Sphere() :
+		Center(boost::qvm::zero_vec<Length, 3>()),
+		Radius(Length::from_value(0))
+	{
+	}
+
+	inline Sphere::Sphere(const boost::qvm::vec<Length, 3> &center, Length radius) :
+		Center(center),
+		Radius(radius)
+	{
+	}
 
 	inline boost::qvm::vec<double, 3> Sphere::GetCenterInMeters() const
 	{

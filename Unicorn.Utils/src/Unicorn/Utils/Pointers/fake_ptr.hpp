@@ -6,6 +6,7 @@
 namespace Unicorn::Utils
 {
 	/*!
+		\ingroup Unicorn_Cpp_Utils
 		\brief A wrapper for a value that is accessed like a pointer.
 
 		\param T The element type.

@@ -15,29 +15,25 @@ namespace Unicorn::Xr
 
 	namespace Gestures
 	{
-		/*!
-			\brief Base class of all gestures.
-		*/
+		//! \brief Base class of all gestures.
 		class Gesture :
 			public std::enable_shared_from_this<Gesture>
 		{
 			friend class Unicorn::Xr::Root;
 
 			public:
-				/*!
-					\brief Get the Viewer that is making this gesture.
-				*/
+				//! \brief Get the Viewer that is making this gesture.
 				Viewer *GetViewer() const;
 
-				/*!
-					\brief Get whether this gesture is still being made.
-				*/
+				//! \brief Get whether this gesture is still being made.
 				bool GetIsMade() const;
 
-				template <typename Func>
-				boost::signals2::connection AddUnmadeHandler(Func &&func) { return mUnmade.connect(func); }
-				template <typename Func>
-				void RemoveUnmadeHandler(Func &&func) { mUnmade.disconnect(func); }
+				//! \param handler A function object with the signiture `void ()`.
+				template <typename Handler>
+				boost::signals2::connection AddUnmadeHandler(Handler &&handler);
+
+				template <typename Handler>
+				void RemoveUnmadeHandler(Handler &&handler);
 			protected:
 				boost::signals2::signal<void ()> mUpdated;
 
@@ -65,6 +61,18 @@ namespace Unicorn::Xr
 
 				virtual void InjectInto(Root *root) = 0;
 		};
+
+		template <typename Handler>
+		inline boost::signals2::connection Gesture::AddUnmadeHandler(Handler &&handler)
+		{
+			return mUnmade.connect(std::forward<Handler>(handler));
+		}
+
+		template <typename Handler>
+		inline void Gesture::RemoveUnmadeHandler(Handler &&handler)
+		{
+			mUnmade.disconnect(std::forward<Handler>(handler));
+		}
 	}
 }
 

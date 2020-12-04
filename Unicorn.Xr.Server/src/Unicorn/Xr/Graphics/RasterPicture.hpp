@@ -10,9 +10,7 @@
 
 namespace Unicorn::Xr::Graphics
 {
-	/*!
-		\brief Base class of rasterized pictures.
-	*/
+	//! \brief Base class of rasterized pictures.
 	class RasterPicture :
 		public Picture, private std::enable_shared_from_this<RasterPicture>
 	{
@@ -33,49 +31,31 @@ namespace Unicorn::Xr::Graphics
 
 			virtual std::optional<boost::qvm::vec<Density, 2>> GetPixelDensity() const = 0;
 
-			/*!
-				\brief Get the width and height in pixels.
-			*/
+			//! \brief Get the width and height in pixels.
 			virtual boost::qvm::vec<size_t, 2> GetResolution() const = 0;
 
-			/*!
-				\brief Get the total pixel count.
-			*/
+			//! \brief Get the total pixel count.
 			size_t GetPixelCount() const;
 
-			/*!
-				\brief Fill the given buffer with the contents of this picture.
-			*/
+			//! \brief Fill the given buffer with the contents of this picture.
 			virtual void FillBuffer(Aux::Graphics::Colors::Colora (&buffer)[]) const = 0;
 
-			/*!
-				\brief Fill the given buffer with the contents of this picture converted to a color space dependent color type.
-			*/
+			//! \brief Fill the given buffer with the contents of this picture converted to a color space dependent color type.
 			virtual void FillBuffer(GamutTarget gamutTarget, Aux::Graphics::Colors::Rgba<uint8_t> (&buffer)[]) const;
 
-			/*!
-				\brief Fill the given buffer with the contents of this picture converted to a color space dependent color type.
-			*/
+			//! \brief Fill the given buffer with the contents of this picture converted to a color space dependent color type.
 			virtual void FillBuffer(GamutTarget gamutTarget, Aux::Graphics::Colors::Rgba<uint16_t> (&buffer)[]) const;
 
-			/*!
-				\brief Fill the given buffer with the contents of this picture converted to a color space dependent color type.
-			*/
+			//! \brief Fill the given buffer with the contents of this picture converted to a color space dependent color type.
 			virtual void FillBuffer(GamutTarget gamutTarget, Aux::Graphics::Colors::Rgba<float> (&buffer)[]) const;
 
-			/*!
-				\brief Fill the given buffer with the contents of this picture converted to a color space dependent color type.
-			*/
+			//! \brief Fill the given buffer with the contents of this picture converted to a color space dependent color type.
 			virtual void FillBuffer(GamutTarget gamutTarget, Aux::Graphics::Colors::Rgb<uint8_t> (&buffer)[]) const;
 
-			/*!
-				\brief Fill the given buffer with the contents of this picture converted to a color space dependent color type.
-			*/
+			//! \brief Fill the given buffer with the contents of this picture converted to a color space dependent color type.
 			virtual void FillBuffer(GamutTarget gamutTarget, Aux::Graphics::Colors::Rgb<uint16_t> (&buffer)[]) const;
 
-			/*!
-				\brief Fill the given buffer with the contents of this picture converted to a color space dependent color type.
-			*/
+			//! \brief Fill the given buffer with the contents of this picture converted to a color space dependent color type.
 			virtual void FillBuffer(GamutTarget gamutTarget, Aux::Graphics::Colors::Rgb<float> (&buffer)[]) const;
 		private:
 			template <typename T>

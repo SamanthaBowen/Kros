@@ -34,6 +34,7 @@ namespace Unicorn::Xr
 			class WireCube;
 		}
 
+		//! \brief The precursor to Styling::Style that needs to be made obsolete.
 		class Theme
 		{
 			friend class Xr::Root;

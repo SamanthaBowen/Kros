@@ -8,9 +8,7 @@
 
 namespace Unicorn::Xr
 {
-	/*!
-		\brief Holds an inner entity and moves based on the given Spaces to use as anchors.
-	*/
+	//! \brief Holds an inner entity and moves based on the given Spaces to use as anchors.
 	class SpatialAnchor :
 		public Entity
 	{
@@ -35,14 +33,10 @@ namespace Unicorn::Xr
 
 			virtual ~SpatialAnchor() = default;
 
-			/*!
-				\brief Set the Space to share the position with.
-			*/
+			//! \brief Set the Space to share the position with.
 			void SetPositionSpace(Geometry::Space positionSpace);
 
-			/*!
-				\brief Set the Space to share the pitch, yaw, and roll with.
-			*/
+			//! \brief Set the Space to share the pitch, yaw, and roll with.
 			void SetOrientationSpace(Geometry::Space orientationSpace);
 
 			void SetInnerEntity(Entity *innerEntity);

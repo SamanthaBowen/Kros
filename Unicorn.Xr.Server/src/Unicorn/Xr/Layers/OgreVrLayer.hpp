@@ -8,23 +8,20 @@
 
 namespace Unicorn::Xr::Layers
 {
-	/*!
-		\brief A virtual reality (VR) Layer implemented using OGRE.
-	*/
+	//! \brief A virtual reality (VR) Layer implemented using OGRE.
 	class OgreVrLayer :
 		public Layer
 	{
 		public:
+			//! \brief Represents one of the Viewer's Spaces, analogous to OpenXR's reference space types.
 			enum class SpaceSpecOption
 			{
-				ViewerSpace,
+				ViewerSpace,	//!< Use the Space of the Viewer itself, analogous to OpenXR's "Viewer" reference space type.
 				// TODO: Local,
-				StageSpace,
+				StageSpace,		//!< Use Viewer.GetStageSpace(), analogous to OpenXR's "Stage" reference space type.
 			};
 
-			/*!
-				\brief Represents a specified Space for this OgreVrLayer to be rendered at.
-			*/
+			//! \brief Represents a specified Space for this OgreVrLayer to be rendered at.
 			class SpaceSpec
 			{
 				public:

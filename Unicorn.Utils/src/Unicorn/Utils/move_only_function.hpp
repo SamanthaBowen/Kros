@@ -38,6 +38,7 @@ namespace Unicorn::Utils
 	}
 
 	/*!
+		\ingroup Unicorn_Cpp_Utils
 		\brief Similar to std::function<F>, but does not require that the function object be copyable.
 
 		\tparam F The function signiture.
@@ -55,14 +56,10 @@ namespace Unicorn::Utils
 	class move_only_function<R (Args...)>
 	{
 		public:
-			/*!
-				\brief Construct an empty move_only_function with no valid stored function object.
-			*/
+			//! \brief Construct an empty move_only_function with no valid stored function object.
 			move_only_function();
 
-			/*!
-				\brief Construct an empty move_only_function with no valid stored function object.
-			*/
+			//! \brief Construct an empty move_only_function with no valid stored function object.
 			move_only_function(std::nullptr_t np);
 
 			move_only_function(const move_only_function &obj) = delete;

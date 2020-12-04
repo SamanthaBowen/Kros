@@ -33,9 +33,7 @@ namespace Unicorn::Xr::Styling
 		}
 	}
 	
-	/*!
-		\return Represents an axis.
-	*/
+	//! \brief Represents an axis.
 	class Axis
 	{
 		public:

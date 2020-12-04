@@ -31,6 +31,8 @@ namespace Unicorn::Aux::Media::Video
 
 			constexpr size_t GetMacropixelDataSize() const;
 			const boost::qvm::vec<size_t, 2> &GetMacropixelResolution() const;
+
+			//! \brief Get whether the resolution of the macropixel is exactly 1 pixel.
 			bool GetIsMacropixelPixel() const;
 		private:
 			MacropixelImageEncoding mEncoding;

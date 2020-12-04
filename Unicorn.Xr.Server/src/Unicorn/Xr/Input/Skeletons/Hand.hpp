@@ -12,9 +12,7 @@ namespace Unicorn::Xr::Input::Skeletons
 {
 	class Joint;
 
-	/*!
-		\brief Represents a hand of an Arm.
-	*/
+	//! \brief Represents a hand of an Arm.
 	class Hand
 	{
 		public:
@@ -22,10 +20,10 @@ namespace Unicorn::Xr::Input::Skeletons
 			HandSurface Palm;
 			HandSurface Back;
 			Thumb Thumb;
-			Finger FirstFinger;
-			Finger SecondFinger;
-			Finger ThirdFinger;
-			Finger ForthFinger;
+			Finger FirstFinger;		//!< The first finger, also called the index finger.
+			Finger SecondFinger;	//!< The second finger, also called the middle finger.
+			Finger ThirdFinger;		//!< The third finger, also called the ring finger.
+			Finger ForthFinger;		//!< The forth finger, also called the pinky.
 
 			Hand(Handedness side, Joint *wrist);
 	};

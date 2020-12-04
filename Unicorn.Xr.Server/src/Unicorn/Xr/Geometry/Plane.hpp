@@ -16,9 +16,7 @@ namespace Unicorn::Xr::Geometry
 
 	Plane operator*(const boost::qvm::mat<double, 4, 4> &lhs, const Plane &rhs);
 
-	/*!
-		\brief Describes a one-sided plane with a normal direction and a shortest distance from the origin.
-	*/
+	//! \brief Describes a one-sided plane with a normal direction and a shortest distance from the origin.
 	class Plane
 	{
 		friend Plane Geometry::operator*(const boost::qvm::mat<double, 4, 4> &lhs, const Plane &rhs);
@@ -27,8 +25,10 @@ namespace Unicorn::Xr::Geometry
 			Plane(const boost::qvm::vec<double, 4> &equation);
 			Plane(const boost::qvm::vec<double, 3> &normal, double distance);
 
+			//! \brief Get the a, b, c, and d values of the plane equation ax + by + cz = d as a vector.
 			const boost::qvm::vec<double, 4> &GetEquation() const;
-			boost::qvm::vec<Length, 3> GetNormal() const;
+
+			boost::qvm::vec<double, 3> GetNormal() const;
 			Length GetDistance() const;
 		private:
 			boost::qvm::vec<double, 4> mEquation;
@@ -55,9 +55,9 @@ namespace Unicorn::Xr::Geometry
 		return mEquation;
 	}
 
-	inline boost::qvm::vec<Length, 3> Plane::GetNormal() const
+	inline boost::qvm::vec<double, 3> Plane::GetNormal() const
 	{
-		return boost::qvm::vec<double, 3>(XYZ(mEquation)) * boost::units::si::meters;
+		return XYZ(mEquation);
 	}
 
 	inline Length Plane::GetDistance() const

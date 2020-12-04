@@ -9,6 +9,7 @@
 namespace Unicorn::Utils
 {
 	/*!
+		\ingroup Unicorn_Cpp_Utils
 		\brief A collection type similar to unordered_set, but where registration objects must be kept to maintain key membership.
 
 		This uses RAII, where the key is removed when the last registration of the key is destructed.

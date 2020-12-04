@@ -10,9 +10,15 @@
 namespace Unicorn::Utils
 {
 	/*!
+		\ingroup Unicorn_Cpp_Utils
 		\brief A collection type similar to set, but optimized for elements of an enum type.
 
 		Internally, enum_set is implemented using a bitset where for each index I, the Ith bit specifies whether the set contains the value (T)I.
+
+		To avoid an exponentially large bitset, the enum type must either have an underlying type of size equal to or smaller than uint8_t's size,
+		or it must have a specialized \ref enum_traits.
+
+		Currently, the enum's underlying type must be unsigned.
 
 		\tparam T The element type.
 	*/

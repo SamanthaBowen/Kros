@@ -7,24 +7,18 @@
 
 namespace Unicorn::Aux::Geolocation
 {
-	/*!
-		\brief Represents a pose measurement in Earth's reference frame.
-	*/
+	//! \brief Represents a pose measurement in Earth's reference frame.
 	class Status
 	{
 		public:
-			/*!
-				\brief Construct with default pose.
-			*/
+			//! \brief Construct with default pose.
 			Status() = default;
 			// TODO: ApproximateLocation and ApproximateOrientation.
 			explicit Status(const Pose &pose);
 			explicit Status(const Location &location);
 			Status(const Location &location, const CompassOrientation &compassOrientation);
 
-			/*!
-				\brief Explicit cast to Pose with ECEF coordinates relative to Earth's reference frame.
-			*/
+			//! \brief Explicit cast to Pose with ECEF coordinates relative to Earth's reference frame.
 			explicit operator const Pose &() const;
 
 			// TODO: ApproximatePose

@@ -12,9 +12,7 @@
 
 namespace Unicorn::Xr::Sources
 {
-	/*!
-		\return Similar to DefaultedSource, but specialized for detail::Theme properties.
-	*/
+	//! \brief Similar to DefaultedSource, but specialized for detail::Theme properties.
 	template <typename T>
 	class ThemeDefaultSource :
 		public Source<T>

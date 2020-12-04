@@ -32,9 +32,7 @@ namespace Unicorn::Xr
 		}
 	}
 
-	/*!
-		\brief Represents a participant of the user interface environment, capable of viewing Layers.
-	*/
+	//! \brief Represents a participant of the user interface environment, capable of viewing Layers.
 	class Viewer :
 		public Entity
 	{
@@ -50,23 +48,37 @@ namespace Unicorn::Xr
 
 			virtual ~Viewer();
 
-			/*!
-				\brief Similar to OpenXR's "Stage" reference space type.
-			*/
+			//! \brief Get the Space analogous to OpenXR's "Stage" reference space type.
 			virtual Geometry::Space GetStageSpace() const = 0;
 
 			const std::vector<const View *> &GetViews() const;
 
+			//! \param handler A function object with the signiture `void (const View *)`.
 			template <typename Handler>
 			boost::signals2::connection AddViewAddedHandler(Handler &&handler);
 
+			//! \param handler A function object with the signiture `void (const View *)`.
 			template <typename Handler>
 			boost::signals2::connection AddViewRemovedHandler(Handler &&handler);
 
+			//! \brief Render the Layers to this Viewer's render targets.
 			virtual void Update() = 0;
+
+			//! \brief Set the absolute orientation such the given absolute position is directly in front of this Viewer.
 			void LookAt(const boost::qvm::vec<Geometry::Length, 3> &absoluteTarget);
 
+			/*!
+				\brief Get the current instantaneous framerate.
+
+				This is either the duration since the last render, or the duration between the last two renders, whichever is greater.
+			*/
 			boost::units::quantity<boost::units::si::frequency> GetCurrentFramerate();
+
+			/*!
+				\brief Get the average framerate.
+
+				The default implementation is a moving average.
+			*/
 			virtual boost::units::quantity<boost::units::si::frequency> GetAverageFramerate();
 
 			size_t GetLayersCount() const;
@@ -74,13 +86,28 @@ namespace Unicorn::Xr
 			std::optional<size_t> GetLayerIndex(const Layer *layer) const;
 			std::optional<size_t> GetLayerIndex(const std::shared_ptr<Layer> &layer) const;
 			void AddLayer(std::shared_ptr<Layer> layer);
+
+			//! \brief Insert a Layer into this Viewer's Layer list at the given index.
 			void AddLayer(std::shared_ptr<Layer> layer, size_t index);
+
 			void RemoveLayer(Layer *layer);
 			void RemoveLayer(const std::shared_ptr<Layer> &layer);
 		protected:
 			std::unique_ptr<View> AddView(std::optional<Aux::Media::Video::StereoChannel> channel, Geometry::Space space);
+
+			/*!
+				\brief Render the Layers.
+
+				\returns A list of LayerFrames, one for each Layer, ordered the same way as this Viewer's Layer list.
+			*/
 			std::vector<LayerFrame> Render();
 
+			/*!
+				\brief Hint to the user interface that a TextCaret should be placed within a Text Feature.
+
+				\param target The given Text Feature.
+				\param relativePosition The given position within the Text Feature.
+			*/
 			virtual std::shared_ptr<Widgets::TextCaret> ConsiderCaret
 			(
 				Widgets::Features::TextFeatureBase *target,

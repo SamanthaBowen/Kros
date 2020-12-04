@@ -19,7 +19,8 @@
 
 namespace Unicorn::Sdk::Simulator::Viewers
 {
-	class ArCameraSet :
+	//! \cond DEPRECATED
+	class [[deprecated]] ArCameraSet :
 		public Xr::MovableEntity
 	{
 		friend class Viewers::ArCamera;

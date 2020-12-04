@@ -11,9 +11,7 @@ namespace Unicorn::Xr::Widgets
 
 namespace Unicorn::Xr::Layers
 {
-	/*!
-		\brief A virtual reality (VR) Layer where the user interface Entities are visible.
-	*/
+	//! \brief A virtual reality (VR) Layer where the user interface Entities are visible.
 	class UiLayer :
 		public Layer
 	{

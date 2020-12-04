@@ -7,9 +7,7 @@
 
 namespace Unicorn::Xr::Geometry
 {
-	/*!
-		\brief Describes a relation between two Spaces at some time point.
-	*/
+	//! \brief Describes a relation between two Spaces at some time point.
 	struct SpaceRelation
 	{
 		/*!

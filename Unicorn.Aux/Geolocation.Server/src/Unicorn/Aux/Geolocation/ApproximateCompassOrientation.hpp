@@ -15,8 +15,17 @@ namespace Unicorn::Aux::Geolocation
 
 			explicit ApproximateCompassOrientation(const CompassOrientation &exactValue);
 
+			/*!
+				\brief Gets the heading in the range [0°, 360°) where 0° is due north and 90° is due east.
+
+				The range and direction differs from euler_angle.GetHeading.
+			*/
 			Angle GetHeading() const;
+
+			//! \brief Gets the pitch.
 			Angle GetPitch() const;
+
+			//! \brief Gets the roll.
 			Angle GetRoll() const;
 
 			double GetHeadingInDegrees() const;

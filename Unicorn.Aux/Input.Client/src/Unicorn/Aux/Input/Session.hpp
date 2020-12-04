@@ -9,36 +9,24 @@
 
 namespace Unicorn::Aux::Input
 {
-	/*!
-		\brief Represents a user input session that hosts Actions and Components.
-	*/
+	//! \brief Represents a user input session that hosts Actions and Components.
 	class Session
 	{
 		public:
-			/*!
-				\brief Get singleton instance.
-			*/
+			//! \brief Get singleton instance.
 			static Session &GetInstance();
 
-			/*!
-				\brief Get ActionSet by ID.
-			*/
+			//! \brief Get ActionSet by ID.
 			ActionSet GetActionSet(const Utils::Id &id) const;
 
-			/*!
-				\brief Create and export ActionSet with given ID and info.
-			*/
+			//! \brief Create and export ActionSet with given ID and info.
 			ActionSet ExportActionSet(Utils::Id &&id, ActionSetInfo &&info);
 
-			/*!
-				\brief Get Component by ID.
-			*/
+			//! \brief Get Component by ID.
 			template <typename T = void>
 			Component<T> GetComponent(const Utils::Id &id) const;
 
-			/*!
-				\brief Create and export Component with given ID and info.
-			*/
+			//! \brief Create and export Component with given ID and info.
 			template <typename T>
 			Component<T> ExportComponent(Utils::Id &&id, ComponentInfo &&info);
 		private:

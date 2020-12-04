@@ -21,13 +21,13 @@ namespace Unicorn::Aux::Geolocation
 			operator ApproximateEcef() const;
 			explicit operator Location() const;
 
-			const Angle &GetLatitude() const;	//!< \brief Latitude of Mean
-			const Angle &GetLongitude() const;	//!< \brief Longitude of Mean
-			const Length &GetAltitude() const;	//!< \brief Altitude of Mean
+			const Angle &GetLatitude() const;	//!< Get the WGS Latitude of the mean.
+			const Angle &GetLongitude() const;	//!< Get the WGS Longitude of the mean.
+			const Length &GetAltitude() const;	//!< Get the WGS Altitude of the mean.
 
-			const Length &GetX() const;
-			const Length &GetY() const;
-			const Length &GetZ() const;
+			const Length &GetX() const;			//!< Get the ECEF X coordinate of the mean.
+			const Length &GetY() const;			//!< Get the ECEF Y coordinate of the mean.
+			const Length &GetZ() const;			//!< Get the ECEF Z coordinate of the mean.
 
 			double GetLatitudeInDegrees() const;
 			double GetLongitudeInDegrees() const;

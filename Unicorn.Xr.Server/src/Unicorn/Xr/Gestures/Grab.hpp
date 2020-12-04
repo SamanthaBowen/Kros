@@ -15,9 +15,7 @@ namespace Unicorn::Xr::Gestures
 {
 	class RelativeGrab;
 
-	/*!
-		\brief Represents a grab gesture.
-	*/
+	//! \brief Represents a grab gesture.
 	class Grab :
 		public Gesture
 	{
@@ -26,14 +24,20 @@ namespace Unicorn::Xr::Gestures
 		public:
 			Entity *GetTarget() const;
 			std::optional<GrabInfo> GetInfoRelativeTo(Geometry::Space space) const;
+
+			//! \brief Get the sphere of the grab info relative to the given Space.
 			std::optional<Geometry::Sphere> GetSphereRelativeTo(Geometry::Space space) const;
+
+			//! \brief Get the pose of the grab info relative to the given Space.
 			std::optional<Pose> GetPoseRelativeTo(Geometry::Space space) const;
 
-			template <typename Func>
-			boost::signals2::connection AddInfoChangedHandler(const Geometry::Space &base, Func &&func);
+			//! \param handler A function object of signiture `void (const std::optional<GrabInfo>& oldValue, const std::optional<GrabInfo>& newValue)`.
+			template <typename Handler>
+			boost::signals2::connection AddInfoChangedHandler(const Geometry::Space &base, Handler &&handler);
 
-			template <typename Func>
-			boost::signals2::connection AddPoseChangedHandler(const Geometry::Space &base, Func &&func);
+			//! \param handler A function object of signiture `void (const std::optional<Pose>& oldValue, const std::optional<Pose>& newValue)`.
+			template <typename Handler>
+			boost::signals2::connection AddPoseChangedHandler(const Geometry::Space &base, Handler &&handler);
 		protected:
 			Geometry::Space mSpace;
 			GrabInfo mInfo;

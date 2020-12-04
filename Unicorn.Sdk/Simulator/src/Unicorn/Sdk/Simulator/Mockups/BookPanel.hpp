@@ -5,6 +5,7 @@
 
 namespace Unicorn::Sdk::Simulator::Mockups
 {
+	//! \brief Mockup book demo.
 	class BookPanel :
 		public Xr::Widgets::Containers::LinearContainer
 	{

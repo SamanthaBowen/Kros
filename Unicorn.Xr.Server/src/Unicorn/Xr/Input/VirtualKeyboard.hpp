@@ -17,9 +17,7 @@ namespace Unicorn::Xr::Input
 		class KeyButton;
 	}
 
-	/*!
-		\brief Widget that works as a Keyboard Controller.
-	*/
+	//! \brief Widget that works as a Keyboard Controller.
 	class VirtualKeyboard :
 		public Widgets::WrapperWidget<Widgets::Containers::LinearContainer>,
 		public SimpleKeyboard

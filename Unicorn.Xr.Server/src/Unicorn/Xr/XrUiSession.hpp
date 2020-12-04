@@ -75,26 +75,18 @@ namespace Unicorn::Xr
 
 			~XrUiSession();
 
-			/*!
-				\brief Start the execution loop on a separate thread.
-			*/
+			//! \brief Start the execution loop on a separate thread.
 			void Start();
 
-			/*!
-				\brief Start the execution loop and wait until it stops.
-			*/
+			//! \brief Start the execution loop and wait until it stops.
 			void StartAndWaitForStop();
 
 			void WaitForStop();
 
-			/*!
-				\brief Signal the execution loop to stop and wait until it stops.
-			*/
+			//! \brief Signal the execution loop to stop and wait until it stops.
 			void Stop();
 
-			/*!
-				\brief Signal the execution loop to stop.
-			*/
+			//! \brief Signal the execution loop to stop.
 			void InvokeStop();
 
 			/*!
@@ -113,7 +105,9 @@ namespace Unicorn::Xr
 			template <typename Func, typename... Args>
 			std::invoke_result_t<Func, Args...> InvokeOnUiThread(Func &&func, Args&&... args);
 
+			//! \brief Get the root user interface Entity.
 			Root *GetRoot();
+
 			Xr::Geolocation::Earth *GetEarth();
 			const std::vector<Viewer *> &GetViewers();
 

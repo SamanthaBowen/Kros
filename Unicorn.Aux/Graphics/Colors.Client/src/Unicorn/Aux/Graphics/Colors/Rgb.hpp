@@ -6,7 +6,7 @@
 namespace Unicorn::Aux::Graphics::Colors
 {
 	/*!
-		\brief Represents a color space dependent color encoded as Red, Green, and Blue.
+		\brief Represents a color space dependent color encoded as RGB (Red, Green, and Blue).
 
 		For unsigned integer types, channel values range from the minimum value (0) to the maximum value.
 		For floating-point types, channel values fit the range [0, 1].
@@ -29,9 +29,7 @@ namespace Unicorn::Aux::Graphics::Colors
 			};
 		};
 
-		/*!
-			\brief Construct with uninitialized value.
-		*/
+		//! \brief Construct with uninitialized value.
 		constexpr Rgb();
 
 		/*!
@@ -126,9 +124,7 @@ namespace Unicorn::Aux::Graphics::Colors
 			};
 		};
 
-		/*!
-			\brief Construct with uninitialized value.
-		*/
+		//! \brief Construct with uninitialized value.
 		constexpr Rgba();
 
 		constexpr explicit Rgba(const Rgb<T> &rgb);

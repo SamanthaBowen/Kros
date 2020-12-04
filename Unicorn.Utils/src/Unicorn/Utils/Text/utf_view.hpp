@@ -17,6 +17,7 @@ namespace Unicorn::Utils::Text
 	utf8 operator +(const utf8 &lhs, utf8_view rhs);
 
 	/*!
+		\ingroup Unicorn_Cpp_Utils
 		\brief Similar to std::u8string_view and std::string_view, but explicitly views UTF-8 text.
 
 		Unlike std::u8string_view, this has advanced text iterations features.
@@ -43,14 +44,10 @@ namespace Unicorn::Utils::Text
 					utf8_view get_character() const;	//!< The current character at this text iterator.
 					utf8_view get_line() const;			//!< The current line of text at this text iterator.
 
-					/*!
-						\brief Offset this iterator by the specified number of segments of the specified segment type.
-					*/
+					//! \brief Offset this iterator by the given segment type and segment count.
 					text_iterator &offset(segment_type type, ssize_t amount);
 
-					/*!
-						\brief If not aligned to be begining of a segment of the specified segment type, move the iterator back until it is aligned.
-					*/
+					//! \brief Align this iterator to the begining of the current segment of the given type.
 					text_iterator &align(segment_type type);
 
 					size_t get_codeunit_index() const;		//!< The codeunit index of this text iterator.
@@ -69,6 +66,7 @@ namespace Unicorn::Utils::Text
 			constexpr utf8_view(const utf8_view &obj) = default;
 			constexpr utf8_view(const std::string_view &other);
 
+			//! \brief Construct or implicit cast from null-terminated string literal.
 			template <size_t N>
 			constexpr utf8_view(const char (&data)[N]);
 
@@ -79,9 +77,7 @@ namespace Unicorn::Utils::Text
 			constexpr text_iterator end() const;
 	};
 
-	/*!
-		\brief Similar to std::u16string_view, but explicitly views UTF-16 text.
-	*/
+	//! \brief Similar to std::u16string_view, but explicitly views UTF-16 text.
 	class utf16_view :
 		public detail::text_base_view<char16_t>
 	{
@@ -99,9 +95,7 @@ namespace Unicorn::Utils::Text
 			constexpr utf16_view(const char16_t *data, size_type count);
 	};
 
-	/*!
-		\brief Similar to std::u32string_view, but explicitly views UTF-32 text.
-	*/
+	//! \brief Similar to std::u32string_view, but explicitly views UTF-32 text.
 	class utf32_view :
 		public detail::text_base_view<char32_t>
 	{

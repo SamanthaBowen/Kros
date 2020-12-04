@@ -10,23 +10,30 @@ namespace Unicorn::Xr
 {
 	class View;
 
-	/*!
-		\brief Holds a rendered image of a Layer for each View of a Viewer.
-	*/
+	//! \brief Holds a rendered image of a Layer for each View of a Viewer.
 	class LayerFrame
 	{
 		public:
 			LayerFrame(LayerFrame &&obj);
+
+			//! \brief Construct a empty frame with the given origin Space.
 			LayerFrame(Geometry::Space space);
 
 			LayerFrame &operator =(LayerFrame &&rhs);
 
+			//! \brief Get the origin Space of the LayerViewImages.
 			Geometry::Space GetSpace() const;
 
+			//! \brief Get the image of the given View.
 			LayerViewImage &GetViewImage(const View *view);
+
+			//! \brief Get the image of the given View.
 			const LayerViewImage &GetViewImage(const View *view) const;
 
+			//! \brief Set or add an image for the given View.
 			void SetViewImage(const View *view, LayerViewImage image);
+
+			//! \brief Remove the image for the given View.
 			void RemoveViewImage(const View *view);
 		private:
 			Geometry::Space mSpace;

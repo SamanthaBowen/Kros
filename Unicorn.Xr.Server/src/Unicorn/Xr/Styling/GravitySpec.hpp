@@ -16,9 +16,21 @@ namespace Unicorn::Xr::Styling
 	{
 		public:
 			static const GravitySpec Unspecified;
-			static constexpr Gravity CenterCenter = Gravity::CenterCenter;
-			static constexpr Gravity CenterBack = Gravity::CenterBack;
+			static constexpr Gravity CenterCenter	= Gravity::CenterCenter;
+			static constexpr Gravity CenterBack		= Gravity::CenterBack;
+
+			/*!
+				\brief Center along the front-back axis, and horizontally and vertically place at the start of the content Flow.
+
+				For English text, this would be placed Left and Top, while centered along the front-back axis.
+			*/
 			static const GravitySpec StartCenter;
+
+			/*!
+				\brief Place towards the back, and horizontally and vertically place at the start of the content Flow.
+
+				For English text, this would be placed Left, Top, and Back.
+			*/
 			static const GravitySpec StartBack;
 			/* TODO:
 			static const GravitySpec EndCenter;

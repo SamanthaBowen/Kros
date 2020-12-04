@@ -7,9 +7,7 @@
 
 namespace Unicorn::Xr::Input
 {
-	/*!
-		\brief Aux::Input::Variable implemented using a Xr::Sources::Source.
-	*/
+	//! \brief Aux::Input::Variable implemented using a Xr::Sources::Source.
 	template <typename T>
 	class SourceVariable;
 

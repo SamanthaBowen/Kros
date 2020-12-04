@@ -22,29 +22,15 @@ namespace Unicorn::Xr::Geometry
 {
 	struct Sphere;
 
-	/*!
-		\brief Describes a box with a given center and size in 3D space.
-	*/
+	//! \brief Describes a box with a given center and size in 3D space.
 	struct Box
 	{
 		Xr::Pose Pose;						//!< The center of this box.
 		boost::qvm::vec<Length, 3> Size;	//!< The size of this box.
 
-		Box() :
-			Box(Xr::Pose(), boost::qvm::zero_vec<Length, 3>())
-		{
-		}
-
-		Box(const Xr::Pose &pose, const boost::qvm::vec<Length, 3> &size) :
-			Pose(pose),
-			Size(size)
-		{
-		}
-
-		Box(const Xr::Pose &pose, Length width, Length height, Length depth) :
-			Box(pose, boost::qvm::vec<Length, 3>({ width, height, depth }))
-		{
-		}
+		Box();
+		Box(const Xr::Pose &pose, const boost::qvm::vec<Length, 3> &size);
+		Box(const Xr::Pose &pose, Length width, Length height, Length depth);
 
 		bool operator ==(const Box &rhs) const;
 		bool operator !=(const Box &rhs) const;
@@ -52,7 +38,9 @@ namespace Unicorn::Xr::Geometry
 		Volume GetVolume() const;
 
 		/*!
-			(-x, -y, -z) -> (-x, -y, z) -> (-x, y, -z) -> ... -> (x, -y, -z) -> ... -> (x, y, z)
+			\brief Get the array of the positions of each corner.
+
+			The corners are ordered firstly from front to back, secondly from down to up, and thirdly from left to right.
 		*/
 		std::array<boost::qvm::vec<Length, 3>, 8> GetCorners() const;
 
@@ -73,6 +61,7 @@ namespace Unicorn::Xr::Geometry
 				abs(boost::qvm::Z(pointAdapted)) <= boost::qvm::Z(Size)/2.0;
 		}
 
+		//! Get this box, with a Pose relative to the given Pose.
 		Box RelativeTo(const Xr::Pose &pose) const;
 
 		std::optional<double> Intersects(const Utils::Geometry::Ray &box) const;
@@ -96,6 +85,22 @@ namespace Unicorn::Xr::Geometry
 
 		boost::qvm::vec<Length, 3> GetContainmentOffsetFrom(const Box &other) const;
 	};
+
+	inline Box::Box() :
+		Box(Xr::Pose(), boost::qvm::zero_vec<Length, 3>())
+	{
+	}
+
+	inline Box::Box(const Xr::Pose &pose, const boost::qvm::vec<Length, 3> &size) :
+		Pose(pose),
+		Size(size)
+	{
+	}
+
+	inline Box::Box(const Xr::Pose &pose, Length width, Length height, Length depth) :
+		Box(pose, boost::qvm::vec<Length, 3>({ width, height, depth }))
+	{
+	}
 
 	inline bool Box::operator ==(const Box &rhs) const
 	{

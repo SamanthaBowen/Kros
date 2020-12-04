@@ -7,6 +7,7 @@
 namespace Unicorn::Utils
 {
 	/*!
+		\ingroup Unicorn_Cpp_Utils
 		\brief Enum type traits containing the min and max values of enum type T.
 		
 		This is intended to be specialized.

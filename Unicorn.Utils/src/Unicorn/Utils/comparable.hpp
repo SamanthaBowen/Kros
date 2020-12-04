@@ -6,6 +6,7 @@
 namespace Unicorn::Utils
 {
 	/*!
+		\ingroup Unicorn_Cpp_Utils
 		\brief A base class for polymorphic types that support less-than and greater-than comparisons.
 
 		\tparam T The derived type.

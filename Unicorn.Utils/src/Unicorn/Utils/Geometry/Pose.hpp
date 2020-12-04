@@ -26,6 +26,7 @@
 namespace Unicorn::Utils::Geometry
 {
 	/*!
+		\ingroup Unicorn_Cpp_Utils
 		\brief Represents a position and orientation.
 
 		This uses the right-hand convention where positive X is rightwards, positive Y is upwards, and positive Z is backwards.

@@ -16,7 +16,10 @@ namespace Unicorn::Aux::Media
 		public:
 			virtual ~Node() = default;
 		protected:
+			//! \param openHandler The function object to invoke when a stream to the sink pin has been opened.
 			std::unique_ptr<SinkPin> CreateSinkPin(std::function<void (std::unique_ptr<InStream>)> openHandler);
+
+			//! \param openHandler The function object to invoke when a stream from the source pin has been opened.
 			std::unique_ptr<SourcePin> CreateSourcePin(std::function<void (std::unique_ptr<OutStream>)> openHandler);
 	};
 }

@@ -10,8 +10,8 @@ namespace Unicorn::Xr::Styling
 	class Gravity
 	{
 		public:
-			static const Gravity CenterCenter;
-			static const Gravity CenterBack;
+			static const Gravity CenterCenter;	//!< Center along all axises.
+			static const Gravity CenterBack;	//!< Center horizontally and vertically, but place towards the back.
 
 			LinearGravity X;
 			LinearGravity Y;

@@ -4,6 +4,7 @@
 namespace Unicorn::Utils
 {
 	/*!
+		\ingroup Unicorn_Cpp_Utils
 		\brief A base class for equality comparable and hashable polymorphic types.
 
 		\tparam T The derived type.

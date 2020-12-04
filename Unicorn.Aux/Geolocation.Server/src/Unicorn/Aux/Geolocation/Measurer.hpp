@@ -7,21 +7,17 @@
 
 namespace Unicorn::Aux::Geolocation
 {
-	/*!
-		\brief Represents a sensor or measurement device that provides position and orientation information in Earth's reference frame.
-	*/
+	//! \brief Represents a sensor or measurement device that provides position and orientation information in Earth's reference frame.
 	class Measurer
 	{
 		public:
 			// TODO: This should be Space instead of Status?
-			/*!
-				\brief Gets the measured position and orientation.
-			*/
+			//! \brief Gets the measured position and orientation.
 			Status GetStatus() const;
 
-			template <typename H>
-			boost::signals2::connection AddStatusChangedHandler(H &&handler)
-			{ return mStatusChanged.connect(std::forward<H>(handler)); }
+			//! \param handler A function object with signiture `void (const Status& oldValue, const Status& newValue)`.
+			template <typename Handler>
+			boost::signals2::connection AddStatusChangedHandler(Handler &&handler);
 		protected:
 			void SetStatus(const Status &newStatus);
 		private:
@@ -29,6 +25,12 @@ namespace Unicorn::Aux::Geolocation
 
 			Status mStatus;
 	};
+
+	template <typename Handler>
+	inline boost::signals2::connection Measurer::AddStatusChangedHandler(Handler &&handler)
+	{
+		return mStatusChanged.connect(std::forward<Handler>(handler));
+	}
 }
 
 #endif

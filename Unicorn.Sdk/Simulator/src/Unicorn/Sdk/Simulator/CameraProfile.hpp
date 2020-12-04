@@ -25,7 +25,8 @@ namespace Unicorn::Sdk::Simulator
 		_270DegreesCc	= 3,
 	};
 
-	class CameraProfile
+	//! \cond DEPRECATED
+	class [[deprecated]] CameraProfile
 	{
 		public:
 			enum class CvDistortCoefSequence

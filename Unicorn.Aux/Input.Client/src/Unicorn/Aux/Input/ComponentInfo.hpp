@@ -10,9 +10,7 @@ namespace Unicorn::Aux::Input
 {
 	// TODO: Move HidUsagePage and HidUsage to Aux.Hid?
 
-	/*!
-		\brief HID (Human Input Device) Usage Page or Category
-	*/
+	//! \brief HID (Human Input Device) Usage Page or Category
 	enum HidUsagePage :
 		uint16_t
 	{
@@ -20,9 +18,7 @@ namespace Unicorn::Aux::Input
 		Consumer		= 0x0C,
 	};
 
-	/*!
-		\brief Full HID (Human Input Device) Usage ID
-	*/
+	//! \brief Full HID (Human Input Device) Usage ID
 	struct HidUsage
 	{
 		HidUsagePage Page;
@@ -31,16 +27,12 @@ namespace Unicorn::Aux::Input
 		constexpr HidUsage(HidUsagePage page, uint16_t id);
 	};
 
-	/*!
-		\brief Component metadata.
-	*/
+	//! \brief Component metadata.
 	struct ComponentInfo
 	{
 		Utils::Text::utf8 Name;
 
-		/*!
-			\brief The corresponding HID (Human Input Device) Usage ID on either a generic device or a USA English keyboard.
-		*/
+		//! \brief The corresponding HID (Human Input Device) Usage ID on either a generic device or a USA English keyboard.
 		std::optional<HidUsage> EngUsaHidUsage;
 
 		std::optional<OIS::KeyCode> OisKeyCode;	//!< Key code in OIS (Object oriented Input System)

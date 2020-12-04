@@ -8,25 +8,23 @@
 
 namespace Unicorn::Xr::Styling
 {
-	/*!
-		\brief Represents a specification of an axis-aligned direction.
-	*/
+	//! \brief Represents a specification of an axis-aligned direction.
 	class DirectionSpec
 	{
 		public:
 			static const DirectionSpec Unspecified;
 			
-			static constexpr const Direction Left = Direction::Left;
-			static constexpr const Direction Right = Direction::Right;
-			static constexpr const Direction Down = Direction::Down;
-			static constexpr const Direction Up = Direction::Up;
-			static constexpr const Direction Back = Direction::Back;
-			static constexpr const Direction Front = Direction::Front;
+			static constexpr const Direction Left =		Direction::Left;
+			static constexpr const Direction Right =	Direction::Right;
+			static constexpr const Direction Down =		Direction::Down;
+			static constexpr const Direction Up =		Direction::Up;
+			static constexpr const Direction Back =		Direction::Back;
+			static constexpr const Direction Front =	Direction::Front;
 			
-			static const DirectionSpec Previous;
-			static const DirectionSpec Next;
-			static const DirectionSpec PreviousLine;
-			static const DirectionSpec NextLine;
+			static const DirectionSpec Previous;		//!< Backwards along which content is first placed (Left for English text).
+			static const DirectionSpec Next;			//!< Forwards along which content is first placed (Right for English text).
+			static const DirectionSpec PreviousLine;	//!< Backwards along which content arrays are first placed (Up for English text).
+			static const DirectionSpec NextLine;		//!< Forwards along which content arrays are first placed (Down for English text).
 			
 			AxisSpec Axis;
 			LinearDirectionSpec LinearDirection;

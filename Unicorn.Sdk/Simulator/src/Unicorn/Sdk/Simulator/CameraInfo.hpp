@@ -24,7 +24,8 @@ namespace Unicorn::Sdk::Simulator
 		class ArCamera;
 	}
 
-	class CameraInfo
+	//! \cond DEPRECATED
+	class [[deprecated]] CameraInfo
 	{
 		friend Viewers::ArCamera;
 

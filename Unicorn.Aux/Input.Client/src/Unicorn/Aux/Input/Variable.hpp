@@ -26,6 +26,8 @@ namespace Unicorn::Aux::Input
 			virtual ~Variable() = default;
 
 			virtual T GetValue() const = 0;
+
+			//! \param handler A function object with signiture `void (const T& oldValue, const T& newValue)`.
 			virtual boost::signals2::connection AddValueChangedHandler(ValueChangedHandler &&handler) = 0;
 	};
 

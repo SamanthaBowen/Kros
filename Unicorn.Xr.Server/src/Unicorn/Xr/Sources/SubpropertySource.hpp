@@ -8,9 +8,7 @@
 
 namespace Unicorn::Xr::Sources
 {
-	/*!
-		\return A Source that contains functions to handle reading and writing a member of an object from another Source.
-	*/
+	//! \brief A Source that contains functions to handle reading and writing a member of an object from another Source.
 	template <typename Object, typename Member>
 	class SubpropertySource :
 		public Source<Member>

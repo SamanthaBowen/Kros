@@ -12,9 +12,7 @@
 
 namespace Unicorn::Xr::Layers
 {
-	/*!
-		\brief A real life (RL) Layer implemented using input video streams from real life cameras.
-	*/
+	//! \brief A real life (RL) Layer implemented using input video streams from real life cameras.
 	class RlLayer :
 		public Layer
 	{
@@ -28,9 +26,16 @@ namespace Unicorn::Xr::Layers
 
 			~RlLayer();
 
+			//! \brief Get the reference space of the real life cameras.
 			Geometry::Space GetSpace() const;
+
+			//! \brief Get the extrinsic and intrinsic properties of the cameras, without optical distortions.
 			const Aux::Media::Video::Optics::FrameOpticalState &GetCorrectedOptics() const;
+
+			//! \brief Open a copy of the camera set's video stream.
 			std::unique_ptr<Aux::Media::InStream> OpenVideo();
+
+			//! \brief Get the approximate depth from the cameras' images' space to the object that each pixel projects.
 			Geometry::Length GetApproximateDepth() const;
 		protected:
 			virtual LayerFrame Render(const Viewer *viewer) override;

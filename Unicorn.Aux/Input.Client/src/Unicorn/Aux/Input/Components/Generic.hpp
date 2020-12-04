@@ -6,6 +6,7 @@
 
 #include "Unicorn/Aux/Input/Component.hpp"
 
+//! \brief %Generic Controller %Components.
 namespace Unicorn::Aux::Input::Components::Generic
 {
 	// Variable Signals
@@ -13,26 +14,28 @@ namespace Unicorn::Aux::Input::Components::Generic
 	// TODO: extern InSignalComponent<StateTraits_ElementType_v<_1>> ValueChanged;
 
 	// Device Parts
-	extern Component<void> Trackpad;	//!< Similar to OpenXR's "trackpad" subpath.
-	extern Component<void> Trigger;		//!< Similar to OpenXR's "trigger" subpath.
-	extern Component<void> System;		//!< Similar to OpenXR's "system" subpath.
-	extern Component<void> Menu;		//!< Similar to OpenXR's "menu" subpath.
-	extern Component<void> Grip;	// TODO: Grip or "squeeze"?
+	extern Component<void> Trackpad;	//!< Analogous to OpenXR's "trackpad" subpath.
+	extern Component<void> Trigger;		//!< Analogous to OpenXR's "trigger" subpath.
+	extern Component<void> System;		//!< Analogous to OpenXR's "system" subpath.
+	extern Component<void> Menu;		//!< Analogous to OpenXR's "menu" subpath.
+
+	// TODO: Grip or "squeeze"?
+	extern Component<void> Grip;
 
 	// Device Part Variable
-	extern VariableComponent<const bool> Touch;	//!< Similar to OpenXR's "touch" subpath.
+	extern VariableComponent<const bool> Touch;	//!< Analogous to OpenXR's "touch" subpath.
 
 	/*!
 		\brief Addresses where on a touch sensor the touch is occuring.
 
-		Similar to OpenXR's "x" and "y" for Trackpad.
+		Analogous to OpenXR's "x" and "y" for Trackpad.
 	*/
 	extern VariableComponent<const std::optional<boost::qvm::vec<double, 2>>> TouchTrack;
 
 	/*!
 		\brief Addresses the pressure on a pressure or touch sensor.
 
-		Similar to OpenXR's "value" for Trigger.
+		Analogous to OpenXR's "value" for Trigger.
 	*/
 	extern VariableComponent<const double> Press;
 

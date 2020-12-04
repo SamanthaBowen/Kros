@@ -8,16 +8,14 @@
 
 namespace Unicorn::Aux::Geolocation
 {
-	/*!
-		\brief Represents a Measurer that combines a relative pose sensor with a Measurer for the origin.
-	*/
+	//! \brief Represents a Measurer that combines a relative pose sensor with a Measurer for the origin.
 	class RelativeMeasurer :
 		public Measurer
 	{
 		public:
-			template <typename H>
-			boost::signals2::connection AddRelativePoseChangedHandler(H &&handler)
-			{ return mRelativeChanged.connect(std::forward<H>(handler)); }
+			//! \param handler A function object with signiture `void (const Pose& oldValue, const Pose& newValue)`.
+			template <typename Handler>
+			boost::signals2::connection AddRelativePoseChangedHandler(Handler &&handler);
 		protected:
 			RelativeMeasurer(const std::shared_ptr<Measurer> &originMeasurer);
 
@@ -37,6 +35,12 @@ namespace Unicorn::Aux::Geolocation
 
 			void UpdateStatus();
 	};
+
+	template <typename Handler>
+	inline boost::signals2::connection RelativeMeasurer::AddRelativePoseChangedHandler(Handler &&handler)
+	{
+		return mRelativeChanged.connect(std::forward<Handler>(handler));
+	}
 }
 
 #endif

@@ -19,19 +19,17 @@ namespace Unicorn::Aux::Input
 		class ActionImpl;
 	}
 
-	/*!
-		\brief ActionSet metadata.
-	*/
+	//! \brief ActionSet metadata.
 	struct ActionSetInfo
 	{
 		Utils::Text::utf8 Name;
-		uint32_t OpenxrPriority;
+		uint32_t OpenxrPriority;	//!< Analogous to priority field in OpenXR XrActionSetCreateInfo.
 	};
 
 	/*!
 		\brief Represents a set of action that are provided at once.
 
-		This is similar to OpenXR's XrActionSet.
+		This is analogous to OpenXR's XrActionSet.
 	*/
 	class ActionSet
 	{

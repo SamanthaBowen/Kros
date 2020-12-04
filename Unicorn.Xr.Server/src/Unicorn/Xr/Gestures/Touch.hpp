@@ -13,9 +13,7 @@ namespace Unicorn::Xr::Gestures
 	}
 
 	// TODO: Have Pointing, Touch, Push, and maybe others inherit from PropagatingGesture.
-	/*!
-		\brief Represents a touch gesture.
-	*/
+	//! \brief Represents a touch gesture.
 	class Touch :
 		public Gesture
 	{
@@ -24,11 +22,9 @@ namespace Unicorn::Xr::Gestures
 		public:
 			std::optional<Geometry::Sphere> GetSphereRelativeTo(Geometry::Space space) const;
 
+			//! \param handler A function object with signiture `void (const std::optional<Sphere>& oldValue, const std::optional<Sphere>& newValue)`.
 			template <typename Handler>
-			boost::signals2::connection AddSphereChangedHandler
-			(
-				const Geometry::Space &base, Handler &&handler
-			);
+			boost::signals2::connection AddSphereChangedHandler(const Geometry::Space &base, Handler &&handler);
 		protected:
 			Geometry::Space mSpace;
 			Geometry::Sphere mSphere;

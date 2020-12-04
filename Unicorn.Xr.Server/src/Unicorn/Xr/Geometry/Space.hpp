@@ -20,18 +20,14 @@ namespace Unicorn::Xr::Geometry
 		If Space does need to heed special relativity, does that make this unsuited for video games?
 	*/
 
-	/*!
-		\brief Represents a frame of reference in 3D space that can be compared with other Spaces.
-	*/
+	//! \brief Represents a Pose with a frame of reference in 3D space that can be compared with other Spaces.
 	class Space
 	{
 		friend SpaceOrigin;
 		friend detail::SpaceRelationVariable;
 
 		public:
-			/*!
-				\brief Construct a disassociated Space that has no relation to any Space (including itself).
-			*/
+			//! \brief Construct a disassociated Space that has no relation to any Space (including itself).
 			Space();
 
 			Space(const Space &other);
@@ -47,9 +43,7 @@ namespace Unicorn::Xr::Geometry
 			Space &operator =(const Space &rhs);
 			Space &operator =(Space &&rhs);
 
-			/*!
-				\brief Get a Space that shares the same frame of reference as this, but offset by the given Pose.
-			*/
+			//! \brief Get a Space that shares the same frame of reference as this, but offset by the given Pose.
 			Space OffsetBy(const Pose &offset) const;
 
 			/*!
@@ -59,29 +53,27 @@ namespace Unicorn::Xr::Geometry
 			*/
 			SpaceRelation RelativeTo(const Space &base) const;	// TODO: Rename to GetRelation?
 
-			/*!
-				\brief Get the current Pose (if available) of this relative to the given base Space.
-			*/
+			//! \brief Get the current Pose (if available) of this relative to the given base Space.
 			std::optional<Pose> GetRelationPose(const Space &base) const;
 
-			/*!
-				\brief Get the current position (if available) of this relative to the given base Space.
-			*/
+			//! \brief Get the current position (if available) of this relative to the given base Space.
 			std::optional<boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3>> GetRelationPosition(const Space &base) const;
 
-			/*!
-				\brief Get the current orientation (if available) of this relative to the given base Space.
-			*/
+			//! \brief Get the current orientation (if available) of this relative to the given base Space.
 			std::optional<boost::qvm::quat<double>> GetRelationOrientation(const Space &base) const;
 
 			/*!
 				\brief Add a handler for the event that occurs when the relation between this and the given base Space changes.
+
+				\param handler A function object with the signiture `void (const SpaceRelation &oldValue, const SpaceRelation &newValue)`.
 			*/
 			template <typename Handler>
 			boost::signals2::connection AddRelationChangedHandler(const Space &base, Handler &&handler) const;
 
 			/*!
 				\brief Add a handler for the event that occurs when the Pose of this relative to the given base Space changes.
+
+				\param handler A function object with the signiture `void (const std::optional<Pose> &oldValue, const std::optional<Pose> &newValue)`.
 			*/
 			template <typename Handler>
 			boost::signals2::connection AddRelativePoseChangedHandler(const Space &base, Handler &&handler) const;

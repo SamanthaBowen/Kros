@@ -18,7 +18,7 @@ namespace Unicorn::Aux::Geolocation
 			const Ecef &mean() const;
 
 			/*!
-				Get the covariance matrix.
+				\brief Get the covariance matrix.
 
 				Each element is in meters^2.
 

@@ -25,6 +25,7 @@ namespace Unicorn::Utils::Text
 	// TODO: utf8_view, utf16_view, and utf32_view?
 
 	/*!
+		\ingroup Unicorn_Cpp_Utils
 		\brief An explicitly UTF-8 string that can be implicitly converted to other encodings.
 
 		This is the recommended type for all basic text throughout library APIs and program usage.
@@ -57,7 +58,10 @@ namespace Unicorn::Utils::Text
 					utf8_view get_character() const;	//!< The current character at this text iterator.
 					utf8_view get_line() const;			//!< The current line of text at this text iterator.
 
+					//! \brief Offset this iterator by the given segment type and segment count.
 					text_iterator &offset(segment_type type, ssize_t amount);
+
+					//! \brief Align this iterator to the begining of the current segment of the given type.
 					text_iterator &align(segment_type type);
 
 					size_t get_codeunit_index() const;	//!< The codeunit index of this text iterator.
@@ -72,40 +76,35 @@ namespace Unicorn::Utils::Text
 					text_iterator(const std::string *str, std::string::size_type codeUnitIndex);
 			};
 
-			template <size_t N>
-			utf8(const char (&data)[N]) :
-				text_base(data)
-			{
-			}
-
-			template <typename Itr>
-			utf8(Itr first, Itr last) :
-				text_base(std::forward<Itr>(first), std::forward<Itr>(last))
-			{
-			}
-
 			utf8() = default;
 			utf8(const utf8 &obj) = default;
 			utf8(utf8 &&obj) = default;
 
-			utf8(const utf8_view &other);			//!< \brief Copy Construct from UTF-8 String View
-			utf8(const std::string_view &data);		//!< \brief Copy Construct from Basic char String View (assumes each char is a UTF-8 code unit)
-			utf8(const std::string &data);			//!< \brief Copy Construct from Basic char String (assumes each char is a UTF-8 code unit)
-			utf8(std::string &&data);				//!< \brief Move Construct from Basic char String (assumes each char is a UTF-8 code unit)
-			utf8(const utf16 &u16);					//!< \brief Implicit Convert from UTF-16
-			utf8(const utf32 &u32);					//!< \brief Implicit Convert from UTF-32
+			utf8(const utf8_view &other);			//!< Copy Construct from UTF-8 String View
+			utf8(const std::string_view &data);		//!< Copy Construct from Basic char String View (assumes each char is a UTF-8 code unit)
+			utf8(const std::string &data);			//!< Copy Construct from Basic char String (assumes each char is a UTF-8 code unit)
+			utf8(std::string &&data);				//!< Move Construct from Basic char String (assumes each char is a UTF-8 code unit)
+			utf8(const utf16 &u16);					//!< Implicit Convert from UTF-16
+			utf8(const utf32 &u32);					//!< Implicit Convert from UTF-32
 			utf8(std::initializer_list<char> l);
 			utf8(const char *s, size_t count);
 			utf8(const char *s);
 			utf8(const utf8::text_iterator &begin, const utf8::text_iterator &end);
 			utf8(utf8::text_iterator &&begin, utf8::text_iterator &&end);
 
+			//! \brief Construct or implicit cast from null-terminated string literal.
+			template <size_t N>
+			utf8(const char (&data)[N]);
+
+			template <typename Itr>
+			utf8(Itr first, Itr last);
+
 			operator utf8_view() const;
 
 			utf8 &operator=(const utf8 &rhs) = default;
 			utf8 &operator=(utf8 &&rhs) = default;
 
-			size_t length(segment_type segmentType) const;
+			size_t length(segment_type segmentType) const;	//!< Get the number of segments of the given segment type.
 			text_iterator begin() const;
 			text_iterator end() const;
 			utf8 substr(const text_iterator &first, const text_iterator &last) const;
@@ -493,6 +492,18 @@ namespace Unicorn::Utils::Text
 
 	inline utf8::utf8(utf8::text_iterator &&begin, utf8::text_iterator &&end) :
 		utf8(begin.mStr->data() + begin.mCodeUnitIndex, end.mStr->data() + end.mCodeUnitIndex)
+	{
+	}
+
+	template <size_t N>
+	inline utf8::utf8(const char (&data)[N]) :
+		text_base(data)
+	{
+	}
+
+	template <typename Itr>
+	inline utf8::utf8(Itr first, Itr last) :
+		text_base(std::forward<Itr>(first), std::forward<Itr>(last))
 	{
 	}
 

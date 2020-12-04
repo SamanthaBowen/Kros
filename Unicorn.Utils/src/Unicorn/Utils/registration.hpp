@@ -25,6 +25,7 @@ namespace Unicorn::Utils
 	}
 
 	/*!
+		\ingroup Unicorn_Cpp_Utils
 		\brief An object that maintains a key's membership within a registry.
 
 		This uses RAII, where the key is removed when the last registration of the key is destructed.

@@ -26,7 +26,7 @@ namespace Unicorn::Xr::Reference
 		*/
 
 		/*!
-			\brief Reference information about average human height, measured by
+			\brief %Reference information about average human height, measured by
 			United States (US) CDC (Centers for Disease Control) and
 			US NASA.
 
@@ -51,8 +51,10 @@ namespace Unicorn::Xr::Reference
 
 		// https://msis.jsc.nasa.gov/sections/section03.htm
 
+		//! \brief %Reference metrics about the human head.
 		namespace Head
 		{
+			//! \brief The width between the left and right sides of the human head.
 			namespace Breadth
 			{
 				constexpr auto cFemale5p	= 14.4*cm;
@@ -64,6 +66,7 @@ namespace Unicorn::Xr::Reference
 				constexpr auto cRoughAvg = (cFemale50p + cMale50p)/2;	//!< Average of 50-percentile value of women and 50-percentile of men.
 			}
 
+			//! \brief The length between the front and back of the human head.
 			namespace Length
 			{
 				constexpr auto cFemale50p = 18.2*cm;
@@ -75,7 +78,7 @@ namespace Unicorn::Xr::Reference
 		}
 
 		/*!
-			\brief Reference information about average human shoulder-to-shoulder-breadth, measured by US NASA.
+			\brief %Reference information about average human shoulder-to-shoulder-breadth, measured by US NASA.
 
 			US NASA values can be found at https://msis.jsc.nasa.gov/sections/section03.htm.
 		*/
@@ -90,6 +93,7 @@ namespace Unicorn::Xr::Reference
 			constexpr auto cRoughAvg = (cFemale95p + cMale5p)/2;	//!< Average of 95-percentile value of women and 5-percentile of men.
 		}
 
+		//! \brief Depth from the front of the chest to the back of the body.
 		namespace BustDepth
 		{
 			constexpr auto cFemale5p = 17.4*cm;
@@ -101,9 +105,7 @@ namespace Unicorn::Xr::Reference
 			constexpr auto cRoughAvg = (cFemale95p + cMale5p)/2;	//!< Average of 95-percentile value of women and 5-percentile of men.
 		}
 
-		/*!
-			\brief Reference information about average human length from the bottom of the neck to the waist.
-		*/
+		//! \brief %Reference information about average human length from the bottom of the neck to the waist.
 		namespace BackWaistLength
 		{
 			constexpr auto cFemale5p	= 35.2*cm;
@@ -115,8 +117,10 @@ namespace Unicorn::Xr::Reference
 			constexpr auto cRoughAvg = (cFemale95p + cMale5p)/2;	//!< Average of 95-percentile value of women and 5-percentile of men.
 		}
 
+		//! \brief %Reference metrics about the human hip.
 		namespace Hip
 		{
+			//! \brief Breadth from the left and right sides of the hip.
 			namespace Breadth
 			{
 				constexpr auto cFemale5p = 30.5*cm;
@@ -128,6 +132,7 @@ namespace Unicorn::Xr::Reference
 			}
 		}
 
+		//! \brief Maximum reach from the back of the body to the tip of a thumb.
 		namespace ThumbTipReach
 		{
 			constexpr auto cFemale5p = 65.2*cm;

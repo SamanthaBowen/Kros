@@ -19,9 +19,7 @@ namespace Unicorn::Aux::Input
 		class ActionSetImpl;
 	}
 
-	/*!
-		\brief Action metadata.
-	*/
+	//! \brief Action metadata.
 	struct ActionInfo
 	{
 		Utils::Text::utf8 Name;
@@ -37,6 +35,11 @@ namespace Unicorn::Aux::Input
 	template <typename T = void>
 	class Action;
 
+	/*!
+		\brief Void specialization of Action where void represents an unknown type.
+
+		Since the value type is treated as unknown, this also serves as a base class of all Actions.
+	*/
 	template <>
 	class Action<void>
 	{
@@ -54,9 +57,7 @@ namespace Unicorn::Aux::Input
 			ActionSet GetActionSet() const;
 			const Utils::Text::utf8 &GetId() const;
 
-			/*!
-				\brief Get the action value type.
-			*/
+			//! \brief Get the action value type.
 			std::type_index GetType() const;
 
 			const ActionInfo &GetInfo() const;
@@ -77,21 +78,15 @@ namespace Unicorn::Aux::Input
 			Action(const detail::ActionImpl *impl);
 	};
 
-	/*!
-		\brief Action that is performed through a variable.
-	*/
+	//! \brief Action that is performed through a variable.
 	template <typename T>
 	using VariableAction = Action<std::shared_ptr<Variable<T>>>;
 
-	/*!
-		\brief Action that is presented to the user through an event provider (e.g. caps lock indicator).
-	*/
+	//! \brief Action that is presented to the user through an event provider (e.g. caps lock indicator).
 	template <typename T>
 	using OutSignalAction = Action<std::shared_ptr<OutSignal<T>>>;
 
-	/*!
-		\brief Action that is performed by the user through an event (e.g. input text action).
-	*/
+	//! \brief Action that is performed by the user through an event (e.g. input text action).
 	template <typename T>
 	using InSignalAction = Action<std::shared_ptr<InSignal<T>>>;
 

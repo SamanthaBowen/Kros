@@ -8,9 +8,7 @@
 
 namespace Unicorn::Xr::Gestures
 {
-	/*!
-		\brief Describes a grab state with a sphere and orientation.
-	*/
+	//! \brief Describes a grab state with a sphere and orientation.
 	class GrabInfo
 	{
 		public:
@@ -23,7 +21,10 @@ namespace Unicorn::Xr::Gestures
 			Geometry::Sphere GetSphere() const;
 			boost::qvm::quat<double> GetOrientation() const;
 
+			//! \brief Get the Pose with the position of the sphere and this GrabInfo's orientation.
 			Pose GetPose() const;
+
+			//! \brief Get the radius of the sphere.
 			Geometry::Length GetRadius() const;
 		private:
 			Geometry::Sphere mSphere;

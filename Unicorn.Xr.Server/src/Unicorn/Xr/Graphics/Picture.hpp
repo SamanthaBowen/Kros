@@ -13,9 +13,7 @@ namespace Unicorn::Xr::Graphics
 {
 	class RasterPicture;
 
-	/*!
-		\brief Base class of pictures that are either rasterized, or can be rasterized.
-	*/
+	//! \brief Base class of pictures that are either rasterized, or can be rasterized.
 	class Picture
 	{
 		protected:
@@ -26,9 +24,7 @@ namespace Unicorn::Xr::Graphics
 
 			virtual std::optional<boost::qvm::vec<Length, 2>> GetPhysicalSize() const = 0;
 
-			/*!
-				\brief Generate a rasterized picture at at least the given pixel density.
-			*/
+			//! \brief Generate a rasterized picture at at least the given pixel density.
 			virtual std::shared_ptr<RasterPicture> Rasterize(Density minimumPixelDensity) const = 0;
 	};
 }

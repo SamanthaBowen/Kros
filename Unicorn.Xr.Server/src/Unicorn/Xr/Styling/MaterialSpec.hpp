@@ -16,9 +16,9 @@ namespace Unicorn::Xr::Styling
 	enum MaterialSpecOption
 	{
 		Unspecified,
-		Inherit,
-		Foreground,
-		Background,
+		Inherit,		//!< Inherit effective value from parent.
+		Foreground,		//!< Use BackgroundMaterial from the ModelStyle.
+		Background,		//!< Use Material from the ModelStyle.
 	};
 	
 	//! \brief Specification of Material.

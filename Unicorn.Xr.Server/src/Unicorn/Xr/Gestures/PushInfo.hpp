@@ -8,9 +8,7 @@
 
 namespace Unicorn::Xr::Gestures
 {
-	/*!
-		\brief Describes a push state with a box and direction.
-	*/
+	//! \brief Describes a push state with a box and direction.
 	class PushInfo
 	{
 		public:
@@ -21,6 +19,8 @@ namespace Unicorn::Xr::Gestures
 
 			Geometry::Box GetBox() const;
 			boost::qvm::vec<double, 3> GetDirection() const;
+
+			//! \brief Get the Pose of the box.
 			Pose GetPose() const;
 		private:
 			Geometry::Box mBox;

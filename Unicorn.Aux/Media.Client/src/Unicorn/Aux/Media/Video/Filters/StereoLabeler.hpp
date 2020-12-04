@@ -19,6 +19,7 @@ namespace Unicorn::Aux::Media::Video::Filters
 		public SimpleConverter<Frame, Frame>
 	{
 		public:
+			//! \param encoding Destination encoding.
 			StereoLabeler(StereoEncoding encoding);
 			virtual ~StereoLabeler() = default;
 

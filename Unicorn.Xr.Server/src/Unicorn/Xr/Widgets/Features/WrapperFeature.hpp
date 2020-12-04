@@ -5,7 +5,12 @@
 
 namespace Unicorn::Xr::Widgets::Features
 {
-	//! \brief A Feature that conveniently wraps a single Widget.
+	/*!
+		\brief A Feature that conveniently wraps a single Widget.
+
+		\tparam T The Feature value type.
+		\tparam W The inner Widget type.
+	*/
 	template <typename T, typename W>
 	class WrapperFeature :
 		public Feature<T>

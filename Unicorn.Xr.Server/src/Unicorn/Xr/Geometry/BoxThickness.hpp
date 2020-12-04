@@ -11,21 +11,25 @@
 
 namespace Unicorn::Xr::Geometry
 {
-	/*!
-		\brief Describes a thickness length for each side of a 3D box.
-	*/
+	//! \brief Describes a thickness length for each side of a 3D box.
 	struct BoxThickness
 	{
+		//! \brief The thickness of the negative and positive side of each axis.
 		boost::qvm::vec<std::pair<Length, Length>, 3> Values;
 
+		//! \brief Construct with zero thickness on each side.
 		BoxThickness();
+
 		BoxThickness(const Styling::BoxThickness &other);
 		explicit BoxThickness(const boost::qvm::vec<std::pair<Length, Length>, 3> &values);
 		
 		BoxThickness &operator +=(const BoxThickness &rhs);
 		BoxThickness operator +(const BoxThickness &rhs) const;
 		
+		//! \brief Get the offset of the center of a box caused by padding of this thickness.
 		boost::qvm::vec<Length, 3> GetCenterDelta() const;
+
+		//! \brief Get the difference of the size of a box caused by padding of this thickness.
 		boost::qvm::vec<Length, 3> GetSizeDelta() const;
 	};
 	

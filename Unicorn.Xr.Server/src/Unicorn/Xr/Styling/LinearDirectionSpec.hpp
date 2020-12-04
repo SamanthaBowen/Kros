@@ -13,8 +13,8 @@ namespace Unicorn::Xr::Styling
 			static const LinearDirectionSpec Unspecified;
 			static constexpr LinearDirection Negative	= LinearDirection::Negative;
 			static constexpr LinearDirection Positive	= LinearDirection::Positive;
-			static const LinearDirectionSpec Backward;
-			static const LinearDirectionSpec Forward;
+			static const LinearDirectionSpec Backward;	//!< Opposite of the axis' direction according to the Flow.
+			static const LinearDirectionSpec Forward;	//!< In the axis' direction according to the Flow.
 			
 			constexpr LinearDirectionSpec();
 			constexpr LinearDirectionSpec(LinearDirection linearDirection);

@@ -17,9 +17,7 @@ namespace Unicorn::Xr
 		class Widget;
 	}
 
-	/*!
-		\brief Base class of Entities that can be styled by the programmer.
-	*/
+	//! \brief Base class of Entities that can be styled by the programmer.
 	class StylableEntity :
 		public Entity
 	{
@@ -32,14 +30,25 @@ namespace Unicorn::Xr
 
 			virtual ~StylableEntity() = default;
 			
+			//! \brief Get the style specification set by the programmer.
 			const Styling::StyleSpec &GetSpecifiedStyle() const;
+
+			//! \brief Set the style specification set by the programmer.
 			void SetSpecifiedStyle(Styling::StyleSpec style);
+
+			/*!
+				\brief Get the computed Style.
+
+				The effective Style is computed from this Entity's style specification, this Entity's type, and any applicable Stylesheets.
+			*/
 			virtual Styling::Style GetEffectiveStyle() const override final;
-			bool GetHasStyleTag(Styling::StyleTag tag) const;
+
+			// TODO: Should this not cascade style tags?
+			bool GetHasStyleTag(Styling::StyleTag tag) const;	//!< Get whether the given style tag is set in the style specification.
 			
+			//! \param handler A function object with signiture `void (const Styling::Style &oldValue, const Styling::Style &newValue)`.
 			template <typename Handler>
-			boost::signals2::connection AddEffectiveStyleChangedHandler(Handler &&handler)
-			{ return mStyleEffectiveChanged.connect(std::forward<Handler>(handler)); }
+			boost::signals2::connection AddEffectiveStyleChangedHandler(Handler &&handler);
 		protected:
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) {}
 		private:
@@ -51,6 +60,12 @@ namespace Unicorn::Xr
 
 			virtual void UpdateEffectiveStyle() override final;
 	};
+
+	template <typename Handler>
+	inline boost::signals2::connection StylableEntity::AddEffectiveStyleChangedHandler(Handler &&handler)
+	{
+		return mStyleEffectiveChanged.connect(std::forward<Handler>(handler));
+	}
 }
 
 #endif

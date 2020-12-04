@@ -14,7 +14,7 @@ namespace Unicorn::Xr::Styling
 	/*!
 		\brief A tag attached to and removed from a StylableEntity based on its state.
 
-		This is similar to CSS's pseudo-class.
+		This is analogous to CSS's pseudo-class.
 	*/
 	enum class StylePseudoTag
 	{
@@ -58,6 +58,7 @@ namespace Unicorn::Xr::Styling
 		}
 	}
 	
+	//! \brief Represents a switch that toggles one or more StylePseudoTags within a Widget.
 	template <size_t N = 1>
 	class StylePseudoTagSwitch;
 	

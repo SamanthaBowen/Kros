@@ -15,10 +15,28 @@ namespace Unicorn::Aux::Media
 			std::shared_ptr<SinkPin> GetSinkPin();
 			std::shared_ptr<SourcePin> GetSourcePin();
 
+			/*!
+				\brief Connect a source to this node's sink pin.
+				\returns This node's source pin.
+			*/
 			std::shared_ptr<SourcePin> Connect(Source &source);
+
+			/*!
+				\brief Connect a source to this node's sink pin.
+				\returns This node's source pin.
+			*/
 			std::shared_ptr<SourcePin> Connect(const std::shared_ptr<Source> &source);
+
+			/*!
+				\brief Connect a source to this node's sink pin.
+				\returns This node's source pin.
+			*/
 			std::shared_ptr<SourcePin> Connect(const std::shared_ptr<SourcePin> &source);
+
+			//! \brief Connect a source to this node's sink pin and open a stream from this node's source pin.
 			std::unique_ptr<InStream> Open(Source &source);
+
+			//! \brief Connect a source to this node's sink pin and open a stream from this node's source pin.
 			std::unique_ptr<InStream> Open(const std::shared_ptr<SourcePin> &source);
 		protected:
 			Filter();

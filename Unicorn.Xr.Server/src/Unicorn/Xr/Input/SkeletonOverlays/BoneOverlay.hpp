@@ -12,9 +12,7 @@ namespace Unicorn::Xr::detail::Parts
 
 namespace Unicorn::Xr::Input::SkeletonOverlays
 {
-	/*!
-		\brief Entity to represent a skeleton Bone.
-	*/
+	//! \brief Entity to represent a skeleton Bone.
 	class BoneOverlay :
 		public StylableEntity
 	{

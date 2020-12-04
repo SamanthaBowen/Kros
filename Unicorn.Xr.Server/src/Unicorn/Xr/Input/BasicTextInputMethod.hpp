@@ -17,9 +17,7 @@ namespace Unicorn::Xr::Input
 	class NormalKeyBehavior;
 	class CustomModifierKeyBehavior;
 
-	/*!
-		\brief Input Method for text input.
-	*/
+	//! \brief Input Method for text input.
 	class BasicTextInputMethod :
 		public Aux::Input::InputMethod
 	{
@@ -65,15 +63,30 @@ namespace Unicorn::Xr::Input
 				std::shared_ptr<const KeyboardBehavior> behavior
 			);
 
+			/*!
+				\brief Get the current level.
+
+				When no modifiers are applied, the level is 0.
+				When only the Shift modifier is applied, the level is 1.
+				Other modifier keys such as AltGr can affect the level.
+			*/
 			uint8_t GetLevel() const;
+
 			bool GetIsCapsLocked() const;
 			bool GetIsNumLocked() const;
 
+			//! \brief Get whether level modifiers remain active after release until a normal key is pressed.
 			bool GetLevelsSticky() const;
+
+			//! \brief Set whether level modifiers remain active after release until a normal key is pressed.
 			void SetLevelsSticky(bool levelsSticky);
 
+			//! \brief Get the delay before a continued key press is considered a hold.
 			std::chrono::steady_clock::duration GetKeyHoldDelay() const;
+
+			//! \brief Set the delay before a continued key press is considered a hold.
 			void SetKeyHoldDelay(std::chrono::steady_clock::duration keyHoldDelay);
+
 			// TODO: Get and Set KeyHoldRepeatFrequency
 		private:
 			std::shared_ptr<const Widgets::TextCaret> GetCaret();

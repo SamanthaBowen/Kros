@@ -7,9 +7,7 @@
 
 namespace Unicorn::Xr::Layers
 {
-	/*!
-		\brief A virtual reality (VR) Layer where the virtual reality consists of a single color.
-	*/
+	//! \brief A virtual reality (VR) Layer where the virtual reality consists of a single color.
 	class SolidColorLayer :
 		public Layer
 	{

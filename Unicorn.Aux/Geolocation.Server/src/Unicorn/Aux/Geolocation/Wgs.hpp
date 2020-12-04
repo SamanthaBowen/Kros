@@ -23,9 +23,7 @@ namespace Unicorn::Aux::Geolocation
 		Angle Longitude;
 		Length Altitude;
 
-		/*!
-			\brief Construct with uninitialized values.
-		*/
+		//! \brief Construct with uninitialized values.
 		constexpr Wgs();
 
 		constexpr Wgs(const Wgs &obj);

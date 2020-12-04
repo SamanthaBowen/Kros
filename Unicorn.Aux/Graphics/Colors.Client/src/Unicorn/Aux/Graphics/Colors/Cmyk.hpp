@@ -7,7 +7,7 @@
 namespace Unicorn::Aux::Graphics::Colors
 {
 	/*!
-		\brief Represents a color space dependent color encoded as Cyan, Magenta, Yellow, and Key.
+		\brief Represents a color space dependent color encoded as CMYK (Cyan, Magenta, Yellow, and Key).
 
 		For unsigned integer types, channel values range from the minimum value (0) to the maximum value.
 		For floating-point types, channel values fit the range [0, 1].
@@ -31,9 +31,7 @@ namespace Unicorn::Aux::Graphics::Colors
 			};
 		};
 
-		/*!
-			\brief Construct with uninitialized values.
-		*/
+		//! \brief Construct with uninitialized values.
 		constexpr Cmyk() :
 			C(), M(), Y(), K()
 		{
@@ -148,9 +146,7 @@ namespace Unicorn::Aux::Graphics::Colors
 			};
 		};
 
-		/*!
-			\brief Construct with uninitialized values.
-		*/
+		//! \brief Construct with uninitialized values.
 		constexpr Cmyka() :
 			CMYK(), A()
 		{

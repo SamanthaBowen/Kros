@@ -23,19 +23,13 @@ namespace Unicorn::Aux::Geolocation
 		public:
 			using Angle = boost::units::quantity<boost::units::degree::plane_angle>;
 
-			/*!
-				\brief Construct with due north heading, 0° pitch, and 0° roll.
-			*/
+			//! \brief Construct with due north heading, 0° pitch, and 0° roll.
 			CompassOrientation();
 
-			/*!
-				\brief Construct with a rotation quaternion relative to due north heading.
-			*/
+			//! \brief Construct with a rotation quaternion relative to due north heading.
 			explicit CompassOrientation(const boost::qvm::quat<double> &quaternion);
 
-			/*!
-				\brief Construct with the given heading, 0° pitch, and 0° roll.
-			*/
+			//! \brief Construct with the given heading, 0° pitch, and 0° roll.
 			explicit CompassOrientation(Angle heading);
 
 			CompassOrientation(Angle heading, Angle pitch, Angle roll);
@@ -47,9 +41,7 @@ namespace Unicorn::Aux::Geolocation
 			*/
 			operator const boost::qvm::quat<double> &() const;
 
-			/*!
-				\brief Gets the rotation quaternion relative to due north.
-			*/
+			//! \brief Gets the rotation quaternion relative to due north.
 			const boost::qvm::quat<double> &GetQuaternion() const;
 
 			/*!
@@ -59,14 +51,10 @@ namespace Unicorn::Aux::Geolocation
 			*/
 			Angle GetHeading() const;
 
-			/*!
-				\brief Gets the pitch.
-			*/
+			//! \brief Gets the pitch.
 			Angle GetPitch() const;
 
-			/*!
-				\brief Gets the roll.
-			*/
+			//! \brief Gets the roll.
 			Angle GetRoll() const;
 
 			/*!

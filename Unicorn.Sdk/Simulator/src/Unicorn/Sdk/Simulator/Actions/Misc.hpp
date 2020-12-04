@@ -5,6 +5,7 @@
 
 namespace Unicorn::Sdk::Simulator::Actions
 {
+	//! \brief %File %Actions.
 	namespace File
 	{
 		//! \brief Actions available when working with a file resource.
@@ -14,6 +15,7 @@ namespace Unicorn::Sdk::Simulator::Actions
 		extern Aux::Input::InSignalAction<void> SaveAs;	//!< Action taken to save the changed resource at a resource to be specified later.
 	}
 
+	//! \brief %View %Actions.
 	namespace View
 	{
 		//! \brief Actions available when viewing a resource or data.
@@ -24,6 +26,7 @@ namespace Unicorn::Sdk::Simulator::Actions
 		extern Aux::Input::InSignalAction<void> ZoomOut;
 	}
 
+	//! \brief %Connect %Actions.
 	namespace Connect
 	{
 		//! \brief Actions available when working with a communications resource or a sharable resource.

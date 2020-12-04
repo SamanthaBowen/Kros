@@ -7,9 +7,7 @@
 
 namespace Unicorn::Xr::Input::SkeletonOverlays
 {
-	/*!
-		\brief Entity to represent a Skeleton.
-	*/
+	//! \brief Entity to represent a Skeleton.
 	class SkeletonOverlay :
 		public Entity
 	{

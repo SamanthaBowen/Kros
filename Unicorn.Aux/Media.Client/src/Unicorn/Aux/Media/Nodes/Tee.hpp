@@ -17,14 +17,38 @@ namespace Unicorn::Aux::Media::Nodes
 		public Node
 	{
 		public:
+			//! \param outputsCount The number of source pins that this Tee will generate.
 			Tee(size_t outputsCount);
 
 			std::shared_ptr<SinkPin> GetSinkPin();
 			std::shared_ptr<SourcePin> GetSourcePin(size_t index);
 
+			/*!
+				\brief Connect a source to this node's sink pin.
+
+				\returns A list of this node's source pins.
+			*/
 			std::vector<std::shared_ptr<SourcePin>> Connect(Source &source);
+
+			/*!
+				\brief Connect a source to this node's sink pin.
+
+				\returns A list of this node's source pins.
+			*/
 			std::vector<std::shared_ptr<SourcePin>> Connect(const std::shared_ptr<SourcePin> &source);
+
+			/*!
+				\brief Connect a source to this node's sink pin and open streams from this node's source pins.
+
+				\returns A list of streams from this node's source pins.
+			*/
 			std::vector<std::unique_ptr<InStream>> Open(Source &source);
+
+			/*!
+				\brief Connect a source to this node's sink pin and open streams from this node's source pins.
+
+				\returns A list of streams from this node's source pins.
+			*/
 			std::vector<std::unique_ptr<InStream>> Open(const std::shared_ptr<SourcePin> &source);
 		private:
 			std::unique_ptr<SinkPin> mSink;

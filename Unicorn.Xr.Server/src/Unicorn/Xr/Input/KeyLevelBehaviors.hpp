@@ -15,9 +15,7 @@ namespace Unicorn::Xr::Input
 {
 	class NormalKeyBehavior;
 
-	/*!
-		\brief Represents the behavior of a normal keyboard key for a given level (e.g. unshifted, Shifted).
-	*/
+	//! \brief Represents the behavior of a normal keyboard key for a specific level (e.g. unshifted, Shifted).
 	class KeyLevelBehavior
 	{
 		friend class Input::NormalKeyBehavior;
@@ -42,6 +40,7 @@ namespace Unicorn::Xr::Input
 			bool mAlwaysShowsLabel;
 	};
 
+	//! \brief Represents the behavior of a key at a specific level with no function.
 	class KeyLevelNullBehavior :
 		public KeyLevelBehavior
 	{
@@ -51,6 +50,7 @@ namespace Unicorn::Xr::Input
 			virtual void Execute(BasicTextInputMethod::Context &context) const override;
 	};
 
+	//! \brief Represents the behavior of a key at a specific level that inserts a piece of text at the current caret.
 	class KeyLevelInsertBehavior :
 		public KeyLevelBehavior
 	{
@@ -67,6 +67,7 @@ namespace Unicorn::Xr::Input
 			Utils::Text::utf8 mValue;
 	};
 
+	//! \brief Represents the behavior of a key at a specific level that erases text of a given unit in a given direction at the current caret.
 	class KeyLevelEraseBehavior :
 		public KeyLevelBehavior
 	{
@@ -83,6 +84,7 @@ namespace Unicorn::Xr::Input
 			TextUnit mUnit;
 	};
 
+	//! \brief Represents the behavior of a key at a specific level that moves current caret in a given direction by a given unit.
 	class KeyLevelMoveBehavior :
 		public KeyLevelBehavior
 	{
@@ -102,11 +104,14 @@ namespace Unicorn::Xr::Input
 			bool mSelects;
 	};
 
+	// TODO:
+	/*
 	class KeyLevelInsertModeToggleBehavior :
 		public KeyLevelBehavior
 	{
 		// TODO:
 	};
+	*/
 
 	class KeyLevelCustomBehavior :
 		public KeyLevelBehavior

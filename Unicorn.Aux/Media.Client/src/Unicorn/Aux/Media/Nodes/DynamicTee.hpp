@@ -24,7 +24,10 @@ namespace Unicorn::Aux::Media::Nodes
 			std::shared_ptr<SinkPin> GetSinkPin();
 			std::unique_ptr<SourcePin> CreateSourcePin();
 
+			//! \brief Connect a source to this node's sink pin.
 			DynamicTee &Connect(Source &source);
+
+			//! \brief Connect a source to this node's sink pin.
 			DynamicTee &Connect(const std::shared_ptr<SourcePin> &source);
 		private:
 			std::unique_ptr<SinkPin> mSink;

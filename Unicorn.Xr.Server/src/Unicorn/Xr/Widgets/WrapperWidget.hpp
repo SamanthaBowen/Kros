@@ -5,6 +5,11 @@
 
 namespace Unicorn::Xr::Widgets
 {
+	/*!
+		\brief A Widget that wraps an inner Widget.
+
+		\tparam W The inner Widget type.
+	*/
 	template <typename W>
 	class WrapperWidget :
 		public Widget

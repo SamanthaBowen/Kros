@@ -5,11 +5,10 @@
 
 namespace Unicorn::Xr::Reference
 {
+	//! \brief Reference Papers Sizes
 	namespace Papers
 	{
-		/*!
-			ISO 216 A4 Paper Size
-		*/
+		//! \brief ISO 216 A4 Paper Size
 		namespace IsoA4
 		{
 			constexpr auto Width = 210*mm;

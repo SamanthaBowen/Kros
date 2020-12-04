@@ -5,6 +5,7 @@
 
 namespace Unicorn::Xr::Widgets
 {
+	//! \brief Serves as the "filling" of a Slider representing the magnitude of a scalar value or the length of a range value.
 	class SliderFilling :
 		public detail::SliderControl
 	{

@@ -40,6 +40,7 @@ namespace Unicorn::Utils
 	}
 	
 	/*!
+		\ingroup Unicorn_Cpp_Utils
 		\brief Represents a slice of an array created using a slice.
 	*/
 	template <typename T>

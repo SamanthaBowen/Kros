@@ -16,6 +16,7 @@ namespace Unicorn::Utils
 	// TODO: Deduce common base?
 
 	/*!
+		\ingroup Unicorn_Cpp_Utils
 		\brief Similar to `std::variant`, but where all options must inherit from a common base.
 
 		\tparam Base The base type of objects to be contained.

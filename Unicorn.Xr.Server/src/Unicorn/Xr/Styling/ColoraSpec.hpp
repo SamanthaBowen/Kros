@@ -22,17 +22,15 @@ namespace Unicorn::Xr::Styling
 		Text,		//!< Use TextColor from ColorStyle.
 	};
 
-	/*!
-		\brief Pairs a ColoraSpecReference with some computation operations.
-	*/
+	//! \brief Pairs a ColoraSpecReference with a RGB (red, green, blue) color multiplier and an alpha (opacity) multiplier.
 	class ColoraSpecReferenceComputation
 	{
 		public:
-			static constexpr ColoraSpecReference Inherit = ColoraSpecReference::Inherit;
-			static constexpr ColoraSpecReference Foreground = ColoraSpecReference::Foreground;
-			static constexpr ColoraSpecReference Background = ColoraSpecReference::Background;
-			static constexpr ColoraSpecReference Accent = ColoraSpecReference::Accent;
-			static constexpr ColoraSpecReference Text = ColoraSpecReference::Text;
+			static constexpr ColoraSpecReference Inherit =		ColoraSpecReference::Inherit;
+			static constexpr ColoraSpecReference Foreground =	ColoraSpecReference::Foreground;
+			static constexpr ColoraSpecReference Background =	ColoraSpecReference::Background;
+			static constexpr ColoraSpecReference Accent =		ColoraSpecReference::Accent;
+			static constexpr ColoraSpecReference Text =			ColoraSpecReference::Text;
 
 			constexpr ColoraSpecReferenceComputation(ColoraSpecReference reference);
 			explicit constexpr ColoraSpecReferenceComputation(ColoraSpecReference reference, double multiplier);
@@ -60,16 +58,18 @@ namespace Unicorn::Xr::Styling
 	
 	/*!
 		\brief Represents a specification of a color with alpha channel.
+
+		The computed value type is \ref Aux::Graphics::Colors::Colora "Colora".
 	*/
 	class ColoraSpec
 	{
 		public:
-			static constexpr ColoraSpecOption Unspecified = ColoraSpecOption::Unspecified;
-			static constexpr ColoraSpecReference Inherit = ColoraSpecReference::Inherit;
-			static constexpr ColoraSpecReference Foreground = ColoraSpecReference::Foreground;
-			static constexpr ColoraSpecReference Background = ColoraSpecReference::Background;
-			static constexpr ColoraSpecReference Accent = ColoraSpecReference::Accent;
-			static constexpr ColoraSpecReference Text = ColoraSpecReference::Text;
+			static constexpr ColoraSpecOption Unspecified =		ColoraSpecOption::Unspecified;
+			static constexpr ColoraSpecReference Inherit =		ColoraSpecReference::Inherit;
+			static constexpr ColoraSpecReference Foreground =	ColoraSpecReference::Foreground;
+			static constexpr ColoraSpecReference Background =	ColoraSpecReference::Background;
+			static constexpr ColoraSpecReference Accent =		ColoraSpecReference::Accent;
+			static constexpr ColoraSpecReference Text =			ColoraSpecReference::Text;
 			
 			constexpr ColoraSpec();
 			constexpr ColoraSpec(ColoraSpecOption other);

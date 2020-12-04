@@ -29,6 +29,11 @@ namespace Unicorn::Aux::Input
 	template <typename T>
 	class Path;
 
+	/*!
+		\brief Void specialization of Component where void represents an unknown type.
+
+		Since the value type is treated as unknown, this also serves as a base class of all Components.
+	*/
 	template <>
 	class Component<void>
 	{
@@ -47,9 +52,7 @@ namespace Unicorn::Aux::Input
 
 			const Utils::Id &GetId() const;
 
-			/*!
-				\brief Get the Component value type (or void if not applicable).
-			*/
+			//! \brief Get the Component value type (or void if not applicable).
 			std::type_index GetType() const;
 
 			const ComponentInfo &GetInfo() const;
@@ -73,15 +76,11 @@ namespace Unicorn::Aux::Input
 			Component(const detail::ComponentImpl *impl);
 	};
 
-	/*!
-		\brief Input component that identifies a stored variable input (e.g. clicked).
-	*/
+	//! \brief Input or output component that identifies a stored variable input (e.g. clicked).
 	template <typename T>
 	using VariableComponent = Component<std::shared_ptr<Variable<T>>>;
 
-	/*!
-		\brief Input component that identifies an event input (e.g. scroll up).
-	*/
+	//! \brief Input component that identifies an event input (e.g. scroll up).
 	template <typename T>
 	using InSignalComponent = Component<std::shared_ptr<InSignal<T>>>;
 

@@ -7,6 +7,7 @@
 
 namespace Unicorn::Xr::Widgets
 {
+	//! \brief A contiguous piece of the TextSelection.
 	class TextSelectionSpan :
 		public Widget
 	{

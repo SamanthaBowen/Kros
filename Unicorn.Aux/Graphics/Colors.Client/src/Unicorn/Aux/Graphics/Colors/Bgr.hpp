@@ -7,7 +7,7 @@
 namespace Unicorn::Aux::Graphics::Colors
 {
 	/*!
-		\brief Represents a color space dependent color encoded as Blue, Green, and Red.
+		\brief Represents a color space dependent color encoded as BGR (Blue, Green, and Red).
 
 		For unsigned integer types, channel values range from the minimum value (0) to the maximum value.
 		For floating-point types, channel values fit the range [0, 1].
@@ -30,9 +30,7 @@ namespace Unicorn::Aux::Graphics::Colors
 			};
 		};
 
-		/*!
-			\brief Construct with uninitialized values.
-		*/
+		//! \brief Construct with uninitialized values.
 		constexpr Bgr();
 
 		/*!
@@ -161,9 +159,7 @@ namespace Unicorn::Aux::Graphics::Colors
 			};
 		};
 
-		/*!
-			\brief Construct with uninitialized values.
-		*/
+		//! \brief Construct with uninitialized values.
 		constexpr Bgra();
 
 		/*!

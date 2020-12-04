@@ -4,6 +4,7 @@
 namespace Unicorn::Utils::Text
 {
 	/*!
+		\ingroup Unicorn_Cpp_Utils
 		\brief The type of text segments.
 	*/
 	enum class segment_type

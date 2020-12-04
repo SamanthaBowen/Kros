@@ -27,6 +27,7 @@ namespace Unicorn::Xr
 	class Root :
 		public StylableEntity
 	{
+		friend Xr::Entity;
 		friend Layers::UiLayer;
 		friend Widgets::LayerPreview;
 
@@ -46,13 +47,15 @@ namespace Unicorn::Xr
 			virtual std::shared_ptr<Styling::Stylesheet> GetSpecifiedStylesheet() const override final;
 			void SetSpecifiedStylesheet(std::shared_ptr<Styling::Stylesheet> stylesheet);
 			//virtual Styling::Style GetEffectiveStyle() const override final;
-			
+
+			//! \brief Process a gesture and check for propogation and targeting for this and all its children.
+			void InjectGesture(std::shared_ptr<Gestures::Gesture> gesture);
+
+		// HACK: This should not be public. In fact, detail::Theme should be merged with Styling.
+		public:
+			//! \brief Get the detail::Theme associated with this entity.
 			const detail::Theme &GetTheme() const;
 
-			/*!
-				\brief Process a gesture and check for propogation and targeting for this and all its children.
-			*/
-			void InjectGesture(std::shared_ptr<Gestures::Gesture> gesture);
 		private:
 			std::shared_ptr<Styling::Stylesheet> mStylesheetSpecified;
 			detail::Theme mTheme;

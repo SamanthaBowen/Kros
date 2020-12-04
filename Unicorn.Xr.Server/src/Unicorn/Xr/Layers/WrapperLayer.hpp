@@ -9,6 +9,8 @@ namespace Unicorn::Xr::Layers
 {
 	/*!
 		\brief A wrapper for an inner Layer that can be changed at runtime.
+
+		This is useful for reserving a slot in a Viewer's Layer list that can be filled and swapped later without direct access to the Viewer.
 	*/
 	class WrapperLayer :
 		public Layer

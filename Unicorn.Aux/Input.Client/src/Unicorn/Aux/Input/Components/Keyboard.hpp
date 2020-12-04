@@ -3,6 +3,7 @@
 
 #include "Unicorn/Aux/Input/Component.hpp"
 
+//! \brief %Keyboard %Components.
 namespace Unicorn::Aux::Input::Components::Keyboard
 {
 	extern Component<void> A;	//!< Addresses alphabetic key labeled "A".

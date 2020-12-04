@@ -35,9 +35,7 @@ namespace Unicorn::Xr
 			class Container;
 		}
 
-		/*!
-			\brief Base class of user control Entities that can react to user gestures and input.
-		*/
+		//! \brief Base class of user control Entities that can react to user gestures and input.
 		class Widget :
 			public StylableEntity
 		{
@@ -56,6 +54,11 @@ namespace Unicorn::Xr
 				Containers::Container *GetContainer();
 				const Containers::Container *GetContainer() const;
 
+				/*!
+					\brief Set the pose of this Widget within its parent.
+
+					If this Widget is inside a Container, an exception will be thrown unless Container.GetWidgetProgrammerMovable() is true.
+				*/
 				void SetPose(const Pose &pose);
 				void SetPose(const boost::qvm::vec<Geometry::Length, 3> position);
 				void SetPose(Geometry::Length x, Geometry::Length y, Geometry::Length z);
@@ -71,17 +74,21 @@ namespace Unicorn::Xr
 				void SetOrientation(const boost::qvm::quat<double> &orientation);
 				void SetAbsoluteOrientation(const boost::qvm::quat<double> &orientation);
 
-				const boost::qvm::vec<Geometry::Length, 3> &GetSize() const;			//!< \return This widgets's size.
-				void SetSize(const boost::qvm::vec<Geometry::Length, 3> &size);		//!< \brief Set this widgets's size.
+				const boost::qvm::vec<Geometry::Length, 3> &GetSize() const;							//!< \brief Get this widgets's size.
+				void SetSize(const boost::qvm::vec<Geometry::Length, 3> &size);							//!< \brief Set this widgets's size.
 				void SetSize(Geometry::Length width, Geometry::Length height, Geometry::Length depth);	//!< \brief Set this widgets's size.
 				// TODO: ? void SetSize(double width, double height, double depth);	//!< \brief Set this widgets's size.
 
-				template <typename Func>
-				boost::signals2::connection AddSizeChangedHandler(Func &&func) { return mSizeChanged.connect(func); }
-				template <typename Func>
-				void RemoveSizeChangedHandler(Func &&func) { mSizeChanged.disconnect(func); }
+				/*!
+					\param handler A function object with signiture `void (const boost::qvm::vec<Geometry::Length, 3>& oldValue, const boost::qvm::vec<Geometry::Length, 3>& newValue)`.
+				*/
+				template <typename Handler>
+				boost::signals2::connection AddSizeChangedHandler(Handler &&handler);
 
-				const SizeConstraints &GetSizeConstraints() const;							//!< \return This widgets's minimum, preferred, and maximum sizes.
+				template <typename Handler>
+				void RemoveSizeChangedHandler(Handler &&handler);
+
+				const SizeConstraints &GetSizeConstraints() const;					//!< \return This widgets's minimum, preferred, and maximum sizes.
 				const boost::qvm::vec<Geometry::Length, 3> &GetMinimumSize() const;	//!< \return This widgets's minimum size.
 				const boost::qvm::vec<Geometry::Length, 3> &GetMaximumSize() const;	//!< \return This widgets's maximum size.
 
@@ -111,15 +118,19 @@ namespace Unicorn::Xr
 				void SetSpecifiedStylesheet(std::shared_ptr<Styling::Stylesheet> stylesheet);
 				bool GetHasStylePseudoTag(Styling::StylePseudoTag tag) const;
 
+				//! \param handler A function object with signiture `void (Styling::StylePseudoTag tag, bool hasTag)`.
 				template <typename Handler>
 				boost::signals2::connection AddStylePseudoTagHasTagChangedHandler(Handler &&handler);
 
+				//! \brief Get the preferred Flow of the effective Style.
 				const Styling::Flow &GetEffectiveFlow() const;
 
-				template <typename Func>
-				boost::signals2::connection AddSizeConstraintsChangedHandler(Func &&func) { return mSizeConstraintsChanged.connect(func); }
-				template <typename Func>
-				void RemoveSizeConstraintsChangedHandler(Func &&func) { mSizeConstraintsChanged.disconnect(func); }
+				//! \param handler A function object with signiture `void (const SizeConstraints& oldValue, const SizeConstraints& newValue)`.
+				template <typename Handler>
+				boost::signals2::connection AddSizeConstraintsChangedHandler(Handler &&handler);
+
+				template <typename Handler>
+				void RemoveSizeConstraintsChangedHandler(Handler &&handler);
 
 				template <typename Func>
 				boost::signals2::connection AddMinimumSizeChangedHandler(Func &&func) { return mSizeMinimumChanged.connect(func); }
@@ -136,18 +147,27 @@ namespace Unicorn::Xr
 				template <typename Func>
 				void RemovePreferredSizeChangedHandler(Func &&func) { mSizePreferredChanged.disconnect(func); }
 
-				template <typename Func>
-				boost::signals2::connection AddIsAutoSizedChangedHandler(Func &&func) { return mIsAutoSizedChanged.connect(func); }
+				//! \param handler A function object with signiture `void (bool oldValue, bool newValue)`.
+				template <typename Handler>
+				boost::signals2::connection AddIsAutoSizedChangedHandler(Handler &&handler)
+				{
+					return mIsAutoSizedChanged.connect(std::forward<Handler>(handler));
+				}
+
 				template <typename Func>
 				void RemoveIsAutoSizedChangedHandler(Func &&func) { mIsAutoSizedChanged.disconnect(func); }
 
+				//! \param handler A function object with signiture `void (std::shared_ptr<Gestures::Gesture>)`.
 				template <typename Func>
-				boost::signals2::connection AddTargetedByGestureHandler(Func &&func) { return mTargetedByGesture.connect(func); }
+				boost::signals2::connection AddTargetedByGestureHandler(Func &&handler) { return mTargetedByGesture.connect(handler); }
+
 				template <typename Func>
 				void RemoveTargetedByGestureHandler(Func &&func) { mTargetedByGesture.disconnect(func); }
 
+				//! \param handler A function object with signiture `void (std::shared_ptr<Gestures::Gesture>)`.
 				template <typename Func>
-				boost::signals2::connection AddUntargetedByGestureHandler(Func &&func) { return mUntargetedByGesture.connect(func); }
+				boost::signals2::connection AddUntargetedByGestureHandler(Func &&handler) { return mUntargetedByGesture.connect(handler); }
+
 				template <typename Func>
 				void RemoveUntargetedByGestureHandler(Func &&func) { mUntargetedByGesture.disconnect(func); }
 
@@ -308,6 +328,18 @@ namespace Unicorn::Xr
 			SetSize(boost::qvm::vec<Geometry::Length, 3>{ width, height, depth });
 		}
 
+		template <typename Handler>
+		inline boost::signals2::connection Widget::AddSizeChangedHandler(Handler &&handler)
+		{
+			return mSizeChanged.connect(std::forward<Handler>(handler));
+		}
+		
+		template <typename Handler>
+		inline void Widget::RemoveSizeChangedHandler(Handler &&handler)
+		{
+			mSizeChanged.disconnect(std::forward<Handler>(handler));
+		}
+
 		inline const SizeConstraints &Widget::GetSizeConstraints() const
 		{
 			return mSizeConstraints;
@@ -346,6 +378,18 @@ namespace Unicorn::Xr
 		inline void Widget::SetPreferredSize(Geometry::Length preferredWidth, Geometry::Length preferredHeight, Geometry::Length preferredDepth)
 		{
 			SetPreferredSize({ preferredWidth, preferredHeight, preferredDepth });
+		}
+
+		template <typename Handler>
+		inline boost::signals2::connection Widget::AddSizeConstraintsChangedHandler(Handler &&handler)
+		{
+			return mSizeConstraintsChanged.connect(std::forward<Handler>(handler));
+		}
+
+		template <typename Handler>
+		inline void Widget::RemoveSizeConstraintsChangedHandler(Handler &&handler)
+		{
+			mSizeConstraintsChanged.disconnect(std::forward<Handler>(handler));
 		}
 
 		template <typename... Tags>

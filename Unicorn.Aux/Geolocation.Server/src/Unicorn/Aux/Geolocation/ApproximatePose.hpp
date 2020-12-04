@@ -6,9 +6,7 @@
 
 namespace Unicorn::Aux::Geolocation
 {
-	/*!
-		\brief Represents an approximate position and orientation.
-	*/
+	//! \brief Represents an approximate position and orientation.
 	/* TODO:
 	This will require support for approximate quaternions.
 

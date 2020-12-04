@@ -18,6 +18,7 @@ namespace Unicorn::Aux::Media::Video::Nodes
 		public Node
 	{
 		public:
+			//! \param outputsMono Whether the split output videos are retagged as mono (Center), as opposed to half-stereo (either Left or Right).
 			StereoSplitter(Utils::enum_set<StereoChannel> channels, bool outputsMono = true);
 
 			std::shared_ptr<SinkPin> GetSinkPin();

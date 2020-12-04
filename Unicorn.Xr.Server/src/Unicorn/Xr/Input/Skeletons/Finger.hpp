@@ -7,9 +7,7 @@
 
 namespace Unicorn::Xr::Input::Skeletons
 {
-	/*!
-		\brief Represents a finger of a Hand.
-	*/
+	//! \brief Represents a finger (not a thumb) of a Hand.
 	class Finger
 	{
 		public:

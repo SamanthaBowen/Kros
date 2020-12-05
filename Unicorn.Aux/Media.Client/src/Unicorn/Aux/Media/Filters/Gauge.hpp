@@ -27,8 +27,8 @@ namespace Unicorn::Aux::Media::Filters
 			Frequency GetVideoFrameRate() const;
 			Duration GetVideoLatency() const;
 		private:
-			std::atomic_bool mContinueStreaming;
-			std::thread mThread;
+			//std::atomic_bool mContinueStreaming;
+			//std::thread mThread;
 
 			std::atomic<double> mVideoFrameRateInHz;
 			std::atomic<double> mVideoLatencyInS;
@@ -36,7 +36,7 @@ namespace Unicorn::Aux::Media::Filters
 			std::chrono::steady_clock::time_point mLastVideoFrameTargetTimestamp;
 
 			virtual void HandleOpen(std::unique_ptr<InStream> input, std::unique_ptr<OutStream> output) override final;
-			void HandleThread(std::unique_ptr<InStream> input, std::unique_ptr<OutStream> output);
+			//void HandleThread(std::unique_ptr<InStream> input, std::unique_ptr<OutStream> output);
 			void Consume(Utils::poly_any<Message> message, OutStream &output);
 	};
 

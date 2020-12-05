@@ -18,6 +18,20 @@ using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Tests;
 
+// TODO: Move to printing utilities.
+namespace
+{
+	string ToString(boost::units::quantity<boost::units::degree::plane_angle> angle)
+	{
+		return std::to_string(angle / boost::units::degree::degrees) + "°";
+	}
+
+	string ToString(boost::units::quantity<boost::units::si::length> length)
+	{
+		return std::to_string(length / boost::units::si::meters) + "m";
+	}
+}
+
 GeolocationSign::GeolocationSign(const shared_ptr<Measurer> &geolocationMeasurer) :
 	Label
 	(
@@ -46,9 +60,9 @@ GeolocationSign::GeolocationSign(const shared_ptr<Measurer> &geolocationMeasurer
 
 				return
 					"("
-					"lat=" + std::to_string(location.GetLatitudeInDegrees()) + "°" ", "
-					"lon=" + std::to_string(location.GetLongitudeInDegrees()) + "°" ", "
-					"alt=" + std::to_string(location.GetAltitudeInMeters()) + "m"
+					"lat=" + ToString(location.GetLatitude()) + ", "
+					"lon=" + ToString(location.GetLongitude()) + ", "
+					"alt=" + ToString(location.GetAltitude()) +
 					")\n"
 					/*
 					"("
@@ -58,9 +72,9 @@ GeolocationSign::GeolocationSign(const shared_ptr<Measurer> &geolocationMeasurer
 					")\n"
 					*/
 					"("
-					"head=" + std::to_string(compassOrientation.GetHeadingInDegrees()) + "°" ", "
-					"ptch=" + std::to_string(compassOrientation.GetPitchInDegrees()) + "°" ", "
-					"roll=" + std::to_string(compassOrientation.GetRollInDegrees()) + "°"
+					"head=" + ToString(compassOrientation.GetHeading()) + ", "
+					"ptch=" + ToString(compassOrientation.GetPitch()) +  ", "
+					"roll=" + ToString(compassOrientation.GetRoll()) +
 					")";
 			},
 			nullptr

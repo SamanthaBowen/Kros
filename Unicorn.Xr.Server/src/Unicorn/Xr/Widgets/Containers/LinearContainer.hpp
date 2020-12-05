@@ -59,16 +59,38 @@ namespace Unicorn::Xr::Widgets::Containers
 
 			virtual ~LinearContainer();
 
+			//! \brief Add a widget to this container without taking ownership of the widget.
 			Widget *AddWidget(Widget *widget);
+
+			//! \brief Add a widget to this container without taking ownership of the widget.
 			Widget *AddWidget(Widget *widget, size_t index);
+
+			//! \brief Add a widget to this container without taking ownership of the widget.
 			Widget *AddWidget(Widget *widget, const Layout::Alignment &alignment);
+
+			//! \brief Add a widget to this container without taking ownership of the widget.
 			Widget *AddWidget(Widget *widget, size_t index, const Layout::Alignment &alignment);
+
+			//! \brief Add a widget to this container without taking ownership of the widget.
 			Widget *AddWidget(Widget *widget, AlongSizeMode alongSizeMode, AcrossSizeMode acrossSizeMode);
+
+			//! \brief Add a widget to this container without taking ownership of the widget.
 			Widget *AddWidget(Widget *widget, AlongSizeMode alongSizeMode);
+
+			//! \brief Add a widget to this container without taking ownership of the widget.
 			Widget *AddWidget(Widget *widget, AcrossSizeMode acrossSizeMode);
+
+			//! \brief Add a widget to this container without taking ownership of the widget.
 			Widget *AddWidget(Widget *widget, size_t index, AlongSizeMode alongSizeMode, AcrossSizeMode acrossSizeMode);
+
+			//! \brief Add a widget to this container without taking ownership of the widget.
 			Widget *AddWidget(Widget *widget, size_t index, AcrossSizeMode acrossSizeMode);
 
+			/*!
+				\brief Add a widget to this container
+
+				Like the raw pointer overload of AddChild, this overload does not take ownership of widget.
+			*/
 			Widget *AddWidget
 			(
 				Widget *widget,
@@ -77,6 +99,11 @@ namespace Unicorn::Xr::Widgets::Containers
 				AcrossSizeMode acrossSizeMode = AcrossSizeMode::Max
 			);
 
+			/*!
+				\brief Add a widget to this container
+
+				Like the raw pointer overload of AddChild, this overload does not take ownership of widget.
+			*/
 			Widget *AddWidget
 			(
 				Widget *widget,
@@ -86,15 +113,27 @@ namespace Unicorn::Xr::Widgets::Containers
 				AcrossSizeMode acrossSizeMode = AcrossSizeMode::Max
 			);
 
+			/*!
+				\brief Add a widget to this container.
+
+				Like the shared pointer overload of AddChild, this overload takes shared ownership of widget.
+			*/
 			template <typename W, typename... Args>
 			std::shared_ptr<W> AddWidget(const std::shared_ptr<W> &widget, Args&&... args);
 
+			/*!
+				\brief Add a widget to this container.
+
+				Like the unique pointer overload of AddChild, this overload takes exclusive ownership of widget.
+			*/
 			template <typename W, typename... Args>
 			void AddWidget(std::unique_ptr<W> &&widget, Args&&... args);
 
+			//! \brief Add a widget to this container without taking ownership of the widget.
 			template <typename W, typename... Args>
 			const std::unique_ptr<W> &AddWidgetUnowned(const std::unique_ptr<W> &widget, Args&&... args);
 
+			//! \brief Add a widget to this container without taking ownership of the widget.
 			template <typename W, typename... Args>
 			std::unique_ptr<W> &&AddWidgetUnowned(std::unique_ptr<W> &&widget, Args&&... args);
 

@@ -30,20 +30,55 @@ namespace Unicorn::Xr::Widgets::Containers
 			void SetSpecifiedGravity(Styling::GravitySpec gravity);
 			Styling::Gravity GetEffectiveGravity() const;
 
+			/*!
+				\brief Add a widget to the end of this container.
+
+				Like the raw pointer overload of AddChild, this overload does not take ownership of widget.
+			*/
 			Widget *AddWidget(Widget *widget);
+
+			/*!
+				\brief Add a widget to this container at an index.
+
+				Like the raw pointer overload of AddChild, this overload does not take ownership of widget.
+			*/
 			Widget *AddWidget(Widget *widget, size_t index);
+
+			/*!
+				\brief Add a widget to the end of this container.
+
+				Like the raw pointer overload of AddChild, this overload does not take ownership of widget.
+			*/
 			Widget *AddWidget(Widget *widget, const Styling::GravitySpec &gravity);
+
+			/*!
+				\brief Add a widget to this container at an index.
+
+				Like the raw pointer overload of AddChild, this overload does not take ownership of widget.
+			*/
 			Widget *AddWidget(Widget *widget, size_t index, const Styling::GravitySpec &gravity);
 
+			/*!
+				\brief Add a widget to this container.
+
+				Like the shared pointer overload of AddChild, this overload takes shared ownership of widget.
+			*/
 			template <typename W, typename... Args>
 			std::shared_ptr<W> AddWidget(const std::shared_ptr<W> &widget, Args&&... args);
 
+			/*!
+				\brief Add a widget to this container.
+
+				Like the unique pointer overload of AddChild, this overload takes exclusive ownership of widget.
+			*/
 			template <typename W, typename... Args>
 			void AddWidget(std::unique_ptr<W> &&widget, Args&&... args);
 
+			//! \brief Add a widget to this container without taking ownership of the widget.
 			template <typename W, typename... Args>
 			const std::unique_ptr<W> &AddWidgetUnowned(const std::unique_ptr<W> &widget, Args&&... args);
 
+			//! \brief Add a widget to this container without taking ownership of the widget.
 			template <typename W, typename... Args>
 			std::unique_ptr<W> &&AddWidgetUnowned(std::unique_ptr<W> &&widget, Args&&... args);
 

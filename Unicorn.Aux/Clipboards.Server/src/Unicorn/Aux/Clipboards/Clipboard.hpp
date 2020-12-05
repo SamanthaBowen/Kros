@@ -14,15 +14,24 @@ namespace Unicorn::Aux::Clipboards
 	class Clipboard
 	{
 		public:
-			//! A functor that compares dates that Clips were created.
+			//! \brief A functor that compares dates that Clips were created.
 			struct TimeCreatedLess
 			{
 				bool operator()(const std::unique_ptr<Clip> &lhs, const std::unique_ptr<Clip> &rhs) const;
 			};
 
-			const std::multiset<std::unique_ptr<Clip>, TimeCreatedLess> &GetClips();	//!< Get the set of Clips available from this Clipboard.
-			Clip *GetPrimaryClip();														//!< Get the Clip that the user will most likely want to access.
-			Clip *CreateClip(const Utils::Text::any_text &obj);							//!< Store an object as a newly created Clip.
+			//! \brief Get the set of Clips available from this Clipboard.
+			const std::multiset<std::unique_ptr<Clip>, TimeCreatedLess> &GetClips();
+
+			/*!
+				\brief Get the Clip that the user will most likely want to access.
+
+				\returns A pointer to the clip, or nullptr if no clips exist.
+			*/
+			const Clip *GetPrimaryClip();
+
+			//! \brief Store an object as a newly created Clip.
+			const Clip *CreateClip(const Utils::Text::any_text &obj);
 		private:
 			std::multiset<std::unique_ptr<Clip>, TimeCreatedLess> mClips;
 	};

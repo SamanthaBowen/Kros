@@ -14,6 +14,7 @@
 #include "Root.hpp"
 #include "XrUiSession.hpp"
 #include "detail/ClipNode.hpp"
+#include "detail/OgreConvert.hpp"
 #include "detail/Theme.hpp"
 #include "Styling/SolidColorMaterial.hpp"
 #include "Gestures/Gesture.hpp"
@@ -327,13 +328,12 @@ void Entity::SetPose(const Pose &pose)
 
 	Pose oldPose = exchange(mPose, pose);
 	const Pose &newPose = mPose;
-	const auto newPositionInMeters = newPose.GetPositionInMeters();
 
 	{
 		const auto sceneNode = GetSceneNode();
 
-		sceneNode->setPosition(Ogre::Vector3(X(newPositionInMeters), Y(newPositionInMeters), Z(newPositionInMeters)));
-		sceneNode->setOrientation(Ogre::Quaternion(S(pose.Orientation), X(pose.Orientation), Y(pose.Orientation), Z(pose.Orientation)));
+		sceneNode->setPosition(ToOgre(newPose.Position));
+		sceneNode->setOrientation(ToOgre(pose.Orientation));
 	}
 
 	UpdateSpace();

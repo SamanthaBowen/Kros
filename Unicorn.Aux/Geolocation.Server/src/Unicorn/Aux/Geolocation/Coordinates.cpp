@@ -20,9 +20,9 @@ Wgs::operator Ecef() const
 
 	WgsToEcef
 	(
-		GetLatitudeInDegrees(),
-		GetLongitudeInDegrees(),
-		GetAltitudeInMeters(),
+		Latitude / degrees,
+		Longitude / degrees,
+		Altitude / meters,
 		&x, &y, &z
 	);
 
@@ -40,9 +40,9 @@ Ecef::operator Wgs() const
 
 	EcefToWgs
 	(
-		GetXInMeters(),
-		GetYInMeters(),
-		GetZInMeters(),
+		X / meters,
+		Y / meters,
+		Z / meters,
 		&lat, &lon, &alt
 	);
 

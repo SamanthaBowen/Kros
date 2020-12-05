@@ -130,7 +130,7 @@ LayerViewImage RlLayer::ViewInfo::Render(const Space &viewerSpace, const Space &
 	return
 		LayerViewImage
 		(
-			rlLayerSpace.OffsetBy(opticalView.GetCenter().value()).GetRelationPose(viewerSpace).value(),
+			rlLayerSpace.OffsetBy(opticalView.GetCenter()).GetRelationPose(viewerSpace).value(),
 			opticalView.GetIntrinsic().GetFov(),
 			mApproximateDepth,
 			move(mTextureRendered)

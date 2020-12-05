@@ -14,7 +14,7 @@ const multiset<unique_ptr<Clip>, Clipboard::TimeCreatedLess> &Clipboard::GetClip
 	return mClips;
 }
 
-Clip *Clipboard::GetPrimaryClip()
+const Clip *Clipboard::GetPrimaryClip()
 {
 	if (mClips.size())
 		return mClips.rbegin()->get();
@@ -22,7 +22,7 @@ Clip *Clipboard::GetPrimaryClip()
 		return nullptr;
 }
 
-Clip *Clipboard::CreateClip(const any_text &obj)
+const Clip *Clipboard::CreateClip(const any_text &obj)
 {
 	// TODO: Keep history, but clean out old ones.
 	mClips.clear();

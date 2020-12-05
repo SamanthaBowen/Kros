@@ -193,7 +193,7 @@ namespace
 		const quantity<si::length> imagePlaneDistance = imageApproximateDepth + dot(-imagePlaneNormal, imagePoseInView.Position);
 
 		const auto &imageR = convert_to<mat<double, 3, 3>>(viewPoseInImage.Orientation);
-		const auto &imageT = viewPoseInImage.GetPositionInMeters();
+		const vec<double, 3> imageT = viewPoseInImage.Position / si::meters;
 
 		mat<double, 4, 4> result;
 

@@ -19,7 +19,7 @@ namespace Unicorn::Aux::Clipboards
 		public:
 			// TODO: constexpr std::shared_ptr<Core::Domain> GetOrigin() const;
 			std::chrono::steady_clock::time_point GetTimeCreated() const;	//!< Get the time point when this was copied.
-			std::optional<Utils::Text::utf8> GetValue();					//!< Get the object that was copied.
+			std::optional<Utils::Text::utf8> GetValue() const;				//!< Get the object that was copied.
 		private:
 			std::chrono::steady_clock::time_point mTimeCreated;
 			Utils::Text::utf8 mValue;

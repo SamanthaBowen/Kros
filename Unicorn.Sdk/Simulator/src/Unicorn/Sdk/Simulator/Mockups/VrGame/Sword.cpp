@@ -68,18 +68,23 @@ void Sword::SetPose(const Pose &pose)
 	UpdatePhysicsObjectPose();
 }
 
+// TODO: Move to BulletConvert
 namespace
 {
+	btVector3 ToBullet(const boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3> &v)
+	{
+		return btVector3(X(v) / boost::units::si::meters, Y(v) / boost::units::si::meters, Z(v) / boost::units::si::meters);
+	}
+
 	btTransform ToBullet(const Pose &pose)
 	{
 		const auto &orientation = pose.Orientation;
-		const auto &positionInMeters = pose.GetPositionInMeters();
 
 		return
 			btTransform
 			(
 				btQuaternion(X(orientation), Y(orientation), Z(orientation), S(orientation)),
-				btVector3(X(positionInMeters), Y(positionInMeters), Z(positionInMeters))
+				ToBullet(pose.Position)
 			);
 	}
 }

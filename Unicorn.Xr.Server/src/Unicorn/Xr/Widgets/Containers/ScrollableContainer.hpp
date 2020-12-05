@@ -55,20 +55,43 @@ namespace Unicorn::Xr
 
 				Widget *GetWidget();
 
+				/*!
+					\brief Set a widget for this container.
+
+					Like the raw pointer overload of AddChild, this overload does not take ownership of widget.
+				*/
 				template <typename W>
 				W *SetWidget(W *widget);
+
+				/*!
+					\brief Set a widget for this container.
+
+					Like the raw pointer overload of AddChild, this overload does not take ownership of widget.
+				*/
 				template <typename W>
 				W *SetWidget(W *widget, SizeMode sizeMode);
 
+				/*!
+					\brief Set a widget for this container.
+
+					Like the shared pointer overload of AddChild, this overload takes shared ownership of widget.
+				*/
 				template <typename W, typename... Args>
 				const std::shared_ptr<W> &SetWidget(const std::shared_ptr<W> &widget, Args&&... args);
 
+				/*!
+					\brief Set a widget for this container.
+
+					Like the unique pointer overload of AddChild, this overload takes exclusive ownership of widget.
+				*/
 				template <typename W, typename... Args>
 				void SetWidget(std::unique_ptr<W> &&widget, Args&&... args);
 
+				//! \brief Set a widget for this container without taking ownership of the widget.
 				template <typename W, typename... Args>
 				std::unique_ptr<W> &SetWidgetUnowned(std::unique_ptr<W> &widget, Args&&... args);
 
+				//! \brief Set a widget for this container without taking ownership of the widget.
 				template <typename W, typename... Args>
 				std::unique_ptr<W> &&SetWidgetUnowned(std::unique_ptr<W> &&widget, Args&&... args);
 

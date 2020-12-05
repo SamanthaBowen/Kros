@@ -52,6 +52,11 @@ namespace Unicorn::Xr::Widgets::Containers
 
 			SecondaryAisleSelector GetCells();
 
+			/*!
+				\brief Add a widget to this container
+
+				Like the raw pointer overload of AddChild, this overload does not take ownership of widget.
+			*/
 			template <typename W>
 			W *AddWidget
 			(
@@ -60,6 +65,11 @@ namespace Unicorn::Xr::Widgets::Containers
 				Layout::Alignment alignment = Layout::Alignment::CenterBack
 			);
 
+			/*!
+				\brief Add a widget to this container
+
+				Like the raw pointer overload of AddChild, this overload does not take ownership of widget.
+			*/
 			template <typename W>
 			W *AddWidget
 			(
@@ -68,6 +78,11 @@ namespace Unicorn::Xr::Widgets::Containers
 				Layout::Alignment alignment = Layout::Alignment::CenterBack
 			);
 
+			/*!
+				\brief Add a widget to this container.
+
+				Like the shared pointer overload of AddChild, this overload takes shared ownership of widget.
+			*/
 			template <typename W>
 			const std::shared_ptr<W> &AddWidget
 			(
@@ -76,6 +91,11 @@ namespace Unicorn::Xr::Widgets::Containers
 				Layout::Alignment alignment = Layout::Alignment::CenterBack
 			);
 
+			/*!
+				\brief Add a widget to this container.
+
+				Like the shared pointer overload of AddChild, this overload takes shared ownership of widget.
+			*/
 			template <typename W>
 			const std::shared_ptr<W> &AddWidget
 			(
@@ -84,6 +104,11 @@ namespace Unicorn::Xr::Widgets::Containers
 				Layout::Alignment alignment = Layout::Alignment::CenterBack
 			);
 
+			/*!
+				\brief Add a widget to this container.
+
+				Like the unique pointer overload of AddChild, this overload takes exclusive ownership of widget.
+			*/
 			template <typename W>
 			void AddWidget
 			(
@@ -92,6 +117,11 @@ namespace Unicorn::Xr::Widgets::Containers
 				Layout::Alignment alignment = Layout::Alignment::CenterBack
 			);
 
+			/*!
+				\brief Add a widget to this container.
+
+				Like the unique pointer overload of AddChild, this overload takes exclusive ownership of widget.
+			*/
 			template <typename W>
 			void AddWidget
 			(

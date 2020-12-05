@@ -19,7 +19,7 @@ namespace Unicorn::Aux::Input
 	}
 
 	/*!
-		\brief Identifies a component of an input object.
+		\brief Identifies a component of an input object, such as a button or an entire controller.
 
 		\tparam T The Component value type (or void if unknown or not applicable).
 	*/

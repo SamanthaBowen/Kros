@@ -26,9 +26,9 @@ namespace Unicorn::Aux::Input
 	};
 
 	/*!
-		\brief Represents an intended action by the user.
+		\brief Represents an intended action by the user, from an ActionSet made available by an InputMethod.
 
-		This is similar to OpenXR's XrAction.
+		This is analogous to OpenXR's XrAction.
 
 		\tparam T The action value type (or void to include all value types).
 	*/

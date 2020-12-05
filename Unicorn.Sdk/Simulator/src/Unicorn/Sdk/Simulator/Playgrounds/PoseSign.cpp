@@ -19,6 +19,15 @@ using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Features;
 using namespace Unicorn::Xr::Tests;
 
+// TODO: Move to printing utilities.
+namespace
+{
+	string ToString(boost::units::quantity<boost::units::si::length> length)
+	{
+		return std::to_string(length / boost::units::si::meters) + "m";
+	}
+}
+
 PoseSign::PoseSign(Space space) :
 	PoseSign(move(space), nullptr)
 {
@@ -52,13 +61,11 @@ PoseSign::PoseSign(Space space, const shared_ptr<Entity> &trackedEntity) :
 			{
 				if (pose)
 				{
-					const auto positionInMeters = pose->GetPositionInMeters();
-
 					return
 						"("
-						"x=" + std::to_string(X(positionInMeters)) + "m" ", "
-						"y=" + std::to_string(Y(positionInMeters)) + "m" ", "
-						"z=" + std::to_string(Z(positionInMeters)) + "m"
+						"x=" + ToString(X(pose->Position)) + ", "
+						"y=" + ToString(Y(pose->Position)) + ", "
+						"z=" + ToString(Z(pose->Position)) +
 						")\n"
 						"("
 						"qs=" + std::to_string(S(pose->Orientation)) + ", "

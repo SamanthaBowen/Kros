@@ -13,7 +13,12 @@
 
 namespace Unicorn::Aux::Input
 {
-	//! \brief Represents a user device with inputs and output that can be addressed with input Paths.
+	/*!
+		\brief Represents a user device with inputs and output that can be addressed with input Paths.
+
+		For example, accessing from a keyboard Controller the value at the Path "Keyboard::LeftShift / Generic::Click"
+		could return an observable variable that holds whether the Left Shift key is being clicked.
+	*/
 	class Controller
 	{
 		public:

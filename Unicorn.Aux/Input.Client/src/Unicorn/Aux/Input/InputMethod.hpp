@@ -14,7 +14,12 @@
 
 namespace Unicorn::Aux::Input
 {
-	//! \brief Represents a usage method with inputs and output that can be addressed by Actions.
+	/*!
+		\brief Represents a usage method with inputs and output that can be addressed by Actions.
+
+		For example, accessing the value of a "text insert" Action of a text-related InputMethod
+		could return an event that can be subscribed to to handle when the user intends to insert text.
+	*/
 	class InputMethod
 	{
 		public:

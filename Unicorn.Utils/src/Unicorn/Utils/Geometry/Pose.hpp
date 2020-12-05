@@ -38,62 +38,30 @@ namespace Unicorn::Utils::Geometry
 		boost::qvm::vec<Length, 3> Position;	//!< The point in the parent space.
 		boost::qvm::quat<double> Orientation;	//!< The orientation in the parent space.
 
-		/*!
-			\brief Construct a pose at the center of the parent space with no rotation in the parent space
-		*/
-		Pose() :
-			Pose(boost::qvm::zero_vec<Length, 3>(), boost::qvm::identity_quat<double>())
-		{
-		}
+		//! \brief Construct a pose at the center of the parent space with no rotation in the parent space
+		Pose();
 
-		explicit Pose(const boost::qvm::vec<Length, 3> &position, const boost::qvm::quat<double> &orientation) :
-			Position(position),
-			Orientation(orientation)
-		{
-		}
+		explicit Pose(const boost::qvm::vec<Length, 3> &position, const boost::qvm::quat<double> &orientation);
 
-		/*!
-			\brief Construct a pose with the given position and with no rotation in the parent space.
-		*/
-		explicit Pose(boost::qvm::vec<Length, 3> position) :
-			Pose(position, boost::qvm::identity_quat<double>())
-		{
-		}
+		//! \brief Construct a pose with the given position and with no rotation in the parent space.
+		explicit Pose(boost::qvm::vec<Length, 3> position);
 
-		/*!
-			\brief Construct a pose with the given orientation at the center of the parent space.
-		*/
-		explicit Pose(boost::qvm::quat<double> orientation) :
-			Position(boost::qvm::zero_vec<Length, 3>()),
-			Orientation(orientation)
-		{
-		}
+		//! \brief Construct a pose with the given orientation at the center of the parent space.
+		explicit Pose(boost::qvm::quat<double> orientation);
 
-		/*!
-			\brief Construct a pose with the given position and with no rotation in the parent space.
-		*/
-		explicit Pose(Length x, Length y, Length z) :
-			Pose({ x, y, z }, boost::qvm::identity_quat<double>())
-		{
-		}
+		//! \brief Construct a pose with the given position and with no rotation in the parent space.
+		explicit Pose(Length x, Length y, Length z);
 
-		explicit Pose(Length x, Length y, Length z, const boost::qvm::quat<double> &orientation) :
-			Pose({ x, y, z }, orientation)
-		{
-		}
+		explicit Pose(Length x, Length y, Length z, const boost::qvm::quat<double> &orientation);
 
 		bool operator==(const Pose &rhs) const;
 		bool operator!=(const Pose &rhs) const;
 
-		/*!
-			\brief Gets the position in meters.
+		//! \return The absolute Pose of this space's child with offset.
+		Pose OffsetBy(const Pose &offset) const;
 
-			\returns The position with each element divided by 1 meter.
-		*/
-		inline boost::qvm::vec<double, 3> GetPositionInMeters() const
-		{
-			return Position / boost::units::si::meters;
-		}
+		//! \return If this Pose and origin are in the same space, this Pose transformed to origin's space.
+		Pose RelativeTo(const Pose &origin) const;
 
 		/*!
 			Get the transformation matrix from the self/local space to the parent space.
@@ -103,19 +71,7 @@ namespace Unicorn::Utils::Geometry
 
 			\return The transformation matrix from the self/local space to the parent space.
 		*/
-		inline boost::qvm::mat<double, 4, 4> GetSelfToParentTransformationMatrix() const
-		{
-			boost::qvm::mat<double, 4, 4> m;
-
-			XYZ(boost::qvm::col<0>(m)) = Orientation * boost::qvm::vec<double, 3>({ 1, 0, 0 });
-			XYZ(boost::qvm::col<1>(m)) = Orientation * boost::qvm::vec<double, 3>({ 0, 1, 0 });
-			XYZ(boost::qvm::col<2>(m)) = Orientation * boost::qvm::vec<double, 3>({ 0, 0, 1 });
-			XYZ(boost::qvm::col<3>(m)) = GetPositionInMeters();
-
-			boost::qvm::row<3>(m) = boost::qvm::vec<double, 4>({ 0, 0, 0, 1 });
-
-			return m;
-		}
+		boost::qvm::mat<double, 4, 4> GetSelfToParentTransformationMatrix() const;
 
 		/*!
 			Get the transformation matrix from the parent space to the self/local space.
@@ -125,21 +81,44 @@ namespace Unicorn::Utils::Geometry
 
 			\return The transformation matrix from the parent space to the self/local space.
 		*/
-		boost::qvm::mat<double, 4, 4> GetParentToSelfTransformationMatrix() const
-		{
-			return boost::qvm::inverse(GetSelfToParentTransformationMatrix());
-		}
-
-		/*!
-			\return The absolute Pose of this space's child with offset.
-		*/
-		Pose OffsetBy(const Pose &offset) const;
-
-		/*!
-			\return If this Pose and origin are in the same space, this Pose transformed to origin's space.
-		*/
-		Pose RelativeTo(const Pose &origin) const;
+		boost::qvm::mat<double, 4, 4> GetParentToSelfTransformationMatrix() const;
 	};
+
+	Pose operator*(const boost::qvm::quat<double> &lhs, const Pose &rhs);
+
+	std::string to_string(const Pose &pose);
+
+	inline Pose::Pose() :
+		Pose(boost::qvm::zero_vec<Length, 3>(), boost::qvm::identity_quat<double>())
+	{
+	}
+
+	inline Pose::Pose(const boost::qvm::vec<Length, 3> &position, const boost::qvm::quat<double> &orientation) :
+		Position(position),
+		Orientation(orientation)
+	{
+	}
+
+	inline Pose::Pose(boost::qvm::vec<Length, 3> position) :
+		Pose(position, boost::qvm::identity_quat<double>())
+	{
+	}
+
+	inline Pose::Pose(boost::qvm::quat<double> orientation) :
+		Position(boost::qvm::zero_vec<Length, 3>()),
+		Orientation(orientation)
+	{
+	}
+
+	inline Pose::Pose(Length x, Length y, Length z) :
+		Pose({ x, y, z }, boost::qvm::identity_quat<double>())
+	{
+	}
+
+	inline Pose::Pose(Length x, Length y, Length z, const boost::qvm::quat<double> &orientation) :
+		Pose({ x, y, z }, orientation)
+	{
+	}
 
 	inline bool Pose::operator==(const Pose &rhs) const
 	{
@@ -155,61 +134,10 @@ namespace Unicorn::Utils::Geometry
 			(Orientation != rhs.Orientation);
 	}
 
-	inline Pose Pose::OffsetBy(const Pose &offset) const
-	{
-		return
-			Pose
-			(
-				Position + (Orientation * offset.Position),
-				Orientation * offset.Orientation
-			);
-	}
-
-	inline Pose Pose::RelativeTo(const Pose &origin) const
-	{
-		return
-			Pose
-			(
-				boost::qvm::inverse(origin.Orientation) * (Position - origin.Position),
-				boost::qvm::inverse(origin.Orientation) * Orientation
-			);
-	}
-
-	inline Pose operator*(const boost::qvm::quat<double> &lhs, const Pose &rhs)
-	{
-		return
-			Pose
-			(
-				lhs * rhs.Position,
-				lhs * rhs.Orientation
-			);
-	}
-
 	inline void swap(Pose &lhs, Pose &rhs)
 	{
-		std::swap(X(lhs.Position), X(rhs.Position));
-		std::swap(Y(lhs.Position), Y(rhs.Position));
-		std::swap(Z(lhs.Position), Z(rhs.Position));
-
-		std::swap(S(lhs.Orientation), S(rhs.Orientation));
-		std::swap(X(lhs.Orientation), X(rhs.Orientation));
-		std::swap(Y(lhs.Orientation), Y(rhs.Orientation));
-		std::swap(Z(lhs.Orientation), Z(rhs.Orientation));
-	}
-
-	inline std::string to_string(const Pose &pose)
-	{
-		const auto positionInMeters = pose.GetPositionInMeters();
-
-		return
-			std::string("[(") +
-			"x=" + std::to_string(boost::qvm::X(positionInMeters)) + "m" ", " +
-			"y=" + std::to_string(boost::qvm::Y(positionInMeters)) + "m" ", " +
-			"z=" + std::to_string(boost::qvm::Z(positionInMeters)) + "m" "), (" +
-			"qs=" + std::to_string(boost::qvm::S(pose.Orientation)) + ", " +
-			"qx=" + std::to_string(boost::qvm::X(pose.Orientation)) + ", " +
-			"qy=" + std::to_string(boost::qvm::Y(pose.Orientation)) + ", " +
-			"qz=" + std::to_string(boost::qvm::Z(pose.Orientation)) + ")]";
+		std::swap(lhs.Position, rhs.Position);
+		std::swap(lhs.Orientation, rhs.Orientation);
 	}
 }
 

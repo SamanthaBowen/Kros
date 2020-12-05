@@ -56,26 +56,6 @@ namespace Unicorn::Aux::Geolocation
 
 			//! \brief Gets the roll.
 			Angle GetRoll() const;
-
-			/*!
-				\brief Gets the heading in the range of [0°, 360°) where 0° is due north and 90° is due east, divided by 1°.
-
-				The range and direction differs from euler_angle.GetHeading.
-			*/
-			double GetHeadingInDegrees() const;
-
-			double GetPitchInDegrees() const;
-			double GetRollInDegrees() const;
-
-			/*!
-				\brief Gets the heading in the range of [0°, 360°) where 0° is due north and 90° is due east, divided by 1 radian.
-
-				The range and direction differs from euler_angle.GetHeading.
-			*/
-			double GetHeadingInRadians() const;
-
-			double GetPitchInRadians() const;
-			double GetRollInRadians() const;
 		private:
 			boost::qvm::quat<double> mQuat;
 			mutable std::optional<Utils::Math::euler_angle> mEuler;
@@ -111,36 +91,6 @@ namespace Unicorn::Aux::Geolocation
 	inline const boost::qvm::quat<double> &CompassOrientation::GetQuaternion() const
 	{
 		return mQuat;
-	}
-
-	inline double CompassOrientation::GetHeadingInDegrees() const
-	{
-		return GetHeading() / boost::units::degree::degrees;
-	}
-
-	inline double CompassOrientation::GetPitchInDegrees() const
-	{
-		return GetPitch() / boost::units::degree::degrees;
-	}
-
-	inline double CompassOrientation::GetRollInDegrees() const
-	{
-		return GetRoll() / boost::units::degree::degrees;
-	}
-
-	inline double CompassOrientation::GetHeadingInRadians() const
-	{
-		return boost::units::quantity<boost::units::si::plane_angle>(GetHeading()) / boost::units::si::radians;
-	}
-
-	inline double CompassOrientation::GetPitchInRadians() const
-	{
-		return boost::units::quantity<boost::units::si::plane_angle>(GetPitch()) / boost::units::si::radians;
-	}
-
-	inline double CompassOrientation::GetRollInRadians() const
-	{
-		return boost::units::quantity<boost::units::si::plane_angle>(GetRoll()) / boost::units::si::radians;
 	}
 }
 

@@ -12,7 +12,7 @@ Clip::Clip(const any_text &obj)
 	mValue = obj;
 }
 
-optional<utf8> Clip::GetValue()
+optional<utf8> Clip::GetValue() const
 {
 	return mValue;
 }

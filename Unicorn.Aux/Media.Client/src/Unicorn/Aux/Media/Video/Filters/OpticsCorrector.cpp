@@ -203,47 +203,40 @@ void OpticsCorrector::HandleFormatChange(const Control::FormatChange &formatChan
 			const auto &leftView = mInputState.GetView(StereoChannel::Left);
 			const auto &rightView = mInputState.GetView(StereoChannel::Right);
 
-			const auto leftCenter = leftView.GetCenter();
-			const auto rightCenter = rightView.GetCenter();
+			const auto stereoOffset = rightView.GetCenter().RelativeTo(leftView.GetCenter());
+			const auto &leftIntrinsic = opencvIntrinsics.at(StereoChannel::Left);
+			const auto &rightIntrinsic = opencvIntrinsics.at(StereoChannel::Right);
 
-			// If Virtual Image Origin is not available, the camera Center might be close enough.
-			if (leftCenter and rightCenter)
-			{
-				const auto stereoOffset = rightCenter->RelativeTo(*leftCenter);
-				const auto &leftIntrinsic = opencvIntrinsics.at(StereoChannel::Left);
-				const auto &rightIntrinsic = opencvIntrinsics.at(StereoChannel::Right);
+			const auto inResolution = stereoFormat.GetResolution(StereoChannel::Right);
 
-				const auto inResolution = stereoFormat.GetResolution(StereoChannel::Right);
+			if (stereoFormat.GetResolution(StereoChannel::Left) != inResolution)
+				throw std::logic_error("Different resoltuions for left and right stereo channels not supported.");
 
-				if (stereoFormat.GetResolution(StereoChannel::Left) != inResolution)
-					throw std::logic_error("Different resoltuions for left and right stereo channels not supported.");
+			cv::Matx34d projectionLeft;
+			cv::Matx34d projectionRight;
+			cv::Matx44d disparityToDepth;
 
-				cv::Matx34d projectionLeft;
-				cv::Matx34d projectionRight;
-				cv::Matx44d disparityToDepth;
+			// TODO: Extrinic Matrix is inverse of Camera Pose! Fix this both here and loading optic view poses from config files.
 
-				// TODO: Extrinic Matrix is inverse of Camera Pose! Fix this both here and loading optic view poses from config files.
+			cv::stereoRectify
+			(
+				leftIntrinsic.CameraMatrix,
+				leftIntrinsic.DistortCoeffs,
+				rightIntrinsic.CameraMatrix,
+				rightIntrinsic.DistortCoeffs,
+				cv::Size2i(X(inResolution), Y(inResolution)),
+				ToOpencvMatx33d(convert_to<mat<double, 3, 3>>(stereoOffset.Orientation)),
+				ToOpencvVec(stereoOffset.Position / si::meters), // TODO: Does this need to be negated and rotated by inverse of orientation?
+				leftRectify,
+				rightRectify,
+				projectionLeft,
+				projectionRight,
+				disparityToDepth,
+				cv::CALIB_ZERO_DISPARITY, // TODO: Should this flag be used?
+				0
+			);
 
-				cv::stereoRectify
-				(
-					leftIntrinsic.CameraMatrix,
-					leftIntrinsic.DistortCoeffs,
-					rightIntrinsic.CameraMatrix,
-					rightIntrinsic.DistortCoeffs,
-					cv::Size2i(X(inResolution), Y(inResolution)),
-					ToOpencvMatx33d(convert_to<mat<double, 3, 3>>(stereoOffset.Orientation)),
-					ToOpencvVec(stereoOffset.Position / si::meters), // TODO: Does this need to be negated and rotated by inverse of orientation?
-					leftRectify,
-					rightRectify,
-					projectionLeft,
-					projectionRight,
-					disparityToDepth,
-					cv::CALIB_ZERO_DISPARITY, // TODO: Should this flag be used?
-					0
-				);
-
-				stereoRectifies = true;
-			}
+			stereoRectifies = true;
 		}
 
 		size_t channelIndex = 0;

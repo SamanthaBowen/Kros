@@ -38,21 +38,6 @@ namespace Unicorn::Aux::Geolocation
 		constexpr Wgs(Angle latitude, Angle longitude, Length altitude);
 
 		operator Ecef() const;
-
-		constexpr double GetLatitudeInDegrees() const
-		{
-			return Latitude / boost::units::degree::degree;
-		}
-
-		constexpr double GetLongitudeInDegrees() const
-		{
-			return Longitude / boost::units::degree::degree;
-		}
-
-		constexpr double GetAltitudeInMeters() const
-		{
-			return Altitude / boost::units::si::meter;
-		}
 	};
 
 	inline constexpr Wgs::Wgs()

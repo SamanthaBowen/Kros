@@ -241,9 +241,6 @@ namespace Unicorn::Xr
 			//! \brief Get this Entity's position within the parent's Space.
 			const boost::qvm::vec<Pose::Length, 3> &GetPosition() const;
 
-			//! \brief Get this Entity's position within the parent's Space, divided by 1 meter.
-			boost::qvm::vec<double, 3> GetPositionInMeters() const;
-
 			//! \brief Get this Entity's orientation within the parent's Space.
 			boost::qvm::quat<double> GetOrientation() const;
 
@@ -336,6 +333,8 @@ namespace Unicorn::Xr
 			/*!
 				\brief Add a child Entity to this entity, such that this becomes that Entity's parent.
 
+				This overload accepts a raw pointer and does not take ownership of child.
+
 				\param child A pointer to the Entity to add.
 			*/
 			template <typename E>
@@ -344,8 +343,8 @@ namespace Unicorn::Xr
 			/*!
 				\brief Add a child Entity to this entity, such that this becomes that Entity's parent.
 
-				This overload accepts a shared pointer. You may call this overload to share ownership, even if the
-				child has already been added.
+				This overload accepts a shared pointer and takes shared ownership of child.
+				You may call this overload to share ownership, even if the child has already been added.
 
 				\param child A shared pointer to the Entity to add.
 			*/
@@ -355,8 +354,8 @@ namespace Unicorn::Xr
 			/*!
 				\brief Add a child Entity to this entity, such that this becomes that Entity's parent.
 
-				This overload accepts a unique pointer. You may call this overload to pass ownership, even if the
-				child has already been added.
+				This overload accepts a unique pointer and takes exclusive ownership of child.
+				You may call this overload to pass ownership, even if the child has already been added.
 
 				\param child A unique pointer to the enity to add.
 			*/
@@ -627,11 +626,6 @@ namespace Unicorn::Xr
 	inline const boost::qvm::vec<Pose::Length, 3> &Entity::GetPosition() const
 	{
 		return GetPose().Position;
-	}
-
-	inline boost::qvm::vec<double, 3> Entity::GetPositionInMeters() const
-	{
-		return GetPose().GetPositionInMeters();
 	}
 
 	inline void Entity::SetPosition(const boost::qvm::vec<Pose::Length, 3> &position)

@@ -29,14 +29,6 @@ namespace Unicorn::Aux::Geolocation
 			const Length &GetY() const;			//!< Get the ECEF Y coordinate of the mean.
 			const Length &GetZ() const;			//!< Get the ECEF Z coordinate of the mean.
 
-			double GetLatitudeInDegrees() const;
-			double GetLongitudeInDegrees() const;
-			double GetAltitudeInMeters() const;
-
-			double GetXInMeters() const;
-			double GetYInMeters() const;
-			double GetZInMeters() const;
-
 			// TODO: Error, Deviation, or whatever Geolocation APIs call it.
 			Length GetEastWestError() const;
 			Length GetNorthSouthError() const;
@@ -75,36 +67,6 @@ namespace Unicorn::Aux::Geolocation
 	inline ApproximateLocation::operator Location() const
 	{
 		return Location(mEcef.mean());
-	}
-
-	inline double ApproximateLocation::GetLatitudeInDegrees() const
-	{
-		return GetLatitude() / boost::units::degree::degrees;
-	}
-
-	inline double ApproximateLocation::GetLongitudeInDegrees() const
-	{
-		return GetLongitude() / boost::units::degree::degrees;
-	}
-
-	inline double ApproximateLocation::GetAltitudeInMeters() const
-	{
-		return GetAltitude() / boost::units::si::meters;
-	}
-
-	inline double ApproximateLocation::GetXInMeters() const
-	{
-		return GetX() / boost::units::si::meters;
-	}
-
-	inline double ApproximateLocation::GetYInMeters() const
-	{
-		return GetY() / boost::units::si::meters;
-	}
-
-	inline double ApproximateLocation::GetZInMeters() const
-	{
-		return GetZ() / boost::units::si::meters;
 	}
 }
 

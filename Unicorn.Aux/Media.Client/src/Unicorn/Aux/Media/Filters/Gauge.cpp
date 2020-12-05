@@ -34,11 +34,12 @@ bool Gauge::GetIsFormatSupported(const StreamFormat &format) const
 
 void Gauge::HandleOpen(std::unique_ptr<InStream> input, unique_ptr<OutStream> output)
 {
-	mContinueStreaming = true;
+	//mContinueStreaming = true;
 
 	mLastVideoFrameTargetTimestamp = steady_clock::now();
 
 	// This involves a silly hack to allow the function object to be copyable.
+	// TODO: Use move_only_function
 	input->SetConsumerForAll
 	(
 		[this, output { shared_ptr<OutStream>(output.release()) }](auto message)
@@ -50,11 +51,13 @@ void Gauge::HandleOpen(std::unique_ptr<InStream> input, unique_ptr<OutStream> ou
 	//mThread = thread(&Gauge::HandleThread, this, move(input), move(output));
 }
 
+/*
 void Gauge::HandleThread(std::unique_ptr<InStream> input, unique_ptr<OutStream> output)
 {
 	while (mContinueStreaming)
 		Consume(input->Read(), *output);
 }
+*/
 
 void Gauge::Consume(poly_any<Message> message, OutStream &output)
 {
@@ -72,8 +75,8 @@ void Gauge::Consume(poly_any<Message> message, OutStream &output)
 		if (!GetIsFormatSupported(formatChange->GetStreamFormat()))
 			throw logic_error("Gauge does not support the new stream format.");
 	}
-	else if (const auto eos = dynamic_cast<const EndOfStream *>(&*message))
-		mContinueStreaming = false;
+	//else if (const auto eos = dynamic_cast<const EndOfStream *>(&*message))
+	//	mContinueStreaming = false;
 
 	output.Write(move(message));
 }

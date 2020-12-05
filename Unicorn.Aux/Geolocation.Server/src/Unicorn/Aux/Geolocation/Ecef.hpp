@@ -24,36 +24,6 @@ namespace Unicorn::Aux::Geolocation
 
 		//! \brief Implicit cast to WGS coordinates.
 		operator Wgs() const;
-
-		constexpr double GetXInMeters() const
-		{
-			return X / boost::units::si::meter;
-		}
-
-		constexpr double GetYInMeters() const
-		{
-			return Y / boost::units::si::meter;
-		}
-
-		constexpr double GetZInMeters() const
-		{
-			return Z / boost::units::si::meter;
-		}
-
-		constexpr double GetXInKilometers() const
-		{
-			return X / (1000 * boost::units::si::meter);
-		}
-
-		constexpr double GetYInKilometers() const
-		{
-			return Y / (1000 * boost::units::si::meter);
-		}
-
-		constexpr double GetZInKilometers() const
-		{
-			return Z / (1000 * boost::units::si::meter);
-		}
 	};
 
 	inline constexpr Ecef::Ecef()

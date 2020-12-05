@@ -3,6 +3,8 @@
 #include "Minimap.hpp"
 
 #include <cmath>
+#include <boost/units/cmath.hpp>
+#include <boost/units/quantity.hpp>
 
 #include <Unicorn/Xr/Graphics/detail/FreeImagePicture.hpp>
 #include <Unicorn/Xr/Graphics/detail/OpencvPicture.hpp>
@@ -69,32 +71,33 @@ namespace
 {
 	//constexpr auto scalePerDegree = cm/0.00001;
 	//constexpr auto scalePerDegree = cm/0.0001;
-	constexpr auto scalePerDegree = 8*cm/0.000075;
+	constexpr auto scalePerDegree = 8*cm/(0.000075 * degree::degrees);
 }
 
 void Minimap::AddPath(const Location &start, const Location &end)
 {
-	const auto startLonDegs = start.GetLongitudeInDegrees();
-	const auto startLatDegs = start.GetLatitudeInDegrees();
+	const auto startLon = start.GetLongitude();
+	const auto startLat = start.GetLatitude();
 
-	const auto deltaLonDegs = end.GetLongitudeInDegrees() - startLonDegs;
-	const auto deltaLatDegs = end.GetLatitudeInDegrees() - startLatDegs;
+	const auto deltaLon = end.GetLongitude() - startLon;
+	const auto deltaLat = end.GetLatitude() - startLat;
 
-	const auto segment = make_shared<MiniPathSegment>(sqrt(deltaLonDegs*deltaLonDegs + deltaLatDegs*deltaLatDegs) * scalePerDegree);
+	const auto segment = make_shared<MiniPathSegment>(sqrt(deltaLon*deltaLon + deltaLat*deltaLat) * scalePerDegree);
 	mMap->AddChild(segment);
-	segment->SetOrientation(rotz_quat(atan2(-deltaLonDegs, deltaLatDegs)));
+	segment->SetOrientation(rotz_quat(double(quantity<si::plane_angle>(atan2(-deltaLon, deltaLat)) / si::radians)));
 
-	const Length x = (startLonDegs + deltaLonDegs/2 - mMapOrigin.GetLongitudeInDegrees()) * scalePerDegree;
-	const Length y = (startLatDegs + deltaLatDegs/2 - mMapOrigin.GetLatitudeInDegrees()) * scalePerDegree;
+	const Length x = (startLon + deltaLon/2 - mMapOrigin.GetLongitude()) * scalePerDegree;
+	const Length y = (startLat + deltaLat/2 - mMapOrigin.GetLatitude()) * scalePerDegree;
 	segment->SetPosition(x, y, 0*m);
 }
 
 void Minimap::HandleStatusChanged(const Status &newStatus)
 {
-	mYou->SetOrientation(rotz_quat(-newStatus.GetCompassOrientation().GetHeadingInRadians()));
+	const double headingInRadians = quantity<si::plane_angle>(-newStatus.GetCompassOrientation().GetHeading()) / si::radians;
+	mYou->SetOrientation(rotz_quat(headingInRadians));
 
-	const Length x = (newStatus.GetLocation().GetLongitudeInDegrees() - mMapOrigin.GetLongitudeInDegrees()) * scalePerDegree;
-	const Length y = (newStatus.GetLocation().GetLatitudeInDegrees() - mMapOrigin.GetLatitudeInDegrees()) * scalePerDegree;
+	const Length x = (newStatus.GetLocation().GetLongitude() - mMapOrigin.GetLongitude()) * scalePerDegree;
+	const Length y = (newStatus.GetLocation().GetLatitude() - mMapOrigin.GetLatitude()) * scalePerDegree;
 	const vec<Length, 3> offset = { x, y, 0.0*m };
 
 	if (mCenteredOnYou)

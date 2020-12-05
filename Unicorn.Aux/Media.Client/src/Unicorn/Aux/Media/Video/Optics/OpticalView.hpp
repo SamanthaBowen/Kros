@@ -15,9 +15,8 @@ namespace Unicorn::Aux::Media::Video::Optics
 		public:
 			OpticalView(ViewOpticalState intrinsic);
 			OpticalView(const Utils::Geometry::Pose &center, ViewOpticalState intrinsic);
-			OpticalView(const std::optional<Utils::Geometry::Pose> &center, ViewOpticalState intrinsic);
 
-			std::optional<Utils::Geometry::Pose> GetCenter() const;
+			Utils::Geometry::Pose GetCenter() const;
 			const ViewOpticalState &GetIntrinsic() const;
 
 			/*!
@@ -47,7 +46,8 @@ namespace Unicorn::Aux::Media::Video::Optics
 				boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3> point
 			) const;
 		private:
-			std::optional<Utils::Geometry::Pose> mCenter;
+			// TODO: Make OpticalView a struct and make these public "Center" and "Intrinsic" fields.
+			Utils::Geometry::Pose mCenter;
 			ViewOpticalState mIntrinsic;
 	};
 
@@ -62,13 +62,7 @@ namespace Unicorn::Aux::Media::Video::Optics
 	{
 	}
 
-	inline OpticalView::OpticalView(const std::optional<Utils::Geometry::Pose> &center, ViewOpticalState intrinsic) :
-		mCenter(center),
-		mIntrinsic(std::move(intrinsic))
-	{
-	}
-
-	inline std::optional<Utils::Geometry::Pose> OpticalView::GetCenter() const
+	inline Utils::Geometry::Pose OpticalView::GetCenter() const
 	{
 		return mCenter;
 	}
@@ -80,7 +74,7 @@ namespace Unicorn::Aux::Media::Video::Optics
 
 	inline Utils::Geometry::Ray OpticalView::GetProjectionRay(boost::qvm::vec<double, 2> normalizedImageCoordinates) const
 	{
-		return GetIntrinsic().GetProjectionRay(normalizedImageCoordinates).Transformed(GetCenter().value());
+		return GetIntrinsic().GetProjectionRay(normalizedImageCoordinates).Transformed(GetCenter());
 	}
 
 	inline Utils::Geometry::Ray OpticalView::GetProjectionRay(double normalizedImageX, double normalizedImageY) const
@@ -93,9 +87,7 @@ namespace Unicorn::Aux::Media::Video::Optics
 		boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3> point
 	) const
 	{
-		const auto center = GetCenter().value();
-
-		return GetIntrinsic().GetProjectedImageCoordinates(inverse(center.Orientation) * (point - center.Position));
+		return GetIntrinsic().GetProjectedImageCoordinates(inverse(mCenter.Orientation) * (point - mCenter.Position));
 	}
 }
 

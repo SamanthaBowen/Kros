@@ -26,9 +26,9 @@ namespace
 	{
 		const vec<double, 3> xyz
 		{
-			ecef.GetXInMeters(),
-			ecef.GetYInMeters(),
-			ecef.GetZInMeters()
+			ecef.X / si::meters,
+			ecef.Y / si::meters,
+			ecef.Z / si::meters
 		};
 
 		vec<double, 3> up = xyz;

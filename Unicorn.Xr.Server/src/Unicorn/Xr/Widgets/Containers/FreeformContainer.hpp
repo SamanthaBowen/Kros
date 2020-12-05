@@ -27,19 +27,48 @@ namespace Unicorn::Xr::Widgets::Containers
 			FreeformContainer(Utils::Text::utf8 name);
 			virtual ~FreeformContainer();
 
+			/*!
+				\brief Add a widget to this container
+
+				Like the raw pointer overload of AddChild, this overload does not take ownership of widget.
+			*/
 			Widget *AddWidget(Widget *widget, bool keepBox = false);
+
+			/*!
+				\brief Add a widget to this container
+
+				Like the raw pointer overload of AddChild, this overload does not take ownership of widget.
+			*/
 			Widget *AddWidget(Widget *widget, SizeMode sizeMode);
+
+			/*!
+				\brief Add a widget to this container
+
+				Like the raw pointer overload of AddChild, this overload does not take ownership of widget.
+			*/
 			Widget *AddWidget(Widget *widget, const Geometry::Box &box);
 
+			/*!
+				\brief Add a widget to this container.
+
+				Like the shared pointer overload of AddChild, this overload takes shared ownership of widget.
+			*/
 			template <typename W, typename... Args>
 			std::shared_ptr<W> AddWidget(const std::shared_ptr<W> &widget, Args&&... args);
 
+			/*!
+				\brief Add a widget to this container.
+
+				Like the unique pointer overload of AddChild, this overload takes exclusive ownership of widget.
+			*/
 			template <typename W, typename... Args>
 			void AddWidget(std::unique_ptr<W> &&widget, Args&&... args);
 
+			//! \brief Add a widget to this container without taking ownership of the widget.
 			template <typename W, typename... Args>
 			const std::unique_ptr<W> &AddWidgetUnowned(const std::unique_ptr<W> &widget, Args&&... args);
 
+			//! \brief Add a widget to this container without taking ownership of the widget.
 			template <typename W, typename... Args>
 			std::unique_ptr<W> &&AddWidgetUnowned(std::unique_ptr<W> &&widget, Args&&... args);
 

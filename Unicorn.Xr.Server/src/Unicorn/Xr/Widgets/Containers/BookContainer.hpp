@@ -30,16 +30,41 @@ namespace Unicorn::Xr::Widgets::Containers
 				Styling::DirectionSpec direction = Styling::DirectionSpec::Next
 			);
 
+			/*!
+				\brief Add a widget to the end of this container.
+
+				Like the raw pointer overload of AddChild, this overload does not take ownership of widget.
+			*/
 			Widget *AddWidget(Widget *widget);
+
+			/*!
+				\brief Add a widget to this container at an index.
+
+				Like the raw pointer overload of AddChild, this overload does not take ownership of widget.
+			*/
 			Widget *AddWidget(Widget *widget, size_t index);
 
+			/*!
+				\brief Add a widget to the end of this container.
+
+				Like the shared pointer overload of AddChild, this overload takes shared ownership of widget.
+			*/
 			const std::shared_ptr<Widget> &AddWidget(const std::shared_ptr<Widget> &widget);
+
+			/*!
+				\brief Add a widget to this container at an index.
+
+				Like the shared pointer overload of AddChild, this overload takes shared ownership of widget.
+			*/
 			const std::shared_ptr<Widget> &AddWidget(const std::shared_ptr<Widget> &widget, size_t index);
 
+			//! \brief Add a widget to the end of this container without taking ownership of the widget.
 			template <typename W>
-			std::unique_ptr<W> &&AddWidget(std::unique_ptr<W> &&widget);
+			std::unique_ptr<W> &&AddWidgetUnowned(std::unique_ptr<W> &&widget);
+
+			//! \brief Add a widget to this container at an index without taking ownership of the widget.
 			template <typename W>
-			std::unique_ptr<W> &&AddWidget(std::unique_ptr<W> &&widget, size_t index);
+			std::unique_ptr<W> &&AddWidgetUnowned(std::unique_ptr<W> &&widget, size_t index);
 
 			virtual void RemoveWidget(Widget *widget) override;
 
@@ -146,14 +171,14 @@ namespace Unicorn::Xr::Widgets::Containers
 	}
 
 	template <typename W>
-	inline std::unique_ptr<W> &&AddWidget(std::unique_ptr<W> &&widget)
+	inline std::unique_ptr<W> &&AddWidgetUnowned(std::unique_ptr<W> &&widget)
 	{
 		AddWidget(widget.get());
 		return std::forward<std::unique_ptr<W>>(widget);
 	}
 
 	template <typename W>
-	inline std::unique_ptr<W> &&AddWidget(std::unique_ptr<W> &&widget, size_t index)
+	inline std::unique_ptr<W> &&AddWidgetUnowned(std::unique_ptr<W> &&widget, size_t index)
 	{
 		AddWidget(widget.get(), index);
 		return std::forward<std::unique_ptr<W>>(widget);

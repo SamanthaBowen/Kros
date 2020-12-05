@@ -12,6 +12,8 @@ namespace Unicorn::Aux::Input
 	/*!
 		\brief A chain of Components used to access values within a Controller.
 
+		This is analogous to OpenXR's XrPath.
+
 		\tparam T The value type (or void if unknown).
 	*/
 	template <typename T = void>

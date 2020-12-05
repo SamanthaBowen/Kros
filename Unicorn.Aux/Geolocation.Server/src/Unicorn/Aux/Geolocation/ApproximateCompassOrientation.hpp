@@ -28,10 +28,6 @@ namespace Unicorn::Aux::Geolocation
 			//! \brief Gets the roll.
 			Angle GetRoll() const;
 
-			double GetHeadingInDegrees() const;
-			double GetPitchInDegrees() const;
-			double GetRollInDegrees() const;
-
 			Angle GetHeadingError() const;
 			Angle GetPitchError() const;
 			Angle GetRollError() const;
@@ -49,21 +45,6 @@ namespace Unicorn::Aux::Geolocation
 		mMean(exactValue.GetQuaternion()),
 		mVarianceInRadiansSq(boost::qvm::zero_mat<double, 3, 3>())
 	{
-	}
-
-	inline double ApproximateCompassOrientation::GetHeadingInDegrees() const
-	{
-		return GetHeading() / boost::units::degree::degrees;
-	}
-
-	inline double ApproximateCompassOrientation::GetPitchInDegrees() const
-	{
-		return GetPitch() / boost::units::degree::degrees;
-	}
-
-	inline double ApproximateCompassOrientation::GetRollInDegrees() const
-	{
-		return GetRoll() / boost::units::degree::degrees;
 	}
 }
 

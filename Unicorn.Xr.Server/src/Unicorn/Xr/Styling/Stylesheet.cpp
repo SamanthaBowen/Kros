@@ -29,6 +29,7 @@ using namespace std;
 using namespace Unicorn::Aux::Graphics::Colors;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
@@ -286,7 +287,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						BoxingStyleSpec
 						{
 							BoxThicknessSpec::Unspecified,
-							Styling::BoxThickness(0*cm),
+							BoxThickness(0*cm),
 							MaterialSpec::Unspecified,
 							true
 						}

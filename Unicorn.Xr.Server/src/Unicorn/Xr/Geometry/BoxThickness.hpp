@@ -4,28 +4,38 @@
 #include <utility>
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
+#include <Unicorn/Utils/Hash/hash.hpp>
 
 #include "Quantities.hpp"
-
-#include "Unicorn/Xr/Styling/BoxThickness.hpp"
 
 namespace Unicorn::Xr::Geometry
 {
 	//! \brief Describes a thickness length for each side of a 3D box.
 	struct BoxThickness
 	{
-		//! \brief The thickness of the negative and positive side of each axis.
-		boost::qvm::vec<std::pair<Length, Length>, 3> Values;
+		using Length = boost::units::quantity<boost::units::si::length>;
+
+		Length Left;	//!< The thickness of the left side.
+		Length Right;	//!< The thickness of the right side.
+		Length Bottom;	//!< The thickness of the bottom side.
+		Length Top;		//!< The thickness of the top side.
+		Length Front;	//!< The thickness of the front side.
+		Length Back;	//!< The thickness of the back side.
 
 		//! \brief Construct with zero thickness on each side.
-		BoxThickness();
+		constexpr BoxThickness();
 
-		BoxThickness(const Styling::BoxThickness &other);
-		explicit BoxThickness(const boost::qvm::vec<std::pair<Length, Length>, 3> &values);
+		constexpr BoxThickness(Length value);
+		constexpr BoxThickness(std::pair<Length, Length> xValues, std::pair<Length, Length> yValues, std::pair<Length, Length> zValues);
+		constexpr BoxThickness(Length left, Length right, Length bottom, Length top, Length front, Length back);
 		
+		constexpr bool operator ==(const BoxThickness &rhs) const;
+		constexpr bool operator !=(const BoxThickness &rhs) const;
 		BoxThickness &operator +=(const BoxThickness &rhs);
 		BoxThickness operator +(const BoxThickness &rhs) const;
 		
+		size_t hash_code() const;
+
 		//! \brief Get the offset of the center of a box caused by padding of this thickness.
 		boost::qvm::vec<Length, 3> GetCenterDelta() const;
 
@@ -33,37 +43,64 @@ namespace Unicorn::Xr::Geometry
 		boost::qvm::vec<Length, 3> GetSizeDelta() const;
 	};
 	
-	inline BoxThickness::BoxThickness() :
-		BoxThickness
-		(
-			boost::qvm::vec<std::pair<Length, Length>, 3>
-			{
-				std::pair<Length, Length> { Length::from_value(0), Length::from_value(0) },
-				std::pair<Length, Length> { Length::from_value(0), Length::from_value(0) },
-				std::pair<Length, Length> { Length::from_value(0), Length::from_value(0) }
-			}
-		)
+	inline constexpr BoxThickness::BoxThickness() :
+		BoxThickness(Length::from_value(0))
 	{
 	}
 	
-	inline BoxThickness::BoxThickness(const Styling::BoxThickness &other) :
-		Values(other.Values)
+	inline constexpr BoxThickness::BoxThickness(Length value) :
+		BoxThickness(value, value, value, value, value, value)
 	{
 	}
 	
-	inline BoxThickness::BoxThickness(const boost::qvm::vec<std::pair<Length, Length>, 3> &values) :
-		Values(values)
+	inline constexpr BoxThickness::BoxThickness
+	(
+		std::pair<Length, Length> xValues, std::pair<Length, Length> yValues, std::pair<Length, Length> zValues
+	) :
+		BoxThickness(xValues.first, xValues.second, yValues.first, yValues.second, zValues.first, zValues.second)
 	{
+	}
+
+	inline constexpr BoxThickness::BoxThickness(Length left, Length right, Length bottom, Length top, Length front, Length back) :
+		Left(left),
+		Right(right),
+		Bottom(bottom),
+		Top(top),
+		Front(front),
+		Back(back)
+	{
+	}
+
+	inline constexpr bool BoxThickness::operator ==(const BoxThickness &rhs) const
+	{
+		return
+			(Left == rhs.Left) and
+			(Right == rhs.Right) and
+			(Bottom == rhs.Bottom) and
+			(Top == rhs.Top) and
+			(Front == rhs.Front) and
+			(Back == rhs.Back);
+	}
+
+	inline constexpr bool BoxThickness::operator !=(const BoxThickness &rhs) const
+	{
+		return
+			(Left != rhs.Left) or
+			(Right != rhs.Right) or
+			(Bottom != rhs.Bottom) or
+			(Top != rhs.Top) or
+			(Front != rhs.Front) or
+			(Back != rhs.Back);
 	}
 	
 	inline BoxThickness &BoxThickness::operator +=(const BoxThickness &rhs)
 	{
-		X(Values).first += X(rhs.Values).first;
-		X(Values).second += X(rhs.Values).second;
-		Y(Values).first += Y(rhs.Values).first;
-		Y(Values).second += Y(rhs.Values).second;
-		Z(Values).first += Z(rhs.Values).first;
-		Z(Values).second += Z(rhs.Values).second;
+		Left += rhs.Left;
+		Right += rhs.Right;
+		Bottom += rhs.Bottom;
+		Top += rhs.Top;
+		Front += rhs.Front;
+		Back += rhs.Back;
 		
 		return *this;
 	}
@@ -73,12 +110,20 @@ namespace Unicorn::Xr::Geometry
 		return
 			BoxThickness
 			(
-				boost::qvm::vec<std::pair<Length, Length>, 3>
-				{
-					std::pair<Length, Length> { X(Values).first + X(rhs.Values).first, X(Values).second + X(rhs.Values).second },
-					std::pair<Length, Length> { Y(Values).first + Y(rhs.Values).first, Y(Values).second + Y(rhs.Values).second },
-					std::pair<Length, Length> { Z(Values).first + Z(rhs.Values).first, Z(Values).second + Z(rhs.Values).second }
-				}
+				std::pair<Length, Length> { Left + rhs.Left, Right + rhs.Right },
+				std::pair<Length, Length> { Bottom + rhs.Bottom, Top + rhs.Top },
+				std::pair<Length, Length> { Back + rhs.Back, Front + rhs.Front }
+			);
+	}
+
+	inline size_t BoxThickness::hash_code() const
+	{
+		return
+			Utils::combined_hash
+			(
+				Left.value(), Right.value(),
+				Bottom.value(), Top.value(),
+				Front.value(), Back.value()
 			);
 	}
 	
@@ -86,9 +131,9 @@ namespace Unicorn::Xr::Geometry
 	{
 		return
 			{
-				(X(Values).first - X(Values).second)/2,
-				(Y(Values).first - Y(Values).second)/2,
-				(Z(Values).first - Z(Values).second)/2
+				(Left - Right)/2,
+				(Bottom - Top)/2,
+				(Front - Back)/2
 			};
 	}
 	
@@ -96,11 +141,23 @@ namespace Unicorn::Xr::Geometry
 	{
 		return
 			{
-				X(Values).first + X(Values).second,
-				Y(Values).first + Y(Values).second,
-				Z(Values).first + Z(Values).second
+				Left + Right,
+				Bottom + Top,
+				Front + Back
 			};
 	}
+}
+
+namespace std
+{
+	template <>
+	struct hash<Unicorn::Xr::Geometry::BoxThickness>
+	{
+		inline size_t operator ()(const Unicorn::Xr::Geometry::BoxThickness &obj)
+		{
+			return obj.hash_code();
+		}
+	};
 }
 
 #endif

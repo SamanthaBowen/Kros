@@ -29,9 +29,6 @@ namespace Unicorn::Xr::Geometry
 
 		Sphere(const boost::qvm::vec<Length, 3> &center, Length radius);
 
-		// TODO: Should this function exist?
-		boost::qvm::vec<double, 3> GetCenterInMeters() const;
-
 		//! Get this sphere, with a center relative to the given Pose.
 		Sphere RelativeTo(const Pose &pose) const;
 
@@ -48,11 +45,6 @@ namespace Unicorn::Xr::Geometry
 		Center(center),
 		Radius(radius)
 	{
-	}
-
-	inline boost::qvm::vec<double, 3> Sphere::GetCenterInMeters() const
-	{
-		return Center / boost::units::si::meters;
 	}
 }
 

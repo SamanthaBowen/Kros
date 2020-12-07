@@ -3,7 +3,8 @@
 
 #include <variant>
 
-#include "BoxThickness.hpp"
+#include "Unicorn/Xr/Geometry/BoxThickness.hpp"
+
 #include "LogicalBoxThickness.hpp"
 #include "Flow.hpp"
 
@@ -26,10 +27,10 @@ namespace Unicorn::Xr::Styling
 			
 			constexpr BoxThicknessSpec();
 			constexpr BoxThicknessSpec(BoxThicknessSpecOption other);
-			constexpr BoxThicknessSpec(const BoxThickness& other);
+			constexpr BoxThicknessSpec(const Geometry::BoxThickness& other);
 			constexpr BoxThicknessSpec(const LogicalBoxThickness& other);
 
-			explicit operator BoxThickness() const;
+			explicit operator Geometry::BoxThickness() const;
 			
 			bool operator ==(const BoxThicknessSpec &rhs) const;
 			bool operator !=(const BoxThicknessSpec &rhs) const;
@@ -38,12 +39,12 @@ namespace Unicorn::Xr::Styling
 			bool GetIsFullySpecified(const FlowStyleSpec &flows) const;
 			
 			BoxThicknessSpec Cascade(const BoxThicknessSpec &upper) const;
-			BoxThickness Compute(const Flow &flow, std::optional<std::reference_wrapper<const BoxThickness>> parent) const;
+			Geometry::BoxThickness Compute(const Flow &flow, std::optional<std::reference_wrapper<const Geometry::BoxThickness>> parent) const;
 		private:
 			std::variant
 			<
 				BoxThicknessSpecOption,
-				BoxThickness,
+				Geometry::BoxThickness,
 				LogicalBoxThickness
 			> mValue;
 	};
@@ -58,7 +59,7 @@ namespace Unicorn::Xr::Styling
 	{
 	}
 	
-	inline constexpr BoxThicknessSpec::BoxThicknessSpec(const BoxThickness& other) :
+	inline constexpr BoxThicknessSpec::BoxThicknessSpec(const Geometry::BoxThickness& other) :
 		mValue(other)
 	{
 	}
@@ -68,9 +69,9 @@ namespace Unicorn::Xr::Styling
 	{
 	}
 	
-	inline BoxThicknessSpec::operator BoxThickness() const
+	inline BoxThicknessSpec::operator Geometry::BoxThickness() const
 	{
-		return std::get<BoxThickness>(mValue);
+		return std::get<Geometry::BoxThickness>(mValue);
 	}
 	
 	inline bool BoxThicknessSpec::operator ==(const BoxThicknessSpec &rhs) const
@@ -85,12 +86,12 @@ namespace Unicorn::Xr::Styling
 	
 	inline bool BoxThicknessSpec::GetIsFullySpecified() const
 	{
-		return std::holds_alternative<BoxThickness>(mValue);
+		return std::holds_alternative<Geometry::BoxThickness>(mValue);
 	}
 	
 	inline bool BoxThicknessSpec::GetIsFullySpecified(const FlowStyleSpec &flows) const
 	{
-		if (std::holds_alternative<BoxThickness>(mValue))
+		if (std::holds_alternative<Geometry::BoxThickness>(mValue))
 			return true;
 		else if (std::holds_alternative<LogicalBoxThickness>(mValue))
 			return flows.GetIsFullySpecified();
@@ -106,7 +107,10 @@ namespace Unicorn::Xr::Styling
 			return *this;
 	}
 	
-	inline BoxThickness BoxThicknessSpec::Compute(const Flow &flow, std::optional<std::reference_wrapper<const BoxThickness>> parent) const
+	inline Geometry::BoxThickness BoxThicknessSpec::Compute
+	(
+		const Flow &flow, std::optional<std::reference_wrapper<const Geometry::BoxThickness>> parent
+	) const
 	{
 		if (const auto option = std::get_if<BoxThicknessSpecOption>(&mValue))
 		{
@@ -117,7 +121,7 @@ namespace Unicorn::Xr::Styling
 					return parent.value();
 			}
 		}
-		else if (const auto physical = std::get_if<BoxThickness>(&mValue))
+		else if (const auto physical = std::get_if<Geometry::BoxThickness>(&mValue))
 			return *physical;
 		else if (const auto logical = std::get_if<LogicalBoxThickness>(&mValue))
 			return logical->Compute(flow);

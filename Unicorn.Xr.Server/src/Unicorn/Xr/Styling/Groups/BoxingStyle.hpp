@@ -19,10 +19,10 @@ namespace Unicorn::Xr::Styling
 	struct BoxingStyle
 	{
 		//! \brief The spacing between frame border and surroundings.
-		BoxThickness Margin;
+		Geometry::BoxThickness Margin;
 
 		//! \brief The spacing between Widget border and frame border.
-		BoxThickness Padding;
+		Geometry::BoxThickness Padding;
 
 		// TODO: Rename Frame to Border
 		Utils::poly_any<Material> FrameMaterial;
@@ -30,7 +30,12 @@ namespace Unicorn::Xr::Styling
 		// TODO: other Frame stuff
 
 		BoxingStyle();
-		BoxingStyle(const BoxThickness &margin, const BoxThickness &padding, Utils::poly_any<Material> frameMaterial, bool frameIsVisible);
+
+		BoxingStyle
+		(
+			const Geometry::BoxThickness &margin, const Geometry::BoxThickness &padding,
+			Utils::poly_any<Material> frameMaterial, bool frameIsVisible
+		);
 
 		bool operator ==(const BoxingStyle &rhs) const;
 		bool operator !=(const BoxingStyle &rhs) const;
@@ -44,7 +49,10 @@ namespace Unicorn::Xr::Styling
 	{
 	}
 
-	inline BoxingStyle::BoxingStyle(const BoxThickness &margin, const BoxThickness &padding, Utils::poly_any<Material> frameMaterial, bool frameIsVisible) :
+	inline BoxingStyle::BoxingStyle
+	(
+		const Geometry::BoxThickness &margin, const Geometry::BoxThickness &padding, Utils::poly_any<Material> frameMaterial, bool frameIsVisible
+	) :
 		Margin(margin),
 		Padding(padding),
 		FrameMaterial(std::move(frameMaterial)),

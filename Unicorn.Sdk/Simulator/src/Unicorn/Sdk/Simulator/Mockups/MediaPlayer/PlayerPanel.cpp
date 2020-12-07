@@ -161,7 +161,7 @@ PlayerPanel::PlayerPanel() :
 		{
 			BoxingStyleSpec
 			(
-				Styling::BoxThickness({ 0*cm, 0*cm }, { 0.5*cm, 0.5*cm }, { 0*cm, 0*cm }), BoxThicknessSpec::Unspecified
+				BoxThickness({ 0*cm, 0*cm }, { 0.5*cm, 0.5*cm }, { 0*cm, 0*cm }), BoxThicknessSpec::Unspecified
 			)
 		}
 	);

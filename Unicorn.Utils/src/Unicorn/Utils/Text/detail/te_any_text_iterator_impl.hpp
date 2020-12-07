@@ -47,6 +47,7 @@ namespace Unicorn::Utils::Text
 						return false;
 				}
 
+				/*
 				virtual bool not_equals(const any_text_iterator_impl &rhs) const override
 				{
 					if (auto *rhsT = dynamic_cast<const te_any_text_iterator_impl *>(&rhs))
@@ -54,6 +55,7 @@ namespace Unicorn::Utils::Text
 					else
 						return true;
 				}
+				*/
 
 				virtual std::size_t hash_code() const override
 				{

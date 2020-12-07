@@ -9,6 +9,7 @@ using namespace Unicorn::Utils::Text;
 using namespace Unicorn::Aux::Graphics::Colors;
 
 using namespace Unicorn::Xr;
+using namespace Unicorn::Xr::Geometry;
 using namespace Unicorn::Xr::Reference;
 using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Xr::Widgets;
@@ -30,7 +31,7 @@ namespace
 						BoxingStyleSpec
 						{
 							BoxThicknessSpec::Unspecified,
-							Styling::BoxThickness(0*cm),
+							BoxThickness(0*cm),
 							MaterialSpec::Unspecified,
 							true
 						}
@@ -107,7 +108,7 @@ void Window::SetAccentColor(Color accentColor)
 			BoxingStyleSpec
 			{
 				BoxThicknessSpec::Unspecified,
-				Styling::BoxThickness(0*cm),
+				BoxThickness(0*cm),
 				MaterialSpec::Unspecified,
 				true
 			}

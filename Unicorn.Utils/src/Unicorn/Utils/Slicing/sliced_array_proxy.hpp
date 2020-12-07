@@ -399,7 +399,7 @@ namespace Unicorn::Utils
 	{
 		const auto stride = mSlice.stride();
 		const auto segment = mSlice.segment();
-		auto distance = std::min<size_t>(mArray.end() - mSlice.begin(mArray.data()), mSlice.end() - mSlice.begin());
+		auto distance = std::min<size_t>(mArray.end() - mSlice.begin(mArray.data()), mSlice.end_index() - mSlice.begin_index());
 
 		ssize_t segmentLeft = (ssize_t)segment - (distance % segment + stride);
 

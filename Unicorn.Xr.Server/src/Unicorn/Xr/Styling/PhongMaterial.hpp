@@ -37,7 +37,7 @@ namespace Unicorn::Xr::Styling
 			constexpr bool operator !=(const PhongMaterial &rhs) const;
 			
 			virtual bool equals(const Material &rhs) const override final;
-			virtual bool not_equals(const Material &rhs) const override final;
+			//virtual bool not_equals(const Material &rhs) const override final;
 			
 			virtual Material *clone() const& override final;
 			virtual Material *clone() && override final;
@@ -122,6 +122,7 @@ namespace Unicorn::Xr::Styling
 			return false;
 	}
 
+	/*
 	inline bool PhongMaterial::not_equals(const Material &rhs) const
 	{
 		if (const auto rhsPhong = dynamic_cast<const PhongMaterial *>(&rhs))
@@ -129,6 +130,7 @@ namespace Unicorn::Xr::Styling
 		else
 			return true;
 	}
+	*/
 
 	inline Material *PhongMaterial::clone() const&
 	{

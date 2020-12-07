@@ -1,7 +1,7 @@
 #ifndef Unicorn_Xr_Styling_LogicalBoxThickness_hpp
 #define Unicorn_Xr_Styling_LogicalBoxThickness_hpp
 
-#include "BoxThickness.hpp"
+#include "Unicorn/Xr/Geometry/BoxThickness.hpp"
 #include "Flow.hpp"
 
 namespace Unicorn::Xr::Styling
@@ -38,7 +38,7 @@ namespace Unicorn::Xr::Styling
 		constexpr bool operator ==(const LogicalBoxThickness &rhs) const;
 		constexpr bool operator !=(const LogicalBoxThickness &rhs) const;
 		
-		BoxThickness Compute(const Flow &flow) const;
+		Geometry::BoxThickness Compute(const Flow &flow) const;
 	};
 	
 	inline constexpr LogicalBoxThickness::LogicalBoxThickness
@@ -96,36 +96,70 @@ namespace Unicorn::Xr::Styling
 			(Front != rhs.Front);
 	}
 	
-	inline BoxThickness LogicalBoxThickness::Compute(const Flow &flow) const
+	inline Geometry::BoxThickness LogicalBoxThickness::Compute(const Flow &flow) const
 	{
-		BoxThickness result;
+		Geometry::BoxThickness result;
 		
-		switch (flow.PrimaryLinearDirection)
+		switch (flow.Orientation)
 		{
-			case LinearDirection::Negative:
-				flow.GetPrimaryAxis()(result.Values).first = PrimaryNext;
-				flow.GetPrimaryAxis()(result.Values).second = PrimaryPrevious;
+			case Orientation::Horizontal:
+			{
+				switch (flow.PrimaryLinearDirection)
+				{
+					case LinearDirection::Negative:
+						result.Left = PrimaryNext;
+						result.Right = PrimaryPrevious;
+						break;
+					case LinearDirection::Positive:
+						result.Left = PrimaryPrevious;
+						result.Right = PrimaryNext;
+						break;
+				}
+				
+				switch (flow.SecondaryLinearDirection)
+				{
+					case LinearDirection::Negative:
+						result.Bottom = SecondaryNext;
+						result.Top = SecondaryPrevious;
+						break;
+					case LinearDirection::Positive:
+						result.Bottom = SecondaryPrevious;
+						result.Top = SecondaryNext;
+						break;
+				}
+			}
 				break;
-			case LinearDirection::Positive:
-				flow.GetPrimaryAxis()(result.Values).first = PrimaryPrevious;
-				flow.GetPrimaryAxis()(result.Values).second = PrimaryNext;
+			case Orientation::Vertical:
+			{
+				switch (flow.SecondaryLinearDirection)
+				{
+					case LinearDirection::Negative:
+						result.Left = SecondaryNext;
+						result.Right = SecondaryPrevious;
+						break;
+					case LinearDirection::Positive:
+						result.Left = SecondaryPrevious;
+						result.Right = SecondaryNext;
+						break;
+				}
+				
+				switch (flow.PrimaryLinearDirection)
+				{
+					case LinearDirection::Negative:
+						result.Bottom = PrimaryNext;
+						result.Top = PrimaryPrevious;
+						break;
+					case LinearDirection::Positive:
+						result.Bottom = PrimaryPrevious;
+						result.Top = PrimaryNext;
+						break;
+				}
+			}
 				break;
 		}
-		
-		switch (flow.SecondaryLinearDirection)
-		{
-			case LinearDirection::Negative:
-				flow.GetSecondaryAxis()(result.Values).first = SecondaryNext;
-				flow.GetSecondaryAxis()(result.Values).second = SecondaryPrevious;
-				break;
-			case LinearDirection::Positive:
-				flow.GetSecondaryAxis()(result.Values).first = SecondaryPrevious;
-				flow.GetSecondaryAxis()(result.Values).second = SecondaryNext;
-				break;
-		}
-		
-		Z(result.Values).first = Back;
-		Z(result.Values).second = Front;
+
+		result.Back = Back;
+		result.Front = Front;
 		
 		return result;
 	}

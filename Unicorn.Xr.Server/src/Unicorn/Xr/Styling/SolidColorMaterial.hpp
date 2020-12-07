@@ -25,7 +25,7 @@ namespace Unicorn::Xr::Styling
 			constexpr bool operator !=(const SolidColorMaterial &rhs) const;
 			
 			virtual bool equals(const Material &rhs) const override final;
-			virtual bool not_equals(const Material &rhs) const override final;
+			//virtual bool not_equals(const Material &rhs) const override final;
 			
 			virtual Material *clone() const& override final;
 			virtual Material *clone() && override final;
@@ -74,6 +74,7 @@ namespace Unicorn::Xr::Styling
 			return false;
 	}
 	
+	/*
 	inline bool SolidColorMaterial::not_equals(const Material &rhs) const
 	{
 		if (const auto rhsSolidColor = dynamic_cast<const SolidColorMaterial *>(&rhs))
@@ -81,6 +82,7 @@ namespace Unicorn::Xr::Styling
 		else
 			return true;
 	}
+	*/
 	
 	inline Material *SolidColorMaterial::clone() const&
 	{

@@ -19,7 +19,7 @@ namespace Unicorn::Xr::Styling::detail
 			virtual ~OgreMaterial();
 			
 			virtual bool equals(const Material &rhs) const override final;
-			virtual bool not_equals(const Material &rhs) const override final;
+			//virtual bool not_equals(const Material &rhs) const override final;
 			
 			virtual Material *clone() const& override final;
 			virtual Material *clone() && override final;
@@ -39,6 +39,7 @@ namespace Unicorn::Xr::Styling::detail
 			return false;
 	}
 	
+	/*
 	inline bool OgreMaterial::not_equals(const Material &rhs) const
 	{
 		if (const auto rhsOgre = dynamic_cast<const OgreMaterial *>(&rhs))
@@ -46,6 +47,7 @@ namespace Unicorn::Xr::Styling::detail
 		else
 			return true;
 	}
+	*/
 	
 	inline Material *OgreMaterial::clone() const&
 	{

@@ -56,9 +56,9 @@ namespace Unicorn::Xr::Layout
 		BoxThicknessSpec
 		(
 			AxisMode::Physical,
-			X(boxThickness.Values).first, X(boxThickness.Values).second,
-			Y(boxThickness.Values).first, Y(boxThickness.Values).second,
-			Z(boxThickness.Values).first, Z(boxThickness.Values).second
+			boxThickness.Left, boxThickness.Right,
+			boxThickness.Bottom, boxThickness.Top,
+			boxThickness.Front, boxThickness.Back
 		)
 	{
 	}
@@ -113,36 +113,76 @@ namespace Unicorn::Xr::Layout
 	{
 		Geometry::BoxThickness result;
 		
-		switch (flow.PrimaryLinearDirection)
+		switch (flow.Orientation)
 		{
-			case LinearDirection::Decreasing:
-				flow.Ps(result.Values).first = PrimaryNext;
-				flow.Ps(result.Values).second = PrimaryPrevious;
+			case Orientation::Horizontal:
+			{
+				switch (flow.PrimaryLinearDirection)
+				{
+					case LinearDirection::Decreasing:
+						result.Left = PrimaryNext;
+						result.Right = PrimaryPrevious;
+						break;
+					case LinearDirection::Increasing:
+						result.Left = PrimaryPrevious;
+						result.Right = PrimaryNext;
+						break;
+					default:
+						throw std::logic_error("Incomplete Flow");
+				}
+
+				switch (flow.SecondaryLinearDirection)
+				{
+					case LinearDirection::Decreasing:
+						result.Bottom = SecondaryNext;
+						result.Top = SecondaryPrevious;
+						break;
+					case LinearDirection::Increasing:
+						result.Bottom = SecondaryPrevious;
+						result.Top = SecondaryNext;
+						break;
+					default:
+						throw std::logic_error("Incomplete Flow");
+				}
+			}
 				break;
-			case LinearDirection::Increasing:
-				flow.Ps(result.Values).first = PrimaryPrevious;
-				flow.Ps(result.Values).second = PrimaryNext;
+			case Orientation::Vertical:
+			{
+				switch (flow.SecondaryLinearDirection)
+				{
+					case LinearDirection::Decreasing:
+						result.Left = SecondaryNext;
+						result.Right = SecondaryPrevious;
+						break;
+					case LinearDirection::Increasing:
+						result.Left = SecondaryPrevious;
+						result.Right = SecondaryNext;
+						break;
+					default:
+						throw std::logic_error("Incomplete Flow");
+				}
+
+				switch (flow.PrimaryLinearDirection)
+				{
+					case LinearDirection::Decreasing:
+						result.Bottom = PrimaryNext;
+						result.Top = PrimaryPrevious;
+						break;
+					case LinearDirection::Increasing:
+						result.Bottom = PrimaryPrevious;
+						result.Top = PrimaryNext;
+						break;
+					default:
+						throw std::logic_error("Incomplete Flow");
+				}
+			}
 				break;
 			default:
 				throw std::logic_error("Incomplete Flow");
 		}
-		
-		switch (flow.SecondaryLinearDirection)
-		{
-			case LinearDirection::Decreasing:
-				flow.Ss(result.Values).first = SecondaryNext;
-				flow.Ss(result.Values).second = SecondaryPrevious;
-				break;
-			case LinearDirection::Increasing:
-				flow.Ss(result.Values).first = SecondaryPrevious;
-				flow.Ss(result.Values).second = SecondaryNext;
-				break;
-			default:
-				throw std::logic_error("Incomplete Flow");
-		}
-		
-		Z(result.Values).first = Back;
-		Z(result.Values).second = Front;
+
+		result.Back = Back;
+		result.Front = Front;
 		
 		return result;
 	}

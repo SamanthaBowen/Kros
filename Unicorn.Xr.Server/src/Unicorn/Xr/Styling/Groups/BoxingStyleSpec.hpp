@@ -83,7 +83,7 @@ namespace Unicorn::Xr::Styling
 		return
 			BoxingStyle
 			{
-				BoxThickness(Margin), BoxThickness(Padding), (const Material &)(FrameMaterial), bool(FrameIsVisible)
+				Geometry::BoxThickness(Margin), Geometry::BoxThickness(Padding), (const Material &)(FrameMaterial), bool(FrameIsVisible)
 			};
 	}
 
@@ -157,8 +157,8 @@ namespace Unicorn::Xr::Styling
 		return
 			BoxingStyle
 			{
-				Margin.Compute(flow, parent ? parent->get().Margin : std::optional<BoxThickness>(std::nullopt)),
-				Padding.Compute(flow, parent ? parent->get().Padding : std::optional<BoxThickness>(std::nullopt)),
+				Margin.Compute(flow, parent ? parent->get().Margin : std::optional<Geometry::BoxThickness>(std::nullopt)),
+				Padding.Compute(flow, parent ? parent->get().Padding : std::optional<Geometry::BoxThickness>(std::nullopt)),
 				FrameMaterial.Compute(colors, model, parent ? (const Material &)(parent->get().FrameMaterial) : std::optional<std::reference_wrapper<const Material>>(std::nullopt)),
 				FrameIsVisible.Compute(parent ? parent->get().FrameIsVisible : std::optional<bool>(std::nullopt))
 			};

@@ -37,10 +37,7 @@ namespace Unicorn::Utils
 
 				\return Whether this and other are not equal.
 			*/
-			virtual bool not_equals(const T &other) const
-			{
-				return !equals(other);
-			}
+			bool not_equals(const T &other) const;
 
 			/*!
 				\brief Calculate the hash of this object.
@@ -53,9 +50,9 @@ namespace Unicorn::Utils
 	};
 
 	template <typename T>
-	bool equatable<T>::equals(const T &other) const
+	inline bool equatable<T>::not_equals(const T &other) const
 	{
-		throw std::logic_error("You need to override equals. This implementation only exists as a workaround for an internal issue.");
+		return !equals(other);
 	}
 }
 

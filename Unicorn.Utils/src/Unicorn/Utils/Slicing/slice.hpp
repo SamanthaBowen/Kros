@@ -19,16 +19,17 @@ namespace Unicorn::Utils
 	class slice
 	{
 		public:
-			//! \brief Construct a slice that includes every element at and after begin.
+			//! \brief Construct a contiguous slice that includes every element at and after begin.
 			constexpr slice(size_t begin);
 
-			//! \brief Construct a slice that includes every element at and after begin but before end.
+			//! \brief Construct a contiguous slice that includes every element at and after begin but before end.
 			constexpr slice(size_t begin, size_t end);
 
 			/*!
 				\brief Construct a slice with a begin, end, and stride.
 
 				The slice includes elements at indexes in the range [begin, end), skipping every stride elements after begin.
+				If stride is 0, then the slice will be contiguous
 			*/
 			constexpr slice(size_t begin, size_t end, size_t stride);
 
@@ -37,6 +38,7 @@ namespace Unicorn::Utils
 
 				The slice includes elements at indexes in the range [begin, end) in segments of segment size,
 				skipping every stride elements in between segments.
+				If stride is 0, then the slice will be contiguous and the segment argument will be ignored.
 			*/
 			constexpr slice(size_t begin, size_t end, size_t stride, size_t segment);
 
@@ -50,12 +52,31 @@ namespace Unicorn::Utils
 			constexpr bool operator !=(const slice &rhs) const;
 			constexpr slice operator *(size_t rhs) const;
 
-			constexpr size_t begin() const;			//!< The index of the first element of the slice.
-			constexpr size_t end() const;			//!< The index immediately after the last element of the slice.
-			constexpr size_t stride() const;		//!< The number of elements in between each segment.
-			constexpr size_t segment() const;		//!< The number of elements within each segment.
-			constexpr bool is_contiguous() const;	//!< There are no gaps.
-			constexpr size_t size() const;			//!< The total number of elements in the slice.
+			constexpr size_t begin_index() const;	//!< Get the index of the first element of the slice.
+			constexpr size_t end_index() const;		//!< Get the index immediately after the last element of the slice.
+
+			/*!
+				\brief Get the number of elements in between each segment.
+
+				Contiguous slices have a stride of 0.
+			*/
+			constexpr size_t stride() const;
+
+			/*!
+				\brief Get the number of elements within each segment.
+
+				Contiguous slices have a segment size of 1.
+			*/
+			constexpr size_t segment() const;
+
+			/*!
+				\brief Get whether there are no gaps.
+
+				This slice is contiguous if stride is 0.
+			*/
+			constexpr bool is_contiguous() const;
+
+			constexpr size_t size() const;			//!< Get the total number of elements in the slice.
 
 			//! \brief Returns ptr.
 			template <typename T>
@@ -147,7 +168,7 @@ namespace Unicorn::Utils
 			return slice(mBegin * rhs, mEnd * rhs, mStride * rhs, mSegment * rhs);
 	}
 
-	inline constexpr size_t slice::begin() const
+	inline constexpr size_t slice::begin_index() const
 	{
 		return mBegin;
 	}
@@ -158,7 +179,7 @@ namespace Unicorn::Utils
 		return ptr + mBegin;
 	}
 
-	inline constexpr size_t slice::end() const
+	inline constexpr size_t slice::end_index() const
 	{
 		return mEnd;
 	}

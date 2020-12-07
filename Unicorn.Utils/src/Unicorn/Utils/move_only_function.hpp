@@ -60,9 +60,10 @@ namespace Unicorn::Utils
 			move_only_function();
 
 			//! \brief Construct an empty move_only_function with no valid stored function object.
-			move_only_function(std::nullptr_t np);
+			move_only_function(std::nullptr_t);
 
 			move_only_function(const move_only_function &obj) = delete;
+			move_only_function(move_only_function &obj) = delete;
 
 			/*!
 				\brief Move Construct
@@ -81,7 +82,7 @@ namespace Unicorn::Utils
 			*/
 			explicit operator bool() const noexcept;
 
-			move_only_function &operator =(std::nullptr_t rhs);
+			move_only_function &operator =(std::nullptr_t);
 
 			/*!
 				\brief Move Assign
@@ -96,50 +97,50 @@ namespace Unicorn::Utils
 	};
 
 	template <typename R, typename... Args>
-	move_only_function<R (Args...)>::move_only_function()
+	inline move_only_function<R (Args...)>::move_only_function()
 	{
 	}
 
 	template <typename R, typename... Args>
-	move_only_function<R (Args...)>::move_only_function(std::nullptr_t np)
+	inline move_only_function<R (Args...)>::move_only_function(std::nullptr_t)
 	{
 	}
 
 	template <typename R, typename... Args>
-	move_only_function<R (Args...)>::move_only_function(move_only_function &&obj) :
+	inline move_only_function<R (Args...)>::move_only_function(move_only_function &&obj) :
 		mFunction(std::move(obj.mFunction))
 	{
 	}
 
 	template <typename R, typename... Args>
 	template <typename F>
-	move_only_function<R (Args...)>::move_only_function(F &&func) :
-		mFunction(std::make_unique<detail::move_only_function_impl_te<F, R, Args...>>(std::move(func)))
+	inline move_only_function<R (Args...)>::move_only_function(F &&func) :
+		mFunction(std::make_unique<detail::move_only_function_impl_te<F, R, Args...>>(std::forward<F>(func)))
 	{
 	}
 
 	template <typename R, typename... Args>
-	move_only_function<R (Args...)>::operator bool() const noexcept
+	inline move_only_function<R (Args...)>::operator bool() const noexcept
 	{
 		return mFunction != nullptr;
 	}
 
 	template <typename R, typename... Args>
-	move_only_function<R (Args...)> &move_only_function<R (Args...)>::operator =(std::nullptr_t rhs)
+	inline move_only_function<R (Args...)> &move_only_function<R (Args...)>::operator =(std::nullptr_t rhs)
 	{
 		mFunction = rhs;
 		return *this;
 	}
 
 	template <typename R, typename... Args>
-	move_only_function<R (Args...)> &move_only_function<R (Args...)>::operator =(move_only_function &&rhs)
+	inline move_only_function<R (Args...)> &move_only_function<R (Args...)>::operator =(move_only_function &&rhs)
 	{
 		std::swap(mFunction, rhs.mFunction);
 		return *this;
 	}
 
 	template <typename R, typename... Args>
-	R move_only_function<R (Args...)>::operator ()(Args... args)
+	inline R move_only_function<R (Args...)>::operator ()(Args... args)
 	{
 		if (mFunction)
 			return std::invoke(*mFunction, std::forward<Args>(args)...);

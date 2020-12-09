@@ -7,17 +7,11 @@ using namespace boost::signals2;
 using namespace Unicorn::Xr;
 using namespace Unicorn::Xr::Gestures;
 
-struct Gesture::TargetInfo
+Gesture::TargetInfo::TargetInfo(scoped_connection effectiveIsPresentedChangedConnection, scoped_connection destroyedConnection) :
+	EffectiveIsPresentedChangedConnection(move(effectiveIsPresentedChangedConnection)),
+	DestroyedConnection(move(destroyedConnection))
 {
-	scoped_connection EffectiveIsPresentedChangedConnection;
-	scoped_connection DestroyedConnection;
-
-	TargetInfo(scoped_connection effectiveIsPresentedChangedConnection, scoped_connection destroyedConnection) :
-		EffectiveIsPresentedChangedConnection(move(effectiveIsPresentedChangedConnection)),
-		DestroyedConnection(move(destroyedConnection))
-	{
-	}
-};
+}
 
 Gesture::Gesture(Viewer *viewer) :
 	mViewer(viewer),

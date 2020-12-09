@@ -273,7 +273,7 @@ void UiLayer::HandleViewAdded(const View *view)
 	camera->setNearClipDistance(NearClipDistance);
 	viewer->mCameraNode->attachObject(camera);
 
-	mViewInfos.emplace(std::piecewise_construct, make_tuple(view), make_tuple(mRoot, view, mImageEncoding, camera));
+	mViewInfos.emplace(view, make_unique<ViewInfo>(mRoot, view, mImageEncoding, camera));
 }
 
 void UiLayer::HandleViewRemoved(const View *view)
@@ -302,5 +302,5 @@ LayerViewImage UiLayer::Render(const View *view)
 	for (const auto &layerPreview : mRoot->mLayerPreviews)
 		layerPreview->Prerender(view);
 
-	return mViewInfos.at(view).Render();
+	return mViewInfos.at(view)->Render();
 }

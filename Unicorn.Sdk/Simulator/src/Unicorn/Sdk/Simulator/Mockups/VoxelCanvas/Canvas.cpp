@@ -25,15 +25,10 @@ using namespace Unicorn::Xr::Styling;
 using namespace Unicorn::Sdk::Simulator::detail;
 using namespace Unicorn::Sdk::Simulator::Mockups::VoxelCanvas;
 
-struct Canvas::GrabInfo
+Canvas::GrabInfo::GrabInfo(boost::signals2::connection movedConnection) :
+	MovedConnection(move(movedConnection))
 {
-	boost::signals2::scoped_connection MovedConnection;
-
-	inline GrabInfo(boost::signals2::connection movedConnection) :
-		MovedConnection(move(movedConnection))
-	{
-	}
-};
+}
 
 Canvas::Canvas(shared_ptr<Source<size_t>> materialIndexSource, const vector<poly_any<Material>> &materials) :
 	Canvas(move(materialIndexSource), { 16, 16, 16 }, materials)

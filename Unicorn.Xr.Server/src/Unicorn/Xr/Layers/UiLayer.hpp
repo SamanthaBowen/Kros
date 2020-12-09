@@ -42,7 +42,7 @@ namespace Unicorn::Xr::Layers
 			mLayerPreviewViewerRegistrations;
 
 			std::unordered_set<Viewer *> mViewers;
-			std::unordered_map<const View *, ViewInfo> mViewInfos;
+			std::unordered_map<const View *, std::unique_ptr<ViewInfo>> mViewInfos;
 
 			LayerViewImage Render(const View *view);
 	};

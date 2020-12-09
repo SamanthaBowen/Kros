@@ -1,6 +1,7 @@
 #ifndef Unicorn_Utils_move_only_function_hpp
 #define Unicorn_Utils_move_only_function_hpp
 
+#include <functional>
 #include <memory>
 
 namespace Unicorn::Utils

@@ -4,6 +4,7 @@
 // TODO: Document that is allows boost::qvm to work with boost::units::quantities.
 
 #include <functional>
+#include <stdexcept>
 
 #include <boost/qvm/deduce_scalar.hpp>
 #include <boost/qvm/vec_access.hpp>

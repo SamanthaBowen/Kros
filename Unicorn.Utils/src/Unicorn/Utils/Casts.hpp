@@ -1,6 +1,8 @@
 #ifndef Unicorn_Utils_Casts_hpp
 #define Unicorn_Utils_Casts_hpp
 
+#include <memory>
+
 namespace Unicorn::Utils
 {
 	namespace detail

@@ -2,6 +2,7 @@
 #define Unicorn_Utils_Poly_poly_variant_hpp
 
 #include <algorithm>
+#include <stdexcept>
 #include <type_traits>
 
 namespace Unicorn::Utils

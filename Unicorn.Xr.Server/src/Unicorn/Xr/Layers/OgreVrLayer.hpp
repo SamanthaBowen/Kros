@@ -1,6 +1,7 @@
 #ifndef Unicorn_Xr_Layers_OgreVrLayer_hpp
 #define Unicorn_Xr_Layers_OgreVrLayer_hpp
 
+#include <memory>
 #include <unordered_map>
 
 #include "Unicorn/Xr/Layer.hpp"
@@ -73,7 +74,7 @@ namespace Unicorn::Xr::Layers
 			Ogre::SceneManager *mScene;
 			Aux::Graphics::Colors::Colora mBackgroundColor;
 			Aux::Media::Video::PixelImageEncoding mImageEncoding;
-			std::unordered_map<const View *, ViewInfo> mViewInfos;
+			std::unordered_map<const View *, std::unique_ptr<ViewInfo>> mViewInfos;
 			boost::units::quantity<boost::units::si::length> mNearClipDistance;
 
 			virtual void HandleViewAdded(const View *view) override;

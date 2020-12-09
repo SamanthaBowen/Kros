@@ -153,10 +153,10 @@ LayerPreview::LayerPreview(Video::PixelImageEncoding imageEncoding) :
 	(
 		[this](auto viewer)
 		{
-			mViewerInfos.emplace(piecewise_construct, forward_as_tuple(viewer), forward_as_tuple(viewer, mImageEncoding));
+			mViewerInfos.emplace(viewer, make_unique<ViewerInfo>(viewer, mImageEncoding));
 
 			if (mLayer)
-				mViewerInfos.at(viewer).LayerRegistration = mLayer->RegisterViewer(viewer);
+				mViewerInfos.at(viewer)->LayerRegistration = mLayer->RegisterViewer(viewer);
 		}
 	);
 
@@ -189,13 +189,13 @@ void LayerPreview::SetLayer(shared_ptr<Layer> layer)
 		if (oldLayer)
 		{
 			for (const auto &viewer : mViewers)
-				mViewerInfos.at(viewer).LayerRegistration.reset();
+				mViewerInfos.at(viewer)->LayerRegistration.reset();
 		}
 
 		if (mLayer)
 		{
 			for (const auto &viewer : mViewers)
-				mViewerInfos.at(viewer).LayerRegistration = mLayer->RegisterViewer(viewer);
+				mViewerInfos.at(viewer)->LayerRegistration = mLayer->RegisterViewer(viewer);
 		}
 
 		// Set Material
@@ -222,8 +222,8 @@ void LayerPreview::Prerender(const Viewer *viewer)
 		frames.reserve(1);
 		frames.push_back(mLayer->Render(viewer));
 
-		mViewerInfos.at(viewer).UpdateViews();
-		mViewerInfos.at(viewer).GetCompositor().Render(move(frames));
+		mViewerInfos.at(viewer)->UpdateViews();
+		mViewerInfos.at(viewer)->GetCompositor().Render(move(frames));
 	}
 }
 
@@ -231,7 +231,7 @@ void LayerPreview::Prerender(const View *view)
 {
 	if (mLayer and view)
 	{
-		mPreviewTextureUnitState->setTexture(mViewerInfos.at(view->GetViewer()).GetTexture(view));
+		mPreviewTextureUnitState->setTexture(mViewerInfos.at(view->GetViewer())->GetTexture(view));
 		mCube->SetMaterial(mPreviewMaterial);
 	}
 	else

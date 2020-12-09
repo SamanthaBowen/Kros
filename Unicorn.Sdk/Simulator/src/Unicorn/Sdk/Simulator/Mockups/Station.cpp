@@ -159,13 +159,13 @@ void Station::CloseActivityWindow(ActivityWindow *window)
 
 namespace
 {
-	constexpr bool PathMatches(vector<utf8>::const_iterator begin, vector<utf8>::const_iterator end)
+	bool PathMatches(vector<utf8>::const_iterator begin, vector<utf8>::const_iterator end)
 	{
 		return (begin == end);
 	}
 
 	template <typename... SegmentsRemaining>
-	constexpr bool PathMatches(vector<utf8>::const_iterator begin, vector<utf8>::const_iterator end, std::string_view segment0, SegmentsRemaining &&... segmentsRemaining)
+	bool PathMatches(vector<utf8>::const_iterator begin, vector<utf8>::const_iterator end, std::string_view segment0, SegmentsRemaining &&... segmentsRemaining)
 	{
 		if (begin != end)
 		{
@@ -179,7 +179,7 @@ namespace
 	}
 
 	template <typename... Segments>
-	constexpr bool PathMatches(const vector<utf8> &path, Segments &&... segments)
+	bool PathMatches(const vector<utf8> &path, Segments &&... segments)
 	{
 		return PathMatches(cbegin(path), cend(path), forward<Segments>(segments)...);
 	}

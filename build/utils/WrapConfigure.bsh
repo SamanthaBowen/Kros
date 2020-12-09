@@ -3,4 +3,5 @@
 program="$1"
 shift
 
-CC="clang" CXX="clang++" CXXFLAGS="-stdlib=libc++" $program "$@"
+# Use libstdc++
+CC="clang" CXX="clang++" CXXFLAGS="-stdlib=libstdc++" $program "$@"

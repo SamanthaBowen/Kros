@@ -190,12 +190,97 @@ namespace Unicorn::Aux::Media::Sources
 					uint32_t mControlId;
 			};
 
-			struct ControlImpl;
-			struct IntegerControlImpl;
-			struct BooleanControlImpl;
-			struct BitmaskControlImpl;
-			struct StringControlImpl;
-			struct EnumMenuControlImpl;
+			struct ControlImpl
+			{
+				uint32_t Id;
+				std::array<char, 32> Name;
+				V4lSource::ControlFlags Flags;
+
+				ControlImpl(uint32_t id, const char (&name)[32], ControlFlags flags);
+				virtual ~ControlImpl() = default;
+			};
+
+			struct IntegerControlImpl :
+				public ControlImpl
+			{
+				uint32_t DefaultValue;
+				uint32_t Minimum;
+				uint32_t Maximum;
+				uint32_t Step;
+
+				IntegerControlImpl
+				(
+					uint32_t id, const char (&name)[32], ControlFlags flags,
+					uint32_t defaultValue, uint32_t minimum, uint32_t maximum, uint32_t step
+				);
+
+				uint32_t GetValue(V4lSource *source) const;
+				void SetValue(V4lSource *source, uint32_t value);
+			};
+
+			struct BooleanControlImpl :
+				public ControlImpl
+			{
+				bool DefaultValue;
+
+				BooleanControlImpl
+				(
+					uint32_t id, const char (&name)[32], ControlFlags flags,
+					bool defaultValue
+				);
+
+				bool GetValue(V4lSource *source) const;
+				void SetValue(V4lSource *source, bool value);
+			};
+
+			struct BitmaskControlImpl :
+				public ControlImpl
+			{
+				std::bitset<32> DefaultValue;
+				std::bitset<32> UsedBits;
+
+				BitmaskControlImpl
+				(
+					uint32_t id, const char (&name)[32], ControlFlags flags,
+					std::bitset<32> defaultValue, std::bitset<32> usedBits
+				);
+
+				std::bitset<32> GetValue(V4lSource *source) const;
+				void SetValue(V4lSource *source, std::bitset<32> value);
+			};
+
+			struct StringControlImpl :
+				public ControlImpl
+			{
+				uint32_t MinimumLength;
+				uint32_t MaximumLength;
+				uint32_t LengthStep;
+
+				StringControlImpl
+				(
+					uint32_t id, const char (&name)[32], ControlFlags flags,
+					uint32_t minLength, uint32_t maxLength, uint32_t lengthStep
+				);
+
+				std::string GetValue(V4lSource *source) const;
+				void SetValue(V4lSource *source, std::string_view value);
+			};
+
+			struct EnumMenuControlImpl :
+				public ControlImpl
+			{
+				Utils::runtime_enum_value<uint32_t> DefaultValue;
+				std::unique_ptr<Utils::runtime_enum<uint32_t>> Enum;
+
+				EnumMenuControlImpl
+				(
+					uint32_t id, const char (&name)[32], ControlFlags flags,
+					Utils::runtime_enum_value<uint32_t> defaultValue, std::unique_ptr<Utils::runtime_enum<uint32_t>> &&enum_
+				);
+
+				Utils::runtime_enum_value<uint32_t> GetValue(V4lSource *source) const;
+				void SetValue(V4lSource *source, Utils::runtime_enum_value<uint32_t> value);
+			};
 
 			using ControlImplVariant =
 				Utils::poly_variant
@@ -248,98 +333,6 @@ namespace Unicorn::Aux::Media::Sources
 			void Queue(v4l2_buffer &buffer);
 			bool Dequeue(v4l2_buffer &buffer);
 			void HandleStreamThread(std::unique_ptr<OutStream> stream, std::promise<void> openedPromise);
-	};
-
-	struct V4lSource::ControlImpl
-	{
-		uint32_t Id;
-		std::array<char, 32> Name;
-		V4lSource::ControlFlags Flags;
-
-		ControlImpl(uint32_t id, const char (&name)[32], ControlFlags flags);
-		virtual ~ControlImpl() = default;
-	};
-
-	struct V4lSource::IntegerControlImpl :
-		public ControlImpl
-	{
-		uint32_t DefaultValue;
-		uint32_t Minimum;
-		uint32_t Maximum;
-		uint32_t Step;
-
-		IntegerControlImpl
-		(
-			uint32_t id, const char (&name)[32], ControlFlags flags,
-			uint32_t defaultValue, uint32_t minimum, uint32_t maximum, uint32_t step
-		);
-
-		uint32_t GetValue(V4lSource *source) const;
-		void SetValue(V4lSource *source, uint32_t value);
-	};
-
-	struct V4lSource::BooleanControlImpl :
-		public ControlImpl
-	{
-		bool DefaultValue;
-
-		BooleanControlImpl
-		(
-			uint32_t id, const char (&name)[32], ControlFlags flags,
-			bool defaultValue
-		);
-
-		bool GetValue(V4lSource *source) const;
-		void SetValue(V4lSource *source, bool value);
-	};
-
-	struct V4lSource::BitmaskControlImpl :
-		public ControlImpl
-	{
-		std::bitset<32> DefaultValue;
-		std::bitset<32> UsedBits;
-
-		BitmaskControlImpl
-		(
-			uint32_t id, const char (&name)[32], ControlFlags flags,
-			std::bitset<32> defaultValue, std::bitset<32> usedBits
-		);
-
-		std::bitset<32> GetValue(V4lSource *source) const;
-		void SetValue(V4lSource *source, std::bitset<32> value);
-	};
-
-	struct V4lSource::StringControlImpl :
-		public ControlImpl
-	{
-		uint32_t MinimumLength;
-		uint32_t MaximumLength;
-		uint32_t LengthStep;
-
-		StringControlImpl
-		(
-			uint32_t id, const char (&name)[32], ControlFlags flags,
-			uint32_t minLength, uint32_t maxLength, uint32_t lengthStep
-		);
-
-		std::string GetValue(V4lSource *source) const;
-		void SetValue(V4lSource *source, std::string_view value);
-	};
-
-	struct V4lSource::EnumMenuControlImpl :
-		public ControlImpl
-	{
-		Utils::runtime_enum_value<uint32_t> DefaultValue;
-		std::unique_ptr<Utils::runtime_enum<uint32_t>> Enum;
-
-		EnumMenuControlImpl
-		(
-			uint32_t id, const char (&name)[32], ControlFlags flags,
-			Utils::runtime_enum_value<uint32_t> defaultValue, std::unique_ptr<Utils::runtime_enum<uint32_t>> &&enum_
-		);
-
-		Utils::runtime_enum_value<uint32_t> GetValue(V4lSource *source) const;
-		void SetValue(V4lSource *source, Utils::runtime_enum_value<uint32_t> value);
 	};
 
 	template <typename T, typename Enabled>

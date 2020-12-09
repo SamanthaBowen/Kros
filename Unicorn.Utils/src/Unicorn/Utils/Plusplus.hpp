@@ -2,6 +2,7 @@
 #define Unicorn_Utils_Plusplus_hpp
 
 #include <cstddef>
+#include <cstring>
 #include <string>
 
 namespace Unicorn::Utils

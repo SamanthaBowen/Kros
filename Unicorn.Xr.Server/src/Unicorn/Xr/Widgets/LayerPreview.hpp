@@ -1,6 +1,7 @@
 #ifndef Unicorn_Xr_Widgets_LayerPreview_hpp
 #define Unicorn_Xr_Widgets_LayerPreview_hpp
 
+#include <memory>
 #include <Unicorn/Utils/registry.hpp>
 
 #include "Unicorn/Xr/Layer.hpp"
@@ -34,7 +35,7 @@ namespace Unicorn::Xr::Widgets
 			std::unique_ptr<Xr::detail::Parts::Cube> mCube;
 			std::shared_ptr<Layer> mLayer;
 			Utils::registry<Viewer *> mViewers;
-			std::unordered_map<const Viewer *, ViewerInfo> mViewerInfos;
+			std::unordered_map<const Viewer *, std::unique_ptr<ViewerInfo>> mViewerInfos;
 			Styling::detail::OgreMaterial mPreviewMaterial;
 			Ogre::TextureUnitState *mPreviewTextureUnitState;
 

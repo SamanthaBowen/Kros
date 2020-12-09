@@ -32,7 +32,12 @@ namespace Unicorn::Sdk::Simulator::Mockups::VoxelCanvas
 
 			size_t AddMaterial(Utils::poly_any<Xr::Styling::Material> material);
 		private:
-			struct GrabInfo;
+			struct GrabInfo
+			{
+				boost::signals2::scoped_connection MovedConnection;
+
+				GrabInfo(boost::signals2::connection movedConnection);
+			};
 
 			std::shared_ptr<Xr::Sources::Source<size_t>> mMaterialIndexSource;
 

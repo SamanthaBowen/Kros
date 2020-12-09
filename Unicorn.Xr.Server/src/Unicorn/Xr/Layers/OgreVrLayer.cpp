@@ -139,18 +139,15 @@ class OgreVrLayer::ViewInfo
 		);
 
 		ViewInfo(ViewInfo &&other);
-
 		~ViewInfo();
 
 		void SetNearClipDistance(double nearClipDistance);
-
 		LayerViewImage Render();
 	private:
 		Space mSpace;
 		const View *mView;
 		Ogre::Camera *mCamera;
 		double mNearClipDistance;
-
 		object_pool<ViewImageInfo, 2> mImages;
 };
 
@@ -257,7 +254,7 @@ LayerFrame OgreVrLayer::Render(const Viewer *viewer)
 	LayerFrame frame(viewer->GetSpace());
 
 	for (const auto view : viewer->GetViews())
-		frame.SetViewImage(view, mViewInfos.at(view).Render());
+		frame.SetViewImage(view, mViewInfos.at(view)->Render());
 
 	return frame;
 }
@@ -266,9 +263,8 @@ void OgreVrLayer::HandleViewAdded(const View *view)
 {
 	mViewInfos.emplace
 	(
-		piecewise_construct,
-		forward_as_tuple(view),
-		forward_as_tuple
+		view,
+		make_unique<ViewInfo>
 		(
 			mSpaceSpecified.Compute(view->GetViewer()),
 			mScene->getRootSceneNode(), view, mBackgroundColor, mImageEncoding, mNearClipDistance / si::meters

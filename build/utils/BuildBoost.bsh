@@ -1,4 +1,0 @@
-#!/bin/bash
-
-cd ../../external/boost
-./b2 toolset=clang cxxflags="-stdlib=libc++" linkflags="-stdlib=libc++" "$@"

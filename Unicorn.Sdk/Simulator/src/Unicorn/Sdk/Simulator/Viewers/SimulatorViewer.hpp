@@ -98,7 +98,18 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			bool GetIsVrActivityWindowStubPresented() const;
 			void SetIsVrActivityWindowStubPresented(bool isPresented);
 		private:
-			struct PrimaryCaretInfo;
+			struct PrimaryCaretInfo
+			{
+				Xr::Widgets::TextCaret *Caret;
+				boost::signals2::scoped_connection RootChangedConnection;
+				boost::signals2::scoped_connection RemovedConnection;
+
+				PrimaryCaretInfo
+				(
+					Xr::Widgets::TextCaret *caret,
+					boost::signals2::scoped_connection rootChangedConnection, boost::signals2::scoped_connection removedConnection
+				);
+			};
 
 			std::shared_ptr<Xr::Layers::RlLayer> mRlLayer;
 			std::shared_ptr<Mockups::RlPointTrackingService> mRlPointTracking;

@@ -51,7 +51,16 @@ namespace Unicorn::Xr
 				template <typename Func>
 				boost::signals2::connection AddUpdatedHandler(Func &&func) { return mUpdated.connect(func); }
 			private:
-				struct TargetInfo;
+				struct TargetInfo
+				{
+					boost::signals2::scoped_connection EffectiveIsPresentedChangedConnection;
+					boost::signals2::scoped_connection DestroyedConnection;
+
+					TargetInfo
+					(
+						boost::signals2::scoped_connection effectiveIsPresentedChangedConnection, boost::signals2::scoped_connection destroyedConnection
+					);
+				};
 
 				Viewer *mViewer;
 				bool mIsMade;

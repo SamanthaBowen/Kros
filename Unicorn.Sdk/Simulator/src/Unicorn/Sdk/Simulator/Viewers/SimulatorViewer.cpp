@@ -38,19 +38,12 @@ using namespace Unicorn::Sdk::Simulator::Mockups;
 using namespace Unicorn::Sdk::Simulator::Mockups::Orbiting;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 
-struct SimulatorViewer::PrimaryCaretInfo
+SimulatorViewer::PrimaryCaretInfo::PrimaryCaretInfo(TextCaret *caret, boost::signals2::scoped_connection rootChangedConnection, boost::signals2::scoped_connection removedConnection) :
+	Caret(caret),
+	RootChangedConnection(move(rootChangedConnection)),
+	RemovedConnection(move(removedConnection))
 {
-	TextCaret *Caret;
-	boost::signals2::scoped_connection RootChangedConnection;
-	boost::signals2::scoped_connection RemovedConnection;
-
-	inline PrimaryCaretInfo(TextCaret *caret, boost::signals2::scoped_connection rootChangedConnection, boost::signals2::scoped_connection removedConnection) :
-		Caret(caret),
-		RootChangedConnection(move(rootChangedConnection)),
-		RemovedConnection(move(removedConnection))
-	{
-	}
-};
+}
 
 SimulatorViewer::SimulatorViewer(Earth *earth, optional<RlCameraSet> &&rlCameraSet) :
 	SimulatorViewer("Simulator Viewer", earth, move(rlCameraSet))

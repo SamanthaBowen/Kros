@@ -78,7 +78,7 @@ namespace Unicorn::Xr::Widgets
 		template <typename Text>
 		template <typename Source>
 		inline TextFeature<Text>::TextFeature(const Utils::Text::utf8 &name, Source &&source) :
-			Feature<Text>(name, source),
+			Feature<Text>(name, std::forward<Source>(source)),
 			mSuggestsCaret(false),
 			mTextChangeWarrented(false)
 		{

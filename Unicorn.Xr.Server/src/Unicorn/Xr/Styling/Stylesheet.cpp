@@ -22,6 +22,7 @@
 #include "Unicorn/Xr/Widgets/Containers/ScrollableContainer.hpp"
 #include "Unicorn/Xr/Widgets/Features/CheckBoxButton.hpp"
 #include "Unicorn/Xr/Widgets/Features/Label.hpp"
+#include "Unicorn/Xr/Widgets/Features/ScalarField.hpp"
 #include "Unicorn/Xr/Widgets/Features/TextField.hpp"
 #include "Unicorn/Xr/Widgets/Features/ToggleButton.hpp"
 
@@ -205,7 +206,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							ColoraSpec::Unspecified,	// Foreground Color
 							ColoraSpec::Unspecified,	// Background Color
-							ColoraSpec::Unspecified,	// Accent Color
+							ColoraSpec::Inherit,		// Accent Color
 							ColoraSpec::Unspecified		// Text Color
 						},
 						ModelStyleSpec
@@ -252,7 +253,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							Colora(FromRgb(WhiteSmoke)),	// Foreground Color
 							Colora(FromRgb(LightGray)),		// Background Color
-							Colora(FromRgb(DodgerBlue)),		// Accent Color
+							Colora(FromRgb(DodgerBlue)),	// Accent Color
 							Colora(FromRgb(JetBlack))		// Text Color
 						},
 						TextStyleSpec
@@ -270,7 +271,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						{
 							Colora(FromRgb(WhiteSmoke)),	// Foreground Color
 							Colora(FromRgb(LightGray)),		// Background Color
-							Colora(FromRgb(DodgerBlue)),		// Accent Color
+							ColoraSpec::Inherit,			// Accent Color
 							Colora(FromRgb(JetBlack))		// Text Color
 						},
 						TextStyleSpec
@@ -395,6 +396,19 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 				.AddBlock
 				(
 					StyleSelector::GetTypeSelector<Label>(),
+					StyleBlock
+					{
+						ColorStyleSpec
+						{
+							//Colora(FromRgb(JetBlack)),	// Foreground
+							ColoraSpecReference::Text	// Foreground
+						}
+					}
+				)
+				// TODO: When ScalarField acts more like TextField, this will need to be fixed.
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<ScalarField>(),
 					StyleBlock
 					{
 						ColorStyleSpec

@@ -45,8 +45,8 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, const utf32 &value) :
 {
 }
 
-BasicTextFeature::BasicTextFeature(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
-	TextFeature(name, source),
+BasicTextFeature::BasicTextFeature(const utf8 &name, shared_ptr<Source<utf8>> source) :
+	TextFeature(name, move(source)),
 	mOgreText(make_unique<MovableText>()),
 	mAlignmentSource
 	(

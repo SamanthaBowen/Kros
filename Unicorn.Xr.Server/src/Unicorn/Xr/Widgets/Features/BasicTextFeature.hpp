@@ -34,11 +34,11 @@ namespace Unicorn::Xr
 				BasicTextFeature(const Utils::Text::utf8 &name);
 				BasicTextFeature(const Utils::Text::utf8 &name, const Utils::Text::utf8 &value);
 				BasicTextFeature(const Utils::Text::utf8 &name, const Utils::Text::utf32 &value);
-				BasicTextFeature(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<Utils::Text::utf8>> &source);
+				BasicTextFeature(const Utils::Text::utf8 &name, std::shared_ptr<Sources::Source<Utils::Text::utf8>> source);
 
 				template <typename U>
-				BasicTextFeature(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<U>> &source) :
-					BasicTextFeature(name, std::make_shared<Sources::AdapterSource<Utils::Text::utf8>>(source))
+				BasicTextFeature(const Utils::Text::utf8 &name, std::shared_ptr<Sources::Source<U>> source) :
+					BasicTextFeature(name, std::make_shared<Sources::AdapterSource<Utils::Text::utf8>>(std::move(source)))
 				{
 				}
 

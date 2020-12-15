@@ -130,7 +130,7 @@ namespace Unicorn::Xr::Sources
 			// TODO: Utils should have a cast that utilzied to_string if needed.
 			template <typename U>
 			AdapterSource(std::shared_ptr<Source<U>> inner) :
-				AdapterSource(inner, [](auto &&u){ return T(u); }, [](auto &&t){ return U(t); })
+				AdapterSource(std::move(inner), [](auto &&u){ return T(u); }, [](auto &&t){ return U(t); })
 			{
 			}
 

@@ -16,7 +16,7 @@ Label::Label() :
 }
 
 Label::Label(const utf8 &name) :
-	Label(name, "A Label Named \"" + name + "\"")
+	Label(name, name)
 {
 }
 
@@ -30,13 +30,13 @@ Label::Label(const utf8 &name, const utf32 &value) :
 {
 }
 
-Label::Label(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
-	BasicTextFeature(name, source)
+Label::Label(const utf8 &name, shared_ptr<Source<utf8>> source) :
+	BasicTextFeature(name, move(source))
 {
 }
 
-Label::Label(const shared_ptr<Source<utf8>> &source) :
-	Label("Unnamed Label", source)
+Label::Label(shared_ptr<Source<utf8>> source) :
+	Label("Unnamed Label", move(source))
 {
 }
 

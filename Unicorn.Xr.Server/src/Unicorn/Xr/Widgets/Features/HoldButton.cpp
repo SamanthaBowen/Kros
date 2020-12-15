@@ -67,16 +67,3 @@ void HoldButton::SetFaceWidget(shared_ptr<Widget> faceWidget)
 {
 	mInnerWidget->SetFaceWidget(move(faceWidget));
 }
-
-void HoldButton::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
-{
-	mInnerWidget->SetSpecifiedStyle
-	(
-		StyleBlock
-		{
-			ColorStyleSpec(newStyle.Colors),
-			ModelStyleSpec(newStyle.Model),
-			ButtonStyleSpec(newStyle.Buttons)
-		}
-	);
-}

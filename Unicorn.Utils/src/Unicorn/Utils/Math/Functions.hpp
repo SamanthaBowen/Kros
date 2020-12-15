@@ -41,6 +41,16 @@ namespace Unicorn::Utils::Math
 	{
 		return (num/den) + sign(num % den);
 	}
+
+	//! \brief Round away from zero.
+	template <typename T>
+	constexpr auto round_away_from_zero(T value)
+	{
+		if (sign(value) < 0)
+			return floor(value);
+		else
+			return ceil(value);
+	}
 }
 
 #endif

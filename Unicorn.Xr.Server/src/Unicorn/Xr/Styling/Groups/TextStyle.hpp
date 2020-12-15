@@ -13,7 +13,7 @@ namespace Unicorn::Xr::Styling
 		Geometry::Length FontSize;
 
 		constexpr TextStyle();
-		constexpr TextStyle(Geometry::Length fontSize);
+		constexpr explicit TextStyle(Geometry::Length fontSize);
 
 		bool operator ==(const TextStyle &rhs) const;
 		bool operator !=(const TextStyle &rhs) const;
@@ -154,7 +154,8 @@ namespace Unicorn::Xr::Styling
 		FontSizeSpec FontSize;
 		
 		constexpr TextStyleSpec() = default;
-		constexpr TextStyleSpec(FontSizeSpec fontSize);
+		constexpr TextStyleSpec(TextStyle other);
+		constexpr explicit TextStyleSpec(FontSizeSpec fontSize);
 		
 		constexpr explicit operator TextStyle() const;
 		
@@ -168,6 +169,11 @@ namespace Unicorn::Xr::Styling
 		constexpr TextStyleSpec Cascade(const TextStyleSpec &upper) const;
 		TextStyle Compute(std::optional<std::reference_wrapper<const TextStyle>> parent) const;
 	};
+
+	inline constexpr TextStyleSpec::TextStyleSpec(TextStyle other) :
+		FontSize(other.FontSize)
+	{
+	}
 
 	inline constexpr TextStyleSpec::TextStyleSpec(FontSizeSpec fontSize) :
 		FontSize(fontSize)

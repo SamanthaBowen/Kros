@@ -516,6 +516,7 @@ namespace Unicorn::Xr::Widgets::Features
 		const ssize_t delta = addedCount - removedCount;
 
 		// Remove Entries
+		// TODO: Fix crash that seems to be caused by mEntries being referenced by event handlers during erasing of mEntries.
 		mEntries.erase(mEntries.begin() + index, mEntries.begin() + index + removedCount);
 		for (auto i = index; i < index + removedCount; ++i)
 			mEntriesPanel->RemoveWidget(i);
@@ -643,11 +644,15 @@ namespace Unicorn::Xr::Widgets::Features
 	template <typename Collection>
 	void Table<Collection>::HandleValueChanged(const std::optional<Collection> &oldValue, const std::optional<Collection> &newValue)
 	{
-		if (Utils::is_notnull(oldValue) && Utils::is_notnull(newValue))
+		// HACK: This is primarily to prevent a crash caused by bad code, but this may also be a decent optimization.
+		if (oldValue == newValue)
+			return;
+
+		if (Utils::is_notnull(oldValue) and Utils::is_notnull(newValue))
 			Replace(0, Utils::deref(oldValue), Utils::deref(newValue), boost::irange<size_t>(0, 0));
-		else if (Utils::is_notnull(oldValue) && !Utils::is_notnull(newValue))
+		else if (Utils::is_notnull(oldValue) and !Utils::is_notnull(newValue))
 			Replace(0, Utils::deref(oldValue), Empty(), boost::irange<size_t>(0, 0));
-		else if (!Utils::is_notnull(oldValue) && Utils::is_notnull(newValue))
+		else if (!Utils::is_notnull(oldValue) and Utils::is_notnull(newValue))
 			Replace(0, Empty(), Utils::deref(newValue), boost::irange<size_t>(0, 0));
 		else
 		{

@@ -36,8 +36,6 @@ namespace Unicorn::Xr::Widgets::Features
 
 			template <typename W>
 			void SetFaceWidget(std::unique_ptr<W> faceWidget);
-		protected:
-			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 		private:
 			Styling::StylePseudoTagSwitch<1> mStylePressedSwitch;
 			Styling::StylePseudoTagSwitch<2> mStyleToggledSwitch;

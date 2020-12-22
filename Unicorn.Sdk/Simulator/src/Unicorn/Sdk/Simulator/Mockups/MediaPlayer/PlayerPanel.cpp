@@ -2,19 +2,20 @@
 
 #include "PlaylistTable.hpp"
 
-#include "Unicorn/Xr/Reference/Metric.hpp"
+#include <Unicorn/Xr/Reference/Metric.hpp>
 
-#include "Unicorn/Xr/Sources/AdapterSource.hpp"
-#include "Unicorn/Xr/Sources/PropertySource.hpp"
-#include "Unicorn/Xr/Sources/SubpropertySource.hpp"
+#include <Unicorn/Xr/Sources/AdapterSource.hpp>
+#include <Unicorn/Xr/Sources/FallbackedSource.hpp>
+#include <Unicorn/Xr/Sources/PropertySource.hpp>
+#include <Unicorn/Xr/Sources/SubpropertySource.hpp>
 
-#include "Unicorn/Xr/Widgets/Expandable.hpp"
-#include "Unicorn/Xr/Widgets/Features/Label.hpp"
-#include "Unicorn/Xr/Widgets/Features/ProcedureButton.hpp"
-#include "Unicorn/Xr/Widgets/Features/ScalarSlider.hpp"
-#include "Unicorn/Xr/Widgets/Features/TextField.hpp"
-#include "Unicorn/Xr/Widgets/Features/TextLineField.hpp"
-#include "Unicorn/Xr/Widgets/Features/ToggleButton.hpp"
+#include <Unicorn/Xr/Widgets/Expandable.hpp>
+#include <Unicorn/Xr/Widgets/Features/Label.hpp>
+#include <Unicorn/Xr/Widgets/Features/ProcedureButton.hpp>
+#include <Unicorn/Xr/Widgets/Features/ScalarSlider.hpp>
+#include <Unicorn/Xr/Widgets/Features/TextField.hpp>
+#include <Unicorn/Xr/Widgets/Features/TextLineField.hpp>
+#include <Unicorn/Xr/Widgets/Features/ToggleButton.hpp>
 
 #include "../MediaControl/PlayerControl.hpp"
 #include "../MediaControl/TrackSource.hpp"
@@ -38,6 +39,15 @@ using namespace Unicorn::Xr::Widgets::Features;
 
 using namespace Unicorn::Sdk::Simulator::Mockups::MediaControl;
 using namespace Unicorn::Sdk::Simulator::Mockups::MediaPlayer;
+
+namespace
+{
+	template <typename T, typename U>
+	shared_ptr<Source<T>> MakeFallbackSource(shared_ptr<Source<T>> mainSource, U &&fallbackValue)
+	{
+		return make_shared<FallbackedSource<T>>(move(mainSource), forward<U>(fallbackValue));
+	}
+}
 
 PlayerPanel::PlayerPanel() :
 	PlayerPanel(shared_ptr<Player>(nullptr))
@@ -64,8 +74,8 @@ PlayerPanel::PlayerPanel(shared_ptr<Source<shared_ptr<Player>>> source) :
 		make_shared<TrackSource>(playlistS, currentTrackIterS);
 
 	{
-		auto artistS = MakeSubpropertySource(currentTrackS, &Track::GetArtist, nullptr, nullptr);
-		auto titleS = MakeSubpropertySource(currentTrackS, &Track::GetTitle, nullptr, nullptr);
+		auto artistS = MakeFallbackSource<utf8>(MakeSubpropertySource(currentTrackS, &Track::GetArtist, nullptr, nullptr), "---");
+		auto titleS = MakeFallbackSource<utf8>(MakeSubpropertySource(currentTrackS, &Track::GetTitle, nullptr, nullptr), "---");
 
 		auto expandablePlaylistTable =
 			make_unique<Expandable>

@@ -128,16 +128,3 @@ void ToggleButton::HandleValueChanged(const optional<bool> &oldValue, const opti
 		mStyleToggledSwitch.Set(0b01);
 	}
 }
-
-void ToggleButton::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
-{
-	mInnerWidget->SetSpecifiedStyle
-	(
-		StyleBlock
-		{
-			ColorStyleSpec(newStyle.Colors),
-			ModelStyleSpec(newStyle.Model),
-			ButtonStyleSpec(newStyle.Buttons)
-		}
-	);
-}

@@ -8,6 +8,7 @@
 
 namespace Unicorn::Xr::Sources
 {
+	// TODO: Do not type erase inner source.
 	//! \brief A Source that converts values between this Source's user and an another Source.
 	template <typename T>
 	class AdapterSource :
@@ -60,13 +61,13 @@ namespace Unicorn::Xr::Sources
 				if (FunctionValidityCheck<Get>()(convertGet))
 				{
 					mCanGet = [](void *t) { return static_cast<Source<U>*>(t)->CanGetValue(); };
-					mGet = [convertGet](void *t) { return convertGet(static_cast<Source<U>*>(t)->GetValue()); };
+					mGet = [convertGet](void *t) { return std::invoke(convertGet, static_cast<Source<U>*>(t)->GetValue()); };
 
 					mTryGet =
 						[convertGet](void *t)
 						{
 							auto opt = static_cast<Source<U>*>(t)->TryGetValue();
-							return opt ? std::make_optional(convertGet(*opt)) : std::nullopt;
+							return opt ? std::make_optional(std::invoke(convertGet, *opt)) : std::nullopt;
 						};
 
 					mInnerValueChangedConnection =
@@ -76,11 +77,11 @@ namespace Unicorn::Xr::Sources
 							{
 								if (oldValue)
 								{
-									std::optional<T> oldT = convertGet(*oldValue);
+									std::optional<T> oldT = std::invoke(convertGet, *oldValue);
 
 									if (newValue)
 									{
-										std::optional<T> newT = convertGet(*newValue);
+										std::optional<T> newT = std::invoke(convertGet, *newValue);
 
 										mValueChanged(oldT, newT);
 									}
@@ -91,7 +92,7 @@ namespace Unicorn::Xr::Sources
 								{
 									if (newValue)
 									{
-										std::optional<T> newT = convertGet(*newValue);
+										std::optional<T> newT = std::invoke(convertGet, *newValue);
 
 										mValueChanged(std::nullopt, newT);
 									}
@@ -128,14 +129,14 @@ namespace Unicorn::Xr::Sources
 		public:
 			// TODO: If Casting SFINAEs, use to_string.
 			// TODO: Utils should have a cast that utilzied to_string if needed.
-			template <typename U>
-			AdapterSource(std::shared_ptr<Source<U>> inner) :
+			template <typename S>
+			AdapterSource(std::shared_ptr<S> inner) :
 				AdapterSource(std::move(inner), [](auto &&u){ return T(u); }, [](auto &&t){ return U(t); })
 			{
 			}
 
-			template <typename U, typename Get, typename Set>
-			AdapterSource(std::shared_ptr<Source<U>> inner, Get &&convertGet, Set &&convertSet)
+			template <typename S, typename Get, typename Set>
+			AdapterSource(std::shared_ptr<S> inner, Get &&convertGet, Set &&convertSet)
 			{
 				mInnerSource = inner;
 
@@ -143,49 +144,64 @@ namespace Unicorn::Xr::Sources
 				ConfigureSets(inner, std::forward<Set&&>(convertSet));
 			}
 
-			template <typename U, typename Get>
-			AdapterSource(std::shared_ptr<Source<U>> inner, Get &&convertGet) :
+			template <typename S, typename Get>
+			AdapterSource(std::shared_ptr<S> inner, Get &&convertGet) :
 				AdapterSource(std::move(inner), std::forward<Get>(convertGet), nullptr)
 			{
 			}
 
 			virtual ~AdapterSource() override = default;
 
-			virtual bool CanGetValue() const override
-			{
-				return mCanGet(mInnerSource.get());
-			}
-
-			virtual const T GetValue() const override
-			{
-				return mGet(mInnerSource.get());
-			}
-
-			virtual const std::optional<T> TryGetValue() const override
-			{
-				return mTryGet(mInnerSource.get());
-			}
-
-			virtual bool CanSetValue() const override
-			{
-				return mCanSet(mInnerSource.get());
-			}
-
-			virtual void SetValue(const T &value) override
-			{
-				mSet(mInnerSource.get(), value);
-			}
-
-			virtual bool TrySetValue(const T &value) override
-			{
-				return mTrySet(mInnerSource.get(), value);
-			}
-
-			virtual boost::signals2::connection AddValueChangedHandler(const typename Source<T>::ValueChangedHandler &handler) override
-			{
-				return mValueChanged.connect(handler);
-			}
+			virtual bool CanGetValue() const override;
+			virtual const T GetValue() const override;
+			virtual const std::optional<T> TryGetValue() const override;
+			virtual bool CanSetValue() const override;
+			virtual void SetValue(const T &value) override;
+			virtual bool TrySetValue(const T &value) override;
+			virtual boost::signals2::connection AddValueChangedHandler(const typename Source<T>::ValueChangedHandler &handler) override;
 	};
+
+	template <typename T>
+	inline bool AdapterSource<T>::CanGetValue() const
+	{
+		return mCanGet(mInnerSource.get());
+	}
+
+	template <typename T>
+	inline const T AdapterSource<T>::GetValue() const
+	{
+		return mGet(mInnerSource.get());
+	}
+
+	template <typename T>
+	inline const std::optional<T> AdapterSource<T>::TryGetValue() const
+	{
+		return mTryGet(mInnerSource.get());
+	}
+
+	template <typename T>
+	inline bool AdapterSource<T>::CanSetValue() const
+	{
+		return mCanSet(mInnerSource.get());
+	}
+
+	template <typename T>
+	inline void AdapterSource<T>::SetValue(const T &value)
+	{
+		mSet(mInnerSource.get(), value);
+	}
+
+	template <typename T>
+	inline bool AdapterSource<T>::TrySetValue(const T &value)
+	{
+		return mTrySet(mInnerSource.get(), value);
+	}
+
+	template <typename T>
+	inline boost::signals2::connection AdapterSource<T>::AddValueChangedHandler(const typename Source<T>::ValueChangedHandler &handler)
+	{
+		return mValueChanged.connect(handler);
+	}
 }
 
 #endif

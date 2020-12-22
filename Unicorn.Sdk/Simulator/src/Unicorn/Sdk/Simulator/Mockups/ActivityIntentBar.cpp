@@ -30,11 +30,11 @@ void ActivityIntentBar::HandleValueChanged(const optional<ActivityIntent> &oldVa
 
 	if (newValue)
 	{
-		const auto &newPathSegments = newValue->GetResource();
+		const auto &newPathSegments = newValue->GetResource().GetPathSegments();
 
 		if (oldValue)
 		{
-			const auto &oldPathSegments = oldValue->GetResource();
+			const auto &oldPathSegments = oldValue->GetResource().GetPathSegments();
 
 			firstChangeIndex = min(oldPathSegments.size(), newPathSegments.size());
 
@@ -78,7 +78,7 @@ void ActivityIntentBar::HandleValueChanged(const optional<ActivityIntent> &oldVa
 	// Add new segment widgets.
 	if (newValue)
 	{
-		const auto &newPathSegments = newValue->GetResource();
+		const auto &newPathSegments = newValue->GetResource().GetPathSegments();
 
 		for (size_t i = firstChangeIndex; i < newPathSegments.size(); ++i)
 		{

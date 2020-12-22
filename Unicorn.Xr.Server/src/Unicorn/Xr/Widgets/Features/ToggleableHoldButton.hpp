@@ -9,6 +9,7 @@
 
 namespace Unicorn::Xr::Widgets::Features
 {
+	// TODO: Disable when Source can not be written.
 	//! \brief Button Feature that primarily acts like a HoldButton, but also has a Source that reflects if this is toggled.
 	class ToggleableHoldButton :
 		public WrapperFeature<bool, ButtonBase>

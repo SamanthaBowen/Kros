@@ -6,13 +6,7 @@
 
 #include "Unicorn/Xr/Widgets/Widget.hpp"
 
-namespace Unicorn
-{
-namespace Xr
-{
-namespace Widgets
-{
-namespace Features
+namespace Unicorn::Xr::Widgets::Features
 {
 	template <typename T>
 	class Feature;
@@ -33,9 +27,6 @@ namespace Features
 			FeatureBase(const Utils::Text::utf8 &name);
 			std::shared_ptr<Aux::Editing::UndoRedoHistory> GetUndoRedoHistory();
 	};
-}
-}
-}
 }
 
 #endif

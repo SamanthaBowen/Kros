@@ -29,6 +29,7 @@ using namespace Unicorn::Xr::Widgets;
 using namespace Unicorn::Xr::Widgets::Containers;
 using namespace Unicorn::Xr::Widgets::Features;
 
+using namespace Unicorn::Sdk::Simulator::Mockups::MediaControl;
 using namespace Unicorn::Sdk::Simulator::Mockups::MediaPlayer;
 
 namespace
@@ -63,7 +64,6 @@ PlaylistTable::PlaylistTable(shared_ptr<Source<shared_ptr<Player>>> playerSource
 	mPlayerSource.AddValueChangedHandler(bind(&PlaylistTable::HandlePlayerChanged, this, _1, _2));
 
 	// TODO: Fix crash caused by clicking > attribute button when it's already toggled true.
-	/*
 	AddAttribute
 	(
 		"\u23F5",
@@ -113,11 +113,10 @@ PlaylistTable::PlaylistTable(shared_ptr<Source<shared_ptr<Player>>> playerSource
 					)
 				);
 		},
-		// TODO: Have ToggleButton accept a faceWidget argument.
 		[](auto &&source)
 		{
-			const auto label =
-				make_shared<Label>
+			auto label =
+				make_unique<Label>
 				(
 					make_shared<AdapterSource<utf8>>
 					(
@@ -127,14 +126,11 @@ PlaylistTable::PlaylistTable(shared_ptr<Source<shared_ptr<Player>>> playerSource
 					)
 				);
 
-			// TODO: Have ToggleButton accept a faceWidget argument.
-			auto button = make_unique<ToggleButton>("Button", source);
+			auto button = make_unique<ToggleButton>("Button", source, move(label));
 
-			button->SetFaceWidget(label);
 			return move(button);
 		}
 	);
-	*/
 	AddAttribute
 	(
 		"Title",
@@ -152,7 +148,7 @@ PlaylistTable::PlaylistTable(shared_ptr<Source<shared_ptr<Player>>> playerSource
 		"Length",
 		[](auto &&trackItr)
 		{
-			return make_shared<PropertySource<double>>([trackItr](){ return trackItr->GetLength(); }, nullptr, nullptr);
+			return make_shared<PropertySource<double>>([trackItr](){ return trackItr->GetLength().count(); }, nullptr, nullptr);
 		},
 		[](auto &&source)
 		{

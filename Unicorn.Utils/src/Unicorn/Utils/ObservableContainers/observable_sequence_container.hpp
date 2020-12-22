@@ -7,9 +7,7 @@
 
 namespace Unicorn::Utils::ObservableContainers
 {
-	/*!
-		\brief A base class of observable versions of sequence containers like list and vector.
-	*/
+	//! \brief A base class of observable versions of sequence containers like list and vector.
 	template <typename Container>
 	class observable_sequence_container
 	{
@@ -68,10 +66,10 @@ namespace Unicorn::Utils::ObservableContainers
 				\param handler A handler with the same signiture as changed_handler.
 			*/
 			template <typename F>
-			boost::signals2::connection connect_changed(F &&handler);
+			boost::signals2::connection connect_changed(F &&handler) const;
 		protected:
 			Container mInternal;
-			boost::signals2::signal<changed_handler> mChanged;
+			mutable boost::signals2::signal<changed_handler> mChanged;
 	};
 
 	template <typename Container>
@@ -209,7 +207,7 @@ namespace Unicorn::Utils::ObservableContainers
 
 	template <typename Container>
 	template <typename F>
-	boost::signals2::connection observable_sequence_container<Container>::connect_changed(F &&handler)
+	boost::signals2::connection observable_sequence_container<Container>::connect_changed(F &&handler) const
 	{
 		return mChanged.connect(handler);
 	}

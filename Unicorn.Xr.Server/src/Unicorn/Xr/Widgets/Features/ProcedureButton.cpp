@@ -23,6 +23,11 @@ ProcedureButton::ProcedureButton(function<void ()> value) :
 {
 }
 
+ProcedureButton::ProcedureButton(shared_ptr<Source<function<void ()>>> source) :
+	ProcedureButton("Procedure Button", move(source))
+{
+}
+
 ProcedureButton::ProcedureButton(const utf8 &name) :
 	ProcedureButton(name, [](){})
 {

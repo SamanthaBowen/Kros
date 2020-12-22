@@ -35,6 +35,7 @@ using namespace Unicorn::Xr::Widgets::Features;
 
 using namespace Unicorn::Sdk::Simulator::Controllers;
 using namespace Unicorn::Sdk::Simulator::Mockups;
+using namespace Unicorn::Sdk::Simulator::Mockups::MediaControl;
 using namespace Unicorn::Sdk::Simulator::Mockups::Orbiting;
 using namespace Unicorn::Sdk::Simulator::Viewers;
 
@@ -317,4 +318,16 @@ unique_ptr<RemoteSkeletonController> SimulatorViewer::CreateSkeletonController(c
 {
 	//return make_unique<LeapMotionV2>();
 	return make_unique<RemoteSkeletonController>(remoteSkeletonAuthority);
+}
+
+shared_ptr<Player> SimulatorViewer::GetPlayer()
+{
+	return mPlayer;
+}
+
+void SimulatorViewer::SetPlayer(shared_ptr<Player> player)
+{
+	const auto oldPlayer = exchange(mPlayer, move(player));
+
+	mPlayerChanged(oldPlayer, mPlayer);
 }

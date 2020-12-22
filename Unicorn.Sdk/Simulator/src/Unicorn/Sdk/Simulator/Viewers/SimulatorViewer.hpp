@@ -25,6 +25,7 @@
 #include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/RlPointTrackingService.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/Station.hpp"
+#include "Unicorn/Sdk/Simulator/Mockups/MediaControl/Player.hpp"
 #include "Unicorn/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
 
 #include <Unicorn/Xr/Input/OisKeyboard.hpp>
@@ -80,6 +81,12 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			std::shared_ptr<Aux::Geolocation::Measurer> GetGeolocationMeasurer();
 
 			void AddTextInputMethod(std::shared_ptr<Aux::Input::InputMethod> inputMethod);
+
+			std::shared_ptr<Mockups::MediaControl::Player> GetPlayer();
+			void SetPlayer(std::shared_ptr<Mockups::MediaControl::Player> player);
+
+			template <typename Handler>
+			boost::signals2::connection AddPlayerChangedHandler(Handler &&handler);
 		protected:
 			static
 			std::unique_ptr<Controllers::RemoteSkeletonController>
@@ -120,9 +127,23 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			std::unordered_map<Xr::Widgets::TextCaret *, PrimaryCaretInfo> mPrimaryCaretInfos;
 			Aux::Input::OutSignal<std::shared_ptr<const Xr::Widgets::TextCaret>> *mPrimaryCaretCreated;
+
+			std::shared_ptr<Mockups::MediaControl::Player> mPlayer;
+
+			boost::signals2::signal
+			<
+				void (const std::shared_ptr<Mockups::MediaControl::Player> &, const std::shared_ptr<Mockups::MediaControl::Player> &)
+			>
+			mPlayerChanged;
 			
 			void RemovePrimaryCaret(Xr::Widgets::TextCaret *caret);
 	};
+
+	template <typename Handler>
+	inline boost::signals2::connection SimulatorViewer::AddPlayerChangedHandler(Handler &&handler)
+	{
+		return mPlayerChanged.connect(std::forward<Handler>(handler));
+	}
 }
 
 #include "Unicorn/Sdk/Simulator/Mockups/VrActivity.hpp"

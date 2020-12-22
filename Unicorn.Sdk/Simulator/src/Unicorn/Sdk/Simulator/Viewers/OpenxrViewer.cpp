@@ -14,8 +14,10 @@
 #include <GL/glcorearb.h>
 #include <GL/glx.h>
 #include <X11/Xlib.h>
+//#include <EGL/egl.h>
 #define XR_USE_GRAPHICS_API_OPENGL
 #define XR_USE_PLATFORM_XLIB
+//#define XR_USE_PLATFORM_EGL
 #include <openxr/openxr_platform.h>
 
 // HACK: Prevent compile error in OpenCV caused by macro definition in X11.
@@ -305,6 +307,41 @@ namespace
 				glxContext
 			};
 	}
+
+	/*
+	XrGraphicsBindingEGLMNDX GetEglGraphicsBinding(Ogre::RenderWindow *window)
+	{
+		EGLDisplay display;
+		EGLConfig config;
+		EGLint configCount;
+
+		ogreWindow->getCustomAttribute("DISPLAY", &display);
+
+		const EGLint configAttributes[] = { EGL_CONFIG_ID, configId, EGL_NONE };
+		eglChooseConfig
+		(
+			display,
+			configAttributes
+			&config,
+			1,
+			&configCount
+		);
+
+		if (configCount != 1)
+			throw logic_error("Internal Unicorn Error: Either EGL is not cooperating, or Unicorn screwed up.");
+
+		return
+			XrGraphicsBindingEGLMNDX
+			{
+				XR_TYPE_GRAPHICS_BINDING_EGL_MNDX,
+				nullptr,
+				&eglGetProcAddress,
+				display,
+				config,
+				eglGetCurrentContext()
+			};
+	}
+	*/
 }
 
 void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)

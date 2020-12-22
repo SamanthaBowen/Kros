@@ -125,9 +125,9 @@ shared_ptr<Source<double>> SliderBase::GetMinimumSource() const
 	return mMinimumSource.GetInnerSource();
 }
 
-void SliderBase::SetMinimumSource(const std::shared_ptr<Source<double>> &minimumSource)
+void SliderBase::SetMinimumSource(std::shared_ptr<Source<double>> minimumSource)
 {
-	mMinimumSource.SetInnerSource(minimumSource);
+	mMinimumSource.SetInnerSource(move(minimumSource));
 }
 
 double SliderBase::GetMaximum() const
@@ -145,9 +145,9 @@ shared_ptr<Source<double>> SliderBase::GetMaximumSource() const
 	return mMaximumSource.GetInnerSource();
 }
 
-void SliderBase::SetMaximumSource(const std::shared_ptr<Source<double>> &maximumSource)
+void SliderBase::SetMaximumSource(std::shared_ptr<Source<double>> maximumSource)
 {
-	mMaximumSource.SetInnerSource(maximumSource);
+	mMaximumSource.SetInnerSource(move(maximumSource));
 }
 
 double SliderBase::GetMinimumNocrash() const

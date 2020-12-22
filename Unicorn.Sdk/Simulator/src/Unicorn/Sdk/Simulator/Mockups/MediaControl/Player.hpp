@@ -1,0 +1,60 @@
+#ifndef Unicorn_Sdk_Simulator_Mockups_MediaControl_Player_hpp
+#define Unicorn_Sdk_Simulator_Mockups_MediaControl_Player_hpp
+
+#include <boost/signals2/signal.hpp>
+
+#include "Playlist.hpp"
+
+namespace Unicorn::Sdk::Simulator::Mockups::MediaControl
+{
+	//! \brief Mockup media player object.
+	class Player
+	{
+		public:
+			using PlaylistChangedHandler = void(const std::shared_ptr<Playlist> &, const std::shared_ptr<Playlist> &);
+			using IsPlayingChangedHandler = void(bool, bool);
+			using CurrentTrackTimeChangedHandler = void(std::chrono::duration<double>, std::chrono::duration<double>);
+			using CurrentTrackChangedHandler = void(Playlist::const_iterator, Playlist::const_iterator);
+
+			Player();
+
+			std::shared_ptr<Playlist> GetPlaylist();
+			void SetPlaylist(std::shared_ptr<Playlist> playlist);
+			Playlist::const_iterator GetCurrentTrackIterator();
+			void SetCurrentTrackIterator(Playlist::const_iterator currentTrackIterator);
+			std::chrono::duration<double> GetCurrentTrackTime();
+			void SetCurrentTrackTime(std::chrono::duration<double> currentTrackTime);
+			bool GetIsPlaying();
+			void SetIsPlaying(bool isPlaying);
+			void Stop();
+
+			boost::signals2::connection
+			AddPlaylistChangedHandler
+			(std::function<PlaylistChangedHandler> handler);
+
+			boost::signals2::connection
+			AddIsPlayingChangedHandler
+			(std::function<IsPlayingChangedHandler> handler);
+
+			boost::signals2::connection
+			AddCurrentTrackTimeChangedHandler
+			(std::function<CurrentTrackTimeChangedHandler> handler);
+
+			boost::signals2::connection
+			AddCurrentTrackChangedHandler
+			(std::function<CurrentTrackChangedHandler> handler);
+		private:
+			std::shared_ptr<Playlist> mPlaylist;
+			Playlist::const_iterator mCurrentTrackIterator;
+
+			boost::signals2::signal<PlaylistChangedHandler> mPlaylistChanged;
+			boost::signals2::signal<IsPlayingChangedHandler> mIsPlayingChanged;
+			boost::signals2::signal<CurrentTrackTimeChangedHandler> mCurrentTrackTimeChanged;
+			boost::signals2::signal<CurrentTrackChangedHandler> mCurrentTrackChanged;
+
+			std::chrono::duration<double> mCurrentTrackTime;
+			bool mIsPlaying;
+	};
+}
+
+#endif

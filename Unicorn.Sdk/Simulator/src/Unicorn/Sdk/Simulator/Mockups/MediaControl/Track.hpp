@@ -1,9 +1,10 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_MediaPlayer_Track_hpp
-#define Unicorn_Sdk_Simulator_Mockups_MediaPlayer_Track_hpp
+#ifndef Unicorn_Sdk_Simulator_Mockups_MediaControl_Track_hpp
+#define Unicorn_Sdk_Simulator_Mockups_MediaControl_Track_hpp
 
+#include <chrono>
 #include <Unicorn/Utils/Text/utf.hpp>
 
-namespace Unicorn::Sdk::Simulator::Mockups::MediaPlayer
+namespace Unicorn::Sdk::Simulator::Mockups::MediaControl
 {
 	//! \brief Mockup track object.
 	class Track
@@ -14,7 +15,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::MediaPlayer
 				Utils::Text::utf8 title,
 				Utils::Text::utf8 artist,
 				Utils::Text::utf8 album,
-				double length
+				std::chrono::duration<double> length
 			);
 
 			bool operator ==(const Track &rhs) const;
@@ -23,12 +24,12 @@ namespace Unicorn::Sdk::Simulator::Mockups::MediaPlayer
 			const Utils::Text::utf8 &GetTitle() const;
 			const Utils::Text::utf8 &GetArtist() const;
 			const Utils::Text::utf8 &GetAlbum() const;
-			double GetLength() const;
+			std::chrono::duration<double> GetLength() const;
 		private:
 			Utils::Text::utf8 Title;
 			Utils::Text::utf8 Artist;
 			Utils::Text::utf8 Album;
-			double Length;
+			std::chrono::duration<double> Length;
 	};
 
 	inline Track::Track
@@ -36,7 +37,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::MediaPlayer
 		Utils::Text::utf8 title,
 		Utils::Text::utf8 artist,
 		Utils::Text::utf8 album,
-		double length
+		std::chrono::duration<double> length
 	) :
 		Title(std::move(title)),
 		Artist(std::move(artist)),
@@ -74,7 +75,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::MediaPlayer
 		return Album;
 	}
 
-	inline double Track::GetLength() const
+	inline std::chrono::duration<double> Track::GetLength() const
 	{
 		return Length;
 	}

@@ -9,6 +9,7 @@
 
 namespace Unicorn::Xr::Widgets::Features
 {
+	// TODO: Disable when Source can not be read.
 	//! \brief A button that invokes a binded procedure when pressed.
 	class ProcedureButton :
 		public WrapperFeature<std::function<void ()>, ButtonBase>
@@ -16,6 +17,7 @@ namespace Unicorn::Xr::Widgets::Features
 		public:
 			ProcedureButton();
 			ProcedureButton(std::function<void ()> value);
+			ProcedureButton(std::shared_ptr<Sources::Source<std::function<void ()>>> source);
 			ProcedureButton(const Utils::Text::utf8 &name);
 			ProcedureButton(Utils::Text::utf8 name, std::shared_ptr<Sources::Source<std::function<void ()>>> source);
 			ProcedureButton(Utils::Text::utf8 name, std::function<void ()> value);

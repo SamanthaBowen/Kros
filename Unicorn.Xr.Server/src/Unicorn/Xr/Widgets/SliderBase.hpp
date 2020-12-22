@@ -62,12 +62,12 @@ namespace Unicorn::Xr::Widgets
 			double GetMinimum() const;
 			void SetMinimum(double minimum);
 			std::shared_ptr<Sources::Source<double>> GetMinimumSource() const;
-			void SetMinimumSource(const std::shared_ptr<Sources::Source<double>> &minimumSource);
+			void SetMinimumSource(std::shared_ptr<Sources::Source<double>> minimumSource);
 
 			double GetMaximum() const;
 			void SetMaximum(double maximum);
 			std::shared_ptr<Sources::Source<double>> GetMaximumSource() const;
-			void SetMaximumSource(const std::shared_ptr<Sources::Source<double>> &maximumSource);
+			void SetMaximumSource(std::shared_ptr<Sources::Source<double>> maximumSource);
 
 			bool GetSnapsToTicks() const;
 			void SetSnapsToTicks(bool snapsToTicks);

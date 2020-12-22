@@ -57,6 +57,8 @@ namespace Unicorn::Xr::Widgets::Containers
 				Styling::LinearGravitySpec gravity = Styling::LinearGravitySpec::Start
 			);
 
+			LinearContainer(Styling::LinearGravitySpec gravity);
+
 			virtual ~LinearContainer();
 
 			//! \brief Add a widget to this container without taking ownership of the widget.

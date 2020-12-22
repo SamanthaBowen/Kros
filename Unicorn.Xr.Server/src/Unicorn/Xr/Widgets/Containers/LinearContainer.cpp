@@ -66,6 +66,11 @@ LinearContainer::LinearContainer
 {
 }
 
+LinearContainer::LinearContainer(LinearGravitySpec gravity) :
+	LinearContainer(Styling::DirectionSpec::NextLine, gravity)
+{
+}
+
 LinearContainer::~LinearContainer()
 {
 }

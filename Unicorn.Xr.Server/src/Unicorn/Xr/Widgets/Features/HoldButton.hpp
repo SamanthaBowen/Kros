@@ -9,6 +9,7 @@
 
 namespace Unicorn::Xr::Widgets::Features
 {
+	// TODO: Disable when Source can not be written.
 	//! \brief Button Feature where the binded boolean reflects whether the button is being fully pressed.
 	class HoldButton :
 		public WrapperFeature<bool, ButtonBase>

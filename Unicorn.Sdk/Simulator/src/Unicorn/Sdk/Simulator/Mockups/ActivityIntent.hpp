@@ -1,8 +1,7 @@
 #ifndef Unicorn_Sdk_Simulator_Mockups_ActivityIntent_hpp
 #define Unicorn_Sdk_Simulator_Mockups_ActivityIntent_hpp
 
-#include <vector>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include "ActivityResource.hpp"
 
 namespace Unicorn::Sdk::Simulator::Mockups
 {
@@ -10,28 +9,27 @@ namespace Unicorn::Sdk::Simulator::Mockups
 	class ActivityIntent
 	{
 		public:
-			ActivityIntent();
-			ActivityIntent(std::vector<Utils::Text::utf8> resource);
+			ActivityIntent(ActivityResource resource);
 
 			//! \brief Get the resource path as a list of path segments.
-			const std::vector<Utils::Text::utf8> &GetResource() const;
+			const ActivityResource &GetResource() const;
 			
-			void SetResource(std::vector<Utils::Text::utf8> resource);
+			void SetResource(ActivityResource resource);
 		private:
-			std::vector<Utils::Text::utf8> mResource;
+			ActivityResource mResource;
 	};
 
-	inline ActivityIntent::ActivityIntent(std::vector<Utils::Text::utf8> resource) :
-		mResource(move(resource))
+	inline ActivityIntent::ActivityIntent(ActivityResource resource) :
+		mResource(std::move(resource))
 	{
 	}
 
-	inline const std::vector<Utils::Text::utf8> &ActivityIntent::GetResource() const
+	inline const ActivityResource &ActivityIntent::GetResource() const
 	{
 		return mResource;
 	}
 
-	inline void ActivityIntent::SetResource(std::vector<Utils::Text::utf8> resource)
+	inline void ActivityIntent::SetResource(ActivityResource resource)
 	{
 		mResource = std::move(resource);
 	}

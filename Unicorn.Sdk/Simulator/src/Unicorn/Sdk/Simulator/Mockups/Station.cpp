@@ -19,6 +19,7 @@
 #include "Activities/DefaultActivity.hpp"
 #include "Activities/EmailActivity.hpp"
 #include "Activities/LaunchMenuActivity.hpp"
+#include "Activities/MediaPlayerActivity.hpp"
 #include "Activities/VoxelDrawingActivity.hpp"
 #include "Activities/VrGameActivity.hpp"
 #include "Activities/WelcomeActivity.hpp"
@@ -187,7 +188,7 @@ namespace
 
 unique_ptr<Activity> Station::AcquireActivity(ActivityIntent intent)
 {
-	const auto &path = intent.GetResource();
+	const auto &path = intent.GetResource().GetPathSegments();
 
 	if (PathMatches(path, "Launch Menu"))
 		return make_unique<LaunchMenuActivity>(move(intent));
@@ -199,6 +200,8 @@ unique_ptr<Activity> Station::AcquireActivity(ActivityIntent intent)
 		return make_unique<VoxelDrawingActivity>(move(intent));
 	else if (PathMatches(path, "New", "VR Game"))
 		return make_unique<VrGameActivity>(move(intent));
+	else if (PathMatches(path, "Demo Playlist"))
+		return make_unique<MediaPlayerActivity>(move(intent));
 	else
 		return make_unique<DefaultActivity>(move(intent));
 }

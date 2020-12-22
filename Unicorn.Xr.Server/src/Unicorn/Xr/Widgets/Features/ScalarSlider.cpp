@@ -162,9 +162,9 @@ shared_ptr<Source<double>> ScalarSlider::GetMinimumSource() const
 	return mInnerWidget->GetMinimumSource();
 }
 
-void ScalarSlider::SetMinimumSource(const std::shared_ptr<Source<double>> &minimumSource)
+void ScalarSlider::SetMinimumSource(std::shared_ptr<Source<double>> minimumSource)
 {
-	mInnerWidget->SetMinimumSource(minimumSource);
+	mInnerWidget->SetMinimumSource(move(minimumSource));
 }
 
 double ScalarSlider::GetMaximum() const
@@ -182,9 +182,9 @@ shared_ptr<Source<double>> ScalarSlider::GetMaximumSource() const
 	return mInnerWidget->GetMaximumSource();
 }
 
-void ScalarSlider::SetMaximumSource(const std::shared_ptr<Source<double>> &maximumSource)
+void ScalarSlider::SetMaximumSource(std::shared_ptr<Source<double>> maximumSource)
 {
-	mInnerWidget->SetMaximumSource(maximumSource);
+	mInnerWidget->SetMaximumSource(move(maximumSource));
 }
 
 bool ScalarSlider::GetSnapsToTicks() const

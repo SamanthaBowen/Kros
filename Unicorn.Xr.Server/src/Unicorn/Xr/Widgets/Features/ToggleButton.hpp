@@ -9,6 +9,7 @@
 
 namespace Unicorn::Xr::Widgets::Features
 {
+	// TODO: Disable when Source can not be written.
 	//! \brief A button that toggles a binded boolean when pressed.
 	class ToggleButton :
 		public WrapperFeature<bool, ButtonBase>

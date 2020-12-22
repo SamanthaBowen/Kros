@@ -207,16 +207,7 @@ namespace Unicorn::Xr::Sources
 		SubpropertySource
 		<
 			typename ObjectSource::ValueType,
-			std::decay_t
-			<
-				decltype
-				(
-					std::declval<Get>()
-					(
-						std::declval<const typename ObjectSource::ValueType>()
-					)
-				)
-			>
+			std::decay_t<std::invoke_result_t<Get, const typename ObjectSource::ValueType &>>
 		>
 	>
 	MakeSubpropertySource
@@ -234,16 +225,7 @@ namespace Unicorn::Xr::Sources
 				SubpropertySource
 				<
 					typename ObjectSource::ValueType,
-					std::decay_t
-					<
-						decltype
-						(
-							std::declval<Get>()
-							(
-								std::declval<const typename ObjectSource::ValueType>()
-							)
-						)
-					>
+					std::decay_t<std::invoke_result_t<Get, const typename ObjectSource::ValueType &>>
 				>
 			>
 			(

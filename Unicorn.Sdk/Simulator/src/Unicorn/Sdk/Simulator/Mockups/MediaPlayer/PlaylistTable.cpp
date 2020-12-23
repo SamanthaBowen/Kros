@@ -94,6 +94,7 @@ PlaylistTable::PlaylistTable(shared_ptr<Source<shared_ptr<Player>>> playerSource
 							{
 								auto playlist = GetValue();
 
+								player->SetIsPlaying(false);
 								player->SetPlaylist(playlist);
 								player->SetCurrentTrackIterator(playlist->end());
 							}

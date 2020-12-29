@@ -1,6 +1,8 @@
 #ifndef Unicorn_Sdk_Simulator_Viewers_Openvr_OpenvrTrackingReference_hpp
 #define Unicorn_Sdk_Simulator_Viewers_Openvr_OpenvrTrackingReference_hpp
 
+#ifdef UNICORN_WITH_OPENVR
+
 #include "OpenvrTrackedEntity.hpp"
 
 namespace Unicorn::Sdk::Simulator::Viewers
@@ -19,5 +21,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 		};
 	}
 }
+
+#endif // #ifdef UNICORN_WITH_OPENVR
 
 #endif

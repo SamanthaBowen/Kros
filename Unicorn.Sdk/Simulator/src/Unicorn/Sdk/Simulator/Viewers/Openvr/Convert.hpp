@@ -1,6 +1,8 @@
 #ifndef Unicorn_Sdk_Simulator_Viewers_Openvr_Convert_hpp
 #define Unicorn_Sdk_Simulator_Viewers_Openvr_Convert_hpp
 
+#ifdef UNICORN_WITH_OPENVR
+
 #include <boost/qvm/mat_operations.hpp>
 #include <openvr.h>
 #include <OgreMatrix4.h>
@@ -53,5 +55,7 @@ namespace Unicorn::Sdk::Simulator::Viewers::Openvr
 		return pose;
 	}
 }
+
+#endif // #ifdef UNICORN_WITH_OPENVR
 
 #endif

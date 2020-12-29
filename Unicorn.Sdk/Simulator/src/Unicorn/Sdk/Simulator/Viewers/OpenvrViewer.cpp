@@ -1,3 +1,5 @@
+#ifdef UNICORN_WITH_OPENVR
+
 #include "OpenvrViewer.hpp"
 
 #include <optional>
@@ -440,3 +442,5 @@ void OpenvrViewer::HandleOpenvrEvent(const vr::VREvent_t &event)
 		// TODO: vr::VREvent_HideRenderModels and vr::VREvent_ShowRenderModels
 	}
 }
+
+#endif // #ifdef UNICORN_WITH_OPENVR

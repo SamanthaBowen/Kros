@@ -1,3 +1,5 @@
+#ifdef UNICORN_WITH_OPENVR
+
 #include "OpenvrTrackedEntity.hpp"
 
 #include <openvr.h>
@@ -119,3 +121,5 @@ vector<string> OpenvrTrackedEntity::GetComponentNames()
 
 	return componentNames;
 }
+
+#endif // #ifdef UNICORN_WITH_OPENVR

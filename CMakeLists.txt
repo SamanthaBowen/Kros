@@ -7,6 +7,8 @@ include("${CMAKE_ROOT}/Modules/ExternalProject.cmake")
 
 project("Unicorn" CXX)
 
+option(UNICORN_WITH_OPENVR "Enable Valve's OpenVR/SteamVR API" ON)
+
 include("external/boost.cmake")
 include("external/bullet3.cmake")
 include("external/freeimage.cmake")
@@ -15,7 +17,13 @@ include("external/icu4c.cmake")
 include("external/ogre.cmake")
 include("external/ois.cmake")
 include("external/opencv.cmake")
-include("external/openvr.cmake")
+
+# OpenVR Support
+if(UNICORN_WITH_OPENVR)
+	include("external/openvr.cmake")
+	
+	add_compile_definitions(UNICORN_WITH_OPENVR=1)
+endif()
 
 add_compile_options(-std=c++17)
 add_compile_options(-Wno-inconsistent-missing-override)

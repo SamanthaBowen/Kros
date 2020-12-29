@@ -1,6 +1,8 @@
 #ifndef Unicorn_Sdk_Simulator_Viewers_OpenvrViewer_hpp
 #define Unicorn_Sdk_Simulator_Viewers_OpenvrViewer_hpp
 
+#ifdef UNICORN_WITH_OPENVR
+
 #include <atomic>
 #include <vector>
 
@@ -95,5 +97,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			void Render(Aux::Media::Video::StereoChannel stereoChannel);
 	};
 }
+
+#endif // #ifdef UNICORN_WITH_OPENVR
 
 #endif

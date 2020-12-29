@@ -1,6 +1,8 @@
 #ifndef Unicorn_Sdk_Simulator_Viewers_Openvr_OpenvrRenderModel_hpp
 #define Unicorn_Sdk_Simulator_Viewers_Openvr_OpenvrRenderModel_hpp
 
+#ifdef UNICORN_WITH_OPENVR
+
 #include <optional>
 
 #include <Unicorn/Xr/Entity.hpp>
@@ -44,5 +46,7 @@ namespace Unicorn::Sdk::Simulator::Viewers::Openvr
 			void Update();
 	};
 }
+
+#endif // #ifdef UNICORN_WITH_OPENVR
 
 #endif

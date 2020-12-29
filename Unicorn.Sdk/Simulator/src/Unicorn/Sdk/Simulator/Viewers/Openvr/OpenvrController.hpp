@@ -1,6 +1,8 @@
 #ifndef Unicorn_Sdk_Simulator_Viewers_Openvr_OpenvrController_hpp
 #define Unicorn_Sdk_Simulator_Viewers_Openvr_OpenvrController_hpp
 
+#ifdef UNICORN_WITH_OPENVR
+
 #include <Unicorn/Utils/Id.hpp>
 #include <Unicorn/Aux/Input/Controller.hpp>
 
@@ -81,5 +83,7 @@ namespace Unicorn::Sdk::Simulator::Viewers::Openvr
 		return mDebugLabel.get();
 	}
 }
+
+#endif // #ifdef UNICORN_WITH_OPENVR
 
 #endif

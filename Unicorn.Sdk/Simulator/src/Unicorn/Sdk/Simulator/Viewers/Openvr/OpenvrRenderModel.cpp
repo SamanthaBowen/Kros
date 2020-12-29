@@ -1,3 +1,5 @@
+#ifdef UNICORN_WITH_OPENVR
+
 #include "OpenvrRenderModel.hpp"
 
 #include <Unicorn/Utils/Math/Constants.hpp>
@@ -369,3 +371,5 @@ locked_ptr<Ogre::SceneNode> OpenvrRenderModel::GetOgreInnerSceneNode()
 {
 	return locked_ptr(GetSceneNode(), mOgreInner);
 }
+
+#endif // #ifdef UNICORN_WITH_OPENVR

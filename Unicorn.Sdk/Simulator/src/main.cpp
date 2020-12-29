@@ -500,13 +500,17 @@ int main(int argc, char **argv)
 			{
 				// TODO: Layer-based Rendering for OpenVR.
 
-				viewer =
-					make_shared<OpenvrViewer>
-					(
-						session.GetWindow(), earth,
-						move(arCameraSet),
-						remoteSkeletonAuthority
-					);
+				#ifdef UNICORN_WITH_OPENVR
+					viewer =
+						make_shared<OpenvrViewer>
+						(
+							session.GetWindow(), earth,
+							move(arCameraSet),
+							remoteSkeletonAuthority
+						);
+				#else
+					throw invalid_argument("Unicorn not built with OpenVR support.");
+				#endif
 			}
 			else if (viewerType == "tool")
 			{

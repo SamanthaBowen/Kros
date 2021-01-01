@@ -17,14 +17,10 @@ namespace Unicorn::Utils
 	class value_ptr
 	{
 		public:
-			/*!
-				\brief Construct an empty value_ptr.
-			*/
+			//! \brief Construct an empty value_ptr.
 			value_ptr();
 
-			/*!
-				\brief Construct an empty value_ptr.
-			*/
+			//! \brief Construct an empty value_ptr.
 			value_ptr(std::nullptr_t other);
 
 			value_ptr(const T &other);

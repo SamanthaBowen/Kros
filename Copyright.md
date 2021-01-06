@@ -1,7 +1,7 @@
 # Unicorn Copyright
 
 Unicorn  
-Copyright © 2020, Samantha Bowen, All Rights Reserved
+Copyright © 2021, Samantha Bowen, All Rights Reserved
 
 To clarify, currently, Unicorn is NOT open source and is fully copyrighted by Samantha Bowen.
 

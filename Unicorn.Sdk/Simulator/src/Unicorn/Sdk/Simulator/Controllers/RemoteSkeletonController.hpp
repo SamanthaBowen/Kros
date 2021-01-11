@@ -5,6 +5,7 @@
 #include <string_view>
 #include <Unicorn/Xr/Input/Skeletons/Skeleton.hpp>
 
+#include "SkeletonController.hpp"
 #include "RemoteSkeletonAuthority.hpp"
 
 namespace Unicorn::Sdk::Simulator::Controllers

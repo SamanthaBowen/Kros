@@ -1,0 +1,58 @@
+#include "Skeleton.hpp"
+
+#include <boost/uuid/nil_generator.hpp>
+
+#include "Unicorn/Aux/Input/Session.hpp"
+
+using namespace std;
+using namespace boost::uuids;
+using namespace Unicorn::Utils;
+using namespace Unicorn::Utils::Text;
+using namespace Unicorn::Aux::Input;
+
+namespace
+{
+	template <typename T>
+	Component<T> ExportSkeletonComponent(utf8 name)
+	{
+		ComponentInfo info;
+		info.Name = name;
+
+		return
+			Session::GetInstance().ExportComponent<T>
+			(
+				Id(nil_uuid(), "0.Unicorn.Aux.Input.Skeleton" + name),
+				move(info)
+			);
+	}
+}
+
+namespace Unicorn::Aux::Input::Components
+{
+	Component Skeleton::Skeleton = ExportSkeletonComponent<void>("");
+
+	Component Skeleton::LeftArm = ExportSkeletonComponent<void>("Left Arm");
+	Component Skeleton::RightArm = ExportSkeletonComponent<void>("Right Arm");
+
+	Component Skeleton::Arm::Hand = ExportSkeletonComponent<void>("Hand");
+
+	Component Skeleton::Hand::Carpus = ExportSkeletonComponent<void>("Hand.Carpus");
+	Component Skeleton::Hand::Thumb = ExportSkeletonComponent<void>("Hand.Thumb");
+	Component Skeleton::Hand::FirstFinger = ExportSkeletonComponent<void>("Hand.First Finger");
+	Component Skeleton::Hand::SecondFinger = ExportSkeletonComponent<void>("Hand.Second Finger");
+	Component Skeleton::Hand::ThirdFinger = ExportSkeletonComponent<void>("Hand.Third Finger");
+	Component Skeleton::Hand::ForthFinger = ExportSkeletonComponent<void>("Hand.Forth Finger");
+
+	Component Skeleton::Digit::Cmc = ExportSkeletonComponent<void>("Digit.CMC");
+	Component Skeleton::Digit::Metacarpal = ExportSkeletonComponent<void>("Digit.Metacarpal");
+	Component Skeleton::Digit::Mcp = ExportSkeletonComponent<void>("Digit.MCP");
+	Component Skeleton::Digit::ProximalPhalanx = ExportSkeletonComponent<void>("Digit.Proximal Phalanx");
+	Component Skeleton::Digit::DistalPhalanx = ExportSkeletonComponent<void>("Digit.Distal Phalanx");
+	Component Skeleton::Digit::Tip = ExportSkeletonComponent<void>("Digit.Tip");
+
+	Component Skeleton::Thumb::Ip = ExportSkeletonComponent<void>("Thumb.IP");
+
+	Component Skeleton::Finger::Pip = ExportSkeletonComponent<void>("Finger.PIP");
+	Component Skeleton::Finger::IntermediatePhalanx = ExportSkeletonComponent<void>("Finger.Intermediate Phalanx");
+	Component Skeleton::Finger::Dip = ExportSkeletonComponent<void>("Finger.DIP");
+}

@@ -10,6 +10,7 @@
 #include "Path.hpp"
 #include "StorageVariable.hpp"
 #include "SimpleSignal.hpp"
+#include "detail/Accessed.hpp"
 
 namespace Unicorn::Aux::Input
 {
@@ -23,14 +24,14 @@ namespace Unicorn::Aux::Input
 	{
 		public:
 			//! \brief Try to access the value within Controller at the given Path address.
-			std::optional<std::reference_wrapper<const std::any>> TryAccess(const Path<void> &path) const;
+			const std::any *TryAccess(const Path<void> &path) const;
 
 			//! \brief Access the value within Controller at the given Path address.
 			const std::any &Access(const Path<void> &path) const;
 
 			//! \brief Try to access the value within Controller at the given Path address.
 			template <typename T>
-			std::optional<std::reference_wrapper<const T>> TryAccess(const Path<T> &path) const;
+			const T *TryAccess(const Path<T> &path) const;
 
 			//! \brief Access the value within Controller at the given Path address.
 			template <typename T>
@@ -40,7 +41,7 @@ namespace Unicorn::Aux::Input
 
 			//! \brief Try to access the value within Controller at the given Component as a Path.
 			template <typename T>
-			std::optional<std::reference_wrapper<const T>> TryAccess(Component<T> path) const;
+			const T *TryAccess(Component<T> path) const;
 
 			//! \brief Access the value within Controller at the given Component as a Path.
 			template <typename T>
@@ -73,7 +74,7 @@ namespace Unicorn::Aux::Input
 					template <typename P, typename... Args>
 					ControllerBuilder &&AddField(Component<P> path, Args &&... args) &&;
 				private:
-					std::unordered_map<Path<void>, std::any> mFields;
+					std::unordered_map<Path<void>, detail::Accessed> mFields;
 			};
 
 			Controller(ControllerBuilder &&builder);
@@ -84,16 +85,16 @@ namespace Unicorn::Aux::Input
 			template <typename T, typename P>
 			T Access(Component<P> path);
 		private:
-			std::unordered_map<Path<void>, std::any> mFields;
+			std::unordered_map<Path<void>, detail::Accessed> mFields;
 	};
 
 	template <typename T>
-	inline std::optional<std::reference_wrapper<const T>> Controller::TryAccess(const Path<T> &path) const
+	inline const T *Controller::TryAccess(const Path<T> &path) const
 	{
 		if (const auto result = TryAccess(Path<void>(path)))
-			return std::any_cast<const T &>(*result);
+			return std::any_cast<const T>(result);
 		else
-			return std::nullopt;
+			return nullptr;
 	}
 
 	template <typename T>
@@ -103,7 +104,7 @@ namespace Unicorn::Aux::Input
 	}
 
 	template <typename T>
-	inline std::optional<std::reference_wrapper<const T>> Controller::TryAccess(Component<T> path) const
+	inline const T *Controller::TryAccess(Component<T> path) const
 	{
 		return TryAccess<T>(Path<T>(path));
 	}

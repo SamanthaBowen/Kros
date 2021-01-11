@@ -39,6 +39,9 @@ namespace Unicorn::Aux::Input
 				pointer operator->() const;
 				PathIterator<T>& operator++();
 				PathIterator<T> operator++(int);
+
+				PathIterator<T> operator +(size_t offset);
+				PathIterator<T> &operator +=(size_t offset);
 			private:
 				PathIterator(const Path<T> *path, size_t index);
 
@@ -52,61 +55,6 @@ namespace Unicorn::Aux::Input
 
 	template <typename L, typename R>
 	Path<R> operator /(const Path<L> &lhs, const Path<R> &rhs);
-
-	/*!
-		\brief Void specialization of Path where void represents an unknown type.
-
-		Since the value type is treated as unknown, this can be implicitly cast from a Path of any value type.
-	*/
-	template <>
-	class Path<void>
-	{
-		template <typename L>
-		friend Path<void> Input::operator /(const Path<L> &lhs, const Path<void> &rhs);
-
-		template <typename L, typename R>
-		friend Path<R> Input::operator /(const Path<L> &lhs, const Path<R> &rhs);
-
-		public:
-			using iterator = std::vector<Component<void>>::const_iterator;
-
-			//! \brief Construct an empty path.
-			Path() = default;
-
-			template <typename U>
-			Path(const Path<U> &other);
-
-			//! \brief Construct with a single Component.
-			Path(Component<void> other);
-
-			//! \brief Construct by appending.
-			Path(const Path<void> &lhs, const Path<void> &rhs);
-			// TODO: Move Reference Versions
-
-			template <typename U>
-			bool operator==(const Path<U> &rhs) const;
-
-			size_t hash_code() const;
-
-			//! \brief Get the begin iterator of Components.
-			iterator begin() const;
-
-			//! \brief Get the end (after-the-last) iterator of Components.
-			iterator end() const;
-
-			bool empty() const;
-
-			/*!
-				\brief Get the parent Path of this Path.
-
-				\returns This without the last component, or an empty Path if this is already empty.
-			*/
-			Path<void> parent_path() const;
-		private:
-			std::vector<Component<void>> mSegments;
-
-			size_t size() const;
-	};
 
 	// TODO: Inherit from Path<void>?
 	template <typename T>
@@ -148,6 +96,7 @@ namespace Unicorn::Aux::Input
 			iterator end() const;
 
 			bool empty() const;
+			size_t length() const;
 
 			/*!
 				\brief Get the parent Path of this Path.
@@ -160,6 +109,67 @@ namespace Unicorn::Aux::Input
 			Component<T> mSegmentLast;
 
 			Path();
+
+			size_t size() const;
+	};
+
+	/*!
+		\brief Void specialization of Path where void represents an unknown type.
+
+		Since the value type is treated as unknown, this can be implicitly cast from a Path of any value type.
+	*/
+	template <>
+	class Path<void>
+	{
+		template <typename L>
+		friend Path<void> Input::operator /(const Path<L> &lhs, const Path<void> &rhs);
+
+		template <typename L, typename R>
+		friend Path<R> Input::operator /(const Path<L> &lhs, const Path<R> &rhs);
+
+		public:
+			using iterator = std::vector<Component<void>>::const_iterator;
+
+			//! \brief Construct an empty path.
+			Path() = default;
+
+			template <typename U>
+			Path(const Path<U> &other);
+
+			//! \brief Construct with a single Component.
+			Path(Component<void> other);
+
+			//! \brief Construct by appending.
+			Path(const Path<void> &lhs, const Path<void> &rhs);
+			// TODO: Move Reference Versions
+
+			Path(const iterator &begin, const iterator &end);
+
+			template <typename T>
+			Path(const typename Path<T>::iterator &begin, const typename Path<T>::iterator &end);
+
+			template <typename U>
+			bool operator==(const Path<U> &rhs) const;
+
+			size_t hash_code() const;
+
+			//! \brief Get the begin iterator of Components.
+			iterator begin() const;
+
+			//! \brief Get the end (after-the-last) iterator of Components.
+			iterator end() const;
+
+			bool empty() const;
+			size_t length() const;
+
+			/*!
+				\brief Get the parent Path of this Path.
+
+				\returns This without the last component, or an empty Path if this is already empty.
+			*/
+			Path<void> parent_path() const;
+		private:
+			std::vector<Component<void>> mSegments;
 
 			size_t size() const;
 	};
@@ -270,6 +280,17 @@ namespace Unicorn::Aux::Input
 	{
 	}
 
+	inline Path<void>::Path(const Path<void>::iterator &begin, const Path<void>::iterator &end) :
+		mSegments(begin, end)
+	{
+	}
+
+	template <typename T>
+	inline Path<void>::Path(const typename Path<T>::iterator &begin, const typename Path<T>::iterator &end) :
+		mSegments(begin, end)
+	{
+	}
+
 	template <typename T>
 	inline Path<T>::Path(Component<T> other) :
 		mSegmentLast(other)
@@ -353,11 +374,6 @@ namespace Unicorn::Aux::Input
 		return mSegments.end();
 	}
 
-	inline size_t Path<void>::size() const
-	{
-		return mSegments.size();
-	}
-
 	template <typename T>
 	inline typename Path<T>::iterator Path<T>::begin() const
 	{
@@ -370,10 +386,26 @@ namespace Unicorn::Aux::Input
 		return iterator(this, mSegmentsFirst.size() + 1);
 	}
 
+	inline size_t Path<void>::size() const
+	{
+		return mSegments.size();
+	}
+
 	template <typename T>
 	inline size_t Path<T>::size() const
 	{
 		return mSegmentsFirst.size() + 1;
+	}
+
+	inline size_t Path<void>::length() const
+	{
+		return size();
+	}
+
+	template <typename T>
+	inline size_t Path<T>::length() const
+	{
+		return size();
 	}
 
 	inline bool Path<void>::empty() const
@@ -453,6 +485,19 @@ namespace Unicorn::Aux::Input
 		++(*this);
 
 		return before;
+	}
+
+	template <typename T>
+	inline detail::PathIterator<T> detail::PathIterator<T>::operator +(size_t offset)
+	{
+		return detail::PathIterator<T>(mPath, mIndex + offset);
+	}
+
+	template <typename T>
+	inline detail::PathIterator<T> &detail::PathIterator<T>::operator +=(size_t offset)
+	{
+		mIndex += offset;
+		return *this;
 	}
 }
 

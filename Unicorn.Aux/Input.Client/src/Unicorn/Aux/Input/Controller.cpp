@@ -8,15 +8,22 @@ Controller::Controller(ControllerBuilder &&builder) :
 {
 }
 
-optional<reference_wrapper<const any>> Controller::TryAccess(const Path<void> &path) const
+const std::any *Controller::TryAccess(const Path<void> &path) const
 {
 	for (Path<void> p = path; !p.empty(); p = p.parent_path())
 	{
 		if (mFields.count(p))
-			return mFields.at(p);
+		{
+			const auto pLength = p.length();
+
+			if (pLength == path.length())
+				return &(mFields.at(p).Access());
+			else
+				return mFields.at(p).TryAccess(Path<void>(path.begin() + pLength, path.end()));
+		}
 	}
 
-	return nullopt;
+	return nullptr;
 }
 
 const any &Controller::Access(const Path<void> &path) const

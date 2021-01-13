@@ -3,8 +3,8 @@
 #include <GL/glcorearb.h>
 
 using namespace std;
-using namespace Unicorn::Aux::Graphics::OpenGl;
-using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+using namespace Kros::Aux::Graphics::OpenGl;
+using namespace Kros::Aux::Graphics::OpenGl::detail;
 
 static inline SyncLayer *GetSyncLayer()
 {
@@ -54,7 +54,7 @@ extern "C"
 	}
 }
 
-#define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
+#define DEFINE_PROCEDURE(name) static Kros::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
 
 DEFINE_PROCEDURE(glClientWaitSync);
 DEFINE_PROCEDURE(glFinish);

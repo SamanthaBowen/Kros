@@ -1,10 +1,10 @@
-#ifndef Unicorn_Sdk_Simulator_RlCameraSet_hpp
-#define Unicorn_Sdk_Simulator_RlCameraSet_hpp
+#ifndef Kros_Sdk_Simulator_RlCameraSet_hpp
+#define Kros_Sdk_Simulator_RlCameraSet_hpp
 
-#include <Unicorn/Aux/Media/SourcePin.hpp>
-#include <Unicorn/Aux/Media/Video/Optics/FrameOpticalState.hpp>
+#include <Kros/Aux/Media/SourcePin.hpp>
+#include <Kros/Aux/Media/Video/Optics/FrameOpticalState.hpp>
 
-namespace Unicorn::Sdk::Simulator
+namespace Kros::Sdk::Simulator
 {
 	//! \brief Represents a set of Real Life (RL) camera video streams for displaying real life.
 	class RlCameraSet

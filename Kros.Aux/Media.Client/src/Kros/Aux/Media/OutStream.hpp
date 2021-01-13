@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_Media_OutStream_hpp
-#define Unicorn_Aux_Media_OutStream_hpp
+#ifndef Kros_Aux_Media_OutStream_hpp
+#define Kros_Aux_Media_OutStream_hpp
 
-#include <Unicorn/Utils/Poly/poly_any.hpp>
+#include <Kros/Utils/Poly/poly_any.hpp>
 
 #include "Message.hpp"
 
-namespace Unicorn::Aux::Media
+namespace Kros::Aux::Media
 {
 	class SinkPin;
 	class SourcePin;

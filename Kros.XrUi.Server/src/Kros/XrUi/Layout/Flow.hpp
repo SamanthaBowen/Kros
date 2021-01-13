@@ -1,13 +1,13 @@
-#ifndef Unicorn_Xr_Layout_Flow_hpp
-#define Unicorn_Xr_Layout_Flow_hpp
+#ifndef Kros_XrUi_Layout_Flow_hpp
+#define Kros_XrUi_Layout_Flow_hpp
 
 #include "Axis.hpp"
 #include "LinearDirection.hpp"
 #include "Orientation.hpp"
 
-#include "Unicorn/Xr/Styling/Flow.hpp"
+#include "Kros/XrUi/Styling/Flow.hpp"
 
-namespace Unicorn::Xr::Layout
+namespace Kros::XrUi::Layout
 {
 	// TODO: Obsolete, merge with Styling.
 
@@ -227,7 +227,7 @@ namespace Unicorn::Xr::Layout
 
 #include "Direction.hpp"
 
-namespace Unicorn::Xr::Layout
+namespace Kros::XrUi::Layout
 {
 	template <typename T>
 	inline constexpr Flow::scalar_proxy<T>::scalar_proxy(double factor, T &reference) :
@@ -335,7 +335,7 @@ namespace Unicorn::Xr::Layout
 					if (effectiveFlow.Orientation == parentFlow.Orientation)
 						effectiveFlow.PrimaryLinearDirection = parentFlow.PrimaryLinearDirection;
 					else
-						throw std::logic_error("Internal Unicorn Error: Having different Layout Flow Orientation for children not yet supported.");
+						throw std::logic_error("Internal Kros Error: Having different Layout Flow Orientation for children not yet supported.");
 				}
 				
 				if (effectiveFlow.SecondaryLinearDirection == Layout::LinearDirection::Auto)
@@ -343,7 +343,7 @@ namespace Unicorn::Xr::Layout
 					if (effectiveFlow.Orientation == parentFlow.Orientation)
 						effectiveFlow.SecondaryLinearDirection = parentFlow.SecondaryLinearDirection;
 					else
-						throw std::logic_error("Internal Unicorn Error: Having different Layout Flow Orientation for children not yet supported.");
+						throw std::logic_error("Internal Kros Error: Having different Layout Flow Orientation for children not yet supported.");
 				}
 			}
 				break;
@@ -354,7 +354,7 @@ namespace Unicorn::Xr::Layout
 					if (effectiveFlow.Orientation == parentFlow.Orientation)
 						effectiveFlow.PrimaryLinearDirection = parentFlow.PrimaryLinearDirection;
 					else
-						throw std::logic_error("Internal Unicorn Error: Having different Layout Flow Orientation for children not yet supported.");
+						throw std::logic_error("Internal Kros Error: Having different Layout Flow Orientation for children not yet supported.");
 				}
 				
 				if (effectiveFlow.SecondaryLinearDirection == Layout::LinearDirection::Auto)
@@ -362,7 +362,7 @@ namespace Unicorn::Xr::Layout
 					if (effectiveFlow.Orientation == parentFlow.Orientation)
 						effectiveFlow.SecondaryLinearDirection = parentFlow.SecondaryLinearDirection;
 					else
-						throw std::logic_error("Internal Unicorn Error: Having different Layout Flow Orientation for children not yet supported.");
+						throw std::logic_error("Internal Kros Error: Having different Layout Flow Orientation for children not yet supported.");
 				}
 			}
 				break;

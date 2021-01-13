@@ -1,18 +1,18 @@
-#ifndef Unicorn_Sdk_Simulator_Viewers_OpenxrViewer_hpp
-#define Unicorn_Sdk_Simulator_Viewers_OpenxrViewer_hpp
+#ifndef Kros_Sdk_Simulator_Viewers_OpenxrViewer_hpp
+#define Kros_Sdk_Simulator_Viewers_OpenxrViewer_hpp
 
-#include <Unicorn/Xr/Compositor.hpp>
-#include <Unicorn/Xr/SpatialAnchor.hpp>
+#include <Kros/XrUi/Compositor.hpp>
+#include <Kros/XrUi/SpatialAnchor.hpp>
 
-#include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
+#include "Kros/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
 #include "SimulatorViewer.hpp"
 
-namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
+namespace Kros::Sdk::Simulator::Mockups::Orbiting
 {
 	class Orbit;
 }
 
-namespace Unicorn::Sdk::Simulator::Viewers
+namespace Kros::Sdk::Simulator::Viewers
 {
 	class ArCameraSet;
 
@@ -29,7 +29,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			OpenxrViewer
 			(
 				Ogre::RenderWindow *monoWindow,
-				Xr::Geolocation::Earth *earth,
+				XrUi::Geolocation::Earth *earth,
 				std::optional<RlCameraSet> &&rlCameraSet,
 				const std::optional<Controllers::RemoteSkeletonAuthority> &remoteSkeletonAuthority = std::nullopt
 			);
@@ -42,7 +42,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			virtual Duration GetArLatency() override;
 
 			// TODO: Replace with Aux.Input system.
-			virtual const Xr::Input::Skeletons::Skeleton *GetSkeleton() const override;
+			virtual const XrUi::Input::Skeletons::Skeleton *GetSkeleton() const override;
 		protected:
 			virtual Mockups::Station *GetStation() override;
 			virtual Mockups::Orbiting::Orbit *GetStationOrbit() override;
@@ -59,9 +59,9 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			std::unique_ptr<Impl> mImpl;
 			// TODO: Use OpenXR's projection layers instead of Compositor.
-			std::unique_ptr<Xr::Compositor> mCompositor;
+			std::unique_ptr<XrUi::Compositor> mCompositor;
 
-			std::unique_ptr<Xr::SpatialAnchor> mStationOrbitAnchor;
+			std::unique_ptr<XrUi::SpatialAnchor> mStationOrbitAnchor;
 			std::unique_ptr<Mockups::Orbiting::Orbit> mStationOrbit;
 			std::unique_ptr<Mockups::Station> mStation;
 

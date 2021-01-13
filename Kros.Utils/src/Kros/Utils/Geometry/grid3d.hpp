@@ -1,11 +1,11 @@
-#ifndef Unicorn_Utils_Geometry_grid3d_hpp
-#define Unicorn_Utils_Geometry_grid3d_hpp
+#ifndef Kros_Utils_Geometry_grid3d_hpp
+#define Kros_Utils_Geometry_grid3d_hpp
 
 #include <vector>
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 
-namespace Unicorn::Utils::Geometry
+namespace Kros::Utils::Geometry
 {
 	/*!
 		\brief A 3D array where elements are assumed to be laid out in 3D space.

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_enum_set_hpp
-#define Unicorn_Utils_enum_set_hpp
+#ifndef Kros_Utils_enum_set_hpp
+#define Kros_Utils_enum_set_hpp
 
 #include <bitset>
 #include <type_traits>
@@ -7,10 +7,10 @@
 #include "Pointers/fake_ptr.hpp"
 #include "Typetraits/enum_traits.hpp"
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	/*!
-		\ingroup Unicorn_Cpp_Utils
+		\ingroup Kros_Cpp_Utils
 		\brief A collection type similar to set, but optimized for elements of an enum type.
 
 		Internally, enum_set is implemented using a bitset where for each index I, the Ith bit specifies whether the set contains the value (T)I.
@@ -346,9 +346,9 @@ namespace Unicorn::Utils
 namespace std
 {
 	template <typename T>
-	struct hash<Unicorn::Utils::enum_set<T>>
+	struct hash<Kros::Utils::enum_set<T>>
 	{
-		constexpr size_t operator ()(const Unicorn::Utils::enum_set<T> & obj)
+		constexpr size_t operator ()(const Kros::Utils::enum_set<T> & obj)
 		{
 			return obj.hash_code();
 		}

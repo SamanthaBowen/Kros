@@ -4,33 +4,33 @@
 
 #include <functional>
 
-#include "Unicorn/Xr/Sources/PropertySource.hpp"
-#include "Unicorn/Xr/Sources/SubpropertySource.hpp"
-#include "Unicorn/Xr/Widgets/Features/Label.hpp"
-#include "Unicorn/Xr/Widgets/Features/Table.hpp"
-#include "Unicorn/Xr/Widgets/Features/TextField.hpp"
-#include "Unicorn/Xr/Widgets/Features/TextLineField.hpp"
-#include "Unicorn/Xr/Widgets/Features/ToggleButton.hpp"
+#include "Kros/XrUi/Sources/PropertySource.hpp"
+#include "Kros/XrUi/Sources/SubpropertySource.hpp"
+#include "Kros/XrUi/Widgets/Features/Label.hpp"
+#include "Kros/XrUi/Widgets/Features/Table.hpp"
+#include "Kros/XrUi/Widgets/Features/TextField.hpp"
+#include "Kros/XrUi/Widgets/Features/TextLineField.hpp"
+#include "Kros/XrUi/Widgets/Features/ToggleButton.hpp"
 
 using namespace std;
 using namespace std::placeholders;
 
 using namespace boost::qvm;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::ObservableContainers;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::ObservableContainers;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Sources;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Containers;
-using namespace Unicorn::Xr::Widgets::Features;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Containers;
+using namespace Kros::XrUi::Widgets::Features;
 
-using namespace Unicorn::Sdk::Simulator::Mockups::MediaControl;
-using namespace Unicorn::Sdk::Simulator::Mockups::MediaPlayer;
+using namespace Kros::Sdk::Simulator::Mockups::MediaControl;
+using namespace Kros::Sdk::Simulator::Mockups::MediaPlayer;
 
 namespace
 {

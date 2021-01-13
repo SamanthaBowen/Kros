@@ -1,14 +1,14 @@
-#ifndef Unicorn_Xr_detail_Parts_InsideOutCube_hpp
-#define Unicorn_Xr_detail_Parts_InsideOutCube_hpp
+#ifndef Kros_XrUi_detail_Parts_InsideOutCube_hpp
+#define Kros_XrUi_detail_Parts_InsideOutCube_hpp
 
 #include <boost/qvm/vec.hpp>
 
-#include "Unicorn/Xr/MovableEntity.hpp"
-#include "Unicorn/Xr/Styling/Material.hpp"
+#include "Kros/XrUi/MovableEntity.hpp"
+#include "Kros/XrUi/Styling/Material.hpp"
 
 #include "Proxy.hpp"
 
-namespace Unicorn::Xr::detail::Parts
+namespace Kros::XrUi::detail::Parts
 {
 	class InsideOutCube :
 		public MovableEntity

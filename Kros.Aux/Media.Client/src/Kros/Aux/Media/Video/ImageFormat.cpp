@@ -2,9 +2,9 @@
 
 using namespace std;
 using namespace boost::qvm;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Aux::Graphics::Colors;
-using namespace Unicorn::Aux::Media::Video;
+using namespace Kros::Utils;
+using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::Aux::Media::Video;
 
 ImageFormat ImageFormat::GetFormat
 (

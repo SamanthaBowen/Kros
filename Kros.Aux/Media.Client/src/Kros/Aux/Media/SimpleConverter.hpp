@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Media_SimpleConverter_hpp
-#define Unicorn_Aux_Media_SimpleConverter_hpp
+#ifndef Kros_Aux_Media_SimpleConverter_hpp
+#define Kros_Aux_Media_SimpleConverter_hpp
 
 #include <atomic>
 #include <functional>
@@ -10,7 +10,7 @@
 #include "Control/EndOfStream.hpp"
 #include "Control/FormatChange.hpp"
 
-namespace Unicorn::Aux::Media
+namespace Kros::Aux::Media
 {
 	/*!
 		\brief A simple implementation of Filter to convert messages from one message type to another.

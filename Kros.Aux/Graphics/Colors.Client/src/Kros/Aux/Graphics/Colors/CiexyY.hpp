@@ -1,7 +1,7 @@
-#ifndef Unicorn_Aux_Graphics_Colors_CiexyY_hpp
-#define Unicorn_Aux_Graphics_Colors_CiexyY_hpp
+#ifndef Kros_Aux_Graphics_Colors_CiexyY_hpp
+#define Kros_Aux_Graphics_Colors_CiexyY_hpp
 
-namespace Unicorn::Aux::Graphics::Colors
+namespace Kros::Aux::Graphics::Colors
 {
 	struct CieXYZ;
 

@@ -1,9 +1,9 @@
-#ifndef Unicorn_Core_ContextScope_hpp
-#define Unicorn_Core_ContextScope_hpp
+#ifndef Kros_Core_ContextScope_hpp
+#define Kros_Core_ContextScope_hpp
 
 #include "Context.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

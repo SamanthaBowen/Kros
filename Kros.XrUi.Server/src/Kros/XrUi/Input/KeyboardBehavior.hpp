@@ -1,15 +1,15 @@
-#ifndef Unicorn_Xr_Input_KeyboardBehavior
-#define Unicorn_Xr_Input_KeyboardBehavior
+#ifndef Kros_XrUi_Input_KeyboardBehavior
+#define Kros_XrUi_Input_KeyboardBehavior
 
 #include <optional>
 #include <unordered_map>
 
-#include <Unicorn/Aux/Input/Component.hpp>
+#include <Kros/Aux/Input/Component.hpp>
 
 #include "KeyBehaviors.hpp"
 #include "KeyLevelBehaviors.hpp"
 
-namespace Unicorn::Xr::Input
+namespace Kros::XrUi::Input
 {
 	//! \brief Stores the behavior of each keyboard key for BasicTextInputMethods.
 	class KeyboardBehavior

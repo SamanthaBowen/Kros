@@ -3,8 +3,8 @@
 #include "detail/ActionImpl.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Input;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Input;
 
 Action<void>::Action(const detail::ActionImpl *impl) :
 	mImpl(impl)

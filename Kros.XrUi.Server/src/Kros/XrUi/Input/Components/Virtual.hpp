@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Input_Components_Virtual_hpp
-#define Unicorn_Xr_Input_Components_Virtual_hpp
+#ifndef Kros_XrUi_Input_Components_Virtual_hpp
+#define Kros_XrUi_Input_Components_Virtual_hpp
 
 #include <optional>
 
-#include <Unicorn/Utils/Text/utf.hpp>
-#include <Unicorn/Aux/Input/Component.hpp>
+#include <Kros/Utils/Text/utf.hpp>
+#include <Kros/Aux/Input/Component.hpp>
 
-namespace Unicorn::Xr::Input::Components::Virtual
+namespace Kros::XrUi::Input::Components::Virtual
 {
 	namespace Keyboard
 	{

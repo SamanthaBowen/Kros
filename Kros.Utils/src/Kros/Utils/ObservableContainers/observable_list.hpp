@@ -1,11 +1,11 @@
-#ifndef Unicorn_Utils_ObservableContainers_observable_list_hpp
-#define Unicorn_Utils_ObservableContainers_observable_list_hpp
+#ifndef Kros_Utils_ObservableContainers_observable_list_hpp
+#define Kros_Utils_ObservableContainers_observable_list_hpp
 
 #include <list>
 
 #include "observable_sequence_container.hpp"
 
-namespace Unicorn::Utils::ObservableContainers
+namespace Kros::Utils::ObservableContainers
 {
 	/*!
 		\brief Similar to std::list, but has a changed event that can be handled.

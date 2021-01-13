@@ -1,10 +1,10 @@
-#ifndef Unicorn_Utils_hashable_weak_ptr_hpp
-#define Unicorn_Utils_hashable_weak_ptr_hpp
+#ifndef Kros_Utils_hashable_weak_ptr_hpp
+#define Kros_Utils_hashable_weak_ptr_hpp
 
 #include <memory>
 #include <stdexcept>
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	/*!
 		\brief Similar to weak_ptr<T>, but it can be hashed like a regular pointer can be.
@@ -68,9 +68,9 @@ namespace Unicorn::Utils
 namespace std
 {
 	template <typename T>
-	struct hash<Unicorn::Utils::hashable_weak_ptr<T>>
+	struct hash<Kros::Utils::hashable_weak_ptr<T>>
 	{
-		size_t operator()(const Unicorn::Utils::hashable_weak_ptr<T> &obj) const
+		size_t operator()(const Kros::Utils::hashable_weak_ptr<T> &obj) const
 		{
 			return obj.hash_code();
 		}

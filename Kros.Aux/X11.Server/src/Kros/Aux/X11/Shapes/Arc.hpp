@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_X11_Shapes_Arc_hpp
-#define Unicorn_Aux_X11_Shapes_Arc_hpp
+#ifndef Kros_Aux_X11_Shapes_Arc_hpp
+#define Kros_Aux_X11_Shapes_Arc_hpp
 
 #include <boost/units/make_scaled_unit.hpp>
 #include <boost/units/quantity.hpp>
@@ -7,7 +7,7 @@
 
 #include "Rectangle.hpp"
 
-namespace Unicorn::Aux::X11::Shapes
+namespace Kros::Aux::X11::Shapes
 {
 	using AngleUnit =
 		boost::units::make_scaled_unit

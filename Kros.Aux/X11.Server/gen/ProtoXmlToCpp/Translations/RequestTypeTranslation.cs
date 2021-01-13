@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Linq;
 
-namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
+namespace Kros.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 {
 	public class RequestTypeTranslation :
 		StructoidTranslation<X11.RequestType, Cpp.GlobalClass>
@@ -9,7 +9,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 		public RequestTypeTranslation(ProtocolTranslation protocol, X11.RequestType x11) :
 			base(protocol, x11, protocol.Cpp.Protocol.Definition.CreateClass(protocol.GetCppId(x11)))
 		{
-			CppType.Definition.AddBase(protocol.Cpp.UnicornAuxX11.ProtocolRequest);
+			CppType.Definition.AddBase(protocol.Cpp.KrosAuxX11.ProtocolRequest);
 
 			var replyTypesCount = X11Type.ReplyTypes.Count();
 

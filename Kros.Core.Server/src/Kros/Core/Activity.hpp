@@ -1,15 +1,15 @@
 // This pre-guard include avoids compile errors.
 #include "Domain.hpp"
 
-#ifndef Unicorn_Core_Activity_hpp
-#define Unicorn_Core_Activity_hpp
+#ifndef Kros_Core_Activity_hpp
+#define Kros_Core_Activity_hpp
 
 #include <memory>
 #include <unordered_map>
 
 #include <boost/signals2/connection.hpp>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_runtime_enum_hpp
-#define Unicorn_Utils_runtime_enum_hpp
+#ifndef Kros_Utils_runtime_enum_hpp
+#define Kros_Utils_runtime_enum_hpp
 
 #include <initializer_list>
 #include <map>
@@ -7,9 +7,9 @@
 #include <string_view>
 #include <type_traits>
 
-#include "Unicorn/Utils/Typetraits/fast_value.hpp"
+#include "Kros/Utils/Typetraits/fast_value.hpp"
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	template <typename T>
 	class runtime_enum_value;

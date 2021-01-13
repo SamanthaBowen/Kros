@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Geolocation_ApproximateLocation_hpp
-#define Unicorn_Aux_Geolocation_ApproximateLocation_hpp
+#ifndef Kros_Aux_Geolocation_ApproximateLocation_hpp
+#define Kros_Aux_Geolocation_ApproximateLocation_hpp
 
 #include <optional>
 #include <boost/qvm/mat_operations.hpp>
@@ -7,7 +7,7 @@
 #include "ApproximateEcef.hpp"
 #include "Location.hpp"
 
-namespace Unicorn::Aux::Geolocation
+namespace Kros::Aux::Geolocation
 {
 	class ApproximateLocation
 	{

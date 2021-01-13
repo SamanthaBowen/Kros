@@ -1,14 +1,14 @@
-#ifndef Unicorn_Xr_Widgets_TextSelection_hpp
-#define Unicorn_Xr_Widgets_TextSelection_hpp
+#ifndef Kros_XrUi_Widgets_TextSelection_hpp
+#define Kros_XrUi_Widgets_TextSelection_hpp
 
 #include <memory>
 #include <deque>
 #include <boost/signals2/connection.hpp>
-#include <Unicorn/Utils/Text/any_text.hpp>
+#include <Kros/Utils/Text/any_text.hpp>
 
-#include "Unicorn/Xr/Widgets/Widget.hpp"
+#include "Kros/XrUi/Widgets/Widget.hpp"
 
-namespace Unicorn::Xr::Widgets
+namespace Kros::XrUi::Widgets
 {
 	class TextCaret;
 	class TextSelectionSpan;

@@ -1,16 +1,16 @@
-#ifndef Unicorn_Xr_Input_Skeletons_Joint_hpp
-#define Unicorn_Xr_Input_Skeletons_Joint_hpp
+#ifndef Kros_XrUi_Input_Skeletons_Joint_hpp
+#define Kros_XrUi_Input_Skeletons_Joint_hpp
 
 #include <memory>
 #include <boost/qvm/quat.hpp>
 #include <boost/signals2/connection.hpp>
-#include <Unicorn/Aux/Input/Variable.hpp>
-#include <Unicorn/Aux/Input/StorageVariable.hpp>
+#include <Kros/Aux/Input/Variable.hpp>
+#include <Kros/Aux/Input/StorageVariable.hpp>
 
 #include "Site.hpp"
 #include "Bone.hpp"
 
-namespace Unicorn::Xr::Input::Skeletons
+namespace Kros::XrUi::Input::Skeletons
 {
 	class Skeleton;
 

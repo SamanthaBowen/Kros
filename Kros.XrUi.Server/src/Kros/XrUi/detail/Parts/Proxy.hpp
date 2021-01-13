@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_detail_Parts_Proxy_hpp
-#define Unicorn_Xr_detail_Parts_Proxy_hpp
+#ifndef Kros_XrUi_detail_Parts_Proxy_hpp
+#define Kros_XrUi_detail_Parts_Proxy_hpp
 
 #include <boost/qvm/vec.hpp>
 
-#include "Unicorn/Xr/MovableEntity.hpp"
+#include "Kros/XrUi/MovableEntity.hpp"
 
 namespace Ogre
 {
@@ -11,7 +11,7 @@ namespace Ogre
 	class Mesh;
 }
 
-namespace Unicorn::Xr::detail
+namespace Kros::XrUi::detail
 {
 	class Theme;
 

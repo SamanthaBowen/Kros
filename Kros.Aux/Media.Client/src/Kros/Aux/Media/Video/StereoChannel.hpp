@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_Media_Video_StereoChannel_hpp
-#define Unicorn_Aux_Media_Video_StereoChannel_hpp
+#ifndef Kros_Aux_Media_Video_StereoChannel_hpp
+#define Kros_Aux_Media_Video_StereoChannel_hpp
 
 #include <cstdint>
-#include <Unicorn/Utils/enum_set.hpp>
-#include <Unicorn/Utils/Typetraits/enum_traits.hpp>
+#include <Kros/Utils/enum_set.hpp>
+#include <Kros/Utils/Typetraits/enum_traits.hpp>
 
-namespace Unicorn::Aux::Media::Video
+namespace Kros::Aux::Media::Video
 {
 	//! \brief Identifies a stereo video view.
 	enum class StereoChannel :
@@ -18,20 +18,20 @@ namespace Unicorn::Aux::Media::Video
 	};
 }
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	template <>
-	class enum_traits<Unicorn::Aux::Media::Video::StereoChannel>
+	class enum_traits<Kros::Aux::Media::Video::StereoChannel>
 	{
 		public:
 			static constexpr bool is_specialized = true;
 			
-			static constexpr Unicorn::Aux::Media::Video::StereoChannel lowest()	{ return Unicorn::Aux::Media::Video::StereoChannel::Center; }
-			static constexpr Unicorn::Aux::Media::Video::StereoChannel max()	{ return Unicorn::Aux::Media::Video::StereoChannel::Right; }
+			static constexpr Kros::Aux::Media::Video::StereoChannel lowest()	{ return Kros::Aux::Media::Video::StereoChannel::Center; }
+			static constexpr Kros::Aux::Media::Video::StereoChannel max()	{ return Kros::Aux::Media::Video::StereoChannel::Right; }
 	};
 }
 
-namespace Unicorn::Aux::Media::Video
+namespace Kros::Aux::Media::Video
 {
 	namespace StereoChannelSet
 	{

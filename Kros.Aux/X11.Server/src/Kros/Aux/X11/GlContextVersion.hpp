@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_X11_GlContextVersion_hpp
-#define Unicorn_Aux_X11_GlContextVersion_hpp
+#ifndef Kros_Aux_X11_GlContextVersion_hpp
+#define Kros_Aux_X11_GlContextVersion_hpp
 
 #include <GL/glcorearb.h>
 
 #include "Version.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	enum class GlProfile
 	{

@@ -2,7 +2,7 @@
 #include "Standard.Math.hpp"
 
 using namespace std;
-using namespace Unicorn::Core::Symbolic::Common;
+using namespace Kros::Core::Symbolic::Common;
 
 DEFINE_MEMBER(Standard, Math, "Math");
 

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_X11_Protocol_SetupResponse_hpp
-#define Unicorn_Aux_X11_Protocol_SetupResponse_hpp
+#ifndef Kros_Aux_X11_Protocol_SetupResponse_hpp
+#define Kros_Aux_X11_Protocol_SetupResponse_hpp
 
 #include <optional>
 #include <string>
@@ -7,14 +7,14 @@
 
 #include <boost/endian/conversion.hpp>
 
-#include "Unicorn/Aux/X11/KeyCode.hpp"
-#include "Unicorn/Aux/X11/Screen.hpp"
-#include "Unicorn/Aux/X11/Version.hpp"
-#include "Unicorn/Aux/X11/detail/PixmapFormat.hpp"
+#include "Kros/Aux/X11/KeyCode.hpp"
+#include "Kros/Aux/X11/Screen.hpp"
+#include "Kros/Aux/X11/Version.hpp"
+#include "Kros/Aux/X11/detail/PixmapFormat.hpp"
 
-#include "Unicorn/Aux/X11/LowProtocol/Blob.hpp"
+#include "Kros/Aux/X11/LowProtocol/Blob.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

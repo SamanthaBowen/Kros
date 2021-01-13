@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Styling_StyleBlock_hpp
-#define Unicorn_Xr_Styling_StyleBlock_hpp
+#ifndef Kros_XrUi_Styling_StyleBlock_hpp
+#define Kros_XrUi_Styling_StyleBlock_hpp
 
 #include "Style.hpp"
 #include "Groups/BoxingStyleSpec.hpp"
@@ -7,7 +7,7 @@
 #include "Groups/ColorStyleSpec.hpp"
 #include "Groups/FlowStyleSpec.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	//! \brief A set of property specifications that affect the appearance of StylableEntities.
 	struct StyleBlock

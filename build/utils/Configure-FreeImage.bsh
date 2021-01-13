@@ -1,4 +1,4 @@
 #!/bin/bash
 
-cp ../../build/utils/FreeImage/Makefile.unicorn .
-cp ../../build/utils/FreeImage/Makefile.fip.unicorn .
+cp ../../build/utils/FreeImage/Makefile.kros .
+cp ../../build/utils/FreeImage/Makefile.fip.kros .

@@ -1,12 +1,12 @@
-#ifndef Unicorn_Aux_X11_GraphicsContext_hpp
-#define Unicorn_Aux_X11_GraphicsContext_hpp
+#ifndef Kros_Aux_X11_GraphicsContext_hpp
+#define Kros_Aux_X11_GraphicsContext_hpp
 
 #include <optional>
 #include <vector>
 
-#include "Unicorn/Aux/X11/Point.hpp"
-#include "Unicorn/Aux/X11/detail/Pixel.hpp"
-#include "Unicorn/Aux/X11/detail/PixelMask.hpp"
+#include "Kros/Aux/X11/Point.hpp"
+#include "Kros/Aux/X11/detail/Pixel.hpp"
+#include "Kros/Aux/X11/detail/PixelMask.hpp"
 
 #include "Drawable.hpp"
 #include "Font.hpp"
@@ -14,7 +14,7 @@
 #include "GraphicsEnums.hpp"
 #include "Pixmap.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	class Server;
 

@@ -1,13 +1,13 @@
-#ifndef Unicorn_Xr_detail_OgreConvert_hpp
-#define Unicorn_Xr_detail_OgreConvert_hpp
+#ifndef Kros_XrUi_detail_OgreConvert_hpp
+#define Kros_XrUi_detail_OgreConvert_hpp
 
 #include <boost/qvm/mat_access.hpp>
 #include <OgreMatrix4.h>
-#include <Unicorn/Xr/Pose.hpp>
+#include <Kros/XrUi/Pose.hpp>
 
-namespace Unicorn::Xr::detail
+namespace Kros::XrUi::detail
 {
-	inline Ogre::Vector3 ToOgre(const boost::qvm::vec<Unicorn::Xr::Pose::Length, 3> &v)
+	inline Ogre::Vector3 ToOgre(const boost::qvm::vec<Kros::XrUi::Pose::Length, 3> &v)
 	{
 		return
 			{
@@ -22,7 +22,7 @@ namespace Unicorn::Xr::detail
 		return { Ogre::Real(S(q)), Ogre::Real(X(q)), Ogre::Real(Y(q)), Ogre::Real(Z(q)) };
 	}
 	
-	inline Ogre::Affine3 ToOgreAffine(const Xr::Pose &pose)
+	inline Ogre::Affine3 ToOgreAffine(const XrUi::Pose &pose)
 	{
 		return Ogre::Affine3(ToOgre(pose.Position), ToOgre(pose.Orientation));
 	}
@@ -65,10 +65,10 @@ namespace Unicorn::Xr::detail
 		return { orientation.w, orientation.x, orientation.y, orientation.z };
 	}
 
-	inline Xr::Pose ToXrPose(const Ogre::Vector3 &position, const Ogre::Quaternion &orientation)
+	inline XrUi::Pose ToXrPose(const Ogre::Vector3 &position, const Ogre::Quaternion &orientation)
 	{
 		auto pose =
-			Xr::Pose
+			XrUi::Pose
 			(
 				{
 					position.x * boost::units::si::meters,
@@ -83,12 +83,12 @@ namespace Unicorn::Xr::detail
 		return pose;
 	}
 
-	inline Xr::Pose ToXrPose(const Ogre::Affine3 &ogre)
+	inline XrUi::Pose ToXrPose(const Ogre::Affine3 &ogre)
 	{
 		return ToXrPose(ogre.getTrans(), ogre.extractQuaternion());
 	}
 
-	inline Xr::Pose ToXrPose(const Ogre::Matrix4 &ogre)
+	inline XrUi::Pose ToXrPose(const Ogre::Matrix4 &ogre)
 	{
 		return ToXrPose(ogre.getTrans(), ogre.extractQuaternion());
 	}

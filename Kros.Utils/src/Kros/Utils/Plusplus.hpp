@@ -1,11 +1,11 @@
-#ifndef Unicorn_Utils_Plusplus_hpp
-#define Unicorn_Utils_Plusplus_hpp
+#ifndef Kros_Utils_Plusplus_hpp
+#define Kros_Utils_Plusplus_hpp
 
 #include <cstddef>
 #include <cstring>
 #include <string>
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	namespace detail
 	{

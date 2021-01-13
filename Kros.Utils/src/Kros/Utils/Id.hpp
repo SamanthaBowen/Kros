@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_Id_hpp
-#define Unicorn_Utils_Id_hpp
+#ifndef Kros_Utils_Id_hpp
+#define Kros_Utils_Id_hpp
 
 #include <string>
 #include <boost/uuid/uuid.hpp>
@@ -8,10 +8,10 @@
 #include "Hash/hash.hpp"
 #include "Text/utf.hpp"
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	/*!
-		\brief Represents unique identifiers used throughout the entire Unicorn platform.
+		\brief Represents unique identifiers used throughout the entire Kros platform.
 	*/
 	struct Id
 	{
@@ -102,9 +102,9 @@ namespace Unicorn::Utils
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Utils::Id>
+	struct hash<Kros::Utils::Id>
 	{
-		size_t operator()(const Unicorn::Utils::Id &obj) const
+		size_t operator()(const Kros::Utils::Id &obj) const
 		{
 			return obj.hash_code();
 		}

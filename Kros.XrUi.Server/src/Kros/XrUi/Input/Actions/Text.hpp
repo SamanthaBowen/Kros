@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Input_Actions_Text_hpp
-#define Unicorn_Xr_Input_Actions_Text_hpp
+#ifndef Kros_XrUi_Input_Actions_Text_hpp
+#define Kros_XrUi_Input_Actions_Text_hpp
 
-#include <Unicorn/Aux/Input/Action.hpp>
+#include <Kros/Aux/Input/Action.hpp>
 
-#include "Unicorn/Xr/Input/CaretOperation.hpp"
+#include "Kros/XrUi/Input/CaretOperation.hpp"
 
-namespace Unicorn::Xr::Input::Actions::Text
+namespace Kros::XrUi::Input::Actions::Text
 {
 	extern Aux::Input::ActionSet ActionSet;
 

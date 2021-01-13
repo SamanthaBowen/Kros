@@ -1,7 +1,7 @@
 #include "BadSymbolicCast.hpp"
 
 using namespace std;
-using namespace Unicorn::Core::Symbolic;
+using namespace Kros::Core::Symbolic;
 
 BadSymbolicCast::BadSymbolicCast(const string &message) :
 	mMessage(message)

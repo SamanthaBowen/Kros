@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Media_Node_hpp
-#define Unicorn_Aux_Media_Node_hpp
+#ifndef Kros_Aux_Media_Node_hpp
+#define Kros_Aux_Media_Node_hpp
 
 #include <functional>
 #include <memory>
@@ -7,7 +7,7 @@
 #include "SinkPin.hpp"
 #include "SourcePin.hpp"
 
-namespace Unicorn::Aux::Media
+namespace Kros::Aux::Media
 {
 	//! \brief Represents a piece of the media stream pipeline with some number of SinkPins and SourcePins.
 	class Node :

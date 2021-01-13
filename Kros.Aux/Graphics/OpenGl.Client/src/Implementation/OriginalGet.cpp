@@ -3,7 +3,7 @@
 #include "Originals/gl_core/Get.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Graphics::OpenGl;
+using namespace Kros::Aux::Graphics::OpenGl;
 
 void detail::OriginalGet(GLenum pname, GLboolean *params)
 {

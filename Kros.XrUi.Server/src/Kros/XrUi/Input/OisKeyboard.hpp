@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Input_OisKeyboard
-#define Unicorn_Xr_Input_OisKeyboard
+#ifndef Kros_XrUi_Input_OisKeyboard
+#define Kros_XrUi_Input_OisKeyboard
 
 #include <unordered_map>
 
@@ -8,7 +8,7 @@
 
 #include "SimpleKeyboard.hpp"
 
-namespace Unicorn::Xr::Input
+namespace Kros::XrUi::Input
 {
 	//! \brief Keyboard controller implemented using OIS (Object oriented Input System).
 	class OisKeyboard :

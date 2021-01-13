@@ -1,12 +1,12 @@
-#ifndef Unicorn_Sdk_Simulator_detail_ArOverlay_hpp
-#define Unicorn_Sdk_Simulator_detail_ArOverlay_hpp
+#ifndef Kros_Sdk_Simulator_detail_ArOverlay_hpp
+#define Kros_Sdk_Simulator_detail_ArOverlay_hpp
 
 #include <string>
 
 #include <OgreSimpleRenderable.h>
 #include <OgreRenderOperation.h>
 
-namespace Unicorn::Sdk::Simulator::detail
+namespace Kros::Sdk::Simulator::detail
 {
 	class ArOverlay :
 		public Ogre::SimpleRenderable

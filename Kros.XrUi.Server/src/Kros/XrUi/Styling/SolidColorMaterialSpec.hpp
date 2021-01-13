@@ -1,10 +1,10 @@
-#ifndef Unicorn_Xr_Styling_SolidColorMaterialSpec_hpp
-#define Unicorn_Xr_Styling_SolidColorMaterialSpec_hpp
+#ifndef Kros_XrUi_Styling_SolidColorMaterialSpec_hpp
+#define Kros_XrUi_Styling_SolidColorMaterialSpec_hpp
 
 #include "ColoraSpec.hpp"
 #include "SolidColorMaterial.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	class SolidColorMaterialSpec
 	{

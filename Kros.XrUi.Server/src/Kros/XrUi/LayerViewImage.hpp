@@ -1,14 +1,14 @@
-#ifndef Unicorn_Xr_LayerViewImage_hpp
-#define Unicorn_Xr_LayerViewImage_hpp
+#ifndef Kros_XrUi_LayerViewImage_hpp
+#define Kros_XrUi_LayerViewImage_hpp
 
-#include <Unicorn/Utils/Geometry/Fov.hpp>
-#include <Unicorn/Utils/Pointers/managed_unique_ptr.hpp>
-#include <Unicorn/Aux/Media/Video/PixelImageEncoding.hpp>
+#include <Kros/Utils/Geometry/Fov.hpp>
+#include <Kros/Utils/Pointers/managed_unique_ptr.hpp>
+#include <Kros/Aux/Media/Video/PixelImageEncoding.hpp>
 #include <OgreGL3PlusTexture.h>
 
 #include "Pose.hpp"
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	//! \brief Holds a rendered image of a Layer for a View of a Viewer, within a LayerFrame.
 	class LayerViewImage

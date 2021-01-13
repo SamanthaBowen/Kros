@@ -2,16 +2,16 @@
 
 using namespace std;
 
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::Sources;
-using namespace Unicorn::Xr::Widgets::Features;
-using namespace Unicorn::Xr::Widgets::Features::detail;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Widgets::Features;
+using namespace Kros::XrUi::Widgets::Features::detail;
 
 Label::Label() :
-	Label("Unnamed Label", u8"Unicorn XR ÿΔא")
+	Label("Unnamed Label", u8"Kros XR UI ÿΔא")
 {
 }
 

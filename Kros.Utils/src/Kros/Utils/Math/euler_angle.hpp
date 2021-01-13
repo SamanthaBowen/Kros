@@ -1,15 +1,15 @@
-#ifndef Unicorn_Utils_Math_euler_angle_hpp
-#define Unicorn_Utils_Math_euler_angle_hpp
+#ifndef Kros_Utils_Math_euler_angle_hpp
+#define Kros_Utils_Math_euler_angle_hpp
 
 #include <boost/qvm/quat.hpp>
 
 #include <boost/units/quantity.hpp>
 #include <boost/units/systems/si/plane_angle.hpp>
 
-namespace Unicorn::Utils::Math
+namespace Kros::Utils::Math
 {
 	/*!
-		\ingroup Unicorn_Cpp_Utils
+		\ingroup Kros_Cpp_Utils
 		\brief Represents an euler angle for 3D space, with roll, pitch, and yaw.
 
 		This uses the right-hand convention where positive X is rightwards, positive Y is upwards, and positive Z is backwards.

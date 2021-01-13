@@ -1,10 +1,10 @@
-#ifndef Unicorn_Utils_Invertible_mapping_hpp
-#define Unicorn_Utils_Invertible_mapping_hpp
+#ifndef Kros_Utils_Invertible_mapping_hpp
+#define Kros_Utils_Invertible_mapping_hpp
 
 #include <array>
 #include <utility>
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	/*
 	namespace detail

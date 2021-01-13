@@ -3,8 +3,8 @@
 #include "detail/BufferPoolImpl.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::detail;
+using namespace Kros::Aux::Media;
+using namespace Kros::Aux::Media::detail;
 
 BufferPool::BufferPool() :
 	mImpl(make_shared<BufferPoolImpl>())

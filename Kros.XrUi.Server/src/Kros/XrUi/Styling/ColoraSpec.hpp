@@ -1,10 +1,10 @@
-#ifndef Unicorn_Xr_Styling_ColoraSpec_hpp
-#define Unicorn_Xr_Styling_ColoraSpec_hpp
+#ifndef Kros_XrUi_Styling_ColoraSpec_hpp
+#define Kros_XrUi_Styling_ColoraSpec_hpp
 
 #include <variant>
-#include <Unicorn/Aux/Graphics/Colors/Color.hpp>
+#include <Kros/Aux/Graphics/Colors/Color.hpp>
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	class ColorStyle;
 

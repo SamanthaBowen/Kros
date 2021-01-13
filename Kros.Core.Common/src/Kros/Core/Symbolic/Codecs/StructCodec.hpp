@@ -1,5 +1,5 @@
-#ifndef Unicorn_Core_Symbolic_Codecs_StructCodec_hpp
-#define Unicorn_Core_Symbolic_Codecs_StructCodec_hpp
+#ifndef Kros_Core_Symbolic_Codecs_StructCodec_hpp
+#define Kros_Core_Symbolic_Codecs_StructCodec_hpp
 
 #include <boost/endian/conversion.hpp>
 
@@ -7,9 +7,9 @@
 #include "ObjectCodec.hpp"
 #include "TupleCodec.hpp"
 #include "ListCodec.hpp"
-#include "Unicorn/Core/Symbolic/SymbolicStruct.hpp"
+#include "Kros/Core/Symbolic/SymbolicStruct.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

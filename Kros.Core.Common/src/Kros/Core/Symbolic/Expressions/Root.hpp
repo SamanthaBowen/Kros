@@ -1,11 +1,11 @@
-#ifndef Unicorn_Core_Symbolic_Expressions_Root_hpp
-#define Unicorn_Core_Symbolic_Expressions_Root_hpp
+#ifndef Kros_Core_Symbolic_Expressions_Root_hpp
+#define Kros_Core_Symbolic_Expressions_Root_hpp
 
-#include <Unicorn/Utils/Macros/CloneableMacros.hpp>
+#include <Kros/Utils/Macros/CloneableMacros.hpp>
 
 #include "Expression.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {
@@ -55,7 +55,7 @@ namespace Expressions
 }
 }
 
-#define Unicorn_Core_Symbolic_Expressions_Root_hpp_1
+#define Kros_Core_Symbolic_Expressions_Root_hpp_1
 #include "Expressions.hpp"
 
 #endif

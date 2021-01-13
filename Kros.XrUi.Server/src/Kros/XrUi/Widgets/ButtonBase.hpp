@@ -1,18 +1,18 @@
-#ifndef Unicorn_Xr_Widgets_ButtonBase_hpp
-#define Unicorn_Xr_Widgets_ButtonBase_hpp
+#ifndef Kros_XrUi_Widgets_ButtonBase_hpp
+#define Kros_XrUi_Widgets_ButtonBase_hpp
 
 #include <memory>
 #include <unordered_map>
 
-#include "Unicorn/Xr/detail/Parts/Plane.hpp"
-#include "Unicorn/Xr/Layout/Alignment.hpp"
-#include "Unicorn/Xr/Styling/StylePseudoTag.hpp"
+#include "Kros/XrUi/detail/Parts/Plane.hpp"
+#include "Kros/XrUi/Layout/Alignment.hpp"
+#include "Kros/XrUi/Styling/StylePseudoTag.hpp"
 
 #include "Widget.hpp"
 #include "detail/ButtonBlock.hpp"
 #include "Containers/FilledContainer.hpp"
 
-namespace Unicorn::Xr::Widgets
+namespace Kros::XrUi::Widgets
 {
 	class ButtonBase :
 		public Widget
@@ -56,11 +56,11 @@ namespace Unicorn::Xr::Widgets
 			boost::signals2::signal<void ()> mReleased;
 
 			std::unique_ptr<detail::ButtonBlock> mBlock;
-			std::unique_ptr<Xr::detail::Parts::Plane> mPlaneTop;
-			std::unique_ptr<Xr::detail::Parts::Plane> mPlaneLeft;
-			std::unique_ptr<Xr::detail::Parts::Plane> mPlaneRight;
-			std::unique_ptr<Xr::detail::Parts::Plane> mPlaneBottom;
-			std::unique_ptr<Xr::detail::Parts::Plane> mPlaneBack;
+			std::unique_ptr<XrUi::detail::Parts::Plane> mPlaneTop;
+			std::unique_ptr<XrUi::detail::Parts::Plane> mPlaneLeft;
+			std::unique_ptr<XrUi::detail::Parts::Plane> mPlaneRight;
+			std::unique_ptr<XrUi::detail::Parts::Plane> mPlaneBottom;
+			std::unique_ptr<XrUi::detail::Parts::Plane> mPlaneBack;
 
 			std::unique_ptr<Containers::FilledContainer> mFaceWidgetContainer;
 			Widget *mFaceWidget;

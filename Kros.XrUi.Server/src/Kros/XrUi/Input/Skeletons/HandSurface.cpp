@@ -3,9 +3,9 @@
 using namespace std;
 using namespace boost::qvm;
 
-using namespace Unicorn::Aux::Input;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Input::Skeletons;
+using namespace Kros::Aux::Input;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Input::Skeletons;
 
 /* TODO:
 shared_ptr<State<const vec<Length, 2>>> HandSurface::GetSizeState() const

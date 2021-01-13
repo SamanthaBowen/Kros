@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_ShaderLayer_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_ShaderLayer_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_ShaderLayer_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_ShaderLayer_hpp
 
 #include <memory>
 
@@ -15,7 +15,7 @@
 
 #include <glm/glm.hpp>
 
-#include <Unicorn/Utils/array_view.hpp>
+#include <Kros/Utils/array_view.hpp>
 
 #include "Program.hpp"
 #include "ProgramPipeline.hpp"
@@ -28,7 +28,7 @@
 #include "Stages/FragmentShaderStage.hpp"
 #include "Stages/ComputeShaderStage.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

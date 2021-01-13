@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Commands_UseFeatureDelta_hpp
-#define Unicorn_Xr_Commands_UseFeatureDelta_hpp
+#ifndef Kros_XrUi_Commands_UseFeatureDelta_hpp
+#define Kros_XrUi_Commands_UseFeatureDelta_hpp
 
 #include <memory>
-#include <Unicorn/Aux/Editing/Delta.hpp>
+#include <Kros/Aux/Editing/Delta.hpp>
 
-#include "Unicorn/Xr/Widgets/Features/Feature.hpp"
+#include "Kros/XrUi/Widgets/Features/Feature.hpp"
 
-namespace Unicorn::Xr::Commands
+namespace Kros::XrUi::Commands
 {
 	template <typename TFeature>
 	class UseFeatureDelta :

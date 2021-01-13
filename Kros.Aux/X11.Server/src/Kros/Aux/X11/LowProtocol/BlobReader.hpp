@@ -1,40 +1,40 @@
-#ifndef Unicorn_Aux_X11_LowProtocol_BlobReader_hpp
-#define Unicorn_Aux_X11_LowProtocol_BlobReader_hpp
+#ifndef Kros_Aux_X11_LowProtocol_BlobReader_hpp
+#define Kros_Aux_X11_LowProtocol_BlobReader_hpp
 
 #include <vector>
 #include <boost/endian/conversion.hpp>
 
-#include <Unicorn/Utils/array_proxy.hpp>
-#include <Unicorn/Utils/unique_any_ptr.hpp>
-#include <Unicorn/Utils/Math/Functions.hpp>
+#include <Kros/Utils/array_proxy.hpp>
+#include <Kros/Utils/unique_any_ptr.hpp>
+#include <Kros/Utils/Math/Functions.hpp>
 
-#include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
+#include <Kros/Aux/Graphics/Colors/Rgb.hpp>
 
-#include "Unicorn/Aux/X11/KeyCode.hpp"
-#include "Unicorn/Aux/X11/KeySymbol.hpp"
-#include "Unicorn/Aux/X11/Point.hpp"
-#include "Unicorn/Aux/X11/PointerButton.hpp"
-#include "Unicorn/Aux/X11/Size.hpp"
-#include "Unicorn/Aux/X11/Version.hpp"
+#include "Kros/Aux/X11/KeyCode.hpp"
+#include "Kros/Aux/X11/KeySymbol.hpp"
+#include "Kros/Aux/X11/Point.hpp"
+#include "Kros/Aux/X11/PointerButton.hpp"
+#include "Kros/Aux/X11/Size.hpp"
+#include "Kros/Aux/X11/Version.hpp"
 
-#include "Unicorn/Aux/X11/detail/Host.hpp"
-#include "Unicorn/Aux/X11/detail/Pixel.hpp"
-#include "Unicorn/Aux/X11/detail/PixelMask.hpp"
-#include "Unicorn/Aux/X11/detail/Timestamp.hpp"
+#include "Kros/Aux/X11/detail/Host.hpp"
+#include "Kros/Aux/X11/detail/Pixel.hpp"
+#include "Kros/Aux/X11/detail/PixelMask.hpp"
+#include "Kros/Aux/X11/detail/Timestamp.hpp"
 
-#include "Unicorn/Aux/X11/Protocol/MajorOpcode.hpp"
-#include "Unicorn/Aux/X11/Protocol/ResponseType.hpp"
-#include "Unicorn/Aux/X11/ErrorCode.hpp"
-#include "Unicorn/Aux/X11/Protocol/Xkb/MinorOpcode.hpp"
-#include "Unicorn/Aux/X11/Protocol/Glx/MinorOpcode.hpp"
+#include "Kros/Aux/X11/Protocol/MajorOpcode.hpp"
+#include "Kros/Aux/X11/Protocol/ResponseType.hpp"
+#include "Kros/Aux/X11/ErrorCode.hpp"
+#include "Kros/Aux/X11/Protocol/Xkb/MinorOpcode.hpp"
+#include "Kros/Aux/X11/Protocol/Glx/MinorOpcode.hpp"
 
-#include "Unicorn/Aux/X11/Shapes/Arc.hpp"
-#include "Unicorn/Aux/X11/Shapes/Rectangle.hpp"
-#include "Unicorn/Aux/X11/Shapes/Segment.hpp"
+#include "Kros/Aux/X11/Shapes/Arc.hpp"
+#include "Kros/Aux/X11/Shapes/Rectangle.hpp"
+#include "Kros/Aux/X11/Shapes/Segment.hpp"
 
 #include "Blob.hpp"
 
-namespace Unicorn::Aux::X11::LowProtocol
+namespace Kros::Aux::X11::LowProtocol
 {
 	class BlobReader
 	{

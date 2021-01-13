@@ -1,13 +1,13 @@
-#ifndef Unicorn_Aux_X11_Atoms_detail_AtomManager_hpp
-#define Unicorn_Aux_X11_Atoms_detail_AtomManager_hpp
+#ifndef Kros_Aux_X11_Atoms_detail_AtomManager_hpp
+#define Kros_Aux_X11_Atoms_detail_AtomManager_hpp
 
 #include <unordered_map>
 
-#include "Unicorn/Aux/X11/detail/ObjectManager.hpp"
+#include "Kros/Aux/X11/detail/ObjectManager.hpp"
 
 #include "../Atom.hpp"
 
-namespace Unicorn::Aux::X11::detail
+namespace Kros::Aux::X11::detail
 {
 	class AtomManager :
 		ObjectManager<Atom>

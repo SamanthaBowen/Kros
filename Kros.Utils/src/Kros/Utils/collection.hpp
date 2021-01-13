@@ -1,7 +1,7 @@
-#ifndef Unicorn_Utils_collection_hpp
-#define Unicorn_Utils_collection_hpp
+#ifndef Kros_Utils_collection_hpp
+#define Kros_Utils_collection_hpp
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	namespace detail
 	{

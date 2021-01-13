@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_detail_Parts_Bracket_hpp
-#define Unicorn_Xr_detail_Parts_Bracket_hpp
+#ifndef Kros_XrUi_detail_Parts_Bracket_hpp
+#define Kros_XrUi_detail_Parts_Bracket_hpp
 
 #include <boost/qvm/vec.hpp>
 
 #include "Cube.hpp"
 
-namespace Unicorn::Xr::detail::Parts
+namespace Kros::XrUi::detail::Parts
 {
 	class Bracket :
 		public MovableEntity

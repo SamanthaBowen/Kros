@@ -1,10 +1,10 @@
-#ifndef Unicorn_Aux_Graphics_Colors_detail_color_model_traits_hpp
-#define Unicorn_Aux_Graphics_Colors_detail_color_model_traits_hpp
+#ifndef Kros_Aux_Graphics_Colors_detail_color_model_traits_hpp
+#define Kros_Aux_Graphics_Colors_detail_color_model_traits_hpp
 
 #include "../CieXYZ.hpp"
 #include "../Rgb.hpp"
 
-namespace Unicorn::Aux::Graphics::Colors::detail
+namespace Kros::Aux::Graphics::Colors::detail
 {
 	template <typename T>
 	struct color_model_traits;

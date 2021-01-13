@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Styling_Groups_BoxingStyleSpec_hpp
-#define Unicorn_Xr_Styling_Groups_BoxingStyleSpec_hpp
+#ifndef Kros_XrUi_Styling_Groups_BoxingStyleSpec_hpp
+#define Kros_XrUi_Styling_Groups_BoxingStyleSpec_hpp
 
 #include <optional>
 
@@ -8,7 +8,7 @@
 #include "../BoxFrameVisibilitySpec.hpp"
 #include "../MaterialSpec.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	class ColorStyleSpec;
 	class FlowStyleSpec;

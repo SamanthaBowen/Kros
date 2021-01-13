@@ -1,5 +1,5 @@
-#ifndef Unicorn_Core_Symbolic_Test_FileArchive_hpp
-#define Unicorn_Core_Symbolic_Test_FileArchive_hpp
+#ifndef Kros_Core_Symbolic_Test_FileArchive_hpp
+#define Kros_Core_Symbolic_Test_FileArchive_hpp
 
 #include <config.hpp>
 
@@ -12,13 +12,13 @@
 #include <boost/bimap/bimap.hpp>
 #include <boost/bimap/unordered_set_of.hpp>
 
-#include "Unicorn/Core/RemoteReference.hpp"
-#include "Unicorn/Core/Symbolic/Interface.hpp"
-#include "Unicorn/Core/Symbolic/Symbol.hpp"
-#include "Unicorn/Core/Symbolic/SymbolicObject.hpp"
-#include "Unicorn/Core/Symbolic/Expressions/Expression.hpp"
+#include "Kros/Core/RemoteReference.hpp"
+#include "Kros/Core/Symbolic/Interface.hpp"
+#include "Kros/Core/Symbolic/Symbol.hpp"
+#include "Kros/Core/Symbolic/SymbolicObject.hpp"
+#include "Kros/Core/Symbolic/Expressions/Expression.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

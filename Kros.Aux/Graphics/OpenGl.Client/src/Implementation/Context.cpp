@@ -8,8 +8,8 @@
 using namespace std;
 using namespace glm;
 
-using namespace Unicorn::Aux::Graphics::OpenGl;
-using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+using namespace Kros::Aux::Graphics::OpenGl;
+using namespace Kros::Aux::Graphics::OpenGl::detail;
 
 static Context *gCurrentContext = nullptr;
 
@@ -46,7 +46,7 @@ Context::Context() :
 	OriginalGet(GL_MAJOR_VERSION, &mVersion.Major);
 	OriginalGet(GL_MINOR_VERSION, &mVersion.Minor);
 
-	cout << "Unicorn OpenGL Version: \"" << mVersion.Name << "\" " << mVersion.Major << "." << mVersion.Minor << endl;
+	cout << "Kros OpenGL Version: \"" << mVersion.Name << "\" " << mVersion.Major << "." << mVersion.Minor << endl;
 }
 
 const Version &Context::GetVersion()

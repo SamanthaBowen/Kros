@@ -1,11 +1,11 @@
-#ifndef Unicorn_Core_detail_Context_hpp
-#define Unicorn_Core_detail_Context_hpp
+#ifndef Kros_Core_detail_Context_hpp
+#define Kros_Core_detail_Context_hpp
 
 #include <memory>
 #include <unordered_set>
-#include <Unicorn/Utils/Id.hpp>
+#include <Kros/Utils/Id.hpp>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

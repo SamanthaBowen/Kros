@@ -1,23 +1,23 @@
-#ifndef Unicorn_Xr_Widgets_Containers_LinearContainer_hpp
-#define Unicorn_Xr_Widgets_Containers_LinearContainer_hpp
+#ifndef Kros_XrUi_Widgets_Containers_LinearContainer_hpp
+#define Kros_XrUi_Widgets_Containers_LinearContainer_hpp
 
 #include <memory>
 #include <unordered_map>
 #include <vector>
 
 #include <boost/qvm/vec.hpp>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
-#include "Unicorn/Xr/Geometry/Box.hpp"
-#include "Unicorn/Xr/Layout/Alignment.hpp"
-#include "Unicorn/Xr/Layout/LinearAlignment.hpp"
+#include "Kros/XrUi/Geometry/Box.hpp"
+#include "Kros/XrUi/Layout/Alignment.hpp"
+#include "Kros/XrUi/Layout/LinearAlignment.hpp"
 
-#include "Unicorn/Xr/Styling/DirectionSpec.hpp"
-#include "Unicorn/Xr/Styling/Gravity.hpp"
+#include "Kros/XrUi/Styling/DirectionSpec.hpp"
+#include "Kros/XrUi/Styling/Gravity.hpp"
 
 #include "Container.hpp"
 
-namespace Unicorn::Xr::Widgets::Containers
+namespace Kros::XrUi::Widgets::Containers
 {
 	namespace detail
 	{

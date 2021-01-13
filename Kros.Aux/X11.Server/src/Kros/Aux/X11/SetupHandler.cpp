@@ -4,11 +4,11 @@
 
 using namespace std;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Aux::X11;
-using namespace Unicorn::Aux::X11::Protocol;
+using namespace Kros::Aux::X11;
+using namespace Kros::Aux::X11::Protocol;
 
 namespace
 {

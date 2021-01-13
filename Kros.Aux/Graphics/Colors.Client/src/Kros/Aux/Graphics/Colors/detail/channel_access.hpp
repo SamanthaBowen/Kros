@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_Colors_detail_channel_access_hpp
-#define Unicorn_Aux_Graphics_Colors_detail_channel_access_hpp
+#ifndef Kros_Aux_Graphics_Colors_detail_channel_access_hpp
+#define Kros_Aux_Graphics_Colors_detail_channel_access_hpp
 
 #include <type_traits>
 #include <limits>
@@ -10,7 +10,7 @@
 #include "../Cmyk.hpp"
 #include "channel.hpp"
 
-namespace Unicorn::Aux::Graphics::Colors::detail
+namespace Kros::Aux::Graphics::Colors::detail
 {
 	template <typename T>
 	inline channel<const one> A(const Rgb<T> &rgb)

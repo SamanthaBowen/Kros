@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_X11_GraphicsEnums_hpp
-#define Unicorn_Aux_X11_GraphicsEnums_hpp
+#ifndef Kros_Aux_X11_GraphicsEnums_hpp
+#define Kros_Aux_X11_GraphicsEnums_hpp
 
 #include "Fontable.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	enum class GraphicsFunction
 	{

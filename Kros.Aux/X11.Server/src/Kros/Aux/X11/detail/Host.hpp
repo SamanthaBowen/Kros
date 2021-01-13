@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_X11_detail_Host
-#define Unicorn_Aux_X11_detail_Host
+#ifndef Kros_Aux_X11_detail_Host
+#define Kros_Aux_X11_detail_Host
 
 #include <array>
 #include <string>
 #include <vector>
 
-namespace Unicorn::Aux::X11::detail
+namespace Kros::Aux::X11::detail
 {
 	enum class HostFamily :
 		uint8_t

@@ -2,7 +2,7 @@
 #define Xr_Pose_hpp
 
 #include <openxr/openxr.h>
-#include <Unicorn/Xr/Pose.hpp>
+#include <Kros/XrUi/Pose.hpp>
 
 #include "Quaternion.hpp"
 #include "Vector.hpp"
@@ -15,10 +15,10 @@ namespace Xr
 			static const Pose Identity;
 
 			constexpr Pose(const XrPosef &other);
-			Pose(const Unicorn::Xr::Pose &other);
+			Pose(const Kros::XrUi::Pose &other);
 
 			constexpr operator const XrPosef &() const;
-			operator Unicorn::Xr::Pose() const;
+			operator Kros::XrUi::Pose() const;
 
 			constexpr Quaternion GetOrientation() const;
 			constexpr Vector3 GetPosition() const;
@@ -33,7 +33,7 @@ namespace Xr
 
 	inline constexpr const Pose Pose::Identity(XrPosef { { 0, 0, 0, 1}, { 0, 0, 0 } });
 
-	inline Pose::Pose(const Unicorn::Xr::Pose &other)
+	inline Pose::Pose(const Kros::XrUi::Pose &other)
 	{
 		mInternal.orientation.x = X(other.Orientation);
 		mInternal.orientation.y = Y(other.Orientation);
@@ -50,9 +50,9 @@ namespace Xr
 		return mInternal;
 	}
 
-	inline Pose::operator Unicorn::Xr::Pose() const
+	inline Pose::operator Kros::XrUi::Pose() const
 	{
-		Unicorn::Xr::Pose pose;
+		Kros::XrUi::Pose pose;
 		
 		pose.Orientation =
 			normalized
@@ -67,7 +67,7 @@ namespace Xr
 			);
 		
 		pose.Position =
-			boost::qvm::vec<Unicorn::Xr::Geometry::Length, 3>
+			boost::qvm::vec<Kros::XrUi::Geometry::Length, 3>
 			{
 				mInternal.position.x * boost::units::si::meters,
 				mInternal.position.y * boost::units::si::meters,

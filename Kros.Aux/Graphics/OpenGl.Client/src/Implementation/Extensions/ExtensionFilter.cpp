@@ -3,7 +3,7 @@
 #include "Extension.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Graphics::OpenGl;
+using namespace Kros::Aux::Graphics::OpenGl;
 
 ExtensionFilter::ExtensionFilter(bool allowed) :
 	mPlatform(ExtensionPlatformFlags::Any),

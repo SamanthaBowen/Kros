@@ -1,10 +1,10 @@
-#ifndef Unicorn_Core_Permissions_PermissionData_hpp
-#define Unicorn_Core_Permissions_PermissionData_hpp
+#ifndef Kros_Core_Permissions_PermissionData_hpp
+#define Kros_Core_Permissions_PermissionData_hpp
 
-#include "Unicorn/Core/Permissions/Permission.hpp"
-#include "Unicorn/Core/Symbolic/SymbolicCanonical.hpp"
+#include "Kros/Core/Permissions/Permission.hpp"
+#include "Kros/Core/Symbolic/SymbolicCanonical.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {
@@ -42,11 +42,11 @@ namespace detail
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Core::Permissions::detail::PermissionData>
+	struct hash<Kros::Core::Permissions::detail::PermissionData>
 	{
-		size_t operator()(const Unicorn::Core::Permissions::detail::PermissionData &obj) const
+		size_t operator()(const Kros::Core::Permissions::detail::PermissionData &obj) const
 		{
-			return std::hash<Unicorn::Core::Symbolic::SymbolicCanonical>()(obj.Object);
+			return std::hash<Kros::Core::Symbolic::SymbolicCanonical>()(obj.Object);
 		}
 	};
 }

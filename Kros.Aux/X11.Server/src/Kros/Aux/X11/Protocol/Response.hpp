@@ -1,10 +1,10 @@
-#ifndef Unicorn_Aux_X11_Protocol_Response_hpp
-#define Unicorn_Aux_X11_Protocol_Response_hpp
+#ifndef Kros_Aux_X11_Protocol_Response_hpp
+#define Kros_Aux_X11_Protocol_Response_hpp
 
 #include "ResponseType.hpp"
-#include "Unicorn/Aux/X11/LowProtocol/RawResponse.hpp"
+#include "Kros/Aux/X11/LowProtocol/RawResponse.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	class Client;
 

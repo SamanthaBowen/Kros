@@ -1,10 +1,10 @@
-#ifndef Unicorn_Core_Symbolic_detail_SymbolData_hpp
-#define Unicorn_Core_Symbolic_detail_SymbolData_hpp
+#ifndef Kros_Core_Symbolic_detail_SymbolData_hpp
+#define Kros_Core_Symbolic_detail_SymbolData_hpp
 
 #include <unordered_map>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

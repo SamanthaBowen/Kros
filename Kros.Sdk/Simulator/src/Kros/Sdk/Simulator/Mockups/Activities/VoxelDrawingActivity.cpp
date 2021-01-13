@@ -1,26 +1,26 @@
 #include "VoxelDrawingActivity.hpp"
 
-#include <Unicorn/Utils/Poly/poly_any.hpp>
-#include <Unicorn/Xr/Reference/Metric.hpp>
+#include <Kros/Utils/Poly/poly_any.hpp>
+#include <Kros/XrUi/Reference/Metric.hpp>
 
-#include "Unicorn/Sdk/Simulator/Actions/Edit.hpp"
-#include "Unicorn/Sdk/Simulator/Actions/Misc.hpp"
-#include "Unicorn/Sdk/Simulator/Mockups/VoxelCanvas/BrushSelector.hpp"
-#include "Unicorn/Sdk/Simulator/Mockups/VoxelCanvas/Canvas.hpp"
-#include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
+#include "Kros/Sdk/Simulator/Actions/Edit.hpp"
+#include "Kros/Sdk/Simulator/Actions/Misc.hpp"
+#include "Kros/Sdk/Simulator/Mockups/VoxelCanvas/BrushSelector.hpp"
+#include "Kros/Sdk/Simulator/Mockups/VoxelCanvas/Canvas.hpp"
+#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Graphics::Colors;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Containers;
-using namespace Unicorn::Xr::Widgets::Features;
-using namespace Unicorn::Sdk::Simulator::Mockups;
-using namespace Unicorn::Sdk::Simulator::Mockups::Activities;
-using namespace Unicorn::Sdk::Simulator::Reference;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Containers;
+using namespace Kros::XrUi::Widgets::Features;
+using namespace Kros::Sdk::Simulator::Mockups;
+using namespace Kros::Sdk::Simulator::Mockups::Activities;
+using namespace Kros::Sdk::Simulator::Reference;
 
 VoxelDrawingActivity::VoxelDrawingActivity(ActivityIntent intent) :
 	Activity("New Voxel Drawing", WebViolet, move(intent))

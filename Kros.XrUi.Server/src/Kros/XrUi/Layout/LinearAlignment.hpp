@@ -1,7 +1,7 @@
-#ifndef Unicorn_Xr_Layout_LinearAlignment_hpp
-#define Unicorn_Xr_Layout_LinearAlignment_hpp
+#ifndef Kros_XrUi_Layout_LinearAlignment_hpp
+#define Kros_XrUi_Layout_LinearAlignment_hpp
 
-namespace Unicorn::Xr::Layout
+namespace Kros::XrUi::Layout
 {
 	// TODO: Obsolete, merge with Styling.
 

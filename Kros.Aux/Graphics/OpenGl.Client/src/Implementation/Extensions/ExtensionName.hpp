@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_ExtensionName_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_ExtensionName_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_ExtensionName_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_ExtensionName_hpp
 
 #include <string>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

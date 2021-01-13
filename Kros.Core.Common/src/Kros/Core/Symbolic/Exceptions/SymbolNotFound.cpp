@@ -1,7 +1,7 @@
 #include "SymbolNotFound.hpp"
 
 using namespace std;
-using namespace Unicorn::Core::Symbolic;
+using namespace Kros::Core::Symbolic;
 
 SymbolNotFound::SymbolNotFound(const string &message) :
 	mMessage(message)

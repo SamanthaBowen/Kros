@@ -1,16 +1,16 @@
 #include "FilledContainer.hpp"
 
-#include "Unicorn/Xr/Widgets/Compartment.hpp"
+#include "Kros/XrUi/Widgets/Compartment.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Containers;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Containers;
 
 inline FilledContainer::WidgetInfo::WidgetInfo(enum SizeMode sizeMode) :
 	SizeMode(sizeMode)
@@ -225,7 +225,7 @@ void FilledContainer::UpdateWidgetRules(Widget *widget)
 			return;
 	}
 
-	throw invalid_argument("Internal Unicorn Error: Invalid enum value.");
+	throw invalid_argument("Internal Kros Error: Invalid enum value.");
 }
 
 void FilledContainer::UpdateWidgetSize(Widget *widget)
@@ -242,5 +242,5 @@ void FilledContainer::UpdateWidgetSize(Widget *widget)
 			return;
 	}
 
-	throw invalid_argument("Internal Unicorn Error: Invalid enum value.");
+	throw invalid_argument("Internal Kros Error: Invalid enum value.");
 }

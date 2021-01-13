@@ -1,8 +1,8 @@
 ﻿using System;
 
-using Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp;
+using Kros.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp;
 
-namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
+namespace Kros.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 {
 	public class FieldTranslation :
 		IDataMemberTranslation<X11.Field>
@@ -58,7 +58,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 
 				var class_ = Protocol.ToCpp(X11Member.Type);
 				var enum_ = Protocol.ToCpp(X11Member.AltEnum);
-				type = Protocol.Cpp.UnicornAuxX11.ProtocolAlternative.MakeInstance(class_, enum_);
+				type = Protocol.Cpp.KrosAuxX11.ProtocolAlternative.MakeInstance(class_, enum_);
 			}
 			else if (X11Member.Enum != null)
 				type = mStructoid.Protocol.ToCpp(X11Member.Enum);

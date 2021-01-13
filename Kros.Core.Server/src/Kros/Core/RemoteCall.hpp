@@ -1,9 +1,9 @@
-#ifndef Unicorn_Core_RemoteContext_hpp
-#define Unicorn_Core_RemoteContext_hpp
+#ifndef Kros_Core_RemoteContext_hpp
+#define Kros_Core_RemoteContext_hpp
 
 #include "WrapperContext.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

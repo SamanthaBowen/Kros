@@ -1,13 +1,13 @@
-#ifndef Unicorn_Xr_Widgets_Features_SliderBase_hpp
-#define Unicorn_Xr_Widgets_Features_SliderBase_hpp
+#ifndef Kros_XrUi_Widgets_Features_SliderBase_hpp
+#define Kros_XrUi_Widgets_Features_SliderBase_hpp
 
 #include <map>
 #include <vector>
 
-#include "Unicorn/Xr/detail/Parts/Plane.hpp"
-#include "Unicorn/Xr/Sources/Source.hpp"
-#include "Unicorn/Xr/Sources/WrapperSource.hpp"
-#include "Unicorn/Xr/Styling/DirectionSpec.hpp"
+#include "Kros/XrUi/detail/Parts/Plane.hpp"
+#include "Kros/XrUi/Sources/Source.hpp"
+#include "Kros/XrUi/Sources/WrapperSource.hpp"
+#include "Kros/XrUi/Styling/DirectionSpec.hpp"
 
 #include "Widget.hpp"
 #include "SliderHandle.hpp"
@@ -15,7 +15,7 @@
 #include "detail/SliderTrackSegment.hpp"
 #include "detail/SliderTrackTick.hpp"
 
-namespace Unicorn::Xr::Widgets
+namespace Kros::XrUi::Widgets
 {
 	namespace Features
 	{
@@ -134,8 +134,8 @@ namespace Unicorn::Xr::Widgets
 
 			std::vector<std::unique_ptr<SliderHandle>> mHandles;
 			std::vector<std::unique_ptr<SliderFilling>> mFillings;
-			std::unique_ptr<Xr::detail::Parts::Plane> mTrackStart;
-			std::unique_ptr<Xr::detail::Parts::Plane> mTrackEnd;
+			std::unique_ptr<XrUi::detail::Parts::Plane> mTrackStart;
+			std::unique_ptr<XrUi::detail::Parts::Plane> mTrackEnd;
 			std::vector<std::unique_ptr<detail::SliderTrackSegment>> mTrackSegments;
 			std::unique_ptr<detail::SliderTrackTick> mTrackTickStart;
 			std::unique_ptr<detail::SliderTrackTick> mTrackTickEnd;

@@ -1,12 +1,12 @@
-#ifndef Unicorn_Core_Symbolic_Codecs_SymbolCodec_hpp
-#define Unicorn_Core_Symbolic_Codecs_SymbolCodec_hpp
+#ifndef Kros_Core_Symbolic_Codecs_SymbolCodec_hpp
+#define Kros_Core_Symbolic_Codecs_SymbolCodec_hpp
 
 #include "PrimitiveCodec.hpp"
-#include "Unicorn/Core/Symbolic/Symbol.hpp"
+#include "Kros/Core/Symbolic/Symbol.hpp"
 
-// #include "Unicorn/Core/Context.hpp"
+// #include "Kros/Core/Context.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

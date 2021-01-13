@@ -1,9 +1,9 @@
-#ifndef Unicorn_Utils_Typetraits_underlying_type_hpp
-#define Unicorn_Utils_Typetraits_underlying_type_hpp
+#ifndef Kros_Utils_Typetraits_underlying_type_hpp
+#define Kros_Utils_Typetraits_underlying_type_hpp
 
 #include <type_traits>
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	/*!
 		\brief Similar to std::underlying_type, but gives back T if T is not an enum.

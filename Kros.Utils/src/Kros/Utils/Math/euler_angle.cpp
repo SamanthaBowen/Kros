@@ -8,7 +8,7 @@ using namespace std;
 using namespace boost::qvm;
 using namespace boost::units::si;
 
-using namespace Unicorn::Utils::Math;
+using namespace Kros::Utils::Math;
 
 /*
 	Uses mathematical ideas from

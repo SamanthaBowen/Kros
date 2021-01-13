@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Styling_SolidColorMaterial_hpp
-#define Unicorn_Xr_Styling_SolidColorMaterial_hpp
+#ifndef Kros_XrUi_Styling_SolidColorMaterial_hpp
+#define Kros_XrUi_Styling_SolidColorMaterial_hpp
 
-#include <Unicorn/Utils/Hash/hash.hpp>
-#include <Unicorn/Aux/Graphics/Colors/Color.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
+#include <Kros/Aux/Graphics/Colors/Color.hpp>
 
 #include "Material.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	//! \brief A Material that is a solid color and not affected by lighting.
 	class SolidColorMaterial final :
@@ -108,9 +108,9 @@ namespace Unicorn::Xr::Styling
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Xr::Styling::SolidColorMaterial>
+	struct hash<Kros::XrUi::Styling::SolidColorMaterial>
 	{
-		size_t operator ()(const Unicorn::Xr::Styling::SolidColorMaterial &obj) const
+		size_t operator ()(const Kros::XrUi::Styling::SolidColorMaterial &obj) const
 		{
 			return obj.hash_code();
 		}

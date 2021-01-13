@@ -1,16 +1,16 @@
-#ifndef Unicorn_Xr_Layer_hpp
-#define Unicorn_Xr_Layer_hpp
+#ifndef Kros_XrUi_Layer_hpp
+#define Kros_XrUi_Layer_hpp
 
 #include <unordered_map>
 
-#include <Unicorn/Utils/registry.hpp>
+#include <Kros/Utils/registry.hpp>
 
 #include "LayerFrame.hpp"
 #include "LayerViewImage.hpp"
 #include "View.hpp"
 #include "detail/RenderSurface.hpp"
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	class Viewer;
 
@@ -29,9 +29,9 @@ namespace Unicorn::Xr
 	*/
 	class Layer
 	{
-		friend Xr::Viewer;
-		friend Xr::Layers::WrapperLayer;
-		friend Xr::Widgets::LayerPreview;
+		friend XrUi::Viewer;
+		friend XrUi::Layers::WrapperLayer;
+		friend XrUi::Widgets::LayerPreview;
 
 		protected:
 			Layer();

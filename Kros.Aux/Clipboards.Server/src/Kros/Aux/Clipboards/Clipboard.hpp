@@ -1,14 +1,14 @@
-#ifndef Unicorn_Aux_Clipboards_Clipboard_hpp
-#define Unicorn_Aux_Clipboards_Clipboard_hpp
+#ifndef Kros_Aux_Clipboards_Clipboard_hpp
+#define Kros_Aux_Clipboards_Clipboard_hpp
 
 #include <memory>
 #include <set>
 
-#include <Unicorn/Utils/Text/any_text.hpp>
+#include <Kros/Utils/Text/any_text.hpp>
 
 #include "Clip.hpp"
 
-namespace Unicorn::Aux::Clipboards
+namespace Kros::Aux::Clipboards
 {
 	//! \brief A clipboard that can hold at least one Clip, an object copied by the user (e.g. copied text with Ctrl+C).
 	class Clipboard

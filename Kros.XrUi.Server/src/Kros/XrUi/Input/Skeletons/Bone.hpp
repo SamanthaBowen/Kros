@@ -1,14 +1,14 @@
-#ifndef Unicorn_Xr_Input_Skeletons_Bone_hpp
-#define Unicorn_Xr_Input_Skeletons_Bone_hpp
+#ifndef Kros_XrUi_Input_Skeletons_Bone_hpp
+#define Kros_XrUi_Input_Skeletons_Bone_hpp
 
 #include <memory>
-#include <Unicorn/Aux/Input/Variable.hpp>
-#include <Unicorn/Aux/Input/StorageVariable.hpp>
-#include "Unicorn/Xr/Geometry/SpaceOrigin.hpp"
-#include "Unicorn/Xr/Geometry/Quantities.hpp"
+#include <Kros/Aux/Input/Variable.hpp>
+#include <Kros/Aux/Input/StorageVariable.hpp>
+#include "Kros/XrUi/Geometry/SpaceOrigin.hpp"
+#include "Kros/XrUi/Geometry/Quantities.hpp"
 #include "Site.hpp"
 
-namespace Unicorn::Xr::Input::Skeletons
+namespace Kros::XrUi::Input::Skeletons
 {
 	class Skeleton;
 

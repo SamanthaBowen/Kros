@@ -1,14 +1,14 @@
-#ifndef Unicorn_Xr_Styling_MaterialSpec_hpp
-#define Unicorn_Xr_Styling_MaterialSpec_hpp
+#ifndef Kros_XrUi_Styling_MaterialSpec_hpp
+#define Kros_XrUi_Styling_MaterialSpec_hpp
 
-#include <Unicorn/Utils/Poly/poly_any.hpp>
+#include <Kros/Utils/Poly/poly_any.hpp>
 
 #include "Material.hpp"
 #include "SolidColorMaterialSpec.hpp"
 #include "PhongMaterialSpec.hpp"
 #include "Groups/ColorStyleSpec.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	class ModelStyle;
 	class ModelStyleSpec;

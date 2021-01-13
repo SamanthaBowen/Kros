@@ -1,13 +1,13 @@
-#ifndef Unicorn_Core_Symbolic_Codecs_IdCodec_hpp
-#define Unicorn_Core_Symbolic_Codecs_IdCodec_hpp
+#ifndef Kros_Core_Symbolic_Codecs_IdCodec_hpp
+#define Kros_Core_Symbolic_Codecs_IdCodec_hpp
 
-#include <Unicorn/Utils/Id.hpp>
+#include <Kros/Utils/Id.hpp>
 
 #include "TupleCodec.hpp"
 #include "UuidCodec.hpp"
 #include "Utf8Codec.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

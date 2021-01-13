@@ -1,13 +1,13 @@
-#ifndef Unicorn_Xr_Widgets_Features_RangeSlider_hpp
-#define Unicorn_Xr_Widgets_Features_RangeSlider_hpp
+#ifndef Kros_XrUi_Widgets_Features_RangeSlider_hpp
+#define Kros_XrUi_Widgets_Features_RangeSlider_hpp
 
 #include <map>
 #include <vector>
 
-#include "Unicorn/Xr/Widgets/SliderBase.hpp"
+#include "Kros/XrUi/Widgets/SliderBase.hpp"
 #include "WrapperFeature.hpp"
 
-namespace Unicorn::Xr::Widgets::Features
+namespace Kros::XrUi::Widgets::Features
 {
 	//! \brief A slider bar with two end handles that binds to a number range, given a minimum and a maximum.
 	class RangeSlider :

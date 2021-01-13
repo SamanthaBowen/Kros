@@ -14,33 +14,33 @@
 
 #include <boost/filesystem/operations.hpp>
 
-#include <Unicorn/Utils/Id.hpp>
-#include <Unicorn/Utils/Posix/PosixError.hpp>
+#include <Kros/Utils/Id.hpp>
+#include <Kros/Utils/Posix/PosixError.hpp>
 
 #include "detail/Channel.hpp"
-#include "Unicorn/Core/ContextScope.hpp"
-#include "Unicorn/Core/Symbolic/Codecs/IdCodec.hpp"
+#include "Kros/Core/ContextScope.hpp"
+#include "Kros/Core/Symbolic/Codecs/IdCodec.hpp"
 
 using namespace std;
 
 using namespace boost::filesystem;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Posix;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Posix;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Core::Native;
-using namespace Unicorn::Core::Native::detail;
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::Codecs;
-using namespace Unicorn::Core::Symbolic::Expressions;
+using namespace Kros::Core::Native;
+using namespace Kros::Core::Native::detail;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::Codecs;
+using namespace Kros::Core::Symbolic::Expressions;
 
 NativeRuntime::NativeRuntime(Info &&info) :
 	mInfo(move(info)),
 	mPid(0),
 	mSocketFd()
 {
-	mExecutionDirectoryPath = unique_path(temp_directory_path() / "0.Unicorn.Core.Native.%%%%%%%%%%%%%%%%");
+	mExecutionDirectoryPath = unique_path(temp_directory_path() / "0.Kros.Core.Native.%%%%%%%%%%%%%%%%");
 	cout << "Created execution directory \"" << mExecutionDirectoryPath.string() << "\"." << endl;
 	create_directory(mExecutionDirectoryPath);
 }
@@ -51,7 +51,7 @@ NativeRuntime::~NativeRuntime()
 
 	// TODO: Catch exceptions in destructor and log.
 	if (mPid != 0)
-		throw logic_error("Internal Unicorn Error: Runtime destroyed before stopped.");
+		throw logic_error("Internal Kros Error: Runtime destroyed before stopped.");
 }
 
 bool NativeRuntime::TryLocalEvaluateImpl(const Expression &expression, SymbolicObject &result)

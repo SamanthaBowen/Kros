@@ -6,21 +6,21 @@
 #include <OgreTextureManager.h>
 #include <OgreViewport.h>
 
-#include <Unicorn/Utils/Memory/object_pool.hpp>
+#include <Kros/Utils/Memory/object_pool.hpp>
 
-#include "Unicorn/Xr/detail/OgreConvert.hpp"
-#include "Unicorn/Xr/detail/OgreMediaConvert.hpp"
+#include "Kros/XrUi/detail/OgreConvert.hpp"
+#include "Kros/XrUi/detail/OgreMediaConvert.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Aux::Graphics::Colors;
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Layers;
+using namespace Kros::Utils;
+using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::Aux::Media;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Layers;
 
 namespace
 {
@@ -160,7 +160,7 @@ OgreVrLayer::ViewInfo::ViewInfo
 ) :
 	mSpace(move(space)),
 	mView(view),
-	mCamera(ogreNode->getCreator()->createCamera("Unicorn_Xr_" + to_string(uintptr_t(ogreNode)) + "_" + to_string(uintptr_t(view)))),
+	mCamera(ogreNode->getCreator()->createCamera("Kros_XrUi_" + to_string(uintptr_t(ogreNode)) + "_" + to_string(uintptr_t(view)))),
 	mNearClipDistance(nearClipDistance),
 	mImages
 	(

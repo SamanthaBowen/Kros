@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_Reference_HumanScale_hpp
-#define Unicorn_Xr_Reference_HumanScale_hpp
+#ifndef Kros_XrUi_Reference_HumanScale_hpp
+#define Kros_XrUi_Reference_HumanScale_hpp
 
 #include "Metric.hpp"
 
-namespace Unicorn::Xr::Reference
+namespace Kros::XrUi::Reference
 {
 	/*!
 		\brief Reference information about average human metrics.
@@ -16,7 +16,7 @@ namespace Unicorn::Xr::Reference
 	{
 		/*
 			NOTE: This is data on humans from the United States.
-			The authors of Unicorn acknowledges that other countries exist
+			The authors of Kros acknowledges that other countries exist
 			and that those countries contain humans too.
 		*/
 

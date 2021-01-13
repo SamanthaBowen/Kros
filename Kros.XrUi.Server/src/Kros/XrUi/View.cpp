@@ -1,7 +1,7 @@
 #include "View.hpp"
 
 using namespace std;
-using namespace Unicorn::Xr;
+using namespace Kros::XrUi;
 
 View::~View()
 {

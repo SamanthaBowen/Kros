@@ -1,11 +1,11 @@
-#ifndef Unicorn_Core_Symbolic_detail_NamespaceImpl_hpp
-#define Unicorn_Core_Symbolic_detail_NamespaceImpl_hpp
+#ifndef Kros_Core_Symbolic_detail_NamespaceImpl_hpp
+#define Kros_Core_Symbolic_detail_NamespaceImpl_hpp
 
-#include <Unicorn/Utils/poly_any.hpp>
+#include <Kros/Utils/poly_any.hpp>
 #include "UniqueImpl.hpp"
-#include "Unicorn/Core/Symbolic/Expressions/Expression.hpp"
+#include "Kros/Core/Symbolic/Expressions/Expression.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

@@ -1,13 +1,13 @@
 #include "StyleSelector.hpp"
 
-#include "Unicorn/Xr/StylableEntity.hpp"
-#include "Unicorn/Xr/Widgets/Widget.hpp"
+#include "Kros/XrUi/StylableEntity.hpp"
+#include "Kros/XrUi/Widgets/Widget.hpp"
 
 using namespace std;
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Styling::detail;
-using namespace Unicorn::Xr::Widgets;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Styling::detail;
+using namespace Kros::XrUi::Widgets;
 
 unordered_map<type_index, bool (*)(const StylableEntity *)> SimpleStyleSelector::sIsFunctions;
 
@@ -144,7 +144,7 @@ StyleSelector StyleSelector::operator !() const&
 	StyleSelector result;
 
 	if (mNotSelector)
-		throw logic_error("Internal Unicorn Error: Applying the not operator to a selector with a not operated subselector is not implemented yet.");
+		throw logic_error("Internal Kros Error: Applying the not operator to a selector with a not operated subselector is not implemented yet.");
 
 	result.mNotSelector = *this;
 
@@ -156,7 +156,7 @@ StyleSelector StyleSelector::operator !() &&
 	StyleSelector result;
 
 	if (mNotSelector)
-		throw logic_error("Internal Unicorn Error: Applying the not operator to a selector with a not operated subselector is not implemented yet.");
+		throw logic_error("Internal Kros Error: Applying the not operator to a selector with a not operated subselector is not implemented yet.");
 
 	result.mNotSelector = move(*this);
 
@@ -172,7 +172,7 @@ StyleSelector StyleSelector::operator &(const StyleSelector &rhs) const&
 	result.mIndirectParentSelector = mIndirectParentSelector ? (rhs.mIndirectParentSelector ? (*mIndirectParentSelector & *rhs.mIndirectParentSelector) : mIndirectParentSelector) : rhs.mIndirectParentSelector;
 
 	if (mNotSelector and rhs.mNotSelector)
-		throw logic_error("Internal Unicorn Error: Applying the and operator to two selectors each with a not operated subselector is not implemented yet.");
+		throw logic_error("Internal Kros Error: Applying the and operator to two selectors each with a not operated subselector is not implemented yet.");
 	else if (mNotSelector)
 		result.mNotSelector = mNotSelector;
 	else if (rhs.mNotSelector)

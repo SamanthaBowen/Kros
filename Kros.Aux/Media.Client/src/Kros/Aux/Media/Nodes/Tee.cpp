@@ -2,14 +2,14 @@
 
 #include "Tee.hpp"
 
-#include "Unicorn/Aux/Media/Control/EndOfStream.hpp"
+#include "Kros/Aux/Media/Control/EndOfStream.hpp"
 
 using namespace std;
 using namespace std::placeholders;
-using namespace Unicorn::Utils;
+using namespace Kros::Utils;
 
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::Nodes;
+using namespace Kros::Aux::Media;
+using namespace Kros::Aux::Media::Nodes;
 
 Tee::Tee(size_t outputsCount) :
 	mSink(CreateSinkPin(bind(&Tee::HandleOpenWrite, this, _1)))

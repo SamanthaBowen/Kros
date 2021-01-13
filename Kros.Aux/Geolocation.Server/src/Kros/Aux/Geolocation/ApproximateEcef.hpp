@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_Geolocation_ApproximateEcef_hpp
-#define Unicorn_Aux_Geolocation_ApproximateEcef_hpp
+#ifndef Kros_Aux_Geolocation_ApproximateEcef_hpp
+#define Kros_Aux_Geolocation_ApproximateEcef_hpp
 
-#include <Unicorn/Utils/Math/BoostExtension/approximate.hpp>
+#include <Kros/Utils/Math/BoostExtension/approximate.hpp>
 
 #include "Ecef.hpp"
 
-namespace Unicorn::Aux::Geolocation
+namespace Kros::Aux::Geolocation
 {
 	class ApproximateEcef
 	{

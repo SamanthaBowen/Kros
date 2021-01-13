@@ -1,10 +1,10 @@
-#ifndef Unicorn_Xr_Sources_Source_hpp
-#define Unicorn_Xr_Sources_Source_hpp
+#ifndef Kros_XrUi_Sources_Source_hpp
+#define Kros_XrUi_Sources_Source_hpp
 
 #include <optional>
 #include <boost/signals2/signal.hpp>
 
-namespace Unicorn::Xr::Sources
+namespace Kros::XrUi::Sources
 {
 	/*!
 		\brief Represents an variable value to read or write.

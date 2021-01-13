@@ -1,19 +1,19 @@
 #include "StatusWindow.hpp"
 
-#include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
-#include "Unicorn/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
+#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
+#include "Kros/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
 
 #include "Statuses/GeolocationStatus.hpp"
 #include "Statuses/RlPointTrackingStatus.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Graphics::Colors;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets::Containers;
-using namespace Unicorn::Sdk::Simulator::Mockups;
-using namespace Unicorn::Sdk::Simulator::Mockups::Statuses;
-using namespace Unicorn::Sdk::Simulator::Reference;
-using namespace Unicorn::Sdk::Simulator::Viewers;
+using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets::Containers;
+using namespace Kros::Sdk::Simulator::Mockups;
+using namespace Kros::Sdk::Simulator::Mockups::Statuses;
+using namespace Kros::Sdk::Simulator::Reference;
+using namespace Kros::Sdk::Simulator::Viewers;
 
 StatusWindow::StatusWindow(SimulatorViewer *viewer) :
 	MinimalWindow("Status Window", Grey),

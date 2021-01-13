@@ -1,16 +1,16 @@
-#include "Unicorn/Core/Symbolic/Procedure.hpp"
+#include "Kros/Core/Symbolic/Procedure.hpp"
 
-#include "Unicorn/Core/Context.hpp"
+#include "Kros/Core/Context.hpp"
 
-#include "Unicorn/Core/Symbolic/detail/ProcedureImpl.hpp"
-#include "Unicorn/Core/Symbolic/detail/LocalProcedureImpl.hpp"
+#include "Kros/Core/Symbolic/detail/ProcedureImpl.hpp"
+#include "Kros/Core/Symbolic/detail/LocalProcedureImpl.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::detail;
+using namespace Kros::Core;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::detail;
 
 Procedure::Procedure(function<SymbolicObject()> procedure) :
 	mImpl(make_shared<LocalProcedureImpl>(move(procedure)))

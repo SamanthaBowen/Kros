@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Styling_FlowSpec_hpp
-#define Unicorn_Xr_Styling_FlowSpec_hpp
+#ifndef Kros_XrUi_Styling_FlowSpec_hpp
+#define Kros_XrUi_Styling_FlowSpec_hpp
 
 #include <variant>
 
 #include "Flow.hpp"
 #include "Groups/FlowStyle.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	class FlowStyle;
 	

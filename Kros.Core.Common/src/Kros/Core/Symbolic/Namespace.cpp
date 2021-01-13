@@ -3,12 +3,12 @@
 #include "Common/Standard.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::detail;
-using namespace Unicorn::Core::Symbolic::Expressions;
+using namespace Kros::Core;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::detail;
+using namespace Kros::Core::Symbolic::Expressions;
 
 decltype(Namespace::sMappingFunctions) Namespace::sMappingFunctions =
 {

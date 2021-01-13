@@ -1,13 +1,13 @@
-#ifndef Unicorn_Xr_Widgets_Features_ScalarSlider_hpp
-#define Unicorn_Xr_Widgets_Features_ScalarSlider_hpp
+#ifndef Kros_XrUi_Widgets_Features_ScalarSlider_hpp
+#define Kros_XrUi_Widgets_Features_ScalarSlider_hpp
 
 #include <map>
 #include <vector>
 
-#include "Unicorn/Xr/Widgets/SliderBase.hpp"
+#include "Kros/XrUi/Widgets/SliderBase.hpp"
 #include "WrapperFeature.hpp"
 
-namespace Unicorn::Xr::Widgets::Features
+namespace Kros::XrUi::Widgets::Features
 {
 	// TODO: Allow measurement types.
 	//! \brief A slider bar that binds to a single number value, given a minimum and a maximum.

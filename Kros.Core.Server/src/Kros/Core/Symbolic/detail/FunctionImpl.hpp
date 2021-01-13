@@ -1,9 +1,9 @@
-#ifndef Unicorn_Core_Symbolic_detail_FunctionImpl_hpp
-#define Unicorn_Core_Symbolic_detail_FunctionImpl_hpp
+#ifndef Kros_Core_Symbolic_detail_FunctionImpl_hpp
+#define Kros_Core_Symbolic_detail_FunctionImpl_hpp
 
 #include "UniqueImpl.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

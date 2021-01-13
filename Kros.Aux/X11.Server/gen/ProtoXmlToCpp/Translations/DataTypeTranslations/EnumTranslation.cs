@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 
-using Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp;
+using Kros.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp;
 
-namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
+namespace Kros.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 {
 	public class EnumTranslation :
 		IDataTypeTranslation<X11.Enum, Cpp.IDeclaredEnum>
@@ -19,7 +19,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 		{
 			Protocol = protocol;
 			X11Type = x11;
-			CppType = protocol.Cpp.UnicornAuxX11.Namespace.Definition.CreateEnumClass(protocol.GetCppId(x11));
+			CppType = protocol.Cpp.KrosAuxX11.Namespace.Definition.CreateEnumClass(protocol.GetCppId(x11));
 			CppType.Define();
 
 			foreach (var value in x11.Values)

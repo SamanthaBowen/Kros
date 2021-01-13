@@ -1,13 +1,13 @@
-#ifndef Unicorn_Aux_X11_Protocol_Requests_08_MapWindow_hpp
-#define Unicorn_Aux_X11_Protocol_Requests_08_MapWindow_hpp
+#ifndef Kros_Aux_X11_Protocol_Requests_08_MapWindow_hpp
+#define Kros_Aux_X11_Protocol_Requests_08_MapWindow_hpp
 
-#include "Unicorn/Aux/X11/latin1.hpp"
-#include "Unicorn/Aux/X11/Resources/Window.hpp"
+#include "Kros/Aux/X11/latin1.hpp"
+#include "Kros/Aux/X11/Resources/Window.hpp"
 
 #include "../Request.hpp"
 #include "../Reply.hpp"
 
-namespace Unicorn::Aux::X11::Protocol
+namespace Kros::Aux::X11::Protocol
 {
 	class MapWindow final :
 		public Request

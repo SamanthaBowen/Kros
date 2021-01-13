@@ -1,14 +1,14 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_Statuses_ClockStatus_hpp
-#define Unicorn_Sdk_Simulator_Mockups_Statuses_ClockStatus_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_Statuses_ClockStatus_hpp
+#define Kros_Sdk_Simulator_Mockups_Statuses_ClockStatus_hpp
 
-#include <Unicorn/Aux/Graphics/Colors/Color.hpp>
+#include <Kros/Aux/Graphics/Colors/Color.hpp>
 
-#include <Unicorn/Xr/Widgets/Containers/LinearContainer.hpp>
-#include <Unicorn/Xr/Widgets/Features/Label.hpp>
+#include <Kros/XrUi/Widgets/Containers/LinearContainer.hpp>
+#include <Kros/XrUi/Widgets/Features/Label.hpp>
 
 #include "StatusSection.hpp"
 
-namespace Unicorn::Sdk::Simulator::Mockups::Statuses
+namespace Kros::Sdk::Simulator::Mockups::Statuses
 {
 	//! \brief Status section for displaying date and time.
 	class ClockStatus :
@@ -17,11 +17,11 @@ namespace Unicorn::Sdk::Simulator::Mockups::Statuses
 		public:
 			ClockStatus();
 		private:
-			std::shared_ptr<Xr::Sources::Source<std::chrono::system_clock::time_point>> mDatetimeSource;
+			std::shared_ptr<XrUi::Sources::Source<std::chrono::system_clock::time_point>> mDatetimeSource;
 
-			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mContainer;
-			std::unique_ptr<Xr::Widgets::Features::Label> mTimeofdayLabel;
-			std::unique_ptr<Xr::Widgets::Features::Label> mDateLabel;
+			std::unique_ptr<XrUi::Widgets::Containers::LinearContainer> mContainer;
+			std::unique_ptr<XrUi::Widgets::Features::Label> mTimeofdayLabel;
+			std::unique_ptr<XrUi::Widgets::Features::Label> mDateLabel;
 
 			boost::signals2::scoped_connection mDatetimeChangedConnection;
 	};

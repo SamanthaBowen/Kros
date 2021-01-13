@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_detail_Text_GlyphSet_hpp
-#define Unicorn_Xr_detail_Text_GlyphSet_hpp
+#ifndef Kros_XrUi_detail_Text_GlyphSet_hpp
+#define Kros_XrUi_detail_Text_GlyphSet_hpp
 
 #include <OgreFont.h>
 
 #include "Glyph.hpp"
 
-namespace Unicorn::Xr::detail::Text
+namespace Kros::XrUi::detail::Text
 {
 	class GlyphSet
 	{

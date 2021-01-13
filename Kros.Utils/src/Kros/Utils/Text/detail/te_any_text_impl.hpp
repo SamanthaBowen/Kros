@@ -1,10 +1,10 @@
-#ifndef Unicorn_Utils_Text_detail_te_any_text_impl_hpp
-#define Unicorn_Utils_Text_detail_te_any_text_impl_hpp
+#ifndef Kros_Utils_Text_detail_te_any_text_impl_hpp
+#define Kros_Utils_Text_detail_te_any_text_impl_hpp
 
 #include <memory>
 #include "any_text_impl.hpp"
 
-namespace Unicorn::Utils::Text::detail
+namespace Kros::Utils::Text::detail
 {
 	template<typename Text>
 	class te_any_text_impl :
@@ -143,9 +143,9 @@ namespace Unicorn::Utils::Text::detail
 	};
 }
 
-#include "Unicorn/Utils/Text/any_text_iterator.hpp"
+#include "Kros/Utils/Text/any_text_iterator.hpp"
 
-namespace Unicorn::Utils::Text::detail
+namespace Kros::Utils::Text::detail
 {
 	template <typename Text>
 	inline any_text_iterator te_any_text_impl<Text>::begin() const

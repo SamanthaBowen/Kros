@@ -2,7 +2,7 @@
 
 using namespace std;
 using namespace boost::adaptors;
-using namespace Unicorn::Aux::Input;
+using namespace Kros::Aux::Input;
 
 InputMethod::InputMethod(InputMethodBuilder &&builder) :
 	mFields(move(builder.mFields))

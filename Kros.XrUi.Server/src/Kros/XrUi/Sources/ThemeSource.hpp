@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Sources_ThemeSource_hpp
-#define Unicorn_Xr_Sources_ThemeSource_hpp
+#ifndef Kros_XrUi_Sources_ThemeSource_hpp
+#define Kros_XrUi_Sources_ThemeSource_hpp
 
 #include <functional>
 #include <stdexcept>
@@ -8,9 +8,9 @@
 #include <boost/signals2/connection.hpp>
 
 #include "Source.hpp"
-#include "Unicorn/Xr/Entity.hpp"
+#include "Kros/XrUi/Entity.hpp"
 
-namespace Unicorn::Xr::Sources
+namespace Kros::XrUi::Sources
 {
 	//! \brief A Source that uses detail::Theme properties.
 	template <typename T>
@@ -38,7 +38,7 @@ namespace Unicorn::Xr::Sources
 			virtual boost::signals2::connection AddValueChangedHandler(const typename Source<T>::ValueChangedHandler &handler) override;
 		private:
 			Entity *mEntity;
-			T (Xr::Theme::*mThemeGetDefaultValue)();
+			T (XrUi::Theme::*mThemeGetDefaultValue)();
 			boost::signals2::scoped_connection mEntityDestroyedConnection;
 			boost::signals2::scoped_connection mThemeChangedConnection;
 			

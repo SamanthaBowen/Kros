@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_Fonts_FontFaceDescription_hpp
-#define Unicorn_Aux_Fonts_FontFaceDescription_hpp
+#ifndef Kros_Aux_Fonts_FontFaceDescription_hpp
+#define Kros_Aux_Fonts_FontFaceDescription_hpp
 
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
-namespace Unicorn::Aux::Fonts
+namespace Kros::Aux::Fonts
 {
 	struct FontFaceDescription
 	{

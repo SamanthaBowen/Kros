@@ -1,17 +1,17 @@
-#ifndef Unicorn_Aux_Media_StreamFormat_hpp
-#define Unicorn_Aux_Media_StreamFormat_hpp
+#ifndef Kros_Aux_Media_StreamFormat_hpp
+#define Kros_Aux_Media_StreamFormat_hpp
 
 #include <unordered_set>
 
-#include <Unicorn/Utils/cloneable.hpp>
-#include <Unicorn/Utils/equatable.hpp>
-#include <Unicorn/Utils/Poly/poly_flyweight.hpp>
+#include <Kros/Utils/cloneable.hpp>
+#include <Kros/Utils/equatable.hpp>
+#include <Kros/Utils/Poly/poly_flyweight.hpp>
 
 #include "Element.hpp"
 #include "MessageFormat.hpp"
 #include "StreamEncoding.hpp"
 
-namespace Unicorn::Aux::Media
+namespace Kros::Aux::Media
 {
 	//! \brief Provides a limited set of MessageFormats to expect in a media stream.
 	class StreamFormat :
@@ -51,9 +51,9 @@ namespace Unicorn::Aux::Media
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Aux::Media::StreamFormat>
+	struct hash<Kros::Aux::Media::StreamFormat>
 	{
-		std::size_t operator()(const Unicorn::Aux::Media::StreamFormat &obj) const
+		std::size_t operator()(const Kros::Aux::Media::StreamFormat &obj) const
 		{
 			return obj.hash_code();
 		}

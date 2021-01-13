@@ -1,9 +1,9 @@
-#ifndef Unicorn_Utils_Memory_object_pool_hpp
-#define Unicorn_Utils_Memory_object_pool_hpp
+#ifndef Kros_Utils_Memory_object_pool_hpp
+#define Kros_Utils_Memory_object_pool_hpp
 
 #include <boost/lockfree/queue.hpp>
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	constexpr size_t dynamic_capacity = -1;
 

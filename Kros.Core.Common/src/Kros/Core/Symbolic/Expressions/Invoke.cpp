@@ -1,14 +1,14 @@
 #include "Invoke.hpp"
 
 #include <memory>
-#include <Unicorn/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
 
 using namespace std;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Core::Symbolic::Expressions;
+using namespace Kros::Core::Symbolic::Expressions;
 
 Invoke::Invoke(const Expression &procedure) :
 	mProcedure(procedure.clone_shared())

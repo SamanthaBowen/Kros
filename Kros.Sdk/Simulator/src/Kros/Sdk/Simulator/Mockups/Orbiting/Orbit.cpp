@@ -1,8 +1,8 @@
 #include "Orbit.hpp"
 
-#include <Unicorn/Utils/Math/Constants.hpp>
-#include <Unicorn/Xr/Reference/HumanScale.hpp>
-#include <Unicorn/Xr/Reference/Metric.hpp>
+#include <Kros/Utils/Math/Constants.hpp>
+#include <Kros/XrUi/Reference/HumanScale.hpp>
+#include <Kros/XrUi/Reference/Metric.hpp>
 
 #include "OrbitHandle.hpp"
 #include "OrbitMount.hpp"
@@ -11,11 +11,11 @@
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
-using namespace Unicorn::Utils::Math;
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Sdk::Simulator::Mockups::Orbiting;
+using namespace Kros::Utils::Math;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::Sdk::Simulator::Mockups::Orbiting;
 
 namespace
 {

@@ -7,22 +7,22 @@
 
 #include <boost/uuid/nil_generator.hpp>
 
-#include <Unicorn/Utils/Posix/PosixError.hpp>
+#include <Kros/Utils/Posix/PosixError.hpp>
 
-#include "Unicorn/Core/detail/LocalRuntime.hpp"
-#include "Unicorn/Core/Symbolic/Common/Standard.hpp"
+#include "Kros/Core/detail/LocalRuntime.hpp"
+#include "Kros/Core/Symbolic/Common/Standard.hpp"
 
 using namespace std;
 using namespace std::chrono;
 
 using namespace boost::uuids;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Posix;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Posix;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::Expressions;
+using namespace Kros::Core;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::Expressions;
 
 int main(int argc, char **argv)
 {

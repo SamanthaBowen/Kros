@@ -1,10 +1,10 @@
-#ifndef Unicorn_Aux_X11_Shapes_Rectangle_hpp
-#define Unicorn_Aux_X11_Shapes_Rectangle_hpp
+#ifndef Kros_Aux_X11_Shapes_Rectangle_hpp
+#define Kros_Aux_X11_Shapes_Rectangle_hpp
 
 #include "../Point.hpp"
 #include "../Size.hpp"
 
-namespace Unicorn::Aux::X11::Shapes
+namespace Kros::Aux::X11::Shapes
 {
 	/*
 		X11 Format

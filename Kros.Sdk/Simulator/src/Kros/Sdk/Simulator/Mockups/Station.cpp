@@ -3,18 +3,18 @@
 #include "Station.hpp"
 
 #include <algorithm>
-#include <Unicorn/Utils/Math/Constants.hpp>
-#include <Unicorn/Xr/Reference/Metric.hpp>
+#include <Kros/Utils/Math/Constants.hpp>
+#include <Kros/XrUi/Reference/Metric.hpp>
 
 #include "ActivityWindow.hpp"
 
-#include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
-#include <Unicorn/Xr/Input/BasicTextInputMethod.hpp>
-#include <Unicorn/Xr/Input/TestKeyboardBehavior.hpp>
-#include <Unicorn/Xr/Widgets/Features/Label.hpp>
-#include <Unicorn/Xr/Widgets/Containers/ScrollableContainer.hpp>
+#include <Kros/Aux/Graphics/Colors/Rgb.hpp>
+#include <Kros/XrUi/Input/BasicTextInputMethod.hpp>
+#include <Kros/XrUi/Input/TestKeyboardBehavior.hpp>
+#include <Kros/XrUi/Widgets/Features/Label.hpp>
+#include <Kros/XrUi/Widgets/Containers/ScrollableContainer.hpp>
 
-#include "Unicorn/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
+#include "Kros/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
 #include "EmailPanel.hpp"
 #include "Activities/DefaultActivity.hpp"
 #include "Activities/EmailActivity.hpp"
@@ -28,21 +28,21 @@ using namespace std;
 using namespace std::placeholders;
 using namespace boost::qvm;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Input;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets::Containers;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Input;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets::Containers;
 
-using namespace Unicorn::Sdk::Simulator::Mockups;
-using namespace Unicorn::Sdk::Simulator::Mockups::Activities;
-using namespace Unicorn::Sdk::Simulator::Viewers;
+using namespace Kros::Sdk::Simulator::Mockups;
+using namespace Kros::Sdk::Simulator::Mockups::Activities;
+using namespace Kros::Sdk::Simulator::Viewers;
 
-using namespace Unicorn::Utils::Math;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Graphics::Colors;
-using namespace Unicorn::Xr::Widgets::Features;
+using namespace Kros::Utils::Math;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::XrUi::Widgets::Features;
 
 namespace
 {
@@ -217,7 +217,7 @@ void Station::SetKeyboardIsEnabled(bool isEnabled)
 		mMiscWidgetsContainer->RemoveWidget(mKeyboard.get());
 }
 
-void Station::HandleActivityWindowsContainerSizeChanged(const vec<Xr::Geometry::Length, 3> &newSize)
+void Station::HandleActivityWindowsContainerSizeChanged(const vec<XrUi::Geometry::Length, 3> &newSize)
 {
 	mActivityWindowsContainer->SetPose(0*m, 0*m, Z(newSize)/2);
 }

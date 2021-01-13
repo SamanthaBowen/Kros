@@ -1,13 +1,13 @@
 cmake_minimum_required(VERSION 3.10)
 
-set(CMAKE_TOOLCHAIN_FILE "build/utils/unicorn.toolchain.cmake")
-include("build/utils/unicorn.toolchain.cmake")
+set(CMAKE_TOOLCHAIN_FILE "build/utils/kros.toolchain.cmake")
+include("build/utils/kros.toolchain.cmake")
 
 include("${CMAKE_ROOT}/Modules/ExternalProject.cmake")
 
-project("Unicorn" CXX)
+project("Kros" CXX)
 
-option(UNICORN_WITH_OPENVR "Enable Valve's OpenVR/SteamVR API" ON)
+option(KROS_WITH_OPENVR "Enable Valve's OpenVR/SteamVR API" ON)
 
 include("external/boost.cmake")
 include("external/bullet3.cmake")
@@ -19,10 +19,10 @@ include("external/ois.cmake")
 include("external/opencv.cmake")
 
 # OpenVR Support
-if(UNICORN_WITH_OPENVR)
+if(KROS_WITH_OPENVR)
 	include("external/openvr.cmake")
 	
-	add_compile_definitions(UNICORN_WITH_OPENVR=1)
+	add_compile_definitions(KROS_WITH_OPENVR=1)
 endif()
 
 add_compile_options(-std=c++17)
@@ -34,13 +34,13 @@ if (CMAKE_BUILD_TYPE EQUAL "Debug")
     add_compile_options(-fno-omit-frame-pointer)
 endif (CMAKE_BUILD_TYPE EQUAL "Debug")
 
-add_subdirectory("Unicorn.Utils")
-add_subdirectory("Unicorn.Aux/Clipboards.Server")
-add_subdirectory("Unicorn.Aux/Editing.Server")
-add_subdirectory("Unicorn.Aux/Geolocation.Server")
-add_subdirectory("Unicorn.Aux/Graphics/Colors.Client")
-add_subdirectory("Unicorn.Aux/Input.Client")
-add_subdirectory("Unicorn.Aux/Media.Client")
-add_subdirectory("Unicorn.Aux/Media.Test")
-add_subdirectory("Unicorn.Xr.Server")
-add_subdirectory("Unicorn.Sdk/Simulator")
+add_subdirectory("Kros.Utils")
+add_subdirectory("Kros.Aux/Clipboards.Server")
+add_subdirectory("Kros.Aux/Editing.Server")
+add_subdirectory("Kros.Aux/Geolocation.Server")
+add_subdirectory("Kros.Aux/Graphics/Colors.Client")
+add_subdirectory("Kros.Aux/Input.Client")
+add_subdirectory("Kros.Aux/Media.Client")
+add_subdirectory("Kros.Aux/Media.Test")
+add_subdirectory("Kros.XrUi.Server")
+add_subdirectory("Kros.Sdk/Simulator")

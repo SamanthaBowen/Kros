@@ -1,14 +1,14 @@
 #include "Domain.hpp"
 
 #include "Symbolic/detail/NamespaceImpl.hpp"
-#include "Unicorn/Core/Symbolic/Exceptions/InterfaceNotFound.hpp"
+#include "Kros/Core/Symbolic/Exceptions/InterfaceNotFound.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils;
+using namespace Kros::Utils;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::detail;
+using namespace Kros::Core;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::detail;
 
 Domain::Domain(unordered_set<shared_ptr<Runtime>> &&primaryRuntimes) :
 	mCurrentStatus(Status::Stopped),

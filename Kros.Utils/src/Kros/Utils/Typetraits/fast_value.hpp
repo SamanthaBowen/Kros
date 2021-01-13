@@ -1,9 +1,9 @@
-#ifndef Unicorn_Utils_Typetraits_fast_value_hpp
-#define Unicorn_Utils_Typetraits_fast_value_hpp
+#ifndef Kros_Utils_Typetraits_fast_value_hpp
+#define Kros_Utils_Typetraits_fast_value_hpp
 
 #include <type_traits>
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	namespace detail
 	{

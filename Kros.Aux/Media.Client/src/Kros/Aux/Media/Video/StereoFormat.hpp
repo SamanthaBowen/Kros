@@ -1,15 +1,15 @@
-#ifndef Unicorn_Aux_Media_Video_StereoFormat_hpp
-#define Unicorn_Aux_Media_Video_StereoFormat_hpp
+#ifndef Kros_Aux_Media_Video_StereoFormat_hpp
+#define Kros_Aux_Media_Video_StereoFormat_hpp
 
 #include <map>
-#include <Unicorn/Utils/enum_set.hpp>
-#include <Unicorn/Utils/Hash/hash.hpp>
+#include <Kros/Utils/enum_set.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
 
 #include "StereoChannel.hpp"
 #include "StereoEncoding.hpp"
 #include "ImageStereoFormat.hpp"
 
-namespace Unicorn::Aux::Media::Video
+namespace Kros::Aux::Media::Video
 {
 	class StereoFormat
 	{
@@ -88,9 +88,9 @@ namespace Unicorn::Aux::Media::Video
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Aux::Media::Video::StereoFormat>
+	struct hash<Kros::Aux::Media::Video::StereoFormat>
 	{
-		inline size_t operator ()(const Unicorn::Aux::Media::Video::StereoFormat & obj) const
+		inline size_t operator ()(const Kros::Aux::Media::Video::StereoFormat & obj) const
 		{
 			return obj.hash_code();
 		}

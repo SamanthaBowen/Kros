@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Geolocation_Location_hpp
-#define Unicorn_Aux_Geolocation_Location_hpp
+#ifndef Kros_Aux_Geolocation_Location_hpp
+#define Kros_Aux_Geolocation_Location_hpp
 
 #include <optional>
 #include <boost/qvm/vec.hpp>
@@ -7,7 +7,7 @@
 #include "Ecef.hpp"
 #include "Wgs.hpp"
 
-namespace Unicorn::Aux::Geolocation
+namespace Kros::Aux::Geolocation
 {
 	//! \brief Represents a position in Earth's reference frame.
 	class Location

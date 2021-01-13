@@ -1,11 +1,11 @@
-#ifndef Unicorn_Core_Symbolic_Codecs_ArrayCodec_hpp
-#define Unicorn_Core_Symbolic_Codecs_ArrayCodec_hpp
+#ifndef Kros_Core_Symbolic_Codecs_ArrayCodec_hpp
+#define Kros_Core_Symbolic_Codecs_ArrayCodec_hpp
 
 #include <array>
 #include <utility>
 #include <vector>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

@@ -1,28 +1,28 @@
 #include "EmailPanel.hpp"
 
-#include "Unicorn/Xr/Sources/PropertySource.hpp"
+#include "Kros/XrUi/Sources/PropertySource.hpp"
 
-#include "Unicorn/Xr/Widgets/Features/Label.hpp"
-#include "Unicorn/Xr/Widgets/Features/ProcedureButton.hpp"
-#include "Unicorn/Xr/Widgets/Features/TextField.hpp"
-#include "Unicorn/Xr/Widgets/Features/TextLineField.hpp"
+#include "Kros/XrUi/Widgets/Features/Label.hpp"
+#include "Kros/XrUi/Widgets/Features/ProcedureButton.hpp"
+#include "Kros/XrUi/Widgets/Features/TextField.hpp"
+#include "Kros/XrUi/Widgets/Features/TextLineField.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Sources;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Containers;
-using namespace Unicorn::Xr::Widgets::Features;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Containers;
+using namespace Kros::XrUi::Widgets::Features;
 
-using namespace Unicorn::Sdk::Simulator::Mockups;
+using namespace Kros::Sdk::Simulator::Mockups;
 
 EmailPanel::EmailPanel() :
 	LinearContainer("Email Panel")
@@ -68,7 +68,7 @@ EmailPanel::EmailPanel() :
 	subjectL->SetAlignment(Layout::Alignment::TextStartCenter);
 	AddWidget(subjectL, Layout::Alignment::TextStartBack);
 
-	auto subjectF = make_shared<TextLineField>("Subject Field", "Unicorn Demo Video");
+	auto subjectF = make_shared<TextLineField>("Subject Field", "Kros Demo Video");
 	AddWidget(subjectF);
 
 	auto contentL = make_shared<Label>("Content Label", "Content");

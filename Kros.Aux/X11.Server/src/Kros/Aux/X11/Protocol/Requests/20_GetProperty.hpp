@@ -1,14 +1,14 @@
-#ifndef Unicorn_Aux_X11_Protocol_Requests_20_GetProperty_hpp
-#define Unicorn_Aux_X11_Protocol_Requests_20_GetProperty_hpp
+#ifndef Kros_Aux_X11_Protocol_Requests_20_GetProperty_hpp
+#define Kros_Aux_X11_Protocol_Requests_20_GetProperty_hpp
 
-#include "Unicorn/Aux/X11/latin1.hpp"
-#include "Unicorn/Aux/X11/Any.hpp"
-#include "Unicorn/Aux/X11/Atoms/Atom.hpp"
-#include "Unicorn/Aux/X11/Resources/Window.hpp"
+#include "Kros/Aux/X11/latin1.hpp"
+#include "Kros/Aux/X11/Any.hpp"
+#include "Kros/Aux/X11/Atoms/Atom.hpp"
+#include "Kros/Aux/X11/Resources/Window.hpp"
 #include "../Request.hpp"
 #include "../Reply.hpp"
 
-namespace Unicorn::Aux::X11::Protocol
+namespace Kros::Aux::X11::Protocol
 {
 	class GetProperty final :
 		public Request

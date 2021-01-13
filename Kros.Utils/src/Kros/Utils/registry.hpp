@@ -1,15 +1,15 @@
-#ifndef Unicorn_Utils_registry_hpp
-#define Unicorn_Utils_registry_hpp
+#ifndef Kros_Utils_registry_hpp
+#define Kros_Utils_registry_hpp
 
 #include <unordered_map>
 #include <boost/signals2/signal.hpp>
 
 #include "registration.hpp"
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	/*!
-		\ingroup Unicorn_Cpp_Utils
+		\ingroup Kros_Cpp_Utils
 		\brief A collection type similar to unordered_set, but where registration objects must be kept to maintain key membership.
 
 		This uses RAII, where the key is removed when the last registration of the key is destructed.

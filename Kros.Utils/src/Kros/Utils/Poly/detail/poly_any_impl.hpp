@@ -1,17 +1,17 @@
-#ifndef Unicorn_Utils_Poly_detail_poly_any_impl_hpp
-#define Unicorn_Utils_Poly_detail_poly_any_impl_hpp
+#ifndef Kros_Utils_Poly_detail_poly_any_impl_hpp
+#define Kros_Utils_Poly_detail_poly_any_impl_hpp
 
 #include <memory>
 
 #include "../bad_poly_any_cast.hpp"
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	template <typename T>
 	class poly_any;
 }
 
-namespace Unicorn::Utils::detail
+namespace Kros::Utils::detail
 {
 	template <typename T>
 	class poly_any_impl

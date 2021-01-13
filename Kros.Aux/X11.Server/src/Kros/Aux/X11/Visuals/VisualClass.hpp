@@ -1,7 +1,7 @@
-#ifndef Unicorn_Aux_X11_VisualClass_hpp
-#define Unicorn_Aux_X11_VisualClass_hpp
+#ifndef Kros_Aux_X11_VisualClass_hpp
+#define Kros_Aux_X11_VisualClass_hpp
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

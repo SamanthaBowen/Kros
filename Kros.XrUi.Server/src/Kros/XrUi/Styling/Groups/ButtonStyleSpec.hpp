@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Styling_Groups_ButtonStyleSpec_hpp
-#define Unicorn_Xr_Styling_Groups_ButtonStyleSpec_hpp
+#ifndef Kros_XrUi_Styling_Groups_ButtonStyleSpec_hpp
+#define Kros_XrUi_Styling_Groups_ButtonStyleSpec_hpp
 
 #include <optional>
 
@@ -9,7 +9,7 @@
 #include "ColorStyleSpec.hpp"
 #include "../MaterialSpec.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	struct ButtonStyleSpec
 	{

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_PostFragmentLayer_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_PostFragmentLayer_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_PostFragmentLayer_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_PostFragmentLayer_hpp
 
 #include <memory>
 
@@ -13,7 +13,7 @@
 #include <GL/gl.h>
 #endif
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

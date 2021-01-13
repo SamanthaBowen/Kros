@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_Events_event_hpp
-#define Unicorn_Utils_Events_event_hpp
+#ifndef Kros_Utils_Events_event_hpp
+#define Kros_Utils_Events_event_hpp
 
 #include <functional>
 #include <memory>
@@ -8,7 +8,7 @@
 
 #include <boost/thread/shared_mutex.hpp>
 
-namespace Unicorn::Utils::Events
+namespace Kros::Utils::Events
 {
 	class subscription;
 

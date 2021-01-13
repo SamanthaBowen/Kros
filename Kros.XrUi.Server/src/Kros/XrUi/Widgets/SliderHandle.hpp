@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_Widgets_SliderHandle_hpp
-#define Unicorn_Xr_Widgets_SliderHandle_hpp
+#ifndef Kros_XrUi_Widgets_SliderHandle_hpp
+#define Kros_XrUi_Widgets_SliderHandle_hpp
 
 #include "detail/SliderControl.hpp"
 
-namespace Unicorn::Xr::Widgets
+namespace Kros::XrUi::Widgets
 {
 	class SliderHandle :
 		public detail::SliderControl

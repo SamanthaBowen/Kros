@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
+namespace Kros.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	/// <summary>
 	/// Represents a C++ meta object that can be named, such as template class instances.

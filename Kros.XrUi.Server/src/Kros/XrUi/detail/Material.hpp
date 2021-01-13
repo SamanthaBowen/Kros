@@ -1,7 +1,7 @@
-#ifndef Unicorn_Xr_detail_Material_hpp
-#define Unicorn_Xr_detail_Material_hpp
+#ifndef Kros_XrUi_detail_Material_hpp
+#define Kros_XrUi_detail_Material_hpp
 
-namespace Unicorn::Xr::detail
+namespace Kros::XrUi::detail
 {
 	enum class Material
 	{

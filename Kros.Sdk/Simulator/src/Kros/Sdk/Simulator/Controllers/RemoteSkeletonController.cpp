@@ -4,7 +4,7 @@
 #include <future>
 #include <boost/asio.hpp>
 #include <boost/asio/ssl.hpp>
-#include <Unicorn/InternalTools/RemoteSkeleton/Frame.hpp>
+#include <Kros/InternalTools/RemoteSkeleton/Frame.hpp>
 
 #include <iostream>
 
@@ -31,17 +31,17 @@ using namespace std;
 using namespace std::chrono;
 using namespace boost::asio;
 using namespace boost::qvm;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Input;
-using namespace Unicorn::Xr::Input::Skeletons;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Input;
+using namespace Kros::XrUi::Input::Skeletons;
 
-using namespace Unicorn::Sdk::Simulator::Controllers;
-using namespace Unicorn::Sdk::Simulator::Controllers::detail;
+using namespace Kros::Sdk::Simulator::Controllers;
+using namespace Kros::Sdk::Simulator::Controllers::detail;
 
-namespace Remote = Unicorn::InternalTools::RemoteSkeleton;
+namespace Remote = Kros::InternalTools::RemoteSkeleton;
 
 // Idea for running a thread for the IO Context, stopping it by stopping the IO Context and joining, and using the make_work_guard came from a Boost example.
 
@@ -122,45 +122,45 @@ void RemoteSkeletonController::SetOrigin(Space space)
 
 namespace
 {
-	void Translate(Space skeletonSpace, const Pose &remote, Site &unicorn)
+	void Translate(Space skeletonSpace, const Pose &remote, Site &kros)
 	{
-		unicorn.GetSpaceOrigin()->Update(skeletonSpace, SpaceRelation::GetDynamicRelation(remote));
+		kros.GetSpaceOrigin()->Update(skeletonSpace, SpaceRelation::GetDynamicRelation(remote));
 	}
 
-	void Translate(Space skeletonSpace, const Remote::Thumb &remote, Thumb &unicorn)
+	void Translate(Space skeletonSpace, const Remote::Thumb &remote, Thumb &kros)
 	{
-		Translate(skeletonSpace, remote.Cmc, unicorn.Cmc);
-		Translate(skeletonSpace, remote.Mcp, unicorn.Mcp);
-		Translate(skeletonSpace, remote.Ip, unicorn.Ip);
-		Translate(skeletonSpace, remote.Tip, unicorn.Tip);
+		Translate(skeletonSpace, remote.Cmc, kros.Cmc);
+		Translate(skeletonSpace, remote.Mcp, kros.Mcp);
+		Translate(skeletonSpace, remote.Ip, kros.Ip);
+		Translate(skeletonSpace, remote.Tip, kros.Tip);
 	}
 
-	void Translate(Space skeletonSpace, const Remote::Finger &remote, Finger &unicorn)
+	void Translate(Space skeletonSpace, const Remote::Finger &remote, Finger &kros)
 	{
-		Translate(skeletonSpace, remote.Cmc, unicorn.Cmc);
-		Translate(skeletonSpace, remote.Mcp, unicorn.Mcp);
-		Translate(skeletonSpace, remote.Pip, unicorn.Pip);
-		Translate(skeletonSpace, remote.Dip, unicorn.Dip);
-		Translate(skeletonSpace, remote.Tip, unicorn.Tip);
+		Translate(skeletonSpace, remote.Cmc, kros.Cmc);
+		Translate(skeletonSpace, remote.Mcp, kros.Mcp);
+		Translate(skeletonSpace, remote.Pip, kros.Pip);
+		Translate(skeletonSpace, remote.Dip, kros.Dip);
+		Translate(skeletonSpace, remote.Tip, kros.Tip);
 	}
 
-	void Translate(Space skeletonSpace, const Remote::Hand &remote, Hand &unicorn)
+	void Translate(Space skeletonSpace, const Remote::Hand &remote, Hand &kros)
 	{
-		Translate(skeletonSpace, remote.Palm, unicorn.Palm.Center);
+		Translate(skeletonSpace, remote.Palm, kros.Palm.Center);
 
-		Translate(skeletonSpace, remote.Thumb_, unicorn.Thumb);
-		Translate(skeletonSpace, remote.FirstFinger, unicorn.FirstFinger);
-		Translate(skeletonSpace, remote.SecondFinger, unicorn.SecondFinger);
-		Translate(skeletonSpace, remote.ThirdFinger, unicorn.ThirdFinger);
-		Translate(skeletonSpace, remote.ForthFinger, unicorn.ForthFinger);
+		Translate(skeletonSpace, remote.Thumb_, kros.Thumb);
+		Translate(skeletonSpace, remote.FirstFinger, kros.FirstFinger);
+		Translate(skeletonSpace, remote.SecondFinger, kros.SecondFinger);
+		Translate(skeletonSpace, remote.ThirdFinger, kros.ThirdFinger);
+		Translate(skeletonSpace, remote.ForthFinger, kros.ForthFinger);
 	}
 
-	void Translate(Space skeletonSpace, const Remote::Arm &remote, Arm &unicorn)
+	void Translate(Space skeletonSpace, const Remote::Arm &remote, Arm &kros)
 	{
-		Translate(skeletonSpace, remote.Elbow, unicorn.Elbow);
-		Translate(skeletonSpace, remote.Wrist, unicorn.Wrist);
+		Translate(skeletonSpace, remote.Elbow, kros.Elbow);
+		Translate(skeletonSpace, remote.Wrist, kros.Wrist);
 
-		Translate(skeletonSpace, remote.Hand_, unicorn.Hand);
+		Translate(skeletonSpace, remote.Hand_, kros.Hand);
 	}
 
 	void Clear(Joint &joint)
@@ -223,17 +223,17 @@ namespace
 		Clear(arm.Hand);
 	}
 
-	void Translate(const Remote::Frame &remote, Skeleton &unicorn)
+	void Translate(const Remote::Frame &remote, Skeleton &kros)
 	{
 		if (remote.LeftArm.IsValid)
-			Translate(unicorn.GetSpace(), remote.LeftArm, unicorn.LeftArm);
+			Translate(kros.GetSpace(), remote.LeftArm, kros.LeftArm);
 		else
-			Clear(unicorn.LeftArm);
+			Clear(kros.LeftArm);
 
 		if (remote.RightArm.IsValid)
-			Translate(unicorn.GetSpace(), remote.RightArm, unicorn.RightArm);
+			Translate(kros.GetSpace(), remote.RightArm, kros.RightArm);
 		else
-			Clear(unicorn.RightArm);
+			Clear(kros.RightArm);
 	}
 }
 

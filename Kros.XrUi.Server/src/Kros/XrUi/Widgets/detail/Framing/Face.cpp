@@ -2,15 +2,15 @@
 
 #include <boost/qvm/vec_access.hpp>
 
-#include "Unicorn/Xr/detail/Theme.hpp"
+#include "Kros/XrUi/detail/Theme.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 
-using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets::detail::Framing;
+using namespace Kros::XrUi::detail::Parts;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets::detail::Framing;
 
 Face::Face(Axis axis, bool position) :
 	FramePiece("Frame Face"),
@@ -143,7 +143,7 @@ void Face::UpdateMaterial()
 
 	if (mIsHighlightedSpecified or (mMode == Mode::Solid and GetIsBeingGrabbed()))
 	{
-		const auto material = GetTheme()->GetMaterial(Xr::detail::Material::Highlighted);
+		const auto material = GetTheme()->GetMaterial(XrUi::detail::Material::Highlighted);
 
 		//mPlane->SetMaterial(material);
 		mInner->SetMaterial(material);
@@ -159,7 +159,7 @@ void Face::UpdateMaterial()
 	}
 	else
 	{
-		const auto material = GetTheme()->GetMaterial(Xr::detail::Material::Translucent);
+		const auto material = GetTheme()->GetMaterial(XrUi::detail::Material::Translucent);
 
 		//mPlane->SetMaterial(material);
 		mInner->SetMaterial(material);

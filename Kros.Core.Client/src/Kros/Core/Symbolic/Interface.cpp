@@ -1,14 +1,14 @@
-#include "Unicorn/Core/Symbolic/Interface.hpp"
+#include "Kros/Core/Symbolic/Interface.hpp"
 
-#include "Unicorn/Core/detail/RuntimeProtocol.hpp"
+#include "Kros/Core/detail/RuntimeProtocol.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::detail;
-using namespace Unicorn::Core::Symbolic;
+using namespace Kros::Core;
+using namespace Kros::Core::detail;
+using namespace Kros::Core::Symbolic;
 
 uint32_t Interface::CreateSymbol(uint32_t supersymbolIndex, Utils::Text::utf8 &&name)
 {

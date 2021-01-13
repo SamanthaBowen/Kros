@@ -2,7 +2,7 @@
 
 using namespace std;
 using namespace std::chrono;
-using namespace Unicorn::Sdk::Simulator::Mockups::MediaControl;
+using namespace Kros::Sdk::Simulator::Mockups::MediaControl;
 
 Player::Player() :
 	mCurrentTrackTime(duration<double>::zero()),

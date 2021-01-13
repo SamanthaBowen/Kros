@@ -4,10 +4,10 @@
 #include <boost/algorithm/clamp.hpp>
 #include <boost/qvm/quat_operations.hpp>
 
-#include "Unicorn/Xr/Gestures/Grab.hpp"
-#include "Unicorn/Xr/Gestures/Push.hpp"
-#include "Unicorn/Xr/Gestures/RelativeGrab.hpp"
-#include "Unicorn/Xr/Gestures/RelativePush.hpp"
+#include "Kros/XrUi/Gestures/Grab.hpp"
+#include "Kros/XrUi/Gestures/Push.hpp"
+#include "Kros/XrUi/Gestures/RelativeGrab.hpp"
+#include "Kros/XrUi/Gestures/RelativePush.hpp"
 
 #include "ButtonBlock.hpp"
 
@@ -17,15 +17,15 @@ using namespace boost::algorithm;
 using namespace boost::qvm;
 using namespace boost::signals2;
 
-using namespace Unicorn::Utils;
+using namespace Kros::Utils;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::detail;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::detail::Parts;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::detail;
 
 namespace
 {

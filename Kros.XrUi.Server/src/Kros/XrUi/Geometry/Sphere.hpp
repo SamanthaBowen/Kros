@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Geometry_Sphere_hpp
-#define Unicorn_Xr_Geometry_Sphere_hpp
+#ifndef Kros_XrUi_Geometry_Sphere_hpp
+#define Kros_XrUi_Geometry_Sphere_hpp
 
 #include <boost/qvm/mat.hpp>
 #include <boost/qvm/quat.hpp>
@@ -10,11 +10,11 @@
 #include <boost/qvm/vec_mat_operations.hpp>
 #include <boost/qvm/swizzle.hpp>
 
-#include "Unicorn/Xr/Pose.hpp"
+#include "Kros/XrUi/Pose.hpp"
 
 #include "Quantities.hpp"
 
-namespace Unicorn::Xr::Geometry
+namespace Kros::XrUi::Geometry
 {
 	struct Box;
 
@@ -50,11 +50,11 @@ namespace Unicorn::Xr::Geometry
 
 #include "Box.hpp"
 
-namespace Unicorn::Xr::Geometry
+namespace Kros::XrUi::Geometry
 {
 	inline Sphere Sphere::RelativeTo(const Pose &pose) const
 	{
-		return Unicorn::Xr::Geometry::Sphere(inverse(pose.Orientation) * (Center - pose.Position), Radius);
+		return Kros::XrUi::Geometry::Sphere(inverse(pose.Orientation) * (Center - pose.Position), Radius);
 	}
 
 	inline bool Sphere::Intersects(const Box &box) const

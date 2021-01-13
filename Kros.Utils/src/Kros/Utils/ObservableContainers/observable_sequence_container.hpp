@@ -1,11 +1,11 @@
-#ifndef Unicorn_Utils_ObservableContainers_observable_sequence_container_hpp
-#define Unicorn_Utils_ObservableContainers_observable_sequence_container_hpp
+#ifndef Kros_Utils_ObservableContainers_observable_sequence_container_hpp
+#define Kros_Utils_ObservableContainers_observable_sequence_container_hpp
 
 #include <boost/range/iterator_range_core.hpp>
 #include <boost/range/irange.hpp>
 #include <boost/signals2/signal.hpp>
 
-namespace Unicorn::Utils::ObservableContainers
+namespace Kros::Utils::ObservableContainers
 {
 	//! \brief A base class of observable versions of sequence containers like list and vector.
 	template <typename Container>

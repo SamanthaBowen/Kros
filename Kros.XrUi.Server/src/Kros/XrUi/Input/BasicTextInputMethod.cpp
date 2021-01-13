@@ -3,10 +3,10 @@
 #include "BasicTextInputMethod.hpp"
 
 #include <functional>
-#include <Unicorn/Aux/Input/Access.hpp>
-#include <Unicorn/Aux/Input/Components/Generic.hpp>
+#include <Kros/Aux/Input/Access.hpp>
+#include <Kros/Aux/Input/Components/Generic.hpp>
 
-#include "Unicorn/Xr/XrUiSession.hpp"
+#include "Kros/XrUi/XrUiSession.hpp"
 
 #include "KeyboardBehavior.hpp"
 #include "Actions/Text.hpp"
@@ -17,16 +17,16 @@ using namespace std::chrono;
 using namespace std::chrono_literals;
 using namespace std::placeholders;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Aux::Clipboards;
-using namespace Unicorn::Aux::Input;
-using namespace Unicorn::Aux::Input::Components;
+using namespace Kros::Aux::Clipboards;
+using namespace Kros::Aux::Input;
+using namespace Kros::Aux::Input::Components;
 
-using namespace Unicorn::Xr::Input;
-using namespace Unicorn::Xr::Input::Components;
-using namespace Unicorn::Xr::Widgets;
+using namespace Kros::XrUi::Input;
+using namespace Kros::XrUi::Input::Components;
+using namespace Kros::XrUi::Widgets;
 
 BasicTextInputMethod::Context::Context(BasicTextInputMethod *owner) :
 	mOwner(owner)

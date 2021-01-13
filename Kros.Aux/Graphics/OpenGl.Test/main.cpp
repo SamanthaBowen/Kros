@@ -113,7 +113,7 @@ int main(int argc, char **argv)
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-	auto window = glfwCreateWindow(640, 480, "Unicorn Aux OpenGl Client", nullptr, nullptr);
+	auto window = glfwCreateWindow(640, 480, "Kros Aux OpenGl Client", nullptr, nullptr);
 
 	if (!window)
 	{

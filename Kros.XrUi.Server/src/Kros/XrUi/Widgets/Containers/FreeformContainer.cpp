@@ -2,23 +2,23 @@
 
 #include <boost/algorithm/clamp.hpp>
 
-#include "Unicorn/Xr/Reference/Metric.hpp"
-#include "Unicorn/Xr/Sources/ThemeDefaultSource.hpp"
+#include "Kros/XrUi/Reference/Metric.hpp"
+#include "Kros/XrUi/Sources/ThemeDefaultSource.hpp"
 
 using namespace std;
 
 using namespace boost::algorithm;
 using namespace boost::qvm;
 
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Sources;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Containers;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Containers;
 
 FreeformContainer::FreeformContainer() :
 	FreeformContainer("Freeform Container")
@@ -390,7 +390,7 @@ void FreeformContainer::UpdateWidgetRules(Widget *widget)
 			return;
 	}
 
-	throw invalid_argument("Internal Unicorn Error: Invalid enum value.");
+	throw invalid_argument("Internal Kros Error: Invalid enum value.");
 }
 
 void FreeformContainer::UpdateWidgetSize(Widget *widget)
@@ -405,7 +405,7 @@ void FreeformContainer::UpdateWidgetSize(Widget *widget)
 			return;
 	}
 
-	throw invalid_argument("Internal Unicorn Error: Invalid enum value.");
+	throw invalid_argument("Internal Kros Error: Invalid enum value.");
 }
 
 vec<bool, 3> FreeformContainer::GetArrangeableDimensions() const

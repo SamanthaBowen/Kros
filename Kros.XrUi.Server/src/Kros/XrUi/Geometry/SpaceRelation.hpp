@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Geometry_SpaceRelation_hpp
-#define Unicorn_Xr_Geometry_SpaceRelation_hpp
+#ifndef Kros_XrUi_Geometry_SpaceRelation_hpp
+#define Kros_XrUi_Geometry_SpaceRelation_hpp
 
 #include <optional>
-#include "Unicorn/Xr/Pose.hpp"
+#include "Kros/XrUi/Pose.hpp"
 #include "Quantities.hpp"
 
-namespace Unicorn::Xr::Geometry
+namespace Kros::XrUi::Geometry
 {
 	//! \brief Describes a relation between two Spaces at some time point.
 	struct SpaceRelation

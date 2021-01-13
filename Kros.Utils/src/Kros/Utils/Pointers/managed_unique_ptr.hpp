@@ -1,9 +1,9 @@
-#ifndef Unicorn_Utils_Pointers_managed_unique_ptr_hpp
-#define Unicorn_Utils_Pointers_managed_unique_ptr_hpp
+#ifndef Kros_Utils_Pointers_managed_unique_ptr_hpp
+#define Kros_Utils_Pointers_managed_unique_ptr_hpp
 
 #include <memory>
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	template <typename T>
 	class managed_unique_ptr;

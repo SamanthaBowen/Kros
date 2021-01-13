@@ -1,10 +1,10 @@
-#ifndef Unicorn_Aux_X11_Atom_hpp
-#define Unicorn_Aux_X11_Atom_hpp
+#ifndef Kros_Aux_X11_Atom_hpp
+#define Kros_Aux_X11_Atom_hpp
 
-#include "Unicorn/Aux/X11/latin1.hpp"
-#include "Unicorn/Aux/X11/IdentifiedObject.hpp"
+#include "Kros/Aux/X11/latin1.hpp"
+#include "Kros/Aux/X11/IdentifiedObject.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	namespace detail
 	{

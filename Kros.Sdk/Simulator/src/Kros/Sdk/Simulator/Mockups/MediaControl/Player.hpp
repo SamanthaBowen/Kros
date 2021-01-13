@@ -1,11 +1,11 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_MediaControl_Player_hpp
-#define Unicorn_Sdk_Simulator_Mockups_MediaControl_Player_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_MediaControl_Player_hpp
+#define Kros_Sdk_Simulator_Mockups_MediaControl_Player_hpp
 
 #include <boost/signals2/signal.hpp>
 
 #include "Playlist.hpp"
 
-namespace Unicorn::Sdk::Simulator::Mockups::MediaControl
+namespace Kros::Sdk::Simulator::Mockups::MediaControl
 {
 	//! \brief Mockup media player object.
 	class Player

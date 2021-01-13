@@ -1,11 +1,10 @@
-#ifndef Unicorn_Xr_Layers_SolidColorLayer_hpp
-#define Unicorn_Xr_Layers_SolidColorLayer_hpp
+#ifndef Kros_XrUi_Layers_SolidColorLayer_hpp
+#define Kros_XrUi_Layers_SolidColorLayer_hpp
 
-#include <Unicorn/Aux/Graphics/Colors/Color.hpp>
+#include <Kros/Aux/Graphics/Colors/Color.hpp>
+#include "Kros/XrUi/Layer.hpp"
 
-#include "Unicorn/Xr/Layer.hpp"
-
-namespace Unicorn::Xr::Layers
+namespace Kros::XrUi::Layers
 {
 	//! \brief A virtual reality (VR) Layer where the virtual reality consists of a single color.
 	class SolidColorLayer :

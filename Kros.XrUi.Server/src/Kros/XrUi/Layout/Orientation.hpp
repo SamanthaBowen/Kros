@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_Layout_Orientation_hpp
-#define Unicorn_Xr_Layout_Orientation_hpp
+#ifndef Kros_XrUi_Layout_Orientation_hpp
+#define Kros_XrUi_Layout_Orientation_hpp
 
 #include "LinearDirection.hpp"
 
-namespace Unicorn::Xr::Layout
+namespace Kros::XrUi::Layout
 {
 	// TODO: Obsolete, merge with Styling.
 

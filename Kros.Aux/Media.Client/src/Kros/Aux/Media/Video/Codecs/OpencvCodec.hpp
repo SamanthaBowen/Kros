@@ -1,14 +1,14 @@
-#ifndef Unicorn_Aux_Media_Video_Codecs_OpencvCodec_hpp
-#define Unicorn_Aux_Media_Video_Codecs_OpencvCodec_hpp
+#ifndef Kros_Aux_Media_Video_Codecs_OpencvCodec_hpp
+#define Kros_Aux_Media_Video_Codecs_OpencvCodec_hpp
 
 #include <atomic>
 #include <thread>
 
-#include "Unicorn/Aux/Media/BufferPool.hpp"
-#include "Unicorn/Aux/Media/SimpleConverter.hpp"
-#include "Unicorn/Aux/Media/Video/Frame.hpp"
+#include "Kros/Aux/Media/BufferPool.hpp"
+#include "Kros/Aux/Media/SimpleConverter.hpp"
+#include "Kros/Aux/Media/Video/Frame.hpp"
 
-namespace Unicorn::Aux::Media::Video::Codecs
+namespace Kros::Aux::Media::Video::Codecs
 {
 	//! SimpleConverter to B8G8R8 using OpenCV.
 	class OpencvCodec final :

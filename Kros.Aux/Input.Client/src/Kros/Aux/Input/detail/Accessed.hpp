@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_Input_detail_Accessed_hpp
-#define Unicorn_Aux_Input_detail_Accessed_hpp
+#ifndef Kros_Aux_Input_detail_Accessed_hpp
+#define Kros_Aux_Input_detail_Accessed_hpp
 
 #include <any>
 
 #include "../Path.hpp"
 
-namespace Unicorn::Aux::Input::detail
+namespace Kros::Aux::Input::detail
 {
 	class AccessedImplBase
 	{

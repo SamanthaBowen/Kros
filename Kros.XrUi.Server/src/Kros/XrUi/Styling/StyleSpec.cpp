@@ -1,11 +1,11 @@
 #include "StyleSpec.hpp"
 
-#include "Unicorn/Xr/Widgets/Widget.hpp"
+#include "Kros/XrUi/Widgets/Widget.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Styling;
+using namespace Kros::Utils;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Styling;
 
 StyleSpec::StyleSpec() :
 	mBlock(nullptr)

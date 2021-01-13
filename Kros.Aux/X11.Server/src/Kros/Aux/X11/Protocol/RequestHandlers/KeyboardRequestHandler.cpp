@@ -1,16 +1,16 @@
 #include "KeyboardRequestHandler.hpp"
 
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
-#include "Unicorn/Aux/X11/latin1.hpp"
-#include "Unicorn/Aux/X11/Client.hpp"
-#include "Unicorn/Aux/X11/Server.hpp"
-#include "Unicorn/Aux/X11/LowProtocol/BlobReader.hpp"
+#include "Kros/Aux/X11/latin1.hpp"
+#include "Kros/Aux/X11/Client.hpp"
+#include "Kros/Aux/X11/Server.hpp"
+#include "Kros/Aux/X11/LowProtocol/BlobReader.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::X11;
-using namespace Unicorn::Aux::X11::Protocol;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::X11;
+using namespace Kros::Aux::X11::Protocol;
 
 void KeyboardRequestHandler::Handle(Client &client, const Request &request)
 {
@@ -31,7 +31,7 @@ void KeyboardRequestHandler::Handle(Client &client, const Request &request)
 		}
 	}
 	else
-		throw logic_error("Internal Unicorn Error: Handler screwed up.");
+		throw logic_error("Internal Kros Error: Handler screwed up.");
 }
 
 void KeyboardRequestHandler::HandleXkbUseExtension(Client &client, const Xkb::UseExtension &request)

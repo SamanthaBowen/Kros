@@ -1,17 +1,17 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_Statuses_FramerateStatus_hpp
-#define Unicorn_Sdk_Simulator_Mockups_Statuses_FramerateStatus_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_Statuses_FramerateStatus_hpp
+#define Kros_Sdk_Simulator_Mockups_Statuses_FramerateStatus_hpp
 
-#include <Unicorn/Aux/Graphics/Colors/Color.hpp>
-#include <Unicorn/Xr/Widgets/Containers/Grid2dContainer.hpp>
+#include <Kros/Aux/Graphics/Colors/Color.hpp>
+#include <Kros/XrUi/Widgets/Containers/Grid2dContainer.hpp>
 
 #include "StatusSection.hpp"
 
-namespace Unicorn::Sdk::Simulator::Viewers
+namespace Kros::Sdk::Simulator::Viewers
 {
 	class SimulatorViewer;
 }
 
-namespace Unicorn::Sdk::Simulator::Mockups::Statuses
+namespace Kros::Sdk::Simulator::Mockups::Statuses
 {
 	//! \brief Status section for displaying framerate metrics.
 	class FramerateStatus :
@@ -20,7 +20,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::Statuses
 		public:
 			FramerateStatus(Viewers::SimulatorViewer *viewer);
 		private:
-			std::unique_ptr<Xr::Widgets::Containers::Grid2dContainer> mGrid;
+			std::unique_ptr<XrUi::Widgets::Containers::Grid2dContainer> mGrid;
 	};
 }
 

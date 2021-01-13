@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_Text_utf_hpp
-#define Unicorn_Utils_Text_utf_hpp
+#ifndef Kros_Utils_Text_utf_hpp
+#define Kros_Utils_Text_utf_hpp
 
 #include <config.hpp>
 
@@ -16,7 +16,7 @@
 
 // TODO: Move all text stuff from Utils::Text to just Utils.
 
-namespace Unicorn::Utils::Text
+namespace Kros::Utils::Text
 {
 	class utf8;
 	class utf16;
@@ -25,7 +25,7 @@ namespace Unicorn::Utils::Text
 	// TODO: utf8_view, utf16_view, and utf32_view?
 
 	/*!
-		\ingroup Unicorn_Cpp_Utils
+		\ingroup Kros_Cpp_Utils
 		\brief An explicitly UTF-8 string that can be implicitly converted to other encodings.
 
 		This is the recommended type for all basic text throughout library APIs and program usage.
@@ -631,54 +631,54 @@ namespace Unicorn::Utils::Text
 namespace std
 {
 	template<>
-	struct hash<Unicorn::Utils::Text::utf8>
+	struct hash<Kros::Utils::Text::utf8>
 	{
-		std::size_t operator()(const Unicorn::Utils::Text::utf8 &obj) const
+		std::size_t operator()(const Kros::Utils::Text::utf8 &obj) const
 		{
 			return obj.hash_code();
 		}
 	};
 
 	template<>
-	struct hash<Unicorn::Utils::Text::utf8::text_iterator>
+	struct hash<Kros::Utils::Text::utf8::text_iterator>
 	{
-		std::size_t operator()(const Unicorn::Utils::Text::utf8::text_iterator &obj) const
+		std::size_t operator()(const Kros::Utils::Text::utf8::text_iterator &obj) const
 		{
 			return obj.hash_code();
 		}
 	};
 
 	template<>
-	struct hash<Unicorn::Utils::Text::utf16>
+	struct hash<Kros::Utils::Text::utf16>
 	{
-		std::size_t operator()(const Unicorn::Utils::Text::utf16 &obj) const
+		std::size_t operator()(const Kros::Utils::Text::utf16 &obj) const
 		{
 			return obj.hash_code();
 		}
 	};
 
 	template<>
-	struct hash<Unicorn::Utils::Text::utf16::text_iterator>
+	struct hash<Kros::Utils::Text::utf16::text_iterator>
 	{
-		std::size_t operator()(const Unicorn::Utils::Text::utf16::text_iterator &obj) const
+		std::size_t operator()(const Kros::Utils::Text::utf16::text_iterator &obj) const
 		{
 			return obj.hash_code();
 		}
 	};
 
 	template<>
-	struct hash<Unicorn::Utils::Text::utf32>
+	struct hash<Kros::Utils::Text::utf32>
 	{
-		std::size_t operator()(const Unicorn::Utils::Text::utf32 &obj) const
+		std::size_t operator()(const Kros::Utils::Text::utf32 &obj) const
 		{
 			return obj.hash_code();
 		}
 	};
 
 	template<>
-	struct hash<Unicorn::Utils::Text::utf32::text_iterator>
+	struct hash<Kros::Utils::Text::utf32::text_iterator>
 	{
-		std::size_t operator()(const Unicorn::Utils::Text::utf32::text_iterator &obj) const
+		std::size_t operator()(const Kros::Utils::Text::utf32::text_iterator &obj) const
 		{
 			return obj.hash_code();
 		}

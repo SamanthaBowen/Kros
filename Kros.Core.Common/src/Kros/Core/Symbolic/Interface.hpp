@@ -1,5 +1,5 @@
-#ifndef Unicorn_Core_Symbolic_Interface_hpp
-#define Unicorn_Core_Symbolic_Interface_hpp
+#ifndef Kros_Core_Symbolic_Interface_hpp
+#define Kros_Core_Symbolic_Interface_hpp
 
 #include <limits>
 #include <memory>
@@ -8,10 +8,10 @@
 #include <boost/container/vector.hpp>
 #include <boost/uuid/uuid.hpp>
 
-#include <Unicorn/Utils/Id.hpp>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Id.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

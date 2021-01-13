@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_MovableEntity_hpp
-#define Unicorn_Xr_MovableEntity_hpp
+#ifndef Kros_XrUi_MovableEntity_hpp
+#define Kros_XrUi_MovableEntity_hpp
 
 #include "Entity.hpp"
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	//! \brief Base class of non-Widget entities that can be moved around by the programmer.
 	class MovableEntity :

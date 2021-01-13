@@ -1,43 +1,43 @@
 #include "SimulatorViewer.hpp"
 
-#include <Unicorn/Aux/Geolocation/Measurers/FixedMeasurer.hpp>
+#include <Kros/Aux/Geolocation/Measurers/FixedMeasurer.hpp>
 
-#include <Unicorn/Xr/Geolocation/EarthView.hpp>
-#include <Unicorn/Xr/Geolocation/TrackedEntityMeasurer.hpp>
-#include <Unicorn/Xr/Input/BasicTextInputMethod.hpp>
-#include <Unicorn/Xr/Input/OisKeyboard.hpp>
-#include <Unicorn/Xr/Input/TestKeyboardBehavior.hpp>
-#include <Unicorn/Xr/Input/Actions/Text.hpp>
+#include <Kros/XrUi/Geolocation/EarthView.hpp>
+#include <Kros/XrUi/Geolocation/TrackedEntityMeasurer.hpp>
+#include <Kros/XrUi/Input/BasicTextInputMethod.hpp>
+#include <Kros/XrUi/Input/OisKeyboard.hpp>
+#include <Kros/XrUi/Input/TestKeyboardBehavior.hpp>
+#include <Kros/XrUi/Input/Actions/Text.hpp>
 
-#include "Unicorn/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
+#include "Kros/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
 
 using namespace std;
 using namespace std::chrono_literals;
 using namespace boost::qvm;
 using namespace boost::units;
-using namespace Unicorn::Utils::Geometry;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Geometry;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Aux::Geolocation;
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::Video;
-using namespace Unicorn::Aux::Input;
+using namespace Kros::Aux::Geolocation;
+using namespace Kros::Aux::Media;
+using namespace Kros::Aux::Media::Video;
+using namespace Kros::Aux::Input;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geolocation;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Input;
-using namespace Unicorn::Xr::Input::Skeletons;
-using namespace Unicorn::Xr::Layers;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Containers;
-using namespace Unicorn::Xr::Widgets::Features;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geolocation;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Input;
+using namespace Kros::XrUi::Input::Skeletons;
+using namespace Kros::XrUi::Layers;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Containers;
+using namespace Kros::XrUi::Widgets::Features;
 
-using namespace Unicorn::Sdk::Simulator::Controllers;
-using namespace Unicorn::Sdk::Simulator::Mockups;
-using namespace Unicorn::Sdk::Simulator::Mockups::MediaControl;
-using namespace Unicorn::Sdk::Simulator::Mockups::Orbiting;
-using namespace Unicorn::Sdk::Simulator::Viewers;
+using namespace Kros::Sdk::Simulator::Controllers;
+using namespace Kros::Sdk::Simulator::Mockups;
+using namespace Kros::Sdk::Simulator::Mockups::MediaControl;
+using namespace Kros::Sdk::Simulator::Mockups::Orbiting;
+using namespace Kros::Sdk::Simulator::Viewers;
 
 SimulatorViewer::PrimaryCaretInfo::PrimaryCaretInfo(TextCaret *caret, boost::signals2::scoped_connection rootChangedConnection, boost::signals2::scoped_connection removedConnection) :
 	Caret(caret),

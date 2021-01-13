@@ -1,14 +1,14 @@
-#ifndef Unicorn_Utils_cloneable_hpp
-#define Unicorn_Utils_cloneable_hpp
+#ifndef Kros_Utils_cloneable_hpp
+#define Kros_Utils_cloneable_hpp
 
 #include <memory>
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	// TODO: Free function `T *clone(T ?)`.
 
 	/*!
-		\ingroup Unicorn_Cpp_Utils
+		\ingroup Kros_Cpp_Utils
 		\brief A base class for cloneable polymorphic types.
 
 		\tparam T The derived type.

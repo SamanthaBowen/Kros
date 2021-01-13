@@ -1,7 +1,7 @@
-#ifndef Unicorn_Sdk_Simulator_Controllers_detail_LeapV2Convert_hpp
-#define Unicorn_Sdk_Simulator_Controllers_detail_LeapV2Convert_hpp
+#ifndef Kros_Sdk_Simulator_Controllers_detail_LeapV2Convert_hpp
+#define Kros_Sdk_Simulator_Controllers_detail_LeapV2Convert_hpp
 
-// TODO: Don't have two copies of this file in the Unicorn project.
+// TODO: Don't have two copies of this file in the Kros project.
 // TODO: WARNING: THIS DOES NOT USE UNITS.
 
 #include <boost/qvm/mat.hpp>
@@ -16,9 +16,9 @@
 #include <Leap.h>
 #endif
 
-#include "Unicorn/InternalTools/RemoteSkeleton/Pose.hpp"
+#include "Kros/InternalTools/RemoteSkeleton/Pose.hpp"
 
-#ifndef NO_UNICORN
+#ifndef NO_KROS
 #include <boost/units/systems/si/length.hpp>
 #include <boost/units/systems/si/time.hpp>
 #include <boost/units/systems/si/velocity.hpp>
@@ -30,7 +30,7 @@ enum class Handedness
 	RightHanded
 };
 
-using Length = Unicorn::InternalTools::RemoteSkeleton::Pose::Length;
+using Length = Kros::InternalTools::RemoteSkeleton::Pose::Length;
 
 inline boost::qvm::mat<double, 4, 4> ToBoostQvm(const Leap::Matrix &leap)
 {
@@ -49,7 +49,7 @@ inline boost::qvm::mat<double, 4, 4> ToBoostQvm(const Leap::Matrix &leap)
 
 inline Length FromLeapToXrLength(float leap)
 {
-	#ifndef NO_UNICORN
+	#ifndef NO_KROS
 	return
 		Length
 		(
@@ -60,7 +60,7 @@ inline Length FromLeapToXrLength(float leap)
 	#endif
 }
 
-#ifndef NO_UNICORN
+#ifndef NO_KROS
 inline boost::units::quantity<boost::units::si::velocity> FromLeapToXrVelocity(float leap)
 {
 	return
@@ -83,7 +83,7 @@ ToXrPosition(const Leap::Vector &leap)
 		};
 }
 
-#ifndef NO_UNICORN
+#ifndef NO_KROS
 inline
 boost::qvm::vec<boost::units::quantity<boost::units::si::velocity>, 3>
 ToXrVelocity(const Leap::Vector &leap)

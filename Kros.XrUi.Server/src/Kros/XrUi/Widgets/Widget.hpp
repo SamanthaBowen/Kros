@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Widgets_Widget
-#define Unicorn_Xr_Widgets_Widget
+#ifndef Kros_XrUi_Widgets_Widget
+#define Kros_XrUi_Widgets_Widget
 
 #include <memory>
 #include <optional>
@@ -9,14 +9,14 @@
 #include <boost/qvm/vec.hpp>
 #include <boost/signals2/signal.hpp>
 
-#include <Unicorn/Utils/array_view.hpp>
+#include <Kros/Utils/array_view.hpp>
 
-#include "Unicorn/Xr/SizeConstraints.hpp"
-#include "Unicorn/Xr/StylableEntity.hpp"
-#include "Unicorn/Xr/detail/Parts/WireCube.hpp"
-#include "Unicorn/Xr/Styling/StylePseudoTag.hpp"
+#include "Kros/XrUi/SizeConstraints.hpp"
+#include "Kros/XrUi/StylableEntity.hpp"
+#include "Kros/XrUi/detail/Parts/WireCube.hpp"
+#include "Kros/XrUi/Styling/StylePseudoTag.hpp"
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	namespace Gestures
 	{
@@ -257,8 +257,8 @@ namespace Unicorn::Xr
 				int mTouchCount;
 				int mGrabCount;
 
-				std::unique_ptr<Xr::detail::Parts::WireCube> mDebugSizeBox;
-				std::unique_ptr<Xr::detail::Parts::WireCube> mDebugSizeMinimumBox;
+				std::unique_ptr<XrUi::detail::Parts::WireCube> mDebugSizeBox;
+				std::unique_ptr<XrUi::detail::Parts::WireCube> mDebugSizeMinimumBox;
 
 				using Entity::SetGestureBoundingBox;
 

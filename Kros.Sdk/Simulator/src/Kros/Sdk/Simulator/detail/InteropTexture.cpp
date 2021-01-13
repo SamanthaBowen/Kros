@@ -4,7 +4,7 @@
 #include <OgreGL3PlusTexture.h>
 
 using namespace std;
-using namespace Unicorn::Sdk::Simulator::detail;
+using namespace Kros::Sdk::Simulator::detail;
 
 InteropTexture::InteropTexture() :
 	mOgreTexture(nullptr),
@@ -66,7 +66,7 @@ InteropTexture::InteropTexture(shared_ptr<Ogre::Texture> &&ogreTexture) :
 		*mOcvMat = cv::ogl::mapGLBuffer(*mOglBuffer, cv::AccessFlag::ACCESS_WRITE);
 	}
 	else
-		throw runtime_error("Unicorn Simulator must be started using OpenGL 3+.");
+		throw runtime_error("Kros Simulator must be started using OpenGL 3+.");
 }
 
 InteropTexture::~InteropTexture()

@@ -1,7 +1,7 @@
 #include "UndoRedoHistory.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Editing;
+using namespace Kros::Aux::Editing;
 
 void UndoRedoHistory::Do(unique_ptr<Delta> &&delta)
 {

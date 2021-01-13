@@ -1,10 +1,10 @@
-#ifndef Unicorn_Utils_equatable_hpp
-#define Unicorn_Utils_equatable_hpp
+#ifndef Kros_Utils_equatable_hpp
+#define Kros_Utils_equatable_hpp
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	/*!
-		\ingroup Unicorn_Cpp_Utils
+		\ingroup Kros_Cpp_Utils
 		\brief A base class for equality comparable and hashable polymorphic types.
 
 		\tparam T The derived type.
@@ -59,9 +59,9 @@ namespace Unicorn::Utils
 namespace std
 {
 	template<typename T>
-	struct hash<Unicorn::Utils::equatable<T>>
+	struct hash<Kros::Utils::equatable<T>>
 	{
-		std::size_t operator()(const Unicorn::Utils::equatable<T> &obj) const
+		std::size_t operator()(const Kros::Utils::equatable<T> &obj) const
 		{
 			return obj.hash_code();
 		}

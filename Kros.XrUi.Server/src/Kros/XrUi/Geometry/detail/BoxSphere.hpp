@@ -1,10 +1,10 @@
-#ifndef Unicorn_Xr_Geometry_detail_BoxSphere_hpp
-#define Unicorn_Xr_Geometry_detail_BoxSphere_hpp
+#ifndef Kros_XrUi_Geometry_detail_BoxSphere_hpp
+#define Kros_XrUi_Geometry_detail_BoxSphere_hpp
 
 #include "../Box.hpp"
 #include "../Sphere.hpp"
 
-namespace Unicorn::Xr::Geometry::detail
+namespace Kros::XrUi::Geometry::detail
 {
 	template <int I>
 	inline bool BoxSphereContainmentCheck(const boost::qvm::vec<Length, 3> &boxHalfSize, const Sphere &sphere)

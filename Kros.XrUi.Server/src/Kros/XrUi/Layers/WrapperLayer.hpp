@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Layers_WrapperLayer_hpp
-#define Unicorn_Xr_Layers_WrapperLayer_hpp
+#ifndef Kros_XrUi_Layers_WrapperLayer_hpp
+#define Kros_XrUi_Layers_WrapperLayer_hpp
 
-#include <Unicorn/Aux/Graphics/Colors/Color.hpp>
+#include <Kros/Aux/Graphics/Colors/Color.hpp>
 
-#include "Unicorn/Xr/Layer.hpp"
+#include "Kros/XrUi/Layer.hpp"
 
-namespace Unicorn::Xr::Layers
+namespace Kros::XrUi::Layers
 {
 	/*!
 		\brief A wrapper for an inner Layer that can be changed at runtime.

@@ -1,13 +1,13 @@
-#ifndef Unicorn_Aux_Input_Path_hpp
-#define Unicorn_Aux_Input_Path_hpp
+#ifndef Kros_Aux_Input_Path_hpp
+#define Kros_Aux_Input_Path_hpp
 
 #include <algorithm>
 #include <vector>
-#include <Unicorn/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
 
 #include "Component.hpp"
 
-namespace Unicorn::Aux::Input
+namespace Kros::Aux::Input
 {
 	/*!
 		\brief A chain of Components used to access values within a Controller.
@@ -504,9 +504,9 @@ namespace Unicorn::Aux::Input
 namespace std
 {
 	template <typename T>
-	struct hash<Unicorn::Aux::Input::Path<T>>
+	struct hash<Kros::Aux::Input::Path<T>>
 	{
-		size_t operator()(const Unicorn::Aux::Input::Path<T> &obj) const
+		size_t operator()(const Kros::Aux::Input::Path<T> &obj) const
 		{
 			return obj.hash_code();
 		}

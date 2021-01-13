@@ -1,13 +1,13 @@
-#ifndef Unicorn_Xr_Input_Skeletons_HandSurface_hpp
-#define Unicorn_Xr_Input_Skeletons_HandSurface_hpp
+#ifndef Kros_XrUi_Input_Skeletons_HandSurface_hpp
+#define Kros_XrUi_Input_Skeletons_HandSurface_hpp
 
 #include <memory>
-#include <Unicorn/Aux/Input/Variable.hpp>
+#include <Kros/Aux/Input/Variable.hpp>
 
-#include "Unicorn/Xr/Geometry/Quantities.hpp"
+#include "Kros/XrUi/Geometry/Quantities.hpp"
 #include "EndSite.hpp"
 
-namespace Unicorn::Xr::Input::Skeletons
+namespace Kros::XrUi::Input::Skeletons
 {
 	//! \brief Represents a surface of a Hand.
 	class HandSurface

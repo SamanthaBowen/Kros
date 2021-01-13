@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Widgets_TestWidget_hpp
-#define Unicorn_Xr_Widgets_TestWidget_hpp
+#ifndef Kros_XrUi_Widgets_TestWidget_hpp
+#define Kros_XrUi_Widgets_TestWidget_hpp
 
 #include <memory>
 
-#include "Unicorn/Xr/detail/Parts/Cube.hpp"
+#include "Kros/XrUi/detail/Parts/Cube.hpp"
 #include "Widget.hpp"
 
-namespace Unicorn::Xr::Widgets
+namespace Kros::XrUi::Widgets
 {
 	class TestWidget :
 		public Widget
@@ -16,7 +16,7 @@ namespace Unicorn::Xr::Widgets
 		protected:
 			virtual void HandleThemeChanged() override;
 		private:
-			std::unique_ptr<Xr::detail::Parts::Cube> mCube;
+			std::unique_ptr<XrUi::detail::Parts::Cube> mCube;
 			bool mIsHighlighted;
 
 			virtual bool GetPointingTargetableImpl() const override;

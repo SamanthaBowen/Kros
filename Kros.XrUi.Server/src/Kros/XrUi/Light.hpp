@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Light_hpp
-#define Unicorn_Xr_Light_hpp
+#ifndef Kros_XrUi_Light_hpp
+#define Kros_XrUi_Light_hpp
 
 #include "MovableEntity.hpp"
 
@@ -8,7 +8,7 @@ namespace Ogre
 	class Light;
 }
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	/*!
 		\brief Programmer controlled virtual light.

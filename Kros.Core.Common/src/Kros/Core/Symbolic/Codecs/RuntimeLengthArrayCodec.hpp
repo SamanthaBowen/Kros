@@ -1,5 +1,5 @@
-#ifndef Unicorn_Core_Symbolic_Codecs_RuntimeLengthArrayCodec_hpp
-#define Unicorn_Core_Symbolic_Codecs_RuntimeLengthArrayCodec_hpp
+#ifndef Kros_Core_Symbolic_Codecs_RuntimeLengthArrayCodec_hpp
+#define Kros_Core_Symbolic_Codecs_RuntimeLengthArrayCodec_hpp
 
 #include <array>
 #include <utility>
@@ -7,7 +7,7 @@
 
 #include <boost/any.hpp>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

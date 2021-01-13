@@ -1,9 +1,9 @@
 #include "Frame.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::Video;
+using namespace Kros::Utils;
+using namespace Kros::Aux::Media;
+using namespace Kros::Aux::Media::Video;
 
 Frame::Frame(const poly_flyweight<Format> &format) :
 	mFormat(format)

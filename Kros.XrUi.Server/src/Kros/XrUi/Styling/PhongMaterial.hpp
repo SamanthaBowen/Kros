@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Styling_PhongMaterial_hpp
-#define Unicorn_Xr_Styling_PhongMaterial_hpp
+#ifndef Kros_XrUi_Styling_PhongMaterial_hpp
+#define Kros_XrUi_Styling_PhongMaterial_hpp
 
-#include <Unicorn/Utils/Hash/hash.hpp>
-#include <Unicorn/Aux/Graphics/Colors/Color.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
+#include <Kros/Aux/Graphics/Colors/Color.hpp>
 
 #include "Material.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	//! \brief A Material that uses the Phong lighting model.
 	class PhongMaterial final :
@@ -180,9 +180,9 @@ namespace Unicorn::Xr::Styling
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Xr::Styling::PhongMaterial>
+	struct hash<Kros::XrUi::Styling::PhongMaterial>
 	{
-		size_t operator ()(const Unicorn::Xr::Styling::PhongMaterial &obj) const
+		size_t operator ()(const Kros::XrUi::Styling::PhongMaterial &obj) const
 		{
 			return obj.hash_code();
 		}

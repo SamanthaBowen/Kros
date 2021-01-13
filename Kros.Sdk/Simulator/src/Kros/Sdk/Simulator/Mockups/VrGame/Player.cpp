@@ -5,9 +5,9 @@
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
-using namespace Unicorn::Utils::Geometry;
+using namespace Kros::Utils::Geometry;
 
-using namespace Unicorn::Sdk::Simulator::Mockups::VrGame;
+using namespace Kros::Sdk::Simulator::Mockups::VrGame;
 
 Player::Player(World *world) :
 	mWorld(world),

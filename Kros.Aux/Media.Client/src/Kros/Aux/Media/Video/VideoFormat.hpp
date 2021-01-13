@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_Media_Video_VideoFormat_hpp
-#define Unicorn_Aux_Media_Video_VideoFormat_hpp
+#ifndef Kros_Aux_Media_Video_VideoFormat_hpp
+#define Kros_Aux_Media_Video_VideoFormat_hpp
 
-#include "Unicorn/Aux/Media/StreamFormat.hpp"
-#include "Unicorn/Aux/Media/InitialStreamFormat.hpp"
+#include "Kros/Aux/Media/StreamFormat.hpp"
+#include "Kros/Aux/Media/InitialStreamFormat.hpp"
 #include "VideoEncoding.hpp"
 
-namespace Unicorn::Aux::Media::Video
+namespace Kros::Aux::Media::Video
 {
 	//! \brief Base class of StreamFormats for video.
 	class VideoFormat :

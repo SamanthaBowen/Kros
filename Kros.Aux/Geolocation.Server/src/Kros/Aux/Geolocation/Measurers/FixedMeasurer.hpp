@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_Geolocation_Measurers_FixedMeasurer_hpp
-#define Unicorn_Aux_Geolocation_Measurers_FixedMeasurer_hpp
+#ifndef Kros_Aux_Geolocation_Measurers_FixedMeasurer_hpp
+#define Kros_Aux_Geolocation_Measurers_FixedMeasurer_hpp
 
 #include <memory>
 
 #include "../Measurer.hpp"
 
-namespace Unicorn::Aux::Geolocation
+namespace Kros::Aux::Geolocation
 {
 	/*!
 		\brief A Measurer that returns a manually set Geolocation mesurement.

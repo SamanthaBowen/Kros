@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_GeometryShaderStage_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_GeometryShaderStage_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_GeometryShaderStage_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_GeometryShaderStage_hpp
 
 #include "../ShaderStage.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

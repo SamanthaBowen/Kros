@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Media_BufferPoolImpl_hpp
-#define Unicorn_Aux_Media_BufferPoolImpl_hpp
+#ifndef Kros_Aux_Media_BufferPoolImpl_hpp
+#define Kros_Aux_Media_BufferPoolImpl_hpp
 
 #include <atomic>
 #include <shared_mutex>
@@ -7,7 +7,7 @@
 
 #include <boost/lockfree/queue.hpp>
 
-namespace Unicorn::Aux::Media::detail
+namespace Kros::Aux::Media::detail
 {
 	// TODO: Use Utils::object_pool.
 

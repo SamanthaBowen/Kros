@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Text;
 
-using Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp;
+using Kros.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp;
 
-namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Generators
+namespace Kros.InternalTools.Aux.X11.ProtoXmlToCpp.Generators
 {
 	public abstract class SourceFileGenerator
 	{

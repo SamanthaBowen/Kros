@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Sources_AdapterSource_hpp
-#define Unicorn_Xr_Sources_AdapterSource_hpp
+#ifndef Kros_XrUi_Sources_AdapterSource_hpp
+#define Kros_XrUi_Sources_AdapterSource_hpp
 
 #include <functional>
 #include <type_traits>
 
 #include "Source.hpp"
 
-namespace Unicorn::Xr::Sources
+namespace Kros::XrUi::Sources
 {
 	// TODO: Do not type erase inner source.
 	//! \brief A Source that converts values between this Source's user and an another Source.

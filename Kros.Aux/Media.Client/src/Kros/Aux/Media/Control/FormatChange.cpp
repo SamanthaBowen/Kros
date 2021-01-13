@@ -1,11 +1,11 @@
 #include "FormatChange.hpp"
 
-#include "Unicorn/Aux/Media/InitialStreamFormat.hpp"
+#include "Kros/Aux/Media/InitialStreamFormat.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::Control;
+using namespace Kros::Utils;
+using namespace Kros::Aux::Media;
+using namespace Kros::Aux::Media::Control;
 
 FormatChange::FormatChange() :
 	mStreamFormat(InitialStreamFormat())

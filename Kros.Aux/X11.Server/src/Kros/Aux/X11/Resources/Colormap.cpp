@@ -1,7 +1,7 @@
 #include "Colormap.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::X11;
+using namespace Kros::Aux::X11;
 
 Colormap::Colormap(uint32_t id, Screen *screen, Visual *visual) :
 	Resource(id),

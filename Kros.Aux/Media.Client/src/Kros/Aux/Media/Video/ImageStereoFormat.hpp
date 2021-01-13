@@ -1,16 +1,16 @@
-#ifndef Unicorn_Aux_Media_Video_ImageStereoFormat_hpp
-#define Unicorn_Aux_Media_Video_ImageStereoFormat_hpp
+#ifndef Kros_Aux_Media_Video_ImageStereoFormat_hpp
+#define Kros_Aux_Media_Video_ImageStereoFormat_hpp
 
 #include <map>
 #include <vector>
 #include <boost/qvm/vec.hpp>
-#include <Unicorn/Utils/enum_set.hpp>
-#include <Unicorn/Utils/Slicing/slice.hpp>
+#include <Kros/Utils/enum_set.hpp>
+#include <Kros/Utils/Slicing/slice.hpp>
 
 #include "StereoChannel.hpp"
 #include "ImageStereoEncoding.hpp"
 
-namespace Unicorn::Aux::Media::Video
+namespace Kros::Aux::Media::Video
 {
 	//! \brief Mappings from image slices to subimages for each stereo channel.
 	class ImageStereoFormat
@@ -88,9 +88,9 @@ namespace Unicorn::Aux::Media::Video
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Aux::Media::Video::ImageStereoFormat>
+	struct hash<Kros::Aux::Media::Video::ImageStereoFormat>
 	{
-		inline size_t operator ()(const Unicorn::Aux::Media::Video::ImageStereoFormat & obj)
+		inline size_t operator ()(const Kros::Aux::Media::Video::ImageStereoFormat & obj)
 		{
 			return obj.hash_code();
 		}

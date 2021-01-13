@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_detail_Libraries
-#define Unicorn_Aux_Graphics_OpenGl_detail_Libraries
+#ifndef Kros_Aux_Graphics_OpenGl_detail_Libraries
+#define Kros_Aux_Graphics_OpenGl_detail_Libraries
 
 #include <dlfcn.h>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

@@ -1,11 +1,11 @@
-#ifndef Unicorn_Utils_Text_detail_Icu_WrapperCodepointIterator_hpp
-#define Unicorn_Utils_Text_detail_Icu_WrapperCodepointIterator_hpp
+#ifndef Kros_Utils_Text_detail_Icu_WrapperCodepointIterator_hpp
+#define Kros_Utils_Text_detail_Icu_WrapperCodepointIterator_hpp
 
 #include <unicode/chariter.h>
-#include <Unicorn/Utils/Hash/hash.hpp>
-#include <Unicorn/Utils/Text/segment_type.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Text/segment_type.hpp>
 
-namespace Unicorn::Utils::Text::detail::Icu
+namespace Kros::Utils::Text::detail::Icu
 {
 	template <typename TextIterator>
 	class WrapperCodepointIterator :
@@ -224,7 +224,7 @@ namespace Unicorn::Utils::Text::detail::Icu
 				return pos = end + delta;
 		}
 
-		throw std::invalid_argument("Internal Unicorn Error: Invalid Enum Value");
+		throw std::invalid_argument("Internal Kros Error: Invalid Enum Value");
 	}
 
 	template <typename TextIterator>
@@ -246,51 +246,51 @@ namespace Unicorn::Utils::Text::detail::Icu
 	template <typename TextIterator>
 	char16_t WrapperCodepointIterator<TextIterator>::first()
 	{
-		throw std::logic_error("Internal Unicorn Error: ICU is obsessed with UTF-16.");
+		throw std::logic_error("Internal Kros Error: ICU is obsessed with UTF-16.");
 	}
 
 	template <typename TextIterator>
 	char16_t WrapperCodepointIterator<TextIterator>::last()
 	{
-		throw std::logic_error("Internal Unicorn Error: ICU is obsessed with UTF-16.");
+		throw std::logic_error("Internal Kros Error: ICU is obsessed with UTF-16.");
 	}
 
 	template <typename TextIterator>
 	char16_t WrapperCodepointIterator<TextIterator>::setIndex(int32_t index)
 	{
-		//throw std::logic_error("Internal Unicorn Error: ICU is obsessed with UTF-16.");
+		//throw std::logic_error("Internal Kros Error: ICU is obsessed with UTF-16.");
 		return char16_t(setIndex32(index));
 	}
 
 	template <typename TextIterator>
 	char16_t WrapperCodepointIterator<TextIterator>::current() const
 	{
-		throw std::logic_error("Internal Unicorn Error: ICU is obsessed with UTF-16.");
+		throw std::logic_error("Internal Kros Error: ICU is obsessed with UTF-16.");
 	}
 
 	template <typename TextIterator>
 	char16_t WrapperCodepointIterator<TextIterator>::next()
 	{
-		throw std::logic_error("Internal Unicorn Error: ICU is obsessed with UTF-16.");
+		throw std::logic_error("Internal Kros Error: ICU is obsessed with UTF-16.");
 	}
 
 	template <typename TextIterator>
 	char16_t WrapperCodepointIterator<TextIterator>::nextPostInc()
 	{
-		//throw std::logic_error("Internal Unicorn Error: ICU is obsessed with UTF-16.");
+		//throw std::logic_error("Internal Kros Error: ICU is obsessed with UTF-16.");
 		return char16_t(next32PostInc());
 	}
 
 	template <typename TextIterator>
 	char16_t WrapperCodepointIterator<TextIterator>::previous()
 	{
-		throw std::logic_error("Internal Unicorn Error: ICU is obsessed with UTF-16.");
+		throw std::logic_error("Internal Kros Error: ICU is obsessed with UTF-16.");
 	}
 
 	template <typename TextIterator>
 	int32_t WrapperCodepointIterator<TextIterator>::move(int32_t delta, icu::CharacterIterator::EOrigin origin)
 	{
-		throw std::logic_error("Internal Unicorn Error: ICU is obsessed with UTF-16.");
+		throw std::logic_error("Internal Kros Error: ICU is obsessed with UTF-16.");
 	}
 }
 

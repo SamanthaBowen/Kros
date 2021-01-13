@@ -1,11 +1,11 @@
-#ifndef Unicorn_Utils_Posix_PosixError_hpp
-#define Unicorn_Utils_Posix_PosixError_hpp
+#ifndef Kros_Utils_Posix_PosixError_hpp
+#define Kros_Utils_Posix_PosixError_hpp
 
 #include <memory>
 #include <stdexcept>
 #include <system_error>
 
-namespace Unicorn::Utils::Posix
+namespace Kros::Utils::Posix
 {
 	namespace detail
 	{

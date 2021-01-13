@@ -1,215 +1,215 @@
 /*!
-	\namespace Unicorn
-	\brief Unicorn Operating System Libraries
+	\namespace Kros
+	\brief Kros Operating System Libraries
 */
 	/*!
-		\namespace Unicorn::Utils
+		\namespace Kros::Utils
 		\brief C++ Utilities
 	*/
 		/*!
-			\namespace Unicorn::Utils::Text
+			\namespace Kros::Utils::Text
 			\brief UTF %Text and Advanced %Text Iteration
 		*/
 	/*!
-		\namespace Unicorn::Aux
-		\ingroup Unicorn_Aux
+		\namespace Kros::Aux
+		\ingroup Kros_Aux
 		\brief Auxiliary Services
 	*/
 		/*!
-			\namespace Unicorn::Aux::Clipboards
-			\ingroup Unicorn_Aux Unicorn_Aux_Clipboards
+			\namespace Kros::Aux::Clipboards
+			\ingroup Kros_Aux Kros_Aux_Clipboards
 			\brief %Clipboard Service
 		*/
 		/*!
-			\namespace Unicorn::Aux::Geolocation
-			\ingroup Unicorn_Aux Unicorn_Aux_Geolocation
+			\namespace Kros::Aux::Geolocation
+			\ingroup Kros_Aux Kros_Aux_Geolocation
 			\brief %Geolocation Service
 		*/
 		/*!
-			\namespace Unicorn::Aux::Graphics::Colors
-			\ingroup Unicorn_Aux Unicorn_Aux_Graphics_Colors
+			\namespace Kros::Aux::Graphics::Colors
+			\ingroup Kros_Aux Kros_Aux_Graphics_Colors
 			\brief Graphics %Colors Service
 		*/
 		/*!
-			\namespace Unicorn::Aux::Input
-			\ingroup Unicorn_Aux Unicorn_Aux_Input
+			\namespace Kros::Aux::Input
+			\ingroup Kros_Aux Kros_Aux_Input
 			\brief User %Input Service
 		*/
 			/*!
-				\namespace Unicorn::Aux::Input::Components
-				\ingroup Unicorn_Aux Unicorn_Aux_Input
+				\namespace Kros::Aux::Input::Components
+				\ingroup Kros_Aux Kros_Aux_Input
 				\brief %Components
 			*/
 		/*!
-			\namespace Unicorn::Aux::Media
-			\ingroup Unicorn_Aux Unicorn_Aux_Media
+			\namespace Kros::Aux::Media
+			\ingroup Kros_Aux Kros_Aux_Media
 			\brief %Media Streaming Service
 		*/
 			/*!
-				\namespace Unicorn::Aux::Media::Control
-				\ingroup Unicorn_Aux Unicorn_Aux_Media
+				\namespace Kros::Aux::Media::Control
+				\ingroup Kros_Aux Kros_Aux_Media
 				\brief %Control Element
 			*/
 			/*!
-				\namespace Unicorn::Aux::Media::Filters
-				\ingroup Unicorn_Aux Unicorn_Aux_Media
+				\namespace Kros::Aux::Media::Filters
+				\ingroup Kros_Aux Kros_Aux_Media
 				\brief General Filter Types
 			*/
 			/*!
-				\namespace Unicorn::Aux::Media::Nodes
-				\ingroup Unicorn_Aux Unicorn_Aux_Media
+				\namespace Kros::Aux::Media::Nodes
+				\ingroup Kros_Aux Kros_Aux_Media
 				\brief General Nodes Types
 			*/
 			/*!
-				\namespace Unicorn::Aux::Media::Sinks
-				\ingroup Unicorn_Aux Unicorn_Aux_Media
+				\namespace Kros::Aux::Media::Sinks
+				\ingroup Kros_Aux Kros_Aux_Media
 				\brief General Sink Types
 			*/
 			/*!
-				\namespace Unicorn::Aux::Media::Sources
-				\ingroup Unicorn_Aux Unicorn_Aux_Media
+				\namespace Kros::Aux::Media::Sources
+				\ingroup Kros_Aux Kros_Aux_Media
 				\brief General Source Types
 			*/
 			/*!
-				\namespace Unicorn::Aux::Media::Video
-				\ingroup Unicorn_Aux Unicorn_Aux_Media
+				\namespace Kros::Aux::Media::Video
+				\ingroup Kros_Aux Kros_Aux_Media
 				\brief %Video Element
 			*/
 				/*!
-					\namespace Unicorn::Aux::Media::Video::Codecs
-					\ingroup Unicorn_Aux Unicorn_Aux_Media
+					\namespace Kros::Aux::Media::Video::Codecs
+					\ingroup Kros_Aux Kros_Aux_Media
 					\brief Codec Filter Types
 				*/
 				/*!
-					\namespace Unicorn::Aux::Media::Video::Filters
-					\ingroup Unicorn_Aux Unicorn_Aux_Media
+					\namespace Kros::Aux::Media::Video::Filters
+					\ingroup Kros_Aux Kros_Aux_Media
 					\brief Miscellaneous Filter Types
 				*/
 				/*!
-					\namespace Unicorn::Aux::Media::Video::Nodes
-					\ingroup Unicorn_Aux Unicorn_Aux_Media
+					\namespace Kros::Aux::Media::Video::Nodes
+					\ingroup Kros_Aux Kros_Aux_Media
 					\brief Miscellaneous Node Types
 				*/
 				/*!
-					\namespace Unicorn::Aux::Media::Video::Optics
-					\ingroup Unicorn_Aux Unicorn_Aux_Media
+					\namespace Kros::Aux::Media::Video::Optics
+					\ingroup Kros_Aux Kros_Aux_Media
 					\brief %Optics Information Types
 				*/
 	/*!
-		\namespace Unicorn::Xr
-		\ingroup Unicorn_Xr
+		\namespace Kros::XrUi
+		\ingroup Kros_XrUi
 		\brief XR User Interface Service
 	*/
 		/*!
-			\namespace Unicorn::Xr::Geometry
-			\ingroup Unicorn_Xr
+			\namespace Kros::XrUi::Geometry
+			\ingroup Kros_XrUi
 			\brief %Geometry Types
 		*/
 		/*!
-			\namespace Unicorn::Xr::Gestures
-			\ingroup Unicorn_Xr
+			\namespace Kros::XrUi::Gestures
+			\ingroup Kros_XrUi
 			\brief %Gesture Types
 		*/
 		/*!
-			\namespace Unicorn::Xr::Input
-			\ingroup Unicorn_Xr
+			\namespace Kros::XrUi::Input
+			\ingroup Kros_XrUi
 			\brief %Input Methods and Controllers
 		*/
 			/*!
-				\namespace Unicorn::Xr::Input::Actions
-				\ingroup Unicorn_Xr
+				\namespace Kros::XrUi::Input::Actions
+				\ingroup Kros_XrUi
 				\brief %Action Types
 			*/
 				/*!
-					\namespace Unicorn::Xr::Input::Actions::Text
+					\namespace Kros::XrUi::Input::Actions::Text
 					\brief %Text %Action Types
 				*/
 					/*!
-						\namespace Unicorn::Xr::Input::Actions::Text::Caret
+						\namespace Kros::XrUi::Input::Actions::Text::Caret
 						\brief %Text Caret %Action Types
 					*/
 			/*!
-				\namespace Unicorn::Xr::Input::Skeletons
-				\ingroup Unicorn_Xr
+				\namespace Kros::XrUi::Input::Skeletons
+				\ingroup Kros_XrUi
 				\brief %Skeleton %Input
 			*/
 		/*!
-			\namespace Unicorn::Xr::Layers
-			\ingroup Unicorn_Xr
+			\namespace Kros::XrUi::Layers
+			\ingroup Kros_XrUi
 			\brief %Layer Types
 		*/
 		/*!
-			\namespace Unicorn::Xr::Reference
-			\ingroup Unicorn_Xr
+			\namespace Kros::XrUi::Reference
+			\ingroup Kros_XrUi
 			\brief %Reference Values and Test Entities
 		*/
 		/*!
-			\namespace Unicorn::Xr::Sources
-			\ingroup Unicorn_Xr
+			\namespace Kros::XrUi::Sources
+			\ingroup Kros_XrUi
 			\brief Mutable Value Source Types
 		*/
 		/*!
-			\namespace Unicorn::Xr::Styling
-			\ingroup Unicorn_Xr
+			\namespace Kros::XrUi::Styling
+			\ingroup Kros_XrUi
 			\brief CSS-Inspired %Style System
 		*/
 		/*!
-			\namespace Unicorn::Xr::Widgets
-			\ingroup Unicorn_Xr
+			\namespace Kros::XrUi::Widgets
+			\ingroup Kros_XrUi
 			\brief \ref Widget Types
 		*/
 			/*!
-				\namespace Unicorn::Xr::Widgets::Containers
-				\ingroup Unicorn_Xr
+				\namespace Kros::XrUi::Widgets::Containers
+				\ingroup Kros_XrUi
 				\brief \ref Container Types
 			*/
 			/*!
-				\namespace Unicorn::Xr::Widgets::Features
-				\ingroup Unicorn_Xr
+				\namespace Kros::XrUi::Widgets::Features
+				\ingroup Kros_XrUi
 				\brief \ref Feature Types
 			*/
 	/*!
-		\namespace Unicorn::Sdk::Simulator
-		\ingroup Unicorn_Sdk_Simulator
+		\namespace Kros::Sdk::Simulator
+		\ingroup Kros_Sdk_Simulator
 		\brief SDK Simulator
 	*/
 		/*!
-			\namespace Unicorn::Sdk::Simulator::Actions
-			\ingroup Unicorn_Sdk_Simulator
+			\namespace Kros::Sdk::Simulator::Actions
+			\ingroup Kros_Sdk_Simulator
 			\brief Action Types
 		*/
 		/*!
-			\namespace Unicorn::Sdk::Simulator::Controllers
-			\ingroup Unicorn_Sdk_Simulator
+			\namespace Kros::Sdk::Simulator::Controllers
+			\ingroup Kros_Sdk_Simulator
 			\brief %Input controller types.
 		*/
 		/*!
-			\namespace Unicorn::Sdk::Simulator::Mockups
-			\ingroup Unicorn_Sdk_Simulator
+			\namespace Kros::Sdk::Simulator::Mockups
+			\ingroup Kros_Sdk_Simulator
 			\brief Mockup interface manager and applications.
 		*/
 			/*!
-				\namespace Unicorn::Sdk::Simulator::Mockups::Activities
-				\ingroup Unicorn_Sdk_Simulator
+				\namespace Kros::Sdk::Simulator::Mockups::Activities
+				\ingroup Kros_Sdk_Simulator
 				\brief Mockup Activities.
 			*/
 			/*!
-				\namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
-				\ingroup Unicorn_Sdk_Simulator
+				\namespace Kros::Sdk::Simulator::Mockups::Orbiting
+				\ingroup Kros_Sdk_Simulator
 				\brief Station orbiting.
 			*/
 			/*!
-				\namespace Unicorn::Sdk::Simulator::Mockups::Statuses
-				\ingroup Unicorn_Sdk_Simulator
+				\namespace Kros::Sdk::Simulator::Mockups::Statuses
+				\ingroup Kros_Sdk_Simulator
 				\brief Mockup StatusSections.
 			*/
 		/*!
-			\namespace Unicorn::Sdk::Simulator::Reference
-			\ingroup Unicorn_Sdk_Simulator
+			\namespace Kros::Sdk::Simulator::Reference
+			\ingroup Kros_Sdk_Simulator
 			\brief %Reference values.
 		*/
 		/*!
-			\namespace Unicorn::Sdk::Simulator::Viewers
-			\ingroup Unicorn_Sdk_Simulator
+			\namespace Kros::Sdk::Simulator::Viewers
+			\ingroup Kros_Sdk_Simulator
 			\brief Viewer types.
 		*/

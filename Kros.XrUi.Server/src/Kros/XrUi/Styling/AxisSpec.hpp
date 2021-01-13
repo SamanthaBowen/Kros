@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Styling_AxisSpec_hpp
-#define Unicorn_Xr_Styling_AxisSpec_hpp
+#ifndef Kros_XrUi_Styling_AxisSpec_hpp
+#define Kros_XrUi_Styling_AxisSpec_hpp
 
 #include <variant>
 
 #include "Flow.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	enum class LogicalAxis :
 		uint8_t

@@ -5,10 +5,10 @@
 using namespace std;
 using namespace std::placeholders;
 using namespace boost::qvm;
-using namespace Unicorn::Aux::Input;
+using namespace Kros::Aux::Input;
 
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Input::Skeletons;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Input::Skeletons;
 
 Joint::Joint() :
 	mBone(nullptr),

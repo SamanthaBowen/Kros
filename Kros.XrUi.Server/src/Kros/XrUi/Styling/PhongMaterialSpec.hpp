@@ -1,10 +1,10 @@
-#ifndef Unicorn_Xr_Styling_PhongMaterialSpec_hpp
-#define Unicorn_Xr_Styling_PhongMaterialSpec_hpp
+#ifndef Kros_XrUi_Styling_PhongMaterialSpec_hpp
+#define Kros_XrUi_Styling_PhongMaterialSpec_hpp
 
 #include "ColoraSpec.hpp"
 #include "PhongMaterial.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	enum class SpecularShininessSpecOption
 	{

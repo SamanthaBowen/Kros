@@ -1,12 +1,12 @@
-#ifndef Unicorn_Aux_X11_Protocol_RequestHandler_hpp
-#define Unicorn_Aux_X11_Protocol_RequestHandler_hpp
+#ifndef Kros_Aux_X11_Protocol_RequestHandler_hpp
+#define Kros_Aux_X11_Protocol_RequestHandler_hpp
 
 #include <memory>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
 #include "Request.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

@@ -1,9 +1,9 @@
-#ifndef Unicorn_Core_Symbolic_detail_RemoteFunctionImpl_hpp
-#define Unicorn_Core_Symbolic_detail_RemoteFunctionImpl_hpp
+#ifndef Kros_Core_Symbolic_detail_RemoteFunctionImpl_hpp
+#define Kros_Core_Symbolic_detail_RemoteFunctionImpl_hpp
 
 #include "FunctionImpl.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

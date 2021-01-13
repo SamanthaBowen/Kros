@@ -2,16 +2,16 @@
 
 using namespace std;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Features;
-using namespace Unicorn::Xr::Tests;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Features;
+using namespace Kros::XrUi::Tests;
 
 WelcomeSign::WelcomeSign() :
 	Label
 	(
 		"Welcome Sign",
-		u8"Welcome to the Unicorn XR Simulator!" u8"\n"
+		u8"Welcome to the Kros XR UI Simulator!" u8"\n"
 		u8"\n"
 		u8"The colored cube attached to your normal cursor is a 3D cursor that" u8"\n"
 		u8"can simulate VR gestures." u8"\n"

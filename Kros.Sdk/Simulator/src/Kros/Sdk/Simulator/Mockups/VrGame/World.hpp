@@ -1,5 +1,5 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_VrGame_World_hpp
-#define Unicorn_Sdk_Simulator_Mockups_VrGame_World_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_VrGame_World_hpp
+#define Kros_Sdk_Simulator_Mockups_VrGame_World_hpp
 
 #include <boost/units/systems/si/time.hpp>
 
@@ -9,7 +9,7 @@
 
 #include <btBulletCollisionCommon.h>
 
-namespace Unicorn::Sdk::Simulator::Mockups::VrGame
+namespace Kros::Sdk::Simulator::Mockups::VrGame
 {
 	class VrGameLayer;
 	class Sword;

@@ -2,9 +2,9 @@
 
 using namespace std;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::detail;
+using namespace Kros::Core;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::detail;
 
 SymbolicObject LocalProcedureImpl::operator()()
 {

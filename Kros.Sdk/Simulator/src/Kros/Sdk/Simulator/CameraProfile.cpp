@@ -7,9 +7,9 @@ using namespace std;
 using namespace std::filesystem;
 using namespace boost::qvm;
 using namespace boost::units;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Sdk::Simulator;
+using namespace Kros::Sdk::Simulator;
 
 namespace
 {

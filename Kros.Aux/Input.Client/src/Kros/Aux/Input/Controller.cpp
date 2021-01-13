@@ -1,7 +1,7 @@
 #include "Controller.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Input;
+using namespace Kros::Aux::Input;
 
 Controller::Controller(ControllerBuilder &&builder) :
 	mFields(move(builder.mFields))

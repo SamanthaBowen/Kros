@@ -1,15 +1,15 @@
-#ifndef Unicorn_Utils_Geometry_Fov_hpp
-#define Unicorn_Utils_Geometry_Fov_hpp
+#ifndef Kros_Utils_Geometry_Fov_hpp
+#define Kros_Utils_Geometry_Fov_hpp
 
 #include <boost/qvm/mat.hpp>
 #include <boost/units/cmath.hpp>
 #include <boost/units/quantity.hpp>
 #include <boost/units/systems/si/plane_angle.hpp>
 
-namespace Unicorn::Utils::Geometry
+namespace Kros::Utils::Geometry
 {
 	/*!
-		\ingroup Unicorn_Cpp_Utils
+		\ingroup Kros_Cpp_Utils
 		\brief Holds Field of View (FOV) angles.
 
 		This can store asymmetric FOVs where, for example, the magnitudes of the left and right angle are not equal.

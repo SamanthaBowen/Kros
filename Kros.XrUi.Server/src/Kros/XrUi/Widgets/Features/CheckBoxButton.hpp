@@ -1,15 +1,15 @@
-#ifndef Unicorn_Xr_Widgets_Features_CheckBoxButton_hpp
-#define Unicorn_Xr_Widgets_Features_CheckBoxButton_hpp
+#ifndef Kros_XrUi_Widgets_Features_CheckBoxButton_hpp
+#define Kros_XrUi_Widgets_Features_CheckBoxButton_hpp
 
 #include <functional>
 
-#include "Unicorn/Xr/Sources/StorageSource.hpp"
-#include "Unicorn/Xr/Widgets/ButtonBase.hpp"
+#include "Kros/XrUi/Sources/StorageSource.hpp"
+#include "Kros/XrUi/Widgets/ButtonBase.hpp"
 
 #include "Label.hpp"
 #include "WrapperFeature.hpp"
 
-namespace Unicorn::Xr::Widgets::Features
+namespace Kros::XrUi::Widgets::Features
 {
 	//! \brief A button that toggles a binded boolean when pressed.
 	class CheckBoxButton :

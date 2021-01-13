@@ -67,15 +67,15 @@ void Write(Stream &stream, bool value)
 }
 
 #if __cplusplus >= 201703L
-	#ifndef UNICORN_USING_CPP_LEAST2017
-	#define UNICORN_USING_CPP_LEAST2017
+	#ifndef KROS_USING_CPP_LEAST2017
+	#define KROS_USING_CPP_LEAST2017
 	#endif
 #endif
 
 template <typename Stream>
 std::string ReadString(Stream &stream)
 {
-	#ifdef UNICORN_USING_CPP_LEAST2017
+	#ifdef KROS_USING_CPP_LEAST2017
 		std::string value(ReadLeb128(stream), '\0');
 		stream.read_some(boost::asio::mutable_buffer(value.data(), value.size()));
 
@@ -88,7 +88,7 @@ std::string ReadString(Stream &stream)
 	#endif
 }
 
-#ifdef UNICORN_USING_CPP_LEAST2017
+#ifdef KROS_USING_CPP_LEAST2017
 template <typename Stream>
 void Write(Stream &stream, std::string_view value)
 {
@@ -104,7 +104,7 @@ void Write(Stream &stream, const std::string &value)
 }
 #endif
 
-#ifdef UNICORN_USING_CPP_LEAST2017
+#ifdef KROS_USING_CPP_LEAST2017
 template <typename Stream, size_t N>
 void Write(Stream &stream, const char (&value)[N])
 {

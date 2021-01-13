@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_detail_ClipNode_hpp
-#define Unicorn_Xr_detail_ClipNode_hpp
+#ifndef Kros_XrUi_detail_ClipNode_hpp
+#define Kros_XrUi_detail_ClipNode_hpp
 
 #include <boost/qvm/mat.hpp>
 
-#include "Unicorn/Xr/Geometry/Box.hpp"
+#include "Kros/XrUi/Geometry/Box.hpp"
 
-namespace Unicorn::Xr::detail
+namespace Kros::XrUi::detail
 {
 	class ClipNode
 	{

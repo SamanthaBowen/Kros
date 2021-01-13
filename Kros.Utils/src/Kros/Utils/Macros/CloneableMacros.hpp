@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_Macros_CloneableMacros_hpp
-#define Unicorn_Utils_Macros_CloneableMacros_hpp
+#ifndef Kros_Utils_Macros_CloneableMacros_hpp
+#define Kros_Utils_Macros_CloneableMacros_hpp
 
 /*!
 	\brief Declare overrides for cloneable's functions.

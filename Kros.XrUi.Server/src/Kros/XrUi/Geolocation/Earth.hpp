@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Geolocation_Earth_hpp
-#define Unicorn_Xr_Geolocation_Earth_hpp
+#ifndef Kros_XrUi_Geolocation_Earth_hpp
+#define Kros_XrUi_Geolocation_Earth_hpp
 
-#include <Unicorn/Aux/Geolocation/Status.hpp>
+#include <Kros/Aux/Geolocation/Status.hpp>
 
-#include "Unicorn/Xr/Entity.hpp"
-#include "Unicorn/Xr/MovableEntity.hpp"
+#include "Kros/XrUi/Entity.hpp"
+#include "Kros/XrUi/MovableEntity.hpp"
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	class XrUiSession;
 
@@ -18,8 +18,8 @@ namespace Unicorn::Xr
 		class Earth :
 			public Entity
 		{
-			friend Xr::XrUiSession;
-			friend Xr::Geolocation::EarthView;
+			friend XrUi::XrUiSession;
+			friend XrUi::Geolocation::EarthView;
 
 			public:
 				/*!

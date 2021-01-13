@@ -1,19 +1,19 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_ActivityActionBar_hpp
-#define Unicorn_Sdk_Simulator_Mockups_ActivityActionBar_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_ActivityActionBar_hpp
+#define Kros_Sdk_Simulator_Mockups_ActivityActionBar_hpp
 
 #include <unordered_map>
 
-#include <Unicorn/Aux/Input/ActionSet.hpp>
+#include <Kros/Aux/Input/ActionSet.hpp>
 
-#include <Unicorn/Xr/Widgets/PopupButton.hpp>
-#include <Unicorn/Xr/Widgets/Section.hpp>
-#include <Unicorn/Xr/Widgets/Containers/LinearContainer.hpp>
+#include <Kros/XrUi/Widgets/PopupButton.hpp>
+#include <Kros/XrUi/Widgets/Section.hpp>
+#include <Kros/XrUi/Widgets/Containers/LinearContainer.hpp>
 
-namespace Unicorn::Sdk::Simulator::Mockups
+namespace Kros::Sdk::Simulator::Mockups
 {
 	//! \brief The section of the ActivityWindow where ActionSets are presented as popups.
 	class ActivityActionBar :
-		public Xr::Widgets::Section
+		public XrUi::Widgets::Section
 	{
 		public:
 			ActivityActionBar();
@@ -27,24 +27,24 @@ namespace Unicorn::Sdk::Simulator::Mockups
 		private:
 			struct ActionCategoryInfo
 			{
-				std::unique_ptr<Xr::Widgets::Containers::LinearContainer> Menu;
-				std::unique_ptr<Xr::Widgets::PopupButton> Button;
+				std::unique_ptr<XrUi::Widgets::Containers::LinearContainer> Menu;
+				std::unique_ptr<XrUi::Widgets::PopupButton> Button;
 				boost::signals2::scoped_connection ToggledConnection;
 
 				ActionCategoryInfo
 				(
-					std::unique_ptr<Xr::Widgets::Containers::LinearContainer> menu,
-					std::unique_ptr<Xr::Widgets::PopupButton> button,
+					std::unique_ptr<XrUi::Widgets::Containers::LinearContainer> menu,
+					std::unique_ptr<XrUi::Widgets::PopupButton> button,
 					boost::signals2::scoped_connection toggledConnection
 				);
 
 				void AddActions();
 
 				template <typename... ActionNamesRemaining>
-				void AddActions(Unicorn::Utils::Text::utf8 actionName0, ActionNamesRemaining &&... actionNamesRemaining);
+				void AddActions(Kros::Utils::Text::utf8 actionName0, ActionNamesRemaining &&... actionNamesRemaining);
 			};
 
-			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mContainer;
+			std::unique_ptr<XrUi::Widgets::Containers::LinearContainer> mContainer;
 			std::unordered_map<Utils::Text::utf8, ActionCategoryInfo> mCategoriesByName;
 			boost::signals2::signal<void (bool isEmpty)> mIsEmptyChanged;
 

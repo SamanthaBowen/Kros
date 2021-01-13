@@ -1,11 +1,11 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_RlMarker_hpp
-#define Unicorn_Sdk_Simulator_Mockups_RlMarker_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_RlMarker_hpp
+#define Kros_Sdk_Simulator_Mockups_RlMarker_hpp
 
-#include "Unicorn/Sdk/Simulator/RlPoint.hpp"
+#include "Kros/Sdk/Simulator/RlPoint.hpp"
 
 #include "MinimalWindow.hpp"
 
-namespace Unicorn::Sdk::Simulator::Mockups
+namespace Kros::Sdk::Simulator::Mockups
 {
 	class Station;
 

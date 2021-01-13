@@ -1,10 +1,10 @@
-#ifndef Unicorn_Xr_Input_Components_Skeleton_hpp
-#define Unicorn_Xr_Input_Components_Skeleton_hpp
+#ifndef Kros_Xr_Input_Components_Skeleton_hpp
+#define Kros_Xr_Input_Components_Skeleton_hpp
 
-#include "Unicorn/Aux/Input/Component.hpp"
+#include "Kros/Aux/Input/Component.hpp"
 
 //! \brief %Skeleton %Components.
-namespace Unicorn::Aux::Input::Components::Skeleton
+namespace Kros::Aux::Input::Components::Skeleton
 {
 	// TODO: How to attach OpenXR metadata?
 	// TODO: Joint and Bone components

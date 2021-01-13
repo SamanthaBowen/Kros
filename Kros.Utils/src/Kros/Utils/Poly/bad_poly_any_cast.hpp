@@ -1,11 +1,11 @@
-#ifndef Unicorn_Utils_Poly_bad_poly_any_cast_hpp
-#define Unicorn_Utils_Poly_bad_poly_any_cast_hpp
+#ifndef Kros_Utils_Poly_bad_poly_any_cast_hpp
+#define Kros_Utils_Poly_bad_poly_any_cast_hpp
 
 #include <memory>
 #include <stdexcept>
 #include <string>
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	//! \brief An exception type thrown when a bad cast with poly_any occurs.
 	class bad_poly_any_cast :

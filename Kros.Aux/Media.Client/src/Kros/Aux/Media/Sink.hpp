@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_Media_Sink_hpp
-#define Unicorn_Aux_Media_Sink_hpp
+#ifndef Kros_Aux_Media_Sink_hpp
+#define Kros_Aux_Media_Sink_hpp
 
 #include <memory>
 
 #include "Node.hpp"
 
-namespace Unicorn::Aux::Media
+namespace Kros::Aux::Media
 {
 	//! A Node with only one SinkPin.
 	class Sink :

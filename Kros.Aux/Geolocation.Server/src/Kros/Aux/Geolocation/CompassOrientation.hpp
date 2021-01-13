@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Geolocation_CompassOrientation_hpp
-#define Unicorn_Aux_Geolocation_CompassOrientation_hpp
+#ifndef Kros_Aux_Geolocation_CompassOrientation_hpp
+#define Kros_Aux_Geolocation_CompassOrientation_hpp
 
 #include <optional>
 
@@ -7,9 +7,9 @@
 #include <boost/qvm/quat_operations.hpp>
 #include <boost/units/systems/angle/degrees.hpp>
 
-#include <Unicorn/Utils/Math/euler_angle.hpp>
+#include <Kros/Utils/Math/euler_angle.hpp>
 
-namespace Unicorn::Aux::Geolocation
+namespace Kros::Aux::Geolocation
 {
 	/*!
 		\brief Represents a orientation relative to a location on Earth.

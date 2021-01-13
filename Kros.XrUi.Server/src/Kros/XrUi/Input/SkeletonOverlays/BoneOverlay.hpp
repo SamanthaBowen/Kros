@@ -1,16 +1,16 @@
-#ifndef Unicorn_Xr_Input_SkeletonOverlays_BoneOverlay_hpp
-#define Unicorn_Xr_Input_SkeletonOverlays_BoneOverlay_hpp
+#ifndef Kros_XrUi_Input_SkeletonOverlays_BoneOverlay_hpp
+#define Kros_XrUi_Input_SkeletonOverlays_BoneOverlay_hpp
 
-#include "Unicorn/Xr/StylableEntity.hpp"
-#include "Unicorn/Xr/detail/Parts/Cube.hpp"
-#include "Unicorn/Xr/Input/Skeletons/Bone.hpp"
+#include "Kros/XrUi/StylableEntity.hpp"
+#include "Kros/XrUi/detail/Parts/Cube.hpp"
+#include "Kros/XrUi/Input/Skeletons/Bone.hpp"
 
-namespace Unicorn::Xr::detail::Parts
+namespace Kros::XrUi::detail::Parts
 {
 	class Cube;
 }
 
-namespace Unicorn::Xr::Input::SkeletonOverlays
+namespace Kros::XrUi::Input::SkeletonOverlays
 {
 	//! \brief Entity to represent a skeleton Bone.
 	class BoneOverlay :
@@ -24,7 +24,7 @@ namespace Unicorn::Xr::Input::SkeletonOverlays
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 		private:
 			const Skeletons::Bone *mBone;
-			std::unique_ptr<Xr::detail::Parts::Cube> mCube;
+			std::unique_ptr<XrUi::detail::Parts::Cube> mCube;
 
 			boost::signals2::scoped_connection mSpaceRelationChangedConnection;
 			boost::signals2::scoped_connection mLengthChangedConnection;

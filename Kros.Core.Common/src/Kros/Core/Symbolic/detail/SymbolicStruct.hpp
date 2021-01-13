@@ -1,11 +1,11 @@
-#ifndef Unicorn_Core_Symbolic_detail_SymbolicStruct_hpp
-#define Unicorn_Core_Symbolic_detail_SymbolicStruct_hpp
+#ifndef Kros_Core_Symbolic_detail_SymbolicStruct_hpp
+#define Kros_Core_Symbolic_detail_SymbolicStruct_hpp
 
 #include <boost/container/map.hpp>
 
 #include "../Symbol.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

@@ -1,16 +1,16 @@
-#ifndef Unicorn_Aux_Media_Video_FrameFormat_hpp
-#define Unicorn_Aux_Media_Video_FrameFormat_hpp
+#ifndef Kros_Aux_Media_Video_FrameFormat_hpp
+#define Kros_Aux_Media_Video_FrameFormat_hpp
 
 #include <typeindex>
 #include <typeinfo>
 #include <boost/flyweight.hpp>
-#include <Unicorn/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
 
-#include "Unicorn/Aux/Media/MessageFormat.hpp"
+#include "Kros/Aux/Media/MessageFormat.hpp"
 #include "ImageFormat.hpp"
 #include "StereoFormat.hpp"
 
-namespace Unicorn::Aux::Media::Video
+namespace Kros::Aux::Media::Video
 {
 	class Frame;
 
@@ -52,7 +52,7 @@ namespace Unicorn::Aux::Media::Video
 
 #include "Frame.hpp"
 
-namespace Unicorn::Aux::Media::Video
+namespace Kros::Aux::Media::Video
 {
 	inline FrameFormat::FrameFormat(boost::flyweight<StereoFormat> &&stereoFormat, const ImageFormat &imageFormat) :
 		mStereoFormat(std::move(stereoFormat)),
@@ -123,9 +123,9 @@ namespace Unicorn::Aux::Media::Video
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Aux::Media::Video::FrameFormat>
+	struct hash<Kros::Aux::Media::Video::FrameFormat>
 	{
-		size_t operator()(const Unicorn::Aux::Media::Video::FrameFormat &obj) const
+		size_t operator()(const Kros::Aux::Media::Video::FrameFormat &obj) const
 		{
 			return obj.hash_code();
 		}

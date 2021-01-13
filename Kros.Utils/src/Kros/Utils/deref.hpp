@@ -1,11 +1,11 @@
-#ifndef Unicorn_Utils_deref_hpp
-#define Unicorn_Utils_deref_hpp
+#ifndef Kros_Utils_deref_hpp
+#define Kros_Utils_deref_hpp
 
 #include <memory>
 #include <optional>
 #include <type_traits>
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	namespace detail
 	{

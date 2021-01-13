@@ -2,8 +2,8 @@
 
 using namespace std;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::detail::Local;
+using namespace Kros::Core;
+using namespace Kros::Core::detail::Local;
 
 shared_ptr<LocalRuntime> System::GetCurrentSystemLocalRuntime()
 {

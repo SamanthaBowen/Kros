@@ -1,14 +1,14 @@
-#ifndef Unicorn_Core_Symbolic_Expressions_Literal_hpp
-#define Unicorn_Core_Symbolic_Expressions_Literal_hpp
+#ifndef Kros_Core_Symbolic_Expressions_Literal_hpp
+#define Kros_Core_Symbolic_Expressions_Literal_hpp
 
 #include <memory>
 
-#include <Unicorn/Utils/Macros/CloneableMacros.hpp>
+#include <Kros/Utils/Macros/CloneableMacros.hpp>
 
 #include "Expression.hpp"
-#include "Unicorn/Core/Symbolic/detail/SymbolicObject.hpp"
+#include "Kros/Core/Symbolic/detail/SymbolicObject.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {
@@ -76,10 +76,10 @@ namespace Core
 }
 }
 
-#define Unicorn_Core_Symbolic_Expressions_Literal_hpp_1
+#define Kros_Core_Symbolic_Expressions_Literal_hpp_1
 #include "Expressions.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {
@@ -118,6 +118,6 @@ namespace Expressions
 }
 }
 
-#include "Unicorn/Core/Symbolic/SymbolicObject.hpp"
+#include "Kros/Core/Symbolic/SymbolicObject.hpp"
 
 #endif

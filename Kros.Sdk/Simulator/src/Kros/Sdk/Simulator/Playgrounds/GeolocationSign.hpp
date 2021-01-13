@@ -1,14 +1,14 @@
-#ifndef Unicorn_Sdk_Simulator_Playgrounds_GeolocationSign_hpp
-#define Unicorn_Sdk_Simulator_Playgrounds_GeolocationSign_hpp
+#ifndef Kros_Sdk_Simulator_Playgrounds_GeolocationSign_hpp
+#define Kros_Sdk_Simulator_Playgrounds_GeolocationSign_hpp
 
-#include <Unicorn/Aux/Geolocation/Measurer.hpp>
+#include <Kros/Aux/Geolocation/Measurer.hpp>
 
-#include <Unicorn/Xr/Widgets/Features/Label.hpp>
+#include <Kros/XrUi/Widgets/Features/Label.hpp>
 
-namespace Unicorn::Xr::Tests
+namespace Kros::XrUi::Tests
 {
 	class GeolocationSign :
-		public Xr::Widgets::Features::Label
+		public XrUi::Widgets::Features::Label
 	{
 		public:
 			GeolocationSign(const std::shared_ptr<Aux::Geolocation::Measurer> &geolocationMeasurer);

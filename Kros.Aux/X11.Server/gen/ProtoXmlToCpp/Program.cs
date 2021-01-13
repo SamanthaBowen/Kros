@@ -6,7 +6,7 @@ using System.Net;
 using System.Text;
 using System.Xml.Linq;
 
-namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
+namespace Kros.InternalTools.Aux.X11.ProtoXmlToCpp
 {
 	static class Program
 	{
@@ -26,7 +26,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
 			//WebRequest protoXmlWr = WebRequest.Create("https://cgit.freedesktop.org/xcb/proto/plain/src/xproto.xml");
 			WebRequest protoXmlWr = WebRequest.Create("file:///home/sam/Downloads/xproto.xml");
 
-			var srcPath = Path.Combine(PathUp(Environment.CurrentDirectory, 4), "src", "Unicorn", "Aux", "X11");
+			var srcPath = Path.Combine(PathUp(Environment.CurrentDirectory, 4), "src", "Kros", "Aux", "X11");
 			Console.WriteLine(srcPath);
 
 			using (var response = protoXmlWr.GetResponse())

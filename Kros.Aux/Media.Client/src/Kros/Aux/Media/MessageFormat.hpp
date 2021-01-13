@@ -1,12 +1,12 @@
-#ifndef Unicorn_Aux_Media_MessageFormat_hpp
-#define Unicorn_Aux_Media_MessageFormat_hpp
+#ifndef Kros_Aux_Media_MessageFormat_hpp
+#define Kros_Aux_Media_MessageFormat_hpp
 
-#include <Unicorn/Utils/cloneable.hpp>
-#include <Unicorn/Utils/equatable.hpp>
+#include <Kros/Utils/cloneable.hpp>
+#include <Kros/Utils/equatable.hpp>
 
 #include "Element.hpp"
 
-namespace Unicorn::Aux::Media
+namespace Kros::Aux::Media
 {
 	//! \brief Base class of description of Message contents.
 	class MessageFormat :
@@ -38,9 +38,9 @@ namespace Unicorn::Aux::Media
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Aux::Media::MessageFormat>
+	struct hash<Kros::Aux::Media::MessageFormat>
 	{
-		std::size_t operator()(const Unicorn::Aux::Media::MessageFormat &obj) const
+		std::size_t operator()(const Kros::Aux::Media::MessageFormat &obj) const
 		{
 			return obj.hash_code();
 		}

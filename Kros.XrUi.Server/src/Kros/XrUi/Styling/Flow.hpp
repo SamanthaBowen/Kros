@@ -1,7 +1,7 @@
-#ifndef Unicorn_Xr_Styling_Flow_hpp
-#define Unicorn_Xr_Styling_Flow_hpp
+#ifndef Kros_XrUi_Styling_Flow_hpp
+#define Kros_XrUi_Styling_Flow_hpp
 
-#include <Unicorn/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
 
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/swizzle.hpp>
@@ -11,7 +11,7 @@
 #include "LinearDirection.hpp"
 #include "Orientation.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	//! \brief The directions along which content (such as text) is layed out horizontally.
 	struct HorizontalFlow
@@ -327,18 +327,18 @@ namespace Unicorn::Xr::Styling
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Xr::Styling::HorizontalFlow>
+	struct hash<Kros::XrUi::Styling::HorizontalFlow>
 	{
-		inline size_t operator ()(const Unicorn::Xr::Styling::HorizontalFlow &obj)
+		inline size_t operator ()(const Kros::XrUi::Styling::HorizontalFlow &obj)
 		{
 			return obj.hash_code();
 		}
 	};
 
 	template <>
-	struct hash<Unicorn::Xr::Styling::VerticalFlow>
+	struct hash<Kros::XrUi::Styling::VerticalFlow>
 	{
-		inline size_t operator ()(const Unicorn::Xr::Styling::VerticalFlow &obj)
+		inline size_t operator ()(const Kros::XrUi::Styling::VerticalFlow &obj)
 		{
 			return obj.hash_code();
 		}

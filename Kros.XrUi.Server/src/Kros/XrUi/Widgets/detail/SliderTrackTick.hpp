@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Widgets_detail_SliderTrackTick_hpp
-#define Unicorn_Xr_Widgets_detail_SliderTrackTick_hpp
+#ifndef Kros_XrUi_Widgets_detail_SliderTrackTick_hpp
+#define Kros_XrUi_Widgets_detail_SliderTrackTick_hpp
 
-#include "Unicorn/Xr/detail/Parts/Plane.hpp"
-#include "Unicorn/Xr/Styling/Axis.hpp"
-#include "Unicorn/Xr/Widgets/Widget.hpp"
+#include "Kros/XrUi/detail/Parts/Plane.hpp"
+#include "Kros/XrUi/Styling/Axis.hpp"
+#include "Kros/XrUi/Widgets/Widget.hpp"
 
-namespace Unicorn::Xr::Widgets
+namespace Kros::XrUi::Widgets
 {
 	class SliderBase;
 
@@ -40,13 +40,13 @@ namespace Unicorn::Xr::Widgets
 
 				Styling::Axis mAxis;
 				Geometry::Length mWidth;
-				std::unique_ptr<Xr::detail::Parts::Plane> mTop;
-				std::unique_ptr<Xr::detail::Parts::Plane> mTopLeft;
-				std::unique_ptr<Xr::detail::Parts::Plane> mTopRight;
-				std::unique_ptr<Xr::detail::Parts::Plane> mBack;
-				std::unique_ptr<Xr::detail::Parts::Plane> mBottomLeft;
-				std::unique_ptr<Xr::detail::Parts::Plane> mBottomRight;
-				std::unique_ptr<Xr::detail::Parts::Plane> mBottom;
+				std::unique_ptr<XrUi::detail::Parts::Plane> mTop;
+				std::unique_ptr<XrUi::detail::Parts::Plane> mTopLeft;
+				std::unique_ptr<XrUi::detail::Parts::Plane> mTopRight;
+				std::unique_ptr<XrUi::detail::Parts::Plane> mBack;
+				std::unique_ptr<XrUi::detail::Parts::Plane> mBottomLeft;
+				std::unique_ptr<XrUi::detail::Parts::Plane> mBottomRight;
+				std::unique_ptr<XrUi::detail::Parts::Plane> mBottom;
 
 				virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 

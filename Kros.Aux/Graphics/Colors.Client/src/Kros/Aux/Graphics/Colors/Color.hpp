@@ -1,12 +1,12 @@
-#ifndef Unicorn_Aux_Graphics_Colors_Color_hpp
-#define Unicorn_Aux_Graphics_Colors_Color_hpp
+#ifndef Kros_Aux_Graphics_Colors_Color_hpp
+#define Kros_Aux_Graphics_Colors_Color_hpp
 
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 
-#include <Unicorn/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
 
-namespace Unicorn::Aux::Graphics::Colors
+namespace Kros::Aux::Graphics::Colors
 {
 	struct Colora;
 
@@ -188,18 +188,18 @@ namespace Unicorn::Aux::Graphics::Colors
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Aux::Graphics::Colors::Color>
+	struct hash<Kros::Aux::Graphics::Colors::Color>
 	{
-		inline size_t operator ()(const Unicorn::Aux::Graphics::Colors::Color &obj)
+		inline size_t operator ()(const Kros::Aux::Graphics::Colors::Color &obj)
 		{
 			return obj.hash_code();
 		}
 	};
 	
 	template <>
-	struct hash<Unicorn::Aux::Graphics::Colors::Colora>
+	struct hash<Kros::Aux::Graphics::Colors::Colora>
 	{
-		inline size_t operator ()(const Unicorn::Aux::Graphics::Colors::Colora &obj)
+		inline size_t operator ()(const Kros::Aux::Graphics::Colors::Colora &obj)
 		{
 			return obj.hash_code();
 		}

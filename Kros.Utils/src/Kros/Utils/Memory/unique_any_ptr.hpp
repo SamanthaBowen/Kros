@@ -1,9 +1,9 @@
-#ifndef Unicorn_Utils_Memory_unique_any_ptr_hpp
-#define Unicorn_Utils_Memory_unique_any_ptr_hpp
+#ifndef Kros_Utils_Memory_unique_any_ptr_hpp
+#define Kros_Utils_Memory_unique_any_ptr_hpp
 
 #include <memory>
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	/*!
 		\brief Similar to unique_ptr, but it can hold an object of any type.

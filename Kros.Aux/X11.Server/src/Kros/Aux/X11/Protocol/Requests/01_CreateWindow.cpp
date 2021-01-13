@@ -1,13 +1,13 @@
 #include "01_CreateWindow.hpp"
 
-#include "Unicorn/Aux/X11/Client.hpp"
-#include "Unicorn/Aux/X11/Server.hpp"
-#include "Unicorn/Aux/X11/LowProtocol/BlobReader.hpp"
-#include "Unicorn/Aux/X11/LowProtocol/BlobWriter.hpp"
+#include "Kros/Aux/X11/Client.hpp"
+#include "Kros/Aux/X11/Server.hpp"
+#include "Kros/Aux/X11/LowProtocol/BlobReader.hpp"
+#include "Kros/Aux/X11/LowProtocol/BlobWriter.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::X11::LowProtocol;
-using namespace Unicorn::Aux::X11::Protocol;
+using namespace Kros::Aux::X11::LowProtocol;
+using namespace Kros::Aux::X11::Protocol;
 
 CreateWindow::CreateWindow(Client &client, const RawRequest &request) :
 	Request(client, request)

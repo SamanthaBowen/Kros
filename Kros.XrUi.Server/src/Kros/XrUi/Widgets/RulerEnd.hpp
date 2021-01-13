@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Widgets_RulerEnd_hpp
-#define Unicorn_Xr_Widgets_RulerEnd_hpp
+#ifndef Kros_XrUi_Widgets_RulerEnd_hpp
+#define Kros_XrUi_Widgets_RulerEnd_hpp
 
-#include "Unicorn/Xr/detail/Parts/Cube.hpp"
+#include "Kros/XrUi/detail/Parts/Cube.hpp"
 
 #include "Widget.hpp"
 
-namespace Unicorn::Xr::Widgets
+namespace Kros::XrUi::Widgets
 {
 	class RulerEdge;
 
@@ -21,7 +21,7 @@ namespace Unicorn::Xr::Widgets
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 		private:
-			std::unique_ptr<Xr::detail::Parts::Cube> mCube;
+			std::unique_ptr<XrUi::detail::Parts::Cube> mCube;
 
 			RulerEnd *mOpposite;
 

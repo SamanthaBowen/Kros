@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_Geolocation_Wgs_hpp
-#define Unicorn_Aux_Geolocation_Wgs_hpp
+#ifndef Kros_Aux_Geolocation_Wgs_hpp
+#define Kros_Aux_Geolocation_Wgs_hpp
 
 #include <boost/units/quantity.hpp>
 #include <boost/units/systems/si/length.hpp>
 #include <boost/units/systems/angle/degrees.hpp>
 
-namespace Unicorn::Aux::Geolocation
+namespace Kros::Aux::Geolocation
 {
 	struct Ecef;
 

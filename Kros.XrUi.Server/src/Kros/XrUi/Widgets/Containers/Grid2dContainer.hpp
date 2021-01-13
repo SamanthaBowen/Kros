@@ -1,13 +1,13 @@
-#ifndef Unicorn_Xr_Widgets_Containers_Grid2dContainer_hpp
-#define Unicorn_Xr_Widgets_Containers_Grid2dContainer_hpp
+#ifndef Kros_XrUi_Widgets_Containers_Grid2dContainer_hpp
+#define Kros_XrUi_Widgets_Containers_Grid2dContainer_hpp
 
 #include <unordered_map>
 #include <vector>
 
-#include "Unicorn/Xr/Layout/Alignment.hpp"
+#include "Kros/XrUi/Layout/Alignment.hpp"
 #include "detail/GridContainer.hpp"
 
-namespace Unicorn::Xr::Widgets::Containers
+namespace Kros::XrUi::Widgets::Containers
 {
 	namespace detail
 	{
@@ -206,7 +206,7 @@ namespace Unicorn::Xr::Widgets::Containers
 #include "detail/Grid2dProxies/AisleSelectors.hpp"
 #include "detail/Grid2dProxies/Aisles.hpp"
 
-namespace Unicorn::Xr::Widgets::Containers
+namespace Kros::XrUi::Widgets::Containers
 {
 	inline Grid2dContainer::SecondaryAisleSelector Grid2dContainer::GetCells()
 	{

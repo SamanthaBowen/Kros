@@ -4,10 +4,10 @@
 
 using namespace std;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::detail;
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::Expressions;
+using namespace Kros::Core;
+using namespace Kros::Core::detail;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::Expressions;
 
 thread_local Channel LocalRuntime::tChannel;
 

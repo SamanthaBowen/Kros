@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_detail_Text_Glyph_hpp
-#define Unicorn_Xr_detail_Text_Glyph_hpp
+#ifndef Kros_XrUi_detail_Text_Glyph_hpp
+#define Kros_XrUi_detail_Text_Glyph_hpp
 
 #include <cstdint>
 #include <OgreCommon.h>
 #include <OgreVector.h>
 
-namespace Unicorn::Xr::detail::Text
+namespace Kros::XrUi::detail::Text
 {
 	namespace detail
 	{

@@ -1,14 +1,14 @@
-#ifndef Unicorn_Xr_Graphics_RasterPicture_hpp
-#define Unicorn_Xr_Graphics_RasterPicture_hpp
+#ifndef Kros_XrUi_Graphics_RasterPicture_hpp
+#define Kros_XrUi_Graphics_RasterPicture_hpp
 
-#include <Unicorn/Aux/Graphics/Colors/Color.hpp>
-#include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
-#include <Unicorn/Aux/Graphics/Colors/IccProfile.hpp>
-#include <Unicorn/Aux/Graphics/Colors/RenderingIntent.hpp>
+#include <Kros/Aux/Graphics/Colors/Color.hpp>
+#include <Kros/Aux/Graphics/Colors/Rgb.hpp>
+#include <Kros/Aux/Graphics/Colors/IccProfile.hpp>
+#include <Kros/Aux/Graphics/Colors/RenderingIntent.hpp>
 
 #include "Picture.hpp"
 
-namespace Unicorn::Xr::Graphics
+namespace Kros::XrUi::Graphics
 {
 	//! \brief Base class of rasterized pictures.
 	class RasterPicture :

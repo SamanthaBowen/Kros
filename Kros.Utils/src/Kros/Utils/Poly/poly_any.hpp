@@ -1,12 +1,12 @@
-#ifndef Unicorn_Utils_Poly_poly_any_hpp
-#define Unicorn_Utils_Poly_poly_any_hpp
+#ifndef Kros_Utils_Poly_poly_any_hpp
+#define Kros_Utils_Poly_poly_any_hpp
 
 #include <memory>
 
-#include "Unicorn/Utils/Casts.hpp"
+#include "Kros/Utils/Casts.hpp"
 #include "detail/poly_any_impl.hpp"
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	namespace detail
 	{
@@ -29,7 +29,7 @@ namespace Unicorn::Utils
 	class poly_any;
 
 	/*!
-		\ingroup Unicorn_Cpp_Utils
+		\ingroup Kros_Cpp_Utils
 		\brief A container for polymorphic types with value semantics.
 
 		\tparam T The base type of objects to be contained, which must have a clone and hash_code member functions.
@@ -320,9 +320,9 @@ namespace Unicorn::Utils
 namespace std
 {
 	template<typename T>
-	struct hash<Unicorn::Utils::poly_any<T>>
+	struct hash<Kros::Utils::poly_any<T>>
 	{
-		std::size_t operator()(const Unicorn::Utils::poly_any<T> &obj) const
+		std::size_t operator()(const Kros::Utils::poly_any<T> &obj) const
 		{
 			return obj.hash_code();
 		}

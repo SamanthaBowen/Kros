@@ -1,15 +1,15 @@
-#ifndef Unicorn_Aux_Media_Video_Frame_hpp
-#define Unicorn_Aux_Media_Video_Frame_hpp
+#ifndef Kros_Aux_Media_Video_Frame_hpp
+#define Kros_Aux_Media_Video_Frame_hpp
 
 #include <memory>
-#include <Unicorn/Utils/Poly/poly_flyweight.hpp>
+#include <Kros/Utils/Poly/poly_flyweight.hpp>
 
-#include "Unicorn/Aux/Media/Message.hpp"
+#include "Kros/Aux/Media/Message.hpp"
 #include "Image.hpp"
 #include "Subimage.hpp"
 #include "FrameFormat.hpp"
 
-namespace Unicorn::Aux::Media::Video
+namespace Kros::Aux::Media::Video
 {
 	//! \brief A video Message that holds a complete video frame.
 	class Frame :

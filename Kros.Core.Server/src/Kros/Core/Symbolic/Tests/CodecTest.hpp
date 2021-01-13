@@ -1,7 +1,7 @@
-#ifndef Unicorn_Core_Symbolic_Tests_CodecTest_hpp
-#define Unicorn_Core_Symbolic_Tests_CodecTest_hpp
+#ifndef Kros_Core_Symbolic_Tests_CodecTest_hpp
+#define Kros_Core_Symbolic_Tests_CodecTest_hpp
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

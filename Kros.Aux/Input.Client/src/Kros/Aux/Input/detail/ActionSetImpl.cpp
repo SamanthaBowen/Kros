@@ -3,10 +3,10 @@
 #include "ActionImpl.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Aux::Input;
-using namespace Unicorn::Aux::Input::detail;
+using namespace Kros::Aux::Input;
+using namespace Kros::Aux::Input::detail;
 
 ActionSetImpl::ActionSetImpl(Utils::Id id, ActionSetInfo info) :
 	Id(std::move(id)),

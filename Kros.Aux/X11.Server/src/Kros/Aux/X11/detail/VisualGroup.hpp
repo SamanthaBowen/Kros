@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_X11_detail_VisualGroup
-#define Unicorn_Aux_X11_detail_VisualGroup
+#ifndef Kros_Aux_X11_detail_VisualGroup
+#define Kros_Aux_X11_detail_VisualGroup
 
 #include <vector>
 
 #include "../Visuals/Visual.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	class Server;
 

@@ -1,15 +1,15 @@
 #include "Request.hpp"
 
-#include "Unicorn/Aux/X11/Client.hpp"
-#include "Unicorn/Aux/X11/Server.hpp"
-#include "Unicorn/Aux/X11/LowProtocol/BlobReader.hpp"
-#include "Unicorn/Aux/X11/LowProtocol/BlobWriter.hpp"
+#include "Kros/Aux/X11/Client.hpp"
+#include "Kros/Aux/X11/Server.hpp"
+#include "Kros/Aux/X11/LowProtocol/BlobReader.hpp"
+#include "Kros/Aux/X11/LowProtocol/BlobWriter.hpp"
 
 using namespace std;
 using namespace boost::endian;
-using namespace Unicorn::Aux::X11::LowProtocol;
-using namespace Unicorn::Aux::X11::Protocol;
-using namespace Unicorn::Aux::X11::Protocol::Xkb;
+using namespace Kros::Aux::X11::LowProtocol;
+using namespace Kros::Aux::X11::Protocol;
+using namespace Kros::Aux::X11::Protocol::Xkb;
 
 MinorOpcode Xkb::Request::GetMinorOpcode(const RawRequest &request)
 {

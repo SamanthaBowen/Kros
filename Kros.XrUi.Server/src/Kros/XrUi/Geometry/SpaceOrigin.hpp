@@ -1,13 +1,13 @@
 #include "Space.hpp"
 
-#ifndef Unicorn_Xr_Geometry_SpaceOrigin_hpp
-#define Unicorn_Xr_Geometry_SpaceOrigin_hpp
+#ifndef Kros_XrUi_Geometry_SpaceOrigin_hpp
+#define Kros_XrUi_Geometry_SpaceOrigin_hpp
 
 #include <memory>
 #include <boost/signals2/signal.hpp>
 #include "SpaceRelationReport.hpp"
 
-namespace Unicorn::Xr::Geometry
+namespace Kros::XrUi::Geometry
 {
 	class Space;
 

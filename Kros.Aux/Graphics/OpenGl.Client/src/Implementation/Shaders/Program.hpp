@@ -1,14 +1,14 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_Program_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_Program_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_Program_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_Program_hpp
 
 #include <string>
 #include <glm/glm.hpp>
-#include <Unicorn/Utils/array_view.hpp>
+#include <Kros/Utils/array_view.hpp>
 
 #include "Shader.hpp"
 #include "../IdentifiedObject.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

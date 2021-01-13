@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_Math_BoostExtension_approximate_vec_quantity_hpp
-#define Unicorn_Utils_Math_BoostExtension_approximate_vec_quantity_hpp
+#ifndef Kros_Utils_Math_BoostExtension_approximate_vec_quantity_hpp
+#define Kros_Utils_Math_BoostExtension_approximate_vec_quantity_hpp
 
 #include <boost/qvm/mat.hpp>
 #include <boost/qvm/vec.hpp>
@@ -7,7 +7,7 @@
 
 #include "../approximate.hpp"
 
-namespace Unicorn::Utils::Math
+namespace Kros::Utils::Math
 {
 	template <auto D, typename Unit>
 	class approximate<boost::qvm::vec<boost::units::quantity<Unit, double>, D>>

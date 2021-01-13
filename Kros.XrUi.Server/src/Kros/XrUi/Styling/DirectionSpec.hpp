@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Styling_DirectionSpec_hpp
-#define Unicorn_Xr_Styling_DirectionSpec_hpp
+#ifndef Kros_XrUi_Styling_DirectionSpec_hpp
+#define Kros_XrUi_Styling_DirectionSpec_hpp
 
 #include "AxisSpec.hpp"
 #include "Direction.hpp"
 #include "Flow.hpp"
 #include "LinearDirectionSpec.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	//! \brief Represents a specification of an axis-aligned direction.
 	class DirectionSpec

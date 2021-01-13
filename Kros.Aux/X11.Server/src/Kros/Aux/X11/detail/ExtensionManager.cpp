@@ -1,9 +1,9 @@
 #include "ExtensionManager.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::X11;
-using namespace Unicorn::Aux::X11::detail;
-using namespace Unicorn::Aux::X11::Protocol;
+using namespace Kros::Aux::X11;
+using namespace Kros::Aux::X11::detail;
+using namespace Kros::Aux::X11::Protocol;
 
 ExtensionManager::ExtensionManager() :
 	BigRequests(CreateExtension("BIG-REQUESTS")),

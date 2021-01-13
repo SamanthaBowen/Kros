@@ -1,12 +1,12 @@
-#ifndef Unicorn_Aux_Geolocation_ApproximateCompassOrientation_hpp
-#define Unicorn_Aux_Geolocation_ApproximateCompassOrientation_hpp
+#ifndef Kros_Aux_Geolocation_ApproximateCompassOrientation_hpp
+#define Kros_Aux_Geolocation_ApproximateCompassOrientation_hpp
 
 #include "CompassOrientation.hpp"
 
 #include <boost/qvm/mat.hpp>
 #include <boost/qvm/mat_operations.hpp>
 
-namespace Unicorn::Aux::Geolocation
+namespace Kros::Aux::Geolocation
 {
 	class ApproximateCompassOrientation
 	{

@@ -1,11 +1,11 @@
-#ifndef Unicorn_Core_Symbolic_detail_LocalFunctionImpl_hpp
-#define Unicorn_Core_Symbolic_detail_LocalFunctionImpl_hpp
+#ifndef Kros_Core_Symbolic_detail_LocalFunctionImpl_hpp
+#define Kros_Core_Symbolic_detail_LocalFunctionImpl_hpp
 
 #include "FunctionImpl.hpp"
-#include "Unicorn/Core/System.hpp"
-#include "Unicorn/Core/Symbolic/SymbolicObject.hpp"
+#include "Kros/Core/System.hpp"
+#include "Kros/Core/Symbolic/SymbolicObject.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

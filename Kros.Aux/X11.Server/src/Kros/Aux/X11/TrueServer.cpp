@@ -6,9 +6,9 @@
 #include <sys/un.h>
 #include <X11/Xauth.h>
 
-#include <Unicorn/Utils/unaligned.hpp>
-#include <Unicorn/Utils/Math/Functions.hpp>
-#include <Unicorn/Utils/Posix/PosixError.hpp>
+#include <Kros/Utils/unaligned.hpp>
+#include <Kros/Utils/Math/Functions.hpp>
+#include <Kros/Utils/Posix/PosixError.hpp>
 
 #include "Client.hpp"
 #include "Server.hpp"
@@ -20,14 +20,14 @@
 using namespace std;
 using namespace boost::endian;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Math;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Utils::Posix;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Math;
+using namespace Kros::Utils::Text;
+using namespace Kros::Utils::Posix;
 
-using namespace Unicorn::Aux::X11;
-using namespace Unicorn::Aux::X11::LowProtocol;
-using namespace Unicorn::Aux::X11::Protocol;
+using namespace Kros::Aux::X11;
+using namespace Kros::Aux::X11::LowProtocol;
+using namespace Kros::Aux::X11::Protocol;
 
 inline TrueServer::ResponseExpectation::ResponseExpectation
 (
@@ -269,7 +269,7 @@ void TrueServer::HandleThread()
 					mClient->HandleUnexpectedResponse();
 				}
 				else
-					throw logic_error("Internal Unicorn Error");
+					throw logic_error("Internal Kros Error");
 			}
 		}
 	}

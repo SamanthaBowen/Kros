@@ -1,8 +1,8 @@
 #include "Clipboard.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Clipboards;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Clipboards;
 
 bool Clipboard::TimeCreatedLess::operator()(const unique_ptr<Clip> &lhs, const unique_ptr<Clip> &rhs) const
 {

@@ -1,7 +1,7 @@
 #include "bad_poly_any_cast.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils;
+using namespace Kros::Utils;
 
 bad_poly_any_cast::bad_poly_any_cast() :
 	bad_poly_any_cast("Bad poly_any cast")

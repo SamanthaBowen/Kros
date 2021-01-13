@@ -1,7 +1,7 @@
-#ifndef Unicorn_Aux_Geolocation_detail_WgsConstants_hpp
-#define Unicorn_Aux_Geolocation_detail_WgsConstants_hpp
+#ifndef Kros_Aux_Geolocation_detail_WgsConstants_hpp
+#define Kros_Aux_Geolocation_detail_WgsConstants_hpp
 
-namespace Unicorn::Aux::Geolocation::detail
+namespace Kros::Aux::Geolocation::detail
 {
 	namespace WgsConstants
 	{

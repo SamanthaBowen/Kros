@@ -1,10 +1,10 @@
-#ifndef Unicorn_Core_detail_RuntimeProtocol_hpp
-#define Unicorn_Core_detail_RuntimeProtocol_hpp
+#ifndef Kros_Core_detail_RuntimeProtocol_hpp
+#define Kros_Core_detail_RuntimeProtocol_hpp
 
-#include <Unicorn/Utils/Id.hpp>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Id.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

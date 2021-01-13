@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 
-namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
+namespace Kros.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public abstract class LocalScopeStatement :
 		Statement, ILocalScope

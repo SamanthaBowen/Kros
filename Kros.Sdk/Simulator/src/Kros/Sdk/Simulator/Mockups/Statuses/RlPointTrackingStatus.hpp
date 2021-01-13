@@ -1,21 +1,21 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_Statuses_RlPointTrackingStatus_hpp
-#define Unicorn_Sdk_Simulator_Mockups_Statuses_RlPointTrackingStatus_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_Statuses_RlPointTrackingStatus_hpp
+#define Kros_Sdk_Simulator_Mockups_Statuses_RlPointTrackingStatus_hpp
 
-#include <Unicorn/Aux/Graphics/Colors/Color.hpp>
+#include <Kros/Aux/Graphics/Colors/Color.hpp>
 
 #include "StatusSection.hpp"
 
-namespace Unicorn::Sdk::Simulator::Viewers
+namespace Kros::Sdk::Simulator::Viewers
 {
 	class SimulatorViewer;
 }
 
-namespace Unicorn::Sdk::Simulator::Mockups
+namespace Kros::Sdk::Simulator::Mockups
 {
 	class RlPointTrackingService;
 }
 
-namespace Unicorn::Sdk::Simulator::Mockups::Statuses
+namespace Kros::Sdk::Simulator::Mockups::Statuses
 {
 	//! \brief Status section for controlling RlPointTrackingService.
 	class RlPointTrackingStatus :

@@ -1,10 +1,10 @@
-#ifndef Unicorn_Aux_X11_detail_Option
-#define Unicorn_Aux_X11_detail_Option
+#ifndef Kros_Aux_X11_detail_Option
+#define Kros_Aux_X11_detail_Option
 
 #include <optional>
 #include <variant>
 
-namespace Unicorn::Aux::X11::detail
+namespace Kros::Aux::X11::detail
 {
 	template <typename T, typename AltEnum>
 	class Option

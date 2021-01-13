@@ -1,10 +1,10 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_MinimalWindow_hpp
-#define Unicorn_Sdk_Simulator_Mockups_MinimalWindow_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_MinimalWindow_hpp
+#define Kros_Sdk_Simulator_Mockups_MinimalWindow_hpp
 
-#include <Unicorn/Xr/Widgets/Features/Label.hpp>
+#include <Kros/XrUi/Widgets/Features/Label.hpp>
 #include "Window.hpp"
 
-namespace Unicorn::Sdk::Simulator::Mockups
+namespace Kros::Sdk::Simulator::Mockups
 {
 	//! \brief A minimal Window class for easy implementation of windows.
 	class MinimalWindow :
@@ -23,7 +23,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			using Window::SetAccentColor;
 			using Window::SetInnerWidget;
 		private:
-			std::unique_ptr<Xr::Widgets::Features::Label> mTitleLabel;
+			std::unique_ptr<XrUi::Widgets::Features::Label> mTitleLabel;
 
 			Utils::Text::utf8 mTitle;
 			bool mTitleIsVisible;

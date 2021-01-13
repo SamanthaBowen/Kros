@@ -1,17 +1,17 @@
-#ifndef Unicorn_Xr_Styling_Stylesheet_hpp
-#define Unicorn_Xr_Styling_Stylesheet_hpp
+#ifndef Kros_XrUi_Styling_Stylesheet_hpp
+#define Kros_XrUi_Styling_Stylesheet_hpp
 
 #include <map>
 
 #include "StyleBlock.hpp"
 #include "StyleSelector.hpp"
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	class StylableEntity;
 }
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	class StyleSelector;
 

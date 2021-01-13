@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_Media_Video_Fourcc_hpp
-#define Unicorn_Aux_Media_Video_Fourcc_hpp
+#ifndef Kros_Aux_Media_Video_Fourcc_hpp
+#define Kros_Aux_Media_Video_Fourcc_hpp
 
 #include "ImageEncoding.hpp"
 
-namespace Unicorn::Aux::Media::Video
+namespace Kros::Aux::Media::Video
 {
 	constexpr uint32_t GetFourccCode(const char (&name)[5])
 	{

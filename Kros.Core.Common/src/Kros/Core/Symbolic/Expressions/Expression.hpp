@@ -1,19 +1,19 @@
-#ifndef Unicorn_Core_Symbolic_Expressions_Expression_hpp
-#define Unicorn_Core_Symbolic_Expressions_Expression_hpp
+#ifndef Kros_Core_Symbolic_Expressions_Expression_hpp
+#define Kros_Core_Symbolic_Expressions_Expression_hpp
 
 #include <string>
 #include <unordered_map>
 
-#include <Unicorn/Utils/cloneable.hpp>
-#include <Unicorn/Utils/comparable.hpp>
-#include <Unicorn/Utils/equatable.hpp>
-#include <Unicorn/Utils/poly_any.hpp>
-#include <Unicorn/Utils/Macros/HashableMacros.hpp>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/cloneable.hpp>
+#include <Kros/Utils/comparable.hpp>
+#include <Kros/Utils/equatable.hpp>
+#include <Kros/Utils/poly_any.hpp>
+#include <Kros/Utils/Macros/HashableMacros.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
-#include "Unicorn/Core/Symbolic/Symbol.hpp"
+#include "Kros/Core/Symbolic/Symbol.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {
@@ -77,10 +77,10 @@ namespace Expressions
 }
 }
 
-DECLARE_AND_DEFINE_STD_HASH(Unicorn::Core::Symbolic::Expressions::Expression);
+DECLARE_AND_DEFINE_STD_HASH(Kros::Core::Symbolic::Expressions::Expression);
 
 // TODO: Uncomment this out and fix the compile cycle nonsense.
-#define Unicorn_Core_Symbolic_Expressions_Expression_hpp_1
+#define Kros_Core_Symbolic_Expressions_Expression_hpp_1
 //#include "Expressions.hpp"
 
 #endif

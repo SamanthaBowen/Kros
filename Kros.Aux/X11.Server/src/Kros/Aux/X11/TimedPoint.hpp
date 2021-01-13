@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_X11_TimedPoint_hpp
-#define Unicorn_Aux_X11_TimedPoint_hpp
+#ifndef Kros_Aux_X11_TimedPoint_hpp
+#define Kros_Aux_X11_TimedPoint_hpp
 
 #include <chrono>
 
 #include "Point.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	class Server;
 

@@ -1,10 +1,10 @@
-#ifndef Unicorn_Utils_Threadsafe_threadsafe_queue_hpp
-#define Unicorn_Utils_Threadsafe_threadsafe_queue_hpp
+#ifndef Kros_Utils_Threadsafe_threadsafe_queue_hpp
+#define Kros_Utils_Threadsafe_threadsafe_queue_hpp
 
 #include <shared_mutex>
 #include <queue>
 
-namespace Unicorn::Utils::Threadsafe
+namespace Kros::Utils::Threadsafe
 {
 	// TODO: Implement remaining functions.
 

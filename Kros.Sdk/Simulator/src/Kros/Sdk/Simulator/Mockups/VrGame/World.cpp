@@ -5,12 +5,12 @@
 #include <OgreMeshManager.h>
 #include <OgreTechnique.h>
 
-#include <Unicorn/Utils/Math/Constants.hpp>
-#include <Unicorn/Xr/Reference/Metric.hpp>
-#include <Unicorn/Xr/Styling/SolidColorMaterial.hpp>
-#include <Unicorn/Xr/Styling/PhongMaterial.hpp>
+#include <Kros/Utils/Math/Constants.hpp>
+#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Styling/SolidColorMaterial.hpp>
+#include <Kros/XrUi/Styling/PhongMaterial.hpp>
 
-#include "Unicorn/Sdk/Simulator/detail/MaterialConverter.hpp"
+#include "Kros/Sdk/Simulator/detail/MaterialConverter.hpp"
 
 #include "PlayerSword.hpp"
 #include "Robot.hpp"
@@ -18,13 +18,13 @@
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
-using namespace Unicorn::Utils::Geometry;
-using namespace Unicorn::Utils::Math;
-using namespace Unicorn::Aux::Graphics::Colors;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Sdk::Simulator::detail;
-using namespace Unicorn::Sdk::Simulator::Mockups::VrGame;
+using namespace Kros::Utils::Geometry;
+using namespace Kros::Utils::Math;
+using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::Sdk::Simulator::detail;
+using namespace Kros::Sdk::Simulator::Mockups::VrGame;
 
 World::World() :
 	mScene(Ogre::Root::getSingleton().createSceneManager()),

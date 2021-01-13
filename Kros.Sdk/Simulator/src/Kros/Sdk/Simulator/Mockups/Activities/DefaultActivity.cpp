@@ -1,13 +1,13 @@
 #include "DefaultActivity.hpp"
 
-#include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
+#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 
 using namespace std;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Features;
-using namespace Unicorn::Sdk::Simulator::Mockups;
-using namespace Unicorn::Sdk::Simulator::Mockups::Activities;
-using namespace Unicorn::Sdk::Simulator::Reference;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Features;
+using namespace Kros::Sdk::Simulator::Mockups;
+using namespace Kros::Sdk::Simulator::Mockups::Activities;
+using namespace Kros::Sdk::Simulator::Reference;
 
 DefaultActivity::DefaultActivity(ActivityIntent intent) :
 	Activity("Error: No Activity", Grey, move(intent)),

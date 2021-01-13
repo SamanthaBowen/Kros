@@ -1,14 +1,14 @@
 // HACK: This is outside the include guard so that the project will compile.
 #include "Entity.hpp"
 
-#ifndef Unicorn_Xr_StylableEntity_hpp
-#define Unicorn_Xr_StylableEntity_hpp
+#ifndef Kros_XrUi_StylableEntity_hpp
+#define Kros_XrUi_StylableEntity_hpp
 
 #include <boost/flyweight.hpp>
 
 #include "Styling/StyleSpec.hpp"
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	class Root;
 

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_detail_BoostQvmToOgre_hpp
-#define Unicorn_Xr_detail_BoostQvmToOgre_hpp
+#ifndef Kros_XrUi_detail_BoostQvmToOgre_hpp
+#define Kros_XrUi_detail_BoostQvmToOgre_hpp
 
 #include <boost/qvm/mat.hpp>
 #include <boost/qvm/mat_access.hpp>
@@ -9,7 +9,7 @@
 
 #include <OgreMatrix4.h>
 
-namespace Unicorn::Xr::detail
+namespace Kros::XrUi::detail
 {
 	inline Ogre::Vector4 ToOgre(const boost::qvm::vec<double, 4> &bq)
 	{

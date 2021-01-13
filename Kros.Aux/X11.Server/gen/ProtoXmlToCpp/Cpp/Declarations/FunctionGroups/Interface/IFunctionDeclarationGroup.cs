@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
+namespace Kros.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public interface IFunctionDeclarationGroup :
 		INameable

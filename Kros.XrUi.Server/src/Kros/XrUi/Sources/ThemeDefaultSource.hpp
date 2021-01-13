@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Sources_ThemeDefaultSource_hpp
-#define Unicorn_Xr_Sources_ThemeDefaultSource_hpp
+#ifndef Kros_XrUi_Sources_ThemeDefaultSource_hpp
+#define Kros_XrUi_Sources_ThemeDefaultSource_hpp
 
 #include <functional>
 #include <stdexcept>
@@ -8,9 +8,9 @@
 #include <boost/signals2/connection.hpp>
 
 #include "StorageSource.hpp"
-#include "Unicorn/Xr/Entity.hpp"
+#include "Kros/XrUi/Entity.hpp"
 
-namespace Unicorn::Xr::Sources
+namespace Kros::XrUi::Sources
 {
 	//! \brief Similar to DefaultedSource, but specialized for detail::Theme properties.
 	template <typename T>

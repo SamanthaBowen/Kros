@@ -4,9 +4,9 @@
 
 using namespace std;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Gestures;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Gestures;
 
 RelativeGrab::RelativeGrab(const shared_ptr<Grab> &absolute, Space base) :
 	mAbsolute(absolute),

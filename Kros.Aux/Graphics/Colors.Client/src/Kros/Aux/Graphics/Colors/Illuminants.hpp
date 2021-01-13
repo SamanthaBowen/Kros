@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_Graphics_Colors_Illuminants_hpp
-#define Unicorn_Aux_Graphics_Colors_Illuminants_hpp
+#ifndef Kros_Aux_Graphics_Colors_Illuminants_hpp
+#define Kros_Aux_Graphics_Colors_Illuminants_hpp
 
 #include "CiexyY.hpp"
 
-namespace Unicorn::Aux::Graphics::Colors
+namespace Kros::Aux::Graphics::Colors
 {
 	/*
 		Uses standards from

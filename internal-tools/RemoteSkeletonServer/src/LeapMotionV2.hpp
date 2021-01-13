@@ -9,7 +9,7 @@
 #include <Leap.h>
 #endif
 
-#include "Unicorn/InternalTools/RemoteSkeleton/Frame.hpp"
+#include "Kros/InternalTools/RemoteSkeleton/Frame.hpp"
 
 class LeapMotionV2 :
 	private Leap::Listener
@@ -18,7 +18,7 @@ class LeapMotionV2 :
 		LeapMotionV2();
 		~LeapMotionV2();
 
-		void Update(Unicorn::InternalTools::RemoteSkeleton::Frame &frame);
+		void Update(Kros::InternalTools::RemoteSkeleton::Frame &frame);
 	private:
 		Leap::Controller mController;
 		int64_t mNextFrameId;

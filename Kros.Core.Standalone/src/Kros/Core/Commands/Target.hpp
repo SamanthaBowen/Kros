@@ -1,7 +1,7 @@
-#ifndef Unicorn_Core_Commands_Target_hpp
-#define Unicorn_Core_Commands_Target_hpp
+#ifndef Kros_Core_Commands_Target_hpp
+#define Kros_Core_Commands_Target_hpp
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_detail_gl_core_Draw_hpp
-#define Unicorn_Aux_Graphics_OpenGl_detail_gl_core_Draw_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_detail_gl_core_Draw_hpp
+#define Kros_Aux_Graphics_OpenGl_detail_gl_core_Draw_hpp
 
 #define GL_GLEXT_PROTOTYPES
 
@@ -8,7 +8,7 @@
 
 #include "Originals/Macros.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

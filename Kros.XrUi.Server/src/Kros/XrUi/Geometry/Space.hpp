@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Geometry_Space_hpp
-#define Unicorn_Xr_Geometry_Space_hpp
+#ifndef Kros_XrUi_Geometry_Space_hpp
+#define Kros_XrUi_Geometry_Space_hpp
 
 #include <optional>
 #include <boost/signals2/signal.hpp>
 #include "SpaceRelation.hpp"
 
-namespace Unicorn::Xr::Geometry
+namespace Kros::XrUi::Geometry
 {
 	class SpaceOrigin;
 
@@ -86,7 +86,7 @@ namespace Unicorn::Xr::Geometry
 #include "SpaceOrigin.hpp"
 #include "detail/SpaceRelationVariable.hpp"
 
-namespace Unicorn::Xr::Geometry
+namespace Kros::XrUi::Geometry
 {
 	inline Space::Space() :
 		mOrigin(nullptr),

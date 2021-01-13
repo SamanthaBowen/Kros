@@ -1,8 +1,8 @@
 #include "UnknownRequest.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::X11::LowProtocol;
-using namespace Unicorn::Aux::X11::Protocol;
+using namespace Kros::Aux::X11::LowProtocol;
+using namespace Kros::Aux::X11::Protocol;
 
 UnknownRequest::UnknownRequest(const Client &client, const RawRequest &request) :
 	Request(client, request),

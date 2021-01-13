@@ -1,5 +1,5 @@
-#ifndef Unicorn_Sdk_Simulator_Viewers_ArCameraSet_hpp
-#define Unicorn_Sdk_Simulator_Viewers_ArCameraSet_hpp
+#ifndef Kros_Sdk_Simulator_Viewers_ArCameraSet_hpp
+#define Kros_Sdk_Simulator_Viewers_ArCameraSet_hpp
 
 #include <atomic>
 #include <mutex>
@@ -10,18 +10,18 @@
 #include <boost/units/systems/si/frequency.hpp>
 #include <boost/units/systems/si/time.hpp>
 
-#include <Unicorn/Aux/Media/Video/StereoChannel.hpp>
+#include <Kros/Aux/Media/Video/StereoChannel.hpp>
 
-#include <Unicorn/Xr/MovableEntity.hpp>
+#include <Kros/XrUi/MovableEntity.hpp>
 
 #include "ArCamera.hpp"
-#include "Unicorn/Sdk/Simulator/detail/CameraSetInfo.hpp"
+#include "Kros/Sdk/Simulator/detail/CameraSetInfo.hpp"
 
-namespace Unicorn::Sdk::Simulator::Viewers
+namespace Kros::Sdk::Simulator::Viewers
 {
 	//! \cond DEPRECATED
 	class [[deprecated]] ArCameraSet :
-		public Xr::MovableEntity
+		public XrUi::MovableEntity
 	{
 		friend class Viewers::ArCamera;
 

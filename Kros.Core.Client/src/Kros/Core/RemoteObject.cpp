@@ -2,16 +2,16 @@
 
 #include "detail/RemoteObjectManager.hpp"
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::detail;
+using namespace Kros::Core;
+using namespace Kros::Core::detail;
 
 RemoteObject::RemoteObject(RemoteReference reference) :
-	Unicorn__mReference(reference)
+	Kros__mReference(reference)
 {
 }
 
 RemoteObject::~RemoteObject()
 {
-	RemoteObjectManager::GetInstance().Unuse(Unicorn__mReference);
-	// TODO: RemoteObjectManager::GetInstance().Unhost(Unicorn__mReference);
+	RemoteObjectManager::GetInstance().Unuse(Kros__mReference);
+	// TODO: RemoteObjectManager::GetInstance().Unhost(Kros__mReference);
 }

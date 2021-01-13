@@ -1,17 +1,17 @@
 #include "TestRay.hpp"
 
-#include "Unicorn/Xr/detail/Parts/Cube.hpp"
-#include "Unicorn/Xr/Reference/Metric.hpp"
+#include "Kros/XrUi/detail/Parts/Cube.hpp"
+#include "Kros/XrUi/Reference/Metric.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Tests;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail::Parts;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Tests;
 
 TestRay::TestRay() :
 	StylableEntity("Test Ray"),

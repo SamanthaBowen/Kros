@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Media_Sources_V4lSource_hpp
-#define Unicorn_Aux_Media_Sources_V4lSource_hpp
+#ifndef Kros_Aux_Media_Sources_V4lSource_hpp
+#define Kros_Aux_Media_Sources_V4lSource_hpp
 
 #include <atomic>
 #include <filesystem>
@@ -13,13 +13,13 @@
 #include <boost/units/make_scaled_unit.hpp>
 #include <boost/units/systems/si/time.hpp>
 
-#include <Unicorn/Utils/runtime_enum.hpp>
-#include <Unicorn/Utils/Invertible/invertible_operation.hpp>
-#include <Unicorn/Utils/Poly/poly_variant.hpp>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/runtime_enum.hpp>
+#include <Kros/Utils/Invertible/invertible_operation.hpp>
+#include <Kros/Utils/Poly/poly_variant.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
-#include "Unicorn/Aux/Media/Source.hpp"
-#include "Unicorn/Aux/Media/Video/VideoFormat.hpp"
+#include "Kros/Aux/Media/Source.hpp"
+#include "Kros/Aux/Media/Video/VideoFormat.hpp"
 
 extern "C"
 {
@@ -32,7 +32,7 @@ extern "C"
 	struct v4l2_query_ext_ctrl;
 }
 
-namespace Unicorn::Aux::Media::Sources
+namespace Kros::Aux::Media::Sources
 {
 	//! \brief A Source implemented using V4L2 (Video for Linux 2).
 	class V4lSource :

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_Convert
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_Convert
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_Convert
+#define Kros_Aux_Graphics_OpenGl_Implementation_Convert
 
 #include <cmath>
 #include <limits>
@@ -17,7 +17,7 @@
 
 #include <glm/glm.hpp>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

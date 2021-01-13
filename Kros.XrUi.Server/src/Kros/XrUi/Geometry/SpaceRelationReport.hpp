@@ -1,10 +1,10 @@
-#ifndef Unicorn_Xr_Geometry_SpaceRelationReport_hpp
-#define Unicorn_Xr_Geometry_SpaceRelationReport_hpp
+#ifndef Kros_XrUi_Geometry_SpaceRelationReport_hpp
+#define Kros_XrUi_Geometry_SpaceRelationReport_hpp
 
 #include <chrono>
 #include "SpaceRelation.hpp"
 
-namespace Unicorn::Xr::Geometry
+namespace Kros::XrUi::Geometry
 {
 	//! \brief Represents a SpaceRelation with a timestamp indicating when the relation was correct.
 	struct SpaceRelationReport

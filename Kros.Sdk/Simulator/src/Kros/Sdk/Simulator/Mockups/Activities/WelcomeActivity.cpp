@@ -1,17 +1,17 @@
 #include "WelcomeActivity.hpp"
 
-#include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
+#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Graphics::Colors;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Containers;
-using namespace Unicorn::Xr::Widgets::Features;
-using namespace Unicorn::Sdk::Simulator::Mockups;
-using namespace Unicorn::Sdk::Simulator::Mockups::Activities;
-using namespace Unicorn::Sdk::Simulator::Reference;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Containers;
+using namespace Kros::XrUi::Widgets::Features;
+using namespace Kros::Sdk::Simulator::Mockups;
+using namespace Kros::Sdk::Simulator::Mockups::Activities;
+using namespace Kros::Sdk::Simulator::Reference;
 
 WelcomeActivity::WelcomeActivity(ActivityIntent intent) :
 	Activity("Welcome", DodgerBlue, move(intent)),
@@ -25,7 +25,7 @@ WelcomeActivity::WelcomeActivity(ActivityIntent intent) :
 
 	{
 		utf8 text =
-			"Welcome to Unicorn SDK Simulator" "\n"
+			"Welcome to Kros SDK Simulator" "\n"
 			"" "\n"
 			"# Credits #" "\n"
 			"" "\n"
@@ -38,7 +38,7 @@ WelcomeActivity::WelcomeActivity(ActivityIntent intent) :
 		mLabel->SetValue(move(text));
 	}
 
-	mLabel->SetAlignment(Xr::Layout::Alignment::TextStartCenter);
+	mLabel->SetAlignment(XrUi::Layout::Alignment::TextStartCenter);
 
 	mLaunchMenuButton->SetFaceWidget(make_unique<Label>("l", "Launch Menu"));
 

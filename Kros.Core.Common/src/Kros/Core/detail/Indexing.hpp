@@ -1,12 +1,12 @@
-#ifndef Unicorn_Core_detail_Indexing_hpp
-#define Unicorn_Core_detail_Indexing_hpp
+#ifndef Kros_Core_detail_Indexing_hpp
+#define Kros_Core_detail_Indexing_hpp
 
 #include <stdexcept>
 
 #include <boost/bimap/bimap.hpp>
 #include <boost/bimap/unordered_set_of.hpp>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

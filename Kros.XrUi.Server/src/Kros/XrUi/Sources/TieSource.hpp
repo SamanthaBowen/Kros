@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Sources_TieSource_hpp
-#define Unicorn_Xr_Sources_TieSource_hpp
+#ifndef Kros_XrUi_Sources_TieSource_hpp
+#define Kros_XrUi_Sources_TieSource_hpp
 
 #include <functional>
 
 #include "Source.hpp"
 
-namespace Unicorn::Xr::Sources
+namespace Kros::XrUi::Sources
 {
 	template <typename T>
 	class TieSource;

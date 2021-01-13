@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Sources_StorageSource_hpp
-#define Unicorn_Xr_Sources_StorageSource_hpp
+#ifndef Kros_XrUi_Sources_StorageSource_hpp
+#define Kros_XrUi_Sources_StorageSource_hpp
 
 #include <stdexcept>
 #include <type_traits>
@@ -8,7 +8,7 @@
 
 #include "Source.hpp"
 
-namespace Unicorn::Xr::Sources
+namespace Kros::XrUi::Sources
 {
 	namespace detail
 	{

@@ -1,8 +1,8 @@
-#ifndef Unicorn_InternalTools_RemoteSkeleton_Pose_hpp
-#define Unicorn_InternalTools_RemoteSkeleton_Pose_hpp
+#ifndef Kros_InternalTools_RemoteSkeleton_Pose_hpp
+#define Kros_InternalTools_RemoteSkeleton_Pose_hpp
 
-#ifndef NO_UNICORN
-#include <Unicorn/Utils/Geometry/Pose.hpp>
+#ifndef NO_KROS
+#include <Kros/Utils/Geometry/Pose.hpp>
 #else
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_operations.hpp>
@@ -10,10 +10,10 @@
 #include <boost/qvm/quat_operations.hpp>
 #endif
 
-namespace Unicorn::InternalTools::RemoteSkeleton
+namespace Kros::InternalTools::RemoteSkeleton
 {
-	#ifndef NO_UNICORN
-	using Pose = Unicorn::Utils::Geometry::Pose;
+	#ifndef NO_KROS
+	using Pose = Kros::Utils::Geometry::Pose;
 	#else
 	struct Pose
 	{

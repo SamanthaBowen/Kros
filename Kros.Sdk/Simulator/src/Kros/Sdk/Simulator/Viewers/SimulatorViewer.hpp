@@ -1,5 +1,5 @@
-#ifndef Unicorn_Sdk_Simulator_SimulatorViewer_hpp
-#define Unicorn_Sdk_Simulator_SimulatorViewer_hpp
+#ifndef Kros_Sdk_Simulator_SimulatorViewer_hpp
+#define Kros_Sdk_Simulator_SimulatorViewer_hpp
 
 #include <unordered_map>
 
@@ -9,28 +9,28 @@
 #include <boost/units/systems/si/frequency.hpp>
 #include <boost/units/systems/si/time.hpp>
 
-#include <Unicorn/Aux/Geolocation/Measurer.hpp>
-#include <Unicorn/Aux/Input/InputMethod.hpp>
-#include <Unicorn/Aux/Input/MultiInputMethod.hpp>
+#include <Kros/Aux/Geolocation/Measurer.hpp>
+#include <Kros/Aux/Input/InputMethod.hpp>
+#include <Kros/Aux/Input/MultiInputMethod.hpp>
 
-#include <Unicorn/Xr/Viewer.hpp>
-#include <Unicorn/Xr/Geolocation/Earth.hpp>
-#include <Unicorn/Xr/Geometry/Space.hpp>
-#include <Unicorn/Xr/Layers/RlLayer.hpp>
-#include <Unicorn/Xr/Layers/WrapperLayer.hpp>
-#include <Unicorn/Xr/Tests/TestRay.hpp>
-#include <Unicorn/Xr/Widgets/Containers/FilledContainer.hpp>
+#include <Kros/XrUi/Viewer.hpp>
+#include <Kros/XrUi/Geolocation/Earth.hpp>
+#include <Kros/XrUi/Geometry/Space.hpp>
+#include <Kros/XrUi/Layers/RlLayer.hpp>
+#include <Kros/XrUi/Layers/WrapperLayer.hpp>
+#include <Kros/XrUi/Tests/TestRay.hpp>
+#include <Kros/XrUi/Widgets/Containers/FilledContainer.hpp>
 
-#include "Unicorn/Sdk/Simulator/RlCameraSet.hpp"
-#include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
-#include "Unicorn/Sdk/Simulator/Mockups/RlPointTrackingService.hpp"
-#include "Unicorn/Sdk/Simulator/Mockups/Station.hpp"
-#include "Unicorn/Sdk/Simulator/Mockups/MediaControl/Player.hpp"
-#include "Unicorn/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
+#include "Kros/Sdk/Simulator/RlCameraSet.hpp"
+#include "Kros/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
+#include "Kros/Sdk/Simulator/Mockups/RlPointTrackingService.hpp"
+#include "Kros/Sdk/Simulator/Mockups/Station.hpp"
+#include "Kros/Sdk/Simulator/Mockups/MediaControl/Player.hpp"
+#include "Kros/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
 
-#include <Unicorn/Xr/Input/OisKeyboard.hpp>
+#include <Kros/XrUi/Input/OisKeyboard.hpp>
 
-namespace Unicorn::Sdk::Simulator
+namespace Kros::Sdk::Simulator
 {
 	class Cursor;
 
@@ -41,30 +41,30 @@ namespace Unicorn::Sdk::Simulator
 	}
 }
 
-namespace Unicorn::Sdk::Simulator::Viewers
+namespace Kros::Sdk::Simulator::Viewers
 {
 	//! \brief Base class of practical Viewers in the Simulator.
 	class SimulatorViewer :
-		public Xr::Viewer
+		public XrUi::Viewer
 	{
 		public:
 			using Frequency = boost::units::quantity<boost::units::si::frequency>;
 			using Duration = boost::units::quantity<boost::units::si::time>;
 
-			SimulatorViewer(Xr::Geolocation::Earth *earth, std::optional<RlCameraSet> &&rlCameraSet);
-			SimulatorViewer(const Utils::Text::utf8 &name, Xr::Geolocation::Earth *earth, std::optional<RlCameraSet> &&rlCameraSet);
+			SimulatorViewer(XrUi::Geolocation::Earth *earth, std::optional<RlCameraSet> &&rlCameraSet);
+			SimulatorViewer(const Utils::Text::utf8 &name, XrUi::Geolocation::Earth *earth, std::optional<RlCameraSet> &&rlCameraSet);
 
 			virtual ~SimulatorViewer();
 
-			virtual Xr::Geometry::Space GetStageSpace() const override;
+			virtual XrUi::Geometry::Space GetStageSpace() const override;
 
-			std::shared_ptr<Xr::Layers::RlLayer> GetRlLayer() const;
+			std::shared_ptr<XrUi::Layers::RlLayer> GetRlLayer() const;
 			virtual Mockups::Station *GetStation();
 			virtual Mockups::Orbiting::Orbit *GetStationOrbit();
 			std::shared_ptr<Mockups::RlPointTrackingService> GetRlPointTrackingService();
 
 			// TODO: Replace with Aux.Input system.
-			virtual const Xr::Input::Skeletons::Skeleton *GetSkeleton() const;
+			virtual const XrUi::Input::Skeletons::Skeleton *GetSkeleton() const;
 
 			virtual Frequency GetArPossibleFramerate() = 0;
 			virtual Frequency GetArActualFramerate() = 0;
@@ -72,10 +72,10 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			void SetVrFullspaceActivity(Mockups::VrActivity *vrActivity);
 
-			virtual std::shared_ptr<Xr::Widgets::TextCaret> ConsiderCaret
+			virtual std::shared_ptr<XrUi::Widgets::TextCaret> ConsiderCaret
 			(
-				Xr::Widgets::Features::TextFeatureBase *target,
-				const boost::qvm::vec<Xr::Geometry::Length, 3> &relativePosition
+				XrUi::Widgets::Features::TextFeatureBase *target,
+				const boost::qvm::vec<XrUi::Geometry::Length, 3> &relativePosition
 			) override;
 
 			std::shared_ptr<Aux::Geolocation::Measurer> GetGeolocationMeasurer();
@@ -93,10 +93,10 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			CreateSkeletonController
 			(const Controllers::RemoteSkeletonAuthority &remoteSkeletonAuthority);
 
-			using Xr::Entity::GetSceneNode;
+			using XrUi::Entity::GetSceneNode;
 
 			std::shared_ptr<Aux::Geolocation::Measurer> mGeolocationMeasurer;
-			std::shared_ptr<Xr::Input::OisKeyboard> mKeyboard;
+			std::shared_ptr<XrUi::Input::OisKeyboard> mKeyboard;
 			std::shared_ptr<Aux::Input::MultiInputMethod> mTextInputMethod;
 
 			void UpdateRlTracking();
@@ -107,26 +107,26 @@ namespace Unicorn::Sdk::Simulator::Viewers
 		private:
 			struct PrimaryCaretInfo
 			{
-				Xr::Widgets::TextCaret *Caret;
+				XrUi::Widgets::TextCaret *Caret;
 				boost::signals2::scoped_connection RootChangedConnection;
 				boost::signals2::scoped_connection RemovedConnection;
 
 				PrimaryCaretInfo
 				(
-					Xr::Widgets::TextCaret *caret,
+					XrUi::Widgets::TextCaret *caret,
 					boost::signals2::scoped_connection rootChangedConnection, boost::signals2::scoped_connection removedConnection
 				);
 			};
 
-			std::shared_ptr<Xr::Layers::RlLayer> mRlLayer;
+			std::shared_ptr<XrUi::Layers::RlLayer> mRlLayer;
 			std::shared_ptr<Mockups::RlPointTrackingService> mRlPointTracking;
 
-			std::shared_ptr<Xr::Layers::WrapperLayer> mVrLayerSlot;
-			std::unique_ptr<Xr::Widgets::Containers::FilledContainer> mVrActivityWindowStubContainer;
+			std::shared_ptr<XrUi::Layers::WrapperLayer> mVrLayerSlot;
+			std::unique_ptr<XrUi::Widgets::Containers::FilledContainer> mVrActivityWindowStubContainer;
 			std::unique_ptr<Mockups::VrActivityWindowStubWindow> mVrActivityWindowStub;
 
-			std::unordered_map<Xr::Widgets::TextCaret *, PrimaryCaretInfo> mPrimaryCaretInfos;
-			Aux::Input::OutSignal<std::shared_ptr<const Xr::Widgets::TextCaret>> *mPrimaryCaretCreated;
+			std::unordered_map<XrUi::Widgets::TextCaret *, PrimaryCaretInfo> mPrimaryCaretInfos;
+			Aux::Input::OutSignal<std::shared_ptr<const XrUi::Widgets::TextCaret>> *mPrimaryCaretCreated;
 
 			std::shared_ptr<Mockups::MediaControl::Player> mPlayer;
 
@@ -136,7 +136,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			>
 			mPlayerChanged;
 			
-			void RemovePrimaryCaret(Xr::Widgets::TextCaret *caret);
+			void RemovePrimaryCaret(XrUi::Widgets::TextCaret *caret);
 	};
 
 	template <typename Handler>
@@ -146,7 +146,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 	}
 }
 
-#include "Unicorn/Sdk/Simulator/Mockups/VrActivity.hpp"
-#include "Unicorn/Sdk/Simulator/Mockups/VrActivityWindowStubWindow.hpp"
+#include "Kros/Sdk/Simulator/Mockups/VrActivity.hpp"
+#include "Kros/Sdk/Simulator/Mockups/VrActivityWindowStubWindow.hpp"
 
 #endif

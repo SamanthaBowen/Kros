@@ -1,14 +1,14 @@
-#ifndef Unicorn_Xr_TestRay_hpp
-#define Unicorn_Xr_TestRay_hpp
+#ifndef Kros_XrUi_TestRay_hpp
+#define Kros_XrUi_TestRay_hpp
 
-#include "Unicorn/Xr/StylableEntity.hpp"
+#include "Kros/XrUi/StylableEntity.hpp"
 
-namespace Unicorn::Xr::detail::Parts
+namespace Kros::XrUi::detail::Parts
 {
 	class Cube;
 }
 
-namespace Unicorn::Xr::Tests
+namespace Kros::XrUi::Tests
 {
 	class TestRay :
 		public StylableEntity

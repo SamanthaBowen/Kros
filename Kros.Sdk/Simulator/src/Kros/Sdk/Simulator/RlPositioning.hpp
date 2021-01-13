@@ -1,12 +1,12 @@
-#ifndef Unicorn_Sdk_Simulator_RlPositioning_hpp
-#define Unicorn_Sdk_Simulator_RlPositioning_hpp
+#ifndef Kros_Sdk_Simulator_RlPositioning_hpp
+#define Kros_Sdk_Simulator_RlPositioning_hpp
 
 #include <optional>
 #include <variant>
-#include <Unicorn/Utils/Pointers/fake_ptr.hpp>
-#include <Unicorn/Utils/Geometry/Ray.hpp>
+#include <Kros/Utils/Pointers/fake_ptr.hpp>
+#include <Kros/Utils/Geometry/Ray.hpp>
 
-namespace Unicorn::Sdk::Simulator
+namespace Kros::Sdk::Simulator
 {
 	class RlPositioning;
 

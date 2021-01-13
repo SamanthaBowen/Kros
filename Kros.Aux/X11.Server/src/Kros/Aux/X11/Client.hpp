@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_X11_Client_hpp
-#define Unicorn_Aux_X11_Client_hpp
+#ifndef Kros_Aux_X11_Client_hpp
+#define Kros_Aux_X11_Client_hpp
 
 #include <atomic>
 #include <memory>
@@ -8,12 +8,12 @@
 
 #include <boost/endian/conversion.hpp>
 
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
 #include "TrueServer.hpp"
 #include "LowProtocol/Channel.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	class Listener;
 	class Server;

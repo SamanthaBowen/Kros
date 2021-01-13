@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_Layout_Axis_hpp
-#define Unicorn_Xr_Layout_Axis_hpp
+#ifndef Kros_XrUi_Layout_Axis_hpp
+#define Kros_XrUi_Layout_Axis_hpp
 
 #include <cstdint>
 
-namespace Unicorn::Xr::Layout
+namespace Kros::XrUi::Layout
 {
 	// TODO: Obsolete, merge with Styling.
 

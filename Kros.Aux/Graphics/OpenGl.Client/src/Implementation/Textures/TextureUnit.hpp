@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_TextureUnit_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_TextureUnit_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_TextureUnit_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_TextureUnit_hpp
 
 #include <string>
 #include <vector>
@@ -14,7 +14,7 @@
 
 #include "Sampler.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

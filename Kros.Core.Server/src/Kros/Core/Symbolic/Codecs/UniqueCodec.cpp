@@ -1,18 +1,18 @@
-#include "Unicorn/Core/Symbolic/Codecs/UniqueCodec.hpp"
+#include "Kros/Core/Symbolic/Codecs/UniqueCodec.hpp"
 
-#include "Unicorn/Core/Context.hpp"
+#include "Kros/Core/Context.hpp"
 
-#include "Unicorn/Core/Symbolic/detail/NamespaceImpl.hpp"
-#include "Unicorn/Core/Symbolic/detail/FunctionImpl.hpp"
-#include "Unicorn/Core/Symbolic/detail/ProcedureImpl.hpp"
+#include "Kros/Core/Symbolic/detail/NamespaceImpl.hpp"
+#include "Kros/Core/Symbolic/detail/FunctionImpl.hpp"
+#include "Kros/Core/Symbolic/detail/ProcedureImpl.hpp"
 
 using namespace std;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::detail;
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::detail;
-using namespace Unicorn::Core::Symbolic::Codecs;
+using namespace Kros::Core;
+using namespace Kros::Core::detail;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::detail;
+using namespace Kros::Core::Symbolic::Codecs;
 
 static inline shared_ptr<Domain> GetCurrentDomain()
 {

@@ -11,9 +11,9 @@
 
 using namespace std;
 using namespace Ogre;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::detail::Text;
+using namespace Kros::Utils::Text;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::detail::Text;
 
 MovableText::MovableText() :
 	mNeedsUpdate(false),

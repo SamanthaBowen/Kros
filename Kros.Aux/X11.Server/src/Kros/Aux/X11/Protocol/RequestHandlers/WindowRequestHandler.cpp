@@ -1,15 +1,15 @@
 #include "WindowRequestHandler.hpp"
 
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
-#include "Unicorn/Aux/X11/latin1.hpp"
-#include "Unicorn/Aux/X11/Client.hpp"
-#include "Unicorn/Aux/X11/Server.hpp"
+#include "Kros/Aux/X11/latin1.hpp"
+#include "Kros/Aux/X11/Client.hpp"
+#include "Kros/Aux/X11/Server.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::X11;
-using namespace Unicorn::Aux::X11::Protocol;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::X11;
+using namespace Kros::Aux::X11::Protocol;
 
 void WindowRequestHandler::Handle(Client &client, const Request &request)
 {
@@ -31,7 +31,7 @@ void WindowRequestHandler::Handle(Client &client, const Request &request)
 			HandleGetProperty(client, static_cast<const GetProperty&>(request));
 			break;
 		default:
-			throw logic_error("Internal Unicorn Error: Handler screwed up.");
+			throw logic_error("Internal Kros Error: Handler screwed up.");
 			break;
 	}
 }

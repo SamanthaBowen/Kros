@@ -1,17 +1,17 @@
-#ifndef Unicorn_Aux_Media_Video_Nodes_StereoSplitter_hpp
-#define Unicorn_Aux_Media_Video_Nodes_StereoSplitter_hpp
+#ifndef Kros_Aux_Media_Video_Nodes_StereoSplitter_hpp
+#define Kros_Aux_Media_Video_Nodes_StereoSplitter_hpp
 
 #include <map>
-#include <Unicorn/Utils/enum_set.hpp>
+#include <Kros/Utils/enum_set.hpp>
 
-#include "Unicorn/Aux/Media/Node.hpp"
-#include "Unicorn/Aux/Media/Sink.hpp"
-#include "Unicorn/Aux/Media/Source.hpp"
-#include "Unicorn/Aux/Media/StreamFormat.hpp"
-#include "Unicorn/Aux/Media/Video/Frame.hpp"
-#include "Unicorn/Aux/Media/Video/StereoChannel.hpp"
+#include "Kros/Aux/Media/Node.hpp"
+#include "Kros/Aux/Media/Sink.hpp"
+#include "Kros/Aux/Media/Source.hpp"
+#include "Kros/Aux/Media/StreamFormat.hpp"
+#include "Kros/Aux/Media/Video/Frame.hpp"
+#include "Kros/Aux/Media/Video/StereoChannel.hpp"
 
-namespace Unicorn::Aux::Media::Video::Nodes
+namespace Kros::Aux::Media::Video::Nodes
 {
 	//! \brief Split stereo channels into separate outputs.
 	class StereoSplitter :

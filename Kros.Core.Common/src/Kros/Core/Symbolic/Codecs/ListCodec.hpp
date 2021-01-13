@@ -1,5 +1,5 @@
-#ifndef Unicorn_Core_Symbolic_Codecs_ListCodec_hpp
-#define Unicorn_Core_Symbolic_Codecs_ListCodec_hpp
+#ifndef Kros_Core_Symbolic_Codecs_ListCodec_hpp
+#define Kros_Core_Symbolic_Codecs_ListCodec_hpp
 
 #include <array>
 #include <utility>
@@ -7,11 +7,11 @@
 
 #include <boost/any.hpp>
 
-#include <Unicorn/Utils/collection.hpp>
+#include <Kros/Utils/collection.hpp>
 
 #include "PrimitiveCodec.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

@@ -1,12 +1,12 @@
-#ifndef Unicorn_Core_Permissions_Permission_hpp
-#define Unicorn_Core_Permissions_Permission_hpp
+#ifndef Kros_Core_Permissions_Permission_hpp
+#define Kros_Core_Permissions_Permission_hpp
 
 #include <boost/any.hpp>
-#include <Unicorn/Core/Symbolic/Namespace.hpp>
-#include "Unicorn/Core/Symbolic/Expressions/Expression.hpp"
-#include "Unicorn/Core/Symbolic/SymbolicObject.hpp"
+#include <Kros/Core/Symbolic/Namespace.hpp>
+#include "Kros/Core/Symbolic/Expressions/Expression.hpp"
+#include "Kros/Core/Symbolic/SymbolicObject.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

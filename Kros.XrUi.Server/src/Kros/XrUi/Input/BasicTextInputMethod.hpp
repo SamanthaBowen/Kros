@@ -1,17 +1,17 @@
-#ifndef Unicorn_Xr_Input_BasicTextInputMethod
-#define Unicorn_Xr_Input_BasicTextInputMethod
+#ifndef Kros_XrUi_Input_BasicTextInputMethod
+#define Kros_XrUi_Input_BasicTextInputMethod
 
 #include <bitset>
 #include <chrono>
 
-#include <Unicorn/Aux/Clipboards/Clipboard.hpp>
-#include <Unicorn/Aux/Input/Controller.hpp>
-#include <Unicorn/Aux/Input/InputMethod.hpp>
+#include <Kros/Aux/Clipboards/Clipboard.hpp>
+#include <Kros/Aux/Input/Controller.hpp>
+#include <Kros/Aux/Input/InputMethod.hpp>
 
-#include "Unicorn/Xr/Widgets/TextCaret.hpp"
+#include "Kros/XrUi/Widgets/TextCaret.hpp"
 #include "CaretOperation.hpp"
 
-namespace Unicorn::Xr::Input
+namespace Kros::XrUi::Input
 {
 	class KeyboardBehavior;
 	class NormalKeyBehavior;

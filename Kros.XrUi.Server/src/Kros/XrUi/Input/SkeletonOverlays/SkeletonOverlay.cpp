@@ -8,10 +8,10 @@
 using namespace std;
 using namespace std::placeholders;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Input::Skeletons;
-using namespace Unicorn::Xr::Input::SkeletonOverlays;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Input::Skeletons;
+using namespace Kros::XrUi::Input::SkeletonOverlays;
 
 SkeletonOverlay::SkeletonOverlay(const Skeleton *skeleton) :
 	mSkeleton(skeleton)

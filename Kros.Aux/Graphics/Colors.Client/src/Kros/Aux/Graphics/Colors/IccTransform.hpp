@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_Colors_IccTransform_hpp
-#define Unicorn_Aux_Graphics_Colors_IccTransform_hpp
+#ifndef Kros_Aux_Graphics_Colors_IccTransform_hpp
+#define Kros_Aux_Graphics_Colors_IccTransform_hpp
 
 #include "CiexyY.hpp"
 #include "CieXYZ.hpp"
@@ -11,7 +11,7 @@
 #include "Color.hpp"
 #include "RenderingIntent.hpp"
 
-namespace Unicorn::Aux::Graphics::Colors
+namespace Kros::Aux::Graphics::Colors
 {
 	class IccProfile;
 

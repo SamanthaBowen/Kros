@@ -1,10 +1,10 @@
-#ifndef Unicorn_Core_Symbolic_Codecs_RemoteReferenceCodec_hpp
-#define Unicorn_Core_Symbolic_Codecs_RemoteReferenceCodec_hpp
+#ifndef Kros_Core_Symbolic_Codecs_RemoteReferenceCodec_hpp
+#define Kros_Core_Symbolic_Codecs_RemoteReferenceCodec_hpp
 
 #include "PrimitiveCodec.hpp"
-#include "Unicorn/Core/RemoteReference.hpp"
+#include "Kros/Core/RemoteReference.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

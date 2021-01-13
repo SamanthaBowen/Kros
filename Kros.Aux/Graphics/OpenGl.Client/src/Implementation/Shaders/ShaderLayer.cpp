@@ -13,8 +13,8 @@
 using namespace std;
 using namespace glm;
 
-using namespace Unicorn::Aux::Graphics::OpenGl;
-using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+using namespace Kros::Aux::Graphics::OpenGl;
+using namespace Kros::Aux::Graphics::OpenGl::detail;
 
 ShaderLayer::ShaderLayer(Context *context) :
 	mContext(context),
@@ -198,10 +198,10 @@ static void SetUniform(Program program, const GLchar *name, const mat4 &value)
 
 void ShaderLayer::UpdateReservedUniforms()
 {
-	SetUniform(GetCurrentProgram(), "unicorn_FramebufferId", mContext->GetFramebufferLayer()->GetDrawFramebufferTarget().GetCurrent().Id);
+	SetUniform(GetCurrentProgram(), "kros_FramebufferId", mContext->GetFramebufferLayer()->GetDrawFramebufferTarget().GetCurrent().Id);
 }
 
 void ShaderLayer::SetPostProjectionMatrix(const glm::mat4 &postProjectionMatrix)
 {
-	SetUniform(GetCurrentProgram(), "unicorn_PostProjectionMatrix", postProjectionMatrix);
+	SetUniform(GetCurrentProgram(), "kros_PostProjectionMatrix", postProjectionMatrix);
 }

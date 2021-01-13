@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_LayerFrame_hpp
-#define Unicorn_Xr_LayerFrame_hpp
+#ifndef Kros_XrUi_LayerFrame_hpp
+#define Kros_XrUi_LayerFrame_hpp
 
 #include <unordered_map>
 
 #include "LayerViewImage.hpp"
 #include "Geometry/Space.hpp"
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	class View;
 

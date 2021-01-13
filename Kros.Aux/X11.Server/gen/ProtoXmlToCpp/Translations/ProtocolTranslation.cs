@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 
-using Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp;
+using Kros.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp;
 
-namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
+namespace Kros.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 {
 	public class ProtocolTranslation
 	{
@@ -51,16 +51,16 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 
 			AddOverride(x11.TypesByName["BOOL32"], CppEnvironment.Bool);
 
-			AddSimpleDataTypeTranslation(x11.TypesByName["ARC"], Cpp.UnicornAuxX11.Shapes.Arc, BlobIoMethod.Direct);
-			AddSimpleDataTypeTranslation(x11.TypesByName["BUTTON"], Cpp.UnicornAuxX11.PointerButton, BlobIoMethod.Direct);
-			AddSimpleDataTypeTranslation(x11.TypesByName["HOST"], Cpp.UnicornAuxX11.DetailHost, BlobIoMethod.Direct);
-			AddSimpleDataTypeTranslation(x11.TypesByName["KEYCODE"], Cpp.UnicornAuxX11.KeyCode, BlobIoMethod.Direct);
-			AddSimpleDataTypeTranslation(x11.TypesByName["KEYSYM"], Cpp.UnicornAuxX11.KeySymbol, BlobIoMethod.Direct);
-			AddSimpleDataTypeTranslation(x11.TypesByName["POINT"], Cpp.UnicornAuxX11.Point, BlobIoMethod.Direct);
-			AddSimpleDataTypeTranslation(x11.TypesByName["RECTANGLE"], Cpp.UnicornAuxX11.Shapes.Rectangle, BlobIoMethod.Direct);
-			AddSimpleDataTypeTranslation(x11.TypesByName["RGB"], Cpp.UnicornAuxColors.Rgb.MakeInstance(CppEnvironment.UInt16), BlobIoMethod.Direct);
-			AddSimpleDataTypeTranslation(x11.TypesByName["SEGMENT"], Cpp.UnicornAuxX11.Shapes.Segment, BlobIoMethod.Direct);
-			AddSimpleDataTypeTranslation(x11.TypesByName["TIMECOORD"], Cpp.UnicornAuxX11.TimedPoint, BlobIoMethod.StaticWithServer);
+			AddSimpleDataTypeTranslation(x11.TypesByName["ARC"], Cpp.KrosAuxX11.Shapes.Arc, BlobIoMethod.Direct);
+			AddSimpleDataTypeTranslation(x11.TypesByName["BUTTON"], Cpp.KrosAuxX11.PointerButton, BlobIoMethod.Direct);
+			AddSimpleDataTypeTranslation(x11.TypesByName["HOST"], Cpp.KrosAuxX11.DetailHost, BlobIoMethod.Direct);
+			AddSimpleDataTypeTranslation(x11.TypesByName["KEYCODE"], Cpp.KrosAuxX11.KeyCode, BlobIoMethod.Direct);
+			AddSimpleDataTypeTranslation(x11.TypesByName["KEYSYM"], Cpp.KrosAuxX11.KeySymbol, BlobIoMethod.Direct);
+			AddSimpleDataTypeTranslation(x11.TypesByName["POINT"], Cpp.KrosAuxX11.Point, BlobIoMethod.Direct);
+			AddSimpleDataTypeTranslation(x11.TypesByName["RECTANGLE"], Cpp.KrosAuxX11.Shapes.Rectangle, BlobIoMethod.Direct);
+			AddSimpleDataTypeTranslation(x11.TypesByName["RGB"], Cpp.KrosAuxColors.Rgb.MakeInstance(CppEnvironment.UInt16), BlobIoMethod.Direct);
+			AddSimpleDataTypeTranslation(x11.TypesByName["SEGMENT"], Cpp.KrosAuxX11.Shapes.Segment, BlobIoMethod.Direct);
+			AddSimpleDataTypeTranslation(x11.TypesByName["TIMECOORD"], Cpp.KrosAuxX11.TimedPoint, BlobIoMethod.StaticWithServer);
 
 			AddSpecialCase(new Bool32Translation(this)); // BOOL32 alias
 			AddSpecialCase(new TimestampTranslation(this)); // TIMESTAMP alias
@@ -291,11 +291,11 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 			out Cpp.GlobalFunction toString
 		)
 		{
-			var enumCpp = Cpp.UnicornAuxX11.Namespace.Definition.CreateEnumClass(enumName, CppEnvironment.GetEnumAutoUnderlyingType(values.Min((x) => x.Value), values.Max((x) => x.Value)));
+			var enumCpp = Cpp.KrosAuxX11.Namespace.Definition.CreateEnumClass(enumName, CppEnvironment.GetEnumAutoUnderlyingType(values.Min((x) => x.Value), values.Max((x) => x.Value)));
 			enumCpp.Define(values.OrderBy((x) => x.Value));
 
 			toString =
-				Cpp.UnicornAuxX11.Namespace.Definition.CreateFunction("to_string", CppEnvironment.StdString);
+				Cpp.KrosAuxX11.Namespace.Definition.CreateFunction("to_string", CppEnvironment.StdString);
 			var toStringObjParam = toString.AddParameter("obj", enumCpp);
 
 			var toStringDef = toString.Define();

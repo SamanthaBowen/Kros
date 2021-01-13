@@ -1,9 +1,9 @@
-#include "Unicorn/Xr/Widgets/Widget.hpp"
+#include "Kros/XrUi/Widgets/Widget.hpp"
 
-#ifndef Unicorn_Xr_Widgets_detail_Framing_FramePiece_hpp
-#define Unicorn_Xr_Widgets_detail_Framing_FramePiece_hpp
+#ifndef Kros_XrUi_Widgets_detail_Framing_FramePiece_hpp
+#define Kros_XrUi_Widgets_detail_Framing_FramePiece_hpp
 
-namespace Unicorn::Xr::Widgets::detail::Framing
+namespace Kros::XrUi::Widgets::detail::Framing
 {
 	class FramePiece :
 		public Widget

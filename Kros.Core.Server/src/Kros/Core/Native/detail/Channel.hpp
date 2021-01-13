@@ -1,14 +1,14 @@
-#ifndef Unicorn_Core_Native_detail_Channel_hpp
-#define Unicorn_Core_Native_detail_Channel_hpp
+#ifndef Kros_Core_Native_detail_Channel_hpp
+#define Kros_Core_Native_detail_Channel_hpp
 
 #include <config.hpp>
 
 #include <sys/types.h>
 
-#include "Unicorn/Core/Symbolic/SymbolicObject.hpp"
-#include "Unicorn/Core/Symbolic/Expressions/Expression.hpp"
+#include "Kros/Core/Symbolic/SymbolicObject.hpp"
+#include "Kros/Core/Symbolic/Expressions/Expression.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

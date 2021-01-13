@@ -1,7 +1,7 @@
-#ifndef Unicorn_Utils_Math_Functions_hpp
-#define Unicorn_Utils_Math_Functions_hpp
+#ifndef Kros_Utils_Math_Functions_hpp
+#define Kros_Utils_Math_Functions_hpp
 
-namespace Unicorn::Utils::Math
+namespace Kros::Utils::Math
 {
 	/*!
 		\brief Retrieve the sign of a number.

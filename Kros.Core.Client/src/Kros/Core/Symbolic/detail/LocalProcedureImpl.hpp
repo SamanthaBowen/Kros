@@ -1,10 +1,10 @@
-#ifndef Unicorn_Core_Symbolic_detail_LocalProcedureImpl_hpp
-#define Unicorn_Core_Symbolic_detail_LocalProcedureImpl_hpp
+#ifndef Kros_Core_Symbolic_detail_LocalProcedureImpl_hpp
+#define Kros_Core_Symbolic_detail_LocalProcedureImpl_hpp
 
 #include "ProcedureImpl.hpp"
-#include "Unicorn/Core/detail/RemoteObjectManager.hpp"
+#include "Kros/Core/detail/RemoteObjectManager.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

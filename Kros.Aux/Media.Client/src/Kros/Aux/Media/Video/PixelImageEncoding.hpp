@@ -1,10 +1,10 @@
-#ifndef Unicorn_Aux_Media_Video_PixelImageEncoding_hpp
-#define Unicorn_Aux_Media_Video_PixelImageEncoding_hpp
+#ifndef Kros_Aux_Media_Video_PixelImageEncoding_hpp
+#define Kros_Aux_Media_Video_PixelImageEncoding_hpp
 
 #include "ImageEncoding.hpp"
 #include "MacropixelImageEncoding.hpp"
 
-namespace Unicorn::Aux::Media::Video
+namespace Kros::Aux::Media::Video
 {
 	//! \brief An encoding scheme for Images where pixels are encoded independently.
 	enum class PixelImageEncoding

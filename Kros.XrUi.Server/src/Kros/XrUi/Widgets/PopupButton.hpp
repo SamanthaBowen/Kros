@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Widgets_PopupButton_hpp
-#define Unicorn_Xr_Widgets_PopupButton_hpp
+#ifndef Kros_XrUi_Widgets_PopupButton_hpp
+#define Kros_XrUi_Widgets_PopupButton_hpp
 
 #include "Popup.hpp"
 #include "WrapperWidget.hpp"
 #include "Features/ToggleButton.hpp"
 
-namespace Unicorn::Xr::Widgets
+namespace Kros::XrUi::Widgets
 {
 	//! \brief A toggle button that opens and closes a Popup.
 	class PopupButton :

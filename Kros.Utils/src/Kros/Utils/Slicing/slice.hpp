@@ -1,19 +1,19 @@
-#ifndef Unicorn_Utils_Slicing_slice_hpp
-#define Unicorn_Utils_Slicing_slice_hpp
+#ifndef Kros_Utils_Slicing_slice_hpp
+#define Kros_Utils_Slicing_slice_hpp
 
 #include <algorithm>
 #include <limits>
 
-#include "Unicorn/Utils/array_proxy.hpp"
-#include "Unicorn/Utils/Hash/hash.hpp"
+#include "Kros/Utils/array_proxy.hpp"
+#include "Kros/Utils/Hash/hash.hpp"
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	template <typename T>
 	class sliced_array_proxy;
 
 	/*!
-		\ingroup Unicorn_Cpp_Utils
+		\ingroup Kros_Cpp_Utils
 		\brief Represents a way to slice a sequence of elements into a new sequence.
 	*/
 	class slice
@@ -221,7 +221,7 @@ namespace Unicorn::Utils
 
 #include "sliced_array_proxy.hpp"
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	template <typename T>
 	inline constexpr sliced_array_proxy<T> slice::operator()(array_proxy<T> a) const
@@ -233,9 +233,9 @@ namespace Unicorn::Utils
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Utils::slice>
+	struct hash<Kros::Utils::slice>
 	{
-		constexpr size_t operator()(const Unicorn::Utils::slice &obj)
+		constexpr size_t operator()(const Kros::Utils::slice &obj)
 		{
 			return obj.hash_code();
 		}

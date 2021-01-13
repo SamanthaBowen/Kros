@@ -1,10 +1,10 @@
-#ifndef Unicorn_Utils_Text_segement_type_hpp
-#define Unicorn_Utils_Text_segement_type_hpp
+#ifndef Kros_Utils_Text_segement_type_hpp
+#define Kros_Utils_Text_segement_type_hpp
 
-namespace Unicorn::Utils::Text
+namespace Kros::Utils::Text
 {
 	/*!
-		\ingroup Unicorn_Cpp_Utils
+		\ingroup Kros_Cpp_Utils
 		\brief The type of text segments.
 	*/
 	enum class segment_type

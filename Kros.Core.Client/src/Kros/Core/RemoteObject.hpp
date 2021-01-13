@@ -1,10 +1,10 @@
-#ifndef Unicorn_Core_RemoteObject_hpp
-#define Unicorn_Core_RemoteObject_hpp
+#ifndef Kros_Core_RemoteObject_hpp
+#define Kros_Core_RemoteObject_hpp
 
 #include <memory>
-#include "Unicorn/Core/RemoteReference.hpp"
+#include "Kros/Core/RemoteReference.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {
@@ -23,7 +23,7 @@ namespace Core
 			// TODO: RemoteObject(const Symbolic::Namespace &type);
 			RemoteObject(RemoteReference reference);
 		private:
-			RemoteReference Unicorn__mReference;
+			RemoteReference Kros__mReference;
 	};
 }
 }

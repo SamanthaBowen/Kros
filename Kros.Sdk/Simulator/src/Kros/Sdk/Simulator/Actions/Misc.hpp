@@ -1,9 +1,9 @@
-#ifndef Unicorn_Sdk_Simulator_Actions_Misc_hpp
-#define Unicorn_Sdk_Simulator_Actions_Misc_hpp
+#ifndef Kros_Sdk_Simulator_Actions_Misc_hpp
+#define Kros_Sdk_Simulator_Actions_Misc_hpp
 
-#include <Unicorn/Aux/Input/Action.hpp>
+#include <Kros/Aux/Input/Action.hpp>
 
-namespace Unicorn::Sdk::Simulator::Actions
+namespace Kros::Sdk::Simulator::Actions
 {
 	//! \brief %File %Actions.
 	namespace File

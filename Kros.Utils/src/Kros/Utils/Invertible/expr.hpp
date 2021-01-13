@@ -1,10 +1,10 @@
-#ifndef Unicorn_Utils_Invertible_expr_hpp
-#define Unicorn_Utils_Invertible_expr_hpp
+#ifndef Kros_Utils_Invertible_expr_hpp
+#define Kros_Utils_Invertible_expr_hpp
 
 #include "chain_ops.hpp"
 #include "inverse.hpp"
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	/*!
 		\brief An expression that can be modified, which indirectly modifies the wrapped reference.

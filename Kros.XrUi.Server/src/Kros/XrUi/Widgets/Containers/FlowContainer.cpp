@@ -2,11 +2,11 @@
 
 using namespace std;
 using namespace boost::qvm;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Containers;
+using namespace Kros::Utils::Text;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Containers;
 
 FlowContainer::WidgetInfo::WidgetInfo(size_t index, const GravitySpec &gravity) :
 	Index(index),

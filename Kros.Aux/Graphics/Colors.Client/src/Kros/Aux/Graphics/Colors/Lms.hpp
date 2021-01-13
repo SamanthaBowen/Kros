@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_Colors_Lms_hpp
-#define Unicorn_Aux_Graphics_Colors_Lms_hpp
+#ifndef Kros_Aux_Graphics_Colors_Lms_hpp
+#define Kros_Aux_Graphics_Colors_Lms_hpp
 
 #include <boost/qvm/mat.hpp>
 #include <boost/qvm/mat_operations.hpp>
@@ -7,7 +7,7 @@
 #include <boost/qvm/vec_access.hpp>
 #include <boost/qvm/vec_mat_operations.hpp>
 
-namespace Unicorn::Aux::Graphics::Colors
+namespace Kros::Aux::Graphics::Colors
 {
 	struct CieXYZ;
 
@@ -52,7 +52,7 @@ namespace Unicorn::Aux::Graphics::Colors
 
 #include "CieXYZ.hpp"
 
-namespace Unicorn::Aux::Graphics::Colors
+namespace Kros::Aux::Graphics::Colors
 {
 	inline Lms Lms::Bradford(const CieXYZ &obj)
 	{

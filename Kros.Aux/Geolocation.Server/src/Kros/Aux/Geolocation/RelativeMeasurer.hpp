@@ -1,12 +1,12 @@
-#ifndef Unicorn_Aux_Geolocation_RelativeMeasurer_hpp
-#define Unicorn_Aux_Geolocation_RelativeMeasurer_hpp
+#ifndef Kros_Aux_Geolocation_RelativeMeasurer_hpp
+#define Kros_Aux_Geolocation_RelativeMeasurer_hpp
 
 #include <memory>
 
 #include "Pose.hpp"
 #include "Measurer.hpp"
 
-namespace Unicorn::Aux::Geolocation
+namespace Kros::Aux::Geolocation
 {
 	//! \brief Represents a Measurer that combines a relative pose sensor with a Measurer for the origin.
 	class RelativeMeasurer :

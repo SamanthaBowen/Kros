@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
+namespace Kros.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 {
 	public interface IDataTypeTranslation<out TX11Type, out TCppType>
 		where TX11Type : X11.IType

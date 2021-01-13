@@ -1,13 +1,13 @@
 #include "TextFeatureBase.hpp"
 
-#include "Unicorn/Xr/Widgets/TextCaret.hpp"
+#include "Kros/XrUi/Widgets/TextCaret.hpp"
 
 using namespace std;
 
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Features;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Features;
 
 TextFeatureBase::~TextFeatureBase()
 {

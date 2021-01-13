@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_Editing_Delta_hpp
-#define Unicorn_Aux_Editing_Delta_hpp
+#ifndef Kros_Aux_Editing_Delta_hpp
+#define Kros_Aux_Editing_Delta_hpp
 
 #include <memory>
 
-namespace Unicorn::Aux::Editing
+namespace Kros::Aux::Editing
 {
 	class Command;
 

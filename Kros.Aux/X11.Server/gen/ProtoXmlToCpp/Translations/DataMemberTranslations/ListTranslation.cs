@@ -1,8 +1,8 @@
 ﻿using System;
 
-using Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp;
+using Kros.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp;
 
-namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
+namespace Kros.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 {
 	public class ListTranslation :
 		IDataMemberTranslation<X11.List>

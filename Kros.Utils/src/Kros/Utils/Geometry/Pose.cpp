@@ -3,8 +3,8 @@
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Geometry;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Geometry;
 
 Pose Geometry::operator*(const boost::qvm::quat<double> &lhs, const Pose &rhs)
 {

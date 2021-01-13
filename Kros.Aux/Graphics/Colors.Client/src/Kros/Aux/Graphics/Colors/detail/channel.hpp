@@ -1,12 +1,12 @@
-#ifndef Unicorn_Aux_Graphics_Colors_detail_channel_hpp
-#define Unicorn_Aux_Graphics_Colors_detail_channel_hpp
+#ifndef Kros_Aux_Graphics_Colors_detail_channel_hpp
+#define Kros_Aux_Graphics_Colors_detail_channel_hpp
 
 #include <type_traits>
 #include <limits>
 
 #include "channel_traits.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

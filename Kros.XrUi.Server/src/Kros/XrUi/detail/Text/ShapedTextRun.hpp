@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_detail_Text_ShapedTextRun_hpp
-#define Unicorn_Xr_detail_Text_ShapedTextRun_hpp
+#ifndef Kros_XrUi_detail_Text_ShapedTextRun_hpp
+#define Kros_XrUi_detail_Text_ShapedTextRun_hpp
 
 // HACK: Without these, OgreCommon.h causes compile errors.
 #include <map>
@@ -8,11 +8,11 @@
 
 #include <OgreFont.h>
 #include <OgreVector.h>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
 #include "GlyphPlacement.hpp"
 
-namespace Unicorn::Xr::detail::Text
+namespace Kros::XrUi::detail::Text
 {
 	class ShapedTextRun
 	{

@@ -5,12 +5,12 @@
 using namespace std;
 using namespace boost::uuids;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::detail;
+using namespace Kros::Core;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::detail;
 
 Interface::Interface(const Id &id, bool exporting) :
 	mUuid(id.Uuid),

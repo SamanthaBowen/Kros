@@ -8,17 +8,17 @@ using namespace std;
 using namespace std::placeholders;
 using namespace boost::qvm;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Sources;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::detail;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail::Parts;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::detail;
 
 // TODO: Overhaul Passing Grabs from one Widget to another.
 
@@ -303,7 +303,7 @@ void SliderBase::HandleThemeChanged()
 	UpdateThicknesses();
 	UpdateTrackArrangement();
 	
-	const auto translucentMaterial = GetTheme()->GetMaterial(Xr::detail::Material::Translucent);
+	const auto translucentMaterial = GetTheme()->GetMaterial(XrUi::detail::Material::Translucent);
 	
 	mTrackStart->SetMaterial(translucentMaterial);
 	mTrackEnd->SetMaterial(translucentMaterial);

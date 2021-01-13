@@ -5,32 +5,32 @@
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/highgui.hpp>
 
-#include "Unicorn/Aux/Media/Filters/Gauge.hpp"
-#include "Unicorn/Aux/Media/Filters/Queue.hpp"
-#include "Unicorn/Aux/Media/Sinks/NullSink.hpp"
-#include "Unicorn/Aux/Media/Sources/V4lSource.hpp"
-#include "Unicorn/Aux/Media/Control/EndOfStream.hpp"
-#include "Unicorn/Aux/Media/Video/IntraframeFormat.hpp"
-#include "Unicorn/Aux/Media/Video/Frame.hpp"
-#include "Unicorn/Aux/Media/Video/FrameFormat.hpp"
-#include "Unicorn/Aux/Media/Video/Codecs/OpencvCodec.hpp"
-#include "Unicorn/Aux/Media/Video/Codecs/StereoCodec.hpp"
-#include "Unicorn/Aux/Media/Video/Codecs/UnicornCodec.hpp"
-#include "Unicorn/Aux/Media/Video/Filters/OpticsCorrector.hpp"
-#include "Unicorn/Aux/Media/Video/Filters/StereoLabeler.hpp"
-#include "Unicorn/Aux/Media/Video/Nodes/StereoSplitter.hpp"
+#include "Kros/Aux/Media/Filters/Gauge.hpp"
+#include "Kros/Aux/Media/Filters/Queue.hpp"
+#include "Kros/Aux/Media/Sinks/NullSink.hpp"
+#include "Kros/Aux/Media/Sources/V4lSource.hpp"
+#include "Kros/Aux/Media/Control/EndOfStream.hpp"
+#include "Kros/Aux/Media/Video/IntraframeFormat.hpp"
+#include "Kros/Aux/Media/Video/Frame.hpp"
+#include "Kros/Aux/Media/Video/FrameFormat.hpp"
+#include "Kros/Aux/Media/Video/Codecs/OpencvCodec.hpp"
+#include "Kros/Aux/Media/Video/Codecs/StereoCodec.hpp"
+#include "Kros/Aux/Media/Video/Codecs/KrosCodec.hpp"
+#include "Kros/Aux/Media/Video/Filters/OpticsCorrector.hpp"
+#include "Kros/Aux/Media/Video/Filters/StereoLabeler.hpp"
+#include "Kros/Aux/Media/Video/Nodes/StereoSplitter.hpp"
 
 using namespace std;
 using namespace std::chrono;
 using namespace boost::units;
 using namespace cv;
-using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Kros::Aux::Graphics::Colors;
 
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::Control;
-using namespace Unicorn::Aux::Media::Filters;
-using namespace Unicorn::Aux::Media::Sinks;
-using namespace Unicorn::Aux::Media::Sources;
+using namespace Kros::Aux::Media;
+using namespace Kros::Aux::Media::Control;
+using namespace Kros::Aux::Media::Filters;
+using namespace Kros::Aux::Media::Sinks;
+using namespace Kros::Aux::Media::Sources;
 
 namespace
 {
@@ -192,9 +192,9 @@ int main()
 	//nullSink.Connect(splitSources.at(Video::StereoChannel::Left));
 	//nullSink.Connect(splitSources.at(Video::StereoChannel::Right));
 
-	constexpr auto centerWindowName = "Unicorn Aux Media Test: Center";
-	constexpr auto leftWindowName = "Unicorn Aux Media Test: Left";
-	constexpr auto rightWindowName = "Unicorn Aux Media Test: Right";
+	constexpr auto centerWindowName = "Kros Aux Media Test: Center";
+	constexpr auto leftWindowName = "Kros Aux Media Test: Left";
+	constexpr auto rightWindowName = "Kros Aux Media Test: Right";
 	//namedWindow(centerWindowName);
 	namedWindow(leftWindowName);
 	namedWindow(rightWindowName);

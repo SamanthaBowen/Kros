@@ -1,14 +1,14 @@
 #include "Text.hpp"
 
 #include <boost/uuid/nil_generator.hpp>
-#include <Unicorn/Aux/Input/Session.hpp>
+#include <Kros/Aux/Input/Session.hpp>
 
 using namespace std;
 using namespace boost::uuids;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Input;
-using namespace Unicorn::Xr::Widgets;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Input;
+using namespace Kros::XrUi::Widgets;
 
 namespace
 {
@@ -20,7 +20,7 @@ namespace
 		return
 			Session::GetInstance().ExportActionSet
 			(
-				Id(nil_uuid(), "0.Unicorn.Xr.Input.Text"),
+				Id(nil_uuid(), "0.Kros.XrUi.Input.Text"),
 				move(info)
 			);
 	}
@@ -47,7 +47,7 @@ namespace
 	}
 }
 
-namespace Unicorn::Xr::Input::Actions
+namespace Kros::XrUi::Input::Actions
 {
 	ActionSet Text::ActionSet = ExportActionSet();
 

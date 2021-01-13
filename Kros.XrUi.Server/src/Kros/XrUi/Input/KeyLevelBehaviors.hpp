@@ -1,17 +1,17 @@
-#ifndef Unicorn_Xr_Input_KeyLevelBehavior
-#define Unicorn_Xr_Input_KeyLevelBehavior
+#ifndef Kros_XrUi_Input_KeyLevelBehavior
+#define Kros_XrUi_Input_KeyLevelBehavior
 
 #include <unordered_map>
 
-#include <Unicorn/Utils/Poly/poly_variant.hpp>
-#include <Unicorn/Utils/Text/utf.hpp>
-#include <Unicorn/Aux/Input/Component.hpp>
+#include <Kros/Utils/Poly/poly_variant.hpp>
+#include <Kros/Utils/Text/utf.hpp>
+#include <Kros/Aux/Input/Component.hpp>
 
-#include "Unicorn/Xr/Layout/Direction.hpp"
-#include "Unicorn/Xr/Widgets/TextCaret.hpp"
+#include "Kros/XrUi/Layout/Direction.hpp"
+#include "Kros/XrUi/Widgets/TextCaret.hpp"
 #include "BasicTextInputMethod.hpp"
 
-namespace Unicorn::Xr::Input
+namespace Kros::XrUi::Input
 {
 	class NormalKeyBehavior;
 

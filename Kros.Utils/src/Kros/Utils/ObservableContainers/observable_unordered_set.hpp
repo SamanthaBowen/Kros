@@ -1,11 +1,11 @@
-#ifndef Unicorn_Utils_ObservableContainers_observable_unordered_set_hpp
-#define Unicorn_Utils_ObservableContainers_observable_unordered_set_hpp
+#ifndef Kros_Utils_ObservableContainers_observable_unordered_set_hpp
+#define Kros_Utils_ObservableContainers_observable_unordered_set_hpp
 
 #include <unordered_set>
 
 #include "observable_associative_container.hpp"
 
-namespace Unicorn::Utils::ObservableContainers
+namespace Kros::Utils::ObservableContainers
 {
 	/*!
 		\brief Similar to std::unordered_set, but has a changed event that can be handled.

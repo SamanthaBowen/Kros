@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Styling_Groups_FlowStyle_hpp
-#define Unicorn_Xr_Styling_Groups_FlowStyle_hpp
+#ifndef Kros_XrUi_Styling_Groups_FlowStyle_hpp
+#define Kros_XrUi_Styling_Groups_FlowStyle_hpp
 
-#include <Unicorn/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
 
 #include "../Flow.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	struct FlowStyle
 	{
@@ -74,9 +74,9 @@ namespace Unicorn::Xr::Styling
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Xr::Styling::FlowStyle>
+	struct hash<Kros::XrUi::Styling::FlowStyle>
 	{
-		inline size_t operator ()(const Unicorn::Xr::Styling::FlowStyle &obj)
+		inline size_t operator ()(const Kros::XrUi::Styling::FlowStyle &obj)
 		{
 			return obj.hash_code();
 		}

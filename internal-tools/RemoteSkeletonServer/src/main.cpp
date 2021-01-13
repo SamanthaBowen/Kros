@@ -9,15 +9,15 @@
 #include <botan/secmem.h>
 #endif
 
-#include "Unicorn/InternalTools/RemoteSkeleton/Pose.hpp"
-#include "Unicorn/InternalTools/RemoteSkeleton/Frame.hpp"
+#include "Kros/InternalTools/RemoteSkeleton/Pose.hpp"
+#include "Kros/InternalTools/RemoteSkeleton/Frame.hpp"
 
 #include "LeapMotionV2.hpp"
 #include "Stream.hpp"
 
 using namespace std;
 using namespace boost::asio;
-using namespace Unicorn::InternalTools::RemoteSkeleton;
+using namespace Kros::InternalTools::RemoteSkeleton;
 
 #ifdef USE_BOTAN
 using namespace Botan;

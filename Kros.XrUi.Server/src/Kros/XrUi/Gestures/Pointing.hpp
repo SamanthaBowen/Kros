@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Gestures_Pointing_hpp
-#define Unicorn_Xr_Gestures_Pointing_hpp
+#ifndef Kros_XrUi_Gestures_Pointing_hpp
+#define Kros_XrUi_Gestures_Pointing_hpp
 
 #include <boost/signals2/signal.hpp>
-#include <Unicorn/Utils/Geometry/Ray.hpp>
+#include <Kros/Utils/Geometry/Ray.hpp>
 
 #include "Gesture.hpp"
 
-namespace Unicorn::Xr::Gestures
+namespace Kros::XrUi::Gestures
 {
 	//! \brief Represents a pointing gesture.
 	class Pointing :

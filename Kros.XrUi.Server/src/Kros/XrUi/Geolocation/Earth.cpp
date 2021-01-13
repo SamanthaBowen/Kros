@@ -1,9 +1,9 @@
 #include "Earth.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Geolocation;
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geolocation;
+using namespace Kros::Aux::Geolocation;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geolocation;
 
 Earth::Earth()
 {

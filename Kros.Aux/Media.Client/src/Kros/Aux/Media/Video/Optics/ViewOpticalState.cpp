@@ -11,8 +11,8 @@ using namespace std;
 using namespace std::filesystem;
 using namespace boost::qvm;
 using namespace boost::units;
-using namespace Unicorn::Utils::Geometry;
-using namespace Unicorn::Aux::Media::Video::Optics;
+using namespace Kros::Utils::Geometry;
+using namespace Kros::Aux::Media::Video::Optics;
 
 namespace
 {
@@ -78,7 +78,7 @@ ViewOpticalState ViewOpticalState::FromOpencvCalibrationFile(const path &filePat
 	const double principalOffsetBySensorSizeX = cameraMatrix(0, 2) / resolution.width - 0.5;
 	
 	if (skew != 0.0)
-		throw logic_error("Internal Unicorn Error: Skew not yet supported.");
+		throw logic_error("Internal Kros Error: Skew not yet supported.");
 
 	if (cameraMatrix(1, 0) != 0.0)
 		throw invalid_argument("Camera matrix has elements that are supposed to be zero, but aren't.");
@@ -94,7 +94,7 @@ ViewOpticalState ViewOpticalState::FromOpencvCalibrationFile(const path &filePat
 		throw invalid_argument("Camera matrix has an element that is supposed to be one, but isn't.");
 
 	if (isFisheye)
-		throw logic_error("Internal Unicorn Error: Fisheye Calibration Files not yet supported.");
+		throw logic_error("Internal Kros Error: Fisheye Calibration Files not yet supported.");
 	else
 	{
 		vector<double> radialNumerator;
@@ -257,7 +257,7 @@ Fov ViewOpticalState::GetFov() const
 		case Projection::Equisolid:
 		case Projection::Orthographic:
 			// TODO: Implement.
-			throw logic_error("Internal Unicorn Error: Projection not yet supported.");
+			throw logic_error("Internal Kros Error: Projection not yet supported.");
 			break;
 	}
 
@@ -267,7 +267,7 @@ Fov ViewOpticalState::GetFov() const
 Ray ViewOpticalState::GetProjectionRay(vec<double, 2> normalizedImageCoordinates) const
 {
 	if (GetLensDistortion())
-		throw logic_error("Internal Unicorn Error: Lens distortion correction not yet supported.");
+		throw logic_error("Internal Kros Error: Lens distortion correction not yet supported.");
 
 	const vec<double, 3> normalizedImageCoordinates3d = { X(normalizedImageCoordinates), Y(normalizedImageCoordinates), -1 };
 
@@ -282,16 +282,16 @@ Ray ViewOpticalState::GetProjectionRay(vec<double, 2> normalizedImageCoordinates
 		case Projection::Equidistance:
 			// r = f * θ
 			// θ = r/f
-			throw logic_error("Internal Unicorn Error: Projection not yet supported.");
+			throw logic_error("Internal Kros Error: Projection not yet supported.");
 			break;
 		case Projection::Stereographic:
 		case Projection::Equisolid:
 			// TODO: Implement.
-			throw logic_error("Internal Unicorn Error: Projection not yet supported.");
+			throw logic_error("Internal Kros Error: Projection not yet supported.");
 			break;
 		case Projection::Orthographic:
 			// TODO: Is ray direction always (0, 0, -1) for Orthographic?
-			throw logic_error("Internal Unicorn Error: Projection not yet supported.");
+			throw logic_error("Internal Kros Error: Projection not yet supported.");
 			break;
 	}
 
@@ -301,7 +301,7 @@ Ray ViewOpticalState::GetProjectionRay(vec<double, 2> normalizedImageCoordinates
 vec<double, 2> ViewOpticalState::GetProjectedImageCoordinates(vec<quantity<si::length>, 3> point) const
 {
 	if (GetLensDistortion())
-		throw logic_error("Internal Unicorn Error: Lens distortion correction not yet supported.");
+		throw logic_error("Internal Kros Error: Lens distortion correction not yet supported.");
 
 	switch (GetProjection())
 	{
@@ -317,16 +317,16 @@ vec<double, 2> ViewOpticalState::GetProjectedImageCoordinates(vec<quantity<si::l
 		case Projection::Equidistance:
 			// r = f * θ
 			// θ = r/f
-			throw logic_error("Internal Unicorn Error: Projection not yet supported.");
+			throw logic_error("Internal Kros Error: Projection not yet supported.");
 			break;
 		case Projection::Stereographic:
 		case Projection::Equisolid:
 			// TODO: Implement.
-			throw logic_error("Internal Unicorn Error: Projection not yet supported.");
+			throw logic_error("Internal Kros Error: Projection not yet supported.");
 			break;
 		case Projection::Orthographic:
 			// TODO: Implement.
-			throw logic_error("Internal Unicorn Error: Projection not yet supported.");
+			throw logic_error("Internal Kros Error: Projection not yet supported.");
 			break;
 	}
 

@@ -17,26 +17,26 @@ extern "C"
 	#include <ancillary.h>
 }
 
-#include <Unicorn/Utils/Posix/PosixError.hpp>
+#include <Kros/Utils/Posix/PosixError.hpp>
 
 #include "LocalRuntime.hpp"
-#include "Unicorn/Core/Context.hpp"
-#include "Unicorn/Core/Runtime.hpp"
-#include "Unicorn/Core/Symbolic/Codecs/ExpressionCodec.hpp"
-#include "Unicorn/Core/Symbolic/Codecs/RemoteObjectCodec.hpp"
-#include "Unicorn/Core/Symbolic/Exceptions/BadEvaluation.hpp"
-#include "Unicorn/Core/Symbolic/Expressions/Expressions.hpp"
+#include "Kros/Core/Context.hpp"
+#include "Kros/Core/Runtime.hpp"
+#include "Kros/Core/Symbolic/Codecs/ExpressionCodec.hpp"
+#include "Kros/Core/Symbolic/Codecs/RemoteObjectCodec.hpp"
+#include "Kros/Core/Symbolic/Exceptions/BadEvaluation.hpp"
+#include "Kros/Core/Symbolic/Expressions/Expressions.hpp"
 
 #include <iostream>
 
 using namespace std;
 
-using namespace Unicorn::Utils::Posix;
+using namespace Kros::Utils::Posix;
 
-using namespace Unicorn::Core::detail;
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::Codecs;
-using namespace Unicorn::Core::Symbolic::Expressions;
+using namespace Kros::Core::detail;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::Codecs;
+using namespace Kros::Core::Symbolic::Expressions;
 
 static inline pid_t gettid()
 {
@@ -122,7 +122,7 @@ SymbolicObject Channel::RemoteEvaluateImpl(const Expression &expression)
 				if (returnValueExpr->GetType() == Expression::ExpressionType::Literal)
 					return static_pointer_cast<const Literal>(returnValueExpr)->GetValue<SymbolicObject>();
 				else
-					throw std::logic_error("Internal Unicorn Error: Unicorn Core incorrectly gave a non-literal return value.");
+					throw std::logic_error("Internal Kros Error: Kros Core incorrectly gave a non-literal return value.");
 			}
 				break;
 			case Expression::ExpressionType::Throw:
@@ -131,12 +131,12 @@ SymbolicObject Channel::RemoteEvaluateImpl(const Expression &expression)
 
 				// TODO: Evaluate exceptionExpr.
 
-				throw std::logic_error("Internal Unicorn Error: Throws not yet implemented.");
+				throw std::logic_error("Internal Kros Error: Throws not yet implemented.");
 			}
 				break;
 			default:
 				// TODO: LocalEvaluate(result);
-				throw std::logic_error("Internal Unicorn Error: Local Evaluation not yet supported.");
+				throw std::logic_error("Internal Kros Error: Local Evaluation not yet supported.");
 		}
 	}
 }

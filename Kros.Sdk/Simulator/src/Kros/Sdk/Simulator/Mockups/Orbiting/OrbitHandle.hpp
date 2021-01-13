@@ -1,16 +1,16 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_Orbiting_OrbitHandle_hpp
-#define Unicorn_Sdk_Simulator_Mockups_Orbiting_OrbitHandle_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_Orbiting_OrbitHandle_hpp
+#define Kros_Sdk_Simulator_Mockups_Orbiting_OrbitHandle_hpp
 
 #include <vector>
 
-#include <Unicorn/Xr/Widgets/Widget.hpp>
+#include <Kros/XrUi/Widgets/Widget.hpp>
 
-namespace Unicorn::Xr::detail::Parts
+namespace Kros::XrUi::detail::Parts
 {
 	class Cube;
 }
 
-namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
+namespace Kros::Sdk::Simulator::Mockups::Orbiting
 {
 	class Orbit;
 	class OrbitTrack;
@@ -18,7 +18,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 
 	//! \brief Widget for moving the Orbit's mounted Entity around.
 	class OrbitHandle :
-		public Xr::Widgets::Widget
+		public XrUi::Widgets::Widget
 	{
 		friend Orbit;
 		friend OrbitMount;
@@ -27,25 +27,25 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 			OrbitHandle
 			(
 				Orbit *orbit,
-				Xr::Geometry::Length minimumRadius, Xr::Geometry::Length maximumRadius,
-				Xr::Geometry::Length radius, Xr::Geometry::Length arcLength,
+				XrUi::Geometry::Length minimumRadius, XrUi::Geometry::Length maximumRadius,
+				XrUi::Geometry::Length radius, XrUi::Geometry::Length arcLength,
 				size_t segmentCount
 			);
 			virtual ~OrbitHandle();
 
-			Xr::Geometry::Length GetThickness() const;
-			Xr::Geometry::Length GetDepth() const;
-			void SetRadius(Xr::Geometry::Length radius);
+			XrUi::Geometry::Length GetThickness() const;
+			XrUi::Geometry::Length GetDepth() const;
+			void SetRadius(XrUi::Geometry::Length radius);
 		private:
 			Orbit *mOrbit;
 
-			Xr::Geometry::Length mRadiusMin;
-			Xr::Geometry::Length mRadiusMax;
-			Xr::Geometry::Length mRadius;
-			Xr::Geometry::Length mArcLength;
+			XrUi::Geometry::Length mRadiusMin;
+			XrUi::Geometry::Length mRadiusMax;
+			XrUi::Geometry::Length mRadius;
+			XrUi::Geometry::Length mArcLength;
 
-			std::vector<std::unique_ptr<Xr::detail::Parts::Cube>> mSegmentsXZ;
-			std::vector<std::unique_ptr<Xr::detail::Parts::Cube>> mSegmentsYZ;
+			std::vector<std::unique_ptr<XrUi::detail::Parts::Cube>> mSegmentsXZ;
+			std::vector<std::unique_ptr<XrUi::detail::Parts::Cube>> mSegmentsYZ;
 
 			std::unique_ptr<OrbitMount> mMount;
 
@@ -54,10 +54,10 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 			std::optional<boost::qvm::quat<double>> mGrabInitialGrabOrientation;
 
 			virtual bool GetGrabTargetableImpl() const override final;
-			virtual void HandleEffectiveStyleChanged(const Xr::Styling::Style &oldStyle, const Xr::Styling::Style &newStyle) override final;
-			virtual void HandleGrabStarted(const std::shared_ptr<Xr::Gestures::Grab> &grab) override final;
-			virtual void HandleGrabEnded(const std::shared_ptr<Xr::Gestures::Grab> &grab) override final;
-			void HandleGrabMoved(const std::shared_ptr<Xr::Gestures::Grab> &grab, const std::optional<Xr::Pose> &newPose);
+			virtual void HandleEffectiveStyleChanged(const XrUi::Styling::Style &oldStyle, const XrUi::Styling::Style &newStyle) override final;
+			virtual void HandleGrabStarted(const std::shared_ptr<XrUi::Gestures::Grab> &grab) override final;
+			virtual void HandleGrabEnded(const std::shared_ptr<XrUi::Gestures::Grab> &grab) override final;
+			void HandleGrabMoved(const std::shared_ptr<XrUi::Gestures::Grab> &grab, const std::optional<XrUi::Pose> &newPose);
 
 			void UpdateOrientation();
 			bool GetIntersectsTrack(OrbitTrack *track);

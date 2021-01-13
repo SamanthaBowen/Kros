@@ -1,5 +1,5 @@
-#ifndef Unicorn_Core_Symbolic_detail_SymbolicObject_hpp
-#define Unicorn_Core_Symbolic_detail_SymbolicObject_hpp
+#ifndef Kros_Core_Symbolic_detail_SymbolicObject_hpp
+#define Kros_Core_Symbolic_detail_SymbolicObject_hpp
 
 #include <set>
 #include <unordered_set>
@@ -9,8 +9,8 @@
 #include <boost/container/set.hpp>
 #include <boost/container/vector.hpp>
 #include <boost/endian/conversion.hpp>
-#include <Unicorn/Core/Symbolic/Namespace.hpp>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Core/Symbolic/Namespace.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
 #include "SymbolicCanonical.hpp"
 #include "SymbolicStruct.hpp"
@@ -20,9 +20,9 @@
 #include "../Procedure.hpp"
 #include "../Exceptions/BadSymbolicCast.hpp"
 
-// TODO: #include "Unicorn/Core/RemoteObject.hpp"
+// TODO: #include "Kros/Core/RemoteObject.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {
@@ -215,9 +215,9 @@ namespace Core
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Core::Symbolic::SymbolicObject>
+	struct hash<Kros::Core::Symbolic::SymbolicObject>
 	{
-		size_t operator()(const Unicorn::Core::Symbolic::SymbolicObject &obj) const
+		size_t operator()(const Kros::Core::Symbolic::SymbolicObject &obj) const
 		{
 			return obj.hash_code();
 		}

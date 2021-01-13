@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Widgets_Features_FeatureBase_hpp
-#define Unicorn_Xr_Widgets_Features_FeatureBase_hpp
+#ifndef Kros_XrUi_Widgets_Features_FeatureBase_hpp
+#define Kros_XrUi_Widgets_Features_FeatureBase_hpp
 
 #include <memory>
-#include <Unicorn/Aux/Editing/UndoRedoHistory.hpp>
+#include <Kros/Aux/Editing/UndoRedoHistory.hpp>
 
-#include "Unicorn/Xr/Widgets/Widget.hpp"
+#include "Kros/XrUi/Widgets/Widget.hpp"
 
-namespace Unicorn::Xr::Widgets::Features
+namespace Kros::XrUi::Widgets::Features
 {
 	template <typename T>
 	class Feature;

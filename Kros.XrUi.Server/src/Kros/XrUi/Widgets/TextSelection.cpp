@@ -5,9 +5,9 @@
 #include "Features/TextFeature.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Xr::Widgets;
+using namespace Kros::XrUi::Widgets;
 
 TextSelection::TextSelection(TextCaret *caret0, TextCaret *caret1) :
 	mCaret0(caret0),

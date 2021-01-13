@@ -1,14 +1,14 @@
-#ifndef Unicorn_Sdk_Simulator_detail_VoxelGrid_hpp
-#define Unicorn_Sdk_Simulator_detail_VoxelGrid_hpp
+#ifndef Kros_Sdk_Simulator_detail_VoxelGrid_hpp
+#define Kros_Sdk_Simulator_detail_VoxelGrid_hpp
 
 #include <memory>
 #include <string>
-#include <Unicorn/Utils/Geometry/grid3d.hpp>
+#include <Kros/Utils/Geometry/grid3d.hpp>
 
 #include <OgreSimpleRenderable.h>
 #include <OgreRenderOperation.h>
 
-namespace Unicorn::Sdk::Simulator::detail
+namespace Kros::Sdk::Simulator::detail
 {
 	class VoxelGrid :
 		public Ogre::SimpleRenderable

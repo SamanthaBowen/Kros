@@ -1,10 +1,10 @@
 #include "RemoteObjectManager.hpp"
-#include "Unicorn/Core/RemoteObject.hpp"
+#include "Kros/Core/RemoteObject.hpp"
 
 using namespace std;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::detail;
+using namespace Kros::Core;
+using namespace Kros::Core::detail;
 
 RemoteReference RemoteObjectManager::GetReference(const std::shared_ptr<RemoteObject> &obj)
 {

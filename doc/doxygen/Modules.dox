@@ -1,14 +1,14 @@
-//! \defgroup Unicorn_Aux Auxiliary Services
+//! \defgroup Kros_Aux Auxiliary Services
 //! \{
-	//! \defgroup Unicorn_Aux_Clipboards Clipboard Service
-	//! \defgroup Unicorn_Aux_Geolocation Geolocation Service
-	//! \defgroup Unicorn_Aux_Graphics_Colors Graphics Colors Service
-	//! \defgroup Unicorn_Aux_Input User Input Service
-	//! \defgroup Unicorn_Aux_Media Media Streaming Service
+	//! \defgroup Kros_Aux_Clipboards Clipboard Service
+	//! \defgroup Kros_Aux_Geolocation Geolocation Service
+	//! \defgroup Kros_Aux_Graphics_Colors Graphics Colors Service
+	//! \defgroup Kros_Aux_Input User Input Service
+	//! \defgroup Kros_Aux_Media Media Streaming Service
 //! \}
 
-//! \defgroup Unicorn_Xr XR User Interface Service
+//! \defgroup Kros_XrUi XR User Interface Service
 
-//! \defgroup Unicorn_Sdk_Simulator SDK Simulator
+//! \defgroup Kros_Sdk_Simulator SDK Simulator
 
-//! \defgroup Unicorn_Cpp_Utils C++ Utilities Library
+//! \defgroup Kros_Cpp_Utils C++ Utilities Library

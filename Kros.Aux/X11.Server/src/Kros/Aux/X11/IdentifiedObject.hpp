@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_X11_IdentifiedObject_hpp
-#define Unicorn_Aux_X11_IdentifiedObject_hpp
+#ifndef Kros_Aux_X11_IdentifiedObject_hpp
+#define Kros_Aux_X11_IdentifiedObject_hpp
 
 #include <cstdint>
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	class IdentifiedObject
 	{

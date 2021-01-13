@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Sources_SubpropertySource_hpp
-#define Unicorn_Xr_Sources_SubpropertySource_hpp
+#ifndef Kros_XrUi_Sources_SubpropertySource_hpp
+#define Kros_XrUi_Sources_SubpropertySource_hpp
 
 #include <functional>
-#include <Unicorn/Utils/deref.hpp>
+#include <Kros/Utils/deref.hpp>
 
 #include "Source.hpp"
 
-namespace Unicorn::Xr::Sources
+namespace Kros::XrUi::Sources
 {
 	//! \brief A Source that contains functions to handle reading and writing a member of an object from another Source.
 	template <typename Object, typename Member>

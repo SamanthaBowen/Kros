@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_Media_BufferPool_hpp
-#define Unicorn_Aux_Media_BufferPool_hpp
+#ifndef Kros_Aux_Media_BufferPool_hpp
+#define Kros_Aux_Media_BufferPool_hpp
 
 #include <memory>
 
 #include "Buffer.hpp"
 
-namespace Unicorn::Aux::Media
+namespace Kros::Aux::Media
 {
 	class Buffer;
 

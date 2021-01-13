@@ -1,7 +1,7 @@
-#ifndef Unicorn_Utils_finally_hpp
-#define Unicorn_Utils_finally_hpp
+#ifndef Kros_Utils_finally_hpp
+#define Kros_Utils_finally_hpp
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	// Thanks Chris!
 

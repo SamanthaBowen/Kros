@@ -1,8 +1,8 @@
 #include "UiLayer.hpp"
 
 #include <algorithm>
-#include <Unicorn/Utils/Casts.hpp>
-#include <Unicorn/Utils/Memory/object_pool.hpp>
+#include <Kros/Utils/Casts.hpp>
+#include <Kros/Utils/Memory/object_pool.hpp>
 
 #include <OgreCamera.h>
 #include <OgreHardwarePixelBuffer.h>
@@ -13,16 +13,16 @@
 
 #include "../detail/OgreConvert.hpp"
 #include "../detail/OgreMediaConvert.hpp"
-#include "Unicorn/Xr/Widgets/LayerPreview.hpp"
+#include "Kros/XrUi/Widgets/LayerPreview.hpp"
 
 using namespace std;
 using namespace boost::qvm;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Aux::Media;
+using namespace Kros::Utils;
+using namespace Kros::Aux::Media;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::Layers;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::Layers;
 
 namespace
 {
@@ -268,7 +268,7 @@ void UiLayer::HandleViewAdded(const View *view)
 {
 	auto viewer = view->GetViewer();
 
-	Ogre::Camera *camera = viewer->mCameraNode->getCreator()->createCamera("Unicorn_Xr_"s + to_string(uintptr_t(this)) + "_" + to_string(uintptr_t(view)));
+	Ogre::Camera *camera = viewer->mCameraNode->getCreator()->createCamera("Kros_XrUi_"s + to_string(uintptr_t(this)) + "_" + to_string(uintptr_t(view)));
 	camera->setProjectionType(Ogre::ProjectionType::PT_PERSPECTIVE);
 	camera->setNearClipDistance(NearClipDistance);
 	viewer->mCameraNode->attachObject(camera);

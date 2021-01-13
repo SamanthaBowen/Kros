@@ -1,10 +1,10 @@
-#ifndef Unicorn_Aux_X11_LowProtocol_RawRequest_hpp
-#define Unicorn_Aux_X11_LowProtocol_RawRequest_hpp
+#ifndef Kros_Aux_X11_LowProtocol_RawRequest_hpp
+#define Kros_Aux_X11_LowProtocol_RawRequest_hpp
 
 #include "../Protocol/MajorOpcode.hpp"
 #include "Blob.hpp"
 
-namespace Unicorn::Aux::X11::LowProtocol
+namespace Kros::Aux::X11::LowProtocol
 {
 	/*
 		Request X11 Format:

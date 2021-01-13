@@ -1,19 +1,19 @@
-#ifndef Unicorn_Aux_X11_Window_hpp
-#define Unicorn_Aux_X11_Window_hpp
+#ifndef Kros_Aux_X11_Window_hpp
+#define Kros_Aux_X11_Window_hpp
 
 #include <unordered_map>
 
-#include "Unicorn/Aux/X11/Any.hpp"
-#include "Unicorn/Aux/X11/BackingStoreCondition.hpp"
-#include "Unicorn/Aux/X11/EventMask.hpp"
-#include "Unicorn/Aux/X11/Gravity.hpp"
-#include "Unicorn/Aux/X11/Point.hpp"
-#include "Unicorn/Aux/X11/detail/Pixel.hpp"
-#include "Unicorn/Aux/X11/detail/PixelMask.hpp"
+#include "Kros/Aux/X11/Any.hpp"
+#include "Kros/Aux/X11/BackingStoreCondition.hpp"
+#include "Kros/Aux/X11/EventMask.hpp"
+#include "Kros/Aux/X11/Gravity.hpp"
+#include "Kros/Aux/X11/Point.hpp"
+#include "Kros/Aux/X11/detail/Pixel.hpp"
+#include "Kros/Aux/X11/detail/PixelMask.hpp"
 
 #include "Drawable.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	class Atom;
 	class Screen;
@@ -161,8 +161,8 @@ namespace Unicorn::Aux::X11
 	}
 }
 
-#include "Unicorn/Aux/X11/Screen.hpp"
-#include "Unicorn/Aux/X11/Atoms/Atom.hpp"
+#include "Kros/Aux/X11/Screen.hpp"
+#include "Kros/Aux/X11/Atoms/Atom.hpp"
 #include "WindowOptions.hpp"
 #include "Colormap.hpp"
 #include "Cursor.hpp"

@@ -1,9 +1,9 @@
-#ifndef Unicorn_Core_Symbolic_Codecs_CanonicalCodec_hpp
-#define Unicorn_Core_Symbolic_Codecs_CanonicalCodec_hpp
+#ifndef Kros_Core_Symbolic_Codecs_CanonicalCodec_hpp
+#define Kros_Core_Symbolic_Codecs_CanonicalCodec_hpp
 
-#include "Unicorn/Core/Symbolic/SymbolicCanonical.hpp"
+#include "Kros/Core/Symbolic/SymbolicCanonical.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {
@@ -30,10 +30,10 @@ namespace Core
 }
 }
 
-#include <Unicorn/Core/Symbolic/Codecs/UniqueCodec.hpp>
+#include <Kros/Core/Symbolic/Codecs/UniqueCodec.hpp>
 #include "ObjectCodec.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

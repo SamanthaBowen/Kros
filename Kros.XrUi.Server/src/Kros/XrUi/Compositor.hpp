@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Compositor_hpp
-#define Unicorn_Xr_Compositor_hpp
+#ifndef Kros_XrUi_Compositor_hpp
+#define Kros_XrUi_Compositor_hpp
 
 #include <unordered_map>
 #include <OgreRectangle2D.h>
 
 #include "View.hpp"
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	//! \brief Composites renderered LayerFrames onto OGRE Render Targets.
 	class Compositor

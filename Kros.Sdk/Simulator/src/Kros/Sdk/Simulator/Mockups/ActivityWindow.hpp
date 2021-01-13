@@ -1,19 +1,19 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_ActivityWindow_hpp
-#define Unicorn_Sdk_Simulator_Mockups_ActivityWindow_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_ActivityWindow_hpp
+#define Kros_Sdk_Simulator_Mockups_ActivityWindow_hpp
 
 #include <deque>
 
-#include <Unicorn/Xr/Widgets/Containers/LinearContainer.hpp>
-#include <Unicorn/Xr/Widgets/Features/Label.hpp>
-#include <Unicorn/Xr/Widgets/Features/ToggleButton.hpp>
-#include <Unicorn/Xr/Widgets/Features/ProcedureButton.hpp>
+#include <Kros/XrUi/Widgets/Containers/LinearContainer.hpp>
+#include <Kros/XrUi/Widgets/Features/Label.hpp>
+#include <Kros/XrUi/Widgets/Features/ToggleButton.hpp>
+#include <Kros/XrUi/Widgets/Features/ProcedureButton.hpp>
 
 #include "ActivityActionBar.hpp"
 #include "ActivityHistoryBar.hpp"
 #include "ActivityIntentBar.hpp"
 #include "Window.hpp"
 
-namespace Unicorn::Sdk::Simulator::Mockups
+namespace Kros::Sdk::Simulator::Mockups
 {
 	class Activity;
 	class ActivityWindowStub;
@@ -70,13 +70,13 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			std::optional<ActivityIntent> mHistoryCurrent;
 			std::deque<ActivityIntent> mHistoryForward;
 
-			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mTitleContainer;
-			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mTitleMainRow;
-			std::unique_ptr<Xr::Widgets::Features::Label> mTitleLabel;
-			std::unique_ptr<Xr::Widgets::Features::ToggleButton> mIsFullspaceButton;
-			std::unique_ptr<Xr::Widgets::Features::ToggleButton> mIsHiddenButton;
-			std::unique_ptr<Xr::Widgets::Features::ProcedureButton> mCloseButton;
-			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mTitleNavigationRow;
+			std::unique_ptr<XrUi::Widgets::Containers::LinearContainer> mTitleContainer;
+			std::unique_ptr<XrUi::Widgets::Containers::LinearContainer> mTitleMainRow;
+			std::unique_ptr<XrUi::Widgets::Features::Label> mTitleLabel;
+			std::unique_ptr<XrUi::Widgets::Features::ToggleButton> mIsFullspaceButton;
+			std::unique_ptr<XrUi::Widgets::Features::ToggleButton> mIsHiddenButton;
+			std::unique_ptr<XrUi::Widgets::Features::ProcedureButton> mCloseButton;
+			std::unique_ptr<XrUi::Widgets::Containers::LinearContainer> mTitleNavigationRow;
 			std::unique_ptr<ActivityHistoryBar> mHistoryBar;
 			std::unique_ptr<ActivityIntentBar> mIntentBar;
 			std::unique_ptr<ActivityActionBar> mActionBar;

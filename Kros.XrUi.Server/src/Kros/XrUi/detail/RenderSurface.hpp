@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_detail_RenderSurface_hpp
-#define Unicorn_Xr_detail_RenderSurface_hpp
+#ifndef Kros_XrUi_detail_RenderSurface_hpp
+#define Kros_XrUi_detail_RenderSurface_hpp
 
 #include <OgreRenderTarget.h>
 
-namespace Unicorn::Xr::detail
+namespace Kros::XrUi::detail
 {
 	class RenderSurface
 	{

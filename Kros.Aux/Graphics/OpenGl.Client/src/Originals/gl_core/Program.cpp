@@ -3,7 +3,7 @@
 #include "../Libraries.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Graphics::OpenGl::detail::Originals;
+using namespace Kros::Aux::Graphics::OpenGl::detail::Originals;
 
 #define DEFINE_ORIGINAL_GL(name) decltype(gl_core:: name) gl_core::name = GetOriginalGl< std::remove_pointer_t<decltype(gl_core:: name)> >("gl" #name)
 

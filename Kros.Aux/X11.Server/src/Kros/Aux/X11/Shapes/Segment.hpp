@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_X11_Shapes_Segment_hpp
-#define Unicorn_Aux_X11_Shapes_Segment_hpp
+#ifndef Kros_Aux_X11_Shapes_Segment_hpp
+#define Kros_Aux_X11_Shapes_Segment_hpp
 
 #include "../Point.hpp"
 
-namespace Unicorn::Aux::X11::Shapes
+namespace Kros::Aux::X11::Shapes
 {
 	/*
 		X11 Format

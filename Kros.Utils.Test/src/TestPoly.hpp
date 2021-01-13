@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_Test_TestPoly_hpp
-#define Unicorn_Utils_Test_TestPoly_hpp
+#ifndef Kros_Utils_Test_TestPoly_hpp
+#define Kros_Utils_Test_TestPoly_hpp
 
 bool TestPoly();
 

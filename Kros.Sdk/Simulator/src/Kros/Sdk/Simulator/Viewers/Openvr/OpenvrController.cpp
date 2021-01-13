@@ -9,18 +9,18 @@
 #include <OgreSceneManager.h>
 #include <OgreSceneNode.h>
 
-#include <Unicorn/Utils/Math/Constants.hpp>
-#include <Unicorn/Aux/Input/Components/Generic.hpp>
+#include <Kros/Utils/Math/Constants.hpp>
+#include <Kros/Aux/Input/Components/Generic.hpp>
 
-#include <Unicorn/Xr/Root.hpp>
-#include <Unicorn/Xr/detail/Parts/Cube.hpp>
-#include <Unicorn/Xr/Gestures/Pointing.hpp>
-#include <Unicorn/Xr/Gestures/Touch.hpp>
-#include <Unicorn/Xr/Gestures/Push.hpp>
-#include <Unicorn/Xr/Gestures/Grab.hpp>
-#include <Unicorn/Xr/Reference/Metric.hpp>
-#include <Unicorn/Xr/Sources/StorageSource.hpp>
-#include <Unicorn/Xr/Widgets/RulerEnd.hpp>
+#include <Kros/XrUi/Root.hpp>
+#include <Kros/XrUi/detail/Parts/Cube.hpp>
+#include <Kros/XrUi/Gestures/Pointing.hpp>
+#include <Kros/XrUi/Gestures/Touch.hpp>
+#include <Kros/XrUi/Gestures/Push.hpp>
+#include <Kros/XrUi/Gestures/Grab.hpp>
+#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Sources/StorageSource.hpp>
+#include <Kros/XrUi/Widgets/RulerEnd.hpp>
 
 #include "../OpenvrViewer.hpp"
 #include "OpenvrRenderModel.hpp"
@@ -31,23 +31,23 @@ using namespace boost::qvm;
 using namespace boost::units;
 using namespace boost::uuids;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Math;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Math;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Aux::Input;
+using namespace Kros::Aux::Input;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Sources;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Features;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail::Parts;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Features;
 
-using namespace Unicorn::Sdk::Simulator::Viewers;
-using namespace Unicorn::Sdk::Simulator::Viewers::Openvr;
+using namespace Kros::Sdk::Simulator::Viewers;
+using namespace Kros::Sdk::Simulator::Viewers::Openvr;
 
 namespace
 {
@@ -72,7 +72,7 @@ namespace
 			case vr::k_EButton_DPad_Down:
 			case vr::k_EButton_A:
 			default:
-				throw logic_error("Internal Unicorn Error: No corresponding Component for Openvr button.");
+				throw logic_error("Internal Kros Error: No corresponding Component for Openvr button.");
 		}
 	}
 
@@ -386,7 +386,7 @@ void OpenvrController::Update()
 
 	if (mXrGesturePointing)
 	{
-		Unicorn::Utils::Geometry::Ray ray(pose.Position, pose.Orientation * vec<double, 3>{ 0, 0, -1 });
+		Kros::Utils::Geometry::Ray ray(pose.Position, pose.Orientation * vec<double, 3>{ 0, 0, -1 });
 
 		mXrGesturePointing->SetRay(ray);
 	}
@@ -487,5 +487,5 @@ void OpenvrController::HandleOpenvrEvent(uint32_t eventType, const vr::VREvent_C
 
 void OpenvrController::HandleThemeChanged()
 {
-	mCube->SetMaterial(GetTheme()->GetMaterial(Xr::detail::Material::Danger));
+	mCube->SetMaterial(GetTheme()->GetMaterial(XrUi::detail::Material::Danger));
 }

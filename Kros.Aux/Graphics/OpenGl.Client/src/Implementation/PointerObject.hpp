@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_PointerObject_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_PointerObject_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_PointerObject_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_PointerObject_hpp
 
 #ifndef GL_GLEXT_PROTOTYPES
 #define GL_GLEXT_PROTOTYPES
@@ -9,7 +9,7 @@
 #include <GL/glcorearb.h>
 #endif
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

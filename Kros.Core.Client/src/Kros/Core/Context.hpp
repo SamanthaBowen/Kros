@@ -1,14 +1,14 @@
-#ifndef Unicorn_Core_Context_hpp
-#define Unicorn_Core_Context_hpp
+#ifndef Kros_Core_Context_hpp
+#define Kros_Core_Context_hpp
 
 #include <memory>
-#include <Unicorn/Utils/Id.hpp>
+#include <Kros/Utils/Id.hpp>
 
-#include "Unicorn/Core/Symbolic/Namespace.hpp"
-#include "Unicorn/Core/Symbolic/Function.hpp"
-#include "Unicorn/Core/Symbolic/Procedure.hpp"
+#include "Kros/Core/Symbolic/Namespace.hpp"
+#include "Kros/Core/Symbolic/Function.hpp"
+#include "Kros/Core/Symbolic/Procedure.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {
@@ -55,11 +55,11 @@ namespace Core
 }
 
 #include "RemoteObject.hpp"
-#include "Unicorn/Core/Symbolic/Interface.hpp"
-#include "Unicorn/Core/Symbolic/Symbol.hpp"
-#include "Unicorn/Core/Symbolic/SymbolicObject.hpp"
+#include "Kros/Core/Symbolic/Interface.hpp"
+#include "Kros/Core/Symbolic/Symbol.hpp"
+#include "Kros/Core/Symbolic/SymbolicObject.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

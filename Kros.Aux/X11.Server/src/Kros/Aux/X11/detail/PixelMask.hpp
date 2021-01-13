@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_X11_detail_PixelMask
-#define Unicorn_Aux_X11_detail_PixelMask
+#ifndef Kros_Aux_X11_detail_PixelMask
+#define Kros_Aux_X11_detail_PixelMask
 
 #include <limits>
 
-namespace Unicorn::Aux::X11::detail
+namespace Kros::Aux::X11::detail
 {
 	class PixelMask
 	{

@@ -1,15 +1,15 @@
-#ifndef Unicorn_Xr_Widgets_detail_Framing_Face_hpp
-#define Unicorn_Xr_Widgets_detail_Framing_Face_hpp
+#ifndef Kros_XrUi_Widgets_detail_Framing_Face_hpp
+#define Kros_XrUi_Widgets_detail_Framing_Face_hpp
 
 #include <memory>
 
-#include "Unicorn/Xr/detail/Parts/InsideOutCube.hpp"
-#include "Unicorn/Xr/detail/Parts/Cube.hpp"
+#include "Kros/XrUi/detail/Parts/InsideOutCube.hpp"
+#include "Kros/XrUi/detail/Parts/Cube.hpp"
 
 #include "Axis.hpp"
 #include "FramePiece.hpp"
 
-namespace Unicorn::Xr::Widgets::detail::Framing
+namespace Kros::XrUi::Widgets::detail::Framing
 {
 	class Corner;
 	class Edge;
@@ -39,8 +39,8 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 			
 			Mode mMode;
 			bool mIsHighlightedSpecified;
-			std::unique_ptr<Xr::detail::Parts::InsideOutCube> mInner;
-			std::unique_ptr<Xr::detail::Parts::Cube> mOuter;
+			std::unique_ptr<XrUi::detail::Parts::InsideOutCube> mInner;
+			std::unique_ptr<XrUi::detail::Parts::Cube> mOuter;
 
 			/*
 			std::weak_ptr<Corner> mCornerX0Y0;

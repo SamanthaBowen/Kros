@@ -1,12 +1,12 @@
-#ifndef Unicorn_Aux_X11_Extension_hpp
-#define Unicorn_Aux_X11_Extension_hpp
+#ifndef Kros_Aux_X11_Extension_hpp
+#define Kros_Aux_X11_Extension_hpp
 
 #include "latin1.hpp"
 #include "Protocol/MajorOpcode.hpp"
 #include "Protocol/ResponseType.hpp"
 #include "ErrorCode.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	namespace detail
 	{

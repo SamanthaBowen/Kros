@@ -4,8 +4,8 @@
 
 using namespace std;
 
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::Interop;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::Interop;
 
 const Symbol &ImportType<monostate>::symbol = Common::Standard::Unit::get_symbol();
 const Symbol &ImportType<void>::symbol = Common::Standard::Unit::get_symbol();

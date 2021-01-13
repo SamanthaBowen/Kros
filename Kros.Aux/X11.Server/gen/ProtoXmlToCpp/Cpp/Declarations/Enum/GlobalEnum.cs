@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
+namespace Kros.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp
 {
 	public class GlobalEnum :
 		EnumDeclaration<Namespace>, IGlobalDeclaration, IDeclaredEnum

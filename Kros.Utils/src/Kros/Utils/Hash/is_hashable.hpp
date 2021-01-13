@@ -1,10 +1,10 @@
-#ifndef Unicorn_Utils_Hash_is_hashable_hpp
-#define Unicorn_Utils_Hash_is_hashable_hpp
+#ifndef Kros_Utils_Hash_is_hashable_hpp
+#define Kros_Utils_Hash_is_hashable_hpp
 
 #include <functional>
 #include <boost/functional/hash.hpp>
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	/*!
 		\brief A type trait to determine if objects of type T can be hashed by std::hash.

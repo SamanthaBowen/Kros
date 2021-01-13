@@ -1,16 +1,16 @@
-#ifndef Unicorn_Xr_Widgets_detail_SliderControl_hpp
-#define Unicorn_Xr_Widgets_detail_SliderControl_hpp
+#ifndef Kros_XrUi_Widgets_detail_SliderControl_hpp
+#define Kros_XrUi_Widgets_detail_SliderControl_hpp
 
-#include <Unicorn/Utils/Poly/poly_any.hpp>
+#include <Kros/Utils/Poly/poly_any.hpp>
 
-#include "Unicorn/Xr/detail/Parts/Cube.hpp"
-#include "Unicorn/Xr/Gestures/Grab.hpp"
-#include "Unicorn/Xr/Styling/Axis.hpp"
-#include "Unicorn/Xr/Styling/Material.hpp"
-#include "Unicorn/Xr/Styling/StylePseudoTag.hpp"
-#include "Unicorn/Xr/Widgets/Features/Feature.hpp"
+#include "Kros/XrUi/detail/Parts/Cube.hpp"
+#include "Kros/XrUi/Gestures/Grab.hpp"
+#include "Kros/XrUi/Styling/Axis.hpp"
+#include "Kros/XrUi/Styling/Material.hpp"
+#include "Kros/XrUi/Styling/StylePseudoTag.hpp"
+#include "Kros/XrUi/Widgets/Features/Feature.hpp"
 
-namespace Unicorn::Xr::Widgets
+namespace Kros::XrUi::Widgets
 {
 	class SliderBase;
 
@@ -50,7 +50,7 @@ namespace Unicorn::Xr::Widgets
 			private:
 				boost::signals2::signal<void ()> mGrabDetached;
 
-				std::unique_ptr<Xr::detail::Parts::Cube> mCube;
+				std::unique_ptr<XrUi::detail::Parts::Cube> mCube;
 				Styling::StylePseudoTagSwitch<1> mStyleGrabbedSwitch;
 				
 				bool mIsEnabled;

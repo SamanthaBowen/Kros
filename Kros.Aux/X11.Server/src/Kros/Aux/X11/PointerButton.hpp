@@ -1,7 +1,7 @@
-#ifndef Unicorn_Aux_X11_PointerButton_hpp
-#define Unicorn_Aux_X11_PointerButton_hpp
+#ifndef Kros_Aux_X11_PointerButton_hpp
+#define Kros_Aux_X11_PointerButton_hpp
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	class PointerButton
 	{

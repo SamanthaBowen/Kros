@@ -1,10 +1,10 @@
-#ifndef Unicorn_Utils_locked_ptr_hpp
-#define Unicorn_Utils_locked_ptr_hpp
+#ifndef Kros_Utils_locked_ptr_hpp
+#define Kros_Utils_locked_ptr_hpp
 
 #include <memory>
 #include <mutex>
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	/*!
 		\brief A smart pointer type that holds an internal pointer and a concurrency lock.

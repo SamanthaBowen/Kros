@@ -5,22 +5,22 @@
 #include <OgreSubEntity.h>
 #include <OgreTechnique.h>
 
-#include <Unicorn/Xr/detail/OgreConvert.hpp>
-#include <Unicorn/Xr/Reference/Metric.hpp>
-#include <Unicorn/Xr/Styling/SolidColorMaterial.hpp>
-#include <Unicorn/Xr/Styling/PhongMaterial.hpp>
+#include <Kros/XrUi/detail/OgreConvert.hpp>
+#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Styling/SolidColorMaterial.hpp>
+#include <Kros/XrUi/Styling/PhongMaterial.hpp>
 
-#include "Unicorn/Sdk/Simulator/detail/MaterialConverter.hpp"
+#include "Kros/Sdk/Simulator/detail/MaterialConverter.hpp"
 #include "World.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils::Geometry;
-using namespace Unicorn::Aux::Graphics::Colors;
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Sdk::Simulator::detail;
-using namespace Unicorn::Sdk::Simulator::Mockups::VrGame;
+using namespace Kros::Utils::Geometry;
+using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::Sdk::Simulator::detail;
+using namespace Kros::Sdk::Simulator::Mockups::VrGame;
 
 Sword::Sword(World *world, const char *meshName) :
 	mWorld(world),

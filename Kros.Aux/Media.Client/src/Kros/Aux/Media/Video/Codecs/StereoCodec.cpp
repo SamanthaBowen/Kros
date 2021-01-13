@@ -1,15 +1,15 @@
 #include "StereoCodec.hpp"
 
-#include "Unicorn/Aux/Media/Video/IntraframeFormat.hpp"
+#include "Kros/Aux/Media/Video/IntraframeFormat.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 
-using namespace Unicorn::Utils;
+using namespace Kros::Utils;
 
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::Video;
-using namespace Unicorn::Aux::Media::Video::Codecs;
+using namespace Kros::Aux::Media;
+using namespace Kros::Aux::Media::Video;
+using namespace Kros::Aux::Media::Video::Codecs;
 
 StereoCodec::StereoCodec(StereoEncoding encoding) :
 	mEncoding(encoding)

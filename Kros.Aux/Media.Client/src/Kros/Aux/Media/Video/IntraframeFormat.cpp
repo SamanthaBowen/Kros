@@ -2,9 +2,9 @@
 
 using namespace std;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::Video;
+using namespace Kros::Utils;
+using namespace Kros::Aux::Media;
+using namespace Kros::Aux::Media::Video;
 
 IntraframeFormat::IntraframeFormat(const poly_flyweight<FrameFormat> &frameFormat, optional<Frequency> nominalFramerate) :
 	VideoFormat({ frameFormat }),

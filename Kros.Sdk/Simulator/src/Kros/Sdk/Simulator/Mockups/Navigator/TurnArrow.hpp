@@ -1,22 +1,22 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_Navigator_TurnArrow_hpp
-#define Unicorn_Sdk_Simulator_Mockups_Navigator_TurnArrow_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_Navigator_TurnArrow_hpp
+#define Kros_Sdk_Simulator_Mockups_Navigator_TurnArrow_hpp
 
-#include <Unicorn/Xr/MovableEntity.hpp>
+#include <Kros/XrUi/MovableEntity.hpp>
 
-#include "Unicorn/Xr/detail/Parts/Cube.hpp"
-#include "Unicorn/Xr/detail/Parts/IsoscelesTriangularPrism.hpp"
+#include "Kros/XrUi/detail/Parts/Cube.hpp"
+#include "Kros/XrUi/detail/Parts/IsoscelesTriangularPrism.hpp"
 
-namespace Unicorn::Sdk::Simulator::Mockups::Navigator
+namespace Kros::Sdk::Simulator::Mockups::Navigator
 {
 	//! \brief Mockup geolocation navigation turn indicator visible in VR overlay.
 	class TurnArrow :
-		public Xr::MovableEntity
+		public XrUi::MovableEntity
 	{
 		public:
 			TurnArrow();
 		private:
-			std::unique_ptr<Xr::detail::Parts::IsoscelesTriangularPrism> mHead;
-			std::unique_ptr<Xr::detail::Parts::Cube> mTail;
+			std::unique_ptr<XrUi::detail::Parts::IsoscelesTriangularPrism> mHead;
+			std::unique_ptr<XrUi::detail::Parts::Cube> mTail;
 	};
 }
 

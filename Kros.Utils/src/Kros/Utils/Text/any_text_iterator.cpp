@@ -1,10 +1,10 @@
-#include "Unicorn/Utils/Text/any_text_iterator.hpp"
+#include "any_text_iterator.hpp"
 
 #include <iostream>
-#include "Unicorn/Utils/Text/detail/any_text_iterator_impl.hpp"
+#include "Kros/Utils/Text/detail/any_text_iterator_impl.hpp"
 
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Utils::Text::detail;
+using namespace Kros::Utils::Text;
+using namespace Kros::Utils::Text::detail;
 
 any_text_iterator::any_text_iterator(const any_text_iterator &other) :
 	mImpl(other.mImpl)

@@ -4,19 +4,19 @@
 
 #include <string>
 
-#include "Unicorn/Xr/Sources/AdapterSource.hpp"
-#include "Unicorn/Xr/Sources/PropertySource.hpp"
+#include "Kros/XrUi/Sources/AdapterSource.hpp"
+#include "Kros/XrUi/Sources/PropertySource.hpp"
 
 using namespace std;
 using namespace std::placeholders;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Geolocation;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Geolocation;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Sources;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Features;
-using namespace Unicorn::Xr::Tests;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Features;
+using namespace Kros::XrUi::Tests;
 
 // TODO: Move to printing utilities.
 namespace

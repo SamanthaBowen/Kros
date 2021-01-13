@@ -1,10 +1,10 @@
-#ifndef Unicorn_Aux_Geolocation_ApproximatePose_hpp
-#define Unicorn_Aux_Geolocation_ApproximatePose_hpp
+#ifndef Kros_Aux_Geolocation_ApproximatePose_hpp
+#define Kros_Aux_Geolocation_ApproximatePose_hpp
 
-#include <Unicorn/Utils/Math/BoostExtension/approximate.hpp>
+#include <Kros/Utils/Math/BoostExtension/approximate.hpp>
 #include "Pose.hpp"
 
-namespace Unicorn::Aux::Geolocation
+namespace Kros::Aux::Geolocation
 {
 	//! \brief Represents an approximate position and orientation.
 	/* TODO:
@@ -17,8 +17,8 @@ namespace Unicorn::Aux::Geolocation
 
 			ApproximatePose(const Pose &exactPose);
 
-			Unicorn::Utils::Math::approximate<boost::qvm::vec<Length, 3>> Position;
-			Unicorn::Utils::Math::approximate<boost::qvm::quat<double>> Orientation;
+			Kros::Utils::Math::approximate<boost::qvm::vec<Length, 3>> Position;
+			Kros::Utils::Math::approximate<boost::qvm::quat<double>> Orientation;
 
 			explicit operator Pose() const;
 

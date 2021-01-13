@@ -1,9 +1,9 @@
 #include "InsertAtDelta.hpp"
 
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Xr::Commands;
-using namespace Unicorn::Xr::Widgets::Features;
+using namespace Kros::XrUi::Commands;
+using namespace Kros::XrUi::Widgets::Features;
 
 InsertAtDelta::InsertAtDelta(const any_text &text, const any_text_iterator &position) :
 	mText(text),

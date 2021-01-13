@@ -1,16 +1,16 @@
-#ifndef Unicorn_Xr_Viewers_Viewer_hpp
-#define Unicorn_Xr_Viewers_Viewer_hpp
+#ifndef Kros_XrUi_Viewers_Viewer_hpp
+#define Kros_XrUi_Viewers_Viewer_hpp
 
 #include <deque>
 #include <unordered_map>
 #include <boost/units/systems/si/frequency.hpp>
-#include <Unicorn/Utils/opaque_const_collection.hpp>
+#include <Kros/Utils/opaque_const_collection.hpp>
 
 #include "Entity.hpp"
 #include "LayerFrame.hpp"
 #include "View.hpp"
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	class Layer;
 
@@ -36,7 +36,7 @@ namespace Unicorn::Xr
 	class Viewer :
 		public Entity
 	{
-		friend Xr::View;
+		friend XrUi::View;
 		friend Layers::UiLayer;
 
 		template <typename Text>
@@ -154,6 +154,6 @@ namespace Unicorn::Xr
 	}
 }
 
-#include "Unicorn/Xr/Widgets/TextCaret.hpp"
+#include "Kros/XrUi/Widgets/TextCaret.hpp"
 
 #endif

@@ -1,9 +1,9 @@
-#ifndef Unicorn_Core_Symbolic_Interop_Import_hpp
-#define Unicorn_Core_Symbolic_Interop_Import_hpp
+#ifndef Kros_Core_Symbolic_Interop_Import_hpp
+#define Kros_Core_Symbolic_Interop_Import_hpp
 
 #include <variant>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {
@@ -37,6 +37,6 @@ namespace Symbolic
 }
 
 #include "ImportPrimitives.hpp"
-#include "Unicorn/Core/Symbolic/SymbolicObject.hpp"
+#include "Kros/Core/Symbolic/SymbolicObject.hpp"
 
 #endif

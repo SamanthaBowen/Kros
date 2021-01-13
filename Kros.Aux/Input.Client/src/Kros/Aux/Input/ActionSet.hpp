@@ -1,10 +1,10 @@
-#ifndef Unicorn_Aux_Input_ActionSet_hpp
-#define Unicorn_Aux_Input_ActionSet_hpp
+#ifndef Kros_Aux_Input_ActionSet_hpp
+#define Kros_Aux_Input_ActionSet_hpp
 
 #include <unordered_map>
-#include <Unicorn/Utils/Id.hpp>
+#include <Kros/Utils/Id.hpp>
 
-namespace Unicorn::Aux::Input
+namespace Kros::Aux::Input
 {
 	class Session;
 
@@ -95,7 +95,7 @@ namespace Unicorn::Aux::Input
 
 #include "Action.hpp"
 
-namespace Unicorn::Aux::Input
+namespace Kros::Aux::Input
 {
 	inline bool ActionSet::const_iterator::operator !=(const ActionSet::const_iterator &rhs) const
 	{
@@ -148,9 +148,9 @@ namespace Unicorn::Aux::Input
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Aux::Input::ActionSet>
+	struct hash<Kros::Aux::Input::ActionSet>
 	{
-		size_t operator()(Unicorn::Aux::Input::ActionSet obj) const
+		size_t operator()(Kros::Aux::Input::ActionSet obj) const
 		{
 			return obj.hash_code();
 		}

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_DebugLayer_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_DebugLayer_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_DebugLayer_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_DebugLayer_hpp
 
 #include <memory>
 
@@ -11,7 +11,7 @@
 #include <GL/glcorearb.h>
 #endif
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

@@ -1,10 +1,10 @@
-#ifndef Unicorn_Utils_Text_detail_text_base_view_hpp
-#define Unicorn_Utils_Text_detail_text_base_view_hpp
+#ifndef Kros_Utils_Text_detail_text_base_view_hpp
+#define Kros_Utils_Text_detail_text_base_view_hpp
 
 #include <iostream>
 #include <utility>
 
-namespace Unicorn::Utils::Text::detail
+namespace Kros::Utils::Text::detail
 {
 	// TODO: Document
 	template <typename Char>

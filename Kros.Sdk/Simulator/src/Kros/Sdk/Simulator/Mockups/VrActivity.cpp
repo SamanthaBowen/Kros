@@ -1,20 +1,20 @@
 #include "VrActivity.hpp"
 
-#include <Unicorn/Xr/Reference/Metric.hpp>
-#include <Unicorn/Xr/Widgets/Containers/FilledContainer.hpp>
+#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Widgets/Containers/FilledContainer.hpp>
 
 using namespace std;
 
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Graphics::Colors;
-using namespace Unicorn::Aux::Media;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::Aux::Media;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Containers;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Containers;
 
-using namespace Unicorn::Sdk::Simulator::Mockups;
+using namespace Kros::Sdk::Simulator::Mockups;
 
 VrActivity::VrActivity(utf8 title, Color accentColor, ActivityIntent intent, shared_ptr<Layer> layer) :
 	Activity(move(title), accentColor, move(intent)),

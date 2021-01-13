@@ -1,13 +1,13 @@
-#ifndef Unicorn_Aux_Graphics_Colors_IccProfile_hpp
-#define Unicorn_Aux_Graphics_Colors_IccProfile_hpp
+#ifndef Kros_Aux_Graphics_Colors_IccProfile_hpp
+#define Kros_Aux_Graphics_Colors_IccProfile_hpp
 
 #include <functional>
 #include <fstream>
 #include <memory>
 #include <type_traits>
 
-#include <Unicorn/Utils/array_view.hpp>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/array_view.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
 #include "Color.hpp"
 #include "Rgb.hpp"
@@ -15,7 +15,7 @@
 #include "IccTransform.hpp"
 #include "RenderingIntent.hpp"
 
-namespace Unicorn::Aux::Graphics::Colors
+namespace Kros::Aux::Graphics::Colors
 {
 	template <typename Src, typename Dst>
 	class IccTransform;

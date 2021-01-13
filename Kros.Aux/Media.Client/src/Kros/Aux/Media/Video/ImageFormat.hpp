@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Media_Video_BufferFormat_hpp
-#define Unicorn_Aux_Media_Video_BufferFormat_hpp
+#ifndef Kros_Aux_Media_Video_BufferFormat_hpp
+#define Kros_Aux_Media_Video_BufferFormat_hpp
 
 #include <optional>
 #include <unordered_map>
@@ -7,12 +7,12 @@
 
 #include <boost/qvm/vec.hpp>
 
-#include <Unicorn/Utils/Hash/hash.hpp>
-#include <Unicorn/Aux/Graphics/Colors/IccProfile.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
+#include <Kros/Aux/Graphics/Colors/IccProfile.hpp>
 
 #include "ImageEncoding.hpp"
 
-namespace Unicorn::Aux::Media::Video
+namespace Kros::Aux::Media::Video
 {
 	//! \brief An image format for frames and fields.
 	class ImageFormat
@@ -163,18 +163,18 @@ namespace Unicorn::Aux::Media::Video
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Aux::Media::Video::ImageFormat::PlaneFormat>
+	struct hash<Kros::Aux::Media::Video::ImageFormat::PlaneFormat>
 	{
-		size_t operator()(const Unicorn::Aux::Media::Video::ImageFormat::PlaneFormat &obj) const
+		size_t operator()(const Kros::Aux::Media::Video::ImageFormat::PlaneFormat &obj) const
 		{
 			return obj.hash_code();
 		}
 	};
 
 	template <>
-	struct hash<Unicorn::Aux::Media::Video::ImageFormat>
+	struct hash<Kros::Aux::Media::Video::ImageFormat>
 	{
-		inline size_t operator()(const Unicorn::Aux::Media::Video::ImageFormat &obj) const
+		inline size_t operator()(const Kros::Aux::Media::Video::ImageFormat &obj) const
 		{
 			return obj.hash_code();
 		}

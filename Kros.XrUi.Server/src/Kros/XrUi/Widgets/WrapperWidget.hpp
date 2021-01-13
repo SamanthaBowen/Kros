@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_Widgets_WrapperWidget_hpp
-#define Unicorn_Xr_Widgets_WrapperWidget_hpp
+#ifndef Kros_XrUi_Widgets_WrapperWidget_hpp
+#define Kros_XrUi_Widgets_WrapperWidget_hpp
 
 #include "Widget.hpp"
 
-namespace Unicorn::Xr::Widgets
+namespace Kros::XrUi::Widgets
 {
 	/*!
 		\brief A Widget that wraps an inner Widget.

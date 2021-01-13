@@ -4,8 +4,8 @@
 #include "Originals/gl_core/Viewport.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Graphics::OpenGl;
-using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+using namespace Kros::Aux::Graphics::OpenGl;
+using namespace Kros::Aux::Graphics::OpenGl::detail;
 
 void Viewport::SetDimensions(GLfloat x, GLfloat y, GLfloat w, GLfloat h)
 {

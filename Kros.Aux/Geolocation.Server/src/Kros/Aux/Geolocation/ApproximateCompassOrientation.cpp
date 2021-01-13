@@ -8,8 +8,8 @@ using namespace boost::qvm;
 using namespace boost::units;
 using namespace boost::units::si;
 
-using namespace Unicorn::Utils::Math;
-using namespace Unicorn::Aux::Geolocation;
+using namespace Kros::Utils::Math;
+using namespace Kros::Aux::Geolocation;
 
 const euler_angle &ApproximateCompassOrientation::GetMeanEuler() const
 {

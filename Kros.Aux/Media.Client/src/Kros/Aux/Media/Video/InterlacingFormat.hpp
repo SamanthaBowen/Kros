@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_Media_Video_InterlacingFormat_hpp
-#define Unicorn_Aux_Media_Video_InterlacingFormat_hpp
+#ifndef Kros_Aux_Media_Video_InterlacingFormat_hpp
+#define Kros_Aux_Media_Video_InterlacingFormat_hpp
 
 #include "VideoFormat.hpp"
 
-namespace Unicorn::Aux::Media::Video
+namespace Kros::Aux::Media::Video
 {
 	class InterlacingFormat :
 		public VideoFormat

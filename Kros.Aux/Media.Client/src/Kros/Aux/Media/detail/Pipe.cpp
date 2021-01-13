@@ -2,9 +2,9 @@
 
 using namespace std;
 using namespace std::chrono;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::detail;
+using namespace Kros::Utils;
+using namespace Kros::Aux::Media;
+using namespace Kros::Aux::Media::detail;
 
 poly_any<Message> Pipe::Read()
 {
@@ -45,7 +45,7 @@ void Pipe::Write(poly_any<Message> message)
 			if (mConsumerForAll)
 				ConsumeFromWrite(*exchange(mMessage, nullopt));
 			else
-				throw logic_error("Internal Unicorn Error: Bad Media Pipe Logic");
+				throw logic_error("Internal Kros Error: Bad Media Pipe Logic");
 		}
 	}
 }

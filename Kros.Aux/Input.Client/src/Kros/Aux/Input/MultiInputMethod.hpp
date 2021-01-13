@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_Input_MultiInputMethod_hpp
-#define Unicorn_Aux_Input_MultiInputMethod_hpp
+#ifndef Kros_Aux_Input_MultiInputMethod_hpp
+#define Kros_Aux_Input_MultiInputMethod_hpp
 
 #include "InputMethod.hpp"
 #include "detail/MultiInSignal.hpp"
 #include "detail/MultiOutSignal.hpp"
 
-namespace Unicorn::Aux::Input
+namespace Kros::Aux::Input
 {
 	//! \brief Represents an InputMethod that aggregates multiple InputMethods.
 	class MultiInputMethod :

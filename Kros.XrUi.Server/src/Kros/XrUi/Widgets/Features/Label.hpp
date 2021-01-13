@@ -1,14 +1,14 @@
-#ifndef Unicorn_Xr_Widgets_Features_Label_hpp
-#define Unicorn_Xr_Widgets_Features_Label_hpp
+#ifndef Kros_XrUi_Widgets_Features_Label_hpp
+#define Kros_XrUi_Widgets_Features_Label_hpp
 
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
 #include "BasicTextFeature.hpp"
-#include "Unicorn/Xr/detail/MovableText.hpp"
+#include "Kros/XrUi/detail/MovableText.hpp"
 
 #include "Feature.hpp"
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	namespace detail
 	{

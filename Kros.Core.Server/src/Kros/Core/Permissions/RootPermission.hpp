@@ -1,10 +1,10 @@
-#ifndef Unicorn_Core_Permissions_RootPermission_hpp
-#define Unicorn_Core_Permissions_RootPermission_hpp
+#ifndef Kros_Core_Permissions_RootPermission_hpp
+#define Kros_Core_Permissions_RootPermission_hpp
 
 #include <utility>
 #include "Permission.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

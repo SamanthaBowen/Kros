@@ -3,10 +3,10 @@
 #include <lcms2.h>
 
 using namespace std;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Kros::Aux::Graphics::Colors;
 
 namespace
 {

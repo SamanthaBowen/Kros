@@ -1,9 +1,9 @@
-#ifndef Unicorn_Utils_Math_Constants_hpp
-#define Unicorn_Utils_Math_Constants_hpp
+#ifndef Kros_Utils_Math_Constants_hpp
+#define Kros_Utils_Math_Constants_hpp
 
 #include <boost/math/constants/constants.hpp>
 
-namespace Unicorn::Utils::Math
+namespace Kros::Utils::Math
 {
 	// TODO: Could make a cool type that only casts as needed (e.g. double x = pi * 2.0f does not lose precision of pi).
 

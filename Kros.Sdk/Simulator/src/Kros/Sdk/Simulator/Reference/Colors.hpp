@@ -1,14 +1,14 @@
-#ifndef Unicorn_Sdk_Simulator_Reference_Colors_hpp
-#define Unicorn_Sdk_Simulator_Reference_Colors_hpp
+#ifndef Kros_Sdk_Simulator_Reference_Colors_hpp
+#define Kros_Sdk_Simulator_Reference_Colors_hpp
 
-#include <Unicorn/Aux/Graphics/Colors/Color.hpp>
-#include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
+#include <Kros/Aux/Graphics/Colors/Color.hpp>
+#include <Kros/Aux/Graphics/Colors/Rgb.hpp>
 
-namespace Unicorn::Sdk::Simulator::Reference
+namespace Kros::Sdk::Simulator::Reference
 {
 	namespace detail
 	{
-		constexpr Unicorn::Aux::Graphics::Colors::Color FromRgb(Unicorn::Aux::Graphics::Colors::Rgb<float> relative)
+		constexpr Kros::Aux::Graphics::Colors::Color FromRgb(Kros::Aux::Graphics::Colors::Rgb<float> relative)
 		{
 			return
 				{
@@ -18,9 +18,9 @@ namespace Unicorn::Sdk::Simulator::Reference
 				};
 		}
 
-		constexpr Unicorn::Aux::Graphics::Colors::Color FromR8G8B8(uint8_t red, uint8_t green, uint8_t blue)
+		constexpr Kros::Aux::Graphics::Colors::Color FromR8G8B8(uint8_t red, uint8_t green, uint8_t blue)
 		{
-			return FromRgb(Unicorn::Aux::Graphics::Colors::Rgb<uint8_t>(red, green, blue));
+			return FromRgb(Kros::Aux::Graphics::Colors::Rgb<uint8_t>(red, green, blue));
 		}
 	}
 

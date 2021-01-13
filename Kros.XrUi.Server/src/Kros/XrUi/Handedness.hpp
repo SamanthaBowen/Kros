@@ -1,7 +1,7 @@
-#ifndef Unicorn_Xr_Handedness_hpp
-#define Unicorn_Xr_Handedness_hpp
+#ifndef Kros_XrUi_Handedness_hpp
+#define Kros_XrUi_Handedness_hpp
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	//! \brief The hand preference of the user, device, or whatever.
 	enum class Handedness

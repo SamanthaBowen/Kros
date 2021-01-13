@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_X11_Protocol_Glx_MinorOpcode_hpp
-#define Unicorn_Aux_X11_Protocol_Glx_MinorOpcode_hpp
+#ifndef Kros_Aux_X11_Protocol_Glx_MinorOpcode_hpp
+#define Kros_Aux_X11_Protocol_Glx_MinorOpcode_hpp
 
 #include <string>
 
-namespace Unicorn::Aux::X11::Protocol::Glx
+namespace Kros::Aux::X11::Protocol::Glx
 {
 	enum class MinorOpcode :
 		uint8_t

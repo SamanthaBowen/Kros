@@ -1,11 +1,11 @@
-#ifndef Unicorn_Utils_array_proxy_hpp
-#define Unicorn_Utils_array_proxy_hpp
+#ifndef Kros_Utils_array_proxy_hpp
+#define Kros_Utils_array_proxy_hpp
 
 #include <array>
 #include <cstddef>
 #include <stdexcept>
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	/*!
 		\brief A reference to contiguous placed elements.

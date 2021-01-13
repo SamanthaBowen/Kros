@@ -1,12 +1,12 @@
 #include "UniqueImpl.hpp"
 
-#include "Unicorn/Core/Runtime.hpp"
+#include "Kros/Core/Runtime.hpp"
 
 using namespace std;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::detail;
+using namespace Kros::Core;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::detail;
 
 UniqueImpl::UniqueImpl(shared_ptr<Runtime> &&runtime) :
 	RemoteObject(),

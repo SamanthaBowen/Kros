@@ -1,7 +1,7 @@
-#ifndef Unicorn_Aux_Graphics_Colors_Hsv_hpp
-#define Unicorn_Aux_Graphics_Colors_Hsv_hpp
+#ifndef Kros_Aux_Graphics_Colors_Hsv_hpp
+#define Kros_Aux_Graphics_Colors_Hsv_hpp
 
-namespace Unicorn::Aux::Graphics::Colors
+namespace Kros::Aux::Graphics::Colors
 {
 	/*!
 		\brief Represents a color space dependent color encoded as HSV (Hue, Saturation, and Value).

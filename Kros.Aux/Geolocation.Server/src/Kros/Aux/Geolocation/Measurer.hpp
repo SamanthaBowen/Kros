@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_Geolocation_Measurer_hpp
-#define Unicorn_Aux_Geolocation_Measurer_hpp
+#ifndef Kros_Aux_Geolocation_Measurer_hpp
+#define Kros_Aux_Geolocation_Measurer_hpp
 
 #include <boost/signals2/signal.hpp>
 
 #include "Status.hpp"
 
-namespace Unicorn::Aux::Geolocation
+namespace Kros::Aux::Geolocation
 {
 	//! \brief Represents a sensor or measurement device that provides position and orientation information in Earth's reference frame.
 	class Measurer

@@ -1,9 +1,9 @@
-#ifndef Unicorn_Core_Symbolic_detail_RemoteProcedureImpl_hpp
-#define Unicorn_Core_Symbolic_detail_RemoteProcedureImpl_hpp
+#ifndef Kros_Core_Symbolic_detail_RemoteProcedureImpl_hpp
+#define Kros_Core_Symbolic_detail_RemoteProcedureImpl_hpp
 
 #include "ProcedureImpl.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

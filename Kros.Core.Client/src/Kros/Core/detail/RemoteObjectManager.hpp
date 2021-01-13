@@ -1,16 +1,16 @@
-#ifndef Unicorn_Core_detail_RemoteObjectManager_hpp
-#define Unicorn_Core_detail_RemoteObjectManager_hpp
+#ifndef Kros_Core_detail_RemoteObjectManager_hpp
+#define Kros_Core_detail_RemoteObjectManager_hpp
 
 #include <memory>
 #include <unordered_map>
 #include <boost/endian/conversion.hpp>
 
-#include "Unicorn/Core/RemoteObject.hpp"
-#include "Unicorn/Core/Symbolic/Namespace.hpp"
-#include "Unicorn/Core/Symbolic/Function.hpp"
-#include "Unicorn/Core/Symbolic/Procedure.hpp"
+#include "Kros/Core/RemoteObject.hpp"
+#include "Kros/Core/Symbolic/Namespace.hpp"
+#include "Kros/Core/Symbolic/Function.hpp"
+#include "Kros/Core/Symbolic/Procedure.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

@@ -5,22 +5,22 @@
 #include <signal.h>
 #include <unistd.h>
 
-#include <Unicorn/Utils/Posix/PosixError.hpp>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Posix/PosixError.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
-#include "Unicorn/Core/System.hpp"
-#include "Unicorn/Core/Native/NativeRuntime.hpp"
-#include "Unicorn/Core/Symbolic/Tests/CodecTest.hpp"
+#include "Kros/Core/System.hpp"
+#include "Kros/Core/Native/NativeRuntime.hpp"
+#include "Kros/Core/Symbolic/Tests/CodecTest.hpp"
 
 using namespace std;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Posix;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Posix;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::Native;
-using namespace Unicorn::Core::Symbolic::Tests;
+using namespace Kros::Core;
+using namespace Kros::Core::Native;
+using namespace Kros::Core::Symbolic::Tests;
 
 int main(int argc, char **argv, char *envp[])
 {
@@ -60,7 +60,7 @@ int main(int argc, char **argv, char *envp[])
 	{
 		NativeRuntime::Info runtimeInfo;
 
-		runtimeInfo.Executable = NativeModule::Qnd("com.example.Test", "/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/Unicorn.Core.Client/Debug/Unicorn.Core.Client");
+		runtimeInfo.Executable = NativeModule::Qnd("com.example.Test", "/home/sam/Syncs/Common/Mythreal/Software Development/Kros/Kros.Core.Client/Debug/Kros.Core.Client");
 
 		auto nilUuid = boost::uuids::nil_uuid();
 
@@ -71,9 +71,9 @@ int main(int argc, char **argv, char *envp[])
 		runtimeInfo.LibraryIds.insert({"libboost_locale.so.1.66.0", Id(nilUuid, "org.boost.Boost.Locale")});
 		runtimeInfo.LibraryIds.insert({"libboost_system.so.1.66.0", Id(nilUuid, "org.boost.Boost.System")});
 		runtimeInfo.LibraryIds.insert({"libboost_thread.so.1.66.0", Id(nilUuid, "org.boost.Boost.Thread")});
-		runtimeInfo.LibraryIds.insert({"Unicorn.Utils.so", Id(nilUuid, "0.Unicorn.Utils.C++")});
+		runtimeInfo.LibraryIds.insert({"Kros.Utils.so", Id(nilUuid, "0.Kros.Utils.C++")});
 
-		runtimeInfo.Args = { "Unicorn.Core.Client" };
+		runtimeInfo.Args = { "Kros.Core.Client" };
 		runtimeInfo.Environment = {};
 
 		auto runtime = make_shared<NativeRuntime>(runtimeInfo);

@@ -5,11 +5,11 @@
 #include <openxr/openxr.h>
 #include <OgreRenderWindow.h>
 
-#include <Unicorn/Utils/Math/Constants.hpp>
+#include <Kros/Utils/Math/Constants.hpp>
 
-#include <Unicorn/Xr/Light.hpp>
-#include <Unicorn/Xr/Input/SkeletonOverlays/SkeletonOverlay.hpp>
-#include <Unicorn/Xr/Reference/Metric.hpp>
+#include <Kros/XrUi/Light.hpp>
+#include <Kros/XrUi/Input/SkeletonOverlays/SkeletonOverlay.hpp>
+#include <Kros/XrUi/Reference/Metric.hpp>
 
 #include <GL/glcorearb.h>
 #include <GL/glx.h>
@@ -33,7 +33,7 @@
 #include <GLX/OgreGLXContext.h>
 #include <GLX/OgreGLXWindow.h>
 
-#include "Unicorn/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
+#include "Kros/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
 
 #include "ArCameraSet.hpp"
 #include "detail/HandGestureController.hpp"
@@ -49,51 +49,49 @@ using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
 
-namespace Oxr = ::Xr;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Math;
+using namespace Kros::Aux::Media;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Math;
-using namespace Unicorn::Aux::Media;
+using Kros::XrUi::Light;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geolocation;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Input::Skeletons;
+using namespace Kros::XrUi::Input::SkeletonOverlays;
+using namespace Kros::XrUi::Layers;
+using namespace Kros::XrUi::Reference;
 
-using Unicorn::Xr::Light;
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geolocation;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Input::Skeletons;
-using namespace Unicorn::Xr::Input::SkeletonOverlays;
-using namespace Unicorn::Xr::Layers;
-using namespace Unicorn::Xr::Reference;
-
-using namespace Unicorn::Sdk::Simulator;
-using namespace Unicorn::Sdk::Simulator::Mockups;
-using namespace Unicorn::Sdk::Simulator::Mockups::Orbiting;
-using namespace Unicorn::Sdk::Simulator::Viewers;
-using namespace Unicorn::Sdk::Simulator::Viewers::detail;
+using namespace Kros::Sdk::Simulator;
+using namespace Kros::Sdk::Simulator::Mockups;
+using namespace Kros::Sdk::Simulator::Mockups::Orbiting;
+using namespace Kros::Sdk::Simulator::Viewers;
+using namespace Kros::Sdk::Simulator::Viewers::detail;
 
 namespace
 {
 	class ViewDetails
 	{
 		public:
-			Oxr::Swapchain Swapchain;
+			Xr::Swapchain Swapchain;
 			vec<uint32_t, 2> ImageSize;
 			shared_ptr<Ogre::GL3PlusTexture> Texture;
 			Ogre::RenderTarget *RenderTarget;
-			vector<Oxr::OpenglImage> Images;
+			vector<Xr::OpenglImage> Images;
 			
 			ViewDetails
 			(
 				unique_ptr<View> viewerView,
 				shared_ptr<SpaceOrigin> spaceOrigin,
-				Oxr::Swapchain swapchain,
-				const Oxr::SwapchainCreateInfo &swapchainInfo, Ogre::SceneNode *cameraNode,
+				Xr::Swapchain swapchain,
+				const Xr::SwapchainCreateInfo &swapchainInfo, Ogre::SceneNode *cameraNode,
 				Ogre::RenderWindow *ogreWindow
 			);
 
 			const View *GetViewerView() const;
 			optional<Video::StereoChannel> GetStereoChannel() const;
 
-			void Update(Space viewerSpace, const Oxr::View &view);
+			void Update(Space viewerSpace, const Xr::View &view);
 		private:
 			unique_ptr<View> mViewerView;
 			shared_ptr<SpaceOrigin> mSpaceOrigin;
@@ -108,7 +106,7 @@ namespace
 	(
 		unique_ptr<View> viewerView,
 		shared_ptr<SpaceOrigin> spaceOrigin,
-		Oxr::Swapchain swapchainMoved, const Oxr::SwapchainCreateInfo &swapchainInfo, Ogre::SceneNode *cameraNode,
+		Xr::Swapchain swapchainMoved, const Xr::SwapchainCreateInfo &swapchainInfo, Ogre::SceneNode *cameraNode,
 		Ogre::RenderWindow *ogreWindow
 	) :
 		Swapchain(move(swapchainMoved)),
@@ -124,16 +122,16 @@ namespace
 			const auto depth = swapchainInfo.GetArraySize();
 			
 			const auto numMipmaps = swapchainInfo.GetMipCount();
-			const auto formatOxr = Oxr::OpenglImageFormat(swapchainInfo.GetFormat());
+			const auto formatOxr = Xr::OpenglImageFormat(swapchainInfo.GetFormat());
 			Ogre::PixelFormat formatOgre;
 			
 			switch (formatOxr)
 			{
-				case Oxr::OpenglImageFormat::Rgba8:
+				case Xr::OpenglImageFormat::Rgba8:
 					formatOgre = Ogre::PixelFormat::PF_R8G8B8A8;
 					break;
 				default:
-					throw logic_error("Internal Unicorn Error: Unicorn does not support pixel format used by OpenXR.");
+					throw logic_error("Internal Kros Error: Kros does not support pixel format used by OpenXR.");
 					break;
 			}
 			
@@ -172,7 +170,7 @@ namespace
 		return mViewerView->GetChannel();
 	}
 
-	inline void ViewDetails::Update(Space viewerSpace, const Oxr::View &view)
+	inline void ViewDetails::Update(Space viewerSpace, const Xr::View &view)
 	{
 		mSpaceOrigin->Update(viewerSpace, SpaceRelation::GetStaticRelation(view.GetPosition(), view.GetOrientation()));
 		mViewerView->SetFov(view.GetFov());
@@ -181,14 +179,14 @@ namespace
 
 struct OpenxrViewer::Impl
 {
-	Oxr::Instance Instance;
-	Oxr::ViewConfigurationType ViewConfigurationType;
-	Oxr::Session Session;
-	Oxr::SessionState SessionState;
-	Oxr::Space ViewSpace;
-	std::optional<Oxr::Space> StageSpace;
+	Xr::Instance Instance;
+	Xr::ViewConfigurationType ViewConfigurationType;
+	Xr::Session Session;
+	Xr::SessionState SessionState;
+	Xr::Space ViewSpace;
+	std::optional<Xr::Space> StageSpace;
 	vector<ViewDetails> Views;
-	Oxr::EnvironmentBlendMode EnvironmentBlendMode;
+	Xr::EnvironmentBlendMode EnvironmentBlendMode;
 	
 	inline Impl() :
 		SessionState(XR_SESSION_STATE_UNKNOWN)
@@ -291,7 +289,7 @@ namespace
 		GLXFBConfig *glxFbConfigs = glXChooseFBConfig(xDisplay, XScreenNumberOfScreen(xWindowAttrs.screen), glxAttrs, &glxChosenFbConfigCount);
 
 		if (glxChosenFbConfigCount != 1)
-			throw logic_error("Internal Unicorn Error: Either GLX is not cooperating, or Unicorn screwed up.");
+			throw logic_error("Internal Kros Error: Either GLX is not cooperating, or Kros screwed up.");
 
 		GLXFBConfig glxFbConfig = glxFbConfigs[0];
 
@@ -328,7 +326,7 @@ namespace
 		);
 
 		if (configCount != 1)
-			throw logic_error("Internal Unicorn Error: Either EGL is not cooperating, or Unicorn screwed up.");
+			throw logic_error("Internal Kros Error: Either EGL is not cooperating, or Kros screwed up.");
 
 		return
 			XrGraphicsBindingEGLMNDX
@@ -346,15 +344,15 @@ namespace
 
 void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 {
-	auto layers = Oxr::GetApiLayers();
+	auto layers = Xr::GetApiLayers();
 	
 	for (const auto &layer : layers)
 		cout << "API Layer: \"" << layer.GetName() << "\"" << endl;
 	
-	Oxr::InstanceCreateInfo instanceCreateInfo;
-	instanceCreateInfo.SetApplicationName("Unicorn SDK Simulator");
+	Xr::InstanceCreateInfo instanceCreateInfo;
+	instanceCreateInfo.SetApplicationName("Kros SDK Simulator");
 	instanceCreateInfo.SetApplicationVersion(1);
-	instanceCreateInfo.SetApiVersion(Oxr::Version::OpenxrCurrentApiVersion);
+	instanceCreateInfo.SetApiVersion(Xr::Version::OpenxrCurrentApiVersion);
 	
 	instanceCreateInfo.AddEnabledExtension("XR_EXT_debug_utils");
 	instanceCreateInfo.AddEnabledExtension("XR_KHR_convert_timespec_time");
@@ -362,7 +360,7 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 	instanceCreateInfo.AddEnabledExtension("XR_KHR_vulkan_enable");
 	//instanceCreateInfo.AddEnabledExtension("XR_MND_headless");
 	
-	mImpl->Instance = Oxr::Instance(instanceCreateInfo);
+	mImpl->Instance = Xr::Instance(instanceCreateInfo);
 	auto system = mImpl->Instance.GetSystem(XR_FORM_FACTOR_HEAD_MOUNTED_DISPLAY);
 	
 	const auto graphicsBinding = GetOpenglXlibGraphicsBinding(monoWindow);
@@ -376,7 +374,7 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 	graphicsRequirements.type = XR_TYPE_GRAPHICS_REQUIREMENTS_OPENGL_KHR;
 	graphicsRequirements.next = nullptr;
 	{
-		Oxr::Result r = getGraphicsRequirements(mImpl->Instance, system.GetId(), &graphicsRequirements);
+		Xr::Result r = getGraphicsRequirements(mImpl->Instance, system.GetId(), &graphicsRequirements);
 		
 		if (!r.GetIsSuccess())
 			throw system_error(make_error_code(r));
@@ -385,12 +383,12 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 	GLint currentOpenglMinor;
 	glGetIntegerv(GL_MAJOR_VERSION, &currentOpenglMajor);
 	glGetIntegerv(GL_MINOR_VERSION, &currentOpenglMinor);
-	Oxr::Version currentOpengl = Oxr::Version(currentOpenglMajor, currentOpenglMinor);
+	Xr::Version currentOpengl = Xr::Version(currentOpenglMajor, currentOpenglMinor);
 
-	if (currentOpengl < Oxr::Version(graphicsRequirements.minApiVersionSupported))
+	if (currentOpengl < Xr::Version(graphicsRequirements.minApiVersionSupported))
 		throw runtime_error("OpenXR runtime requires a newer version of OpenGL.");
 	
-	Oxr::SessionCreateInfo sessionCreateInfo(system.GetId());
+	Xr::SessionCreateInfo sessionCreateInfo(system.GetId());
 	// TODO: SessionCreateInfo Extension mechanism
 	sessionCreateInfo.SetNext(&graphicsBinding);
 	mImpl->Session = mImpl->Instance.CreateSession(sessionCreateInfo);
@@ -399,11 +397,11 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 	{
 		switch (spaceFrame)
 		{
-			case Oxr::ReferenceSpaceFrame::View:
-				mImpl->ViewSpace = mImpl->Session.GetSpace(Oxr::ReferenceSpaceFrame::View);
+			case Xr::ReferenceSpaceFrame::View:
+				mImpl->ViewSpace = mImpl->Session.GetSpace(Xr::ReferenceSpaceFrame::View);
 				break;
-			case Oxr::ReferenceSpaceFrame::Stage:
-				mImpl->StageSpace = mImpl->Session.GetSpace(Oxr::ReferenceSpaceFrame::Stage);
+			case Xr::ReferenceSpaceFrame::Stage:
+				mImpl->StageSpace = mImpl->Session.GetSpace(Xr::ReferenceSpaceFrame::Stage);
 				break;
 		}
 	}
@@ -417,29 +415,29 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 	{
 		switch (format)
 		{
-			case int64_t(Oxr::OpenglImageFormat::Rgb8):
+			case int64_t(Xr::OpenglImageFormat::Rgb8):
 				break;
-			case int64_t(Oxr::OpenglImageFormat::Rgb32f):
+			case int64_t(Xr::OpenglImageFormat::Rgb32f):
 				break;
-			case int64_t(Oxr::OpenglImageFormat::Rgba8):
-				swapchainFormat = int64_t(Oxr::OpenglImageFormat::Rgba8);
+			case int64_t(Xr::OpenglImageFormat::Rgba8):
+				swapchainFormat = int64_t(Xr::OpenglImageFormat::Rgba8);
 				break;
-			case int64_t(Oxr::OpenglImageFormat::Rgba32f):
+			case int64_t(Xr::OpenglImageFormat::Rgba32f):
 				break;
 		}
 	}
 	
-	mImpl->ViewConfigurationType = Oxr::ViewConfigurationType::PrimaryStereo;
+	mImpl->ViewConfigurationType = Xr::ViewConfigurationType::PrimaryStereo;
 	auto viewConfig = system.GetViewConfiguration(mImpl->ViewConfigurationType);
 
 	vector<Video::StereoChannel> viewChannels;
 
 	switch (viewConfig.GetType())
 	{
-		case Oxr::ViewConfigurationType::PrimaryMono:
+		case Xr::ViewConfigurationType::PrimaryMono:
 			viewChannels.emplace_back(Video::StereoChannel::Center);
 			break;
-		case Oxr::ViewConfigurationType::PrimaryStereo:
+		case Xr::ViewConfigurationType::PrimaryStereo:
 			viewChannels.emplace_back(Video::StereoChannel::Left);
 			viewChannels.emplace_back(Video::StereoChannel::Right);
 			break;
@@ -460,7 +458,7 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 		if (i < viewChannels.size())
 			stereoChannel = viewChannels[i];
 
-		Oxr::SwapchainCreateInfo swapchainCreateInfo(swapchainFormat.value(), view);
+		Xr::SwapchainCreateInfo swapchainCreateInfo(swapchainFormat.value(), view);
 		
 		auto swapchain = mImpl->Session.CreateSwapchain(swapchainCreateInfo);
 		
@@ -473,25 +471,25 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 		auto &implView =
 			mImpl->Views.emplace_back(move(viewerView), move(viewSpaceOrigin), move(swapchain), swapchainCreateInfo, cameraNode, monoWindow);
 
-		implView.Images = implView.Swapchain.GetImages<Oxr::OpenglImage>();
+		implView.Images = implView.Swapchain.GetImages<Xr::OpenglImage>();
 
 		if (mCompositor)
 			mCompositor->SetViewRenderTarget(implView.GetViewerView(), implView.RenderTarget);
 	}
 	
-	optional<Oxr::EnvironmentBlendMode> environmentBlendMode;
+	optional<Xr::EnvironmentBlendMode> environmentBlendMode;
 	for (const auto ebm : viewConfig.GetEnvironmentBlendModes())
 	{
 		switch (ebm)
 		{
-			//case Oxr::EnvironmentBlendMode::AlphaBlend:
+			//case Xr::EnvironmentBlendMode::AlphaBlend:
 			//	environmentBlendMode = ebm;
 			//	break;
-			case Oxr::EnvironmentBlendMode::Opaque:
-				if (environmentBlendMode != Oxr::EnvironmentBlendMode::AlphaBlend)
+			case Xr::EnvironmentBlendMode::Opaque:
+				if (environmentBlendMode != Xr::EnvironmentBlendMode::AlphaBlend)
 					environmentBlendMode = ebm;
 				break;
-			case Oxr::EnvironmentBlendMode::Additive:
+			case Xr::EnvironmentBlendMode::Additive:
 				break;
 		}
 	}
@@ -512,14 +510,14 @@ void OpenxrViewer::Update()
 		{
 			case XR_TYPE_EVENT_DATA_SESSION_STATE_CHANGED:
 			{
-				const Oxr::SessionStateChangedEvent eventSsc(move(*event));
+				const Xr::SessionStateChangedEvent eventSsc(move(*event));
 				
 				mImpl->SessionState = eventSsc.GetState();
 			}
 				break;
 			case XR_TYPE_EVENT_DATA_EVENTS_LOST:
 			{
-				const Oxr::EventsLostEvent eventEl(move(*event));
+				const Xr::EventsLostEvent eventEl(move(*event));
 				
 				// TODO:
 			}
@@ -538,18 +536,18 @@ void OpenxrViewer::Update()
 		}
 	}
 	
-	if (mImpl->SessionState == Oxr::SessionState::Ready)
+	if (mImpl->SessionState == Xr::SessionState::Ready)
 	{
-		Oxr::Result r;
+		Xr::Result r;
 
 		mImpl->Session.Begin(mImpl->ViewConfigurationType, r);
 
 		if (r.GetIsSuccess())
-			mImpl->SessionState = Oxr::SessionState::Synchronized;
+			mImpl->SessionState = Xr::SessionState::Synchronized;
 		else if (r != XR_ERROR_SESSION_RUNNING)
 			throw system_error(make_error_code(r));
 	}
-	else if (mImpl->SessionState == Oxr::SessionState::Stopping)
+	else if (mImpl->SessionState == Xr::SessionState::Stopping)
 		mImpl->Session.End();
 	
 	if (!mImpl->SessionState.GetIsRunning())
@@ -565,7 +563,7 @@ void OpenxrViewer::Update()
 	
 	if (mImpl->SessionState.GetIsSynchronized())
 	{
-		Oxr::FrameState frameState = mImpl->Session.WaitFrame();
+		Xr::FrameState frameState = mImpl->Session.WaitFrame();
 		mImpl->Session.BeginFrame();
 		
 		const auto predictedDisplayTime = frameState.GetPredictedDisplayTime();
@@ -641,23 +639,23 @@ void OpenxrViewer::Update()
 			
 			{
 				const auto layerVrFlags = XR_COMPOSITION_LAYER_BLEND_TEXTURE_SOURCE_ALPHA_BIT; // TODO: Other flags?
-				auto layerVr = make_unique<Oxr::ProjectionCompositionLayer>(layerVrFlags, mImpl->ViewSpace);
+				auto layerVr = make_unique<Xr::ProjectionCompositionLayer>(layerVrFlags, mImpl->ViewSpace);
 				
 				for (size_t v = 0; v < viewsLocated.size(); ++v)
 				{
-					const auto subimage = Oxr::SwapchainSubimage(views[v].Swapchain, views[v].ImageSize);
+					const auto subimage = Xr::SwapchainSubimage(views[v].Swapchain, views[v].ImageSize);
 					
 					layerVr->AddView(viewsLocated[v], subimage);
 				}
 				
-				vector<unique_ptr<Oxr::CompositionLayer>> layers;
+				vector<unique_ptr<Xr::CompositionLayer>> layers;
 				layers.push_back(move(layerVr));
 				
 				mImpl->Session.EndFrame(predictedDisplayTime, mImpl->EnvironmentBlendMode, std::move(layers));
 			}
 		}
 		else
-			mImpl->Session.EndFrame(predictedDisplayTime, mImpl->EnvironmentBlendMode, vector<unique_ptr<Oxr::CompositionLayer>>());
+			mImpl->Session.EndFrame(predictedDisplayTime, mImpl->EnvironmentBlendMode, vector<unique_ptr<Xr::CompositionLayer>>());
 	}
 	
 	if (mHandGestures)

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.10)
 
-get_filename_component(UNICORN_CMAKE_TOOLCHAIN_FILE "${CMAKE_TOOLCHAIN_FILE}" ABSOLUTE)
+get_filename_component(KROS_CMAKE_TOOLCHAIN_FILE "${CMAKE_TOOLCHAIN_FILE}" ABSOLUTE)
 
 ExternalProject_Add(
 	"glslang"
@@ -11,7 +11,7 @@ ExternalProject_Add(
 	# Configure
 	SOURCE_DIR "${CMAKE_SOURCE_DIR}/external/glslang"
 	CMAKE_GENERATOR ${CMAKE_GENERATOR}
-	CMAKE_ARGS "-DCMAKE_TOOLCHAIN_FILE=${UNICORN_CMAKE_TOOLCHAIN_FILE}" "-DCMAKE_INSTALL_PREFIX=${CMAKE_SOURCE_DIR}/external/glslang/install"
+	CMAKE_ARGS "-DCMAKE_TOOLCHAIN_FILE=${KROS_CMAKE_TOOLCHAIN_FILE}" "-DCMAKE_INSTALL_PREFIX=${CMAKE_SOURCE_DIR}/external/glslang/install"
 	
 	# Build
 	BINARY_DIR "${CMAKE_SOURCE_DIR}/external/glslang/build"

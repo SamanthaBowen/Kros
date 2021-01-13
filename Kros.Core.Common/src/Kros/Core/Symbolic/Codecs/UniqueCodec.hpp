@@ -1,12 +1,12 @@
-#ifndef Unicorn_Core_Symbolic_Codecs_UniqueCodec_hpp
-#define Unicorn_Core_Symbolic_Codecs_UniqueCodec_hpp
+#ifndef Kros_Core_Symbolic_Codecs_UniqueCodec_hpp
+#define Kros_Core_Symbolic_Codecs_UniqueCodec_hpp
 
 #include "RemoteReferenceCodec.hpp"
-#include "Unicorn/Core/Symbolic/Namespace.hpp"
-#include "Unicorn/Core/Symbolic/Function.hpp"
-#include "Unicorn/Core/Symbolic/Procedure.hpp"
+#include "Kros/Core/Symbolic/Namespace.hpp"
+#include "Kros/Core/Symbolic/Function.hpp"
+#include "Kros/Core/Symbolic/Procedure.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

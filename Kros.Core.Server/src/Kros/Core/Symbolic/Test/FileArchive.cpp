@@ -3,17 +3,17 @@
 #include <array>
 #include <boost/endian/conversion.hpp>
 
-#include "Unicorn/Core/Symbolic/Codecs/ObjectCodec.hpp"
-#include "Unicorn/Core/Symbolic/Codecs/RemoteObjectCodec.hpp"
+#include "Kros/Core/Symbolic/Codecs/ObjectCodec.hpp"
+#include "Kros/Core/Symbolic/Codecs/RemoteObjectCodec.hpp"
 
 using namespace std;
 using namespace boost::endian;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::Expressions;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::Expressions;
 
-ofstream &Unicorn::Core::Symbolic::operator<<(ofstream &file, const FileArchive &archive)
+ofstream &Kros::Core::Symbolic::operator<<(ofstream &file, const FileArchive &archive)
 {
 	uint64_t symbolCountL = native_to_little(archive.mSymbols.size());
 
@@ -39,7 +39,7 @@ ofstream &Unicorn::Core::Symbolic::operator<<(ofstream &file, const FileArchive 
 	return file;
 }
 
-ifstream &Unicorn::Core::Symbolic::operator>>(ifstream &file, FileArchive &archive)
+ifstream &Kros::Core::Symbolic::operator>>(ifstream &file, FileArchive &archive)
 {
 	uint64_t symbolCountN;
 

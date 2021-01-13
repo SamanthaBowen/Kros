@@ -6,8 +6,8 @@
 using namespace std;
 using namespace boost;
 
-using namespace Unicorn::Core::Permissions;
-using namespace Unicorn::Core::Symbolic;
+using namespace Kros::Core::Permissions;
+using namespace Kros::Core::Symbolic;
 
 Permission *RootPermission::clone() const&
 {

@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Input_SkeletonOverlay_SkeletonOverlay_hpp
-#define Unicorn_Xr_Input_SkeletonOverlay_SkeletonOverlay_hpp
+#ifndef Kros_XrUi_Input_SkeletonOverlay_SkeletonOverlay_hpp
+#define Kros_XrUi_Input_SkeletonOverlay_SkeletonOverlay_hpp
 
 #include <memory>
-#include "Unicorn/Xr/Entity.hpp"
-#include "Unicorn/Xr/Input/Skeletons/Skeleton.hpp"
+#include "Kros/XrUi/Entity.hpp"
+#include "Kros/XrUi/Input/Skeletons/Skeleton.hpp"
 
-namespace Unicorn::Xr::Input::SkeletonOverlays
+namespace Kros::XrUi::Input::SkeletonOverlays
 {
 	//! \brief Entity to represent a Skeleton.
 	class SkeletonOverlay :

@@ -1,7 +1,7 @@
-#ifndef Unicorn_Xr_Widgets_detail_Framing_Axis_hpp
-#define Unicorn_Xr_Widgets_detail_Framing_Axis_hpp
+#ifndef Kros_XrUi_Widgets_detail_Framing_Axis_hpp
+#define Kros_XrUi_Widgets_detail_Framing_Axis_hpp
 
-namespace Unicorn::Xr::Widgets::detail::Framing
+namespace Kros::XrUi::Widgets::detail::Framing
 {
 	enum class Axis :
 		unsigned char

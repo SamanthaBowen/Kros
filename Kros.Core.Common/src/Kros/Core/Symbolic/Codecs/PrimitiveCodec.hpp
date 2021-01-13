@@ -1,12 +1,12 @@
-#ifndef Unicorn_Core_Symbolic_Codecs_PrimitiveCodec_hpp
-#define Unicorn_Core_Symbolic_Codecs_PrimitiveCodec_hpp
+#ifndef Kros_Core_Symbolic_Codecs_PrimitiveCodec_hpp
+#define Kros_Core_Symbolic_Codecs_PrimitiveCodec_hpp
 
 #include <deque>
 #include <vector>
 
 #include <boost/endian/conversion.hpp>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

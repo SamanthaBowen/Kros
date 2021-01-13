@@ -1,14 +1,14 @@
-#ifndef Unicorn_Aux_Media_Video_Optics_FrameOpticalState_hpp
-#define Unicorn_Aux_Media_Video_Optics_FrameOpticalState_hpp
+#ifndef Kros_Aux_Media_Video_Optics_FrameOpticalState_hpp
+#define Kros_Aux_Media_Video_Optics_FrameOpticalState_hpp
 
 #include <unordered_map>
 #include <vector>
-#include <Unicorn/Utils/enum_set.hpp>
+#include <Kros/Utils/enum_set.hpp>
 
-#include "Unicorn/Aux/Media/Video/StereoChannel.hpp"
+#include "Kros/Aux/Media/Video/StereoChannel.hpp"
 #include "OpticalView.hpp"
 
-namespace Unicorn::Aux::Media::Video::Optics
+namespace Kros::Aux::Media::Video::Optics
 {
 	//! \brief Represents the overall optical state of a Frame.
 	class FrameOpticalState

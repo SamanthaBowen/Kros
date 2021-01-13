@@ -1,14 +1,14 @@
-#ifndef Unicorn_Xr_TestEntity_hpp
-#define Unicorn_Xr_TestEntity_hpp
+#ifndef Kros_XrUi_TestEntity_hpp
+#define Kros_XrUi_TestEntity_hpp
 
-#include "Unicorn/Xr/MovableEntity.hpp"
+#include "Kros/XrUi/MovableEntity.hpp"
 
-namespace Unicorn::Xr::detail::Parts
+namespace Kros::XrUi::detail::Parts
 {
 	class Cube;
 }
 
-namespace Unicorn::Xr::Tests
+namespace Kros::XrUi::Tests
 {
 	class TestEntity :
 		public MovableEntity

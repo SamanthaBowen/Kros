@@ -3,27 +3,27 @@
 #include <cmath>
 #include <OgreSceneNode.h>
 
-#include <Unicorn/Xr/Reference/Metric.hpp>
+#include <Kros/XrUi/Reference/Metric.hpp>
 
-#include <Unicorn/Xr/Styling/SolidColorMaterial.hpp>
-#include <Unicorn/Xr/Styling/PhongMaterial.hpp>
+#include <Kros/XrUi/Styling/SolidColorMaterial.hpp>
+#include <Kros/XrUi/Styling/PhongMaterial.hpp>
 
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Geometry;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Geometry;
 
-using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Kros::Aux::Graphics::Colors;
 
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Sources;
-using namespace Unicorn::Xr::Styling;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Styling;
 
-using namespace Unicorn::Sdk::Simulator::detail;
-using namespace Unicorn::Sdk::Simulator::Mockups::VoxelCanvas;
+using namespace Kros::Sdk::Simulator::detail;
+using namespace Kros::Sdk::Simulator::Mockups::VoxelCanvas;
 
 Canvas::GrabInfo::GrabInfo(boost::signals2::connection movedConnection) :
 	MovedConnection(move(movedConnection))

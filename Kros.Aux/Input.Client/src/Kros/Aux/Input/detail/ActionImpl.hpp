@@ -1,10 +1,10 @@
-#ifndef Unicorn_Aux_Input_detail_ActionImpl_hpp
-#define Unicorn_Aux_Input_detail_ActionImpl_hpp
+#ifndef Kros_Aux_Input_detail_ActionImpl_hpp
+#define Kros_Aux_Input_detail_ActionImpl_hpp
 
 #include "../ActionSet.hpp"
 #include "../Action.hpp"
 
-namespace Unicorn::Aux::Input::detail
+namespace Kros::Aux::Input::detail
 {
 	class ActionImpl
 	{

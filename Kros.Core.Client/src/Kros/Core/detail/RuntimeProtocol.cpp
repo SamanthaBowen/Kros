@@ -3,19 +3,19 @@
 #include <vector>
 #include <sys/socket.h>
 
-#include <Unicorn/Utils/Posix/PosixError.hpp>
+#include <Kros/Utils/Posix/PosixError.hpp>
 
 #include "LocalRuntime.hpp"
-#include "Unicorn/Core/Symbolic/Codecs/IdCodec.hpp"
-#include "Unicorn/Core/Symbolic/Codecs/PrimitiveCodec.hpp"
-#include "Unicorn/Core/Symbolic/Codecs/Utf8Codec.hpp"
+#include "Kros/Core/Symbolic/Codecs/IdCodec.hpp"
+#include "Kros/Core/Symbolic/Codecs/PrimitiveCodec.hpp"
+#include "Kros/Core/Symbolic/Codecs/Utf8Codec.hpp"
 
 using namespace std;
 
-using namespace Unicorn::Utils::Posix;
+using namespace Kros::Utils::Posix;
 
-using namespace Unicorn::Core::detail;
-using namespace Unicorn::Core::Symbolic::Codecs;
+using namespace Kros::Core::detail;
+using namespace Kros::Core::Symbolic::Codecs;
 
 namespace
 {

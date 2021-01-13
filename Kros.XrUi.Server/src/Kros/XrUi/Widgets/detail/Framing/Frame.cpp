@@ -4,7 +4,7 @@
 
 #include <cmath>
 #include <boost/qvm/vec_access.hpp>
-#include "Unicorn/Xr/detail/Theme.hpp"
+#include "Kros/XrUi/detail/Theme.hpp"
 
 #include "Corner.hpp"
 #include "Edge.hpp"
@@ -14,9 +14,9 @@ using namespace std;
 using namespace std::placeholders;
 using namespace boost::qvm;
 
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::detail::Framing;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::detail::Framing;
 
 Frame::Frame() :
 	Entity("Frame"),

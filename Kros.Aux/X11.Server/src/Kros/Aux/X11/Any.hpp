@@ -1,8 +1,8 @@
-#ifndef Unicorn_Aux_X11_Any_hpp
-#define Unicorn_Aux_X11_Any_hpp
+#ifndef Kros_Aux_X11_Any_hpp
+#define Kros_Aux_X11_Any_hpp
 
 #include <string>
-#include <Unicorn/Utils/unique_any_ptr.hpp>
+#include <Kros/Utils/unique_any_ptr.hpp>
 
 #include "Point.hpp"
 #include "Atoms/Atom.hpp"
@@ -14,7 +14,7 @@
 
 #include "detail/AnyData.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	class Any
 	{

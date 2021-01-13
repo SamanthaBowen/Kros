@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_X11_RgbVisual_hpp
-#define Unicorn_Aux_X11_RgbVisual_hpp
+#ifndef Kros_Aux_X11_RgbVisual_hpp
+#define Kros_Aux_X11_RgbVisual_hpp
 
 #include "Visual.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	class RgbVisual :
 		public Visual

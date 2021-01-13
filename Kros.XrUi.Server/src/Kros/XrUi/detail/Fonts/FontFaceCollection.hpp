@@ -1,14 +1,14 @@
-#ifndef Unicorn_Xr_detail_Fonts_FontFaceCollection_hpp
-#define Unicorn_Xr_detail_Fonts_FontFaceCollection_hpp
+#ifndef Kros_XrUi_detail_Fonts_FontFaceCollection_hpp
+#define Kros_XrUi_detail_Fonts_FontFaceCollection_hpp
 
 #include <filesystem>
 #include <memory>
 #include <optional>
 #include <vector>
 
-#include <Unicorn/Aux/Fonts/FontFaceDescription.hpp>
+#include <Kros/Aux/Fonts/FontFaceDescription.hpp>
 
-namespace Unicorn::Xr::detail::Fonts
+namespace Kros::XrUi::detail::Fonts
 {
 	class FontFace;
 

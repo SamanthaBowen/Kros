@@ -1,10 +1,10 @@
-#ifndef Unicorn_Aux_Media_StreamEncoding_hpp
-#define Unicorn_Aux_Media_StreamEncoding_hpp
+#ifndef Kros_Aux_Media_StreamEncoding_hpp
+#define Kros_Aux_Media_StreamEncoding_hpp
 
-#include <Unicorn/Utils/cloneable.hpp>
-#include <Unicorn/Utils/equatable.hpp>
+#include <Kros/Utils/cloneable.hpp>
+#include <Kros/Utils/equatable.hpp>
 
-namespace Unicorn::Aux::Media
+namespace Kros::Aux::Media
 {
 	//! \brief Represents a general protocol of encoding Messages in a Stream.
 	class StreamEncoding :
@@ -17,9 +17,9 @@ namespace Unicorn::Aux::Media
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Aux::Media::StreamEncoding>
+	struct hash<Kros::Aux::Media::StreamEncoding>
 	{
-		std::size_t operator()(const Unicorn::Aux::Media::StreamEncoding &obj) const
+		std::size_t operator()(const Kros::Aux::Media::StreamEncoding &obj) const
 		{
 			return obj.hash_code();
 		}

@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_X11_Protocol_RequestHandlers_ExtensionRequestHandler_hpp
-#define Unicorn_Aux_X11_Protocol_RequestHandlers_ExtensionRequestHandler_hpp
+#ifndef Kros_Aux_X11_Protocol_RequestHandlers_ExtensionRequestHandler_hpp
+#define Kros_Aux_X11_Protocol_RequestHandlers_ExtensionRequestHandler_hpp
 
 #include "../RequestHandler.hpp"
 
 #include "../Requests/98_QueryExtension.hpp"
 
-namespace Unicorn::Aux::X11::Protocol
+namespace Kros::Aux::X11::Protocol
 {
 	class ExtensionRequestHandler :
 		public RequestHandler

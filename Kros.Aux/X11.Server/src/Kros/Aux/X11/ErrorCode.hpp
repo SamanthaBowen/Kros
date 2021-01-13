@@ -1,7 +1,7 @@
-#ifndef Unicorn_Aux_X11_ErrorCode_hpp
-#define Unicorn_Aux_X11_ErrorCode_hpp
+#ifndef Kros_Aux_X11_ErrorCode_hpp
+#define Kros_Aux_X11_ErrorCode_hpp
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

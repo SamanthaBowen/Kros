@@ -3,7 +3,7 @@
 #include <opencv2/core/hal/interface.h>
 
 using namespace std;
-using namespace Unicorn::Aux::Media::Video;
+using namespace Kros::Aux::Media::Video;
 
 int PixelImageEncodingInfo::GetOpencvMatType() const
 {

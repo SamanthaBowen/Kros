@@ -1,20 +1,20 @@
-#ifndef Unicorn_Sdk_Simulator_Playgrounds_PoseSign_hpp
-#define Unicorn_Sdk_Simulator_Playgrounds_PoseSign_hpp
+#ifndef Kros_Sdk_Simulator_Playgrounds_PoseSign_hpp
+#define Kros_Sdk_Simulator_Playgrounds_PoseSign_hpp
 
-#include <Unicorn/Xr/Widgets/Features/Label.hpp>
+#include <Kros/XrUi/Widgets/Features/Label.hpp>
 
-namespace Unicorn::Xr::Tests
+namespace Kros::XrUi::Tests
 {
 	class PoseSign :
-		public Xr::Widgets::Features::Label
+		public XrUi::Widgets::Features::Label
 	{
 		public:
-			PoseSign(Xr::Geometry::Space space);
-			PoseSign(Xr::Geometry::Space space, const std::shared_ptr<Xr::Entity> &trackedEntity);
+			PoseSign(XrUi::Geometry::Space space);
+			PoseSign(XrUi::Geometry::Space space, const std::shared_ptr<XrUi::Entity> &trackedEntity);
 
 			~PoseSign();
 		private:
-			std::shared_ptr<Xr::Entity> mTrackedEntity;
+			std::shared_ptr<XrUi::Entity> mTrackedEntity;
 	};
 }
 

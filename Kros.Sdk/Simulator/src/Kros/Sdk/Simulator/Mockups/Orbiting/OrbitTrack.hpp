@@ -1,16 +1,16 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_Orbiting_OrbitTrack_hpp
-#define Unicorn_Sdk_Simulator_Mockups_Orbiting_OrbitTrack_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_Orbiting_OrbitTrack_hpp
+#define Kros_Sdk_Simulator_Mockups_Orbiting_OrbitTrack_hpp
 
 #include <vector>
 
-#include <Unicorn/Xr/Entity.hpp>
+#include <Kros/XrUi/Entity.hpp>
 
-namespace Unicorn::Xr::detail::Parts
+namespace Kros::XrUi::detail::Parts
 {
 	class Cube;
 }
 
-namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
+namespace Kros::Sdk::Simulator::Mockups::Orbiting
 {
 	class OrbitHandle;
 
@@ -22,22 +22,22 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 
 	//! \brief Track within Orbit along which OrbitMounts can snap to.
 	class OrbitTrack :
-		public Xr::Entity
+		public XrUi::Entity
 	{
 		friend OrbitHandle;
 
 		public:
-			OrbitTrack(AxisPlane axisPlane, Xr::Geometry::Length radius, size_t segmentCount);
-			OrbitTrack(AxisPlane axisPlane, Xr::Geometry::Length radius, Xr::Geometry::Length offset, size_t segmentCount);
+			OrbitTrack(AxisPlane axisPlane, XrUi::Geometry::Length radius, size_t segmentCount);
+			OrbitTrack(AxisPlane axisPlane, XrUi::Geometry::Length radius, XrUi::Geometry::Length offset, size_t segmentCount);
 			virtual ~OrbitTrack();
 
-			Xr::Geometry::Length GetThickness() const;
-			void SetRadius(Xr::Geometry::Length radius);
+			XrUi::Geometry::Length GetThickness() const;
+			void SetRadius(XrUi::Geometry::Length radius);
 		private:
 			AxisPlane mPlane;
-			Xr::Geometry::Length mOffset;
+			XrUi::Geometry::Length mOffset;
 
-			std::vector<std::unique_ptr<Xr::detail::Parts::Cube>> mSegments;
+			std::vector<std::unique_ptr<XrUi::detail::Parts::Cube>> mSegments;
 	};
 }
 

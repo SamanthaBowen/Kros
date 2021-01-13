@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_Styling_Orientation_hpp
-#define Unicorn_Xr_Styling_Orientation_hpp
+#ifndef Kros_XrUi_Styling_Orientation_hpp
+#define Kros_XrUi_Styling_Orientation_hpp
 
 #include <optional>
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	//! \brief The orientation along which content flow occurs.
 	enum class Orientation :

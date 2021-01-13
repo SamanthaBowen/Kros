@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_Widgets_SliderFilling_hpp
-#define Unicorn_Xr_Widgets_SliderFilling_hpp
+#ifndef Kros_XrUi_Widgets_SliderFilling_hpp
+#define Kros_XrUi_Widgets_SliderFilling_hpp
 
 #include "detail/SliderControl.hpp"
 
-namespace Unicorn::Xr::Widgets
+namespace Kros::XrUi::Widgets
 {
 	//! \brief Serves as the "filling" of a Slider representing the magnitude of a scalar value or the length of a range value.
 	class SliderFilling :

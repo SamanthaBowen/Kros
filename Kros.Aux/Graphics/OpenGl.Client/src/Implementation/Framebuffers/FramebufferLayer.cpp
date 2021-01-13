@@ -5,10 +5,10 @@
 #include "Originals/gl_core/Framebuffer.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils;
+using namespace Kros::Utils;
 
-using namespace Unicorn::Aux::Graphics::OpenGl;
-using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+using namespace Kros::Aux::Graphics::OpenGl;
+using namespace Kros::Aux::Graphics::OpenGl::detail;
 
 FramebufferLayer::FramebufferLayer(Context *context) :
 	mContext(context),

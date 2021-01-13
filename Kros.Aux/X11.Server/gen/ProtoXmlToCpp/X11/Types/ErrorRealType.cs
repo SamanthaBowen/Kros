@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Xml.Linq;
 
-namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.X11
+namespace Kros.InternalTools.Aux.X11.ProtoXmlToCpp.X11
 {
 	// TODO: Rename to ErrorOriginalType.
 	public class ErrorRealType :

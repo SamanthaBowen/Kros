@@ -1,15 +1,15 @@
-#ifndef Unicorn_Utils_Text_any_text_hpp
-#define Unicorn_Utils_Text_any_text_hpp
+#ifndef Kros_Utils_Text_any_text_hpp
+#define Kros_Utils_Text_any_text_hpp
 
 #include <type_traits>
 
-#include "Unicorn/Utils/Poly/poly_any.hpp"
+#include "Kros/Utils/Poly/poly_any.hpp"
 
 #include "segment_type.hpp"
 #include "utf.hpp"
 #include "utf_view.hpp"
 
-namespace Unicorn::Utils::Text
+namespace Kros::Utils::Text
 {
 	class any_text_iterator;
 
@@ -159,7 +159,7 @@ namespace Unicorn::Utils::Text
 #include "any_text_iterator.hpp"
 #include "detail/te_any_text_impl.hpp"
 
-namespace Unicorn::Utils::Text
+namespace Kros::Utils::Text
 {
 	template <typename Text, typename... Args>
 	inline std::unique_ptr<detail::te_any_text_impl<Text>> detail::MakeImplementation(Args &&... args)

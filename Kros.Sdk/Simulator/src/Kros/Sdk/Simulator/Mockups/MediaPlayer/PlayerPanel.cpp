@@ -2,20 +2,20 @@
 
 #include "PlaylistTable.hpp"
 
-#include <Unicorn/Xr/Reference/Metric.hpp>
+#include <Kros/XrUi/Reference/Metric.hpp>
 
-#include <Unicorn/Xr/Sources/AdapterSource.hpp>
-#include <Unicorn/Xr/Sources/FallbackedSource.hpp>
-#include <Unicorn/Xr/Sources/PropertySource.hpp>
-#include <Unicorn/Xr/Sources/SubpropertySource.hpp>
+#include <Kros/XrUi/Sources/AdapterSource.hpp>
+#include <Kros/XrUi/Sources/FallbackedSource.hpp>
+#include <Kros/XrUi/Sources/PropertySource.hpp>
+#include <Kros/XrUi/Sources/SubpropertySource.hpp>
 
-#include <Unicorn/Xr/Widgets/Expandable.hpp>
-#include <Unicorn/Xr/Widgets/Features/Label.hpp>
-#include <Unicorn/Xr/Widgets/Features/ProcedureButton.hpp>
-#include <Unicorn/Xr/Widgets/Features/ScalarSlider.hpp>
-#include <Unicorn/Xr/Widgets/Features/TextField.hpp>
-#include <Unicorn/Xr/Widgets/Features/TextLineField.hpp>
-#include <Unicorn/Xr/Widgets/Features/ToggleButton.hpp>
+#include <Kros/XrUi/Widgets/Expandable.hpp>
+#include <Kros/XrUi/Widgets/Features/Label.hpp>
+#include <Kros/XrUi/Widgets/Features/ProcedureButton.hpp>
+#include <Kros/XrUi/Widgets/Features/ScalarSlider.hpp>
+#include <Kros/XrUi/Widgets/Features/TextField.hpp>
+#include <Kros/XrUi/Widgets/Features/TextLineField.hpp>
+#include <Kros/XrUi/Widgets/Features/ToggleButton.hpp>
 
 #include "../MediaControl/PlayerControl.hpp"
 #include "../MediaControl/TrackSource.hpp"
@@ -24,21 +24,21 @@ using namespace std;
 using namespace std::chrono;
 using namespace boost::qvm;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Sources;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Containers;
-using namespace Unicorn::Xr::Widgets::Features;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Containers;
+using namespace Kros::XrUi::Widgets::Features;
 
-using namespace Unicorn::Sdk::Simulator::Mockups::MediaControl;
-using namespace Unicorn::Sdk::Simulator::Mockups::MediaPlayer;
+using namespace Kros::Sdk::Simulator::Mockups::MediaControl;
+using namespace Kros::Sdk::Simulator::Mockups::MediaPlayer;
 
 namespace
 {

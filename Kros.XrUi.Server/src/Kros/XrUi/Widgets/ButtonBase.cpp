@@ -8,7 +8,7 @@
 
 #include <boost/qvm/quat_operations.hpp>
 
-#include "Unicorn/Xr/detail/Theme.hpp"
+#include "Kros/XrUi/detail/Theme.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -16,16 +16,16 @@ using namespace std::placeholders;
 using namespace boost::qvm;
 using namespace boost::units;
 
-using namespace Unicorn::Utils;
+using namespace Kros::Utils;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::detail;
-using namespace Unicorn::Xr::Widgets::Containers;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail::Parts;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::detail;
+using namespace Kros::XrUi::Widgets::Containers;
 
 ButtonBase::ButtonBase() :
 	Widget("Button Base"),

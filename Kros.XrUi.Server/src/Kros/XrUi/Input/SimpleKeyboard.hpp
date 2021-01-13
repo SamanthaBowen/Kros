@@ -1,15 +1,15 @@
-#ifndef Unicorn_Xr_Input_SimpleKeyboard
-#define Unicorn_Xr_Input_SimpleKeyboard
+#ifndef Kros_XrUi_Input_SimpleKeyboard
+#define Kros_XrUi_Input_SimpleKeyboard
 
 #include <memory>
 #include <unordered_set>
 
-#include <Unicorn/Aux/Input/Controller.hpp>
-#include <Unicorn/Aux/Input/Components/Generic.hpp>
+#include <Kros/Aux/Input/Controller.hpp>
+#include <Kros/Aux/Input/Components/Generic.hpp>
 
-#include "Unicorn/Xr/Sources/WrapperSource.hpp"
+#include "Kros/XrUi/Sources/WrapperSource.hpp"
 
-namespace Unicorn::Xr::Input
+namespace Kros::XrUi::Input
 {
 	class SimpleKeyboard :
 		public Aux::Input::Controller

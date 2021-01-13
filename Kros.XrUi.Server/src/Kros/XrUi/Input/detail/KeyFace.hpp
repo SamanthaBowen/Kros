@@ -1,13 +1,13 @@
-#ifndef Unicorn_Xr_Input_detail_KeyFace
-#define Unicorn_Xr_Input_detail_KeyFace
+#ifndef Kros_XrUi_Input_detail_KeyFace
+#define Kros_XrUi_Input_detail_KeyFace
 
 #include <optional>
 #include <boost/signals2/connection.hpp>
 
-#include "Unicorn/Xr/Widgets/Widget.hpp"
-#include "Unicorn/Xr/Widgets/Features/Label.hpp"
+#include "Kros/XrUi/Widgets/Widget.hpp"
+#include "Kros/XrUi/Widgets/Features/Label.hpp"
 
-namespace Unicorn::Xr::Input::detail
+namespace Kros::XrUi::Input::detail
 {
 	class KeyButton;
 

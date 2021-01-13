@@ -2,12 +2,12 @@
 
 using namespace std;
 
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Containers;
-using namespace Unicorn::Xr::Widgets::Containers::detail;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Containers;
+using namespace Kros::XrUi::Widgets::Containers::detail;
 
 Grid2dContainer::Grid2dContainer() :
 	Grid2dContainer("Grid 2D Container")

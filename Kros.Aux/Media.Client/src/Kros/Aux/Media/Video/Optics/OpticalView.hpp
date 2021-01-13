@@ -1,13 +1,13 @@
-#ifndef Unicorn_Aux_Media_Video_Optics_OpticalView_hpp
-#define Unicorn_Aux_Media_Video_Optics_OpticalView_hpp
+#ifndef Kros_Aux_Media_Video_Optics_OpticalView_hpp
+#define Kros_Aux_Media_Video_Optics_OpticalView_hpp
 
 #include <boost/qvm/quat.hpp>
-#include <Unicorn/Utils/Geometry/Pose.hpp>
-#include <Unicorn/Utils/Geometry/Ray.hpp>
+#include <Kros/Utils/Geometry/Pose.hpp>
+#include <Kros/Utils/Geometry/Ray.hpp>
 
 #include "ViewOpticalState.hpp"
 
-namespace Unicorn::Aux::Media::Video::Optics
+namespace Kros::Aux::Media::Video::Optics
 {
 	//! \brief Represents an optical view relative to the FrameOpticalState.
 	class OpticalView

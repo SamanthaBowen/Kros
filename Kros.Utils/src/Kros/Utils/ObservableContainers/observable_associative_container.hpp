@@ -1,10 +1,10 @@
-#ifndef Unicorn_Utils_ObservableContainers_observable_associative_container_hpp
-#define Unicorn_Utils_ObservableContainers_observable_associative_container_hpp
+#ifndef Kros_Utils_ObservableContainers_observable_associative_container_hpp
+#define Kros_Utils_ObservableContainers_observable_associative_container_hpp
 
 #include <type_traits>
 #include <boost/signals2/signal.hpp>
 
-namespace Unicorn::Utils::ObservableContainers
+namespace Kros::Utils::ObservableContainers
 {
 	namespace detail
 	{

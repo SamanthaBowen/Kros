@@ -1,14 +1,14 @@
-#ifndef Unicorn_Aux_X11_SetupHandler_hpp
-#define Unicorn_Aux_X11_SetupHandler_hpp
+#ifndef Kros_Aux_X11_SetupHandler_hpp
+#define Kros_Aux_X11_SetupHandler_hpp
 
 #include <memory>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
 #include "Version.hpp"
 #include "Protocol/SetupRequest.hpp"
 #include "Protocol/SetupResponse.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

@@ -1,20 +1,20 @@
-#ifndef Unicorn_Aux_X11_WindowOptions_hpp
-#define Unicorn_Aux_X11_WindowOptions_hpp
+#ifndef Kros_Aux_X11_WindowOptions_hpp
+#define Kros_Aux_X11_WindowOptions_hpp
 
 #include <optional>
 
-#include "Unicorn/Aux/X11/BackingStoreCondition.hpp"
-#include "Unicorn/Aux/X11/EventMask.hpp"
-#include "Unicorn/Aux/X11/Gravity.hpp"
-#include "Unicorn/Aux/X11/detail/Option.hpp"
-#include "Unicorn/Aux/X11/detail/Pixel.hpp"
-#include "Unicorn/Aux/X11/detail/PixelMask.hpp"
+#include "Kros/Aux/X11/BackingStoreCondition.hpp"
+#include "Kros/Aux/X11/EventMask.hpp"
+#include "Kros/Aux/X11/Gravity.hpp"
+#include "Kros/Aux/X11/detail/Option.hpp"
+#include "Kros/Aux/X11/detail/Pixel.hpp"
+#include "Kros/Aux/X11/detail/PixelMask.hpp"
 
 #include "Colormap.hpp"
 #include "Cursor.hpp"
 #include "Pixmap.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	class Server;
 

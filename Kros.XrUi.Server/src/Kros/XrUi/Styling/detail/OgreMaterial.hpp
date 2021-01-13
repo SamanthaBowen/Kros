@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Styling_detail_OgreMaterial_hpp
-#define Unicorn_Xr_Styling_detail_OgreMaterial_hpp
+#ifndef Kros_XrUi_Styling_detail_OgreMaterial_hpp
+#define Kros_XrUi_Styling_detail_OgreMaterial_hpp
 
 #include <memory>
 
 #include "../Material.hpp"
 
-namespace Unicorn::Xr::Styling::detail
+namespace Kros::XrUi::Styling::detail
 {
 	class OgreMaterial final :
 		public Material

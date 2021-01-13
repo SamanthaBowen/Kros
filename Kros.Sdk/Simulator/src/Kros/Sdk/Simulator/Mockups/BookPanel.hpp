@@ -1,13 +1,13 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_BookPanel_hpp
-#define Unicorn_Sdk_Simulator_Mockups_BookPanel_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_BookPanel_hpp
+#define Kros_Sdk_Simulator_Mockups_BookPanel_hpp
 
-#include "Unicorn/Xr/Widgets/Containers/LinearContainer.hpp"
+#include "Kros/XrUi/Widgets/Containers/LinearContainer.hpp"
 
-namespace Unicorn::Sdk::Simulator::Mockups
+namespace Kros::Sdk::Simulator::Mockups
 {
 	//! \brief Mockup book demo.
 	class BookPanel :
-		public Xr::Widgets::Containers::LinearContainer
+		public XrUi::Widgets::Containers::LinearContainer
 	{
 		public:
 			BookPanel();

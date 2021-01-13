@@ -8,16 +8,16 @@
 
 #include <boost/units/systems/si/prefixes.hpp>
 
-#include <Unicorn/Aux/Graphics/Colors/IccProfile.hpp>
-#include <Unicorn/Utils/Plusplus.hpp>
-#include <Unicorn/Utils/Posix/PosixError.hpp>
-#include <Unicorn/Utils/Invertible/lambda.hpp>
+#include <Kros/Aux/Graphics/Colors/IccProfile.hpp>
+#include <Kros/Utils/Plusplus.hpp>
+#include <Kros/Utils/Posix/PosixError.hpp>
+#include <Kros/Utils/Invertible/lambda.hpp>
 
-#include "Unicorn/Aux/Media/BufferPool.hpp"
-#include "Unicorn/Aux/Media/Control/EndOfStream.hpp"
-#include "Unicorn/Aux/Media/Control/FormatChange.hpp"
-#include "Unicorn/Aux/Media/Video/Frame.hpp"
-#include "Unicorn/Aux/Media/Video/IntraframeFormat.hpp"
+#include "Kros/Aux/Media/BufferPool.hpp"
+#include "Kros/Aux/Media/Control/EndOfStream.hpp"
+#include "Kros/Aux/Media/Control/FormatChange.hpp"
+#include "Kros/Aux/Media/Video/Frame.hpp"
+#include "Kros/Aux/Media/Video/IntraframeFormat.hpp"
 
 using namespace std;
 using namespace std::chrono;
@@ -26,16 +26,16 @@ using namespace std::filesystem;
 using namespace boost::qvm;
 using namespace boost::units;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Posix;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Posix;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Kros::Aux::Graphics::Colors;
 
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::Control;
-using namespace Unicorn::Aux::Media::Video;
-using namespace Unicorn::Aux::Media::Sources;
+using namespace Kros::Aux::Media;
+using namespace Kros::Aux::Media::Control;
+using namespace Kros::Aux::Media::Video;
+using namespace Kros::Aux::Media::Sources;
 
 using boost::rational;
 
@@ -154,14 +154,14 @@ namespace
 		throw logic_error("Not yet implemented.");
 	}
 
-	void ToV4l(const VideoFormat &unicorn, v4l2_format &v4lF, v4l2_streamparm &v4lS)
+	void ToV4l(const VideoFormat &kros, v4l2_format &v4lF, v4l2_streamparm &v4lS)
 	{
 		memset(&v4lF, 0, sizeof(v4lF));
 		memset(&v4lS, 0, sizeof(v4lS));
 
 		v4lS.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
 
-		if (const IntraframeFormat *intraframe = dynamic_cast<const IntraframeFormat *>(&unicorn))
+		if (const IntraframeFormat *intraframe = dynamic_cast<const IntraframeFormat *>(&kros))
 		{
 			const ImageFormat &imageFormat = intraframe->GetFrameFormat().GetImageFormat();
 			const auto &planes = imageFormat.GetPlanes();

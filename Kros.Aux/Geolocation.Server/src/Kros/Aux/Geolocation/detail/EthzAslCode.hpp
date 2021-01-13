@@ -30,8 +30,8 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-#ifndef Unicorn_Aux_Geolocation_detail_EthzAslCode_hpp
-#define Unicorn_Aux_Geolocation_detail_EthzAslCode_hpp
+#ifndef Kros_Aux_Geolocation_detail_EthzAslCode_hpp
+#define Kros_Aux_Geolocation_detail_EthzAslCode_hpp
 
 #include <cmath>
 #include "WgsConstants.hpp"
@@ -40,7 +40,7 @@ namespace
 {
 	constexpr double Pi = M_PI;
 
-	using namespace Unicorn::Aux::Geolocation::detail::WgsConstants;
+	using namespace Kros::Aux::Geolocation::detail::WgsConstants;
 
 	constexpr double FirstEccentricitySquared =
 		1 - (SemiminorAxis*SemiminorAxis)/(SemimajorAxis*SemimajorAxis);

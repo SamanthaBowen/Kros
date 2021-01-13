@@ -8,8 +8,8 @@
 #include <boost/qvm/vec_access.hpp>
 #include <boost/qvm/map_mat_vec.hpp>
 
-#include "Unicorn/Xr/detail/Theme.hpp"
-#include "Unicorn/Xr/Sources/WrapperDefaultSource.hpp"
+#include "Kros/XrUi/detail/Theme.hpp"
+#include "Kros/XrUi/Sources/WrapperDefaultSource.hpp"
 
 #include "detail/Framing/Frame.hpp"
 
@@ -19,14 +19,14 @@ using namespace std::placeholders;
 using namespace boost::qvm;
 using namespace boost::units;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Sources;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::detail::Framing;
-using namespace Unicorn::Xr::Widgets::Containers;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::detail::Framing;
+using namespace Kros::XrUi::Widgets::Containers;
 
 Compartment::GrabInfo::GrabInfo(const shared_ptr<RelativeGrab> &relative, boost::signals2::connection &&poseChangedConnection) :
 	Relative(relative),

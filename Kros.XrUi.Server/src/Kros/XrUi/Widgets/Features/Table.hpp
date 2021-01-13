@@ -1,8 +1,8 @@
-#ifndef Unicorn_Xr_Widgets_Features_Table_hpp
-#define Unicorn_Xr_Widgets_Features_Table_hpp
+#ifndef Kros_XrUi_Widgets_Features_Table_hpp
+#define Kros_XrUi_Widgets_Features_Table_hpp
 
 #include <algorithm>
-#include <Unicorn/Utils/deref.hpp>
+#include <Kros/Utils/deref.hpp>
 
 #include "Feature.hpp"
 #include "TableAttribute.hpp"
@@ -10,9 +10,9 @@
 #include "detail/TableHeader.hpp"
 #include "detail/ObservableContainerTraits.hpp"
 
-#include "Unicorn/Xr/Widgets/Containers/LinearContainer.hpp"
+#include "Kros/XrUi/Widgets/Containers/LinearContainer.hpp"
 
-namespace Unicorn::Xr::Widgets::Features
+namespace Kros::XrUi::Widgets::Features
 {
 	/*!
 		\brief A table Feature that binds to a immutable or mutable collection.

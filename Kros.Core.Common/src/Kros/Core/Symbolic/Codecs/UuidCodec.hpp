@@ -1,5 +1,5 @@
-#ifndef Unicorn_Core_Symbolic_Codecs_UuidCodec_hpp
-#define Unicorn_Core_Symbolic_Codecs_UuidCodec_hpp
+#ifndef Kros_Core_Symbolic_Codecs_UuidCodec_hpp
+#define Kros_Core_Symbolic_Codecs_UuidCodec_hpp
 
 #include <array>
 #include <boost/uuid/uuid.hpp>
@@ -7,7 +7,7 @@
 #include "ArrayCodec.hpp"
 #include "PrimitiveCodec.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

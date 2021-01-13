@@ -1,20 +1,20 @@
-#ifndef Unicorn_Xr_detail_OgreMediaConvert_hpp
-#define Unicorn_Xr_detail_OgreMediaConvert_hpp
+#ifndef Kros_XrUi_detail_OgreMediaConvert_hpp
+#define Kros_XrUi_detail_OgreMediaConvert_hpp
 
-#include <Unicorn/Aux/Graphics/Colors/Color.hpp>
-#include <Unicorn/Aux/Media/Video/PixelImageEncoding.hpp>
+#include <Kros/Aux/Graphics/Colors/Color.hpp>
+#include <Kros/Aux/Media/Video/PixelImageEncoding.hpp>
 #include <OgreColourValue.h>
 #include <OgrePixelFormat.h>
 
-namespace Unicorn::Xr::detail
+namespace Kros::XrUi::detail
 {
-	inline Ogre::ColourValue ToOgre(Unicorn::Aux::Graphics::Colors::Colora obj)
+	inline Ogre::ColourValue ToOgre(Kros::Aux::Graphics::Colors::Colora obj)
 	{
 		// TODO: Make sure that Ogre is using the correct color space.
 		return Ogre::ColourValue(obj.Red, obj.Green, obj.Blue, obj.Alpha);
 	}
 
-	inline constexpr Aux::Media::Video::PixelImageEncoding ToUnicorn(Ogre::PixelFormat obj)
+	inline constexpr Aux::Media::Video::PixelImageEncoding ToKros(Ogre::PixelFormat obj)
 	{
 		switch (obj)
 		{
@@ -31,7 +31,7 @@ namespace Unicorn::Xr::detail
 			//case Ogre::PixelFormat::PF_BYTE_ARGB:
 				//return Aux::Media::Video::PixelImageEncoding::A8R8G8B8;
 			default:
-				throw std::logic_error("Internal Unicorn Error: Specified Image Encoding not Yet Supported");
+				throw std::logic_error("Internal Kros Error: Specified Image Encoding not Yet Supported");
 		}
 	}
 
@@ -55,7 +55,7 @@ namespace Unicorn::Xr::detail
 			case Aux::Media::Video::PixelImageEncoding::A8R8G8B8:
 				//return Ogre::PixelFormat::PF_A8R8G8B8;
 				//return Ogre::PixelFormat::PF_ARGB;
-				throw std::logic_error("Internal Unicorn Error: Not yet supported.");
+				throw std::logic_error("Internal Kros Error: Not yet supported.");
 		}
 
 		throw std::invalid_argument("Invalid Enum Value");

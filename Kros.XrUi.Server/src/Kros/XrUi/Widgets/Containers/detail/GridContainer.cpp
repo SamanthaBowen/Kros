@@ -1,26 +1,26 @@
 #include "GridContainer.hpp"
 
 #include <stdexcept>
-#include <Unicorn/Utils/finally.hpp>
+#include <Kros/Utils/finally.hpp>
 
-#include "Unicorn/Xr/Sources/ThemeDefaultSource.hpp"
+#include "Kros/XrUi/Sources/ThemeDefaultSource.hpp"
 
 using namespace std;
 
 using namespace boost::qvm;
 using namespace boost::units;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Sources;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Containers;
-using namespace Unicorn::Xr::Widgets::Containers::detail;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Containers;
+using namespace Kros::XrUi::Widgets::Containers::detail;
 
 inline GridContainer::WidgetInfo::WidgetInfo(const struct Placement &placement, const Layout::Alignment &alignment) :
 	Placement(placement),
@@ -233,7 +233,7 @@ void GridContainer::InsertGap(Axis axis, ssize_t i)
 void GridContainer::InsertGap(Axis axis0, size_t i0, Axis axis1, ssize_t i1)
 {
 	if (axis0 == axis1)
-		throw logic_error("Internal Unicorn Error: Bad use of InsertGap.");
+		throw logic_error("Internal Kros Error: Bad use of InsertGap.");
 
 	// This function should work on empty grid without skipping, but let's skip anyway.
 	if (mInfosByWidget.size() <= 0)
@@ -307,11 +307,11 @@ void GridContainer::InsertGap(Axis axis0, size_t i0, Axis axis1, ssize_t i1)
 void GridContainer::InsertGap(Axis axis0, size_t i0, Axis axis1, size_t i1, Axis axis2, ssize_t i2)
 {
 	if (axis0 == axis1)
-		throw logic_error("Internal Unicorn Error: Bad use of InsertGap.");
+		throw logic_error("Internal Kros Error: Bad use of InsertGap.");
 	if (axis1 == axis2)
-		throw logic_error("Internal Unicorn Error: Bad use of InsertGap.");
+		throw logic_error("Internal Kros Error: Bad use of InsertGap.");
 	if (axis2 == axis0)
-		throw logic_error("Internal Unicorn Error: Bad use of InsertGap.");
+		throw logic_error("Internal Kros Error: Bad use of InsertGap.");
 
 	// This function should work on empty grid without skipping, but let's skip anyway.
 	if (mInfosByWidget.size() <= 0)
@@ -446,7 +446,7 @@ void GridContainer::RemoveSlice(Axis axis, size_t i)
 void GridContainer::RemoveAisle(Axis sliceAxis, size_t sliceI, Axis aisleAxis, size_t aisleI)
 {
 	if (sliceAxis == aisleAxis)
-		throw logic_error("Internal Unicorn Error: Bad use of InsertGap.");
+		throw logic_error("Internal Kros Error: Bad use of InsertGap.");
 
 	// This function should work on empty grid without skipping, but let's skip anyway.
 	if (mInfosByWidget.size() <= 0)
@@ -528,11 +528,11 @@ void GridContainer::RemoveAisle(Axis sliceAxis, size_t sliceI, Axis aisleAxis, s
 void GridContainer::RemoveCell(Axis sliceAxis, size_t sliceI, Axis aisleAxis, size_t aisleI, Axis cellAxis, size_t cellI)
 {
 	if (sliceAxis == aisleAxis)
-		throw logic_error("Internal Unicorn Error: Bad use of InsertGap.");
+		throw logic_error("Internal Kros Error: Bad use of InsertGap.");
 	if (aisleAxis == cellAxis)
-		throw logic_error("Internal Unicorn Error: Bad use of InsertGap.");
+		throw logic_error("Internal Kros Error: Bad use of InsertGap.");
 	if (cellAxis == sliceAxis)
-		throw logic_error("Internal Unicorn Error: Bad use of InsertGap.");
+		throw logic_error("Internal Kros Error: Bad use of InsertGap.");
 
 	// This function should work on empty grid without skipping, but let's skip anyway.
 	if (mInfosByWidget.size() <= 0)
@@ -757,7 +757,7 @@ void GridContainer::UpdateSliceSizes()
 					else if (Y(dirPs) && X(dirSs) && Z(dirTs))
 						SetAutoSizing(widget, {!sliceS.Expand, !sliceP.Expand, !sliceT.Expand});
 					else
-						throw logic_error("Internal Unicorn Error: Non-Z Tertiary Flows not supported by Grid containers.");
+						throw logic_error("Internal Kros Error: Non-Z Tertiary Flows not supported by Grid containers.");
 					*/
 
 					const auto widgetSize = GetArrangementSize(widget);

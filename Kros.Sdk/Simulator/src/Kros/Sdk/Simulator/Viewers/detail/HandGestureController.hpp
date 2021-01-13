@@ -1,11 +1,11 @@
-#ifndef Unicorn_Sdk_Simulator_Viewers_detail_HandGestureController_hpp
-#define Unicorn_Sdk_Simulator_Viewers_detail_HandGestureController_hpp
+#ifndef Kros_Sdk_Simulator_Viewers_detail_HandGestureController_hpp
+#define Kros_Sdk_Simulator_Viewers_detail_HandGestureController_hpp
 
-#include <Unicorn/Xr/detail/Parts/Cube.hpp>
-#include <Unicorn/Xr/Root.hpp>
-#include <Unicorn/Xr/Input/Skeletons/Skeleton.hpp>
+#include <Kros/XrUi/detail/Parts/Cube.hpp>
+#include <Kros/XrUi/Root.hpp>
+#include <Kros/XrUi/Input/Skeletons/Skeleton.hpp>
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	class Viewer;
 
@@ -18,20 +18,20 @@ namespace Unicorn::Xr
 	}
 }
 
-namespace Unicorn::Sdk::Simulator::Viewers::detail
+namespace Kros::Sdk::Simulator::Viewers::detail
 {
 	class HandGestureController
 	{
 		public:
-			HandGestureController(Xr::Viewer *viewer, const Xr::Input::Skeletons::Skeleton *skeleton);
+			HandGestureController(XrUi::Viewer *viewer, const XrUi::Input::Skeletons::Skeleton *skeleton);
 
-			void InjectInto(Xr::Root *root);
+			void InjectInto(XrUi::Root *root);
 		private:
 			struct DigitGestures
 			{
-				std::shared_ptr<Xr::Gestures::AbsoluteTouch> Touch;
-				std::shared_ptr<Xr::Gestures::AbsolutePush> Push;
-				std::unique_ptr<Xr::detail::Parts::Cube> DebugCube;
+				std::shared_ptr<XrUi::Gestures::AbsoluteTouch> Touch;
+				std::shared_ptr<XrUi::Gestures::AbsolutePush> Push;
+				std::unique_ptr<XrUi::detail::Parts::Cube> DebugCube;
 
 				~DigitGestures();
 			};
@@ -44,37 +44,37 @@ namespace Unicorn::Sdk::Simulator::Viewers::detail
 				DigitGestures RingFinger;
 				DigitGestures PinkyFinger;
 
-				std::shared_ptr<Xr::Gestures::AbsolutePointing> IndexPointing;
-				std::shared_ptr<Xr::Gestures::AbsoluteGrab> Pinch;
-				std::shared_ptr<Xr::Gestures::AbsoluteGrab> Grab;
+				std::shared_ptr<XrUi::Gestures::AbsolutePointing> IndexPointing;
+				std::shared_ptr<XrUi::Gestures::AbsoluteGrab> Pinch;
+				std::shared_ptr<XrUi::Gestures::AbsoluteGrab> Grab;
 				
-				std::unique_ptr<Xr::detail::Parts::Cube> DebugCube;
+				std::unique_ptr<XrUi::detail::Parts::Cube> DebugCube;
 
 				~HandGestures();
 			};
 
-			Xr::Viewer *mViewer;
-			const Xr::Input::Skeletons::Skeleton *mSkeleton;
+			XrUi::Viewer *mViewer;
+			const XrUi::Input::Skeletons::Skeleton *mSkeleton;
 			HandGestures mLeftHand;
 			HandGestures mRightHand;
 
 			// TODO: Should Skeletons::Thumb and Skeletons::Finger inherit from a Skeletons::Digit?
-			void InjectInto(Xr::Root *root, const Xr::Input::Skeletons::Hand &hand, HandGestures &gestures);
-			void InjectThumbInto(Xr::Root *root, const Xr::Input::Skeletons::Hand &hand, DigitGestures &gestures);
-			void InjectInto(Xr::Root *root, const Xr::Input::Skeletons::Finger &digit, DigitGestures &gestures);\
+			void InjectInto(XrUi::Root *root, const XrUi::Input::Skeletons::Hand &hand, HandGestures &gestures);
+			void InjectThumbInto(XrUi::Root *root, const XrUi::Input::Skeletons::Hand &hand, DigitGestures &gestures);
+			void InjectInto(XrUi::Root *root, const XrUi::Input::Skeletons::Finger &digit, DigitGestures &gestures);\
 
 			void InjectIndexPointingInto
 			(
-				Xr::Root *root,
-				const Xr::Input::Skeletons::Hand &hand,
-				std::shared_ptr<Xr::Gestures::AbsolutePointing> &gesture
+				XrUi::Root *root,
+				const XrUi::Input::Skeletons::Hand &hand,
+				std::shared_ptr<XrUi::Gestures::AbsolutePointing> &gesture
 			);
 
 			void InjectPinchInto
 			(
-				Xr::Root *root,
-				const Xr::Input::Skeletons::Hand &hand,
-				std::shared_ptr<Xr::Gestures::AbsoluteGrab> &gesture,
+				XrUi::Root *root,
+				const XrUi::Input::Skeletons::Hand &hand,
+				std::shared_ptr<XrUi::Gestures::AbsoluteGrab> &gesture,
 				HandGestures &gestures
 			);
 	};

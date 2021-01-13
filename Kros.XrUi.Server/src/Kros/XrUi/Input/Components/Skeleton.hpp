@@ -1,13 +1,13 @@
-#ifndef Unicorn_Xr_Input_Components_Skeleton_hpp
-#define Unicorn_Xr_Input_Components_Skeleton_hpp
+#ifndef Kros_XrUi_Input_Components_Skeleton_hpp
+#define Kros_XrUi_Input_Components_Skeleton_hpp
 
 #include <optional>
-#include <Unicorn/Aux/Input/Component.hpp>
+#include <Kros/Aux/Input/Component.hpp>
 
-#include "Unicorn/Xr/Geometry/Quantities.hpp"
-#include "Unicorn/Xr/Geometry/Space.hpp"
+#include "Kros/XrUi/Geometry/Quantities.hpp"
+#include "Kros/XrUi/Geometry/Space.hpp"
 
-namespace Unicorn::Xr::Input::Components::Skeleton
+namespace Kros::XrUi::Input::Components::Skeleton
 {
 	namespace Site
 	{

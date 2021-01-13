@@ -1,11 +1,11 @@
-#ifndef Unicorn_Core_Expressive_Common_Standard_Boxes_hpp
-#define Unicorn_Core_Expressive_Common_Standard_Boxes_hpp
+#ifndef Kros_Core_Expressive_Common_Standard_Boxes_hpp
+#define Kros_Core_Expressive_Common_Standard_Boxes_hpp
 
 #include <memory>
 
 #include "Standard.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

@@ -1,9 +1,9 @@
 #include "StylableEntity.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Styling;
+using namespace Kros::Utils::Text;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Styling;
 
 StylableEntity::StylableEntity(const utf8 &name) :
 	Entity(name)

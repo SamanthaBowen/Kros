@@ -1,11 +1,11 @@
-#ifndef Unicorn_Utils_Text_is_mutable_text_hpp
-#define Unicorn_Utils_Text_is_mutable_text_hpp
+#ifndef Kros_Utils_Text_is_mutable_text_hpp
+#define Kros_Utils_Text_is_mutable_text_hpp
 
 #include <type_traits>
 
 #include "any_text.hpp"
 
-namespace Unicorn::Utils::Text
+namespace Kros::Utils::Text
 {
 	namespace detail
 	{

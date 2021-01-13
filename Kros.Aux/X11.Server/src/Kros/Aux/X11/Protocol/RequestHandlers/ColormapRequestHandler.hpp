@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_X11_Protocol_RequestHandlers_ColormapRequestHandler_hpp
-#define Unicorn_Aux_X11_Protocol_RequestHandlers_ColormapRequestHandler_hpp
+#ifndef Kros_Aux_X11_Protocol_RequestHandlers_ColormapRequestHandler_hpp
+#define Kros_Aux_X11_Protocol_RequestHandlers_ColormapRequestHandler_hpp
 
 #include "../RequestHandler.hpp"
 
 #include "../Requests/78_CreateColormap.hpp"
 
-namespace Unicorn::Aux::X11::Protocol
+namespace Kros::Aux::X11::Protocol
 {
 	class ColormapRequestHandler :
 		public RequestHandler

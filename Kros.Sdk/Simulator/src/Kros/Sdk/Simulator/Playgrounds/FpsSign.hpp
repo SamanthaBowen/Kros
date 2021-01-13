@@ -1,14 +1,14 @@
-#ifndef Unicorn_Sdk_Simulator_Playgrounds_FpsSign_hpp
-#define Unicorn_Sdk_Simulator_Playgrounds_FpsSign_hpp
+#ifndef Kros_Sdk_Simulator_Playgrounds_FpsSign_hpp
+#define Kros_Sdk_Simulator_Playgrounds_FpsSign_hpp
 
-#include <Unicorn/Xr/Widgets/Features/Label.hpp>
+#include <Kros/XrUi/Widgets/Features/Label.hpp>
 
-#include "Unicorn/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
+#include "Kros/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
 
-namespace Unicorn::Sdk::Simulator::Playgrounds
+namespace Kros::Sdk::Simulator::Playgrounds
 {
 	class FpsSign :
-		public Xr::Widgets::Features::Label
+		public XrUi::Widgets::Features::Label
 	{
 		public:
 			FpsSign(Viewers::SimulatorViewer *viewer);

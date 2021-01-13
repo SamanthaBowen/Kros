@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_SizeConstraints_hpp
-#define Unicorn_Xr_SizeConstraints_hpp
+#ifndef Kros_XrUi_SizeConstraints_hpp
+#define Kros_XrUi_SizeConstraints_hpp
 
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_operations.hpp>
 
 #include "Geometry/Quantities.hpp"
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	/*!
 		\brief Represents minimum, preferred, and maximum sizes of a Widget.

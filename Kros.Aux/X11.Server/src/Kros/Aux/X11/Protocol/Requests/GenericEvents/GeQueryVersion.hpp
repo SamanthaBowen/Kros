@@ -1,13 +1,13 @@
-#ifndef Unicorn_Aux_X11_Protocol_Requests_GenericEvents_GeQueryVersion_hpp
-#define Unicorn_Aux_X11_Protocol_Requests_GenericEvents_GeQueryVersion_hpp
+#ifndef Kros_Aux_X11_Protocol_Requests_GenericEvents_GeQueryVersion_hpp
+#define Kros_Aux_X11_Protocol_Requests_GenericEvents_GeQueryVersion_hpp
 
-#include "Unicorn/Aux/X11/latin1.hpp"
-#include "Unicorn/Aux/X11/Version.hpp"
+#include "Kros/Aux/X11/latin1.hpp"
+#include "Kros/Aux/X11/Version.hpp"
 
-#include "Unicorn/Aux/X11/Protocol/Request.hpp"
-#include "Unicorn/Aux/X11/Protocol/Reply.hpp"
+#include "Kros/Aux/X11/Protocol/Request.hpp"
+#include "Kros/Aux/X11/Protocol/Reply.hpp"
 
-namespace Unicorn::Aux::X11::Protocol
+namespace Kros::Aux::X11::Protocol
 {
 	class GeQueryVersion final :
 		public Request

@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_ProcedureMap
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_ProcedureMap
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_ProcedureMap
+#define Kros_Aux_Graphics_OpenGl_Implementation_ProcedureMap
 
 #include <string>
 #include <type_traits>
 #include <unordered_map>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

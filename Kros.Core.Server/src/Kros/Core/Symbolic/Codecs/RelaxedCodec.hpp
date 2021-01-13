@@ -1,11 +1,11 @@
-#ifndef Unicorn_Core_Symbolic_Codecs_RelaxedCodec_hpp
-#define Unicorn_Core_Symbolic_Codecs_RelaxedCodec_hpp
+#ifndef Kros_Core_Symbolic_Codecs_RelaxedCodec_hpp
+#define Kros_Core_Symbolic_Codecs_RelaxedCodec_hpp
 
 #include <type_traits>
 #include <typeinfo>
 #include <boost/core/demangle.hpp>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

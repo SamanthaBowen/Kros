@@ -2,11 +2,11 @@
 
 #include <iostream>
 
-#include <Unicorn/Utils/Invertible/expr.hpp>
-#include <Unicorn/Utils/Invertible/invertible_operation.hpp>
+#include <Kros/Utils/Invertible/expr.hpp>
+#include <Kros/Utils/Invertible/invertible_operation.hpp>
 
 using namespace std;
-using namespace Unicorn::Utils;
+using namespace Kros::Utils;
 
 bool TestInvertible()
 {

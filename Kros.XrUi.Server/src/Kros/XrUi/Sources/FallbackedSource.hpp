@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_Sources_FallbackedSource_hpp
-#define Unicorn_Xr_Sources_FallbackedSource_hpp
+#ifndef Kros_XrUi_Sources_FallbackedSource_hpp
+#define Kros_XrUi_Sources_FallbackedSource_hpp
 
 #include "Source.hpp"
 
-namespace Unicorn::Xr::Sources
+namespace Kros::XrUi::Sources
 {
 	//! \brief Holds a Source that provides a fallback value when the Source can not be read.
 	template <typename T>

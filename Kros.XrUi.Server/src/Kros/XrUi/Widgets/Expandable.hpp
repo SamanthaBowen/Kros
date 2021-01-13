@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Widgets_Features_Expandable_hpp
-#define Unicorn_Xr_Widgets_Features_Expandable_hpp
+#ifndef Kros_XrUi_Widgets_Features_Expandable_hpp
+#define Kros_XrUi_Widgets_Features_Expandable_hpp
 
 #include "Widget.hpp"
 #include "Containers/LinearContainer.hpp"
 #include "Features/ToggleButton.hpp"
 
-namespace Unicorn::Xr::Widgets
+namespace Kros::XrUi::Widgets
 {
 	//! \brief A widget that shows a small preview widget, but can be expanded.
 	class Expandable :

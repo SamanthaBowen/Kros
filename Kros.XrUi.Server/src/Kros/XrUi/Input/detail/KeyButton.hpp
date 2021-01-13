@@ -1,13 +1,13 @@
-#ifndef Unicorn_Xr_Input_detail_KeyButton
-#define Unicorn_Xr_Input_detail_KeyButton
+#ifndef Kros_XrUi_Input_detail_KeyButton
+#define Kros_XrUi_Input_detail_KeyButton
 
 #include "KeyFace.hpp"
 
-#include "Unicorn/Xr/Sources/StorageSource.hpp"
-#include "Unicorn/Xr/Widgets/Widget.hpp"
-#include "Unicorn/Xr/Widgets/Features/ToggleableHoldButton.hpp"
+#include "Kros/XrUi/Sources/StorageSource.hpp"
+#include "Kros/XrUi/Widgets/Widget.hpp"
+#include "Kros/XrUi/Widgets/Features/ToggleableHoldButton.hpp"
 
-namespace Unicorn::Xr::Input::detail
+namespace Kros::XrUi::Input::detail
 {
 	class KeyButton :
 		public Widgets::Widget

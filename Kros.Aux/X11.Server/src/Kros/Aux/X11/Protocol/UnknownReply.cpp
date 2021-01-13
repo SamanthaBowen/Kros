@@ -1,8 +1,8 @@
 #include "UnknownReply.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::X11::LowProtocol;
-using namespace Unicorn::Aux::X11::Protocol;
+using namespace Kros::Aux::X11::LowProtocol;
+using namespace Kros::Aux::X11::Protocol;
 
 UnknownReply::UnknownReply(const Client &client, const RawReply &reply) :
 	Reply(client, reply),

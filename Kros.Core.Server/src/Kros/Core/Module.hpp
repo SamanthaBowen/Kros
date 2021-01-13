@@ -1,11 +1,11 @@
-#ifndef Unicorn_Core_Module_hpp
-#define Unicorn_Core_Module_hpp
+#ifndef Kros_Core_Module_hpp
+#define Kros_Core_Module_hpp
 
 #include <config.hpp>
 
-#include <Unicorn/Utils/Id.hpp>
+#include <Kros/Utils/Id.hpp>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

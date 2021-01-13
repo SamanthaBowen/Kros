@@ -1,7 +1,7 @@
 #include "BadEvaluation.hpp"
 
 using namespace std;
-using namespace Unicorn::Core::Symbolic;
+using namespace Kros::Core::Symbolic;
 
 BadEvaluation::BadEvaluation(const string &message) :
 	mMessage(message)

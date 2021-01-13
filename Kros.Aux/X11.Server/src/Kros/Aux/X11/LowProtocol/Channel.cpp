@@ -4,8 +4,8 @@
 #include "BlobWriter.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Aux::X11::LowProtocol;
+using namespace Kros::Utils;
+using namespace Kros::Aux::X11::LowProtocol;
 
 Channel::Channel
 (

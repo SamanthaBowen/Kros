@@ -3,8 +3,8 @@
 #include "Groups/ColorStyle.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Graphics::Colors;
-using namespace Unicorn::Xr::Styling;
+using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::XrUi::Styling;
 
 Colora ColoraSpecReferenceComputation::Compute
 (

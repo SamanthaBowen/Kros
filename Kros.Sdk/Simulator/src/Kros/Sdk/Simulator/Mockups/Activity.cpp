@@ -1,14 +1,14 @@
 #include "Activity.hpp"
 
-#include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
+#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Graphics::Colors;
-using namespace Unicorn::Aux::Input;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Sdk::Simulator::Mockups;
-using namespace Unicorn::Sdk::Simulator::Reference;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::Aux::Input;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::Sdk::Simulator::Mockups;
+using namespace Kros::Sdk::Simulator::Reference;
 
 Activity::Activity() :
 	Activity("Untitled Activity", Grey, ActivityIntent({ "Blank" }))

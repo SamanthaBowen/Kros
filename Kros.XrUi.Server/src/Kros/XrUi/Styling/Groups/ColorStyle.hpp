@@ -1,10 +1,10 @@
-#ifndef Unicorn_Xr_Styling_Groups_ColorStyle_hpp
-#define Unicorn_Xr_Styling_Groups_ColorStyle_hpp
+#ifndef Kros_XrUi_Styling_Groups_ColorStyle_hpp
+#define Kros_XrUi_Styling_Groups_ColorStyle_hpp
 
-#include <Unicorn/Utils/Hash/hash.hpp>
-#include <Unicorn/Aux/Graphics/Colors/Color.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
+#include <Kros/Aux/Graphics/Colors/Color.hpp>
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	struct ColorStyle
 	{
@@ -78,9 +78,9 @@ namespace Unicorn::Xr::Styling
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Xr::Styling::ColorStyle>
+	struct hash<Kros::XrUi::Styling::ColorStyle>
 	{
-		inline size_t operator ()(const Unicorn::Xr::Styling::ColorStyle &obj)
+		inline size_t operator ()(const Kros::XrUi::Styling::ColorStyle &obj)
 		{
 			return obj.hash_code();
 		}

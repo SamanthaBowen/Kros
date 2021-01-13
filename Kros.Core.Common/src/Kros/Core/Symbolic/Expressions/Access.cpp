@@ -1,14 +1,14 @@
 #include "Access.hpp"
 
 #include <string>
-#include <Unicorn/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
 
 using namespace std;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Core::Symbolic::Expressions;
+using namespace Kros::Core::Symbolic::Expressions;
 
 Access::Access(const Expression &container, const Symbol &member) :
 	mContainer(container.clone_shared()),

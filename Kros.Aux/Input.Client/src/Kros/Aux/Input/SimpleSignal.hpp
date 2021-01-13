@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_Input_SimpleSignal_hpp
-#define Unicorn_Aux_Input_SimpleSignal_hpp
+#ifndef Kros_Aux_Input_SimpleSignal_hpp
+#define Kros_Aux_Input_SimpleSignal_hpp
 
 #include <boost/signals2/signal.hpp>
 
 #include "Signal.hpp"
 
-namespace Unicorn::Aux::Input
+namespace Kros::Aux::Input
 {
 	/*!
 		\brief An OutSignal and InSignal that is signaled by itself.

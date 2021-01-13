@@ -1,17 +1,17 @@
-#ifndef Unicorn_Aux_Media_Filters_Queue_hpp
-#define Unicorn_Aux_Media_Filters_Queue_hpp
+#ifndef Kros_Aux_Media_Filters_Queue_hpp
+#define Kros_Aux_Media_Filters_Queue_hpp
 
 #include <optional>
 #include <thread>
 #include <vector>
 
 #include <boost/lockfree/queue.hpp>
-#include <Unicorn/Utils/Poly/poly_any.hpp>
+#include <Kros/Utils/Poly/poly_any.hpp>
 
-#include "Unicorn/Aux/Media/Filter.hpp"
-#include "Unicorn/Aux/Media/Message.hpp"
+#include "Kros/Aux/Media/Filter.hpp"
+#include "Kros/Aux/Media/Message.hpp"
 
-namespace Unicorn::Aux::Media::Filters
+namespace Kros::Aux::Media::Filters
 {
 	/*!
 		\brief How a queue should behave when it is about to be overfilled.

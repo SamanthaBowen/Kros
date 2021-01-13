@@ -4,8 +4,8 @@
 #include "detail/Pipe.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::detail;
+using namespace Kros::Aux::Media;
+using namespace Kros::Aux::Media::detail;
 
 SourcePin::SourcePin(Node *node, function<void (unique_ptr<OutStream>)> openHandler) :
 	mNode(node),

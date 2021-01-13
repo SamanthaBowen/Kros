@@ -1,16 +1,16 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_VrGame_Player_hpp
-#define Unicorn_Sdk_Simulator_Mockups_VrGame_Player_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_VrGame_Player_hpp
+#define Kros_Sdk_Simulator_Mockups_VrGame_Player_hpp
 
 #include <boost/units/systems/si/time.hpp>
 
-#include <Unicorn/Utils/Geometry/Pose.hpp>
-#include <Unicorn/Aux/Graphics/Colors/Color.hpp>
+#include <Kros/Utils/Geometry/Pose.hpp>
+#include <Kros/Aux/Graphics/Colors/Color.hpp>
 
 #include <btBulletCollisionCommon.h>
 
 #include "PlayerSword.hpp"
 
-namespace Unicorn::Sdk::Simulator::Mockups::VrGame
+namespace Kros::Sdk::Simulator::Mockups::VrGame
 {
 	class World;
 

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Core_Native_NativeRuntime_hpp
-#define Unicorn_Core_Native_NativeRuntime_hpp
+#ifndef Kros_Core_Native_NativeRuntime_hpp
+#define Kros_Core_Native_NativeRuntime_hpp
 
 #include <config.hpp>
 
@@ -17,13 +17,13 @@
 #include <boost/thread/thread.hpp>
 #include <boost/thread/tss.hpp>
 
-#include <Unicorn/Utils/Text/utf.hpp>
-#include <Unicorn/Utils/Threadsafe/threadsafe_queue.hpp>
+#include <Kros/Utils/Text/utf.hpp>
+#include <Kros/Utils/Threadsafe/threadsafe_queue.hpp>
 
 #include "NativeModule.hpp"
-#include "Unicorn/Core/Runtime.hpp"
+#include "Kros/Core/Runtime.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

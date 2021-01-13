@@ -1,13 +1,13 @@
-#ifndef Unicorn_Xr_Widgets_Features_ToggleableHoldButton_hpp
-#define Unicorn_Xr_Widgets_Features_ToggleableHoldButton_hpp
+#ifndef Kros_XrUi_Widgets_Features_ToggleableHoldButton_hpp
+#define Kros_XrUi_Widgets_Features_ToggleableHoldButton_hpp
 
 #include <functional>
 
 #include "WrapperFeature.hpp"
-#include "Unicorn/Xr/Sources/WrapperSource.hpp"
-#include "Unicorn/Xr/Widgets/ButtonBase.hpp"
+#include "Kros/XrUi/Sources/WrapperSource.hpp"
+#include "Kros/XrUi/Widgets/ButtonBase.hpp"
 
-namespace Unicorn::Xr::Widgets::Features
+namespace Kros::XrUi::Widgets::Features
 {
 	// TODO: Disable when Source can not be written.
 	//! \brief Button Feature that primarily acts like a HoldButton, but also has a Source that reflects if this is toggled.

@@ -8,16 +8,16 @@
 
 #include <boost/qvm/mat_operations.hpp>
 
-#include "Unicorn/Xr/Entity.hpp"
-#include "Unicorn/Xr/Root.hpp"
+#include "Kros/XrUi/Entity.hpp"
+#include "Kros/XrUi/Root.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 
-using namespace Unicorn::Utils::Geometry;
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Gestures;
+using namespace Kros::Utils::Geometry;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Gestures;
 
 Pointing::Pointing(Viewer *viewer, Space space) :
 	Gesture(viewer)

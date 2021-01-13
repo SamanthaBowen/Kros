@@ -1,14 +1,14 @@
-#ifndef Unicorn_Aux_Media_Video_Filters_StereoLabeler_hpp
-#define Unicorn_Aux_Media_Video_Filters_StereoLabeler_hpp
+#ifndef Kros_Aux_Media_Video_Filters_StereoLabeler_hpp
+#define Kros_Aux_Media_Video_Filters_StereoLabeler_hpp
 
 #include <atomic>
 #include <thread>
 
-#include "Unicorn/Aux/Media/SimpleConverter.hpp"
-#include "Unicorn/Aux/Media/Video/Frame.hpp"
-#include "Unicorn/Aux/Media/Video/StereoEncoding.hpp"
+#include "Kros/Aux/Media/SimpleConverter.hpp"
+#include "Kros/Aux/Media/Video/Frame.hpp"
+#include "Kros/Aux/Media/Video/StereoEncoding.hpp"
 
-namespace Unicorn::Aux::Media::Video::Filters
+namespace Kros::Aux::Media::Video::Filters
 {
 	/*!
 		\brief Relabels stereoscopic information about a Frame without affecting stored Images.

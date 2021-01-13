@@ -1,10 +1,10 @@
-#ifndef Unicorn_Xr_Input_Skeletons_Site_hpp
-#define Unicorn_Xr_Input_Skeletons_Site_hpp
+#ifndef Kros_XrUi_Input_Skeletons_Site_hpp
+#define Kros_XrUi_Input_Skeletons_Site_hpp
 
 #include <memory>
-#include "Unicorn/Xr/Geometry/SpaceOrigin.hpp"
+#include "Kros/XrUi/Geometry/SpaceOrigin.hpp"
 
-namespace Unicorn::Xr::Input::Skeletons
+namespace Kros::XrUi::Input::Skeletons
 {
 	class Bone;
 	class Skeleton;

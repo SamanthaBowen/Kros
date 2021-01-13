@@ -1,14 +1,14 @@
 #include <iostream>
 
-#include <Unicorn/Aux/Geolocation/Ecef.hpp>
-#include <Unicorn/Aux/Geolocation/Wgs.hpp>
-#include <Unicorn/Aux/Geolocation/Orientation.hpp>
-#include <Unicorn/Aux/Geolocation/Status.hpp>
+#include <Kros/Aux/Geolocation/Ecef.hpp>
+#include <Kros/Aux/Geolocation/Wgs.hpp>
+#include <Kros/Aux/Geolocation/Orientation.hpp>
+#include <Kros/Aux/Geolocation/Status.hpp>
 
 using namespace std;
 using namespace boost::units;
 using namespace boost::qvm;
-using namespace Unicorn::Aux::Geolocation;
+using namespace Kros::Aux::Geolocation;
 
 int main()
 {

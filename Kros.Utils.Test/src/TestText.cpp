@@ -1,14 +1,14 @@
 #include <iostream>
 
-#include "Unicorn/Utils/Text/any_text.hpp"
-#include "Unicorn/Utils/Text/any_text_iterator.hpp"
-#include "Unicorn/Utils/Text/utf.hpp"
-#include "Unicorn/Utils/Text/is_mutable_text.hpp"
+#include "Kros/Utils/Text/any_text.hpp"
+#include "Kros/Utils/Text/any_text_iterator.hpp"
+#include "Kros/Utils/Text/utf.hpp"
+#include "Kros/Utils/Text/is_mutable_text.hpp"
 
 #include "TestText.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Text;
 
 bool TestText()
 {

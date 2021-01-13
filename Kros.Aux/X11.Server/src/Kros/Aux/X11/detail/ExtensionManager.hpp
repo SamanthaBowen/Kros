@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_X11_detail_ExtensionManager_hpp
-#define Unicorn_Aux_X11_detail_ExtensionManager_hpp
+#ifndef Kros_Aux_X11_detail_ExtensionManager_hpp
+#define Kros_Aux_X11_detail_ExtensionManager_hpp
 
 #include <memory>
 #include <unordered_map>
@@ -7,7 +7,7 @@
 #include "../latin1.hpp"
 #include "../Extension.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	class Server;
 

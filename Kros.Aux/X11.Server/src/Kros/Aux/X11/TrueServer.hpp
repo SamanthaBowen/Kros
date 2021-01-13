@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_X11_TrueServer_hpp
-#define Unicorn_Aux_X11_TrueServer_hpp
+#ifndef Kros_Aux_X11_TrueServer_hpp
+#define Kros_Aux_X11_TrueServer_hpp
 
 #include <atomic>
 #include <future>
@@ -7,14 +7,14 @@
 #include <thread>
 #include <unordered_map>
 
-#include <Unicorn/Utils/Threadsafe/threadsafe_queue.hpp>
+#include <Kros/Utils/Threadsafe/threadsafe_queue.hpp>
 
 #include "LowProtocol/Channel.hpp"
 #include "Protocol/SetupRequest.hpp"
 #include "Protocol/SetupResponse.hpp"
 #include "Protocol/Response.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

@@ -5,9 +5,9 @@
 using namespace std;
 using namespace boost::qvm;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::Video;
+using namespace Kros::Utils;
+using namespace Kros::Aux::Media;
+using namespace Kros::Aux::Media::Video;
 
 ImageStereoFormat ImageStereoFormat::GetSingleChannelFormat(StereoChannel channel, const vec<uint32_t, 2> &resolution)
 {

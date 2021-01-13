@@ -1,12 +1,12 @@
-#ifndef Unicorn_Aux_Fonts_FontDescription_hpp
-#define Unicorn_Aux_Fonts_FontDescription_hpp
+#ifndef Kros_Aux_Fonts_FontDescription_hpp
+#define Kros_Aux_Fonts_FontDescription_hpp
 
 #include <boost/units/quantity.hpp>
 #include <boost/units/systems/si/length.hpp>
 
 #include "FontFaceDescription.hpp"
 
-namespace Unicorn::Aux::Fonts
+namespace Kros::Aux::Fonts
 {
 	struct FontDescription
 	{

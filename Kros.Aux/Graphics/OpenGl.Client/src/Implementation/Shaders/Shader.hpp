@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_Shader_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_Shader_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_Shader_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_Shader_hpp
 
 #include <string>
 #include <vector>
@@ -16,7 +16,7 @@
 
 #include "../IdentifiedObject.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

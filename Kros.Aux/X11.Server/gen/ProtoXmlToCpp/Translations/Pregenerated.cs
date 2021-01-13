@@ -1,22 +1,22 @@
 ﻿using System;
 using System.Collections.Generic;
 
-using Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp;
+using Kros.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp;
 
-namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
+namespace Kros.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 {
 	public class Pregenerated
 	{
 		private Cpp.Environment mEnvironment;
 
-		public PregeneratedUnicornAuxColors UnicornAuxColors { get; private set; }
-		public PregeneratedUnicornAuxX11 UnicornAuxX11 { get; private set; }
+		public PregeneratedKrosAuxColors KrosAuxColors { get; private set; }
+		public PregeneratedKrosAuxX11 KrosAuxX11 { get; private set; }
 
 		public PregeneratedLowProtocol LowProtocol
 		{
 			get
 			{
-				return UnicornAuxX11.LowProtocol;
+				return KrosAuxX11.LowProtocol;
 			}
 		}
 
@@ -24,7 +24,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 		{
 			get
 			{
-				return UnicornAuxX11.Protocol;
+				return KrosAuxX11.Protocol;
 			}
 		}
 
@@ -32,28 +32,28 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 		{
 			mEnvironment = environment;
 
-			var ua = new Namespace("Unicorn").Define().CreateNamespace("Aux");
+			var ua = new Namespace("Kros").Define().CreateNamespace("Aux");
 			ua.Define();
-			UnicornAuxX11 = new PregeneratedUnicornAuxX11(mEnvironment, ua);
-			UnicornAuxColors = new PregeneratedUnicornAuxColors(mEnvironment, ua);
+			KrosAuxX11 = new PregeneratedKrosAuxX11(mEnvironment, ua);
+			KrosAuxColors = new PregeneratedKrosAuxColors(mEnvironment, ua);
 		}
 	}
 
-	public class PregeneratedUnicornAuxColors
+	public class PregeneratedKrosAuxColors
 	{
 		public readonly Namespace Namespace;
 
 		public readonly GlobalClassTemplate Rgb;
 
-		internal PregeneratedUnicornAuxColors(Cpp.Environment env, Namespace unicornAux)
+		internal PregeneratedKrosAuxColors(Cpp.Environment env, Namespace krosAux)
 		{
-			Namespace = unicornAux.Definition.CreateNamespace("Colors");
+			Namespace = krosAux.Definition.CreateNamespace("Colors");
 			Namespace.Define();
 			Rgb = Namespace.Definition.CreateClassTemplate("Rgb", new KeyValuePair<Identifier, ITemplateParameterType>("T", new TypenameType()));
 		}
 	}
 
-	public class PregeneratedUnicornAuxX11
+	public class PregeneratedKrosAuxX11
 	{
 		public readonly Namespace Namespace;
 
@@ -80,9 +80,9 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 		public readonly GlobalClass ProtocolEvent;
 		public readonly GlobalClassTemplate ProtocolAlternative;
 
-		internal PregeneratedUnicornAuxX11(Cpp.Environment env, Namespace unicornAux)
+		internal PregeneratedKrosAuxX11(Cpp.Environment env, Namespace krosAux)
 		{
-			Namespace = unicornAux.Definition.CreateNamespace("X11");
+			Namespace = krosAux.Definition.CreateNamespace("X11");
 			Namespace.Define();
 
 			var detail = Namespace.Definition.CreateNamespace("detail");

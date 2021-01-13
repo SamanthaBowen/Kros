@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_X11_Pixmap_hpp
-#define Unicorn_Aux_X11_Pixmap_hpp
+#ifndef Kros_Aux_X11_Pixmap_hpp
+#define Kros_Aux_X11_Pixmap_hpp
 
 #include "Drawable.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	namespace detail
 	{

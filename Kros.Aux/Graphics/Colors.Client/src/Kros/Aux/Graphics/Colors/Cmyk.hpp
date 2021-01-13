@@ -1,10 +1,10 @@
-#ifndef Unicorn_Aux_Graphics_Colors_Cmyk_hpp
-#define Unicorn_Aux_Graphics_Colors_Cmyk_hpp
+#ifndef Kros_Aux_Graphics_Colors_Cmyk_hpp
+#define Kros_Aux_Graphics_Colors_Cmyk_hpp
 
 #include "detail/channel_traits.hpp"
 #include "Rgb.hpp"
 
-namespace Unicorn::Aux::Graphics::Colors
+namespace Kros::Aux::Graphics::Colors
 {
 	/*!
 		\brief Represents a color space dependent color encoded as CMYK (Cyan, Magenta, Yellow, and Key).

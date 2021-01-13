@@ -1,10 +1,10 @@
-#ifndef Unicorn_Core_Symbolic_Exceptions_BadEvaluation_hpp
-#define Unicorn_Core_Symbolic_Exceptions_BadEvaluation_hpp
+#ifndef Kros_Core_Symbolic_Exceptions_BadEvaluation_hpp
+#define Kros_Core_Symbolic_Exceptions_BadEvaluation_hpp
 
 #include <string>
 #include <typeinfo>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

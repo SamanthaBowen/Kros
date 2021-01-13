@@ -1,17 +1,17 @@
 #include "RemoteObjectManager.hpp"
 
-#include "Unicorn/Core/Context.hpp"
-#include "Unicorn/Core/Symbolic/detail/NamespaceImpl.hpp"
-#include "Unicorn/Core/Symbolic/detail/RemoteFunctionImpl.hpp"
-#include "Unicorn/Core/Symbolic/detail/RemoteProcedureImpl.hpp"
-#include "Unicorn/Core/Symbolic/Common/Standard.Boxes.hpp"
+#include "Kros/Core/Context.hpp"
+#include "Kros/Core/Symbolic/detail/NamespaceImpl.hpp"
+#include "Kros/Core/Symbolic/detail/RemoteFunctionImpl.hpp"
+#include "Kros/Core/Symbolic/detail/RemoteProcedureImpl.hpp"
+#include "Kros/Core/Symbolic/Common/Standard.Boxes.hpp"
 
 using namespace std;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::detail;
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::detail;
+using namespace Kros::Core;
+using namespace Kros::Core::detail;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::detail;
 
 RemoteObjectManager &RemoteObjectManager::GetInstance()
 {
@@ -48,7 +48,7 @@ RemoteObjectManager::RemoteObjectManager() :
 
 RemoteReference RemoteObjectManager::GetReference(const shared_ptr<RemoteObject> &object)
 {
-	return object->Unicorn__mReference;
+	return object->Kros__mReference;
 }
 
 RemoteReference RemoteObjectManager::Allocate(const Namespace &class_)
@@ -68,7 +68,7 @@ Namespace RemoteObjectManager::GetPseudoClass(PseudoClass pseudoClass)
 			return mPseudoClassProcedure;
 	}
 
-	throw logic_error("Internal Unicorn Error: Invalid Enum Value");
+	throw logic_error("Internal Kros Error: Invalid Enum Value");
 }
 
 shared_ptr<RemoteObject> RemoteObjectManager::Use(RemoteReference reference)
@@ -91,7 +91,7 @@ shared_ptr<RemoteObject> RemoteObjectManager::Use(RemoteReference reference)
 			return mUsingObjects.at(reference);
 		*/
 
-		throw logic_error("Internal Unicorn Error: Creating new wrappers not yet implemented.");
+		throw logic_error("Internal Kros Error: Creating new wrappers not yet implemented.");
 	}
 }
 

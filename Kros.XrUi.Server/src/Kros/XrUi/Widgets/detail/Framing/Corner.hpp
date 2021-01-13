@@ -1,13 +1,13 @@
-#ifndef Unicorn_Xr_Widgets_detail_Framing_Corner_hpp
-#define Unicorn_Xr_Widgets_detail_Framing_Corner_hpp
+#ifndef Kros_XrUi_Widgets_detail_Framing_Corner_hpp
+#define Kros_XrUi_Widgets_detail_Framing_Corner_hpp
 
 #include <memory>
 
-#include "Unicorn/Xr/detail/Parts/Cube.hpp"
+#include "Kros/XrUi/detail/Parts/Cube.hpp"
 
 #include "FramePiece.hpp"
 
-namespace Unicorn::Xr::Widgets::detail::Framing
+namespace Kros::XrUi::Widgets::detail::Framing
 {
 	class Edge;
 	class Face;
@@ -27,7 +27,7 @@ namespace Unicorn::Xr::Widgets::detail::Framing
 			boost::qvm::vec<bool, 3> mPosition;
 			Mode mMode;
 			bool mIsHighlightedSpecified;
-			std::unique_ptr<Xr::detail::Parts::Cube> mCube;
+			std::unique_ptr<XrUi::detail::Parts::Cube> mCube;
 
 			/*
 			std::weak_ptr<Edge> mEdgeX;

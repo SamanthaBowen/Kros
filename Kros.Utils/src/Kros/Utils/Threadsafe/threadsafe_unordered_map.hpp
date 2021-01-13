@@ -1,10 +1,10 @@
-#ifndef Unicorn_Utils_Threadsafe_threadsafe_unordered_map_hpp
-#define Unicorn_Utils_Threadsafe_threadsafe_unordered_map_hpp
+#ifndef Kros_Utils_Threadsafe_threadsafe_unordered_map_hpp
+#define Kros_Utils_Threadsafe_threadsafe_unordered_map_hpp
 
 #include <shared_mutex>
 #include <unordered_map>
 
-namespace Unicorn::Utils::Threadsafe
+namespace Kros::Utils::Threadsafe
 {
 	// TODO: Fix: If lock is called by a thread that already owns the mutex in any mode (shared or exclusive), the behavior is undefined.
 	// TODO: Implement remaining functions.

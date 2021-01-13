@@ -1,12 +1,12 @@
-#ifndef Unicorn_Sdk_Simulator_detail_OpencvConvert_hpp
-#define Unicorn_Sdk_Simulator_detail_OpencvConvert_hpp
+#ifndef Kros_Sdk_Simulator_detail_OpencvConvert_hpp
+#define Kros_Sdk_Simulator_detail_OpencvConvert_hpp
 
 #include <OgreMatrix4.h>
-#include <Unicorn/Xr/Pose.hpp>
+#include <Kros/XrUi/Pose.hpp>
 
 #include "BoostQvmConvert.hpp"
 
-namespace Unicorn::Sdk::Simulator::detail
+namespace Kros::Sdk::Simulator::detail
 {
 	inline Ogre::Affine3 ToOgre(const cv::Matx31d &translation, const cv::Matx33d &rotation)
 	{
@@ -54,7 +54,7 @@ namespace Unicorn::Sdk::Simulator::detail
 			};
 	}
 
-	inline Xr::Pose ToXrPose(const cv::Matx31d &translation, const cv::Matx33d &rotation)
+	inline XrUi::Pose ToXrPose(const cv::Matx31d &translation, const cv::Matx33d &rotation)
 	{
 		return ToXrPose(ToBoostQvm(translation, rotation));
 	}

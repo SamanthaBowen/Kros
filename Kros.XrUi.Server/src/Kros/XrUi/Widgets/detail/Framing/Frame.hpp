@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Widgets_detail_Framing_Frame_hpp
-#define Unicorn_Xr_Widgets_detail_Framing_Frame_hpp
+#ifndef Kros_XrUi_Widgets_detail_Framing_Frame_hpp
+#define Kros_XrUi_Widgets_detail_Framing_Frame_hpp
 
 #include <optional>
 
@@ -9,9 +9,9 @@
 #include "Edge.hpp"
 #include "Face.hpp"
 
-#include "Unicorn/Xr/Entity.hpp"
+#include "Kros/XrUi/Entity.hpp"
 
-namespace Unicorn::Xr::Widgets::detail::Framing
+namespace Kros::XrUi::Widgets::detail::Framing
 {
 	class Frame :
 		public Entity

@@ -1,9 +1,9 @@
-#ifndef Unicorn_InternalTools_RemoteSkeleton_Thumb_hpp
-#define Unicorn_InternalTools_RemoteSkeleton_Thumb_hpp
+#ifndef Kros_InternalTools_RemoteSkeleton_Thumb_hpp
+#define Kros_InternalTools_RemoteSkeleton_Thumb_hpp
 
 #include "Pose.hpp"
 
-namespace Unicorn::InternalTools::RemoteSkeleton
+namespace Kros::InternalTools::RemoteSkeleton
 {
 	struct Thumb
 	{

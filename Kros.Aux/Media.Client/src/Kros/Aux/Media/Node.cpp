@@ -1,7 +1,7 @@
 #include "Node.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Media;
+using namespace Kros::Aux::Media;
 
 unique_ptr<SinkPin> Node::CreateSinkPin(function<void (unique_ptr<InStream>)> openHandler)
 {

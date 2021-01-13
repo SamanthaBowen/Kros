@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_Tests_Containers_LinearTest_hpp
-#define Unicorn_Xr_Tests_Containers_LinearTest_hpp
+#ifndef Kros_XrUi_Tests_Containers_LinearTest_hpp
+#define Kros_XrUi_Tests_Containers_LinearTest_hpp
 
-#include "Unicorn/Xr/Entity.hpp"
+#include "Kros/XrUi/Entity.hpp"
 
-namespace Unicorn::Xr::Tests::Containers
+namespace Kros::XrUi::Tests::Containers
 {
 	class LinearTest :
 		public Entity

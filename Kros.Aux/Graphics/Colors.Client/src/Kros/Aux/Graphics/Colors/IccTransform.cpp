@@ -7,17 +7,17 @@
 #include "detail/channel_access.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Graphics::Colors;
-using namespace Unicorn::Aux::Graphics::Colors::detail;
+using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::Aux::Graphics::Colors::detail;
 
 namespace
 {
 	template <typename T>
 	extern uint32_t LcmsFormat;
 
-	#define DEFINE_FORMAT(unicornType, lcmsFormat) \
+	#define DEFINE_FORMAT(krosType, lcmsFormat) \
 		template <> \
-		constexpr uint32_t LcmsFormat< unicornType > = \
+		constexpr uint32_t LcmsFormat< krosType > = \
 		lcmsFormat
 
 	DEFINE_FORMAT(Rgb<float>, TYPE_RGB_FLT);
@@ -195,7 +195,7 @@ void IccTransform<Src, Dst>::operator()(const Src (&src)[], Dst (&dst)[], size_t
 	TransformImpl<Src, Dst>::Apply(mLcmsHandle, src, dst, size);
 }
 
-namespace Unicorn::Aux::Graphics::Colors
+namespace Kros::Aux::Graphics::Colors
 {
 	// RGB
 	template class IccTransform<Rgb<float>, Rgb<float>>;

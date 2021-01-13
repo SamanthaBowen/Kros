@@ -1,8 +1,8 @@
 #include "RlPoint.hpp"
 
 using namespace std;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Sdk::Simulator;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::Sdk::Simulator;
 
 RlPoint::RlPointRelationship::RlPointRelationship(Space base, shared_ptr<const RlPoint> point) :
 	mBase(move(base)),

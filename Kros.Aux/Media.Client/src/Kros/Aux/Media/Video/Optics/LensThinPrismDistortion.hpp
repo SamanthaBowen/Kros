@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_Media_Video_Optics_LensThinPrismDistortion_hpp
-#define Unicorn_Aux_Media_Video_Optics_LensThinPrismDistortion_hpp
+#ifndef Kros_Aux_Media_Video_Optics_LensThinPrismDistortion_hpp
+#define Kros_Aux_Media_Video_Optics_LensThinPrismDistortion_hpp
 
 #include <vector>
 
-namespace Unicorn::Aux::Media::Video::Optics
+namespace Kros::Aux::Media::Video::Optics
 {
 	//! \brief Represents the thin prism components of a LensDistortion.
 	class LensThinPrismDistortion

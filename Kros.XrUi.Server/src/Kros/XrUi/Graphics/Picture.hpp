@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Graphics_Picture_hpp
-#define Unicorn_Xr_Graphics_Picture_hpp
+#ifndef Kros_XrUi_Graphics_Picture_hpp
+#define Kros_XrUi_Graphics_Picture_hpp
 
 #include <memory>
 #include <optional>
@@ -9,7 +9,7 @@
 #include <boost/units/quantity.hpp>
 #include <boost/units/systems/si/length.hpp>
 
-namespace Unicorn::Xr::Graphics
+namespace Kros::XrUi::Graphics
 {
 	class RasterPicture;
 

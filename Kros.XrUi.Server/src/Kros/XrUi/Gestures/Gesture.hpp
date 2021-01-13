@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Gestures_Gesture_hpp
-#define Unicorn_Xr_Gestures_Gesture_hpp
+#ifndef Kros_XrUi_Gestures_Gesture_hpp
+#define Kros_XrUi_Gestures_Gesture_hpp
 
 #include <memory>
 #include <unordered_map>
@@ -7,7 +7,7 @@
 
 #include <boost/signals2/signal.hpp>
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	class Entity;
 	class Root;
@@ -19,7 +19,7 @@ namespace Unicorn::Xr
 		class Gesture :
 			public std::enable_shared_from_this<Gesture>
 		{
-			friend class Unicorn::Xr::Root;
+			friend class Kros::XrUi::Root;
 
 			public:
 				//! \brief Get the Viewer that is making this gesture.
@@ -85,6 +85,6 @@ namespace Unicorn::Xr
 	}
 }
 
-#include "Unicorn/Xr/Viewer.hpp"
+#include "Kros/XrUi/Viewer.hpp"
 
 #endif

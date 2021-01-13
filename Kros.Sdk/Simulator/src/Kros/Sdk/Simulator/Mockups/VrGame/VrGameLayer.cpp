@@ -1,9 +1,9 @@
 #include "VrGameLayer.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Graphics::Colors;
-using namespace Unicorn::Xr::Layers;
-using namespace Unicorn::Sdk::Simulator::Mockups::VrGame;
+using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::XrUi::Layers;
+using namespace Kros::Sdk::Simulator::Mockups::VrGame;
 
 namespace
 {

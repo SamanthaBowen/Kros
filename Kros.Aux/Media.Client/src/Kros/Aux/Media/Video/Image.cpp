@@ -1,9 +1,9 @@
 #include "Image.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::Video;
+using namespace Kros::Utils;
+using namespace Kros::Aux::Media;
+using namespace Kros::Aux::Media::Video;
 
 Image::Plane::Plane(const Plane &other) :
 	Buffer(other.Buffer.size())

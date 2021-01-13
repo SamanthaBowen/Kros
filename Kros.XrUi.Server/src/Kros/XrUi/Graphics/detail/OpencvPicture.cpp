@@ -3,19 +3,19 @@
 #include <opencv2/imgproc.hpp>
 #include <opencv2/imgcodecs.hpp>
 
-#include <Unicorn/Utils/array_view.hpp>
-#include <Unicorn/Aux/Graphics/Colors/Bgr.hpp>
-#include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
+#include <Kros/Utils/array_view.hpp>
+#include <Kros/Aux/Graphics/Colors/Bgr.hpp>
+#include <Kros/Aux/Graphics/Colors/Rgb.hpp>
 
 using namespace std;
 using namespace boost::qvm;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Kros::Aux::Graphics::Colors;
 
-using namespace Unicorn::Xr::Graphics;
-using namespace Unicorn::Xr::Graphics::detail;
+using namespace Kros::XrUi::Graphics;
+using namespace Kros::XrUi::Graphics::detail;
 
 namespace
 {
@@ -275,7 +275,7 @@ namespace
 			case ChannelType::SInt8:
 			case ChannelType::SInt16:
 			case ChannelType::Float64:
-				throw logic_error("Internal Unicorn Error: si8, si16, and f64 color channels not yet supported.");
+				throw logic_error("Internal Kros Error: si8, si16, and f64 color channels not yet supported.");
 				return;
 		}
 

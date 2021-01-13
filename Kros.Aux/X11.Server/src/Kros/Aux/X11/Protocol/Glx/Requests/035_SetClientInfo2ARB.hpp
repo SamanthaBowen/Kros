@@ -1,15 +1,15 @@
-#ifndef Unicorn_Aux_X11_Protocol_Glx_Requests_035_SetClientInfo2ARB_hpp
-#define Unicorn_Aux_X11_Protocol_Glx_Requests_035_SetClientInfo2ARB_hpp
+#ifndef Kros_Aux_X11_Protocol_Glx_Requests_035_SetClientInfo2ARB_hpp
+#define Kros_Aux_X11_Protocol_Glx_Requests_035_SetClientInfo2ARB_hpp
 
 #include <vector>
 
-#include "Unicorn/Aux/X11/Version.hpp"
-#include "Unicorn/Aux/X11/GlContextVersion.hpp"
+#include "Kros/Aux/X11/Version.hpp"
+#include "Kros/Aux/X11/GlContextVersion.hpp"
 
-#include "Unicorn/Aux/X11/Protocol/Reply.hpp"
-#include "Unicorn/Aux/X11/Protocol/Glx/Request.hpp"
+#include "Kros/Aux/X11/Protocol/Reply.hpp"
+#include "Kros/Aux/X11/Protocol/Glx/Request.hpp"
 
-namespace Unicorn::Aux::X11::Protocol::Glx
+namespace Kros::Aux::X11::Protocol::Glx
 {
 	class SetClientInfo2ARB final :
 		public Glx::Request

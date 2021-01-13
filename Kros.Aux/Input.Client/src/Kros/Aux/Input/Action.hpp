@@ -1,15 +1,15 @@
-#ifndef Unicorn_Aux_Input_Action_hpp
-#define Unicorn_Aux_Input_Action_hpp
+#ifndef Kros_Aux_Input_Action_hpp
+#define Kros_Aux_Input_Action_hpp
 
 #include <memory>
 #include <typeindex>
 
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
 #include "Variable.hpp"
 #include "Signal.hpp"
 
-namespace Unicorn::Aux::Input
+namespace Kros::Aux::Input
 {
 	class ActionSet;
 
@@ -95,7 +95,7 @@ namespace Unicorn::Aux::Input
 
 #include "ActionSet.hpp"
 
-namespace Unicorn::Aux::Input
+namespace Kros::Aux::Input
 {
 	inline std::string to_string(Action<void> obj)
 	{
@@ -136,9 +136,9 @@ namespace Unicorn::Aux::Input
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Aux::Input::Action<void>>
+	struct hash<Kros::Aux::Input::Action<void>>
 	{
-		size_t operator()(Unicorn::Aux::Input::Action<void> obj) const
+		size_t operator()(Kros::Aux::Input::Action<void> obj) const
 		{
 			return obj.hash_code();
 		}

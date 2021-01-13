@@ -1,10 +1,10 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_ActivityResource_hpp
-#define Unicorn_Sdk_Simulator_Mockups_ActivityResource_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_ActivityResource_hpp
+#define Kros_Sdk_Simulator_Mockups_ActivityResource_hpp
 
 #include <vector>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
-namespace Unicorn::Sdk::Simulator::Mockups
+namespace Kros::Sdk::Simulator::Mockups
 {
 	class ActivityResource
 	{

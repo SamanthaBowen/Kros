@@ -1,11 +1,11 @@
-#ifndef Unicorn_Utils_Poly_poly_variant_hpp
-#define Unicorn_Utils_Poly_poly_variant_hpp
+#ifndef Kros_Utils_Poly_poly_variant_hpp
+#define Kros_Utils_Poly_poly_variant_hpp
 
 #include <algorithm>
 #include <stdexcept>
 #include <type_traits>
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	namespace detail
 	{
@@ -17,7 +17,7 @@ namespace Unicorn::Utils
 	// TODO: Deduce common base?
 
 	/*!
-		\ingroup Unicorn_Cpp_Utils
+		\ingroup Kros_Cpp_Utils
 		\brief Similar to `std::variant`, but where all options must inherit from a common base.
 
 		\tparam Base The base type of objects to be contained.

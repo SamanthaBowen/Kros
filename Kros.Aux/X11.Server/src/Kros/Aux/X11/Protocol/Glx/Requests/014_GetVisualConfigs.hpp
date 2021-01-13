@@ -1,15 +1,15 @@
-#ifndef Unicorn_Aux_X11_Protocol_Glx_Requests_014_GetVisualConfigs_hpp
-#define Unicorn_Aux_X11_Protocol_Glx_Requests_014_GetVisualConfigs_hpp
+#ifndef Kros_Aux_X11_Protocol_Glx_Requests_014_GetVisualConfigs_hpp
+#define Kros_Aux_X11_Protocol_Glx_Requests_014_GetVisualConfigs_hpp
 
 #include <vector>
 
-#include "Unicorn/Aux/X11/Screen.hpp"
-#include "Unicorn/Aux/X11/Visuals/VisualGlxInfo.hpp"
+#include "Kros/Aux/X11/Screen.hpp"
+#include "Kros/Aux/X11/Visuals/VisualGlxInfo.hpp"
 
-#include "Unicorn/Aux/X11/Protocol/Reply.hpp"
-#include "Unicorn/Aux/X11/Protocol/Glx/Request.hpp"
+#include "Kros/Aux/X11/Protocol/Reply.hpp"
+#include "Kros/Aux/X11/Protocol/Glx/Request.hpp"
 
-namespace Unicorn::Aux::X11::Protocol::Glx
+namespace Kros::Aux::X11::Protocol::Glx
 {
 	class GetVisualConfigs final :
 		public Glx::Request

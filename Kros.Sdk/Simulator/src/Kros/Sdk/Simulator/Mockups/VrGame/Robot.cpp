@@ -7,29 +7,29 @@
 #include <OgreSubEntity.h>
 #include <OgreTechnique.h>
 
-#include <Unicorn/Utils/Math/Constants.hpp>
+#include <Kros/Utils/Math/Constants.hpp>
 
-#include <Unicorn/Xr/detail/OgreConvert.hpp>
-#include <Unicorn/Xr/Reference/Metric.hpp>
-#include <Unicorn/Xr/Styling/SolidColorMaterial.hpp>
-#include <Unicorn/Xr/Styling/PhongMaterial.hpp>
+#include <Kros/XrUi/detail/OgreConvert.hpp>
+#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Styling/SolidColorMaterial.hpp>
+#include <Kros/XrUi/Styling/PhongMaterial.hpp>
 
-#include "Unicorn/Sdk/Simulator/detail/MaterialConverter.hpp"
+#include "Kros/Sdk/Simulator/detail/MaterialConverter.hpp"
 #include "World.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
-using namespace Unicorn::Utils::Geometry;
-using namespace Unicorn::Utils::Math;
-using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Kros::Utils::Geometry;
+using namespace Kros::Utils::Math;
+using namespace Kros::Aux::Graphics::Colors;
 
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Styling;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Styling;
 
-using namespace Unicorn::Sdk::Simulator::detail;
-using namespace Unicorn::Sdk::Simulator::Mockups::VrGame;
+using namespace Kros::Sdk::Simulator::detail;
+using namespace Kros::Sdk::Simulator::Mockups::VrGame;
 
 Robot::Robot(World *world) :
 	mWorld(world),
@@ -206,7 +206,7 @@ void Robot::SetScreenFace(ScreenFace face, Color foregroundColor, Color backgrou
 					sixSegmentBottom		= true;
 					break;
 				default:
-					throw logic_error("Internal Unicorn Error");
+					throw logic_error("Internal Kros Error");
 					break;
 			}
 
@@ -509,7 +509,7 @@ void Robot::Update(quantity<si::time> timeDelta)
 					animationState = mAnimationStateAttackFromTop;
 					break;
 				default:
-					throw logic_error("Internal Unicorn Error");
+					throw logic_error("Internal Kros Error");
 			}
 
 			animationState->setLoop(false);
@@ -571,7 +571,7 @@ void Robot::Update(quantity<si::time> timeDelta)
 							SetState(State::AttackBlockedFromTop, mStateDuration);
 							break;
 						default:
-							throw logic_error("Internal Unicorn Error");
+							throw logic_error("Internal Kros Error");
 					}
 				}
 			}
@@ -606,7 +606,7 @@ void Robot::Update(quantity<si::time> timeDelta)
 					animationState = mAnimationStateAttackFromTop;
 					break;
 				default:
-					throw logic_error("Internal Unicorn Error");
+					throw logic_error("Internal Kros Error");
 			}
 
 			const auto stateDurationRemaining = mStateDuration - mStateDurationElapsed;

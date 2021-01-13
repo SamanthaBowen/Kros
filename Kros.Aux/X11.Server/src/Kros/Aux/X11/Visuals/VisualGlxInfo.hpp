@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_X11_VisualGlxInfo_hpp
-#define Unicorn_Aux_X11_VisualGlxInfo_hpp
+#ifndef Kros_Aux_X11_VisualGlxInfo_hpp
+#define Kros_Aux_X11_VisualGlxInfo_hpp
 
 #include <vector>
 
 #include "VisualClass.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	namespace LowProtocol
 	{

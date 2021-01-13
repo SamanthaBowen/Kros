@@ -22,8 +22,8 @@
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
-using namespace Unicorn::Aux::Fonts;
-using namespace Unicorn::Xr::detail::Fonts;
+using namespace Kros::Aux::Fonts;
+using namespace Kros::XrUi::detail::Fonts;
 
 struct FontRasterization::Impl
 {
@@ -112,7 +112,7 @@ namespace
 			case FT_Err_Invalid_Argument:
 				throw invalid_argument("FreeType");
 			default:
-				throw logic_error("Internal Unicorn Error: Unknown FreeType error.");
+				throw logic_error("Internal Kros Error: Unknown FreeType error.");
 		}
 	}
 }
@@ -126,12 +126,12 @@ void FontRasterization::InitializeOgre()
 	// TODO: Allow color emojis.
 
 	// TODO: This is broken because texture that are too large don't seem to work at all.
-	throw logic_error("Internal Unicorn Error: FontRasterization is not yet ready.");
+	throw logic_error("Internal Kros Error: FontRasterization is not yet ready.");
 
 	auto texture =
 		Ogre::TextureManager::getSingleton().createManual
 		(
-			"Unicorn_Xr_Tex_" + std::to_string(uint64_t(mImpl.get())),
+			"Kros_XrUi_Tex_" + std::to_string(uint64_t(mImpl.get())),
 			//Theme::ResourceGroupName,
 			Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
 			Ogre::TEX_TYPE_2D,
@@ -191,7 +191,7 @@ void FontRasterization::InitializeOgre()
 	mImpl->OgreMaterial =
 		Ogre::MaterialManager::getSingleton().create
 		(
-			"Unicorn_Xr_Mat_" + std::to_string(uint64_t(mImpl.get())),
+			"Kros_XrUi_Mat_" + std::to_string(uint64_t(mImpl.get())),
 			//Theme::ResourceGroupName,
 			Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME
 		);

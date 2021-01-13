@@ -1,18 +1,18 @@
 #include "SetupResponse.hpp"
 
-#include <Unicorn/Utils/Math/Functions.hpp>
+#include <Kros/Utils/Math/Functions.hpp>
 
-#include "Unicorn/Aux/X11/Server.hpp"
-#include "Unicorn/Aux/X11/LowProtocol/BlobReader.hpp"
-#include "Unicorn/Aux/X11/LowProtocol/BlobWriter.hpp"
+#include "Kros/Aux/X11/Server.hpp"
+#include "Kros/Aux/X11/LowProtocol/BlobReader.hpp"
+#include "Kros/Aux/X11/LowProtocol/BlobWriter.hpp"
 
 using namespace std;
 using namespace boost::endian;
-using namespace Unicorn::Utils::Math;
+using namespace Kros::Utils::Math;
 
-using namespace Unicorn::Aux::X11;
-using namespace Unicorn::Aux::X11::detail;
-using namespace Unicorn::Aux::X11::Protocol;
+using namespace Kros::Aux::X11;
+using namespace Kros::Aux::X11::detail;
+using namespace Kros::Aux::X11::Protocol;
 
 namespace
 {

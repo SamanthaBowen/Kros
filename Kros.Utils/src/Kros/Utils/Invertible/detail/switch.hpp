@@ -1,12 +1,12 @@
-#ifndef Unicorn_Utils_Invertible_detail_switch_hpp
-#define Unicorn_Utils_Invertible_detail_switch_hpp
+#ifndef Kros_Utils_Invertible_detail_switch_hpp
+#define Kros_Utils_Invertible_detail_switch_hpp
 
 #include <utility>
 #include <boost/phoenix/statement/switch.hpp>
 
 #include "../expr.hpp"
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	// This is similar to boost::phoenix's switch_ interface.
 

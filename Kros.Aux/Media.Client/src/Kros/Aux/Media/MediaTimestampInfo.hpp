@@ -1,7 +1,7 @@
-#ifndef Unicorn_Aux_Media_MediaTimestampInfo_hpp
-#define Unicorn_Aux_Media_MediaTimestampInfo_hpp
+#ifndef Kros_Aux_Media_MediaTimestampInfo_hpp
+#define Kros_Aux_Media_MediaTimestampInfo_hpp
 
-namespace Unicorn::Aux::Media
+namespace Kros::Aux::Media
 {
 	//! \brief Represents Message timestamp information relative to the start of the observable portion of the media.
 	class MediaTimestampInfo

@@ -4,8 +4,8 @@
 #include <fstream>
 
 using namespace std;
-using namespace Unicorn::Aux::Fonts;
-using namespace Unicorn::Xr::detail::Fonts;
+using namespace Kros::Aux::Fonts;
+using namespace Kros::XrUi::detail::Fonts;
 
 inline FontFaceCollection::Impl::Impl(std::vector<uint8_t> data) :
 	Data(std::move(data)),

@@ -1,15 +1,15 @@
 #include "Corner.hpp"
 
-#include "Unicorn/Xr/detail/Theme.hpp"
+#include "Kros/XrUi/detail/Theme.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 
-using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets::detail::Framing;
+using namespace Kros::XrUi::detail::Parts;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets::detail::Framing;
 
 Corner::Corner(vec<bool, 3> position) :
 	FramePiece("Frame Corner"),
@@ -125,7 +125,7 @@ void Corner::UpdateMaterial()
 	// TODO: Use Pseudotags instead.
 	
 	if (mIsHighlightedSpecified or (mMode == Mode::Solid and GetIsBeingTouched()))
-		mCube->SetMaterial(GetTheme()->GetMaterial(Xr::detail::Material::Highlighted));
+		mCube->SetMaterial(GetTheme()->GetMaterial(XrUi::detail::Material::Highlighted));
 	else
 		mCube->SetMaterial(style.Boxing.FrameMaterial);
 }

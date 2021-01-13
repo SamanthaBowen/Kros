@@ -1,17 +1,17 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_ActivityHistoryBar_hpp
-#define Unicorn_Sdk_Simulator_Mockups_ActivityHistoryBar_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_ActivityHistoryBar_hpp
+#define Kros_Sdk_Simulator_Mockups_ActivityHistoryBar_hpp
 
-#include <Unicorn/Xr/Widgets/Containers/LinearContainer.hpp>
-#include <Unicorn/Xr/Widgets/Features/ProcedureButton.hpp>
+#include <Kros/XrUi/Widgets/Containers/LinearContainer.hpp>
+#include <Kros/XrUi/Widgets/Features/ProcedureButton.hpp>
 
 #include "ActivityIntent.hpp"
 
-namespace Unicorn::Sdk::Simulator::Mockups
+namespace Kros::Sdk::Simulator::Mockups
 {
 	// TODO: Make this a Feature of ActivityHistory or whatever.
 	//! \brief The section of the ActivityWindow where the Intent history can be navigated.
 	class ActivityHistoryBar :
-		public Xr::Widgets::Containers::LinearContainer
+		public XrUi::Widgets::Containers::LinearContainer
 	{
 		public:
 			ActivityHistoryBar();
@@ -29,8 +29,8 @@ namespace Unicorn::Sdk::Simulator::Mockups
 
 			bool mIsBackAvailable;
 			bool mIsForwardAvailable;
-			std::unique_ptr<Xr::Widgets::Features::ProcedureButton> mBackButton;
-			std::unique_ptr<Xr::Widgets::Features::ProcedureButton> mForwardButton;
+			std::unique_ptr<XrUi::Widgets::Features::ProcedureButton> mBackButton;
+			std::unique_ptr<XrUi::Widgets::Features::ProcedureButton> mForwardButton;
 
 			void OnBackRequested();
 			void OnForwardRequested();

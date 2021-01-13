@@ -1,19 +1,19 @@
-#include "UnicornCodec.hpp"
+#include "KrosCodec.hpp"
 
 #include <algorithm>
 
-#include "Unicorn/Aux/Media/Video/IntraframeFormat.hpp"
+#include "Kros/Aux/Media/Video/IntraframeFormat.hpp"
 
 using namespace std;
 
-using namespace Unicorn::Utils;
+using namespace Kros::Utils;
 
-using namespace Unicorn::Aux::Graphics::Colors;
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::Video;
-using namespace Unicorn::Aux::Media::Video::Codecs;
+using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::Aux::Media;
+using namespace Kros::Aux::Media::Video;
+using namespace Kros::Aux::Media::Video::Codecs;
 
-poly_flyweight<StreamFormat> UnicornCodec::GetConvertedFormat(const poly_flyweight<StreamFormat> &inputFormat) const
+poly_flyweight<StreamFormat> KrosCodec::GetConvertedFormat(const poly_flyweight<StreamFormat> &inputFormat) const
 {
 	if (const auto inputFormatIf = dynamic_cast<const Video::IntraframeFormat *>(&(inputFormat.get())))
 		return Video::IntraframeFormat(GetConvertedFormat(inputFormatIf->GetFrameFormat()));
@@ -21,7 +21,7 @@ poly_flyweight<StreamFormat> UnicornCodec::GetConvertedFormat(const poly_flyweig
 		throw invalid_argument("Input stream format not supported by this codec.");
 }
 
-poly_flyweight<Frame::Format> UnicornCodec::GetConvertedFormat(const poly_flyweight<Frame::Format> &inputFormat) const
+poly_flyweight<Frame::Format> KrosCodec::GetConvertedFormat(const poly_flyweight<Frame::Format> &inputFormat) const
 {
 	const auto &inputFrameFormat = inputFormat.get();
 	const auto &inputImageFormat = inputFrameFormat.GetImageFormat();
@@ -52,7 +52,7 @@ poly_flyweight<Frame::Format> UnicornCodec::GetConvertedFormat(const poly_flywei
 		throw invalid_argument("Input frame format not supported by this codec.");
 }
 
-void UnicornCodec::Convert(Frame &&in, Frame &out)
+void KrosCodec::Convert(Frame &&in, Frame &out)
 {
 	const auto imageCount = in.GetImages().size();
 
@@ -83,7 +83,7 @@ namespace
 	}
 }
 
-void UnicornCodec::ConvertYuv422(Image &&in, Image &out, MacropixelImageEncoding inEncoding)
+void KrosCodec::ConvertYuv422(Image &&in, Image &out, MacropixelImageEncoding inEncoding)
 {
 	// NOTE: This only converts correctly to encodings with 3 bytes per pixel.
 

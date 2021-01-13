@@ -1,11 +1,11 @@
 #include "CompassOrientation.hpp"
 
-#include <Unicorn/Utils/Math/Constants.hpp>
+#include <Kros/Utils/Math/Constants.hpp>
 
 using namespace std;
 using namespace boost::units;
-using namespace Unicorn::Utils::Math;
-using namespace Unicorn::Aux::Geolocation;
+using namespace Kros::Utils::Math;
+using namespace Kros::Aux::Geolocation;
 
 namespace
 {

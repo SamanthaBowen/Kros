@@ -3,31 +3,31 @@
 
 #include <boost/program_options.hpp>
 
-#include <Unicorn/Aux/Graphics/Colors/IccProfile.hpp>
-#include <Unicorn/Aux/Media/Nodes/Tee.hpp>
-#include <Unicorn/Aux/Media/Sinks/NullSink.hpp>
-#include <Unicorn/Aux/Media/Sources/V4lSource.hpp>
-#include <Unicorn/Aux/Media/Video/IntraframeFormat.hpp>
-#include <Unicorn/Aux/Media/Video/Codecs/OpencvCodec.hpp>
-#include <Unicorn/Aux/Media/Video/Codecs/StereoCodec.hpp>
-#include <Unicorn/Aux/Media/Video/Filters/StereoLabeler.hpp>
-#include <Unicorn/Aux/Media/Video/Nodes/StereoSplitter.hpp>
+#include <Kros/Aux/Graphics/Colors/IccProfile.hpp>
+#include <Kros/Aux/Media/Nodes/Tee.hpp>
+#include <Kros/Aux/Media/Sinks/NullSink.hpp>
+#include <Kros/Aux/Media/Sources/V4lSource.hpp>
+#include <Kros/Aux/Media/Video/IntraframeFormat.hpp>
+#include <Kros/Aux/Media/Video/Codecs/OpencvCodec.hpp>
+#include <Kros/Aux/Media/Video/Codecs/StereoCodec.hpp>
+#include <Kros/Aux/Media/Video/Filters/StereoLabeler.hpp>
+#include <Kros/Aux/Media/Video/Nodes/StereoSplitter.hpp>
 
-#include <Unicorn/Xr/XrUiSession.hpp>
-#include <Unicorn/Xr/Layers/RlLayer.hpp>
-#include <Unicorn/Xr/Layers/UiLayer.hpp>
-#include <Unicorn/Xr/Reference/HumanScale.hpp>
-#include <Unicorn/Xr/Reference/Metric.hpp>
+#include <Kros/XrUi/XrUiSession.hpp>
+#include <Kros/XrUi/Layers/RlLayer.hpp>
+#include <Kros/XrUi/Layers/UiLayer.hpp>
+#include <Kros/XrUi/Reference/HumanScale.hpp>
+#include <Kros/XrUi/Reference/Metric.hpp>
 
-#include "Unicorn/Sdk/Simulator/RlCameraSet.hpp"
-#include "Unicorn/Sdk/Simulator/VirtualRoom.hpp"
-#include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
-#include "Unicorn/Sdk/Simulator/Playgrounds/Playground.hpp"
-#include "Unicorn/Sdk/Simulator/Viewers/ArCamera.hpp"
-#include "Unicorn/Sdk/Simulator/Viewers/DesktopViewer.hpp"
-#include "Unicorn/Sdk/Simulator/Viewers/OpenvrViewer.hpp"
-#include "Unicorn/Sdk/Simulator/Viewers/OpenxrViewer.hpp"
-#include "Unicorn/Sdk/Simulator/Viewers/CalibrationTool.hpp"
+#include "Kros/Sdk/Simulator/RlCameraSet.hpp"
+#include "Kros/Sdk/Simulator/VirtualRoom.hpp"
+#include "Kros/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
+#include "Kros/Sdk/Simulator/Playgrounds/Playground.hpp"
+#include "Kros/Sdk/Simulator/Viewers/ArCamera.hpp"
+#include "Kros/Sdk/Simulator/Viewers/DesktopViewer.hpp"
+#include "Kros/Sdk/Simulator/Viewers/OpenvrViewer.hpp"
+#include "Kros/Sdk/Simulator/Viewers/OpenxrViewer.hpp"
+#include "Kros/Sdk/Simulator/Viewers/CalibrationTool.hpp"
 
 using namespace std;
 using namespace std::filesystem;
@@ -37,27 +37,27 @@ using namespace boost::units;
 
 namespace bp = boost::program_options;
 
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Graphics::Colors;
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::Nodes;
-using namespace Unicorn::Aux::Media::Sinks;
-using namespace Unicorn::Aux::Media::Sources;
-using namespace Unicorn::Aux::Media::Video;
-using namespace Unicorn::Aux::Media::Video::Codecs;
-using namespace Unicorn::Aux::Media::Video::Filters;
-using namespace Unicorn::Aux::Media::Video::Nodes;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::Aux::Media;
+using namespace Kros::Aux::Media::Nodes;
+using namespace Kros::Aux::Media::Sinks;
+using namespace Kros::Aux::Media::Sources;
+using namespace Kros::Aux::Media::Video;
+using namespace Kros::Aux::Media::Video::Codecs;
+using namespace Kros::Aux::Media::Video::Filters;
+using namespace Kros::Aux::Media::Video::Nodes;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Layers;
-using namespace Unicorn::Xr::Reference;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Layers;
+using namespace Kros::XrUi::Reference;
 
-using namespace Unicorn::Sdk::Simulator;
-using namespace Unicorn::Sdk::Simulator::detail;
-using namespace Unicorn::Sdk::Simulator::Controllers;
-using namespace Unicorn::Sdk::Simulator::Playgrounds;
-using namespace Unicorn::Sdk::Simulator::Viewers;
+using namespace Kros::Sdk::Simulator;
+using namespace Kros::Sdk::Simulator::detail;
+using namespace Kros::Sdk::Simulator::Controllers;
+using namespace Kros::Sdk::Simulator::Playgrounds;
+using namespace Kros::Sdk::Simulator::Viewers;
 
 namespace
 {
@@ -500,7 +500,7 @@ int main(int argc, char **argv)
 			{
 				// TODO: Layer-based Rendering for OpenVR.
 
-				#ifdef UNICORN_WITH_OPENVR
+				#ifdef KROS_WITH_OPENVR
 					viewer =
 						make_shared<OpenvrViewer>
 						(
@@ -509,7 +509,7 @@ int main(int argc, char **argv)
 							remoteSkeletonAuthority
 						);
 				#else
-					throw invalid_argument("Unicorn not built with OpenVR support.");
+					throw invalid_argument("Kros not built with OpenVR support.");
 				#endif
 			}
 			else if (viewerType == "tool")

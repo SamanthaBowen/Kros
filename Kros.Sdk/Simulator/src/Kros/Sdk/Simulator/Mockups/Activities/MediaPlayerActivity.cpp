@@ -1,16 +1,16 @@
 #include "MediaPlayerActivity.hpp"
 
-#include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
+#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 
 #include "../MediaPlayer/PlayerPanel.hpp"
 
 using namespace std;
 using namespace std::chrono_literals;
-using namespace Unicorn::Sdk::Simulator::Mockups;
-using namespace Unicorn::Sdk::Simulator::Mockups::Activities;
-using namespace Unicorn::Sdk::Simulator::Mockups::MediaControl;
-using namespace Unicorn::Sdk::Simulator::Mockups::MediaPlayer;
-using namespace Unicorn::Sdk::Simulator::Reference;
+using namespace Kros::Sdk::Simulator::Mockups;
+using namespace Kros::Sdk::Simulator::Mockups::Activities;
+using namespace Kros::Sdk::Simulator::Mockups::MediaControl;
+using namespace Kros::Sdk::Simulator::Mockups::MediaPlayer;
+using namespace Kros::Sdk::Simulator::Reference;
 
 namespace
 {

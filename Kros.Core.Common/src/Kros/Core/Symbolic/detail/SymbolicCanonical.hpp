@@ -1,9 +1,9 @@
-#ifndef Unicorn_Core_Symbolic_detail_SymbolicCanonical_hpp
-#define Unicorn_Core_Symbolic_detail_SymbolicCanonical_hpp
+#ifndef Kros_Core_Symbolic_detail_SymbolicCanonical_hpp
+#define Kros_Core_Symbolic_detail_SymbolicCanonical_hpp
 
-#include "Unicorn/Core/Symbolic/Namespace.hpp"
+#include "Kros/Core/Symbolic/Namespace.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {
@@ -51,9 +51,9 @@ namespace Symbolic
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Core::Symbolic::SymbolicCanonical>
+	struct hash<Kros::Core::Symbolic::SymbolicCanonical>
 	{
-		size_t operator()(const Unicorn::Core::Symbolic::SymbolicCanonical &obj) const
+		size_t operator()(const Kros::Core::Symbolic::SymbolicCanonical &obj) const
 		{
 			return obj.hash_code();
 		}

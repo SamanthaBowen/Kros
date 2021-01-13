@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-using Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp;
+using Kros.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp;
 
-namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Generators
+namespace Kros.InternalTools.Aux.X11.ProtoXmlToCpp.Generators
 {
 	public class ImplementationFileGenerator :
 		SourceFileGenerator
@@ -57,18 +57,18 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Generators
 			// TODO: Include main.
 			// TODO: builder.Append('\n');
 			// TODO: Include standard C++.
-			// TODO: Include Unicorn Utils.
+			// TODO: Include Kros Utils.
 			// TODO: builder.Append('\n');
-			// TODO: Include Unicorn.Aux.X11
+			// TODO: Include Kros.Aux.X11
 			// TODO: builder.Append('\n');
 
 			// Generate usings.
 
 			mScope.AddUsing(mCppEnvironment.Std);
-			// TODO: Add Using Unicorn::Utils
-			// TODO: Add Using Unicorn::Aux::X11
-			// TODO: Add Using Unicorn::Aux::X11::LowProtocol
-			// TODO: Add Using Unicorn::Aux::X11::Protocol
+			// TODO: Add Using Kros::Utils
+			// TODO: Add Using Kros::Aux::X11
+			// TODO: Add Using Kros::Aux::X11::LowProtocol
+			// TODO: Add Using Kros::Aux::X11::Protocol
 
 			foreach (var defined in mDefineds)
 			{

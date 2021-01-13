@@ -1,10 +1,10 @@
 #include "Window.hpp"
 
-#include "Unicorn/Aux/X11/Server.hpp"
+#include "Kros/Aux/X11/Server.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::X11;
-using namespace Unicorn::Aux::X11::detail;
+using namespace Kros::Aux::X11;
+using namespace Kros::Aux::X11::detail;
 
 Window::Window
 (

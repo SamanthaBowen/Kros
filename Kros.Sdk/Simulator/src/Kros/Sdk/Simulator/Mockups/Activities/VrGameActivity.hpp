@@ -1,10 +1,10 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_Activities_VrGameActivity_hpp
-#define Unicorn_Sdk_Simulator_Mockups_Activities_VrGameActivity_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_Activities_VrGameActivity_hpp
+#define Kros_Sdk_Simulator_Mockups_Activities_VrGameActivity_hpp
 
-#include "Unicorn/Sdk/Simulator/Mockups/VrActivity.hpp"
-#include "Unicorn/Sdk/Simulator/Mockups/VrGame/World.hpp"
+#include "Kros/Sdk/Simulator/Mockups/VrActivity.hpp"
+#include "Kros/Sdk/Simulator/Mockups/VrGame/World.hpp"
 
-namespace Unicorn::Sdk::Simulator::Mockups::Activities
+namespace Kros::Sdk::Simulator::Mockups::Activities
 {
 	//! \brief Activity for playing the mockup sword duel game.
 	class VrGameActivity :
@@ -32,8 +32,8 @@ namespace Unicorn::Sdk::Simulator::Mockups::Activities
 
 			virtual void HandleWindowChanged(ActivityWindow *oldWindow, ActivityWindow *newWindow) override;
 
-			void HandleViewerMoved(const Xr::Geometry::SpaceRelation &oldRelation, const Xr::Geometry::SpaceRelation &newRelation);
-			void HandleViewerPalmMoved(const Xr::Geometry::SpaceRelation &oldRelation, const Xr::Geometry::SpaceRelation &newRelation);
+			void HandleViewerMoved(const XrUi::Geometry::SpaceRelation &oldRelation, const XrUi::Geometry::SpaceRelation &newRelation);
+			void HandleViewerPalmMoved(const XrUi::Geometry::SpaceRelation &oldRelation, const XrUi::Geometry::SpaceRelation &newRelation);
 	};
 }
 

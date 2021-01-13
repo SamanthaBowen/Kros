@@ -3,8 +3,8 @@
 #include "Originals/gl_core/Synchronization.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Graphics::OpenGl;
-using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+using namespace Kros::Aux::Graphics::OpenGl;
+using namespace Kros::Aux::Graphics::OpenGl::detail;
 
 void SyncObject::GetParameter(GLenum pname, GLsizei bufSize, GLsizei *length, GLint *values)
 {

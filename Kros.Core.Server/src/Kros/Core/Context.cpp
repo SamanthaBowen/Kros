@@ -8,16 +8,16 @@
 #include "Symbolic/detail/FunctionImpl.hpp"
 #include "Symbolic/detail/LocalFunctionImpl.hpp"
 #include "Symbolic/detail/ProcedureImpl.hpp"
-#include "Unicorn/Core/Symbolic/Function.hpp"
-#include "Unicorn/Core/Symbolic/Procedure.hpp"
-#include "Unicorn/Core/Symbolic/Expressions/Expressions.hpp"
+#include "Kros/Core/Symbolic/Function.hpp"
+#include "Kros/Core/Symbolic/Procedure.hpp"
+#include "Kros/Core/Symbolic/Expressions/Expressions.hpp"
 
 using namespace std;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::detail;
-using namespace Unicorn::Core::Symbolic::Expressions;
+using namespace Kros::Core;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::detail;
+using namespace Kros::Core::Symbolic::Expressions;
 
 namespace
 {
@@ -39,7 +39,7 @@ void CurrentContext::Exit()
 	auto &stack = GetContextStack();
 
 	if (stack.size() <= 1)
-		throw logic_error("Internal Unicorn Error: Context Stack Error");
+		throw logic_error("Internal Kros Error: Context Stack Error");
 
 	stack.pop();
 }

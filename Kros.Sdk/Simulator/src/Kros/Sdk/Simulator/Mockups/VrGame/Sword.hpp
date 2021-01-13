@@ -1,7 +1,7 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_VrGame_Sword_hpp
-#define Unicorn_Sdk_Simulator_Mockups_VrGame_Sword_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_VrGame_Sword_hpp
+#define Kros_Sdk_Simulator_Mockups_VrGame_Sword_hpp
 
-#include <Unicorn/Utils/Geometry/Pose.hpp>
+#include <Kros/Utils/Geometry/Pose.hpp>
 
 #include <OgreEntity.h>
 #include <OgreSubEntity.h>
@@ -9,7 +9,7 @@
 
 #include <btBulletCollisionCommon.h>
 
-namespace Unicorn::Sdk::Simulator::Mockups::VrGame
+namespace Kros::Sdk::Simulator::Mockups::VrGame
 {
 	class World;
 

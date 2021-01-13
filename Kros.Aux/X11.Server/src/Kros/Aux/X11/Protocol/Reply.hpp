@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_X11_Protocol_Reply_hpp
-#define Unicorn_Aux_X11_Protocol_Reply_hpp
+#ifndef Kros_Aux_X11_Protocol_Reply_hpp
+#define Kros_Aux_X11_Protocol_Reply_hpp
 
 #include "Response.hpp"
 
-namespace Unicorn::Aux::X11::Protocol
+namespace Kros::Aux::X11::Protocol
 {
 	class Reply :
 		public Response

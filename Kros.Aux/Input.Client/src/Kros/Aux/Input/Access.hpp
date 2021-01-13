@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_Input_Access_hpp
-#define Unicorn_Aux_Input_Access_hpp
+#ifndef Kros_Aux_Input_Access_hpp
+#define Kros_Aux_Input_Access_hpp
 
 #include "Path.hpp"
 
-namespace Unicorn::Aux::Input
+namespace Kros::Aux::Input
 {
 	/*!
 		\brief Access value.

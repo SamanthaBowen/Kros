@@ -1,13 +1,13 @@
-#ifndef Unicorn_Aux_Media_Control_EndOfStream_hpp
-#define Unicorn_Aux_Media_Control_EndOfStream_hpp
+#ifndef Kros_Aux_Media_Control_EndOfStream_hpp
+#define Kros_Aux_Media_Control_EndOfStream_hpp
 
 #include <typeindex>
 #include <typeinfo>
-#include <Unicorn/Utils/Poly/poly_flyweight.hpp>
+#include <Kros/Utils/Poly/poly_flyweight.hpp>
 
-#include "Unicorn/Aux/Media/Message.hpp"
+#include "Kros/Aux/Media/Message.hpp"
 
-namespace Unicorn::Aux::Media::Control
+namespace Kros::Aux::Media::Control
 {
 	//! \brief Message that indicates that no more Messages exist in the media after the given timestamp.
 	class EndOfStream :

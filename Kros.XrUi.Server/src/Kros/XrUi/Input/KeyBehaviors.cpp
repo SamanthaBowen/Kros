@@ -1,9 +1,9 @@
 #include "KeyBehaviors.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Input;
-using namespace Unicorn::Xr::Input;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Input;
+using namespace Kros::XrUi::Input;
 
 utf8_view NormalKeyBehavior::GetLabel(BasicTextInputMethod::Context &context) const
 {

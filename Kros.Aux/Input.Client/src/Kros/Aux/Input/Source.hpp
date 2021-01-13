@@ -1,7 +1,7 @@
-#ifndef Unicorn_Aux_Input_Source_hpp
-#define Unicorn_Aux_Input_Source_hpp
+#ifndef Kros_Aux_Input_Source_hpp
+#define Kros_Aux_Input_Source_hpp
 
-namespace Unicorn::Aux::Input
+namespace Kros::Aux::Input
 {
 	//! \brief A base class of non-constant values.
 	class Source

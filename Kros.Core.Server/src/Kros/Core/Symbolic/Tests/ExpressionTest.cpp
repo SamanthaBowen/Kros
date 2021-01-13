@@ -7,24 +7,24 @@
 #include <unordered_map>
 
 #include <boost/uuid/nil_generator.hpp>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
-#include "Unicorn/Core/Symbolic/Interface.hpp"
-#include "Unicorn/Core/Symbolic/Symbol.hpp"
-#include "Unicorn/Core/Symbolic/Common/Standard.hpp"
-#include "Unicorn/Core/Symbolic/Expressions/Expressions.hpp"
+#include "Kros/Core/Symbolic/Interface.hpp"
+#include "Kros/Core/Symbolic/Symbol.hpp"
+#include "Kros/Core/Symbolic/Common/Standard.hpp"
+#include "Kros/Core/Symbolic/Expressions/Expressions.hpp"
 
 #include "../Test/FileArchive.hpp"
 
 using namespace std;
 using namespace boost::uuids;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::Expressions;
+using namespace Kros::Core;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::Expressions;
 
 static unordered_map<utf8, Symbol> gSymbolMap;
 
@@ -45,7 +45,7 @@ int TestExpressions()
 
 		FileArchive fa;
 		fa.AddInterface(Common::Standard::symbol);
-		ifstream file("/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/Unicorn.Core.Server/SomeExpression.bin");
+		ifstream file("/home/sam/Syncs/Common/Mythreal/Software Development/Kros/Kros.Core.Server/SomeExpression.bin");
 
 		file >> fa;
 		auto expr = Expression::deserialize(fa);
@@ -86,7 +86,7 @@ int TestExpressions()
 			cout << "NOT all hashes equal (" << hash << ')' << endl;
 
 		FileArchive fa;
-		//ofstream file("/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/Unicorn.Core.Server/SomeExpression.bin");
+		//ofstream file("/home/sam/Syncs/Common/Mythreal/Software Development/Kros/Kros.Core.Server/SomeExpression.bin");
 
 		/*file <<*/ (fa << *expr);
 		//file.close();

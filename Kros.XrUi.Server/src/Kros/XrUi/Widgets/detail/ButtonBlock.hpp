@@ -1,13 +1,13 @@
-#ifndef Unicorn_Xr_Widgets_detail_ButtonBlock_hpp
-#define Unicorn_Xr_Widgets_detail_ButtonBlock_hpp
+#ifndef Kros_XrUi_Widgets_detail_ButtonBlock_hpp
+#define Kros_XrUi_Widgets_detail_ButtonBlock_hpp
 
 #include <memory>
 #include <unordered_map>
 
-#include "Unicorn/Xr/detail/Parts/Cube.hpp"
-#include "Unicorn/Xr/Widgets/Widget.hpp"
+#include "Kros/XrUi/detail/Parts/Cube.hpp"
+#include "Kros/XrUi/Widgets/Widget.hpp"
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	namespace Gestures
 	{
@@ -57,7 +57,7 @@ namespace Unicorn::Xr
 				Geometry::Length mMinZ;
 				Geometry::Length mMaxZ;
 
-				std::unique_ptr<Xr::detail::Parts::Cube> mCube;
+				std::unique_ptr<XrUi::detail::Parts::Cube> mCube;
 				bool mIsHighlighted;
 
 				std::unordered_map<std::shared_ptr<Gestures::Grab>, GrabInfo> mGrabs;

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Media_Video_Optics_LensDistortion_hpp
-#define Unicorn_Aux_Media_Video_Optics_LensDistortion_hpp
+#ifndef Kros_Aux_Media_Video_Optics_LensDistortion_hpp
+#define Kros_Aux_Media_Video_Optics_LensDistortion_hpp
 
 #include <vector>
 #include <boost/qvm/vec.hpp>
@@ -9,7 +9,7 @@
 #include "LensRadialDistortion.hpp"
 #include "LensThinPrismDistortion.hpp"
 
-namespace Unicorn::Aux::Media::Video::Optics
+namespace Kros::Aux::Media::Video::Optics
 {
 	/*!
 		\brief Represents the distortion of a lens due to imperfections.

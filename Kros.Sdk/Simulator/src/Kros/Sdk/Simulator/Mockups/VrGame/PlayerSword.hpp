@@ -1,9 +1,9 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_VrGame_PlayerSword_hpp
-#define Unicorn_Sdk_Simulator_Mockups_VrGame_PlayerSword_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_VrGame_PlayerSword_hpp
+#define Kros_Sdk_Simulator_Mockups_VrGame_PlayerSword_hpp
 
 #include "Sword.hpp"
 
-namespace Unicorn::Sdk::Simulator::Mockups::VrGame
+namespace Kros::Sdk::Simulator::Mockups::VrGame
 {
 	class Player;
 

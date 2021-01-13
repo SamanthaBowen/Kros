@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_SyncObject_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_SyncObject_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_SyncObject_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_SyncObject_hpp
 
 #ifndef GL_GLEXT_PROTOTYPES
 #define GL_GLEXT_PROTOTYPES
@@ -11,7 +11,7 @@
 
 #include "../PointerObject.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

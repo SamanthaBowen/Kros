@@ -1,7 +1,7 @@
-#ifndef Unicorn_Core_Symbolic_Codecs_ObjectCategory_hpp
-#define Unicorn_Core_Symbolic_Codecs_ObjectCategory_hpp
+#ifndef Kros_Core_Symbolic_Codecs_ObjectCategory_hpp
+#define Kros_Core_Symbolic_Codecs_ObjectCategory_hpp
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

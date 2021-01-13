@@ -1,20 +1,20 @@
-#ifndef Unicorn_Sdk_Simulator_Playgrounds_Playground_hpp
-#define Unicorn_Sdk_Simulator_Playgrounds_Playground_hpp
+#ifndef Kros_Sdk_Simulator_Playgrounds_Playground_hpp
+#define Kros_Sdk_Simulator_Playgrounds_Playground_hpp
 
-#include <Unicorn/Xr/MovableEntity.hpp>
-#include <Unicorn/Xr/Geolocation/Earth.hpp>
+#include <Kros/XrUi/MovableEntity.hpp>
+#include <Kros/XrUi/Geolocation/Earth.hpp>
 
-#include "Unicorn/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
+#include "Kros/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
 
-namespace Unicorn::Sdk::Simulator
+namespace Kros::Sdk::Simulator
 {
 	namespace Playgrounds
 	{
 		class Playground :
-			public Xr::MovableEntity
+			public XrUi::MovableEntity
 		{
 			public:
-				Playground(Xr::Geolocation::Earth *earth, Viewers::SimulatorViewer *viewer);
+				Playground(XrUi::Geolocation::Earth *earth, Viewers::SimulatorViewer *viewer);
 		};
 	}
 }

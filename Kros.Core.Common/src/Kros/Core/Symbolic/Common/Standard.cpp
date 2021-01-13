@@ -4,9 +4,9 @@
 
 using namespace std;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::Common;
+using namespace Kros::Core;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::Common;
 
 DEFINE_MEMBER(Standard, Accesslevel, "accesslevel");
 	DEFINE_MEMBER(Standard::Accesslevel, Private, "private");

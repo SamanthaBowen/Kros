@@ -7,10 +7,10 @@
 #include <boost/algorithm/clamp.hpp>
 #include <boost/dynamic_bitset.hpp>
 
-#include "Unicorn/Xr/Gestures/Pointing.hpp"
-#include "Unicorn/Xr/Gestures/Touch.hpp"
+#include "Kros/XrUi/Gestures/Pointing.hpp"
+#include "Kros/XrUi/Gestures/Touch.hpp"
 
-#include "Unicorn/Xr/Reference/Metric.hpp"
+#include "Kros/XrUi/Reference/Metric.hpp"
 
 using namespace std;
 
@@ -19,17 +19,17 @@ using boost::algorithm::clamp;
 using namespace boost::qvm;
 using namespace boost::signals2;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Containers;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail::Parts;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Containers;
 
 Widget::Widget() :
 	Widget("Unnamed Widget")

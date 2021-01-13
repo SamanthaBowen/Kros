@@ -4,7 +4,7 @@
 #include "Originals/Libraries.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+using namespace Kros::Aux::Graphics::OpenGl::detail;
 
 extern "C"
 {

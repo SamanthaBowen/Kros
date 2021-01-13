@@ -1,17 +1,17 @@
-#ifndef Unicorn_Core_Symbolic_Symbol_hpp
-#define Unicorn_Core_Symbolic_Symbol_hpp
+#ifndef Kros_Core_Symbolic_Symbol_hpp
+#define Kros_Core_Symbolic_Symbol_hpp
 
 #include <memory>
 #include <vector>
 
-#include <Unicorn/Utils/Hash/hash.hpp>
-#include <Unicorn/Utils/Macros/HashableMacros.hpp>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Macros/HashableMacros.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
 #include "Interface.hpp"
 #include "Exceptions/SymbolNotFound.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {
@@ -120,7 +120,7 @@ namespace Core
 
 		inline size_t Symbol::hash_code() const
 		{
-			return Unicorn::Utils::combined_hash(mInterface, mHalfIndex);
+			return Kros::Utils::combined_hash(mInterface, mHalfIndex);
 		}
 	}
 }
@@ -129,9 +129,9 @@ namespace Core
 namespace std
 {
 	template<>
-	struct hash<Unicorn::Core::Symbolic::Symbol>
+	struct hash<Kros::Core::Symbolic::Symbol>
 	{
-		std::size_t operator()(const Unicorn::Core::Symbolic::Symbol &obj) const
+		std::size_t operator()(const Kros::Core::Symbolic::Symbol &obj) const
 		{
 			return obj.hash_code();
 		}

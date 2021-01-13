@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Widgets_Features_TextField_hpp
-#define Unicorn_Xr_Widgets_Features_TextField_hpp
+#ifndef Kros_XrUi_Widgets_Features_TextField_hpp
+#define Kros_XrUi_Widgets_Features_TextField_hpp
 
 #include "BasicTextFeature.hpp"
 
-#include "Unicorn/Xr/detail/Parts/Bracket.hpp"
-#include "Unicorn/Xr/detail/Parts/InsideOutCube.hpp"
+#include "Kros/XrUi/detail/Parts/Bracket.hpp"
+#include "Kros/XrUi/detail/Parts/InsideOutCube.hpp"
 
-namespace Unicorn::Xr::Widgets::Features
+namespace Kros::XrUi::Widgets::Features
 {
 	//! \brief A text box that binds to text that can write to the text if permitted.
 	class TextField :
@@ -24,17 +24,17 @@ namespace Unicorn::Xr::Widgets::Features
 			{
 			}
 		protected:
-			std::unique_ptr<Xr::detail::Parts::Bracket> mBracket00;
-			std::unique_ptr<Xr::detail::Parts::Bracket> mBracket01;
-			std::unique_ptr<Xr::detail::Parts::Bracket> mBracket10;
-			std::unique_ptr<Xr::detail::Parts::Bracket> mBracket11;
+			std::unique_ptr<XrUi::detail::Parts::Bracket> mBracket00;
+			std::unique_ptr<XrUi::detail::Parts::Bracket> mBracket01;
+			std::unique_ptr<XrUi::detail::Parts::Bracket> mBracket10;
+			std::unique_ptr<XrUi::detail::Parts::Bracket> mBracket11;
 			
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 			virtual void HandleThemeChanged() override;
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 			virtual void HandleEffectiveTextFlowChanged(const Styling::Flow &oldTextFlow, const Styling::Flow &newTextFlow) override;
 		private:
-			std::unique_ptr<Xr::detail::Parts::InsideOutCube> mPaper;
+			std::unique_ptr<XrUi::detail::Parts::InsideOutCube> mPaper;
 			
 			void UpdateBrackets();
 	};

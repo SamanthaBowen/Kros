@@ -4,8 +4,8 @@ using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geometry;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geometry;
 
 namespace
 {

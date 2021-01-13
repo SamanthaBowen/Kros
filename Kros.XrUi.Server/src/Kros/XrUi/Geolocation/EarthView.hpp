@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Geolocation_EarthView_hpp
-#define Unicorn_Xr_Geolocation_EarthView_hpp
+#ifndef Kros_XrUi_Geolocation_EarthView_hpp
+#define Kros_XrUi_Geolocation_EarthView_hpp
 
-#include <Unicorn/Aux/Geolocation/Measurer.hpp>
+#include <Kros/Aux/Geolocation/Measurer.hpp>
 
 #include "Earth.hpp"
 
-namespace Unicorn::Xr::Geolocation
+namespace Kros::XrUi::Geolocation
 {
 	/*!
 		\brief Holds the Earth and places it relative to itself based on the given geolocation Measurer.

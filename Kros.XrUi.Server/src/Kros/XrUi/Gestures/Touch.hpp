@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Gestures_Touch_hpp
-#define Unicorn_Xr_Gestures_Touch_hpp
+#ifndef Kros_XrUi_Gestures_Touch_hpp
+#define Kros_XrUi_Gestures_Touch_hpp
 
 #include "Gesture.hpp"
-#include "Unicorn/Xr/Geometry/Space.hpp"
-#include "Unicorn/Xr/Geometry/Sphere.hpp"
+#include "Kros/XrUi/Geometry/Space.hpp"
+#include "Kros/XrUi/Geometry/Sphere.hpp"
 
-namespace Unicorn::Xr::Gestures
+namespace Kros::XrUi::Gestures
 {
 	namespace detail
 	{
@@ -61,7 +61,7 @@ namespace Unicorn::Xr::Gestures
 
 #include "detail/RelativeTouch.hpp"
 
-namespace Unicorn::Xr::Gestures
+namespace Kros::XrUi::Gestures
 {
 	template <typename Handler>
 	boost::signals2::connection Touch::AddSphereChangedHandler

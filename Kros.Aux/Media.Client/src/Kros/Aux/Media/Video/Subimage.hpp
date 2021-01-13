@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_Media_Video_Subimage_hpp
-#define Unicorn_Aux_Media_Video_Subimage_hpp
+#ifndef Kros_Aux_Media_Video_Subimage_hpp
+#define Kros_Aux_Media_Video_Subimage_hpp
 
-#include <Unicorn/Utils/Slicing/slice.hpp>
+#include <Kros/Utils/Slicing/slice.hpp>
 
 #include "Image.hpp"
 
-namespace Unicorn::Aux::Media::Video
+namespace Kros::Aux::Media::Video
 {
 	class ConstSubimage;
 

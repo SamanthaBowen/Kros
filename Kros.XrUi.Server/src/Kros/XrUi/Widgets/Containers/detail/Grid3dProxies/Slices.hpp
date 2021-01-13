@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_Widgets_Containers_detail_Grid3dProxies_Slices_hpp
-#define Unicorn_Xr_Widgets_Containers_detail_Grid3dProxies_Slices_hpp
+#ifndef Kros_XrUi_Widgets_Containers_detail_Grid3dProxies_Slices_hpp
+#define Kros_XrUi_Widgets_Containers_detail_Grid3dProxies_Slices_hpp
 
 #include "SliceSelectors.hpp"
 
-namespace Unicorn::Xr::Widgets::Containers
+namespace Kros::XrUi::Widgets::Containers
 {
 	class Grid3dContainer::PrimarySlice
 	{
@@ -89,7 +89,7 @@ namespace Unicorn::Xr::Widgets::Containers
 #include "AisleSelectors.hpp"
 #include "Aisles.hpp"
 
-namespace Unicorn::Xr::Widgets::Containers
+namespace Kros::XrUi::Widgets::Containers
 {
 	inline Grid3dContainer::PrimarySlice::PrimarySlice(Grid3dContainer *gridContainer, size_t p) :
 		mGridContainer(gridContainer), mP(p)

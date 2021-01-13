@@ -4,26 +4,26 @@
 #include <OgreTechnique.h>
 #include <OgreTextureManager.h>
 
-#include "Unicorn/Xr/Compositor.hpp"
-#include "Unicorn/Xr/Root.hpp"
-#include "Unicorn/Xr/detail/OgreMediaConvert.hpp"
-#include "Unicorn/Xr/Styling/SolidColorMaterial.hpp"
+#include "Kros/XrUi/Compositor.hpp"
+#include "Kros/XrUi/Root.hpp"
+#include "Kros/XrUi/detail/OgreMediaConvert.hpp"
+#include "Kros/XrUi/Styling/SolidColorMaterial.hpp"
 
 using namespace std;
 using namespace std::placeholders;
 using namespace boost::qvm;
 using namespace boost::signals2;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Aux::Graphics::Colors;
-using namespace Unicorn::Aux::Media;
+using namespace Kros::Utils;
+using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::Aux::Media;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::detail::Parts;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets;
 
 class LayerPreview::ViewerInfo
 {
@@ -118,7 +118,7 @@ namespace
 	shared_ptr<Ogre::Material> CreateMaterial(const void *this_)
 	{
 		auto material =
-			Ogre::MaterialManager::getSingleton().create("Unicorn_Material_" + to_string(uintptr_t(this_)), Theme::ResourceGroupName);
+			Ogre::MaterialManager::getSingleton().create("Kros_Material_" + to_string(uintptr_t(this_)), Theme::ResourceGroupName);
 
 		Ogre::Technique *t0 = material->getTechnique(0);
 		Ogre::Pass *p0 = t0->getPass(0);

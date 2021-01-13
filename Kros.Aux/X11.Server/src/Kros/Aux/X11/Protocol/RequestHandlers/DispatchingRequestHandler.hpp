@@ -1,12 +1,12 @@
-#ifndef Unicorn_Aux_X11_Protocol_RequestHandlers_DispatchingRequestHandler_hpp
-#define Unicorn_Aux_X11_Protocol_RequestHandlers_DispatchingRequestHandler_hpp
+#ifndef Kros_Aux_X11_Protocol_RequestHandlers_DispatchingRequestHandler_hpp
+#define Kros_Aux_X11_Protocol_RequestHandlers_DispatchingRequestHandler_hpp
 
 #include <list>
 #include <memory>
 #include <unordered_map>
 #include "../RequestHandler.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	class Extension;
 	class Server;

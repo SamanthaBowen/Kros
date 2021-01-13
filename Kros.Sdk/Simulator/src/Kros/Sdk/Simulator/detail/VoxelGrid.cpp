@@ -5,8 +5,8 @@
 
 using namespace std;
 using namespace boost::qvm;
-using namespace Unicorn::Utils::Geometry;
-using namespace Unicorn::Sdk::Simulator::detail;
+using namespace Kros::Utils::Geometry;
+using namespace Kros::Sdk::Simulator::detail;
 
 VoxelGrid::VoxelGrid(shared_ptr<const grid3d<size_t>> grid, size_t pallete) :
 	mGrid(move(grid)),

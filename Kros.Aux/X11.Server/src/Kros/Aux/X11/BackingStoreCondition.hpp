@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_X11_BackingStoreCondition_hpp
-#define Unicorn_Aux_X11_BackingStoreCondition_hpp
+#ifndef Kros_Aux_X11_BackingStoreCondition_hpp
+#define Kros_Aux_X11_BackingStoreCondition_hpp
 
 #include <cstdint>
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	enum class BackingStoreCondition :
 		uint8_t

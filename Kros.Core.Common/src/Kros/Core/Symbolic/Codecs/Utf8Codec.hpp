@@ -1,11 +1,11 @@
-#ifndef Unicorn_Core_Symbolic_Codecs_Utf8Codec_hpp
-#define Unicorn_Core_Symbolic_Codecs_Utf8Codec_hpp
+#ifndef Kros_Core_Symbolic_Codecs_Utf8Codec_hpp
+#define Kros_Core_Symbolic_Codecs_Utf8Codec_hpp
 
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
 #include "ListCodec.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

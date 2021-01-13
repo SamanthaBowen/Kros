@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_VertexArrayLayer_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_VertexArrayLayer_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_VertexArrayLayer_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_VertexArrayLayer_hpp
 
 #include <memory>
 
@@ -11,12 +11,12 @@
 #include <GL/glcorearb.h>
 #endif
 
-#include <Unicorn/Utils/array_view.hpp>
+#include <Kros/Utils/array_view.hpp>
 
 #include "VertexArray.hpp"
 #include "VertexArrayTarget.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

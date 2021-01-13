@@ -1,9 +1,9 @@
-#ifndef Unicorn_Core_Commands_Command_hpp
-#define Unicorn_Core_Commands_Command_hpp
+#ifndef Kros_Core_Commands_Command_hpp
+#define Kros_Core_Commands_Command_hpp
 
 #include <memory>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {
@@ -24,7 +24,7 @@ namespace Commands
 
 #include "Target.hpp"
 
-inline bool Unicorn::Core::Commands::Command::Execute(Unicorn::Aux::Commands::Target &target) const
+inline bool Kros::Core::Commands::Command::Execute(Kros::Aux::Commands::Target &target) const
 {
 	return target.TryIssueCommand(*this);
 }

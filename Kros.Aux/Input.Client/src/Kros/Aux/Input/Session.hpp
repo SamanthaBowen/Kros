@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Input_Session_hpp
-#define Unicorn_Aux_Input_Session_hpp
+#ifndef Kros_Aux_Input_Session_hpp
+#define Kros_Aux_Input_Session_hpp
 
 #include <memory>
 #include <unordered_map>
@@ -7,7 +7,7 @@
 #include "ActionSet.hpp"
 #include "Component.hpp"
 
-namespace Unicorn::Aux::Input
+namespace Kros::Aux::Input
 {
 	//! \brief Represents a user input session that hosts Actions and Components.
 	class Session

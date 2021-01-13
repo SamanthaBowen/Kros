@@ -1,18 +1,18 @@
 #include "BlobWriter.hpp"
 
-#include <Unicorn/Utils/Math/Functions.hpp>
+#include <Kros/Utils/Math/Functions.hpp>
 
 using namespace std;
 using namespace boost::endian;
-using namespace Unicorn::Utils::Math;
+using namespace Kros::Utils::Math;
 
-using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Kros::Aux::Graphics::Colors;
 
-using namespace Unicorn::Aux::X11;
-using namespace Unicorn::Aux::X11::detail;
-using namespace Unicorn::Aux::X11::LowProtocol;
-using namespace Unicorn::Aux::X11::Protocol;
-using namespace Unicorn::Aux::X11::Shapes;
+using namespace Kros::Aux::X11;
+using namespace Kros::Aux::X11::detail;
+using namespace Kros::Aux::X11::LowProtocol;
+using namespace Kros::Aux::X11::Protocol;
+using namespace Kros::Aux::X11::Shapes;
 
 BlobWriter::BlobWriter(boost::endian::order endian) :
 	mEndian(endian)

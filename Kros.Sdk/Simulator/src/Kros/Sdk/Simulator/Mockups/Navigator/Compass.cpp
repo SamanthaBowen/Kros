@@ -4,10 +4,10 @@
 
 #include "Compass.hpp"
 
-#include "Unicorn/Xr/detail/Parts/IsoscelesTriangularPrism.hpp"
-#include "Unicorn/Xr/Geolocation/Earth.hpp"
-#include "Unicorn/Xr/Reference/Metric.hpp"
-#include "Unicorn/Xr/Widgets/Features/Label.hpp"
+#include "Kros/XrUi/detail/Parts/IsoscelesTriangularPrism.hpp"
+#include "Kros/XrUi/Geolocation/Earth.hpp"
+#include "Kros/XrUi/Reference/Metric.hpp"
+#include "Kros/XrUi/Widgets/Features/Label.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -15,23 +15,23 @@ using namespace std::placeholders;
 using namespace boost::qvm;
 using namespace boost::units;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Aux::Geolocation;
+using namespace Kros::Aux::Geolocation;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Geolocation;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Sources;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Features;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::detail::Parts;
+using namespace Kros::XrUi::Geolocation;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Features;
 
-using namespace Unicorn::Sdk::Simulator::Mockups::Navigator;
+using namespace Kros::Sdk::Simulator::Mockups::Navigator;
 
 Compass::Compass(Earth *earth) :
 	Compass(earth, make_shared<Label>("Needle", "↑"))

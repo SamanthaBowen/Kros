@@ -2,14 +2,14 @@
 
 #include <boost/dynamic_bitset.hpp>
 
-#include "Unicorn/Xr/Widgets/Widget.hpp"
+#include "Kros/XrUi/Widgets/Widget.hpp"
 
 using namespace std;
 using namespace boost;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Styling::detail;
-using namespace Unicorn::Xr::Widgets;
+using namespace Kros::Utils;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Styling::detail;
+using namespace Kros::XrUi::Widgets;
 
 StylePseudoTagSwitchBase::StylePseudoTagSwitchBase(Widget *widget) :
 	mWidget(widget)

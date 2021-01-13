@@ -1,4 +1,4 @@
-#ifdef UNICORN_WITH_OPENVR
+#ifdef KROS_WITH_OPENVR
 
 #include "OpenvrTrackedEntity.hpp"
 
@@ -7,15 +7,15 @@
 #include "../OpenvrViewer.hpp"
 #include "OpenvrRenderModel.hpp"
 
-#include "Unicorn/Sdk/Simulator/Cursor.hpp"
+#include "Kros/Sdk/Simulator/Cursor.hpp"
 
 using namespace std;
 using namespace boost::qvm;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Sdk::Simulator;
-using namespace Unicorn::Sdk::Simulator::Viewers;
-using namespace Unicorn::Sdk::Simulator::Viewers::Openvr;
+using namespace Kros::Sdk::Simulator;
+using namespace Kros::Sdk::Simulator::Viewers;
+using namespace Kros::Sdk::Simulator::Viewers::Openvr;
 
 namespace
 {
@@ -122,4 +122,4 @@ vector<string> OpenvrTrackedEntity::GetComponentNames()
 	return componentNames;
 }
 
-#endif // #ifdef UNICORN_WITH_OPENVR
+#endif // #ifdef KROS_WITH_OPENVR

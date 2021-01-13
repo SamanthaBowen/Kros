@@ -1,8 +1,8 @@
 #include "Reply.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::X11::LowProtocol;
-using namespace Unicorn::Aux::X11::Protocol;
+using namespace Kros::Aux::X11::LowProtocol;
+using namespace Kros::Aux::X11::Protocol;
 
 Reply::Reply(const Client &client, const RawReply &reply) :
 	Response(client, reply)

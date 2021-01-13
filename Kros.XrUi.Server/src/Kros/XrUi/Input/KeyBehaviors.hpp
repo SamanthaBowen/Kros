@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Input_KeyBehavior
-#define Unicorn_Xr_Input_KeyBehavior
+#ifndef Kros_XrUi_Input_KeyBehavior
+#define Kros_XrUi_Input_KeyBehavior
 
 #include <tuple>
 
 #include "KeyLevelBehaviors.hpp"
 #include "BasicTextInputMethod.hpp"
 
-namespace Unicorn::Xr::Input
+namespace Kros::XrUi::Input
 {
 	//! \brief Represents the behavior of a keyboard key for the BasicTextInputMethod.
 	class KeyBehavior

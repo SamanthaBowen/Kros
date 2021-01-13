@@ -1,15 +1,15 @@
-#ifndef Unicorn_Xr_Gestures_detail_RelativeTouch_hpp
-#define Unicorn_Xr_Gestures_detail_RelativeTouch_hpp
+#ifndef Kros_XrUi_Gestures_detail_RelativeTouch_hpp
+#define Kros_XrUi_Gestures_detail_RelativeTouch_hpp
 
 #include <memory>
 
 #include <boost/signals2/connection.hpp>
 #include <boost/signals2/signal.hpp>
 
-#include "Unicorn/Xr/Geometry/Space.hpp"
-#include "Unicorn/Xr/Geometry/Sphere.hpp"
+#include "Kros/XrUi/Geometry/Space.hpp"
+#include "Kros/XrUi/Geometry/Sphere.hpp"
 
-namespace Unicorn::Xr::Gestures
+namespace Kros::XrUi::Gestures
 {
 	class Touch;
 

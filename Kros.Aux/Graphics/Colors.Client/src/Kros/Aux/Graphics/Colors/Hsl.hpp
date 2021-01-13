@@ -1,7 +1,7 @@
-#ifndef Unicorn_Aux_Graphics_Colors_Hsl_hpp
-#define Unicorn_Aux_Graphics_Colors_Hsl_hpp
+#ifndef Kros_Aux_Graphics_Colors_Hsl_hpp
+#define Kros_Aux_Graphics_Colors_Hsl_hpp
 
-namespace Unicorn::Aux::Graphics::Colors
+namespace Kros::Aux::Graphics::Colors
 {
 	/*!
 		\brief Represents a color space dependent color encoded as HSL (Hue, Saturation, and Lightness).

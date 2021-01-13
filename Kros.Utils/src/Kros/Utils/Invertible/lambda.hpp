@@ -1,10 +1,10 @@
-#ifndef Unicorn_Utils_Invertible_lambda_hpp
-#define Unicorn_Utils_Invertible_lambda_hpp
+#ifndef Kros_Utils_Invertible_lambda_hpp
+#define Kros_Utils_Invertible_lambda_hpp
 
 #include "chain_ops.hpp"
 #include "inverse.hpp"
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	namespace detail
 	{

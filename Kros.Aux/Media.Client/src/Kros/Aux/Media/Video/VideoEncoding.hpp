@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_Media_Video_VideoEncoding_hpp
-#define Unicorn_Aux_Media_Video_VideoEncoding_hpp
+#ifndef Kros_Aux_Media_Video_VideoEncoding_hpp
+#define Kros_Aux_Media_Video_VideoEncoding_hpp
 
-#include "Unicorn/Aux/Media/StreamEncoding.hpp"
+#include "Kros/Aux/Media/StreamEncoding.hpp"
 
-namespace Unicorn::Aux::Media::Video
+namespace Kros::Aux::Media::Video
 {
 	//! \brief Base class of StreamEncodings for video.
 	class VideoEncoding :

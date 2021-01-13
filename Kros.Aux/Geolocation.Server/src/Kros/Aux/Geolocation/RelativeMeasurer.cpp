@@ -1,7 +1,7 @@
 #include "RelativeMeasurer.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Geolocation;
+using namespace Kros::Aux::Geolocation;
 
 RelativeMeasurer::RelativeMeasurer(const shared_ptr<Measurer> &originMeasurer)
 {

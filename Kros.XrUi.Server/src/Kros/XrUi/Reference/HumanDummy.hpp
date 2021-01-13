@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_Reference_HumanDummy_hpp
-#define Unicorn_Xr_Reference_HumanDummy_hpp
+#ifndef Kros_XrUi_Reference_HumanDummy_hpp
+#define Kros_XrUi_Reference_HumanDummy_hpp
 
-#include "Unicorn/Xr/MovableEntity.hpp"
+#include "Kros/XrUi/MovableEntity.hpp"
 
-namespace Unicorn::Xr::Reference
+namespace Kros::XrUi::Reference
 {
 	//! \brief A movable Entity with a human model for testing purpose.
 	class HumanDummy :

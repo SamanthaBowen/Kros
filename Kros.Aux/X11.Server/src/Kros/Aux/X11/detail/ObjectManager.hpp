@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_X11_detail_ObjectManager_hpp
-#define Unicorn_Aux_X11_detail_ObjectManager_hpp
+#ifndef Kros_Aux_X11_detail_ObjectManager_hpp
+#define Kros_Aux_X11_detail_ObjectManager_hpp
 
 #include <unordered_map>
 
-namespace Unicorn::Aux::X11::detail
+namespace Kros::Aux::X11::detail
 {
 	template <typename Object>
 	class ObjectManager

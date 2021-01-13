@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_Input_detail_MultiInSignal_hpp
-#define Unicorn_Aux_Input_detail_MultiInSignal_hpp
+#ifndef Kros_Aux_Input_detail_MultiInSignal_hpp
+#define Kros_Aux_Input_detail_MultiInSignal_hpp
 
 #include <vector>
 
 #include "../Signal.hpp"
 
-namespace Unicorn::Aux::Input::detail
+namespace Kros::Aux::Input::detail
 {
 	template <typename T>
 	class MultiInSignal :

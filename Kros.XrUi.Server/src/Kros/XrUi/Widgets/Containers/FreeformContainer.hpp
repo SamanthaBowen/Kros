@@ -1,16 +1,16 @@
-#ifndef Unicorn_Xr_Widgets_Containers_FreeformContainer_hpp
-#define Unicorn_Xr_Widgets_Containers_FreeformContainer_hpp
+#ifndef Kros_XrUi_Widgets_Containers_FreeformContainer_hpp
+#define Kros_XrUi_Widgets_Containers_FreeformContainer_hpp
 
 #include <memory>
 #include <unordered_map>
 #include <boost/qvm/vec.hpp>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
-#include "Unicorn/Xr/Geometry/Box.hpp"
+#include "Kros/XrUi/Geometry/Box.hpp"
 
 #include "Container.hpp"
 
-namespace Unicorn::Xr::Widgets::Containers
+namespace Kros::XrUi::Widgets::Containers
 {
 	//! \brief Container with Widgets that can be placed arbitrarily by the programmer or, optionally, the user.
 	class FreeformContainer :

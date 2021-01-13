@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_Widgets_Features_TextLineField_hpp
-#define Unicorn_Xr_Widgets_Features_TextLineField_hpp
+#ifndef Kros_XrUi_Widgets_Features_TextLineField_hpp
+#define Kros_XrUi_Widgets_Features_TextLineField_hpp
 
 #include "TextField.hpp"
 
-namespace Unicorn::Xr::Widgets::Features
+namespace Kros::XrUi::Widgets::Features
 {
 	/*!
 		\brief A text box that binds to line of text that can write to the text if permitted.

@@ -1,20 +1,20 @@
-#ifndef Unicorn_Xr_Widgets_LayerPreview_hpp
-#define Unicorn_Xr_Widgets_LayerPreview_hpp
+#ifndef Kros_XrUi_Widgets_LayerPreview_hpp
+#define Kros_XrUi_Widgets_LayerPreview_hpp
 
 #include <memory>
-#include <Unicorn/Utils/registry.hpp>
+#include <Kros/Utils/registry.hpp>
 
-#include "Unicorn/Xr/Layer.hpp"
-#include "Unicorn/Xr/detail/Parts/Cube.hpp"
-#include "Unicorn/Xr/Styling/detail/OgreMaterial.hpp"
+#include "Kros/XrUi/Layer.hpp"
+#include "Kros/XrUi/detail/Parts/Cube.hpp"
+#include "Kros/XrUi/Styling/detail/OgreMaterial.hpp"
 #include "Widget.hpp"
 
-namespace Unicorn::Xr::Layers
+namespace Kros::XrUi::Layers
 {
 	class UiLayer;
 }
 
-namespace Unicorn::Xr::Widgets
+namespace Kros::XrUi::Widgets
 {
 	//! \brief A Widget that shows a preview of a Layer, confined to the bounds of the Widget.
 	class LayerPreview :
@@ -32,7 +32,7 @@ namespace Unicorn::Xr::Widgets
 			class ViewerInfo;
 
 			Aux::Media::Video::PixelImageEncoding mImageEncoding;
-			std::unique_ptr<Xr::detail::Parts::Cube> mCube;
+			std::unique_ptr<XrUi::detail::Parts::Cube> mCube;
 			std::shared_ptr<Layer> mLayer;
 			Utils::registry<Viewer *> mViewers;
 			std::unordered_map<const Viewer *, std::unique_ptr<ViewerInfo>> mViewerInfos;

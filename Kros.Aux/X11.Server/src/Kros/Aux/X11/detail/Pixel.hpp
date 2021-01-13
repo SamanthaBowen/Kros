@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_X11_detail_Pixel
-#define Unicorn_Aux_X11_detail_Pixel
+#ifndef Kros_Aux_X11_detail_Pixel
+#define Kros_Aux_X11_detail_Pixel
 
 #include "PixelMask.hpp"
 
-namespace Unicorn::Aux::X11::detail
+namespace Kros::Aux::X11::detail
 {
 	class Pixel
 	{

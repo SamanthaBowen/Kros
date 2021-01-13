@@ -1,10 +1,10 @@
-#ifndef Unicorn_Xr_Styling_LogicalBoxThickness_hpp
-#define Unicorn_Xr_Styling_LogicalBoxThickness_hpp
+#ifndef Kros_XrUi_Styling_LogicalBoxThickness_hpp
+#define Kros_XrUi_Styling_LogicalBoxThickness_hpp
 
-#include "Unicorn/Xr/Geometry/BoxThickness.hpp"
+#include "Kros/XrUi/Geometry/BoxThickness.hpp"
 #include "Flow.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	//! \brief Describes a thickness length for each side of a 3D box, but each side is specified logically rather than physically.
 	struct LogicalBoxThickness

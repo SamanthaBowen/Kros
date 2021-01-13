@@ -1,9 +1,9 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_ActivityIntent_hpp
-#define Unicorn_Sdk_Simulator_Mockups_ActivityIntent_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_ActivityIntent_hpp
+#define Kros_Sdk_Simulator_Mockups_ActivityIntent_hpp
 
 #include "ActivityResource.hpp"
 
-namespace Unicorn::Sdk::Simulator::Mockups
+namespace Kros::Sdk::Simulator::Mockups
 {
 	//! \brief Represents an Activity's intent, specifically including the resource to target.
 	class ActivityIntent

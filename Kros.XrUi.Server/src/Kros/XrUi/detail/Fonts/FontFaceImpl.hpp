@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_detail_Fonts_FontFaceImpl_hpp
-#define Unicorn_Xr_detail_Fonts_FontFaceImpl_hpp
+#ifndef Kros_XrUi_detail_Fonts_FontFaceImpl_hpp
+#define Kros_XrUi_detail_Fonts_FontFaceImpl_hpp
 
 #include <harfbuzz/hb.h>
 
@@ -8,7 +8,7 @@
 
 #include "FontFaceCollection.hpp"
 
-namespace Unicorn::Xr::detail::Fonts
+namespace Kros::XrUi::detail::Fonts
 {
 	struct FontFace::Impl
 	{

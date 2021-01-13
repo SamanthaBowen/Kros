@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Gestures_Grab_hpp
-#define Unicorn_Xr_Gestures_Grab_hpp
+#ifndef Kros_XrUi_Gestures_Grab_hpp
+#define Kros_XrUi_Gestures_Grab_hpp
 
 #include <boost/qvm/quat.hpp>
 #include <boost/qvm/vec.hpp>
@@ -7,11 +7,11 @@
 
 #include "Gesture.hpp"
 #include "GrabInfo.hpp"
-#include "Unicorn/Xr/Entity.hpp"
-#include "Unicorn/Xr/Pose.hpp"
-#include "Unicorn/Xr/Geometry/Sphere.hpp"
+#include "Kros/XrUi/Entity.hpp"
+#include "Kros/XrUi/Pose.hpp"
+#include "Kros/XrUi/Geometry/Sphere.hpp"
 
-namespace Unicorn::Xr::Gestures
+namespace Kros::XrUi::Gestures
 {
 	class RelativeGrab;
 
@@ -75,7 +75,7 @@ namespace Unicorn::Xr::Gestures
 
 #include "RelativeGrab.hpp"
 
-namespace Unicorn::Xr::Gestures
+namespace Kros::XrUi::Gestures
 {
 	template <typename Handler>
 	boost::signals2::connection Grab::AddInfoChangedHandler

@@ -1,12 +1,12 @@
-#ifndef Unicorn_Core_Expressive_Common_Standard_Math_hpp
-#define Unicorn_Core_Expressive_Common_Standard_Math_hpp
+#ifndef Kros_Core_Expressive_Common_Standard_Math_hpp
+#define Kros_Core_Expressive_Common_Standard_Math_hpp
 
 #include <memory>
 
 #include "detail/DeclarationMacros.hpp"
 #include "Standard.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

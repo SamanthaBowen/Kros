@@ -2,8 +2,8 @@
 
 #include "Originals/gl_core/Label.hpp"
 
-using namespace Unicorn::Aux::Graphics::OpenGl;
-using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+using namespace Kros::Aux::Graphics::OpenGl;
+using namespace Kros::Aux::Graphics::OpenGl::detail;
 
 void IdentifiedObject::GetLabel(GLsizei bufSize, GLsizei *length, char *label)
 {

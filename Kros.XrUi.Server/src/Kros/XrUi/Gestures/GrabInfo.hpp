@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Gestures_GrabInfo_hpp
-#define Unicorn_Xr_Gestures_GrabInfo_hpp
+#ifndef Kros_XrUi_Gestures_GrabInfo_hpp
+#define Kros_XrUi_Gestures_GrabInfo_hpp
 
 #include <boost/qvm/quat.hpp>
 
-#include "Unicorn/Xr/Pose.hpp"
-#include "Unicorn/Xr/Geometry/Sphere.hpp"
+#include "Kros/XrUi/Pose.hpp"
+#include "Kros/XrUi/Geometry/Sphere.hpp"
 
-namespace Unicorn::Xr::Gestures
+namespace Kros::XrUi::Gestures
 {
 	//! \brief Describes a grab state with a sphere and orientation.
 	class GrabInfo

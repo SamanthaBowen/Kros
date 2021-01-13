@@ -4,8 +4,8 @@
 
 using namespace std;
 using namespace boost::locale::conv;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::X11;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::X11;
 
 latin1::latin1(const utf8 &u8) :
 	mData(from_utf(static_cast<const string &>(u8), "Latin1", stop))

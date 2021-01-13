@@ -1,12 +1,12 @@
 // This pre-guard include avoids compile errors.
 #include "Activity.hpp"
 
-#ifndef Unicorn_Core_Session_hpp
-#define Unicorn_Core_Session_hpp
+#ifndef Kros_Core_Session_hpp
+#define Kros_Core_Session_hpp
 
 #include <memory>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Gestures_Push_hpp
-#define Unicorn_Xr_Gestures_Push_hpp
+#ifndef Kros_XrUi_Gestures_Push_hpp
+#define Kros_XrUi_Gestures_Push_hpp
 
 #include <boost/signals2/signal.hpp>
 
 #include "Gesture.hpp"
 #include "PushInfo.hpp"
 
-namespace Unicorn::Xr::Gestures
+namespace Kros::XrUi::Gestures
 {
 	class RelativePush;
 
@@ -62,7 +62,7 @@ namespace Unicorn::Xr::Gestures
 
 #include "RelativePush.hpp"
 
-namespace Unicorn::Xr::Gestures
+namespace Kros::XrUi::Gestures
 {
 	template <typename Handler>
 	boost::signals2::connection Push::AddInfoChangedHandler(const Geometry::Space &base, Handler &&handler)

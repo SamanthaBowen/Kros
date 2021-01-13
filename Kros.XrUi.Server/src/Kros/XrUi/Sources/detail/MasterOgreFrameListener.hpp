@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Widgets_Sources_detail_MasterOgreFrameListener_hpp
-#define Unicorn_Xr_Widgets_Sources_detail_MasterOgreFrameListener_hpp
+#ifndef Kros_XrUi_Widgets_Sources_detail_MasterOgreFrameListener_hpp
+#define Kros_XrUi_Widgets_Sources_detail_MasterOgreFrameListener_hpp
 
 #include <memory>
 #include <unordered_set>
@@ -7,7 +7,7 @@
 #include <OgreFrameListener.h>
 #include <OgreRoot.h>
 
-namespace Unicorn::Xr::Sources
+namespace Kros::XrUi::Sources
 {
 	template <typename T>
 	class FramePolledPropertySource;

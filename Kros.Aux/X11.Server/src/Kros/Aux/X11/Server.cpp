@@ -41,10 +41,10 @@
 using namespace std;
 using namespace std::chrono;
 
-using namespace Unicorn::Aux::X11;
-using namespace Unicorn::Aux::X11::detail;
-using namespace Unicorn::Aux::X11::Protocol;
-using namespace Unicorn::Aux::X11::LowProtocol;
+using namespace Kros::Aux::X11;
+using namespace Kros::Aux::X11::detail;
+using namespace Kros::Aux::X11::Protocol;
+using namespace Kros::Aux::X11::LowProtocol;
 
 Server::Server() :
 	mResourceManager(this)
@@ -363,7 +363,7 @@ unique_ptr<Response> Server::Deserialize(Client &client, const RawResponsePtr &r
 	else if (auto event = get_if<unique_ptr<RawEvent>>(&response))
 		return Deserialize(client, **event);
 	else
-		throw logic_error("Internal Unicorn Error");
+		throw logic_error("Internal Kros Error");
 }
 
 unique_ptr<Response> Server::Deserialize
@@ -379,7 +379,7 @@ unique_ptr<Response> Server::Deserialize
 	else if (auto event = get_if<unique_ptr<RawEvent>>(&response))
 		return Deserialize(client, **event);
 	else
-		throw logic_error("Internal Unicorn Error");
+		throw logic_error("Internal Kros Error");
 }
 
 unique_ptr<Reply> Server::Deserialize(Client &client, const RawReply &reply)

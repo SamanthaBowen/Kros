@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_X11_Point_hpp
-#define Unicorn_Aux_X11_Point_hpp
+#ifndef Kros_Aux_X11_Point_hpp
+#define Kros_Aux_X11_Point_hpp
 
 #include <cstdint>
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	/*
 		X11 Format

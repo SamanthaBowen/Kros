@@ -1,10 +1,10 @@
 #include "MinorOpcode.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux;
-using namespace Unicorn::Aux::X11;
-using namespace Unicorn::Aux::X11::Protocol;
-using namespace Unicorn::Aux::X11::Protocol::Xkb;
+using namespace Kros::Aux;
+using namespace Kros::Aux::X11;
+using namespace Kros::Aux::X11::Protocol;
+using namespace Kros::Aux::X11::Protocol::Xkb;
 
 string Xkb::to_string(MinorOpcode obj)
 {

@@ -1,7 +1,7 @@
-#ifndef Unicorn_Core_Expressive_Common_Standard_Misc_hpp
-#define Unicorn_Core_Expressive_Common_Standard_Misc_hpp
+#ifndef Kros_Core_Expressive_Common_Standard_Misc_hpp
+#define Kros_Core_Expressive_Common_Standard_Misc_hpp
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

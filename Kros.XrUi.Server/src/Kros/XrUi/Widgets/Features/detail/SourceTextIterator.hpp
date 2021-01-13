@@ -1,16 +1,16 @@
-#ifndef Unicorn_Xr_Widgets_Features_detail_SourceTextIterator_hpp
-#define Unicorn_Xr_Widgets_Features_detail_SourceTextIterator_hpp
+#ifndef Kros_XrUi_Widgets_Features_detail_SourceTextIterator_hpp
+#define Kros_XrUi_Widgets_Features_detail_SourceTextIterator_hpp
 
 #include <memory>
 #include <boost/signals2/connection.hpp>
 
-#include <Unicorn/Utils/Text/segment_type.hpp>
+#include <Kros/Utils/Text/segment_type.hpp>
 
-#include "Unicorn/Xr/Sources/Source.hpp"
+#include "Kros/XrUi/Sources/Source.hpp"
 
-namespace Unicorn
+namespace Kros
 {
-namespace Xr
+namespace XrUi
 {
 namespace Widgets
 {

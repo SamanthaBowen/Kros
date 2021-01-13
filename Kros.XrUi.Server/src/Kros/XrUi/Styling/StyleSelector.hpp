@@ -1,22 +1,22 @@
-#ifndef Unicorn_Xr_Styling_StyleSelector_hpp
-#define Unicorn_Xr_Styling_StyleSelector_hpp
+#ifndef Kros_XrUi_Styling_StyleSelector_hpp
+#define Kros_XrUi_Styling_StyleSelector_hpp
 
 #include <typeindex>
 #include <unordered_set>
 #include <unordered_map>
 
-#include <Unicorn/Utils/Hash/hash.hpp>
-#include <Unicorn/Utils/Pointers/value_ptr.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Pointers/value_ptr.hpp>
 
 #include "StyleTag.hpp"
 #include "StylePseudoTag.hpp"
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	class StylableEntity;
 }
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	class StyleSelector;
 
@@ -147,16 +147,16 @@ namespace Unicorn::Xr::Styling
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Xr::Styling::detail::SimpleStyleSelector>
+	struct hash<Kros::XrUi::Styling::detail::SimpleStyleSelector>
 	{
-		size_t operator ()(const Unicorn::Xr::Styling::detail::SimpleStyleSelector &obj) const
+		size_t operator ()(const Kros::XrUi::Styling::detail::SimpleStyleSelector &obj) const
 		{
 			return obj.hash_code();
 		}
 	};
 }
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	/*!
 		\brief A condition that a StylableEntity must meet for the associated StyleBlock to apply.
@@ -323,9 +323,9 @@ namespace Unicorn::Xr::Styling
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Xr::Styling::StyleSelector>
+	struct hash<Kros::XrUi::Styling::StyleSelector>
 	{
-		size_t operator ()(const Unicorn::Xr::Styling::StyleSelector &obj) const
+		size_t operator ()(const Kros::XrUi::Styling::StyleSelector &obj) const
 		{
 			return obj.hash_code();
 		}

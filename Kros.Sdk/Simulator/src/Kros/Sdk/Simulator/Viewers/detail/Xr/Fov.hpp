@@ -5,7 +5,7 @@
 #include <boost/units/systems/si/plane_angle.hpp>
 #include <openxr/openxr.h>
 
-#include <Unicorn/Utils/Geometry/Fov.hpp>
+#include <Kros/Utils/Geometry/Fov.hpp>
 
 namespace Xr
 {
@@ -18,7 +18,7 @@ namespace Xr
 			constexpr Fov(XrFovf internal);
 
 			constexpr operator XrFovf() const;
-			constexpr operator Unicorn::Utils::Geometry::Fov() const;
+			constexpr operator Kros::Utils::Geometry::Fov() const;
 
 			constexpr Angle GetLeft() const;
 			constexpr Angle GetRight() const;
@@ -38,9 +38,9 @@ namespace Xr
 		return mInternal;
 	}
 
-	inline constexpr Fov::operator Unicorn::Utils::Geometry::Fov() const
+	inline constexpr Fov::operator Kros::Utils::Geometry::Fov() const
 	{
-		Unicorn::Utils::Geometry::Fov result;
+		Kros::Utils::Geometry::Fov result;
 
 		result.Left = GetLeft();
 		result.Right = GetRight();

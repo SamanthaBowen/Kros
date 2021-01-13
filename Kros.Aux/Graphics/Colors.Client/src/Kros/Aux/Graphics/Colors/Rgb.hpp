@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_Graphics_Colors_Rgb_hpp
-#define Unicorn_Aux_Graphics_Colors_Rgb_hpp
+#ifndef Kros_Aux_Graphics_Colors_Rgb_hpp
+#define Kros_Aux_Graphics_Colors_Rgb_hpp
 
 #include "detail/channel_traits.hpp"
 
-namespace Unicorn::Aux::Graphics::Colors
+namespace Kros::Aux::Graphics::Colors
 {
 	/*!
 		\brief Represents a color space dependent color encoded as RGB (Red, Green, and Blue).

@@ -1,12 +1,12 @@
-#ifndef Unicorn_Aux_Input_ComponentInfo_hpp
-#define Unicorn_Aux_Input_ComponentInfo_hpp
+#ifndef Kros_Aux_Input_ComponentInfo_hpp
+#define Kros_Aux_Input_ComponentInfo_hpp
 
 #include <optional>
 
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 #include <OISKeyboard.h>
 
-namespace Unicorn::Aux::Input
+namespace Kros::Aux::Input
 {
 	// TODO: Move HidUsagePage and HidUsage to Aux.Hid?
 

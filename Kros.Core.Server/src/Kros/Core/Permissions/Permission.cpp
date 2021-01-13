@@ -3,7 +3,7 @@
 #include "RootPermission.hpp"
 
 using namespace std;
-using namespace Unicorn::Core::Permissions;
+using namespace Kros::Core::Permissions;
 
 bool Permission::ImpliedBy(const Permission &other) const
 {

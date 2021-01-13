@@ -3,23 +3,23 @@
 #include <cstdio>
 #include <FreeImagePlus.h>
 
-#include <Unicorn/Utils/array_view.hpp>
-#include <Unicorn/Utils/Geometry/BoostExtension/qvm_units.hpp>
+#include <Kros/Utils/array_view.hpp>
+#include <Kros/Utils/Geometry/BoostExtension/qvm_units.hpp>
 
-#include <Unicorn/Aux/Graphics/Colors/IccTransform.hpp>
+#include <Kros/Aux/Graphics/Colors/IccTransform.hpp>
 
-#include "Unicorn/Xr/Reference/Metric.hpp"
+#include "Kros/XrUi/Reference/Metric.hpp"
 
 using namespace std;
 using namespace boost::qvm;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Kros::Aux::Graphics::Colors;
 
-using namespace Unicorn::Xr::Graphics;
-using namespace Unicorn::Xr::Graphics::detail;
-using namespace Unicorn::Xr::Reference;
+using namespace Kros::XrUi::Graphics;
+using namespace Kros::XrUi::Graphics::detail;
+using namespace Kros::XrUi::Reference;
 
 namespace
 {

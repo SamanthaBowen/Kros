@@ -4,7 +4,7 @@
 #include <cerrno>
 
 using namespace std;
-using namespace Unicorn::Utils::Posix;
+using namespace Kros::Utils::Posix;
 
 errc detail::GetCurrentErrorValue()
 {

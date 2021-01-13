@@ -5,17 +5,17 @@
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Geometry;
-using namespace Unicorn::Aux::Media;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Geometry;
+using namespace Kros::Aux::Media;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
 
 struct LayerViewImage::Impl
 {
 	shared_ptr<Ogre::GL3PlusTexture> Texture;
-	Xr::Pose Pose;
+	XrUi::Pose Pose;
 	Fov Fov;
 	quantity<si::length> ApproximateDepth;
 	vec<size_t, 2> Resolution;
@@ -23,7 +23,7 @@ struct LayerViewImage::Impl
 	Impl
 	(
 		shared_ptr<Ogre::GL3PlusTexture> texture,
-		Xr::Pose pose, const struct Fov &fov, quantity<si::length> approximateDepth, vec<size_t, 2> resolution
+		XrUi::Pose pose, const struct Fov &fov, quantity<si::length> approximateDepth, vec<size_t, 2> resolution
 	) :
 		Texture(move(texture)),
 		Pose(pose),
@@ -33,7 +33,7 @@ struct LayerViewImage::Impl
 	{
 	}
 
-	Impl(shared_ptr<Ogre::GL3PlusTexture> texture, Xr::Pose pose, const struct Fov &fov, quantity<si::length> approximateDepth) :
+	Impl(shared_ptr<Ogre::GL3PlusTexture> texture, XrUi::Pose pose, const struct Fov &fov, quantity<si::length> approximateDepth) :
 		Texture(move(texture)),
 		Pose(pose),
 		Fov(fov),
@@ -119,7 +119,7 @@ vec<size_t, 2> LayerViewImage::GetResolution() const
 
 Video::PixelImageEncoding LayerViewImage::GetEncoding() const
 {
-	return ToUnicorn(mImpl->Texture->getFormat());
+	return ToKros(mImpl->Texture->getFormat());
 }
 
 std::shared_ptr<Ogre::GL3PlusTexture> LayerViewImage::GetTexture() const

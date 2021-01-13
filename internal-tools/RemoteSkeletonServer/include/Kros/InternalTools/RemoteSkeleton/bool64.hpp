@@ -1,7 +1,7 @@
-#ifndef Unicorn_InternalTools_RemoteSkeleton_bool64_hpp
-#define Unicorn_InternalTools_RemoteSkeleton_bool64_hpp
+#ifndef Kros_InternalTools_RemoteSkeleton_bool64_hpp
+#define Kros_InternalTools_RemoteSkeleton_bool64_hpp
 
-namespace Unicorn::InternalTools::RemoteSkeleton
+namespace Kros::InternalTools::RemoteSkeleton
 {
 	// TODO: Move to Utils::Layout?
 	class bool64

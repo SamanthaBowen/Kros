@@ -1,11 +1,11 @@
 #include "Gesture.hpp"
 
-#include "Unicorn/Xr/Entity.hpp"
+#include "Kros/XrUi/Entity.hpp"
 
 using namespace std;
 using namespace boost::signals2;
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Gestures;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Gestures;
 
 Gesture::TargetInfo::TargetInfo(scoped_connection effectiveIsPresentedChangedConnection, scoped_connection destroyedConnection) :
 	EffectiveIsPresentedChangedConnection(move(effectiveIsPresentedChangedConnection)),

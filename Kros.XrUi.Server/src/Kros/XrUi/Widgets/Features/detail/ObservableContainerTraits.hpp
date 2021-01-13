@@ -1,10 +1,10 @@
-#ifndef Unicorn_Xr_Widgets_Features_detail_ObservableContainerTraits_hpp
-#define Unicorn_Xr_Widgets_Features_detail_ObservableContainerTraits_hpp
+#ifndef Kros_XrUi_Widgets_Features_detail_ObservableContainerTraits_hpp
+#define Kros_XrUi_Widgets_Features_detail_ObservableContainerTraits_hpp
 
-#include <Unicorn/Utils/ObservableContainers/observable_associative_container.hpp>
-#include <Unicorn/Utils/ObservableContainers/observable_sequence_container.hpp>
+#include <Kros/Utils/ObservableContainers/observable_associative_container.hpp>
+#include <Kros/Utils/ObservableContainers/observable_sequence_container.hpp>
 
-namespace Unicorn::Xr::Widgets::Features::detail
+namespace Kros::XrUi::Widgets::Features::detail
 {
 	template <typename Container, typename Enable = void>
 	struct ObservableContainerTraits

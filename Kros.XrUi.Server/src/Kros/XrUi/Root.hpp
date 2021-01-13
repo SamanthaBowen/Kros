@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Root_hpp
-#define Unicorn_Xr_Root_hpp
+#ifndef Kros_XrUi_Root_hpp
+#define Kros_XrUi_Root_hpp
 
 #include "StylableEntity.hpp"
 #include "detail/Theme.hpp"
@@ -9,7 +9,7 @@ namespace Ogre
 	class SceneNode;
 }
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	namespace Layers
 	{
@@ -27,7 +27,7 @@ namespace Unicorn::Xr
 	class Root :
 		public StylableEntity
 	{
-		friend Xr::Entity;
+		friend XrUi::Entity;
 		friend Layers::UiLayer;
 		friend Widgets::LayerPreview;
 

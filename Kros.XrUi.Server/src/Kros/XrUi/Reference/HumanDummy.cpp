@@ -13,10 +13,10 @@
 
 using namespace std;
 using namespace boost::qvm;
-using namespace Unicorn::Utils;
+using namespace Kros::Utils;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Reference;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Reference;
 
 HumanDummy::HumanDummy() :
 	MovableEntity("Human Dummy")

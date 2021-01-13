@@ -1,8 +1,8 @@
-#ifdef UNICORN_WITH_OPENVR
+#ifdef KROS_WITH_OPENVR
 
 #include "OpenvrRenderModel.hpp"
 
-#include <Unicorn/Utils/Math/Constants.hpp>
+#include <Kros/Utils/Math/Constants.hpp>
 
 #include <openvr.h>
 
@@ -26,18 +26,18 @@
 #include "OpenvrTrackedEntity.hpp"
 #include "OpenvrController.hpp"
 
-#include "Unicorn/Xr/detail/Theme.hpp"
-#include "Unicorn/Xr/Widgets/Features/Label.hpp"
+#include "Kros/XrUi/detail/Theme.hpp"
+#include "Kros/XrUi/Widgets/Features/Label.hpp"
 
 using namespace std;
 using namespace boost::qvm;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Math;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Math;
 
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::Widgets::Features;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::Widgets::Features;
 
-using namespace Unicorn::Sdk::Simulator::Viewers::Openvr;
+using namespace Kros::Sdk::Simulator::Viewers::Openvr;
 
 namespace
 {
@@ -372,4 +372,4 @@ locked_ptr<Ogre::SceneNode> OpenvrRenderModel::GetOgreInnerSceneNode()
 	return locked_ptr(GetSceneNode(), mOgreInner);
 }
 
-#endif // #ifdef UNICORN_WITH_OPENVR
+#endif // #ifdef KROS_WITH_OPENVR

@@ -1,12 +1,12 @@
 #include "RobotSword.hpp"
 
-#include "Unicorn/Sdk/Simulator/detail/MaterialConverter.hpp"
+#include "Kros/Sdk/Simulator/detail/MaterialConverter.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Graphics::Colors;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Sdk::Simulator::detail;
-using namespace Unicorn::Sdk::Simulator::Mockups::VrGame;
+using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::Sdk::Simulator::detail;
+using namespace Kros::Sdk::Simulator::Mockups::VrGame;
 
 RobotSword::RobotSword(World *world) :
 	Sword(world, "Sword Robot.mesh")

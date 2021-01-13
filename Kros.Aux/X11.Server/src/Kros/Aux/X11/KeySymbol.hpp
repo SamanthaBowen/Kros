@@ -1,7 +1,7 @@
-#ifndef Unicorn_Aux_X11_KeySymbol_hpp
-#define Unicorn_Aux_X11_KeySymbol_hpp
+#ifndef Kros_Aux_X11_KeySymbol_hpp
+#define Kros_Aux_X11_KeySymbol_hpp
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	enum class KeySymbolCategory :
 		uint8_t
@@ -133,7 +133,7 @@ namespace Unicorn::Aux::X11
 			case KeySymbolCategory::Unicode:
 				return char32_t(mValue - 0x01'000000);
 			case KeySymbolCategory::Legacy:
-				throw std::logic_error("Maybe Internal Unicorn Error: No support yet for converting Legacy Symbols to Unicode codepoints.");
+				throw std::logic_error("Maybe Internal Kros Error: No support yet for converting Legacy Symbols to Unicode codepoints.");
 			default:
 				throw std::logic_error("Does not have an associated Unicode codepoint.");
 		}

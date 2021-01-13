@@ -1,14 +1,14 @@
-#ifndef Unicorn_Core_Native_NativeModule_hpp
-#define Unicorn_Core_Native_NativeModule_hpp
+#ifndef Kros_Core_Native_NativeModule_hpp
+#define Kros_Core_Native_NativeModule_hpp
 
 #include <config.hpp>
 
 #include <boost/uuid/nil_generator.hpp>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
-#include "Unicorn/Core/Module.hpp"
+#include "Kros/Core/Module.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

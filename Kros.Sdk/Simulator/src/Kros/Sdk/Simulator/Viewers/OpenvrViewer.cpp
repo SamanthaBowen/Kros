@@ -1,4 +1,4 @@
-#ifdef UNICORN_WITH_OPENVR
+#ifdef KROS_WITH_OPENVR
 
 #include "OpenvrViewer.hpp"
 
@@ -16,43 +16,43 @@
 
 #include <openvr.h>
 
-#include <Unicorn/Utils/Math/Constants.hpp>
+#include <Kros/Utils/Math/Constants.hpp>
 
-#include <Unicorn/Xr/Light.hpp>
-#include <Unicorn/Xr/Input/SkeletonOverlays/SkeletonOverlay.hpp>
-#include <Unicorn/Xr/Reference/HumanScale.hpp>
-#include <Unicorn/Xr/Reference/Metric.hpp>
-#include <Unicorn/Xr/Widgets/TextCaret.hpp>
+#include <Kros/XrUi/Light.hpp>
+#include <Kros/XrUi/Input/SkeletonOverlays/SkeletonOverlay.hpp>
+#include <Kros/XrUi/Reference/HumanScale.hpp>
+#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Widgets/TextCaret.hpp>
 
 #include "Openvr/Convert.hpp"
 #include "Openvr/OpenvrTrackedEntity.hpp"
 #include "Openvr/OpenvrController.hpp"
 #include "Openvr/OpenvrTrackingReference.hpp"
 
-#include "Unicorn/Sdk/Simulator/Viewers/ArCamera.hpp"
-#include "Unicorn/Sdk/Simulator/Viewers/detail/HandGestureController.hpp"
+#include "Kros/Sdk/Simulator/Viewers/ArCamera.hpp"
+#include "Kros/Sdk/Simulator/Viewers/detail/HandGestureController.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
 
-using namespace Unicorn::Utils::Math;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Math;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Aux::Media::Video;
+using namespace Kros::Aux::Media::Video;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geolocation;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Input::SkeletonOverlays;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Features;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geolocation;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Input::SkeletonOverlays;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Features;
 
-using namespace Unicorn::Sdk::Simulator;
-using namespace Unicorn::Sdk::Simulator::Viewers;
-using namespace Unicorn::Sdk::Simulator::Viewers::detail;
-using namespace Unicorn::Sdk::Simulator::Viewers::Openvr;
+using namespace Kros::Sdk::Simulator;
+using namespace Kros::Sdk::Simulator::Viewers;
+using namespace Kros::Sdk::Simulator::Viewers::detail;
+using namespace Kros::Sdk::Simulator::Viewers::Openvr;
 
 namespace
 {
@@ -340,7 +340,7 @@ void OpenvrViewer::Update()
 					else
 					{
 						lastControllerPosition = trackedEntity->GetPosition();
-						//trackedEntity->GetDebugLabel()->SetValue(u8"Unicorn XR ÿΔא");
+						//trackedEntity->GetDebugLabel()->SetValue(u8"Kros XR ÿΔא");
 					}
 				}
 				break;
@@ -443,4 +443,4 @@ void OpenvrViewer::HandleOpenvrEvent(const vr::VREvent_t &event)
 	}
 }
 
-#endif // #ifdef UNICORN_WITH_OPENVR
+#endif // #ifdef KROS_WITH_OPENVR

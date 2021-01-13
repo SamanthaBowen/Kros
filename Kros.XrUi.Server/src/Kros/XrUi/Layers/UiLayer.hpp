@@ -1,15 +1,15 @@
-#ifndef Unicorn_Xr_Layers_UiLayer_hpp
-#define Unicorn_Xr_Layers_UiLayer_hpp
+#ifndef Kros_XrUi_Layers_UiLayer_hpp
+#define Kros_XrUi_Layers_UiLayer_hpp
 
-#include <Unicorn/Aux/Media/Video/PixelImageEncoding.hpp>
-#include "Unicorn/Xr/Layer.hpp"
+#include <Kros/Aux/Media/Video/PixelImageEncoding.hpp>
+#include "Kros/XrUi/Layer.hpp"
 
-namespace Unicorn::Xr::Widgets
+namespace Kros::XrUi::Widgets
 {
 	class LayerPreview;
 }
 
-namespace Unicorn::Xr::Layers
+namespace Kros::XrUi::Layers
 {
 	//! \brief A virtual reality (VR) Layer where the user interface Entities are visible.
 	class UiLayer :

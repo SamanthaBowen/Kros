@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Input_InputMethod_hpp
-#define Unicorn_Aux_Input_InputMethod_hpp
+#ifndef Kros_Aux_Input_InputMethod_hpp
+#define Kros_Aux_Input_InputMethod_hpp
 
 #include <any>
 #include <optional>
@@ -7,12 +7,12 @@
 
 #include <boost/range/adaptor/map.hpp>
 
-#include <Unicorn/Utils/Casts.hpp>
+#include <Kros/Utils/Casts.hpp>
 
 #include "Action.hpp"
 #include "SimpleSignal.hpp"
 
-namespace Unicorn::Aux::Input
+namespace Kros::Aux::Input
 {
 	/*!
 		\brief Represents a usage method with inputs and output that can be addressed by Actions.

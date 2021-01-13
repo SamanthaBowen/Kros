@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_Query_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_Query_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_Query_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_Query_hpp
 
 #ifndef GL_GLEXT_PROTOTYPES
 #define GL_GLEXT_PROTOTYPES
@@ -12,7 +12,7 @@
 #include "../IdentifiedObject.hpp"
 #include "../BufferObjects/BufferObject.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

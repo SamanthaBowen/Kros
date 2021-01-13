@@ -1,11 +1,11 @@
-#ifndef Unicorn_InternalTools_RemoteSkeleton_Hand_hpp
-#define Unicorn_InternalTools_RemoteSkeleton_Hand_hpp
+#ifndef Kros_InternalTools_RemoteSkeleton_Hand_hpp
+#define Kros_InternalTools_RemoteSkeleton_Hand_hpp
 
 #include "Pose.hpp"
 #include "Thumb.hpp"
 #include "Finger.hpp"
 
-namespace Unicorn::InternalTools::RemoteSkeleton
+namespace Kros::InternalTools::RemoteSkeleton
 {
 	struct Hand
 	{

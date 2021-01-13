@@ -1,10 +1,10 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_Orbiting_Orbit_hpp
-#define Unicorn_Sdk_Simulator_Mockups_Orbiting_Orbit_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_Orbiting_Orbit_hpp
+#define Kros_Sdk_Simulator_Mockups_Orbiting_Orbit_hpp
 
-#include <Unicorn/Xr/Entity.hpp>
-#include <Unicorn/Xr/SpatialAnchor.hpp>
+#include <Kros/XrUi/Entity.hpp>
+#include <Kros/XrUi/SpatialAnchor.hpp>
 
-namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
+namespace Kros::Sdk::Simulator::Mockups::Orbiting
 {
 	class OrbitHandle;
 	class OrbitTrack;
@@ -12,40 +12,40 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 
 	//! \brief Orbit system intended for mounting a Station in a way that it can orbit around the user.
 	class Orbit :
-		public Xr::Entity
+		public XrUi::Entity
 	{
 		friend OrbitHandle;
 
 		public:
-			Orbit(Xr::Geometry::Space worldSpace, Xr::Geometry::Space viewerSpace);
-			Orbit(Xr::Geometry::Space worldSpace, Xr::Geometry::Space viewerSpace, Xr::Geometry::Length radius);
+			Orbit(XrUi::Geometry::Space worldSpace, XrUi::Geometry::Space viewerSpace);
+			Orbit(XrUi::Geometry::Space worldSpace, XrUi::Geometry::Space viewerSpace, XrUi::Geometry::Length radius);
 			virtual ~Orbit();
 
-			Xr::Geometry::Length GetRadius() const;
+			XrUi::Geometry::Length GetRadius() const;
 
-			void SetWorldSpace(Xr::Geometry::Space worldSpace);
-			void SetViewerSpace(Xr::Geometry::Space viewerSpace);
+			void SetWorldSpace(XrUi::Geometry::Space worldSpace);
+			void SetViewerSpace(XrUi::Geometry::Space viewerSpace);
 
 			void SetMountedEntity(Entity *entity);
 			void SetMountedEntity(std::shared_ptr<Entity> entity);
 
 			void SetIsHandleEnabled(bool isHandleEnabled);
 		private:
-			Xr::Geometry::Length mRadius;
+			XrUi::Geometry::Length mRadius;
 
 			uint16_t mHandleGrabCount;
 
-			std::unique_ptr<Xr::SpatialAnchor> mTrackWorldXzAnchor;
+			std::unique_ptr<XrUi::SpatialAnchor> mTrackWorldXzAnchor;
 			OrbitTrack *mTrackWorldXz;
-			std::unique_ptr<Xr::SpatialAnchor> mTrackViewerXzAnchor;
+			std::unique_ptr<XrUi::SpatialAnchor> mTrackViewerXzAnchor;
 			OrbitTrack *mTrackViewerXz;
-			std::unique_ptr<Xr::SpatialAnchor> mTrackViewerYzAnchor;
+			std::unique_ptr<XrUi::SpatialAnchor> mTrackViewerYzAnchor;
 			OrbitTrack *mTrackViewerYz;
-			std::unique_ptr<Xr::SpatialAnchor> mHandleAnchor;
+			std::unique_ptr<XrUi::SpatialAnchor> mHandleAnchor;
 			OrbitHandle *mHandle;
 			std::unique_ptr<OrbitMount> mMount;
 
-			void SetRadius(Xr::Geometry::Length radius);
+			void SetRadius(XrUi::Geometry::Length radius);
 			void AddHandleGrab();
 			void RemoveHandleGrab();
 	};

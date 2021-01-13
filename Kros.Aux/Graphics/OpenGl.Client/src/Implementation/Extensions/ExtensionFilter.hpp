@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_ExtensionFilter_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_ExtensionFilter_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_ExtensionFilter_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_ExtensionFilter_hpp
 
 #include <optional>
 #include <string>
@@ -8,7 +8,7 @@
 
 #include "Extension.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

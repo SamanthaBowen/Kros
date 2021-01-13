@@ -1,12 +1,12 @@
-#ifndef Unicorn_Utils_Text_detail_any_text_iterator_impl_hpp
-#define Unicorn_Utils_Text_detail_any_text_iterator_impl_hpp
+#ifndef Kros_Utils_Text_detail_any_text_iterator_impl_hpp
+#define Kros_Utils_Text_detail_any_text_iterator_impl_hpp
 
-#include "Unicorn/Utils/cloneable.hpp"
-#include "Unicorn/Utils/equatable.hpp"
-#include "Unicorn/Utils/Text/any_text.hpp"
-#include "Unicorn/Utils/Text/segment_type.hpp"
+#include "Kros/Utils/cloneable.hpp"
+#include "Kros/Utils/equatable.hpp"
+#include "Kros/Utils/Text/any_text.hpp"
+#include "Kros/Utils/Text/segment_type.hpp"
 
-namespace Unicorn::Utils::Text::detail
+namespace Kros::Utils::Text::detail
 {
 	class any_text_iterator_impl :
 		public cloneable<any_text_iterator_impl>, public equatable<any_text_iterator_impl>

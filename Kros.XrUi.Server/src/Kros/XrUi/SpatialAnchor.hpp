@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_SpatialAnchor_hpp
-#define Unicorn_Xr_SpatialAnchor_hpp
+#ifndef Kros_XrUi_SpatialAnchor_hpp
+#define Kros_XrUi_SpatialAnchor_hpp
 
 #include <boost/signals2/connection.hpp>
 
 #include "Entity.hpp"
 #include "Geometry/Space.hpp"
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	//! \brief Holds an inner entity and moves based on the given Spaces to use as anchors.
 	class SpatialAnchor :

@@ -1,11 +1,11 @@
-#ifndef Unicorn_Utils_ObservableContainers_observable_vector_hpp
-#define Unicorn_Utils_ObservableContainers_observable_vector_hpp
+#ifndef Kros_Utils_ObservableContainers_observable_vector_hpp
+#define Kros_Utils_ObservableContainers_observable_vector_hpp
 
 #include <vector>
 
 #include "observable_sequence_container.hpp"
 
-namespace Unicorn::Utils::ObservableContainers
+namespace Kros::Utils::ObservableContainers
 {
 	/*!
 		\brief Similar to std::vector, but has a changed event that can be handled.

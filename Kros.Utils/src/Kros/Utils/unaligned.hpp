@@ -1,9 +1,9 @@
-#ifndef Unicorn_Utils_unaligned_hpp
-#define Unicorn_Utils_unaligned_hpp
+#ifndef Kros_Utils_unaligned_hpp
+#define Kros_Utils_unaligned_hpp
 
 #include <type_traits>
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	/*!
 		\brief Allows for the unaligned storage of trivial types, such as primitives.
@@ -13,8 +13,8 @@ namespace Unicorn::Utils
 	template <typename T>
 	class unaligned
 	{
-		static_assert(std::is_trivial_v<T>, "Unicorn::Utils::unaligned's argument must be trivial.");
-		static_assert(std::is_trivially_destructible_v<T>, "Unicorn::Utils::unaligned's argument must be trivially destructible.");
+		static_assert(std::is_trivial_v<T>, "Kros::Utils::unaligned's argument must be trivial.");
+		static_assert(std::is_trivially_destructible_v<T>, "Kros::Utils::unaligned's argument must be trivially destructible.");
 
 		public:
 			constexpr unaligned() = default;
@@ -52,8 +52,8 @@ namespace Unicorn::Utils
 	using unaligned_uint32 = unaligned<uint32_t>;
 	using unaligned_uint64 = unaligned<uint64_t>;
 
-	static_assert(sizeof(unaligned_uint64) == sizeof(uint64_t), "Unicorn::Utils::unaligned is broken (problem is likely not with library user).");
-	static_assert(alignof(unaligned_uint64) == 1, "Unicorn::Utils::unaligned is broken (problem is likely not with library user).");
+	static_assert(sizeof(unaligned_uint64) == sizeof(uint64_t), "Kros::Utils::unaligned is broken (problem is likely not with library user).");
+	static_assert(alignof(unaligned_uint64) == 1, "Kros::Utils::unaligned is broken (problem is likely not with library user).");
 
 	template <typename T>
 	inline constexpr unaligned<T>::unaligned(T value)

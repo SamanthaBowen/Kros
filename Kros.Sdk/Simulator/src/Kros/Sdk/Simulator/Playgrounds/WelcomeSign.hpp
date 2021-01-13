@@ -1,12 +1,12 @@
-#ifndef Unicorn_Sdk_Simulator_Playgrounds_WelcomeSign_hpp
-#define Unicorn_Sdk_Simulator_Playgrounds_WelcomeSign_hpp
+#ifndef Kros_Sdk_Simulator_Playgrounds_WelcomeSign_hpp
+#define Kros_Sdk_Simulator_Playgrounds_WelcomeSign_hpp
 
-#include <Unicorn/Xr/Widgets/Features/Label.hpp>
+#include <Kros/XrUi/Widgets/Features/Label.hpp>
 
-namespace Unicorn::Xr::Tests
+namespace Kros::XrUi::Tests
 {
 	class WelcomeSign :
-		public Xr::Widgets::Features::Label
+		public XrUi::Widgets::Features::Label
 	{
 		public:
 			WelcomeSign();

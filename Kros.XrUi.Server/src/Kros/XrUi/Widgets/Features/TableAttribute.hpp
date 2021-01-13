@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Widgets_Features_TableAttribute_hpp
-#define Unicorn_Xr_Widgets_Features_TableAttribute_hpp
+#ifndef Kros_XrUi_Widgets_Features_TableAttribute_hpp
+#define Kros_XrUi_Widgets_Features_TableAttribute_hpp
 
-#include <Unicorn/Utils/deref.hpp>
+#include <Kros/Utils/deref.hpp>
 
 #include "Feature.hpp"
 #include "Label.hpp"
 
-namespace Unicorn::Xr::Widgets::Features
+namespace Kros::XrUi::Widgets::Features
 {
 	template <typename Collection>
 	class Table;

@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_X11_Protocol_RequestHandlers_ServerRequestHandler_hpp
-#define Unicorn_Aux_X11_Protocol_RequestHandlers_ServerRequestHandler_hpp
+#ifndef Kros_Aux_X11_Protocol_RequestHandlers_ServerRequestHandler_hpp
+#define Kros_Aux_X11_Protocol_RequestHandlers_ServerRequestHandler_hpp
 
 #include "../RequestHandler.hpp"
 
 #include "../Requests/43_GetInputFocus.hpp"
 
-namespace Unicorn::Aux::X11::Protocol
+namespace Kros::Aux::X11::Protocol
 {
 	class ServerRequestHandler :
 		public RequestHandler

@@ -2,21 +2,21 @@
 
 #include "Gauge.hpp"
 
-#include "Unicorn/Aux/Media/Control/EndOfStream.hpp"
-#include "Unicorn/Aux/Media/Control/FormatChange.hpp"
-#include "Unicorn/Aux/Media/Video/Frame.hpp"
-#include "Unicorn/Aux/Media/Video/IntraframeFormat.hpp"
+#include "Kros/Aux/Media/Control/EndOfStream.hpp"
+#include "Kros/Aux/Media/Control/FormatChange.hpp"
+#include "Kros/Aux/Media/Video/Frame.hpp"
+#include "Kros/Aux/Media/Video/IntraframeFormat.hpp"
 
 using namespace std;
 using namespace std::chrono;
 using namespace std::placeholders;
 
 using namespace boost::units;
-using namespace Unicorn::Utils;
+using namespace Kros::Utils;
 
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::Control;
-using namespace Unicorn::Aux::Media::Filters;
+using namespace Kros::Aux::Media;
+using namespace Kros::Aux::Media::Control;
+using namespace Kros::Aux::Media::Filters;
 
 Gauge::Gauge() :
 	mVideoFrameRateInHz(0),

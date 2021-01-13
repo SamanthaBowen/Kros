@@ -1,9 +1,9 @@
-#ifndef Unicorn_Utils_registration_hpp
-#define Unicorn_Utils_registration_hpp
+#ifndef Kros_Utils_registration_hpp
+#define Kros_Utils_registration_hpp
 
 #include <memory>
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	template <typename Key>
 	class registration;
@@ -25,7 +25,7 @@ namespace Unicorn::Utils
 	}
 
 	/*!
-		\ingroup Unicorn_Cpp_Utils
+		\ingroup Kros_Cpp_Utils
 		\brief An object that maintains a key's membership within a registry.
 
 		This uses RAII, where the key is removed when the last registration of the key is destructed.

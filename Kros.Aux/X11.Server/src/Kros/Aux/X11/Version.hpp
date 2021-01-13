@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_X11_Version_hpp
-#define Unicorn_Aux_X11_Version_hpp
+#ifndef Kros_Aux_X11_Version_hpp
+#define Kros_Aux_X11_Version_hpp
 
 #include <cstdint>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

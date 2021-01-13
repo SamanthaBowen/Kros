@@ -1,10 +1,10 @@
-#ifndef Unicorn_Core_Symbolic_Exceptions_SymbolNotFound_hpp
-#define Unicorn_Core_Symbolic_Exceptions_SymbolNotFound_hpp
+#ifndef Kros_Core_Symbolic_Exceptions_SymbolNotFound_hpp
+#define Kros_Core_Symbolic_Exceptions_SymbolNotFound_hpp
 
 #include <string>
 #include <typeinfo>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

@@ -4,9 +4,9 @@
 #include <OgreTechnique.h>
 
 using namespace std;
-using namespace Unicorn::Aux::Graphics::Colors;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Sdk::Simulator::detail;
+using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::Sdk::Simulator::detail;
 
 namespace
 {
@@ -20,7 +20,7 @@ namespace
 	
 	shared_ptr<Ogre::Material> GenerateMaterial(const SolidColorMaterial &solidColorMaterial)
 	{
-		string materialName = "Unicorn_Sdk_Simulator_Mat_SolidColor_";
+		string materialName = "Kros_Sdk_Simulator_Mat_SolidColor_";
 		materialName += to_string(gMaterialsSolidColor.size());
 		
 		auto mat = Ogre::MaterialManager::getSingleton().create(move(materialName), Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);
@@ -49,7 +49,7 @@ namespace
 
 	shared_ptr<Ogre::Material> GenerateMaterial(const PhongMaterial &phongMaterial)
 	{
-		string materialName = "Unicorn_Sdk_Simulator_Mat_Phong_";
+		string materialName = "Kros_Sdk_Simulator_Mat_Phong_";
 		materialName += to_string(gMaterialsPhong.size());
 		
 		auto mat = Ogre::MaterialManager::getSingleton().create(move(materialName), Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);

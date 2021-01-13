@@ -1,18 +1,18 @@
 #include "BlobReader.hpp"
 
-#include <Unicorn/Utils/Math/Functions.hpp>
+#include <Kros/Utils/Math/Functions.hpp>
 
 using namespace std;
 using namespace boost::endian;
-using namespace Unicorn::Utils::Math;
+using namespace Kros::Utils::Math;
 
-using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Kros::Aux::Graphics::Colors;
 
-using namespace Unicorn::Aux::X11;
-using namespace Unicorn::Aux::X11::detail;
-using namespace Unicorn::Aux::X11::LowProtocol;
-using namespace Unicorn::Aux::X11::Protocol;
-using namespace Unicorn::Aux::X11::Shapes;
+using namespace Kros::Aux::X11;
+using namespace Kros::Aux::X11::detail;
+using namespace Kros::Aux::X11::LowProtocol;
+using namespace Kros::Aux::X11::Protocol;
+using namespace Kros::Aux::X11::Shapes;
 
 void BlobReader::Read(bool &in)
 {
@@ -212,7 +212,7 @@ inline void BlobReader::ReadImpl(T *result)
 void BlobReader::ReadImpl(size_t size, void *result)
 {
 	if (mBlob.size() < mIndex + size)
-		throw logic_error("Internal Unicorn Error: Blob Read out of Range");
+		throw logic_error("Internal Kros Error: Blob Read out of Range");
 
 	memcpy(result, mBlob.data() + mIndex, size);
 	mIndex += size;

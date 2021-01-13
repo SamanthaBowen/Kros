@@ -7,9 +7,9 @@ using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
 
-using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Kros::Aux::Graphics::Colors;
 
-using namespace Unicorn::Xr::Graphics;
+using namespace Kros::XrUi::Graphics;
 
 namespace
 {

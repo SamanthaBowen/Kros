@@ -1,16 +1,16 @@
-#ifndef Unicorn_Aux_X11_Protocol_RequestHandlers_GlxRequestHandler_hpp
-#define Unicorn_Aux_X11_Protocol_RequestHandlers_GlxRequestHandler_hpp
+#ifndef Kros_Aux_X11_Protocol_RequestHandlers_GlxRequestHandler_hpp
+#define Kros_Aux_X11_Protocol_RequestHandlers_GlxRequestHandler_hpp
 
 #include "../RequestHandler.hpp"
 
-#include "Unicorn/Aux/X11/Protocol/Glx/Requests/007_QueryVersion.hpp"
-#include "Unicorn/Aux/X11/Protocol/Glx/Requests/014_GetVisualConfigs.hpp"
-#include "Unicorn/Aux/X11/Protocol/Glx/Requests/019_QueryServerString.hpp"
-#include "Unicorn/Aux/X11/Protocol/Glx/Requests/021_GetFBConfigs.hpp"
-#include "Unicorn/Aux/X11/Protocol/Glx/Requests/035_SetClientInfo2ARB.hpp"
-#include "Unicorn/Aux/X11/Protocol/Glx/Requests/UnknownRequest.hpp"
+#include "Kros/Aux/X11/Protocol/Glx/Requests/007_QueryVersion.hpp"
+#include "Kros/Aux/X11/Protocol/Glx/Requests/014_GetVisualConfigs.hpp"
+#include "Kros/Aux/X11/Protocol/Glx/Requests/019_QueryServerString.hpp"
+#include "Kros/Aux/X11/Protocol/Glx/Requests/021_GetFBConfigs.hpp"
+#include "Kros/Aux/X11/Protocol/Glx/Requests/035_SetClientInfo2ARB.hpp"
+#include "Kros/Aux/X11/Protocol/Glx/Requests/UnknownRequest.hpp"
 
-namespace Unicorn::Aux::X11::Protocol
+namespace Kros::Aux::X11::Protocol
 {
 	class GlxRequestHandler :
 		public RequestHandler

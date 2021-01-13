@@ -1,16 +1,16 @@
-#ifndef Unicorn_Aux_X11_Visual_hpp
-#define Unicorn_Aux_X11_Visual_hpp
+#ifndef Kros_Aux_X11_Visual_hpp
+#define Kros_Aux_X11_Visual_hpp
 
 #include <unordered_map>
 
-#include "Unicorn/Aux/X11/IdentifiedObject.hpp"
-#include "Unicorn/Aux/X11/detail/PixelMask.hpp"
-#include "Unicorn/Aux/X11/LowProtocol/Blob.hpp"
+#include "Kros/Aux/X11/IdentifiedObject.hpp"
+#include "Kros/Aux/X11/detail/PixelMask.hpp"
+#include "Kros/Aux/X11/LowProtocol/Blob.hpp"
 
 #include "VisualClass.hpp"
 #include "VisualGlxInfo.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	namespace detail
 	{

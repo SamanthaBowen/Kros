@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Styling_LinearGravity_hpp
-#define Unicorn_Xr_Styling_LinearGravity_hpp
+#ifndef Kros_XrUi_Styling_LinearGravity_hpp
+#define Kros_XrUi_Styling_LinearGravity_hpp
 
 #include <variant>
 
 #include "LinearDirection.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	//! \brief The position to align along a given axis.
 	enum class LinearGravity :

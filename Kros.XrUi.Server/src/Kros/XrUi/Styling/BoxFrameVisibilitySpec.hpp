@@ -1,7 +1,7 @@
-#ifndef Unicorn_Xr_Styling_BoxFrameVisibilityStyle_hpp
-#define Unicorn_Xr_Styling_BoxFrameVisibilityStyle_hpp
+#ifndef Kros_XrUi_Styling_BoxFrameVisibilityStyle_hpp
+#define Kros_XrUi_Styling_BoxFrameVisibilityStyle_hpp
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	enum class BoxFrameVisibilityOption
 	{

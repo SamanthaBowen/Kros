@@ -1,12 +1,12 @@
-#ifndef Unicorn_Aux_Graphics_Colors_CieXYZ_hpp
-#define Unicorn_Aux_Graphics_Colors_CieXYZ_hpp
+#ifndef Kros_Aux_Graphics_Colors_CieXYZ_hpp
+#define Kros_Aux_Graphics_Colors_CieXYZ_hpp
 
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 
 #include "Color.hpp"
 
-namespace Unicorn::Aux::Graphics::Colors
+namespace Kros::Aux::Graphics::Colors
 {
 	//! \brief Represents a color space independent color encoded as CIE 1931 XYZ.
 	struct CieXYZ
@@ -145,7 +145,7 @@ namespace Unicorn::Aux::Graphics::Colors
 #include "Illuminants.hpp"
 #include "Lms.hpp"
 
-namespace Unicorn::Aux::Graphics::Colors
+namespace Kros::Aux::Graphics::Colors
 {
 	inline CieXYZ::CieXYZ(const Color &color)
 	{

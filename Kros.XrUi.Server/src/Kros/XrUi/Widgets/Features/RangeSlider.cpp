@@ -9,23 +9,23 @@
 #include "../detail/SliderTrackSegment.hpp"
 #include "../detail/SliderTrackTick.hpp"
 
-#include "Unicorn/Xr/Sources/TieSource.hpp"
-#include "Unicorn/Xr/Sources/UntieSource.hpp"
+#include "Kros/XrUi/Sources/TieSource.hpp"
+#include "Kros/XrUi/Sources/UntieSource.hpp"
 
 using namespace std;
 using namespace std::placeholders;
 using namespace boost::qvm;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Sources;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::detail;
-using namespace Unicorn::Xr::Widgets::Features;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::detail;
+using namespace Kros::XrUi::Widgets::Features;
 
 // TODO: Disable Handle when Source is read-only.
 // TODO: Remove handle when Source is unreadable.

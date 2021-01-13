@@ -1,20 +1,20 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_ActivityWindowStub_hpp
-#define Unicorn_Sdk_Simulator_Mockups_ActivityWindowStub_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_ActivityWindowStub_hpp
+#define Kros_Sdk_Simulator_Mockups_ActivityWindowStub_hpp
 
-#include <Unicorn/Xr/Widgets/Section.hpp>
-#include <Unicorn/Xr/Widgets/Containers/LinearContainer.hpp>
-#include <Unicorn/Xr/Widgets/Features/WrapperFeature.hpp>
-#include <Unicorn/Xr/Widgets/Features/Label.hpp>
-#include <Unicorn/Xr/Widgets/Features/ToggleButton.hpp>
-#include <Unicorn/Xr/Widgets/Features/ProcedureButton.hpp>
+#include <Kros/XrUi/Widgets/Section.hpp>
+#include <Kros/XrUi/Widgets/Containers/LinearContainer.hpp>
+#include <Kros/XrUi/Widgets/Features/WrapperFeature.hpp>
+#include <Kros/XrUi/Widgets/Features/Label.hpp>
+#include <Kros/XrUi/Widgets/Features/ToggleButton.hpp>
+#include <Kros/XrUi/Widgets/Features/ProcedureButton.hpp>
 
-namespace Unicorn::Sdk::Simulator::Mockups
+namespace Kros::Sdk::Simulator::Mockups
 {
 	class ActivityWindow;
 
 	//! \brief A stub in the ActivityManagementWindow to represent an ActivityWindow.
 	class ActivityWindowStub :
-		public Xr::Widgets::Features::WrapperFeature<ActivityWindow*, Xr::Widgets::Section>
+		public XrUi::Widgets::Features::WrapperFeature<ActivityWindow*, XrUi::Widgets::Section>
 	{
 		public:
 			ActivityWindowStub(ActivityWindow *value);
@@ -22,12 +22,12 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			Utils::Text::utf8 mTitle;
 			Aux::Graphics::Colors::Color mColor;
 
-			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mContainer;
-			std::unique_ptr<Xr::Widgets::Features::Label> mTitleLabel;
-			std::shared_ptr<Xr::Sources::Source<bool>> mWindowIsHiddenSource;
-			std::unique_ptr<Xr::Widgets::Features::ToggleButton> mIsHiddenButton;
-			std::unique_ptr<Xr::Widgets::Features::Label> mIsHiddenButtonLabel;
-			std::unique_ptr<Xr::Widgets::Features::ProcedureButton> mCloseButton;
+			std::unique_ptr<XrUi::Widgets::Containers::LinearContainer> mContainer;
+			std::unique_ptr<XrUi::Widgets::Features::Label> mTitleLabel;
+			std::shared_ptr<XrUi::Sources::Source<bool>> mWindowIsHiddenSource;
+			std::unique_ptr<XrUi::Widgets::Features::ToggleButton> mIsHiddenButton;
+			std::unique_ptr<XrUi::Widgets::Features::Label> mIsHiddenButtonLabel;
+			std::unique_ptr<XrUi::Widgets::Features::ProcedureButton> mCloseButton;
 
 			boost::signals2::scoped_connection mTitleChangedConnection;
 			boost::signals2::scoped_connection mColorChangedConnection;

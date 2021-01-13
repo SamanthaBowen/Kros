@@ -7,12 +7,12 @@ using namespace std::placeholders;
 
 using namespace boost::qvm;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Sources;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::detail;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::detail;
 
 SliderHandle::SliderHandle
 (
@@ -83,6 +83,6 @@ void SliderHandle::UpdateParts()
 			}
 			break;
 		default:
-			throw logic_error("Internal Unicorn Error: Given invalid axis.");
+			throw logic_error("Internal Kros Error: Given invalid axis.");
 	}
 }

@@ -5,9 +5,9 @@
 using namespace std;
 using namespace boost::qvm;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Gestures;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Gestures;
 
 RelativePush::RelativePush(const shared_ptr<Push> &absolute, Space base) :
 	mAbsolute(absolute),

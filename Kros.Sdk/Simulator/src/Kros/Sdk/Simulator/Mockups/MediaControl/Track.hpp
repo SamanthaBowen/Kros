@@ -1,10 +1,10 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_MediaControl_Track_hpp
-#define Unicorn_Sdk_Simulator_Mockups_MediaControl_Track_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_MediaControl_Track_hpp
+#define Kros_Sdk_Simulator_Mockups_MediaControl_Track_hpp
 
 #include <chrono>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
-namespace Unicorn::Sdk::Simulator::Mockups::MediaControl
+namespace Kros::Sdk::Simulator::Mockups::MediaControl
 {
 	//! \brief Mockup track object.
 	class Track

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_RenderbufferLayer_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_RenderbufferLayer_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_RenderbufferLayer_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_RenderbufferLayer_hpp
 
 #include <memory>
 
@@ -13,12 +13,12 @@
 #include <GL/gl.h>
 #endif
 
-#include <Unicorn/Utils/array_view.hpp>
+#include <Kros/Utils/array_view.hpp>
 
 #include "Renderbuffer.hpp"
 #include "RenderbufferTarget.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

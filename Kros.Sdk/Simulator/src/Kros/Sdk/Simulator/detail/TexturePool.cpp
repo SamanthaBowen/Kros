@@ -5,7 +5,7 @@
 
 using namespace std;
 using namespace Ogre;
-using namespace Unicorn::Sdk::Simulator::detail;
+using namespace Kros::Sdk::Simulator::detail;
 
 TexturePool::TexturePool(TextureType textureType, uint width, uint height, int mipmapsCount, PixelFormat pixelFormat) :
 	mNextId(0),
@@ -29,7 +29,7 @@ shared_ptr<Texture> TexturePool::Allocate()
 		obj =
 			TextureManager::getSingleton().createManual
 			(
-				"Unicorn_Sdk_Simulator_" + to_string(uint64_t(this)) + "_" + to_string(id),
+				"Kros_Sdk_Simulator_" + to_string(uint64_t(this)) + "_" + to_string(id),
 				ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
 				mTextureType,
 				mWidth, mHeight,

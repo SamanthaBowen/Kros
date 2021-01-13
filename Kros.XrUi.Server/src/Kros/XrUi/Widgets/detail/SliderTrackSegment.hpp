@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Widgets_detail_SliderTrackSegment_hpp
-#define Unicorn_Xr_Widgets_detail_SliderTrackSegment_hpp
+#ifndef Kros_XrUi_Widgets_detail_SliderTrackSegment_hpp
+#define Kros_XrUi_Widgets_detail_SliderTrackSegment_hpp
 
-#include "Unicorn/Xr/detail/Parts/Plane.hpp"
-#include "Unicorn/Xr/Styling/Axis.hpp"
-#include "Unicorn/Xr/Widgets/Widget.hpp"
+#include "Kros/XrUi/detail/Parts/Plane.hpp"
+#include "Kros/XrUi/Styling/Axis.hpp"
+#include "Kros/XrUi/Widgets/Widget.hpp"
 
-namespace Unicorn::Xr::Widgets
+namespace Kros::XrUi::Widgets
 {
 	class SliderBase;
 
@@ -39,9 +39,9 @@ namespace Unicorn::Xr::Widgets
 
 				Styling::Axis mAxis;
 				Geometry::Length mLength;
-				std::unique_ptr<Xr::detail::Parts::Plane> mBack;
-				std::unique_ptr<Xr::detail::Parts::Plane> mEdge0;
-				std::unique_ptr<Xr::detail::Parts::Plane> mEdge1;
+				std::unique_ptr<XrUi::detail::Parts::Plane> mBack;
+				std::unique_ptr<XrUi::detail::Parts::Plane> mEdge0;
+				std::unique_ptr<XrUi::detail::Parts::Plane> mEdge1;
 
 				virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 

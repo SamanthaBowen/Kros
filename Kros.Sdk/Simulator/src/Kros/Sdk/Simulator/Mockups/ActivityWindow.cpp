@@ -2,31 +2,31 @@
 
 #include "ActivityWindow.hpp"
 
-#include <Unicorn/Xr/Graphics/detail/FreeImagePicture.hpp>
-#include <Unicorn/Xr/Reference/Metric.hpp>
-#include <Unicorn/Xr/Sources/PropertySource.hpp>
-#include <Unicorn/Xr/Widgets/Features/PictureView.hpp>
+#include <Kros/XrUi/Graphics/detail/FreeImagePicture.hpp>
+#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Sources/PropertySource.hpp>
+#include <Kros/XrUi/Widgets/Features/PictureView.hpp>
 
-#include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
+#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 
 #include "Station.hpp"
 #include "VrActivity.hpp"
 
 using namespace std;
 using namespace std::placeholders;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Graphics::Colors;
 
-using namespace Unicorn::Xr::Graphics::detail;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Sources;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Containers;
-using namespace Unicorn::Xr::Widgets::Features;
+using namespace Kros::XrUi::Graphics::detail;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Containers;
+using namespace Kros::XrUi::Widgets::Features;
 
-using namespace Unicorn::Sdk::Simulator::Mockups;
-using namespace Unicorn::Sdk::Simulator::Reference;
+using namespace Kros::Sdk::Simulator::Mockups;
+using namespace Kros::Sdk::Simulator::Reference;
 
 ActivityWindow::ActivityWindow(Station *station) :
 	Window("Activity Window", Grey, nullptr),

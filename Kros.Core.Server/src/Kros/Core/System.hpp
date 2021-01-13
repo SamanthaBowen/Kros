@@ -1,11 +1,11 @@
-#ifndef Unicorn_Core_System_hpp
-#define Unicorn_Core_System_hpp
+#ifndef Kros_Core_System_hpp
+#define Kros_Core_System_hpp
 
 #include <memory>
 
 #include "Session.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

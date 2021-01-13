@@ -1,19 +1,19 @@
 #include "RlPointTrackingService.hpp"
 
-#include <Unicorn/Aux/Media/Video/OpencvInterop.hpp>
+#include <Kros/Aux/Media/Video/OpencvInterop.hpp>
 
-#include "Unicorn/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
+#include "Kros/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
-using namespace Unicorn::Utils::Geometry;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::Video;
-using namespace Unicorn::Xr::Widgets::Features;
-using namespace Unicorn::Sdk::Simulator::Mockups;
-using namespace Unicorn::Sdk::Simulator::Viewers;
+using namespace Kros::Utils::Geometry;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Media;
+using namespace Kros::Aux::Media::Video;
+using namespace Kros::XrUi::Widgets::Features;
+using namespace Kros::Sdk::Simulator::Mockups;
+using namespace Kros::Sdk::Simulator::Viewers;
 
 RlPointTrackingService::RlPointTrackingService(SimulatorViewer *viewer) :
 	mViewer(viewer),
@@ -144,7 +144,7 @@ void RlPointTrackingService::HandleTick()
 				const auto resolution = stereoFormat.GetResolution(channel);
 
 				if (subimage.GetWholeImage().GetPlaneCount() != 1)
-					throw logic_error("Internal Unicorn Error: Real Life video formats with more than one plane are not supported yet.");
+					throw logic_error("Internal Kros Error: Real Life video formats with more than one plane are not supported yet.");
 
 				const auto subimageOpencv = ToOpencvInputArray(subimage, 0);
 
@@ -186,7 +186,7 @@ void RlPointTrackingService::HandleTick()
 						if (mRlTestRays.count(channel))
 							mRlTestRays.at(channel)->SetSpecifiedIsPresented(true);
 						else
-							mRlTestRays.emplace(channel, AddChildUnowned(make_unique<Xr::Tests::TestRay>()));
+							mRlTestRays.emplace(channel, AddChildUnowned(make_unique<XrUi::Tests::TestRay>()));
 						
 						const auto &ray = mRlTestRays.at(channel);
 						ray->SetPosition(projectionRay.GetStart());

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_Geometry_BoostExtension_qvm_units_hpp
-#define Unicorn_Utils_Geometry_BoostExtension_qvm_units_hpp
+#ifndef Kros_Utils_Geometry_BoostExtension_qvm_units_hpp
+#define Kros_Utils_Geometry_BoostExtension_qvm_units_hpp
 
 // TODO: Document that is allows boost::qvm to work with boost::units::quantities.
 
@@ -12,7 +12,7 @@
 
 #include "units.hpp"
 
-namespace Unicorn::Utils::Math::detail
+namespace Kros::Utils::Math::detail
 {
 	template <template<typename> typename Op, typename L, typename R>
 	using ScalarResult =
@@ -135,25 +135,25 @@ namespace boost
 		template <typename VT, int VL, typename UnitDim, typename UnitSystem>
 		inline auto operator *(const boost::qvm::vec<VT, VL> &v, const boost::units::unit<UnitDim, UnitSystem> &u)
 		{
-			return Unicorn::Utils::Math::detail::OperateVS<std::multiplies>(v, u);
+			return Kros::Utils::Math::detail::OperateVS<std::multiplies>(v, u);
 		}
 
 		template <typename VT, int VL, typename UnitDim, typename UnitSystem>
 		inline auto operator /(const boost::qvm::vec<VT, VL> &v, const boost::units::unit<UnitDim, UnitSystem> &u)
 		{
-			return Unicorn::Utils::Math::detail::OperateVS<std::divides>(v, u);
+			return Kros::Utils::Math::detail::OperateVS<std::divides>(v, u);
 		}
 
 		template <typename VT, int VL, typename QuantityUnit, typename QuantityY>
 		inline auto operator *(const boost::qvm::vec<VT, VL> &v, const boost::units::quantity<QuantityUnit, QuantityY> &q)
 		{
-			return Unicorn::Utils::Math::detail::OperateVS<std::multiplies>(v, q);
+			return Kros::Utils::Math::detail::OperateVS<std::multiplies>(v, q);
 		}
 
 		template <typename VT, int VL, typename QuantityUnit, typename QuantityY>
 		inline auto operator /(const boost::qvm::vec<VT, VL> &v, const boost::units::quantity<QuantityUnit, QuantityY> &q)
 		{
-			return Unicorn::Utils::Math::detail::OperateVS<std::divides>(v, q);
+			return Kros::Utils::Math::detail::OperateVS<std::divides>(v, q);
 		}
 
 		template <typename VT, int VL, typename QuantityUnit, typename QuantityY>
@@ -163,7 +163,7 @@ namespace boost
 			const boost::qvm::vec<VT, VL> &v
 		)
 		{
-			return Unicorn::Utils::Math::detail::OperateSV<std::multiplies>(q, v);
+			return Kros::Utils::Math::detail::OperateSV<std::multiplies>(q, v);
 		}
 
 		template <typename VT, int VL, typename QuantityUnit, typename QuantityY>
@@ -173,7 +173,7 @@ namespace boost
 			const boost::qvm::vec<VT, VL> &v
 		)
 		{
-			return Unicorn::Utils::Math::detail::OperateSV<std::divides>(q, v);
+			return Kros::Utils::Math::detail::OperateSV<std::divides>(q, v);
 		}
 
 		/*
@@ -184,7 +184,7 @@ namespace boost
 			const boost::units::unit<UnitDim, UnitSystem> &u
 		)
 		{
-			return Unicorn::Utils::Math::detail::Operate<std::multiplies>(v, u);
+			return Kros::Utils::Math::detail::Operate<std::multiplies>(v, u);
 		}
 
 		template <typename VT, typename UnitDim, typename UnitSystem>
@@ -194,7 +194,7 @@ namespace boost
 			const boost::units::unit<UnitDim, UnitSystem> &u
 		)
 		{
-			return Unicorn::Utils::Math::detail::Operate<std::divides>(v, u);
+			return Kros::Utils::Math::detail::Operate<std::divides>(v, u);
 		}
 		*/
 

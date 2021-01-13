@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_X11_Protocol_Glx_Requests_007_QueryVersion_hpp
-#define Unicorn_Aux_X11_Protocol_Glx_Requests_007_QueryVersion_hpp
+#ifndef Kros_Aux_X11_Protocol_Glx_Requests_007_QueryVersion_hpp
+#define Kros_Aux_X11_Protocol_Glx_Requests_007_QueryVersion_hpp
 
-#include "Unicorn/Aux/X11/Version.hpp"
-#include "Unicorn/Aux/X11/Protocol/Reply.hpp"
-#include "Unicorn/Aux/X11/Protocol/Glx/Request.hpp"
+#include "Kros/Aux/X11/Version.hpp"
+#include "Kros/Aux/X11/Protocol/Reply.hpp"
+#include "Kros/Aux/X11/Protocol/Glx/Request.hpp"
 
-namespace Unicorn::Aux::X11::Protocol::Glx
+namespace Kros::Aux::X11::Protocol::Glx
 {
 	class QueryVersion final :
 		public Glx::Request

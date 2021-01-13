@@ -4,8 +4,8 @@
 
 using namespace std;
 
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::Common;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::Common;
 
 DEFINE_MEMBER(Standard, Reflection, "Reflection");
 

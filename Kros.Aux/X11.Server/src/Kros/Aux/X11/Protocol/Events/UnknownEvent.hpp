@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_X11_Protocol_Errors_UnknownEvent_hpp
-#define Unicorn_Aux_X11_Protocol_Errors_UnknownEvent_hpp
+#ifndef Kros_Aux_X11_Protocol_Errors_UnknownEvent_hpp
+#define Kros_Aux_X11_Protocol_Errors_UnknownEvent_hpp
 
 #include "../Event.hpp"
 
-namespace Unicorn::Aux::X11::Protocol
+namespace Kros::Aux::X11::Protocol
 {
 	class UnknownEvent final :
 		public Event

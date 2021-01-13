@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_detail_gl_compatibility
-#define Unicorn_Aux_Graphics_OpenGl_detail_gl_compatibility
+#ifndef Kros_Aux_Graphics_OpenGl_detail_gl_compatibility
+#define Kros_Aux_Graphics_OpenGl_detail_gl_compatibility
 
 #define GL_GLEXT_PROTOTYPES
 
@@ -8,7 +8,7 @@
 
 #define DECLARE_ORIGINAL_GL(name) extern decltype(gl ## name) *const name
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

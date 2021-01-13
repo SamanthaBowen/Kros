@@ -1,5 +1,5 @@
-#ifndef Unicorn_Sdk_Simulator_Viewers_ArCamera_hpp
-#define Unicorn_Sdk_Simulator_Viewers_ArCamera_hpp
+#ifndef Kros_Sdk_Simulator_Viewers_ArCamera_hpp
+#define Kros_Sdk_Simulator_Viewers_ArCamera_hpp
 
 #include <chrono>
 #include <filesystem>
@@ -9,13 +9,13 @@
 #include <opencv2/core.hpp>
 #include <opencv2/videoio.hpp>
 
-#include <Unicorn/Aux/Media/Video/ImageEncoding.hpp>
-#include <Unicorn/Aux/Media/Filters/Gauge.hpp>
+#include <Kros/Aux/Media/Video/ImageEncoding.hpp>
+#include <Kros/Aux/Media/Filters/Gauge.hpp>
 
-#include <Unicorn/Xr/MovableEntity.hpp>
+#include <Kros/XrUi/MovableEntity.hpp>
 
-#include "Unicorn/Sdk/Simulator/CameraInfo.hpp"
-#include "Unicorn/Sdk/Simulator/detail/InteropTexture.hpp"
+#include "Kros/Sdk/Simulator/CameraInfo.hpp"
+#include "Kros/Sdk/Simulator/detail/InteropTexture.hpp"
 
 namespace cv
 {
@@ -29,12 +29,12 @@ namespace Ogre
 	class PixelBox;
 }
 
-namespace Unicorn::Xr::detail::Parts
+namespace Kros::XrUi::detail::Parts
 {
 	class Proxy;
 }
 
-namespace Unicorn::Sdk::Simulator
+namespace Kros::Sdk::Simulator
 {
 	namespace detail
 	{
@@ -47,7 +47,7 @@ namespace Unicorn::Sdk::Simulator
 
 		//! \cond DEPRECATED
 		class [[deprecated]] ArCamera :
-			public Xr::MovableEntity
+			public XrUi::MovableEntity
 		{
 			friend Viewers::ArCameraSet;
 
@@ -99,7 +99,7 @@ namespace Unicorn::Sdk::Simulator
 				Ogre::TextureUnitState *mTextureDepthState;
 				Simulator::detail::InteropTexture mTextureDepth;
 
-				//std::shared_ptr<Xr::detail::Parts::Proxy> mProxy;
+				//std::shared_ptr<XrUi::detail::Parts::Proxy> mProxy;
 				Simulator::detail::ArOverlay *mOverlay;
 
 				cv::Matx33d mRectifyMatrix;

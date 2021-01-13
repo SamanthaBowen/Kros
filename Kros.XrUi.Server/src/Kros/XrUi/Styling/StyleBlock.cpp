@@ -1,7 +1,7 @@
 #include "StyleBlock.hpp"
 
 using namespace std;
-using namespace Unicorn::Xr::Styling;
+using namespace Kros::XrUi::Styling;
 
 Style StyleBlock::Compute(optional<reference_wrapper<const Style>> parent) const
 {

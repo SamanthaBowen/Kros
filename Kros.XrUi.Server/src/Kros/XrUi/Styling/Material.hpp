@@ -1,17 +1,17 @@
-#ifndef Unicorn_Xr_Styling_Material_hpp
-#define Unicorn_Xr_Styling_Material_hpp
+#ifndef Kros_XrUi_Styling_Material_hpp
+#define Kros_XrUi_Styling_Material_hpp
 
 #include <memory>
-#include <Unicorn/Utils/cloneable.hpp>
-#include <Unicorn/Utils/equatable.hpp>
-#include <Unicorn/Aux/Graphics/Colors/Color.hpp>
+#include <Kros/Utils/cloneable.hpp>
+#include <Kros/Utils/equatable.hpp>
+#include <Kros/Aux/Graphics/Colors/Color.hpp>
 
 namespace Ogre
 {
 	class Material;
 }
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	class XrUiSession;
 	
@@ -25,19 +25,19 @@ namespace Unicorn::Xr
 	}
 }
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	//! \brief Base class of all materials used for rendering.
 	class Material :
 		public Utils::equatable<Material>,
 		public Utils::cloneable<Material>
 	{
-		friend Xr::XrUiSession;
-		friend Xr::detail::Parts::Cube;
-		friend Xr::detail::Parts::InsideOutCube;
-		friend Xr::detail::Parts::IsoscelesTriangularPrism;
-		friend Xr::detail::Parts::Plane;
-		friend Xr::detail::Parts::WireCube;
+		friend XrUi::XrUiSession;
+		friend XrUi::detail::Parts::Cube;
+		friend XrUi::detail::Parts::InsideOutCube;
+		friend XrUi::detail::Parts::IsoscelesTriangularPrism;
+		friend XrUi::detail::Parts::Plane;
+		friend XrUi::detail::Parts::WireCube;
 		
 		public:
 			virtual ~Material() = default;
@@ -53,9 +53,9 @@ namespace Unicorn::Xr::Styling
 namespace std
 {
 	template<>
-	struct hash<Unicorn::Xr::Styling::Material>
+	struct hash<Kros::XrUi::Styling::Material>
 	{
-		std::size_t operator()(const Unicorn::Xr::Styling::Material &obj) const
+		std::size_t operator()(const Kros::XrUi::Styling::Material &obj) const
 		{
 			return obj.hash_code();
 		}

@@ -1,10 +1,10 @@
-#ifndef Unicorn_Aux_Media_Video_ImageEncoding_hpp
-#define Unicorn_Aux_Media_Video_ImageEncoding_hpp
+#ifndef Kros_Aux_Media_Video_ImageEncoding_hpp
+#define Kros_Aux_Media_Video_ImageEncoding_hpp
 
 #include <optional>
 #include <stdexcept>
 
-namespace Unicorn::Aux::Media::Video
+namespace Kros::Aux::Media::Video
 {
 	//! \brief An image encoding scheme that can either be used for whole frame images or interlaced fields.
 	enum class ImageEncoding
@@ -52,7 +52,7 @@ namespace Unicorn::Aux::Media::Video
 #include "MacropixelImageEncoding.hpp"
 #include "PixelImageEncoding.hpp"
 
-namespace Unicorn::Aux::Media::Video
+namespace Kros::Aux::Media::Video
 {
 	/*
 	inline ImageEncodingInfo::ImageEncodingInfo(const MacropixelImageEncodingInfo &other) :

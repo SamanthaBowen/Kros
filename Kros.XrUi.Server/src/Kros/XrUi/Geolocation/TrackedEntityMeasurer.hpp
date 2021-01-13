@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Geolocation_TrackedEntityMeasurer_hpp
-#define Unicorn_Xr_Geolocation_TrackedEntityMeasurer_hpp
+#ifndef Kros_XrUi_Geolocation_TrackedEntityMeasurer_hpp
+#define Kros_XrUi_Geolocation_TrackedEntityMeasurer_hpp
 
-#include <Unicorn/Aux/Geolocation/RelativeMeasurer.hpp>
+#include <Kros/Aux/Geolocation/RelativeMeasurer.hpp>
 
-#include "Unicorn/Xr/Entity.hpp"
+#include "Kros/XrUi/Entity.hpp"
 
-namespace Unicorn::Xr::Geolocation
+namespace Kros::XrUi::Geolocation
 {
 	//! \brief A Geolocation::RelativeMeasurer that uses the given Entity's Pose relative to its parent as the relative pose.
 	class TrackedEntityMeasurer :

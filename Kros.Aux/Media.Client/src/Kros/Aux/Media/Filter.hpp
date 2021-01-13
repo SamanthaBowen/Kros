@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_Media_Filter_hpp
-#define Unicorn_Aux_Media_Filter_hpp
+#ifndef Kros_Aux_Media_Filter_hpp
+#define Kros_Aux_Media_Filter_hpp
 
 #include "Node.hpp"
 #include "Sink.hpp"
 #include "Source.hpp"
 
-namespace Unicorn::Aux::Media
+namespace Kros::Aux::Media
 {
 	//! \brief A Node that filters content from a single input to a single output.
 	class Filter :

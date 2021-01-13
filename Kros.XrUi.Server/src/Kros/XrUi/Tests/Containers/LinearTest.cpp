@@ -5,36 +5,36 @@
 #include <cmath>
 #include <string>
 
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
-#include "Unicorn/Xr/Reference/HumanScale.hpp"
-#include "Unicorn/Xr/Reference/HumanDummy.hpp"
-#include "Unicorn/Xr/Reference/Metric.hpp"
+#include "Kros/XrUi/Reference/HumanScale.hpp"
+#include "Kros/XrUi/Reference/HumanDummy.hpp"
+#include "Kros/XrUi/Reference/Metric.hpp"
 
-#include "Unicorn/Xr/Widgets/Containers/FreeformContainer.hpp"
-#include "Unicorn/Xr/Widgets/Containers/LinearContainer.hpp"
+#include "Kros/XrUi/Widgets/Containers/FreeformContainer.hpp"
+#include "Kros/XrUi/Widgets/Containers/LinearContainer.hpp"
 
-#include "Unicorn/Xr/Widgets/Features/Label.hpp"
-#include "Unicorn/Xr/Widgets/Features/TextField.hpp"
-#include "Unicorn/Xr/Widgets/Features/TextLineField.hpp"
+#include "Kros/XrUi/Widgets/Features/Label.hpp"
+#include "Kros/XrUi/Widgets/Features/TextField.hpp"
+#include "Kros/XrUi/Widgets/Features/TextLineField.hpp"
 
 using namespace std;
 using namespace std::placeholders;
 
 using namespace boost::qvm;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Containers;
-using namespace Unicorn::Xr::Widgets::Features;
-using namespace Unicorn::Xr::Tests;
-using namespace Unicorn::Xr::Tests::Containers;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Containers;
+using namespace Kros::XrUi::Widgets::Features;
+using namespace Kros::XrUi::Tests;
+using namespace Kros::XrUi::Tests::Containers;
 
 LinearTest::LinearTest() :
 	Entity("Linear Container Test")

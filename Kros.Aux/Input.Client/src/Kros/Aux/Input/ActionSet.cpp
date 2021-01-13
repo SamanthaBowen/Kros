@@ -3,9 +3,9 @@
 #include "detail/ActionSetImpl.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Input;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Input;
 
 ActionSet::const_iterator::const_iterator(internal_iterator obj) :
 	mInternal(std::move(obj))

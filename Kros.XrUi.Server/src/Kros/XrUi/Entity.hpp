@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Entity_hpp
-#define Unicorn_Xr_Entity_hpp
+#ifndef Kros_XrUi_Entity_hpp
+#define Kros_XrUi_Entity_hpp
 
 #include <memory>
 #include <optional>
@@ -9,8 +9,8 @@
 #include <boost/qvm/mat.hpp>
 #include <boost/signals2/signal.hpp>
 
-#include <Unicorn/Utils/locked_ptr.hpp>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/locked_ptr.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
 #include "Pose.hpp"
 #include "detail/Theme.hpp"
@@ -24,7 +24,7 @@ namespace Ogre
 }
 
 // TODO: Isolate from Ogre... somehow.
-namespace Unicorn::Sdk::Simulator
+namespace Kros::Sdk::Simulator
 {
 	namespace Mockups::VoxelCanvas
 	{
@@ -44,7 +44,7 @@ namespace Unicorn::Sdk::Simulator
 	}
 }
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	class Root;
 	class Light;
@@ -109,7 +109,7 @@ namespace Unicorn::Xr
 		}
 	}
 
-	//! \brief Base class of all visible objects in an XR session.
+	//! \brief Base class of all visible objects in an XR UI session.
 	class Entity
 	{
 		friend Root;
@@ -129,11 +129,11 @@ namespace Unicorn::Xr
 		friend Widgets::Features::BasicTextFeature;
 
 		// TODO: Unfriend
-		friend Unicorn::Sdk::Simulator::Mockups::VoxelCanvas::Canvas;
-		friend Unicorn::Sdk::Simulator::Viewers::ArCamera;
-		friend Unicorn::Sdk::Simulator::Viewers::SimulatorViewer;
-		friend Unicorn::Sdk::Simulator::Viewers::CalibrationTool;
-		friend Unicorn::Sdk::Simulator::Viewers::Openvr::OpenvrRenderModel;
+		friend Kros::Sdk::Simulator::Mockups::VoxelCanvas::Canvas;
+		friend Kros::Sdk::Simulator::Viewers::ArCamera;
+		friend Kros::Sdk::Simulator::Viewers::SimulatorViewer;
+		friend Kros::Sdk::Simulator::Viewers::CalibrationTool;
+		friend Kros::Sdk::Simulator::Viewers::Openvr::OpenvrRenderModel;
 
 		friend Widgets::Containers::ScrollableContainer;
 		friend Widgets::Containers::detail::DefaultFramePaddingSource;
@@ -540,7 +540,7 @@ namespace Unicorn::Xr
 
 			Ogre::SceneNode *mSceneNode;
 
-			std::unique_ptr<Xr::detail::Parts::WireCube> mDebugGestureBox;
+			std::unique_ptr<XrUi::detail::Parts::WireCube> mDebugGestureBox;
 
 			const Root *GetRoot() const;
 

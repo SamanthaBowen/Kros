@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Graphics_detail_OpencvPicture_hpp
-#define Unicorn_Xr_Graphics_detail_OpencvPicture_hpp
+#ifndef Kros_XrUi_Graphics_detail_OpencvPicture_hpp
+#define Kros_XrUi_Graphics_detail_OpencvPicture_hpp
 
 #include <iostream>
 #include <memory>
@@ -7,11 +7,11 @@
 
 #include <opencv2/core/mat.hpp>
 
-#include <Unicorn/Aux/Graphics/Colors/IccProfile.hpp>
+#include <Kros/Aux/Graphics/Colors/IccProfile.hpp>
 
 #include "../RasterPicture.hpp"
 
-namespace Unicorn::Xr::Graphics::detail
+namespace Kros::XrUi::Graphics::detail
 {
 	class OpencvPicture :
 		public RasterPicture

@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_X11_InputFocusFallback_hpp
-#define Unicorn_Aux_X11_InputFocusFallback_hpp
+#ifndef Kros_Aux_X11_InputFocusFallback_hpp
+#define Kros_Aux_X11_InputFocusFallback_hpp
 
 #include <cstdint>
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	enum class InputFocusFallback :
 		uint8_t

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Geometry_Box_hpp
-#define Unicorn_Xr_Geometry_Box_hpp
+#ifndef Kros_XrUi_Geometry_Box_hpp
+#define Kros_XrUi_Geometry_Box_hpp
 
 #include <array>
 #include <cmath>
@@ -12,25 +12,25 @@
 
 #include <boost/units/cmath.hpp>
 
-#include <Unicorn/Utils/Geometry/Ray.hpp>
+#include <Kros/Utils/Geometry/Ray.hpp>
 
-#include "Unicorn/Xr/Pose.hpp"
+#include "Kros/XrUi/Pose.hpp"
 
 #include "Quantities.hpp"
 
-namespace Unicorn::Xr::Geometry
+namespace Kros::XrUi::Geometry
 {
 	struct Sphere;
 
 	//! \brief Describes a box with a given center and size in 3D space.
 	struct Box
 	{
-		Xr::Pose Pose;						//!< The center of this box.
+		XrUi::Pose Pose;						//!< The center of this box.
 		boost::qvm::vec<Length, 3> Size;	//!< The size of this box.
 
 		Box();
-		Box(const Xr::Pose &pose, const boost::qvm::vec<Length, 3> &size);
-		Box(const Xr::Pose &pose, Length width, Length height, Length depth);
+		Box(const XrUi::Pose &pose, const boost::qvm::vec<Length, 3> &size);
+		Box(const XrUi::Pose &pose, Length width, Length height, Length depth);
 
 		bool operator ==(const Box &rhs) const;
 		bool operator !=(const Box &rhs) const;
@@ -62,7 +62,7 @@ namespace Unicorn::Xr::Geometry
 		}
 
 		//! Get this box, with a Pose relative to the given Pose.
-		Box RelativeTo(const Xr::Pose &pose) const;
+		Box RelativeTo(const XrUi::Pose &pose) const;
 
 		std::optional<double> Intersects(const Utils::Geometry::Ray &box) const;
 
@@ -87,17 +87,17 @@ namespace Unicorn::Xr::Geometry
 	};
 
 	inline Box::Box() :
-		Box(Xr::Pose(), boost::qvm::zero_vec<Length, 3>())
+		Box(XrUi::Pose(), boost::qvm::zero_vec<Length, 3>())
 	{
 	}
 
-	inline Box::Box(const Xr::Pose &pose, const boost::qvm::vec<Length, 3> &size) :
+	inline Box::Box(const XrUi::Pose &pose, const boost::qvm::vec<Length, 3> &size) :
 		Pose(pose),
 		Size(size)
 	{
 	}
 
-	inline Box::Box(const Xr::Pose &pose, Length width, Length height, Length depth) :
+	inline Box::Box(const XrUi::Pose &pose, Length width, Length height, Length depth) :
 		Box(pose, boost::qvm::vec<Length, 3>({ width, height, depth }))
 	{
 	}
@@ -116,7 +116,7 @@ namespace Unicorn::Xr::Geometry
 			Size != rhs.Size;
 	}
 
-	inline Box Box::RelativeTo(const Xr::Pose &pose) const
+	inline Box Box::RelativeTo(const XrUi::Pose &pose) const
 	{
 		return Box(Pose.RelativeTo(pose), Size);
 	}
@@ -124,7 +124,7 @@ namespace Unicorn::Xr::Geometry
 
 #include "detail/BoxSphere.hpp"
 
-namespace Unicorn::Xr::Geometry
+namespace Kros::XrUi::Geometry
 {
 	inline Volume Box::GetVolume() const
 	{

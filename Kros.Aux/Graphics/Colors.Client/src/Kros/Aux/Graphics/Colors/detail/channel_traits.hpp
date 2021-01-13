@@ -1,10 +1,10 @@
-#ifndef Unicorn_Aux_Graphics_Colors_detail_channel_traits_hpp
-#define Unicorn_Aux_Graphics_Colors_detail_channel_traits_hpp
+#ifndef Kros_Aux_Graphics_Colors_detail_channel_traits_hpp
+#define Kros_Aux_Graphics_Colors_detail_channel_traits_hpp
 
 #include <type_traits>
 #include <limits>
 
-namespace Unicorn::Aux::Graphics::Colors::detail
+namespace Kros::Aux::Graphics::Colors::detail
 {
 	struct one
 	{

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_QueryLayer_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_QueryLayer_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_QueryLayer_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_QueryLayer_hpp
 
 #include <memory>
 
@@ -11,12 +11,12 @@
 #include <GL/glcorearb.h>
 #endif
 
-#include <Unicorn/Utils/array_view.hpp>
+#include <Kros/Utils/array_view.hpp>
 
 #include "Query.hpp"
 #include <Implementation/Queries/QueryTarget.hpp>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

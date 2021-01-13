@@ -1,10 +1,10 @@
-#ifndef Unicorn_Xr_Styling_Groups_FlowStyleSpec_hpp
-#define Unicorn_Xr_Styling_Groups_FlowStyleSpec_hpp
+#ifndef Kros_XrUi_Styling_Groups_FlowStyleSpec_hpp
+#define Kros_XrUi_Styling_Groups_FlowStyleSpec_hpp
 
 #include "../FlowSpec.hpp"
 #include "FlowStyle.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	struct FlowStyleSpec
 	{

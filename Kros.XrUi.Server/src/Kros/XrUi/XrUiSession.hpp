@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_XrUiSession_hpp
-#define Unicorn_Xr_XrUiSession_hpp
+#ifndef Kros_XrUi_XrUiSession_hpp
+#define Kros_XrUi_XrUiSession_hpp
 
 #include <atomic>
 #include <future>
@@ -14,9 +14,9 @@
 #include <OgreRenderObjectListener.h>
 #include <OgreRoot.h>
 
-#include <Unicorn/Utils/move_only_function.hpp>
-#include <Unicorn/Utils/locked_ptr.hpp>
-#include <Unicorn/Utils/Threadsafe/threadsafe_queue.hpp>
+#include <Kros/Utils/move_only_function.hpp>
+#include <Kros/Utils/locked_ptr.hpp>
+#include <Kros/Utils/Threadsafe/threadsafe_queue.hpp>
 
 #include "Root.hpp"
 #include "Geolocation/Earth.hpp"
@@ -36,7 +36,7 @@ namespace OIS
 	class InputManager;
 }
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	class Entity;
 	class Root;
@@ -50,13 +50,13 @@ namespace Unicorn::Xr
 		class AbsoluteGrab;
 	}
 
-	//! \brief A Unicorn Session where an XR user interface is provided.
+	//! \brief A Kros Session where an XR user interface is provided.
 	class XrUiSession :
 		private Ogre::FrameListener, private Ogre::RenderObjectListener
 	{
-		friend Xr::Entity;
-		friend Xr::Root;
-		friend Xr::Viewer;
+		friend XrUi::Entity;
+		friend XrUi::Root;
+		friend XrUi::Viewer;
 
 		public:
 			/*!
@@ -108,7 +108,7 @@ namespace Unicorn::Xr
 			//! \brief Get the root user interface Entity.
 			Root *GetRoot();
 
-			Xr::Geolocation::Earth *GetEarth();
+			XrUi::Geolocation::Earth *GetEarth();
 			const std::vector<Viewer *> &GetViewers();
 
 			// TODO: Move Window and InputManager from XrUiSession to Sdk Simulator.
@@ -134,8 +134,8 @@ namespace Unicorn::Xr
 
 			OIS::InputManager* mInputManager;
 
-			std::unique_ptr<Root> mXrRoot;
-			std::unique_ptr<Xr::Geolocation::Earth> mEarth;
+			std::unique_ptr<Root> mXrUiRoot;
+			std::unique_ptr<XrUi::Geolocation::Earth> mEarth;
 			std::vector<Viewer*> mViewers;
 
 			std::thread mThreadOgre;
@@ -145,7 +145,7 @@ namespace Unicorn::Xr
 
 			bool SetupOgreAndOis();
 			bool SetupOpencv();
-			bool SetupXr();
+			bool SetupXrUi();
 
 			bool RunUi();
 			void RunOgre(std::promise<bool> &&promise);
@@ -212,10 +212,10 @@ namespace Unicorn::Xr
 
 	inline Root *XrUiSession::GetRoot()
 	{
-		return mXrRoot.get();
+		return mXrUiRoot.get();
 	}
 
-	inline Xr::Geolocation::Earth *XrUiSession::GetEarth()
+	inline XrUi::Geolocation::Earth *XrUiSession::GetEarth()
 	{
 		return mEarth.get();
 	}

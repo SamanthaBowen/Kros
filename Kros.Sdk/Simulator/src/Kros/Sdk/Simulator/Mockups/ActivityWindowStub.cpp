@@ -2,32 +2,32 @@
 
 #include "ActivityWindowStub.hpp"
 
-#include <Unicorn/Aux/Graphics/Colors/Hsv.hpp>
+#include <Kros/Aux/Graphics/Colors/Hsv.hpp>
 
-#include <Unicorn/Xr/Sources/AdapterSource.hpp>
-#include <Unicorn/Xr/Sources/SubpropertySource.hpp>
-#include <Unicorn/Xr/Sources/StorageSource.hpp>
+#include <Kros/XrUi/Sources/AdapterSource.hpp>
+#include <Kros/XrUi/Sources/SubpropertySource.hpp>
+#include <Kros/XrUi/Sources/StorageSource.hpp>
 
-#include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
+#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 
 #include "ActivityWindow.hpp"
 #include "Station.hpp"
 
 using namespace std;
 using namespace std::placeholders;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Graphics::Colors;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Sources;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Containers;
-using namespace Unicorn::Xr::Widgets::Features;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Containers;
+using namespace Kros::XrUi::Widgets::Features;
 
-using namespace Unicorn::Sdk::Simulator::Mockups;
-using namespace Unicorn::Sdk::Simulator::Reference;
+using namespace Kros::Sdk::Simulator::Mockups;
+using namespace Kros::Sdk::Simulator::Reference;
 
 ActivityWindowStub::ActivityWindowStub(ActivityWindow *value) :
 	WrapperFeature("Activity Window Stub", make_shared<StorageSource<ActivityWindow *const>>(value)),

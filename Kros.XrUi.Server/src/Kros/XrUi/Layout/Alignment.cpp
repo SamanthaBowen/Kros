@@ -1,6 +1,6 @@
 #include "Alignment.hpp"
 
-using namespace Unicorn::Xr::Layout;
+using namespace Kros::XrUi::Layout;
 
 const Alignment Alignment::TextStartCenter =
 	Alignment

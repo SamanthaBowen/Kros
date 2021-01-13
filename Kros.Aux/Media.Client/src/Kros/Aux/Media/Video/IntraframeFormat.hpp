@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Media_Video_IntraframeFormat_hpp
-#define Unicorn_Aux_Media_Video_IntraframeFormat_hpp
+#ifndef Kros_Aux_Media_Video_IntraframeFormat_hpp
+#define Kros_Aux_Media_Video_IntraframeFormat_hpp
 
 #include <memory>
 #include <optional>
@@ -12,7 +12,7 @@
 #include "VideoFormat.hpp"
 #include "IntraframeEncoding.hpp"
 
-namespace Unicorn::Aux::Media::Video
+namespace Kros::Aux::Media::Video
 {
 	//! \brief VideoFormat where all information about each frame is carried in a single Frame message.
 	class IntraframeFormat :

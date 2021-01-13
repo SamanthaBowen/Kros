@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_detail_gl_core
-#define Unicorn_Aux_Graphics_OpenGl_detail_gl_core
+#ifndef Kros_Aux_Graphics_OpenGl_detail_gl_core
+#define Kros_Aux_Graphics_OpenGl_detail_gl_core
 
 #define GL_GLEXT_PROTOTYPES
 
@@ -27,7 +27,7 @@
 #include "gl_core/VertexArrayObject.hpp"
 #include "gl_core/Viewport.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

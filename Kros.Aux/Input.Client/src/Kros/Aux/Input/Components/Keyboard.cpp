@@ -2,13 +2,13 @@
 
 #include <boost/uuid/nil_generator.hpp>
 
-#include "Unicorn/Aux/Input/Session.hpp"
+#include "Kros/Aux/Input/Session.hpp"
 
 using namespace std;
 using namespace boost::uuids;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Input;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Input;
 
 namespace
 {
@@ -22,13 +22,13 @@ namespace
 		return
 			Session::GetInstance().ExportComponent<void>
 			(
-				Id(nil_uuid(), "0.Unicorn.Aux.Input." + name),
+				Id(nil_uuid(), "0.Kros.Aux.Input." + name),
 				move(info)
 			);
 	}
 }
 
-namespace Unicorn::Aux::Input::Components
+namespace Kros::Aux::Input::Components
 {
 	// English Alphabetical
 	Component Keyboard::A = ExportKeyComponent("A", { HidUsagePage::KeyboardKeypad, 0x04 }, OIS::KC_A);

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_Test_TestText_hpp
-#define Unicorn_Utils_Test_TestText_hpp
+#ifndef Kros_Utils_Test_TestText_hpp
+#define Kros_Utils_Test_TestText_hpp
 
 bool TestText();
 

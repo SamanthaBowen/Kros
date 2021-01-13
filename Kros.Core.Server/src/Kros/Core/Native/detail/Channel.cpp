@@ -11,29 +11,29 @@ extern "C"
 	#include <ancillary.h>
 }
 
-#include <Unicorn/Utils/Posix/PosixError.hpp>
+#include <Kros/Utils/Posix/PosixError.hpp>
 
-#include "Unicorn/Core/ContextScope.hpp"
-#include "Unicorn/Core/RemoteCall.hpp"
-#include "Unicorn/Core/Native/NativeRuntime.hpp"
-#include "Unicorn/Core/Symbolic/Codecs/ExpressionCodec.hpp"
-#include "Unicorn/Core/Symbolic/Codecs/ObjectCodec.hpp"
-#include "Unicorn/Core/Symbolic/Codecs/RemoteObjectCodec.hpp"
-#include "Unicorn/Core/Symbolic/Exceptions/BadEvaluation.hpp"
-#include "Unicorn/Core/Symbolic/Expressions/Expressions.hpp"
+#include "Kros/Core/ContextScope.hpp"
+#include "Kros/Core/RemoteCall.hpp"
+#include "Kros/Core/Native/NativeRuntime.hpp"
+#include "Kros/Core/Symbolic/Codecs/ExpressionCodec.hpp"
+#include "Kros/Core/Symbolic/Codecs/ObjectCodec.hpp"
+#include "Kros/Core/Symbolic/Codecs/RemoteObjectCodec.hpp"
+#include "Kros/Core/Symbolic/Exceptions/BadEvaluation.hpp"
+#include "Kros/Core/Symbolic/Expressions/Expressions.hpp"
 
 using namespace std;
 
 using boost::thread;
 
-using namespace Unicorn::Utils::Posix;
+using namespace Kros::Utils::Posix;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::Native;
-using namespace Unicorn::Core::Native::detail;
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::Codecs;
-using namespace Unicorn::Core::Symbolic::Expressions;
+using namespace Kros::Core;
+using namespace Kros::Core::Native;
+using namespace Kros::Core::Native::detail;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::Codecs;
+using namespace Kros::Core::Symbolic::Expressions;
 
 Channel::Channel(NativeRuntime *runtime, pid_t tid) :
 	mRuntime(runtime),
@@ -162,7 +162,7 @@ SymbolicObject Channel::LocalEvaluateImpl(const Expression &expression)
 				if (exceptionExpr->GetType() == Expression::ExpressionType::Literal)
 				{
 					// TODO: throw static_pointer_cast<const Literal>(exceptionExpr)->GetValue<const std::exception &>();
-					throw logic_error("Internal Unicorn Error: Throwing not yet supported.");
+					throw logic_error("Internal Kros Error: Throwing not yet supported.");
 				}
 				else
 					throw BadEvaluation("Throw value expression must be a literal.");

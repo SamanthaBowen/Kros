@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Widgets_Features_PictureView_hpp
-#define Unicorn_Xr_Widgets_Features_PictureView_hpp
+#ifndef Kros_XrUi_Widgets_Features_PictureView_hpp
+#define Kros_XrUi_Widgets_Features_PictureView_hpp
 
 #include <filesystem>
 
-#include "Unicorn/Xr/detail/Parts/Proxy.hpp"
-#include "Unicorn/Xr/Graphics/Picture.hpp"
-#include "Unicorn/Xr/Layout/Alignment.hpp"
+#include "Kros/XrUi/detail/Parts/Proxy.hpp"
+#include "Kros/XrUi/Graphics/Picture.hpp"
+#include "Kros/XrUi/Layout/Alignment.hpp"
 
 #include "Feature.hpp"
 
@@ -15,7 +15,7 @@ namespace Ogre
 	class TextureUnitState;
 }
 
-namespace Unicorn::Xr::Widgets::Features
+namespace Kros::XrUi::Widgets::Features
 {
 	//! \brief A Feature that binds to a Picture.
 	class PictureView :
@@ -63,7 +63,7 @@ namespace Unicorn::Xr::Widgets::Features
 		private:
 			// TODO: Don't directly use Ogre?
 
-			std::unique_ptr<Xr::detail::Parts::Proxy> mCanvas;
+			std::unique_ptr<XrUi::detail::Parts::Proxy> mCanvas;
 			std::shared_ptr<Graphics::RasterPicture> mRasterized;
 			std::shared_ptr<Ogre::Texture> mOgreTexture;
 			std::shared_ptr<Ogre::Material> mOgreMaterial;

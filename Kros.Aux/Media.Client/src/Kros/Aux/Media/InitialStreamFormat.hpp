@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_Media_InitialStreamFormat_hpp
-#define Unicorn_Aux_Media_InitialStreamFormat_hpp
+#ifndef Kros_Aux_Media_InitialStreamFormat_hpp
+#define Kros_Aux_Media_InitialStreamFormat_hpp
 
 #include "StreamFormat.hpp"
 
-namespace Unicorn::Aux::Media
+namespace Kros::Aux::Media
 {
 	// TODO: Rename to BlankStream, UninitializedStream, EmptyStream, or something else?
 	//! \brief StreamFormat for streams with no content except for basic Control messages.

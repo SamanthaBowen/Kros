@@ -1,10 +1,10 @@
 #include "Response.hpp"
 
-#include "Unicorn/Aux/X11/Client.hpp"
+#include "Kros/Aux/X11/Client.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::X11::LowProtocol;
-using namespace Unicorn::Aux::X11::Protocol;
+using namespace Kros::Aux::X11::LowProtocol;
+using namespace Kros::Aux::X11::Protocol;
 
 Response::Response(const Client &client, const RawError &error) :
 	mType(error.Type),

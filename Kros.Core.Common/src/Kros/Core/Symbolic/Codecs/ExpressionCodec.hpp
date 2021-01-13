@@ -1,10 +1,10 @@
-#ifndef Unicorn_Core_Symbolic_Codecs_ExpressionCodec_hpp
-#define Unicorn_Core_Symbolic_Codecs_ExpressionCodec_hpp
+#ifndef Kros_Core_Symbolic_Codecs_ExpressionCodec_hpp
+#define Kros_Core_Symbolic_Codecs_ExpressionCodec_hpp
 
 #include "RemoteReferenceCodec.hpp"
 #include "SymbolCodec.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {
@@ -192,9 +192,9 @@ namespace Core
 }
 
 #include "ObjectCodec.hpp"
-#include "Unicorn/Core/Symbolic/Expressions/Expressions.hpp"
+#include "Kros/Core/Symbolic/Expressions/Expressions.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

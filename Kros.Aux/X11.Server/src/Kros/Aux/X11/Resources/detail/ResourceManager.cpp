@@ -1,8 +1,8 @@
 #include "ResourceManager.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::X11;
-using namespace Unicorn::Aux::X11::detail;
+using namespace Kros::Aux::X11;
+using namespace Kros::Aux::X11::detail;
 
 ResourceManager::ResourceManager(Server *server) :
 	ObjectManager(3),

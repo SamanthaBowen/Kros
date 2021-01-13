@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_X11_Protocol_RequestHandlers_WindowRequestHandler_hpp
-#define Unicorn_Aux_X11_Protocol_RequestHandlers_WindowRequestHandler_hpp
+#ifndef Kros_Aux_X11_Protocol_RequestHandlers_WindowRequestHandler_hpp
+#define Kros_Aux_X11_Protocol_RequestHandlers_WindowRequestHandler_hpp
 
 #include "../RequestHandler.hpp"
 
@@ -9,7 +9,7 @@
 #include "../Requests/18_ChangeProperty.hpp"
 #include "../Requests/20_GetProperty.hpp"
 
-namespace Unicorn::Aux::X11::Protocol
+namespace Kros::Aux::X11::Protocol
 {
 	class WindowRequestHandler :
 		public RequestHandler

@@ -8,8 +8,8 @@
 using namespace std;
 using namespace glm;
 
-using namespace Unicorn::Aux::Graphics::OpenGl;
-using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+using namespace Kros::Aux::Graphics::OpenGl;
+using namespace Kros::Aux::Graphics::OpenGl::detail;
 
 template <typename Matrix>
 inline static const Matrix *MatrixArrayCast(const GLfloat *values)
@@ -42,7 +42,7 @@ extern "C"
 	// TODO: Remaining glProgramUniformMatrix*
 }
 
-#define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
+#define DEFINE_PROCEDURE(name) static Kros::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
 
 DEFINE_PROCEDURE(glProgramUniformMatrix2fv);
 DEFINE_PROCEDURE(glProgramUniformMatrix3fv);

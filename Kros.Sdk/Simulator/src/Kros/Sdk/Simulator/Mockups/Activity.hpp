@@ -1,12 +1,12 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_Activity_hpp
-#define Unicorn_Sdk_Simulator_Mockups_Activity_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_Activity_hpp
+#define Kros_Sdk_Simulator_Mockups_Activity_hpp
 
 #include <unordered_set>
-#include <Unicorn/Aux/Input/ActionSet.hpp>
-#include <Unicorn/Xr/Widgets/Widget.hpp>
+#include <Kros/Aux/Input/ActionSet.hpp>
+#include <Kros/XrUi/Widgets/Widget.hpp>
 #include "ActivityIntent.hpp"
 
-namespace Unicorn::Sdk::Simulator::Mockups
+namespace Kros::Sdk::Simulator::Mockups
 {
 	class ActivityWindow;
 
@@ -18,7 +18,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 		public:
 			Activity();
 			Activity(Utils::Text::utf8 title, Aux::Graphics::Colors::Color accentColor, ActivityIntent intent);
-			Activity(Utils::Text::utf8 title, Aux::Graphics::Colors::Color accentColor, ActivityIntent intent, std::unique_ptr<Xr::Widgets::Widget> widget);
+			Activity(Utils::Text::utf8 title, Aux::Graphics::Colors::Color accentColor, ActivityIntent intent, std::unique_ptr<XrUi::Widgets::Widget> widget);
 
 			ActivityWindow *GetWindow();
 
@@ -41,7 +41,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			template <typename Handler>
 			boost::signals2::connection AddIntentChangedHandler(Handler &&handler);
 
-			Xr::Widgets::Widget *GetWidget() const;
+			XrUi::Widgets::Widget *GetWidget() const;
 
 			template <typename Handler>
 			boost::signals2::connection AddWidgetChangedHandler(Handler &&handler);
@@ -51,9 +51,9 @@ namespace Unicorn::Sdk::Simulator::Mockups
 		protected:
 			void SetTitle(Utils::Text::utf8 title);
 			void SetAccentColor(Aux::Graphics::Colors::Color accentColor);
-			void SetWidget(Xr::Widgets::Widget *widget);
-			void SetWidget(std::shared_ptr<Xr::Widgets::Widget> widget);
-			void SetWidget(std::unique_ptr<Xr::Widgets::Widget> widget);
+			void SetWidget(XrUi::Widgets::Widget *widget);
+			void SetWidget(std::shared_ptr<XrUi::Widgets::Widget> widget);
+			void SetWidget(std::unique_ptr<XrUi::Widgets::Widget> widget);
 
 			template <typename T>
 			void SetWidget(std::unique_ptr<T> widget);
@@ -64,15 +64,15 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			Utils::Text::utf8 mTitle;
 			Aux::Graphics::Colors::Color mColor;
 			ActivityIntent mIntent;
-			Xr::Widgets::Widget *mWidget;
-			std::shared_ptr<Xr::Widgets::Widget> mWidgetShared;
+			XrUi::Widgets::Widget *mWidget;
+			std::shared_ptr<XrUi::Widgets::Widget> mWidgetShared;
 			std::unordered_set<Aux::Input::ActionSet> mActionSets;
 
 			boost::signals2::signal<void (ActivityWindow *oldWindow, ActivityWindow *newWindow)> mWindowChanged;
 			boost::signals2::signal<void (const Utils::Text::utf8 &oldTitle, const Utils::Text::utf8 &newTitle)> mTitleChanged;
 			boost::signals2::signal<void (const Aux::Graphics::Colors::Color &oldAccentColor, const Aux::Graphics::Colors::Color &newAccentColor)> mColorChanged;
 			boost::signals2::signal<void (const ActivityIntent &oldIntent, const ActivityIntent &newIntent)> mIntentChanged;
-			boost::signals2::signal<void (Xr::Widgets::Widget *oldWidget, Xr::Widgets::Widget *newWidget)> mWidgetChanged;
+			boost::signals2::signal<void (XrUi::Widgets::Widget *oldWidget, XrUi::Widgets::Widget *newWidget)> mWidgetChanged;
 			boost::signals2::signal<void (Aux::Input::ActionSet actionSet)> mActionSetAdded;
 
 			void SetWindow(ActivityWindow *window);
@@ -119,7 +119,7 @@ namespace Unicorn::Sdk::Simulator::Mockups
 	template <typename T>
 	void Activity::SetWidget(std::unique_ptr<T> widget)
 	{
-		SetWidget(std::unique_ptr<Xr::Widgets::Widget>(move(widget)));
+		SetWidget(std::unique_ptr<XrUi::Widgets::Widget>(move(widget)));
 	}
 }
 

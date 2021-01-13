@@ -1,6 +1,6 @@
-#ifndef Unicorn_Core_Server_config_hpp
-#define Unicorn_Core_Server_config_hpp
+#ifndef Kros_Core_Server_config_hpp
+#define Kros_Core_Server_config_hpp
 
-#include <Unicorn/Utils/Config/Vanilla.hpp>
+#include <Kros/Utils/Config/Vanilla.hpp>
 
 #endif

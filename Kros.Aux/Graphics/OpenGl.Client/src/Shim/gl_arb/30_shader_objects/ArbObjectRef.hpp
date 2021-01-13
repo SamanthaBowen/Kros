@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_detail_ArbObjectRef_hpp
-#define Unicorn_Aux_Graphics_OpenGl_detail_ArbObjectRef_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_detail_ArbObjectRef_hpp
+#define Kros_Aux_Graphics_OpenGl_detail_ArbObjectRef_hpp
 
 #include <stdexcept>
 
@@ -13,7 +13,7 @@
 
 #include <Shim/gl_arb/30_shader_objects/ArbObjectManager.hpp>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

@@ -1,15 +1,15 @@
-#include "Unicorn/Core/Symbolic/Function.hpp"
+#include "Kros/Core/Symbolic/Function.hpp"
 
-#include "Unicorn/Core/Context.hpp"
-#include "Unicorn/Core/Symbolic/detail/FunctionImpl.hpp"
-#include "Unicorn/Core/Symbolic/detail/LocalFunctionImpl.hpp"
+#include "Kros/Core/Context.hpp"
+#include "Kros/Core/Symbolic/detail/FunctionImpl.hpp"
+#include "Kros/Core/Symbolic/detail/LocalFunctionImpl.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::detail;
+using namespace Kros::Core;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::detail;
 
 Function::Function(function<SymbolicObject(SymbolicObject &&)> function) :
 	mImpl(make_shared<LocalFunctionImpl>(move(function)))

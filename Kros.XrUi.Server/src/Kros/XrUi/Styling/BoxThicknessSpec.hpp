@@ -1,16 +1,16 @@
-#ifndef Unicorn_Xr_Styling_BoxThicknessSpec_hpp
-#define Unicorn_Xr_Styling_BoxThicknessSpec_hpp
+#ifndef Kros_XrUi_Styling_BoxThicknessSpec_hpp
+#define Kros_XrUi_Styling_BoxThicknessSpec_hpp
 
 #include <variant>
 
-#include "Unicorn/Xr/Geometry/BoxThickness.hpp"
+#include "Kros/XrUi/Geometry/BoxThickness.hpp"
 
 #include "LogicalBoxThickness.hpp"
 #include "Flow.hpp"
 
 #include "Groups/FlowStyleSpec.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	enum class BoxThicknessSpecOption
 	{

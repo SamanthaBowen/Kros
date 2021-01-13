@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_Input_detail_MultiOutSignal_hpp
-#define Unicorn_Aux_Input_detail_MultiOutSignal_hpp
+#ifndef Kros_Aux_Input_detail_MultiOutSignal_hpp
+#define Kros_Aux_Input_detail_MultiOutSignal_hpp
 
 #include "../Signal.hpp"
 
-namespace Unicorn::Aux::Input::detail
+namespace Kros::Aux::Input::detail
 {
 	template <typename T>
 	class MultiOutSignal :

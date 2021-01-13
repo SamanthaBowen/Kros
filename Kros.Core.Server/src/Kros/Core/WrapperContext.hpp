@@ -1,9 +1,9 @@
-#ifndef Unicorn_Core_WrapperContext_hpp
-#define Unicorn_Core_WrapperContext_hpp
+#ifndef Kros_Core_WrapperContext_hpp
+#define Kros_Core_WrapperContext_hpp
 
 #include "Context.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

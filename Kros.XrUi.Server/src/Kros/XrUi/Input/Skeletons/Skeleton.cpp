@@ -1,15 +1,15 @@
 #include "Skeleton.hpp"
 
-#include "Unicorn/Xr/Handedness.hpp"
-#include "Unicorn/Xr/Sources/PropertySource.hpp"
+#include "Kros/XrUi/Handedness.hpp"
+#include "Kros/XrUi/Sources/PropertySource.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Input;
+using namespace Kros::Aux::Input;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Input::Skeletons;
-using namespace Unicorn::Xr::Sources;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Input::Skeletons;
+using namespace Kros::XrUi::Sources;
 
 void Skeleton::ConnectChain(Site& node0)
 {

@@ -8,8 +8,8 @@
 using namespace std;
 using namespace glm;
 
-using namespace Unicorn::Aux::Graphics::OpenGl;
-using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+using namespace Kros::Aux::Graphics::OpenGl;
+using namespace Kros::Aux::Graphics::OpenGl::detail;
 
 template <typename T, size_t L>
 using constarrayptr = const T(*)[L];
@@ -45,7 +45,7 @@ extern "C"
 	// TODO: Remaining glProgramUniformMatrix*
 }
 
-#define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
+#define DEFINE_PROCEDURE(name) static Kros::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
 
 DEFINE_PROCEDURE(glUniformMatrix2fv);
 DEFINE_PROCEDURE(glUniformMatrix3fv);

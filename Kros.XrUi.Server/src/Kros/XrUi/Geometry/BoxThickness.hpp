@@ -1,14 +1,14 @@
-#ifndef Unicorn_Xr_Geometry_BoxThickness_hpp
-#define Unicorn_Xr_Geometry_BoxThickness_hpp
+#ifndef Kros_XrUi_Geometry_BoxThickness_hpp
+#define Kros_XrUi_Geometry_BoxThickness_hpp
 
 #include <utility>
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
-#include <Unicorn/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
 
 #include "Quantities.hpp"
 
-namespace Unicorn::Xr::Geometry
+namespace Kros::XrUi::Geometry
 {
 	//! \brief Describes a thickness length for each side of a 3D box.
 	struct BoxThickness
@@ -151,9 +151,9 @@ namespace Unicorn::Xr::Geometry
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Xr::Geometry::BoxThickness>
+	struct hash<Kros::XrUi::Geometry::BoxThickness>
 	{
-		inline size_t operator ()(const Unicorn::Xr::Geometry::BoxThickness &obj)
+		inline size_t operator ()(const Kros::XrUi::Geometry::BoxThickness &obj)
 		{
 			return obj.hash_code();
 		}

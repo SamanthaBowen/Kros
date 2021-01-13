@@ -1,15 +1,15 @@
-#ifndef Unicorn_Sdk_Simulator_Viewers_Openvr_OpenvrController_hpp
-#define Unicorn_Sdk_Simulator_Viewers_Openvr_OpenvrController_hpp
+#ifndef Kros_Sdk_Simulator_Viewers_Openvr_OpenvrController_hpp
+#define Kros_Sdk_Simulator_Viewers_Openvr_OpenvrController_hpp
 
-#ifdef UNICORN_WITH_OPENVR
+#ifdef KROS_WITH_OPENVR
 
-#include <Unicorn/Utils/Id.hpp>
-#include <Unicorn/Aux/Input/Controller.hpp>
+#include <Kros/Utils/Id.hpp>
+#include <Kros/Aux/Input/Controller.hpp>
 
-#include <Unicorn/Xr/Handedness.hpp>
-#include <Unicorn/Xr/Sources/Source.hpp>
-#include <Unicorn/Xr/Widgets/RulerEdge.hpp>
-#include <Unicorn/Xr/Widgets/Features/Label.hpp>
+#include <Kros/XrUi/Handedness.hpp>
+#include <Kros/XrUi/Sources/Source.hpp>
+#include <Kros/XrUi/Widgets/RulerEdge.hpp>
+#include <Kros/XrUi/Widgets/Features/Label.hpp>
 
 #include "OpenvrTrackedEntity.hpp"
 
@@ -19,7 +19,7 @@ namespace vr
 	struct VRControllerState001_t;
 }
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	namespace detail::Parts
 	{
@@ -40,7 +40,7 @@ namespace Unicorn::Xr
 	}
 }
 
-namespace Unicorn::Sdk::Simulator::Viewers::Openvr
+namespace Kros::Sdk::Simulator::Viewers::Openvr
 {
 	class OpenvrRenderModel;
 
@@ -53,37 +53,37 @@ namespace Unicorn::Sdk::Simulator::Viewers::Openvr
 		public:
 			virtual ~OpenvrController() = default;
 
-			Xr::Handedness GetHandedness();
+			XrUi::Handedness GetHandedness();
 
-			Xr::Widgets::Features::Label *GetDebugLabel();
+			XrUi::Widgets::Features::Label *GetDebugLabel();
 		protected:
 			OpenvrController(OpenvrViewer *viewer, uint32_t index);
 			
 			virtual void HandleThemeChanged() override;
 		private:
-			std::unique_ptr<Xr::detail::Parts::Cube> mCube;
-			std::unique_ptr<Xr::Widgets::Features::Label> mDebugLabel;
-			std::unique_ptr<Xr::Widgets::Features::Label> mStatusLabel;
+			std::unique_ptr<XrUi::detail::Parts::Cube> mCube;
+			std::unique_ptr<XrUi::Widgets::Features::Label> mDebugLabel;
+			std::unique_ptr<XrUi::Widgets::Features::Label> mStatusLabel;
 
-			std::unique_ptr<Xr::Widgets::RulerEdge> mRulerEdge;
-			Xr::Widgets::RulerEnd *mRulerEnd0;
-			Xr::Widgets::RulerEnd *mRulerEnd1;
+			std::unique_ptr<XrUi::Widgets::RulerEdge> mRulerEdge;
+			XrUi::Widgets::RulerEnd *mRulerEnd0;
+			XrUi::Widgets::RulerEnd *mRulerEnd1;
 
-			std::shared_ptr<Xr::Gestures::AbsolutePointing> mXrGesturePointing;
-			std::shared_ptr<Xr::Gestures::AbsoluteTouch> mXrGestureTouch;
-			std::shared_ptr<Xr::Gestures::AbsolutePush> mXrGesturePush;
-			std::shared_ptr<Xr::Gestures::AbsoluteGrab> mXrGestureGrab;
+			std::shared_ptr<XrUi::Gestures::AbsolutePointing> mXrGesturePointing;
+			std::shared_ptr<XrUi::Gestures::AbsoluteTouch> mXrGestureTouch;
+			std::shared_ptr<XrUi::Gestures::AbsolutePush> mXrGesturePush;
+			std::shared_ptr<XrUi::Gestures::AbsoluteGrab> mXrGestureGrab;
 
 			virtual void Update() override;
 			void HandleOpenvrEvent(uint32_t eventType, const vr::VREvent_Controller_t &data);
 	};
 
-	inline Xr::Widgets::Features::Label *OpenvrController::GetDebugLabel()
+	inline XrUi::Widgets::Features::Label *OpenvrController::GetDebugLabel()
 	{
 		return mDebugLabel.get();
 	}
 }
 
-#endif // #ifdef UNICORN_WITH_OPENVR
+#endif // #ifdef KROS_WITH_OPENVR
 
 #endif

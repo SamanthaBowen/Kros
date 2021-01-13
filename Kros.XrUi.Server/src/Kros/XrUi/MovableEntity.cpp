@@ -2,8 +2,8 @@
 
 using namespace std;
 using namespace boost::qvm;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Xr;
+using namespace Kros::Utils::Text;
+using namespace Kros::XrUi;
 
 MovableEntity::MovableEntity() :
 	MovableEntity("Unnamed Movable Entity")

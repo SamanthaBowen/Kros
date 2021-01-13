@@ -1,18 +1,18 @@
 #include "Literal.hpp"
 
 #include <memory>
-#include <Unicorn/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
 
-#include "Unicorn/Core/RemoteReference.hpp"
+#include "Kros/Core/RemoteReference.hpp"
 
 using namespace std;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::Symbolic::Codecs;
-using namespace Unicorn::Core::Symbolic::Expressions;
+using namespace Kros::Core;
+using namespace Kros::Core::Symbolic::Codecs;
+using namespace Kros::Core::Symbolic::Expressions;
 
 bool Literal::equals(const Expression &other) const
 {

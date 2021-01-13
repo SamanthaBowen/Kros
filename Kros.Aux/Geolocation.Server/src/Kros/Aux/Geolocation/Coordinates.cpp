@@ -6,7 +6,7 @@
 using namespace std;
 using namespace boost::units::degree;
 using namespace boost::units::si;
-using namespace Unicorn::Aux::Geolocation;
+using namespace Kros::Aux::Geolocation;
 
 int main(int agrc, char **argv)
 {

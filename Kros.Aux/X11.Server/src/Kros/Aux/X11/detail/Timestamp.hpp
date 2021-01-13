@@ -1,7 +1,7 @@
-#ifndef Unicorn_Aux_X11_detail_Timestamp
-#define Unicorn_Aux_X11_detail_Timestamp
+#ifndef Kros_Aux_X11_detail_Timestamp
+#define Kros_Aux_X11_detail_Timestamp
 
-namespace Unicorn::Aux::X11::detail
+namespace Kros::Aux::X11::detail
 {
 	class Timestamp
 	{

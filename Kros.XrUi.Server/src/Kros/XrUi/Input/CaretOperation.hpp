@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_Input_CaretOperation_hpp
-#define Unicorn_Xr_Input_CaretOperation_hpp
+#ifndef Kros_XrUi_Input_CaretOperation_hpp
+#define Kros_XrUi_Input_CaretOperation_hpp
 
-#include "Unicorn/Xr/Widgets/TextCaret.hpp"
+#include "Kros/XrUi/Widgets/TextCaret.hpp"
 
-namespace Unicorn::Xr::Input
+namespace Kros::XrUi::Input
 {
 	/*!
 		\brief Holds the data needed to peform a text caret action.

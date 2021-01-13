@@ -1,7 +1,7 @@
 #include "GlyphSet.hpp"
 
 using namespace Ogre;
-using namespace Unicorn::Xr::detail::Text;
+using namespace Kros::XrUi::detail::Text;
 
 namespace
 {

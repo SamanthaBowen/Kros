@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_Media_Sinks_NullSink_hpp
-#define Unicorn_Aux_Media_Sinks_NullSink_hpp
+#ifndef Kros_Aux_Media_Sinks_NullSink_hpp
+#define Kros_Aux_Media_Sinks_NullSink_hpp
 
-#include "Unicorn/Aux/Media/Sink.hpp"
+#include "Kros/Aux/Media/Sink.hpp"
 
-namespace Unicorn::Aux::Media::Sinks
+namespace Kros::Aux::Media::Sinks
 {
 	//! \brief A Sink that discards all received Messages.
 	class NullSink final :

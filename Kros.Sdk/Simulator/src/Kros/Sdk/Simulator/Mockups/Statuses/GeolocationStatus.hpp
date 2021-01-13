@@ -1,13 +1,13 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_Statuses_GeolocationStatus_hpp
-#define Unicorn_Sdk_Simulator_Mockups_Statuses_GeolocationStatus_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_Statuses_GeolocationStatus_hpp
+#define Kros_Sdk_Simulator_Mockups_Statuses_GeolocationStatus_hpp
 
-#include <Unicorn/Aux/Geolocation/Measurer.hpp>
-#include <Unicorn/Aux/Graphics/Colors/Color.hpp>
-#include <Unicorn/Xr/Widgets/Containers/Grid2dContainer.hpp>
+#include <Kros/Aux/Geolocation/Measurer.hpp>
+#include <Kros/Aux/Graphics/Colors/Color.hpp>
+#include <Kros/XrUi/Widgets/Containers/Grid2dContainer.hpp>
 
 #include "StatusSection.hpp"
 
-namespace Unicorn::Sdk::Simulator::Mockups::Statuses
+namespace Kros::Sdk::Simulator::Mockups::Statuses
 {
 	//! \brief Status section for displaying geolocation.
 	class GeolocationStatus :
@@ -17,7 +17,7 @@ namespace Unicorn::Sdk::Simulator::Mockups::Statuses
 			GeolocationStatus(std::shared_ptr<Aux::Geolocation::Measurer> geolocationMeasurer);
 		private:
 			std::shared_ptr<Aux::Geolocation::Measurer> mGeolocationMeasurer;
-			std::unique_ptr<Xr::Widgets::Containers::Grid2dContainer> mGrid;
+			std::unique_ptr<XrUi::Widgets::Containers::Grid2dContainer> mGrid;
 	};
 }
 

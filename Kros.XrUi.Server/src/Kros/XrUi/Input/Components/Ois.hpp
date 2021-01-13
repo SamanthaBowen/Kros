@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_Input_Components_Ois_hpp
-#define Unicorn_Xr_Input_Components_Ois_hpp
+#ifndef Kros_XrUi_Input_Components_Ois_hpp
+#define Kros_XrUi_Input_Components_Ois_hpp
 
-#include <Unicorn/Aux/Input/Component.hpp>
+#include <Kros/Aux/Input/Component.hpp>
 
-namespace Unicorn::Xr::Input::Components::Ois
+namespace Kros::XrUi::Input::Components::Ois
 {
 	namespace Keyboard
 	{

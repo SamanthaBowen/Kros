@@ -10,7 +10,7 @@ using namespace boost::qvm;
 using namespace boost::units;
 using namespace boost::units::si;
 
-using namespace Unicorn::Xr::Geometry;
+using namespace Kros::XrUi::Geometry;
 
 shared_ptr<const SpaceOrigin> SpaceOrigin::GetCommonOrigin
 (

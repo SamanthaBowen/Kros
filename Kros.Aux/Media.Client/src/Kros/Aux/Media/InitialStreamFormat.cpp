@@ -1,8 +1,8 @@
 #include "InitialStreamFormat.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Aux::Media;
+using namespace Kros::Utils;
+using namespace Kros::Aux::Media;
 
 InitialStreamFormat::InitialStreamFormat() :
 	StreamFormat({})

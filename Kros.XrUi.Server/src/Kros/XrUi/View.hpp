@@ -1,13 +1,13 @@
-#ifndef Unicorn_Xr_View_hpp
-#define Unicorn_Xr_View_hpp
+#ifndef Kros_XrUi_View_hpp
+#define Kros_XrUi_View_hpp
 
-#include <Unicorn/Utils/Geometry/Fov.hpp>
-#include <Unicorn/Aux/Media/Video/StereoChannel.hpp>
+#include <Kros/Utils/Geometry/Fov.hpp>
+#include <Kros/Aux/Media/Video/StereoChannel.hpp>
 
 #include "detail/RenderSurface.hpp"
 #include "Geometry/Space.hpp"
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	class Viewer;
 

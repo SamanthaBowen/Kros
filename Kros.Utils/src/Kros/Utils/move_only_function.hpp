@@ -1,10 +1,10 @@
-#ifndef Unicorn_Utils_move_only_function_hpp
-#define Unicorn_Utils_move_only_function_hpp
+#ifndef Kros_Utils_move_only_function_hpp
+#define Kros_Utils_move_only_function_hpp
 
 #include <functional>
 #include <memory>
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	namespace detail
 	{
@@ -39,7 +39,7 @@ namespace Unicorn::Utils
 	}
 
 	/*!
-		\ingroup Unicorn_Cpp_Utils
+		\ingroup Kros_Cpp_Utils
 		\brief Similar to std::function<F>, but does not require that the function object be copyable.
 
 		\tparam F The function signiture.

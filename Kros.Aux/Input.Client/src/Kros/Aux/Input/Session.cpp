@@ -4,9 +4,9 @@
 #include "detail/ComponentImpl.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Aux::Input;
-using namespace Unicorn::Aux::Input::detail;
+using namespace Kros::Utils;
+using namespace Kros::Aux::Input;
+using namespace Kros::Aux::Input::detail;
 
 Session &Session::GetInstance()
 {

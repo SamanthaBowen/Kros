@@ -1,12 +1,12 @@
-#ifndef Unicorn_Aux_X11_Visuals_detail_VisualManager_hpp
-#define Unicorn_Aux_X11_Visuals_detail_VisualManager_hpp
+#ifndef Kros_Aux_X11_Visuals_detail_VisualManager_hpp
+#define Kros_Aux_X11_Visuals_detail_VisualManager_hpp
 
-#include "Unicorn/Aux/X11/detail/ObjectManager.hpp"
-#include "Unicorn/Aux/X11/LowProtocol/Blob.hpp"
+#include "Kros/Aux/X11/detail/ObjectManager.hpp"
+#include "Kros/Aux/X11/LowProtocol/Blob.hpp"
 
 #include "../Visual.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	class Server;
 

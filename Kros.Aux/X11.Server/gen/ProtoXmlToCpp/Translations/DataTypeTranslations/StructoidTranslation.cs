@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 
-using Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp;
+using Kros.InternalTools.Aux.X11.ProtoXmlToCpp.Cpp;
 
-namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
+namespace Kros.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 {
 	public abstract class StructoidTranslation<TX11, TCpp> :
 		IDataTypeTranslation<X11.IStructoid, Cpp.IDeclaredClass>
@@ -56,7 +56,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 					"Read", true, Cpp.Accessibility.Public,
 					Protocol.CppEnvironment.Void
 				);
-			mReadServerParam = mRead.AddParameter("server", Protocol.Cpp.UnicornAuxX11.Server.MakeReferenceType());
+			mReadServerParam = mRead.AddParameter("server", Protocol.Cpp.KrosAuxX11.Server.MakeReferenceType());
 			mReadReaderParam = mRead.AddParameter("reader", Protocol.Cpp.LowProtocol.BlobReader.MakeReferenceType());
 			mReadInParam = mRead.AddParameter("in", CppType.MakeReferenceType());
 
@@ -68,7 +68,7 @@ namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp.Translations
 					"Write", true, Cpp.Accessibility.Public,
 					Protocol.CppEnvironment.Void
 				);
-			mWriteServerParam = mWrite.AddParameter("server", Protocol.Cpp.UnicornAuxX11.Server.MakeReferenceType());
+			mWriteServerParam = mWrite.AddParameter("server", Protocol.Cpp.KrosAuxX11.Server.MakeReferenceType());
 			mWriteWriterParam = mWrite.AddParameter("writer", Protocol.Cpp.LowProtocol.BlobWriter.MakeReferenceType());
 			mWriteOutParam = mWrite.AddParameter("out", CppType.MakeConstRefType());
 

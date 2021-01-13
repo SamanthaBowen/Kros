@@ -11,8 +11,8 @@ using namespace boost::qvm;
 using namespace boost::units;
 using namespace boost::units::si;
 
-using namespace Unicorn::Aux::Geolocation;
-using namespace Unicorn::Aux::Geolocation::detail;
+using namespace Kros::Aux::Geolocation;
+using namespace Kros::Aux::Geolocation::detail;
 
 namespace
 {

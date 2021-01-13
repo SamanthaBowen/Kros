@@ -1,9 +1,9 @@
-#ifndef Unicorn_Core_Symbolic_Codecs_ObjectCodec_hpp
-#define Unicorn_Core_Symbolic_Codecs_ObjectCodec_hpp
+#ifndef Kros_Core_Symbolic_Codecs_ObjectCodec_hpp
+#define Kros_Core_Symbolic_Codecs_ObjectCodec_hpp
 
-#include "Unicorn/Core/Symbolic/SymbolicObject.hpp"
+#include "Kros/Core/Symbolic/SymbolicObject.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {
@@ -54,7 +54,7 @@ namespace Core
 
 // #include "RemoteObjectCodec.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {
@@ -111,7 +111,7 @@ namespace Codecs
 				return U(RemoteObjectCodecT().template Read<SymbolicObject>(in));
 		}
 
-		throw std::logic_error("Internal Unicorn Error: Non-Enum Enum Value");
+		throw std::logic_error("Internal Kros Error: Non-Enum Enum Value");
 	}
 
 	template <boost::endian::order EncodedOrder, typename RemoteObjectCodecT>

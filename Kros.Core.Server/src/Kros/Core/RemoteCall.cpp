@@ -2,7 +2,7 @@
 
 using namespace std;
 
-using namespace Unicorn::Core;
+using namespace Kros::Core;
 
 RemoteCall::RemoteCall(const shared_ptr<Context> &calledContext, const shared_ptr<Context> &callingContext) :
 	WrapperContext(calledContext),

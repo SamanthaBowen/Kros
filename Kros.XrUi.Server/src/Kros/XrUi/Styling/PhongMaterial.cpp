@@ -8,8 +8,8 @@
 #include <OgrePass.h>
 
 using namespace std;
-using namespace Unicorn::Aux::Graphics::Colors;
-using namespace Unicorn::Xr::Styling;
+using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::XrUi::Styling;
 
 namespace
 {
@@ -22,7 +22,7 @@ namespace
 	
 	shared_ptr<Ogre::Material> GenerateMaterial(const PhongMaterial &phongMaterial)
 	{
-		string materialName = "Unicorn_Xr_Mat_Phong_";
+		string materialName = "Kros_XrUi_Mat_Phong_";
 		materialName += to_string(gMaterials.size());
 		
 		auto mat = Ogre::MaterialManager::getSingleton().create(move(materialName), Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);

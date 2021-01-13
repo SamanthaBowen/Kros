@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_X11_latin1_hpp
-#define Unicorn_Aux_X11_latin1_hpp
+#ifndef Kros_Aux_X11_latin1_hpp
+#define Kros_Aux_X11_latin1_hpp
 
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	class latin1
 	{
@@ -107,9 +107,9 @@ namespace Unicorn::Aux::X11
 namespace std
 {
 	template<>
-	struct hash<Unicorn::Aux::X11::latin1>
+	struct hash<Kros::Aux::X11::latin1>
 	{
-		std::size_t operator()(const Unicorn::Aux::X11::latin1 &obj) const
+		std::size_t operator()(const Kros::Aux::X11::latin1 &obj) const
 		{
 			return obj.hash_code();
 		}

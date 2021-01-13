@@ -19,14 +19,14 @@ using namespace std::placeholders;
 using namespace boost::qvm;
 using namespace boost::units;
 
-using namespace Unicorn::Aux::Media::Video;
+using namespace Kros::Aux::Media::Video;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Features;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Features;
 
-using namespace Unicorn::Sdk::Simulator::Viewers;
+using namespace Kros::Sdk::Simulator::Viewers;
 
 const cv::Size2i CalibrationTool::ChessboardPatternSize(6, 7);
 const cv::Size2d CalibrationTool::ChessboardSquareSizeInMeters(0.027, 0.027);

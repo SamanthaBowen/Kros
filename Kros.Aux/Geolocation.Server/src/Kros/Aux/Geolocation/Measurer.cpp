@@ -1,7 +1,7 @@
 #include "Measurer.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Geolocation;
+using namespace Kros::Aux::Geolocation;
 
 Status Measurer::GetStatus() const
 {

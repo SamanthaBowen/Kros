@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_SyncLayer_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_SyncLayer_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_SyncLayer_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_SyncLayer_hpp
 
 #include <memory>
 #include <vector>
@@ -14,7 +14,7 @@
 
 #include "SyncObject.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

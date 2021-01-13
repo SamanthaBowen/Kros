@@ -1,10 +1,10 @@
-# Unicorn Native SDK CMake Toolchain File
+# Kros Native SDK CMake Toolchain File
 
 set(CMAKE_SYSTEM_NAME Linux)
 set(CMAKE_SYSTEM_PROCESSOR x86_64)
 
 # Clang triple reflects kernel used.
-#set(UNICORN_TRIPLE x86_64-unknown-linux-gnu)
+#set(KROS_TRIPLE x86_64-unknown-linux-gnu)
 
 set_property(GLOBAL PROPERTY TARGET_SUPPORTS_SHARED_LIBS ON)
 

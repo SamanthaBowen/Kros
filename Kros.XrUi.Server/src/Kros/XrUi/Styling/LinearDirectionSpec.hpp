@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Styling_LinearDirectionSpec_hpp
-#define Unicorn_Xr_Styling_LinearDirectionSpec_hpp
+#ifndef Kros_XrUi_Styling_LinearDirectionSpec_hpp
+#define Kros_XrUi_Styling_LinearDirectionSpec_hpp
 
 #include <variant>
 
 #include "LinearDirection.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	class LinearDirectionSpec
 	{

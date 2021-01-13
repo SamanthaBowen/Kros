@@ -1,5 +1,5 @@
-#ifndef Unicorn_Sdk_Simulator_Viewers_DesktopViewer_hpp
-#define Unicorn_Sdk_Simulator_Viewers_DesktopViewer_hpp
+#ifndef Kros_Sdk_Simulator_Viewers_DesktopViewer_hpp
+#define Kros_Sdk_Simulator_Viewers_DesktopViewer_hpp
 
 #include <iomanip>
 
@@ -14,15 +14,15 @@
 #include <OISInputManager.h>
 #include <OISMouse.h>
 
-#include <Unicorn/Aux/Clipboards/Clipboard.hpp>
+#include <Kros/Aux/Clipboards/Clipboard.hpp>
 
-#include <Unicorn/Xr/Compositor.hpp>
-#include <Unicorn/Xr/SpatialAnchor.hpp>
-#include <Unicorn/Xr/Geolocation/Earth.hpp>
-#include <Unicorn/Xr/Input/OisKeyboard.hpp>
+#include <Kros/XrUi/Compositor.hpp>
+#include <Kros/XrUi/SpatialAnchor.hpp>
+#include <Kros/XrUi/Geolocation/Earth.hpp>
+#include <Kros/XrUi/Input/OisKeyboard.hpp>
 
-#include "Unicorn/Sdk/Simulator/Controllers/LeapMotionV2.hpp"
-#include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
+#include "Kros/Sdk/Simulator/Controllers/LeapMotionV2.hpp"
+#include "Kros/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
 #include "SimulatorViewer.hpp"
 #include "ArCameraSet.hpp"
 
@@ -32,7 +32,7 @@ namespace Ogre
 	class Viewport;
 }
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	namespace Gestures
 	{
@@ -48,7 +48,7 @@ namespace Unicorn::Xr
 	}
 }
 
-namespace Unicorn::Sdk::Simulator::Viewers
+namespace Kros::Sdk::Simulator::Viewers
 {
 	class ArCamera;
 
@@ -68,7 +68,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			(
 				Ogre::RenderWindow *window,
 				OIS::InputManager* inputManager,
-				Xr::Geolocation::Earth *earth,
+				XrUi::Geolocation::Earth *earth,
 				std::optional<RlCameraSet> &&rlCameraSet,
 				const std::optional<Controllers::RemoteSkeletonAuthority> &remoteSkeletonAuthority = std::nullopt
 			);
@@ -84,9 +84,9 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			virtual Duration GetArLatency() override;
 
 			// TODO: Replace with Aux.Input system.
-			virtual const Xr::Input::Skeletons::Skeleton *GetSkeleton() const override;
+			virtual const XrUi::Input::Skeletons::Skeleton *GetSkeleton() const override;
 
-			std::shared_ptr<Xr::Widgets::TextCaret> GetCaret();
+			std::shared_ptr<XrUi::Widgets::TextCaret> GetCaret();
 		protected:
 			virtual Mockups::Station *GetStation() override;
 			virtual Mockups::Orbiting::Orbit *GetStationOrbit() override;
@@ -100,33 +100,33 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			std::unique_ptr<ArCameraSet> mArCameraSet;
 
 			Ogre::RenderWindow *mWindow;
-			std::unique_ptr<Xr::View> mViewMono;
-			Xr::Compositor mCompositor;
+			std::unique_ptr<XrUi::View> mViewMono;
+			XrUi::Compositor mCompositor;
 
 			OIS::InputManager* mInputManager;
 			OIS::Mouse* mMouse;
 
 			std::unique_ptr<Cursor> mXrCursor;
 			std::unique_ptr<Cursor> mXrCursorSecondaryGrab;
-			std::unique_ptr<Xr::Reference::HumanDummy> mXrDummy;
+			std::unique_ptr<XrUi::Reference::HumanDummy> mXrDummy;
 
-			std::shared_ptr<Xr::Gestures::AbsolutePointing> mXrGesturePointing;
-			std::shared_ptr<Xr::Gestures::AbsoluteTouch> mXrGestureTouch;
-			std::shared_ptr<Xr::Gestures::AbsoluteGrab> mXrGestureGrabPrimary;
-			std::shared_ptr<Xr::Gestures::AbsoluteGrab> mXrGestureGrabSecondary;
-			std::shared_ptr<Xr::Gestures::AbsolutePush> mXrGesturePush;
+			std::shared_ptr<XrUi::Gestures::AbsolutePointing> mXrGesturePointing;
+			std::shared_ptr<XrUi::Gestures::AbsoluteTouch> mXrGestureTouch;
+			std::shared_ptr<XrUi::Gestures::AbsoluteGrab> mXrGestureGrabPrimary;
+			std::shared_ptr<XrUi::Gestures::AbsoluteGrab> mXrGestureGrabSecondary;
+			std::shared_ptr<XrUi::Gestures::AbsolutePush> mXrGesturePush;
 
 			//std::unique_ptr<Controllers::LeapMotionV2> mSkeletonController;
 			std::unique_ptr<Controllers::RemoteSkeletonController> mSkeletonController;
 			std::unique_ptr<detail::HandGestureController> mHandGestures;
 
-			std::shared_ptr<Xr::Widgets::TextCaret> mXrCaret;
+			std::shared_ptr<XrUi::Widgets::TextCaret> mXrCaret;
 
 			MouseMode mXrMouseMode;
 			boost::qvm::vec<int, 2> mXrMouseXYi;
-			Xr::Geometry::Length mXrMouseZ;
+			XrUi::Geometry::Length mXrMouseZ;
 
-			std::unique_ptr<Xr::SpatialAnchor> mStationOrbitAnchor;
+			std::unique_ptr<XrUi::SpatialAnchor> mStationOrbitAnchor;
 			std::unique_ptr<Mockups::Orbiting::Orbit> mStationOrbit;
 			std::unique_ptr<Mockups::Station> mStation;
 

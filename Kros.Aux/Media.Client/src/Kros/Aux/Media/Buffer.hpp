@@ -1,10 +1,10 @@
-#ifndef Unicorn_Aux_Media_Buffer_hpp
-#define Unicorn_Aux_Media_Buffer_hpp
+#ifndef Kros_Aux_Media_Buffer_hpp
+#define Kros_Aux_Media_Buffer_hpp
 
 #include <memory>
-#include <Unicorn/Utils/array_proxy.hpp>
+#include <Kros/Utils/array_proxy.hpp>
 
-namespace Unicorn::Aux::Media
+namespace Kros::Aux::Media
 {
 	namespace detail
 	{

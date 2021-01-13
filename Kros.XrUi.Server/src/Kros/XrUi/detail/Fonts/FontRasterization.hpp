@@ -1,15 +1,15 @@
-#ifndef Unicorn_Xr_detail_Fonts_FontRasterization_hpp
-#define Unicorn_Xr_detail_Fonts_FontRasterization_hpp
+#ifndef Kros_XrUi_detail_Fonts_FontRasterization_hpp
+#define Kros_XrUi_detail_Fonts_FontRasterization_hpp
 
 #include <memory>
 #include <boost/qvm/vec.hpp>
-#include <Unicorn/Aux/Fonts/FontDescription.hpp>
+#include <Kros/Aux/Fonts/FontDescription.hpp>
 #include <OgreMaterial.h>
 
 #include "Glyph.hpp"
 #include "Rectangle.hpp"
 
-namespace Unicorn::Xr::detail::Fonts
+namespace Kros::XrUi::detail::Fonts
 {
 	class FontFace;
 

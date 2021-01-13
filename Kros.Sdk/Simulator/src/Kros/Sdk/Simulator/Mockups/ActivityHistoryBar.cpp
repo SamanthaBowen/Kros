@@ -1,15 +1,15 @@
 #include "ActivityHistoryBar.hpp"
 
-#include <Unicorn/Xr/Widgets/Features/Label.hpp>
+#include <Kros/XrUi/Widgets/Features/Label.hpp>
 
 using namespace std;
 
-using namespace Unicorn::Xr::Sources;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets::Containers;
-using namespace Unicorn::Xr::Widgets::Features;
+using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets::Containers;
+using namespace Kros::XrUi::Widgets::Features;
 
-using namespace Unicorn::Sdk::Simulator::Mockups;
+using namespace Kros::Sdk::Simulator::Mockups;
 
 ActivityHistoryBar::ActivityHistoryBar() :
 	LinearContainer(DirectionSpec::Next),

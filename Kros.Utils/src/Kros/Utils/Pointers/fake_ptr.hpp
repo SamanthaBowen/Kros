@@ -1,12 +1,12 @@
-#ifndef Unicorn_Utils_Pointers_fake_ptr_hpp
-#define Unicorn_Utils_Pointers_fake_ptr_hpp
+#ifndef Kros_Utils_Pointers_fake_ptr_hpp
+#define Kros_Utils_Pointers_fake_ptr_hpp
 
 #include <memory>
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	/*!
-		\ingroup Unicorn_Cpp_Utils
+		\ingroup Kros_Cpp_Utils
 		\brief A wrapper for a value that is accessed like a pointer.
 
 		\param T The element type.

@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Styling_Groups_ModelStyle_hpp
-#define Unicorn_Xr_Styling_Groups_ModelStyle_hpp
+#ifndef Kros_XrUi_Styling_Groups_ModelStyle_hpp
+#define Kros_XrUi_Styling_Groups_ModelStyle_hpp
 
 #include <optional>
-#include <Unicorn/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
 
 #include "../MaterialSpec.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	class ColorStyle;
 
@@ -214,9 +214,9 @@ namespace Unicorn::Xr::Styling
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Xr::Styling::ModelStyle>
+	struct hash<Kros::XrUi::Styling::ModelStyle>
 	{
-		inline size_t operator ()(const Unicorn::Xr::Styling::ModelStyle &obj)
+		inline size_t operator ()(const Kros::XrUi::Styling::ModelStyle &obj)
 		{
 			return obj.hash_code();
 		}

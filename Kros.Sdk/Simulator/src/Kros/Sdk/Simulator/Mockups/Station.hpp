@@ -1,10 +1,10 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_Station_hpp
-#define Unicorn_Sdk_Simulator_Mockups_Station_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_Station_hpp
+#define Kros_Sdk_Simulator_Mockups_Station_hpp
 
-#include <Unicorn/Xr/Entity.hpp>
-#include <Unicorn/Xr/Input/VirtualKeyboard.hpp>
-#include <Unicorn/Xr/Widgets/Containers/FreeformContainer.hpp>
-#include <Unicorn/Xr/Widgets/Containers/LinearContainer.hpp>
+#include <Kros/XrUi/Entity.hpp>
+#include <Kros/XrUi/Input/VirtualKeyboard.hpp>
+#include <Kros/XrUi/Widgets/Containers/FreeformContainer.hpp>
+#include <Kros/XrUi/Widgets/Containers/LinearContainer.hpp>
 
 #include "Activity.hpp"
 #include "ActivityWindow.hpp"
@@ -13,18 +13,18 @@
 #include "RlMarker.hpp"
 #include "StatusWindow.hpp"
 
-namespace Unicorn::Sdk::Simulator::Viewers
+namespace Kros::Sdk::Simulator::Viewers
 {
 	class SimulatorViewer;
 }
 
-namespace Unicorn::Sdk::Simulator::Mockups
+namespace Kros::Sdk::Simulator::Mockups
 {
 	class RlMarker;
 
 	//! \brief The user interface that serves a similar role as the traditional desktop's window manager.
 	class Station :
-		public Xr::Entity
+		public XrUi::Entity
 	{
 		friend ActivityWindow;
 
@@ -44,27 +44,27 @@ namespace Unicorn::Sdk::Simulator::Mockups
 			Viewers::SimulatorViewer *mViewer;
 			std::unordered_map<ActivityWindow *, std::unique_ptr<ActivityWindow>> mActivityWindows;
 
-			std::unique_ptr<Xr::Widgets::Containers::LinearContainer> mActivityWindowsContainer;
+			std::unique_ptr<XrUi::Widgets::Containers::LinearContainer> mActivityWindowsContainer;
 
 			/*
 				HACK: The only way the windows will have visible panels/plane borders is if
 				they are in a container so they are given a compartment.
 			*/
-			std::unique_ptr<Xr::Widgets::Containers::FreeformContainer> mMiscWidgetsContainer;
+			std::unique_ptr<XrUi::Widgets::Containers::FreeformContainer> mMiscWidgetsContainer;
 			std::unique_ptr<ActivityManagementWindow> mActivityManagementWindow;
 			std::unique_ptr<StatusWindow> mStatusWindow;
-			std::unique_ptr<Xr::Widgets::Containers::FreeformContainer> mRlMarkersContainer;
-			std::shared_ptr<Xr::Input::VirtualKeyboard> mKeyboard;
+			std::unique_ptr<XrUi::Widgets::Containers::FreeformContainer> mRlMarkersContainer;
+			std::shared_ptr<XrUi::Input::VirtualKeyboard> mKeyboard;
 
 			void ShowActivityWindow(ActivityWindow *window);
 			void HideActivityWindow(ActivityWindow *window);
 			void CloseActivityWindow(ActivityWindow *window);
 			std::unique_ptr<Activity> AcquireActivity(ActivityIntent intent);
 
-			void HandleActivityWindowsContainerSizeChanged(const boost::qvm::vec<Xr::Geometry::Length, 3> &newSize);
+			void HandleActivityWindowsContainerSizeChanged(const boost::qvm::vec<XrUi::Geometry::Length, 3> &newSize);
 	};
 }
 
-#include "Unicorn/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
+#include "Kros/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
 
 #endif

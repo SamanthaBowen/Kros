@@ -1,17 +1,17 @@
-#ifndef Unicorn_Sdk_Simulator_detail_CameraSetInfo_hpp
-#define Unicorn_Sdk_Simulator_detail_CameraSetInfo_hpp
+#ifndef Kros_Sdk_Simulator_detail_CameraSetInfo_hpp
+#define Kros_Sdk_Simulator_detail_CameraSetInfo_hpp
 
 #include <filesystem>
 #include <optional>
 
-#include <Unicorn/Utils/Text/utf.hpp>
-#include <Unicorn/Utils/Geometry/Pose.hpp>
+#include <Kros/Utils/Text/utf.hpp>
+#include <Kros/Utils/Geometry/Pose.hpp>
 
 #include <opencv2/core.hpp>
 
-#include "Unicorn/Sdk/Simulator/CameraInfo.hpp"
+#include "Kros/Sdk/Simulator/CameraInfo.hpp"
 
-namespace Unicorn::Sdk::Simulator::detail
+namespace Kros::Sdk::Simulator::detail
 {
 	class CameraPlacement
 	{

@@ -3,17 +3,17 @@
 #include <unistd.h>
 #include <sys/socket.h>
 #include <sys/un.h>
-#include <Unicorn/Aux/X11/Listener.hpp>
-#include <Unicorn/Utils/Posix/PosixError.hpp>
+#include <Kros/Aux/X11/Listener.hpp>
+#include <Kros/Utils/Posix/PosixError.hpp>
 
 #include "Client.hpp"
 
 using namespace std;
 
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Utils::Posix;
+using namespace Kros::Utils::Text;
+using namespace Kros::Utils::Posix;
 
-using namespace Unicorn::Aux::X11;
+using namespace Kros::Aux::X11;
 
 Listener::Listener() :
 	mSocketFd(),

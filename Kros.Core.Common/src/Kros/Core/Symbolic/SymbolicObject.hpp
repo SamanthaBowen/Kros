@@ -1,5 +1,5 @@
-#ifndef Unicorn_Core_Symbolic_SymbolicObject_hpp
-#define Unicorn_Core_Symbolic_SymbolicObject_hpp
+#ifndef Kros_Core_Symbolic_SymbolicObject_hpp
+#define Kros_Core_Symbolic_SymbolicObject_hpp
 
 #include <set>
 #include <unordered_set>
@@ -10,19 +10,19 @@
 #include <boost/container/vector.hpp>
 #include <boost/endian/conversion.hpp>
 
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
 #include "Symbol.hpp"
 #include "SymbolicCanonical.hpp"
 #include "SymbolicStruct.hpp"
 #include "Exceptions/BadSymbolicCast.hpp"
 
-// TODO: #include "Unicorn/Core/RemoteObject.hpp"
+// TODO: #include "Kros/Core/RemoteObject.hpp"
 
 #include "detail/SymbolicObject.hpp"
 #include "Interop/Port.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

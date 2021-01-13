@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Sources_FramePolledPropertySource_hpp
-#define Unicorn_Xr_Sources_FramePolledPropertySource_hpp
+#ifndef Kros_XrUi_Sources_FramePolledPropertySource_hpp
+#define Kros_XrUi_Sources_FramePolledPropertySource_hpp
 
 #include <functional>
 
@@ -9,7 +9,7 @@
 #include "detail/MasterOgreFrameListener.hpp"
 #include "Source.hpp"
 
-namespace Unicorn::Xr::Sources
+namespace Kros::XrUi::Sources
 {
 	//! \brief A Source that is similar to PropertySource, but triggers (and only triggers) ValueChanged on each frame.
 	template <typename T>

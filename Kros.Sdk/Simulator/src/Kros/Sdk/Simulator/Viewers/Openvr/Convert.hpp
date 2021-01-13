@@ -1,23 +1,23 @@
-#ifndef Unicorn_Sdk_Simulator_Viewers_Openvr_Convert_hpp
-#define Unicorn_Sdk_Simulator_Viewers_Openvr_Convert_hpp
+#ifndef Kros_Sdk_Simulator_Viewers_Openvr_Convert_hpp
+#define Kros_Sdk_Simulator_Viewers_Openvr_Convert_hpp
 
-#ifdef UNICORN_WITH_OPENVR
+#ifdef KROS_WITH_OPENVR
 
 #include <boost/qvm/mat_operations.hpp>
 #include <openvr.h>
 #include <OgreMatrix4.h>
 
-#include <Unicorn/Xr/Pose.hpp>
+#include <Kros/XrUi/Pose.hpp>
 
-#include "Unicorn/Sdk/Simulator/detail/BoostQvmConvert.hpp"
+#include "Kros/Sdk/Simulator/detail/BoostQvmConvert.hpp"
 #include "../detail/OgreConvert.hpp"
 
-namespace Unicorn::Sdk::Simulator::Viewers::Openvr
+namespace Kros::Sdk::Simulator::Viewers::Openvr
 {
-	using Unicorn::Sdk::Simulator::detail::ToXrPose;
-	using Unicorn::Sdk::Simulator::Viewers::detail::ToBoostQvm;
-	using Unicorn::Sdk::Simulator::Viewers::detail::ToOgre;
-	using Unicorn::Sdk::Simulator::Viewers::detail::ToXrPose;
+	using Kros::Sdk::Simulator::detail::ToXrPose;
+	using Kros::Sdk::Simulator::Viewers::detail::ToBoostQvm;
+	using Kros::Sdk::Simulator::Viewers::detail::ToOgre;
+	using Kros::Sdk::Simulator::Viewers::detail::ToXrPose;
 
 	inline Ogre::Affine3 ToOgre(const vr::HmdMatrix34_t &openvr)
 	{
@@ -47,7 +47,7 @@ namespace Unicorn::Sdk::Simulator::Viewers::Openvr
 		return boost::qvm::mref(openvr.m);
 	}
 
-	inline Xr::Pose ToXrPose(const vr::HmdMatrix34_t &openvr)
+	inline XrUi::Pose ToXrPose(const vr::HmdMatrix34_t &openvr)
 	{
 		auto pose = ToXrPose(ToBoostQvm(openvr));
 		normalize(pose.Orientation);
@@ -56,6 +56,6 @@ namespace Unicorn::Sdk::Simulator::Viewers::Openvr
 	}
 }
 
-#endif // #ifdef UNICORN_WITH_OPENVR
+#endif // #ifdef KROS_WITH_OPENVR
 
 #endif

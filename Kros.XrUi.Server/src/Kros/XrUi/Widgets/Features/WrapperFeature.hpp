@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_Widgets_Features_WrapperFeature_hpp
-#define Unicorn_Xr_Widgets_Features_WrapperFeature_hpp
+#ifndef Kros_XrUi_Widgets_Features_WrapperFeature_hpp
+#define Kros_XrUi_Widgets_Features_WrapperFeature_hpp
 
 #include "Feature.hpp"
 
-namespace Unicorn::Xr::Widgets::Features
+namespace Kros::XrUi::Widgets::Features
 {
 	/*!
 		\brief A Feature that conveniently wraps a single Widget.

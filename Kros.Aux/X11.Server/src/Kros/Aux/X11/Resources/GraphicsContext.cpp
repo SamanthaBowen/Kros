@@ -2,14 +2,14 @@
 
 #include <initializer_list>
 
-#include "Unicorn/Aux/X11/Server.hpp"
-#include "Unicorn/Aux/X11/LowProtocol/BlobReader.hpp"
-#include "Unicorn/Aux/X11/LowProtocol/BlobWriter.hpp"
+#include "Kros/Aux/X11/Server.hpp"
+#include "Kros/Aux/X11/LowProtocol/BlobReader.hpp"
+#include "Kros/Aux/X11/LowProtocol/BlobWriter.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::X11;
-using namespace Unicorn::Aux::X11::detail;
-using namespace Unicorn::Aux::X11::LowProtocol;
+using namespace Kros::Aux::X11;
+using namespace Kros::Aux::X11::detail;
+using namespace Kros::Aux::X11::LowProtocol;
 
 namespace
 {

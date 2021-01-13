@@ -1,11 +1,11 @@
-#ifndef Unicorn_Sdk_Simulator_detail_TexturePool_hpp
-#define Unicorn_Sdk_Simulator_detail_TexturePool_hpp
+#ifndef Kros_Sdk_Simulator_detail_TexturePool_hpp
+#define Kros_Sdk_Simulator_detail_TexturePool_hpp
 
 #include <atomic>
 #include <boost/lockfree/stack.hpp>
 #include <OgreTexture.h>
 
-namespace Unicorn::Sdk::Simulator::detail
+namespace Kros::Sdk::Simulator::detail
 {
 	class TexturePool
 	{

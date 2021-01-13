@@ -1,15 +1,15 @@
-#ifndef Unicorn_Aux_Input_Component_hpp
-#define Unicorn_Aux_Input_Component_hpp
+#ifndef Kros_Aux_Input_Component_hpp
+#define Kros_Aux_Input_Component_hpp
 
 #include <memory>
 #include <typeindex>
-#include <Unicorn/Utils/Id.hpp>
+#include <Kros/Utils/Id.hpp>
 
 #include "ComponentInfo.hpp"
 #include "Variable.hpp"
 #include "Signal.hpp"
 
-namespace Unicorn::Aux::Input
+namespace Kros::Aux::Input
 {
 	class Session;
 
@@ -123,9 +123,9 @@ namespace Unicorn::Aux::Input
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Aux::Input::Component<void>>
+	struct hash<Kros::Aux::Input::Component<void>>
 	{
-		size_t operator()(Unicorn::Aux::Input::Component<void> obj) const
+		size_t operator()(Kros::Aux::Input::Component<void> obj) const
 		{
 			return obj.hash_code();
 		}

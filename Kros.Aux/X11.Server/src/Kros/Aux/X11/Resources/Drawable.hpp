@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_X11_Drawable_hpp
-#define Unicorn_Aux_X11_Drawable_hpp
+#ifndef Kros_Aux_X11_Drawable_hpp
+#define Kros_Aux_X11_Drawable_hpp
 
-#include "Unicorn/Aux/X11/Size.hpp"
+#include "Kros/Aux/X11/Size.hpp"
 
 #include "Resource.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

@@ -1,7 +1,7 @@
 #include "BufferPoolImpl.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Media::detail;
+using namespace Kros::Aux::Media::detail;
 
 BufferPoolImpl::BufferPoolImpl() :
 	mBuffers(1),

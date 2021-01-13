@@ -2,23 +2,23 @@
 
 #include "LeapMotionV2.hpp"
 
-#include <Unicorn/Utils/Math/Constants.hpp>
+#include <Kros/Utils/Math/Constants.hpp>
 #include <OgreMatrix4.h>
 #include <Leap.h>
 #include "detail/LeapV2Convert.hpp"
 
 using namespace std;
 using namespace boost::qvm;
-using namespace Unicorn::Utils::Math;
+using namespace Kros::Utils::Math;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Input;
-using namespace Unicorn::Xr::Input::Skeletons;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Input;
+using namespace Kros::XrUi::Input::Skeletons;
 
-using namespace Unicorn::Sdk::Simulator::Controllers;
-using namespace Unicorn::Sdk::Simulator::Controllers::detail;
+using namespace Kros::Sdk::Simulator::Controllers;
+using namespace Kros::Sdk::Simulator::Controllers::detail;
 
 struct LeapMotionV2::Impl :
 	public Leap::Listener
@@ -95,7 +95,7 @@ void LeapMotionV2::HandleDisconnected()
 
 namespace
 {
-	void Translate(Skeleton &skeleton, Handedness handedness, const Leap::Bone &leap, Bone &unicorn)
+	void Translate(Skeleton &skeleton, Handedness handedness, const Leap::Bone &leap, Bone &kros)
 	{
 		const auto skeletonSpace = skeleton.GetSpace();
 		const quat<double> orientation = FromBasisToBoostQvm(leap.basis(), handedness) * rotx_quat(-quarter_tau);
@@ -113,11 +113,11 @@ namespace
 		const auto nextSiteRelation =
 			SpaceRelation::GetDynamicRelation(Pose(nextSitePosition, orientation));
 
-		unicorn.GetMidpointSpaceOrigin()->Update(skeletonSpace, midpointRelation);
-		unicorn.GetTail()->GetSpaceOrigin()->Update(skeletonSpace, nextSiteRelation);
+		kros.GetMidpointSpaceOrigin()->Update(skeletonSpace, midpointRelation);
+		kros.GetTail()->GetSpaceOrigin()->Update(skeletonSpace, nextSiteRelation);
 	}
 
-	void Translate(Skeleton &skeleton, Handedness handedness, Arm &arm, const Leap::Finger &leap, Thumb &unicorn)
+	void Translate(Skeleton &skeleton, Handedness handedness, Arm &arm, const Leap::Finger &leap, Thumb &kros)
 	{
 		const auto skeletonSpace = skeleton.GetSpace();
 		const auto handOrientation = *arm.Wrist.GetSpace().RelativeTo(skeletonSpace).Orientation;
@@ -128,18 +128,18 @@ namespace
 		const auto cmcRelation =
 			SpaceRelation::GetDynamicRelation(Pose(cmcJointPosition, handOrientation));
 
-		unicorn.Cmc.GetSpaceOrigin()->Update(skeletonSpace, cmcRelation);
+		kros.Cmc.GetSpaceOrigin()->Update(skeletonSpace, cmcRelation);
 
 		/*
 			Leap shifts all the thumb bones so that Leap's "Metacarpal" is a fake bone
 			between the Carpus and the real Metacarpal.
 		*/
-		Translate(skeleton, handedness, leap.bone(Leap::Bone::TYPE_PROXIMAL), unicorn.Metacarpal);
-		Translate(skeleton, handedness, leap.bone(Leap::Bone::TYPE_INTERMEDIATE), unicorn.ProximalPhalanx);
-		Translate(skeleton, handedness, leap.bone(Leap::Bone::TYPE_DISTAL), unicorn.DistalPhalanx);
+		Translate(skeleton, handedness, leap.bone(Leap::Bone::TYPE_PROXIMAL), kros.Metacarpal);
+		Translate(skeleton, handedness, leap.bone(Leap::Bone::TYPE_INTERMEDIATE), kros.ProximalPhalanx);
+		Translate(skeleton, handedness, leap.bone(Leap::Bone::TYPE_DISTAL), kros.DistalPhalanx);
 	}
 
-	void Translate(Skeleton &skeleton, Handedness handedness, Arm &arm, const Leap::Finger &leap, Finger &unicorn)
+	void Translate(Skeleton &skeleton, Handedness handedness, Arm &arm, const Leap::Finger &leap, Finger &kros)
 	{
 		const auto skeletonSpace = skeleton.GetSpace();
 		const auto handOrientation = *arm.Wrist.GetSpace().RelativeTo(skeletonSpace).Orientation;
@@ -150,14 +150,14 @@ namespace
 		const auto cmcRelation =
 			SpaceRelation::GetDynamicRelation(Pose(cmcJointPosition, handOrientation));
 
-		unicorn.Cmc.GetSpaceOrigin()->Update(skeletonSpace, cmcRelation);
-		Translate(skeleton, handedness, leapMetacarpal, unicorn.Metacarpal);
-		Translate(skeleton, handedness, leap.bone(Leap::Bone::TYPE_PROXIMAL), unicorn.ProximalPhalanx);
-		Translate(skeleton, handedness, leap.bone(Leap::Bone::TYPE_INTERMEDIATE), unicorn.IntermediatePhalanx);
-		Translate(skeleton, handedness, leap.bone(Leap::Bone::TYPE_DISTAL), unicorn.DistalPhalanx);
+		kros.Cmc.GetSpaceOrigin()->Update(skeletonSpace, cmcRelation);
+		Translate(skeleton, handedness, leapMetacarpal, kros.Metacarpal);
+		Translate(skeleton, handedness, leap.bone(Leap::Bone::TYPE_PROXIMAL), kros.ProximalPhalanx);
+		Translate(skeleton, handedness, leap.bone(Leap::Bone::TYPE_INTERMEDIATE), kros.IntermediatePhalanx);
+		Translate(skeleton, handedness, leap.bone(Leap::Bone::TYPE_DISTAL), kros.DistalPhalanx);
 	}
 
-	void Translate(Skeleton &skeleton, Handedness handedness, const Leap::Arm &leap, Arm &unicorn)
+	void Translate(Skeleton &skeleton, Handedness handedness, const Leap::Arm &leap, Arm &kros)
 	{
 		const auto skeletonSpace = skeleton.GetSpace();
 		const quat<double> orientation =
@@ -172,13 +172,13 @@ namespace
 		const auto elbowRelation = SpaceRelation::GetDynamicRelation(Pose(elbowPosition, orientation));
 		const auto wristRelation = SpaceRelation::GetDynamicRelation(Pose(wristPosition, orientation));
 
-		unicorn.Elbow.GetSpaceOrigin()->Update(skeletonSpace, elbowRelation);
-		unicorn.Forearm.GetMidpointSpaceOrigin()->Update(skeletonSpace, centerRelation);
-		unicorn.Wrist.GetSpaceOrigin()->Update(skeletonSpace, wristRelation);
+		kros.Elbow.GetSpaceOrigin()->Update(skeletonSpace, elbowRelation);
+		kros.Forearm.GetMidpointSpaceOrigin()->Update(skeletonSpace, centerRelation);
+		kros.Wrist.GetSpaceOrigin()->Update(skeletonSpace, wristRelation);
 		// TODO: direction, width?
 	}
 
-	void Translate(Skeleton &skeleton, Handedness handedness, const Leap::Hand &leap, Arm &unicorn)
+	void Translate(Skeleton &skeleton, Handedness handedness, const Leap::Hand &leap, Arm &kros)
 	{
 		const quat<double> orientation =
 			FromBasisToBoostQvm(leap.basis(), handedness);
@@ -193,9 +193,9 @@ namespace
 				palmVelocity
 			);
 
-		unicorn.Hand.Palm.Center.GetSpaceOrigin()->Update(skeleton.GetSpace(), palmRelation);
+		kros.Hand.Palm.Center.GetSpaceOrigin()->Update(skeleton.GetSpace(), palmRelation);
 
-		Translate(skeleton, handedness, leap.arm(), unicorn);
+		Translate(skeleton, handedness, leap.arm(), kros);
 
 		// TODO: hand.grab* ?
 		// TODO: hand.isValid
@@ -205,11 +205,11 @@ namespace
 		// TODO: hand.sphere*
 
 		const auto &fingers = leap.fingers();
-		Translate(skeleton, handedness, unicorn, fingers[0], unicorn.Hand.Thumb);
-		Translate(skeleton, handedness, unicorn, fingers[1], unicorn.Hand.FirstFinger);
-		Translate(skeleton, handedness, unicorn, fingers[2], unicorn.Hand.SecondFinger);
-		Translate(skeleton, handedness, unicorn, fingers[3], unicorn.Hand.ThirdFinger);
-		Translate(skeleton, handedness, unicorn, fingers[4], unicorn.Hand.ForthFinger);
+		Translate(skeleton, handedness, kros, fingers[0], kros.Hand.Thumb);
+		Translate(skeleton, handedness, kros, fingers[1], kros.Hand.FirstFinger);
+		Translate(skeleton, handedness, kros, fingers[2], kros.Hand.SecondFinger);
+		Translate(skeleton, handedness, kros, fingers[3], kros.Hand.ThirdFinger);
+		Translate(skeleton, handedness, kros, fingers[4], kros.Hand.ForthFinger);
 	}
 
 	void Clear(Joint &joint)
@@ -277,7 +277,7 @@ namespace
 		Clear(arm.Hand);
 	}
 
-	void Translate(const Leap::Frame &leap, Skeleton &unicorn)
+	void Translate(const Leap::Frame &leap, Skeleton &kros)
 	{
 		const float minConfidence = nextafter(0.0f, 1.0f);
 
@@ -295,7 +295,7 @@ namespace
 				if (leftConfidence < confidence)
 				{
 					leftConfidence = confidence;
-					Translate(unicorn, Handedness::LeftHanded, hand, unicorn.LeftArm);
+					Translate(kros, Handedness::LeftHanded, hand, kros.LeftArm);
 				}
 			}
 			else if (hand.isRight())
@@ -303,15 +303,15 @@ namespace
 				if (rightConfidence < confidence)
 				{
 					rightConfidence = confidence;
-					Translate(unicorn, Handedness::RightHanded, hand, unicorn.RightArm);
+					Translate(kros, Handedness::RightHanded, hand, kros.RightArm);
 				}
 			}
 		}
 
 		if (leftConfidence <= minConfidence)
-			Clear(unicorn.LeftArm);
+			Clear(kros.LeftArm);
 		if (rightConfidence <= minConfidence)
-			Clear(unicorn.RightArm);
+			Clear(kros.RightArm);
 	}
 }
 

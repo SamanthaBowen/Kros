@@ -1,9 +1,9 @@
 #include "DispatchingRequestHandler.hpp"
 
-#include <Unicorn/Utils/Math/Functions.hpp>
+#include <Kros/Utils/Math/Functions.hpp>
 
-#include "Unicorn/Aux/X11/Client.hpp"
-#include "Unicorn/Aux/X11/Server.hpp"
+#include "Kros/Aux/X11/Client.hpp"
+#include "Kros/Aux/X11/Server.hpp"
 
 // Core Handlers
 #include "AtomRequestHandler.hpp"
@@ -20,9 +20,9 @@
 #include "GlxRequestHandler.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils::Math;
-using namespace Unicorn::Aux::X11;
-using namespace Unicorn::Aux::X11::Protocol;
+using namespace Kros::Utils::Math;
+using namespace Kros::Aux::X11;
+using namespace Kros::Aux::X11::Protocol;
 
 DispatchingRequestHandler::DispatchingRequestHandler(Server &server)
 {

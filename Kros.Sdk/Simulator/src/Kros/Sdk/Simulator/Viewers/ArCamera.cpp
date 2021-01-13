@@ -15,18 +15,18 @@
 #include <OgreTechnique.h>
 #include <OgrePass.h>
 
-#include <Unicorn/Aux/Graphics/Colors/Bgr.hpp>
+#include <Kros/Aux/Graphics/Colors/Bgr.hpp>
 
-#include <Unicorn/Aux/Media/Control/EndOfStream.hpp>
-#include <Unicorn/Aux/Media/Control/FormatChange.hpp>
-#include <Unicorn/Aux/Media/Video/Frame.hpp>
-#include <Unicorn/Aux/Media/Video/IntraframeFormat.hpp>
+#include <Kros/Aux/Media/Control/EndOfStream.hpp>
+#include <Kros/Aux/Media/Control/FormatChange.hpp>
+#include <Kros/Aux/Media/Video/Frame.hpp>
+#include <Kros/Aux/Media/Video/IntraframeFormat.hpp>
 
-#include <Unicorn/Xr/detail/Parts/Proxy.hpp>
+#include <Kros/XrUi/detail/Parts/Proxy.hpp>
 
-#include "Unicorn/Sdk/Simulator/CameraInfo.hpp"
-#include "Unicorn/Sdk/Simulator/detail/ArOverlay.hpp"
-#include "Unicorn/Sdk/Simulator/detail/InteropTexture.hpp"
+#include "Kros/Sdk/Simulator/CameraInfo.hpp"
+#include "Kros/Sdk/Simulator/detail/ArOverlay.hpp"
+#include "Kros/Sdk/Simulator/detail/InteropTexture.hpp"
 
 #include "ArCameraSet.hpp"
 
@@ -37,19 +37,19 @@ using namespace std::filesystem;
 using namespace boost::qvm;
 using namespace boost::units;
 
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Kros::Aux::Graphics::Colors;
 
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::Control;
-using namespace Unicorn::Aux::Media::Video;
+using namespace Kros::Aux::Media;
+using namespace Kros::Aux::Media::Control;
+using namespace Kros::Aux::Media::Video;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail::Parts;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail::Parts;
 
-using namespace Unicorn::Sdk::Simulator::detail;
-using namespace Unicorn::Sdk::Simulator::Viewers;
+using namespace Kros::Sdk::Simulator::detail;
+using namespace Kros::Sdk::Simulator::Viewers;
 
 // Some Code from https://wiki.ogre3d.org/Creating+dynamic+textures, which is placed in the Public Domain.
 // https://wiki.ogre3d.org/Public+Domain+Unlicense
@@ -78,7 +78,7 @@ ArCamera::Duration ArCamera::GetLatency() const
 void ArCamera::HandleFormatChange(const StreamFormat &format)
 {
 	if (mTextureColor)
-		throw std::logic_error("Additional format changes in AR video stream not supported by Unicorn.");
+		throw std::logic_error("Additional format changes in AR video stream not supported by Kros.");
 
 	const auto &formatIf = dynamic_cast<const IntraframeFormat &>(format);
 	const auto &imageFormat = formatIf.GetFrameFormat().GetImageFormat();
@@ -115,7 +115,7 @@ void ArCamera::SetupOverlay()
 	mMaterial =
 		Ogre::MaterialManager::getSingleton().create
 		(
-			"Unicorn_Sdk_Simulator_" + std::to_string(uint64_t(&mMaterial)),
+			"Kros_Sdk_Simulator_" + std::to_string(uint64_t(&mMaterial)),
 			Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME
 		);
 
@@ -315,7 +315,7 @@ void ArCamera::UpdateFrameSize()
 	mTextureColor =
 		Ogre::TextureManager::getSingleton().createManual
 		(
-			"Unicorn_Sdk_Simulator_" + std::to_string(uint64_t(&mTextureColor)),
+			"Kros_Sdk_Simulator_" + std::to_string(uint64_t(&mTextureColor)),
 			Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
 			Ogre::TEX_TYPE_2D,
 			X(mFrameSize), Y(mFrameSize),
@@ -327,7 +327,7 @@ void ArCamera::UpdateFrameSize()
 	mTextureDepth =
 		Ogre::TextureManager::getSingleton().createManual
 		(
-			"Unicorn_Sdk_Simulator_" + std::to_string(uint64_t(&mTextureDepth)),
+			"Kros_Sdk_Simulator_" + std::to_string(uint64_t(&mTextureDepth)),
 			Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
 			Ogre::TEX_TYPE_2D,
 			X(mFrameSize), Y(mFrameSize),

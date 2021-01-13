@@ -1,44 +1,44 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_Navigator_Compass_hpp
-#define Unicorn_Sdk_Simulator_Mockups_Navigator_Compass_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_Navigator_Compass_hpp
+#define Kros_Sdk_Simulator_Mockups_Navigator_Compass_hpp
 
-#include <Unicorn/Aux/Geolocation/Location.hpp>
+#include <Kros/Aux/Geolocation/Location.hpp>
 
-#include <Unicorn/Xr/Widgets/Widget.hpp>
+#include <Kros/XrUi/Widgets/Widget.hpp>
 
-namespace Unicorn::Xr::Geolocation
+namespace Kros::XrUi::Geolocation
 {
 	class Earth;
 }
 
-namespace Unicorn::Sdk::Simulator::Mockups::Navigator
+namespace Kros::Sdk::Simulator::Mockups::Navigator
 {
 	//! \brief Widget that serves as a geolocation compass.
 	class Compass :
-		public Xr::Widgets::Widget
+		public XrUi::Widgets::Widget
 	{
 		public:
-			Compass(Xr::Geolocation::Earth *earth);
-			Compass(Xr::Geolocation::Earth *earth, std::shared_ptr<Xr::Widgets::Widget> affixedWidget);
+			Compass(XrUi::Geolocation::Earth *earth);
+			Compass(XrUi::Geolocation::Earth *earth, std::shared_ptr<XrUi::Widgets::Widget> affixedWidget);
 
 			// TODO: Allow shared_ptr or unique_ptr, transfer ownership to Compass, and store a raw pointer?
 			Compass
 			(
-				Xr::Geolocation::Earth *earth,
+				XrUi::Geolocation::Earth *earth,
 				const Aux::Geolocation::Location &target,
-				std::shared_ptr<Xr::Widgets::Widget> affixedWidget
+				std::shared_ptr<XrUi::Widgets::Widget> affixedWidget
 			);
 		private:
-			Xr::Geolocation::Earth *mEarth;
+			XrUi::Geolocation::Earth *mEarth;
 			Aux::Geolocation::Location mTarget;
-			mutable std::optional<Xr::Pose> mTargetPoseCache;
-			std::shared_ptr<Xr::Widgets::Widget> mAffixedEntity;
+			mutable std::optional<XrUi::Pose> mTargetPoseCache;
+			std::shared_ptr<XrUi::Widgets::Widget> mAffixedEntity;
 
 			boost::signals2::scoped_connection mEarthMovedConnection;
 
-			Xr::Pose GetTargetPose() const;
+			XrUi::Pose GetTargetPose() const;
 
-			virtual void HandleSizeChanged(const Xr::Geometry::Size &oldSize, const Xr::Geometry::Size &newSize) override;
-			void HandleEarthMoved(const std::optional<Xr::Pose> &newPose);
+			virtual void HandleSizeChanged(const XrUi::Geometry::Size &oldSize, const XrUi::Geometry::Size &newSize) override;
+			void HandleEarthMoved(const std::optional<XrUi::Pose> &newPose);
 	};
 }
 

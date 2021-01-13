@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_detail_Fonts_FontFace_hpp
-#define Unicorn_Xr_detail_Fonts_FontFace_hpp
+#ifndef Kros_XrUi_detail_Fonts_FontFace_hpp
+#define Kros_XrUi_detail_Fonts_FontFace_hpp
 
 #include <memory>
 
@@ -7,9 +7,9 @@
 #include <boost/units/systems/si/length.hpp>
 #include <boost/qvm/vec.hpp>
 
-#include <Unicorn/Aux/Fonts/FontFaceDescription.hpp>
+#include <Kros/Aux/Fonts/FontFaceDescription.hpp>
 
-namespace Unicorn::Xr::detail::Fonts
+namespace Kros::XrUi::detail::Fonts
 {
 	class FontFaceCollection;
 	class FontRasterization;
@@ -47,7 +47,7 @@ namespace Unicorn::Xr::detail::Fonts
 
 #include "FontRasterization.hpp"
 
-namespace Unicorn::Xr::detail::Fonts
+namespace Kros::XrUi::detail::Fonts
 {
 	inline FontRasterization FontFace::Rasterize(Length size, Density pixelDensity) const
 	{

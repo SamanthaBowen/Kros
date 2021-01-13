@@ -2,29 +2,29 @@
 
 #include "GeolocationStatus.hpp"
 
-#include <Unicorn/Xr/Sources/AdapterSource.hpp>
-#include <Unicorn/Xr/Sources/PropertySource.hpp>
-#include <Unicorn/Xr/Sources/SubpropertySource.hpp>
-#include <Unicorn/Xr/Widgets/Features/Label.hpp>
-#include <Unicorn/Xr/Widgets/Features/ScalarField.hpp>
+#include <Kros/XrUi/Sources/AdapterSource.hpp>
+#include <Kros/XrUi/Sources/PropertySource.hpp>
+#include <Kros/XrUi/Sources/SubpropertySource.hpp>
+#include <Kros/XrUi/Widgets/Features/Label.hpp>
+#include <Kros/XrUi/Widgets/Features/ScalarField.hpp>
 
-#include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
+#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 
 using namespace std;
 using namespace std::placeholders;
 using namespace boost::units;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Geolocation;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Geolocation;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Sources;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Containers;
-using namespace Unicorn::Xr::Widgets::Features;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Containers;
+using namespace Kros::XrUi::Widgets::Features;
 
-using namespace Unicorn::Sdk::Simulator::Mockups;
-using namespace Unicorn::Sdk::Simulator::Mockups::Statuses;
-using namespace Unicorn::Sdk::Simulator::Reference;
+using namespace Kros::Sdk::Simulator::Mockups;
+using namespace Kros::Sdk::Simulator::Mockups::Statuses;
+using namespace Kros::Sdk::Simulator::Reference;
 
 
 // TODO: Move to printing utilities.

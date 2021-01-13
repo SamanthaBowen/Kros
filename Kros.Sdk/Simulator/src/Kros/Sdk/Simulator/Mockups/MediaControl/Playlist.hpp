@@ -1,12 +1,12 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_MediaControl_Playlist_hpp
-#define Unicorn_Sdk_Simulator_Mockups_MediaControl_Playlist_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_MediaControl_Playlist_hpp
+#define Kros_Sdk_Simulator_Mockups_MediaControl_Playlist_hpp
 
-#include <Unicorn/Utils/ObservableContainers/observable_list.hpp>
+#include <Kros/Utils/ObservableContainers/observable_list.hpp>
 
 #include "../ActivityResource.hpp"
 #include "Track.hpp"
 
-namespace Unicorn::Sdk::Simulator::Mockups::MediaControl
+namespace Kros::Sdk::Simulator::Mockups::MediaControl
 {
 	//! \brief Mutable media track playlist.
 	class Playlist :

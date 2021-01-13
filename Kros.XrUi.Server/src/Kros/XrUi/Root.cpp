@@ -8,12 +8,12 @@
 
 using namespace std;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets;
 
 Root::Root() :
 	StylableEntity("Root"),

@@ -3,8 +3,8 @@
 #include "Groups/ModelStyle.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Xr::Styling;
+using namespace Kros::Utils;
+using namespace Kros::XrUi::Styling;
 
 bool MaterialSpec::GetIsFullySpecified(const ColorStyleSpec &colors, const ModelStyleSpec &model) const
 {

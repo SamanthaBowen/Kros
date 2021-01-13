@@ -1,13 +1,13 @@
-#ifndef Unicorn_Xr_Layers_OgreVrLayer_hpp
-#define Unicorn_Xr_Layers_OgreVrLayer_hpp
+#ifndef Kros_XrUi_Layers_OgreVrLayer_hpp
+#define Kros_XrUi_Layers_OgreVrLayer_hpp
 
 #include <memory>
 #include <unordered_map>
 
-#include "Unicorn/Xr/Layer.hpp"
-#include "Unicorn/Xr/View.hpp"
+#include "Kros/XrUi/Layer.hpp"
+#include "Kros/XrUi/View.hpp"
 
-namespace Unicorn::Xr::Layers
+namespace Kros::XrUi::Layers
 {
 	//! \brief A virtual reality (VR) Layer implemented using OGRE.
 	class OgreVrLayer :

@@ -1,15 +1,15 @@
-#ifndef Unicorn_Xr_Widgets_Section_hpp
-#define Unicorn_Xr_Widgets_Section_hpp
+#ifndef Kros_XrUi_Widgets_Section_hpp
+#define Kros_XrUi_Widgets_Section_hpp
 
 #include "Widget.hpp"
 #include "Containers/FilledContainer.hpp"
 
-namespace Unicorn::Xr::detail::Parts
+namespace Kros::XrUi::detail::Parts
 {
 	class Plane;
 }
 
-namespace Unicorn::Xr::Widgets
+namespace Kros::XrUi::Widgets
 {
 	/*!
 		\brief Holds a Widget in front of a panel.
@@ -46,7 +46,7 @@ namespace Unicorn::Xr::Widgets
 		protected:
 			std::unique_ptr<Containers::FilledContainer> mContainer;
 			Widget *mInnerWidget;
-			std::unique_ptr<Xr::detail::Parts::Plane> mBack;
+			std::unique_ptr<XrUi::detail::Parts::Plane> mBack;
 			boost::signals2::scoped_connection mContainerSizeConstraintsChangedConnection;
 
 			virtual void HandleSizeChanged(const boost::qvm::vec<Geometry::Length, 3> &oldSize, const boost::qvm::vec<Geometry::Length, 3> &newSize) override;

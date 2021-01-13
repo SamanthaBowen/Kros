@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_Editing_UndoRedoHistory_hpp
-#define Unicorn_Aux_Editing_UndoRedoHistory_hpp
+#ifndef Kros_Aux_Editing_UndoRedoHistory_hpp
+#define Kros_Aux_Editing_UndoRedoHistory_hpp
 
 #include <vector>
 
 #include "Delta.hpp"
 
-namespace Unicorn::Aux::Editing
+namespace Kros::Aux::Editing
 {
 	class UndoRedoHistory
 	{

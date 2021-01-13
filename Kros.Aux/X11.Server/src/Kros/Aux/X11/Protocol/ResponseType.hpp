@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_X11_Protocol_ResponseType_hpp
-#define Unicorn_Aux_X11_Protocol_ResponseType_hpp
+#ifndef Kros_Aux_X11_Protocol_ResponseType_hpp
+#define Kros_Aux_X11_Protocol_ResponseType_hpp
 
 #include <string>
 
-namespace Unicorn::Aux::X11::Protocol
+namespace Kros::Aux::X11::Protocol
 {
 	enum class ResponseType :
 		uint8_t

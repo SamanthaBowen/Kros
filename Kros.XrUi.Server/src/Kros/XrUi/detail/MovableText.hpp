@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_detail_MovableText_hpp
-#define Unicorn_Xr_detail_MovableText_hpp
+#ifndef Kros_XrUi_detail_MovableText_hpp
+#define Kros_XrUi_detail_MovableText_hpp
 
 // Inspiration and Plenty of Code from http://www.ogre3d.org/tikiwiki/tiki-index.php?page=MovableText, which is placed in the Public Domain.
 // https://wiki.ogre3d.org/Public+Domain+Unlicense
@@ -10,12 +10,12 @@
 #include <OgreSimpleRenderable.h>
 #include <OgreRenderOperation.h>
 
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
 #include "Text/GlyphSet.hpp"
 #include "Text/ShapedTextRun.hpp"
 
-namespace Unicorn::Xr::detail
+namespace Kros::XrUi::detail
 {
 	class MovableText :
 		public Ogre::SimpleRenderable

@@ -1,19 +1,19 @@
-#ifndef Unicorn_Sdk_Simulator_Viewers_Openvr_OpenvrRenderModel_hpp
-#define Unicorn_Sdk_Simulator_Viewers_Openvr_OpenvrRenderModel_hpp
+#ifndef Kros_Sdk_Simulator_Viewers_Openvr_OpenvrRenderModel_hpp
+#define Kros_Sdk_Simulator_Viewers_Openvr_OpenvrRenderModel_hpp
 
-#ifdef UNICORN_WITH_OPENVR
+#ifdef KROS_WITH_OPENVR
 
 #include <optional>
 
-#include <Unicorn/Xr/Entity.hpp>
+#include <Kros/XrUi/Entity.hpp>
 
-namespace Unicorn::Sdk::Simulator::Viewers::Openvr
+namespace Kros::Sdk::Simulator::Viewers::Openvr
 {
 	class OpenvrTrackedEntity;
 	class OpenvrController;
 
 	class OpenvrRenderModel :
-		public Xr::Entity
+		public XrUi::Entity
 	{
 		friend class Openvr::OpenvrTrackedEntity;
 		friend class Openvr::OpenvrController;
@@ -47,6 +47,6 @@ namespace Unicorn::Sdk::Simulator::Viewers::Openvr
 	};
 }
 
-#endif // #ifdef UNICORN_WITH_OPENVR
+#endif // #ifdef KROS_WITH_OPENVR
 
 #endif

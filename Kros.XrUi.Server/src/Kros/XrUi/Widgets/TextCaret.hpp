@@ -1,21 +1,21 @@
-#ifndef Unicorn_Xr_Widgets_TextCaret_hpp
-#define Unicorn_Xr_Widgets_TextCaret_hpp
+#ifndef Kros_XrUi_Widgets_TextCaret_hpp
+#define Kros_XrUi_Widgets_TextCaret_hpp
 
 #include <memory>
 
 #include <boost/qvm/vec.hpp>
 #include <boost/signals2/connection.hpp>
 
-#include <Unicorn/Utils/Text/any_text.hpp>
-#include <Unicorn/Utils/Text/any_text_iterator.hpp>
+#include <Kros/Utils/Text/any_text.hpp>
+#include <Kros/Utils/Text/any_text_iterator.hpp>
 
-#include "Unicorn/Xr/detail/Parts/Cube.hpp"
-#include "Unicorn/Xr/Input/TextUnit.hpp"
-#include "Unicorn/Xr/Layout/Direction.hpp"
+#include "Kros/XrUi/detail/Parts/Cube.hpp"
+#include "Kros/XrUi/Input/TextUnit.hpp"
+#include "Kros/XrUi/Layout/Direction.hpp"
 
 #include "Widget.hpp"
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	class Viewer;
 
@@ -106,7 +106,7 @@ namespace Unicorn::Xr
 				Viewer *mViewer;
 				Features::TextFeatureBase *mText;
 				Utils::Text::any_text_iterator mTextPosition;
-				std::unique_ptr<Xr::detail::Parts::Cube> mCube;
+				std::unique_ptr<XrUi::detail::Parts::Cube> mCube;
 				std::unique_ptr<TextSelection> mSelection;
 				std::unique_ptr<TextCaret> mSecondaryCaret;
 
@@ -130,6 +130,6 @@ namespace Unicorn::Xr
 }
 
 #include "TextSelection.hpp"
-#include "Unicorn/Xr/Viewer.hpp"
+#include "Kros/XrUi/Viewer.hpp"
 
 #endif

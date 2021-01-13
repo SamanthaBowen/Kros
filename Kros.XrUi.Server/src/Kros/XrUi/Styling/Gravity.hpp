@@ -1,10 +1,10 @@
-#ifndef Unicorn_Xr_Styling_Gravity_hpp
-#define Unicorn_Xr_Styling_Gravity_hpp
+#ifndef Kros_XrUi_Styling_Gravity_hpp
+#define Kros_XrUi_Styling_Gravity_hpp
 
 #include "Flow.hpp"
 #include "LinearGravity.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	//! \brief A vector by which to align content.
 	class Gravity

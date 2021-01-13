@@ -1,14 +1,14 @@
-#ifndef Unicorn_Aux_Media_Video_Nodes_DynamicTee_hpp
-#define Unicorn_Aux_Media_Video_Nodes_DynamicTee_hpp
+#ifndef Kros_Aux_Media_Video_Nodes_DynamicTee_hpp
+#define Kros_Aux_Media_Video_Nodes_DynamicTee_hpp
 
 #include <mutex>
 
-#include "Unicorn/Aux/Media/Node.hpp"
-#include "Unicorn/Aux/Media/Sink.hpp"
-#include "Unicorn/Aux/Media/Source.hpp"
-#include "Unicorn/Aux/Media/StreamFormat.hpp"
+#include "Kros/Aux/Media/Node.hpp"
+#include "Kros/Aux/Media/Sink.hpp"
+#include "Kros/Aux/Media/Source.hpp"
+#include "Kros/Aux/Media/StreamFormat.hpp"
 
-namespace Unicorn::Aux::Media::Nodes
+namespace Kros::Aux::Media::Nodes
 {
 	/*!
 		\brief A Node that duplicates the Messages it receives across multiple outputs.

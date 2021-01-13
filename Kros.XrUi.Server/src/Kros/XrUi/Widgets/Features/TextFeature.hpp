@@ -1,18 +1,18 @@
-#ifndef Unicorn_Xr_Widgets_Features_TextFeature_hpp
-#define Unicorn_Xr_Widgets_Features_TextFeature_hpp
+#ifndef Kros_XrUi_Widgets_Features_TextFeature_hpp
+#define Kros_XrUi_Widgets_Features_TextFeature_hpp
 
 #include <memory>
 #include <unordered_set>
 #include <boost/qvm/vec.hpp>
 
-#include <Unicorn/Utils/Text/any_text_iterator.hpp>
-#include <Unicorn/Utils/Text/is_mutable_text.hpp>
+#include <Kros/Utils/Text/any_text_iterator.hpp>
+#include <Kros/Utils/Text/is_mutable_text.hpp>
 
 #include "Feature.hpp"
 #include "TextFeatureBase.hpp"
 #include "detail/SourceTextIterator.hpp"
 
-namespace Unicorn::Xr::Widgets
+namespace Kros::XrUi::Widgets
 {
 	class TextCaret;
 	class TextSelection;
@@ -359,6 +359,6 @@ namespace Unicorn::Xr::Widgets
 	}
 }
 
-#include "Unicorn/Xr/Widgets/TextCaret.hpp"
+#include "Kros/XrUi/Widgets/TextCaret.hpp"
 
 #endif

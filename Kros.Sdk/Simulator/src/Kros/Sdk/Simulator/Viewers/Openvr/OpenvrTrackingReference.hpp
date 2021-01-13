@@ -1,11 +1,11 @@
-#ifndef Unicorn_Sdk_Simulator_Viewers_Openvr_OpenvrTrackingReference_hpp
-#define Unicorn_Sdk_Simulator_Viewers_Openvr_OpenvrTrackingReference_hpp
+#ifndef Kros_Sdk_Simulator_Viewers_Openvr_OpenvrTrackingReference_hpp
+#define Kros_Sdk_Simulator_Viewers_Openvr_OpenvrTrackingReference_hpp
 
-#ifdef UNICORN_WITH_OPENVR
+#ifdef KROS_WITH_OPENVR
 
 #include "OpenvrTrackedEntity.hpp"
 
-namespace Unicorn::Sdk::Simulator::Viewers
+namespace Kros::Sdk::Simulator::Viewers
 {
 	class OpenvrViewer;
 
@@ -22,6 +22,6 @@ namespace Unicorn::Sdk::Simulator::Viewers
 	}
 }
 
-#endif // #ifdef UNICORN_WITH_OPENVR
+#endif // #ifdef KROS_WITH_OPENVR
 
 #endif

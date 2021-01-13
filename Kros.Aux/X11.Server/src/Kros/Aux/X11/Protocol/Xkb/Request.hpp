@@ -1,12 +1,12 @@
-#ifndef Unicorn_Aux_X11_Protocol_Xkb_Request_hpp
-#define Unicorn_Aux_X11_Protocol_Xkb_Request_hpp
+#ifndef Kros_Aux_X11_Protocol_Xkb_Request_hpp
+#define Kros_Aux_X11_Protocol_Xkb_Request_hpp
 
-#include "Unicorn/Aux/X11/Protocol/Request.hpp"
-#include "Unicorn/Aux/X11/Protocol/Reply.hpp"
+#include "Kros/Aux/X11/Protocol/Request.hpp"
+#include "Kros/Aux/X11/Protocol/Reply.hpp"
 
 #include "MinorOpcode.hpp"
 
-namespace Unicorn::Aux::X11::Protocol::Xkb
+namespace Kros::Aux::X11::Protocol::Xkb
 {
 	class Request :
 		public Protocol::Request

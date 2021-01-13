@@ -3,16 +3,16 @@
 #include <boost/locale/utf.hpp>
 #include <unicode/brkiter.h>
 
-#include "Unicorn/Utils/Hash/hash.hpp"
+#include "Kros/Utils/Hash/hash.hpp"
 
 #include "detail/Icu/WrapperCodepointIterator.hpp"
 
 using namespace std;
 using namespace boost::locale::utf;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Utils::Text::detail::Icu;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
+using namespace Kros::Utils::Text::detail::Icu;
 
 namespace
 {

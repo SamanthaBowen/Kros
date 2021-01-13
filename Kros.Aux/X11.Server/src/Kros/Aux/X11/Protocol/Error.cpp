@@ -1,8 +1,8 @@
 #include "Error.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::X11::LowProtocol;
-using namespace Unicorn::Aux::X11::Protocol;
+using namespace Kros::Aux::X11::LowProtocol;
+using namespace Kros::Aux::X11::Protocol;
 
 Error::Error(const Client &client, const RawError &error) :
 	Response(client, error),

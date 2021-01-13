@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_Geolocation_Pose_hpp
-#define Unicorn_Aux_Geolocation_Pose_hpp
+#ifndef Kros_Aux_Geolocation_Pose_hpp
+#define Kros_Aux_Geolocation_Pose_hpp
 
-#include <Unicorn/Utils/Geometry/Pose.hpp>
+#include <Kros/Utils/Geometry/Pose.hpp>
 
-namespace Unicorn::Aux::Geolocation
+namespace Kros::Aux::Geolocation
 {
-	using Pose = Unicorn::Utils::Geometry::Pose;
+	using Pose = Kros::Utils::Geometry::Pose;
 }
 
 #endif

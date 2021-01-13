@@ -18,14 +18,14 @@ using namespace std::chrono;
 using namespace boost::qvm;
 using namespace boost::units;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Media;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Media;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Layers;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Layers;
 
 struct Viewer::LayerInfo
 {

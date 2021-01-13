@@ -1,15 +1,15 @@
-#ifndef Unicorn_Aux_Media_Video_Codecs_StereoCodec_hpp
-#define Unicorn_Aux_Media_Video_Codecs_StereoCodec_hpp
+#ifndef Kros_Aux_Media_Video_Codecs_StereoCodec_hpp
+#define Kros_Aux_Media_Video_Codecs_StereoCodec_hpp
 
 #include <atomic>
 #include <thread>
 
-#include "Unicorn/Aux/Media/BufferPool.hpp"
-#include "Unicorn/Aux/Media/SimpleConverter.hpp"
-#include "Unicorn/Aux/Media/Video/Frame.hpp"
-#include "Unicorn/Aux/Media/Video/StereoEncoding.hpp"
+#include "Kros/Aux/Media/BufferPool.hpp"
+#include "Kros/Aux/Media/SimpleConverter.hpp"
+#include "Kros/Aux/Media/Video/Frame.hpp"
+#include "Kros/Aux/Media/Video/StereoEncoding.hpp"
 
-namespace Unicorn::Aux::Media::Video::Codecs
+namespace Kros::Aux::Media::Video::Codecs
 {
 	//! Converts Frames between StereoEncodings.
 	class StereoCodec final :

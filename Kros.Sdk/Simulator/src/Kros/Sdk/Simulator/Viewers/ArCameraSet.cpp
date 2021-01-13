@@ -7,8 +7,8 @@
 #include <opencv2/videoio.hpp>
 #include <opencv2/calib3d.hpp>
 
-#include <Unicorn/Aux/Media/Filters/Queue.hpp>
-#include <Unicorn/Xr/Reference/Metric.hpp>
+#include <Kros/Aux/Media/Filters/Queue.hpp>
+#include <Kros/XrUi/Reference/Metric.hpp>
 
 using namespace std;
 using namespace std::chrono;
@@ -17,15 +17,15 @@ using namespace std::placeholders;
 using namespace boost::qvm;
 using namespace boost::units;
 
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::Video;
+using namespace Kros::Aux::Media;
+using namespace Kros::Aux::Media::Video;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Reference;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Reference;
 
-using namespace Unicorn::Sdk::Simulator::detail;
-using namespace Unicorn::Sdk::Simulator::Viewers;
+using namespace Kros::Sdk::Simulator::detail;
+using namespace Kros::Sdk::Simulator::Viewers;
 
 ArCameraSet::ArCameraSet(std::unique_ptr<CameraSetInfo> &&info) :
 	mInfo(move(info)),

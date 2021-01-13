@@ -1,13 +1,13 @@
-#ifndef Unicorn_Xr_Input_SourceVariable_hpp
-#define Unicorn_Xr_Input_SourceVariable_hpp
+#ifndef Kros_XrUi_Input_SourceVariable_hpp
+#define Kros_XrUi_Input_SourceVariable_hpp
 
-#include <Unicorn/Aux/Input/Variable.hpp>
+#include <Kros/Aux/Input/Variable.hpp>
 
-#include "Unicorn/Xr/Sources/Source.hpp"
+#include "Kros/XrUi/Sources/Source.hpp"
 
-namespace Unicorn::Xr::Input
+namespace Kros::XrUi::Input
 {
-	//! \brief Aux::Input::Variable implemented using a Xr::Sources::Source.
+	//! \brief Aux::Input::Variable implemented using a XrUi::Sources::Source.
 	template <typename T>
 	class SourceVariable;
 

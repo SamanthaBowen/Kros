@@ -1,5 +1,5 @@
-#ifndef Unicorn_Core_Expressive_Common_Standard_Chrono_hpp
-#define Unicorn_Core_Expressive_Common_Standard_Chrono_hpp
+#ifndef Kros_Core_Expressive_Common_Standard_Chrono_hpp
+#define Kros_Core_Expressive_Common_Standard_Chrono_hpp
 
 #include <memory>
 
@@ -11,7 +11,7 @@
 #define DECLARE_DAYOFWEEK(x) \
 	DECLARE_GLOBAL_MEMBER(Standard::Chrono::DayOfWeek, x)
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

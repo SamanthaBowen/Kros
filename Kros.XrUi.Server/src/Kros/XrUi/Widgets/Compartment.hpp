@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Widgets_Compartment_hpp
-#define Unicorn_Xr_Widgets_Compartment_hpp
+#ifndef Kros_XrUi_Widgets_Compartment_hpp
+#define Kros_XrUi_Widgets_Compartment_hpp
 
 #include <memory>
 #include <unordered_map>
@@ -7,14 +7,14 @@
 #include <boost/signals2/connection.hpp>
 #include <boost/signals2/signal.hpp>
 
-#include "Unicorn/Xr/Gestures/Grab.hpp"
-#include "Unicorn/Xr/Gestures/RelativeGrab.hpp"
-#include "Unicorn/Xr/Layout/BoxThicknessSpec.hpp"
-#include "Unicorn/Xr/Sources/WrapperSource.hpp"
+#include "Kros/XrUi/Gestures/Grab.hpp"
+#include "Kros/XrUi/Gestures/RelativeGrab.hpp"
+#include "Kros/XrUi/Layout/BoxThicknessSpec.hpp"
+#include "Kros/XrUi/Sources/WrapperSource.hpp"
 
 #include "Widget.hpp"
 
-namespace Unicorn::Xr::Widgets
+namespace Kros::XrUi::Widgets
 {
 	namespace detail::Framing
 	{

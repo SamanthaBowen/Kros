@@ -1,11 +1,11 @@
-#ifndef Unicorn_Core_Symbolic_Codecs_TupleCodec_hpp
-#define Unicorn_Core_Symbolic_Codecs_TupleCodec_hpp
+#ifndef Kros_Core_Symbolic_Codecs_TupleCodec_hpp
+#define Kros_Core_Symbolic_Codecs_TupleCodec_hpp
 
 #include <array>
 #include <tuple>
 #include <utility>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

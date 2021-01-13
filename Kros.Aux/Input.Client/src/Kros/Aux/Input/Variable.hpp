@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_Input_Variable_hpp
-#define Unicorn_Aux_Input_Variable_hpp
+#ifndef Kros_Aux_Input_Variable_hpp
+#define Kros_Aux_Input_Variable_hpp
 
 #include <boost/signals2/signal.hpp>
 
 #include "Source.hpp"
 
-namespace Unicorn::Aux::Input
+namespace Kros::Aux::Input
 {
 	/*!
 		\brief Represents a input and/or output variable of a Controller or InputMethod.

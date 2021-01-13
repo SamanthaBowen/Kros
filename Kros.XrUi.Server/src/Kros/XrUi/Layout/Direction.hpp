@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Layout_Direction_hpp
-#define Unicorn_Xr_Layout_Direction_hpp
+#ifndef Kros_XrUi_Layout_Direction_hpp
+#define Kros_XrUi_Layout_Direction_hpp
 
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
@@ -8,7 +8,7 @@
 #include "LinearDirection.hpp"
 #include "Orientation.hpp"
 
-namespace Unicorn::Xr::Layout
+namespace Kros::XrUi::Layout
 {
 	// TODO: Obsolete, merge with Styling.
 
@@ -96,7 +96,7 @@ namespace Unicorn::Xr::Layout
 
 #include "Flow.hpp"
 
-namespace Unicorn::Xr::Layout
+namespace Kros::XrUi::Layout
 {
 	inline boost::qvm::vec<double, 3> Direction::GetUnitVec() const
 	{

@@ -9,8 +9,8 @@
 #include "Originals/gl_core/Shader.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Graphics::OpenGl;
-using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+using namespace Kros::Aux::Graphics::OpenGl;
+using namespace Kros::Aux::Graphics::OpenGl::detail;
 
 namespace
 {
@@ -79,7 +79,7 @@ basic_string<GLchar> Shader::GetInfoLog()
 {
 	// TODO: Implement
 
-	return "Unicorn.Aux.OpenGl does not currently provide a helpful shader info log.";
+	return "Kros.Aux.OpenGl does not currently provide a helpful shader info log.";
 }
 
 GLsizei Shader::GetSourceLength()
@@ -117,7 +117,7 @@ static void HookAndSetShader
 {
 	glslang::TShader shader(stage);
 	shader.setEnvInput(glslang::EShSourceGlsl, stage, glslang::EShClientOpenGL, 110);
-	shader.setPreamble("#define main unicorn_OriginalMain\n");
+	shader.setPreamble("#define main kros_OriginalMain\n");
 	shader.setStringsWithLengths(strings.data(), lengths.data(), strings.size());
 
 	TBuiltInResource resources = GetGlslangResource();
@@ -168,12 +168,12 @@ void Shader::SetSource(vector<basic_string<GLchar>> sources)
 			HookAndSetShader
 			(
 				Id, EShLangVertex, move(strings), move(lengths),
-				"uniform int unicorn_FramebufferId;\n"
-				"uniform mat4 unicorn_PostProjectionMatrix;\n"
+				"uniform int kros_FramebufferId;\n"
+				"uniform mat4 kros_PostProjectionMatrix;\n"
 				"void main()\n"
 				"{\n"
-				"	unicorn_OriginalMain();\n"
-				"	gl_Position = unicorn_PostProjectionMatrix * gl_Position;\n"
+				"	kros_OriginalMain();\n"
+				"	gl_Position = kros_PostProjectionMatrix * gl_Position;\n"
 				"}\n"
 			);
 		}
@@ -183,11 +183,11 @@ void Shader::SetSource(vector<basic_string<GLchar>> sources)
 			HookAndSetShader
 			(
 				Id, EShLangFragment, move(strings), move(lengths),
-				"uniform int unicorn_FramebufferId;\n"
-				//"uniform mat4 unicorn_PostProjectionMatrix;\n"
+				"uniform int kros_FramebufferId;\n"
+				//"uniform mat4 kros_PostProjectionMatrix;\n"
 				"void main()\n"
 				"{\n"
-				"	unicorn_OriginalMain();\n"
+				"	kros_OriginalMain();\n"
 				""
 				"}\n"
 			);

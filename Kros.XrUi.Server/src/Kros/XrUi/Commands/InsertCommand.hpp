@@ -1,14 +1,14 @@
-#ifndef Unicorn_Xr_Commands_InsertCommand_hpp
-#define Unicorn_Xr_Commands_InsertCommand_hpp
+#ifndef Kros_XrUi_Commands_InsertCommand_hpp
+#define Kros_XrUi_Commands_InsertCommand_hpp
 
 #include <memory>
 
-#include <Unicorn/Utils/Text/any_text.hpp>
-#include <Unicorn/Utils/Text/any_text_iterator.hpp>
+#include <Kros/Utils/Text/any_text.hpp>
+#include <Kros/Utils/Text/any_text_iterator.hpp>
 
-#include <Unicorn/Aux/Commands/Command.hpp>
+#include <Kros/Aux/Commands/Command.hpp>
 
-namespace Unicorn::Xr::Commands
+namespace Kros::XrUi::Commands
 {
 	class InsertCommand :
 		public Aux::Commands::Command

@@ -1,9 +1,9 @@
-#ifndef Unicorn_Utils_Pointers_value_ptr_hpp
-#define Unicorn_Utils_Pointers_value_ptr_hpp
+#ifndef Kros_Utils_Pointers_value_ptr_hpp
+#define Kros_Utils_Pointers_value_ptr_hpp
 
 #include <memory>
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	/*!
 		\brief A value-semantics pointer.
@@ -241,9 +241,9 @@ namespace Unicorn::Utils
 namespace std
 {
 	template <typename T>
-	struct hash<Unicorn::Utils::value_ptr<T>>
+	struct hash<Kros::Utils::value_ptr<T>>
 	{
-		size_t operator()(const Unicorn::Utils::value_ptr<T> &obj) const
+		size_t operator()(const Kros::Utils::value_ptr<T> &obj) const
 		{
 			return obj.hash_code();
 		}

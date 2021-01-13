@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_Widgets_Containers_detail_Grid2dProxies_AisleSelectors_hpp
-#define Unicorn_Xr_Widgets_Containers_detail_Grid2dProxies_AisleSelectors_hpp
+#ifndef Kros_XrUi_Widgets_Containers_detail_Grid2dProxies_AisleSelectors_hpp
+#define Kros_XrUi_Widgets_Containers_detail_Grid2dProxies_AisleSelectors_hpp
 
 #include "Aisles.hpp"
 
-namespace Unicorn::Xr::Widgets::Containers
+namespace Kros::XrUi::Widgets::Containers
 {
 	class Grid2dContainer::SecondaryAisleSelector
 	{
@@ -46,7 +46,7 @@ namespace Unicorn::Xr::Widgets::Containers
 
 #include "Aisles.hpp"
 
-namespace Unicorn::Xr::Widgets::Containers
+namespace Kros::XrUi::Widgets::Containers
 {
 	inline Grid2dContainer::SecondaryAisleSelector::SecondaryAisleSelector(Grid2dContainer *gridContainer) :
 		mGridContainer(gridContainer)

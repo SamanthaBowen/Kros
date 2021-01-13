@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Widgets_Containers_FlowContainer_hpp
-#define Unicorn_Xr_Widgets_Containers_FlowContainer_hpp
+#ifndef Kros_XrUi_Widgets_Containers_FlowContainer_hpp
+#define Kros_XrUi_Widgets_Containers_FlowContainer_hpp
 
-#include "Unicorn/Xr/Styling/FlowSpec.hpp"
-#include "Unicorn/Xr/Styling/GravitySpec.hpp"
+#include "Kros/XrUi/Styling/FlowSpec.hpp"
+#include "Kros/XrUi/Styling/GravitySpec.hpp"
 
 #include "Container.hpp"
 
-namespace Unicorn::Xr::Widgets::Containers
+namespace Kros::XrUi::Widgets::Containers
 {
 	//! \brief Container that lays out its %Widgets along the effective Flow.
 	class FlowContainer :

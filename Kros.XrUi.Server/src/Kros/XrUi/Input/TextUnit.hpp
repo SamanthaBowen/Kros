@@ -1,7 +1,7 @@
-#ifndef Unicorn_Xr_Input_TextUnit
-#define Unicorn_Xr_Input_TextUnit
+#ifndef Kros_XrUi_Input_TextUnit
+#define Kros_XrUi_Input_TextUnit
 
-namespace Unicorn::Xr::Input
+namespace Kros::XrUi::Input
 {
 	enum class TextUnit
 	{

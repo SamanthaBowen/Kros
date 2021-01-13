@@ -2,7 +2,7 @@
 
 using namespace std;
 using namespace Ogre;
-using namespace Unicorn::Xr::Sources::detail;
+using namespace Kros::XrUi::Sources::detail;
 
 MasterOgreFrameListener MasterOgreFrameListener::Instance;
 

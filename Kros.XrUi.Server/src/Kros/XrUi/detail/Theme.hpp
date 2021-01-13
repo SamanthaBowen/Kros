@@ -1,19 +1,19 @@
-#ifndef Unicorn_Xr_detail_Theme_hpp
-#define Unicorn_Xr_detail_Theme_hpp
+#ifndef Kros_XrUi_detail_Theme_hpp
+#define Kros_XrUi_detail_Theme_hpp
 
 #include <optional>
 #include <OgreFont.h>
 #include <OgrePrerequisites.h>
-#include <Unicorn/Utils/Poly/poly_any.hpp>
+#include <Kros/Utils/Poly/poly_any.hpp>
 
-#include "Unicorn/Xr/Geometry/Quantities.hpp"
-#include "Unicorn/Xr/Layout/BoxThicknessSpec.hpp"
-#include "Unicorn/Xr/Styling/Material.hpp"
+#include "Kros/XrUi/Geometry/Quantities.hpp"
+#include "Kros/XrUi/Layout/BoxThicknessSpec.hpp"
+#include "Kros/XrUi/Styling/Material.hpp"
 
 #include "Material.hpp"
 // TODO: #include "Fonts/FontRasterization.hpp"
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	class Root;
 
@@ -37,7 +37,7 @@ namespace Unicorn::Xr
 		//! \brief The precursor to Styling::Style that needs to be made obsolete.
 		class Theme
 		{
-			friend class Xr::Root;
+			friend class XrUi::Root;
 			friend class Parts::Proxy;
 			friend class Parts::Cube;
 			friend class Parts::InsideOutCube;

@@ -1,15 +1,15 @@
-#ifndef Unicorn_Core_Symbolic_Function_hpp
-#define Unicorn_Core_Symbolic_Function_hpp
+#ifndef Kros_Core_Symbolic_Function_hpp
+#define Kros_Core_Symbolic_Function_hpp
 
 #include <memory>
 #include <boost/endian/conversion.hpp>
 
-#include <Unicorn/Utils/Hash/hash.hpp>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
-#include "Unicorn/Core/RemoteReference.hpp"
+#include "Kros/Core/RemoteReference.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {
@@ -155,9 +155,9 @@ namespace Core
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Core::Symbolic::Function>
+	struct hash<Kros::Core::Symbolic::Function>
 	{
-		size_t operator()(const Unicorn::Core::Symbolic::Function &obj) const
+		size_t operator()(const Kros::Core::Symbolic::Function &obj) const
 		{
 			return obj.hash_code();
 		}

@@ -1,14 +1,14 @@
 #include "Skeleton.hpp"
 
 #include <boost/uuid/nil_generator.hpp>
-#include <Unicorn/Aux/Input/Session.hpp>
+#include <Kros/Aux/Input/Session.hpp>
 
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::uuids;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Input;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Input;
 
 namespace
 {
@@ -21,7 +21,7 @@ namespace
 		return
 			Session::GetInstance().ExportComponent<T>
 			(
-				Id(nil_uuid(), "0.Unicorn.Xr.Input.Skeleton" + name),
+				Id(nil_uuid(), "0.Kros.XrUi.Input.Skeleton" + name),
 				move(info)
 			);
 	}
@@ -33,7 +33,7 @@ namespace
 	}
 }
 
-namespace Unicorn::Xr::Input::Components
+namespace Kros::XrUi::Input::Components
 {
 	Component<Geometry::Space> Skeleton::Site::Space =
 		ExportSkeletonComponent<Geometry::Space>("Site.Space");

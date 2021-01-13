@@ -1,10 +1,10 @@
-#ifndef Unicorn_Sdk_Simulator_Controllers_SkeletonController_hpp
-#define Unicorn_Sdk_Simulator_Controllers_SkeletonController_hpp
+#ifndef Kros_Sdk_Simulator_Controllers_SkeletonController_hpp
+#define Kros_Sdk_Simulator_Controllers_SkeletonController_hpp
 
-#include <Unicorn/Aux/Input/Controller.hpp>
-#include <Unicorn/Xr/Input/Skeletons/Skeleton.hpp>
+#include <Kros/Aux/Input/Controller.hpp>
+#include <Kros/XrUi/Input/Skeletons/Skeleton.hpp>
 
-namespace Unicorn::Sdk::Simulator::Controllers
+namespace Kros::Sdk::Simulator::Controllers
 {
 	class SkeletonController :
 		public Aux::Input::Controller
@@ -12,12 +12,12 @@ namespace Unicorn::Sdk::Simulator::Controllers
 		public:
 			SkeletonController();
 
-			void SetOrigin(Xr::Geometry::Space space);
+			void SetOrigin(XrUi::Geometry::Space space);
 			virtual void Update() = 0;
 
-			const Xr::Input::Skeletons::Skeleton &GetSkeleton() const;
+			const XrUi::Input::Skeletons::Skeleton &GetSkeleton() const;
 		private:
-			Xr::Input::Skeletons::Skeleton mSkeleton;
+			XrUi::Input::Skeletons::Skeleton mSkeleton;
 	};
 }
 

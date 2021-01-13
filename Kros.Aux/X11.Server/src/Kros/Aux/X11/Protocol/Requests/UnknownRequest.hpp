@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_X11_Protocol_Requests_UnknownRequest_hpp
-#define Unicorn_Aux_X11_Protocol_Requests_UnknownRequest_hpp
+#ifndef Kros_Aux_X11_Protocol_Requests_UnknownRequest_hpp
+#define Kros_Aux_X11_Protocol_Requests_UnknownRequest_hpp
 
 #include "../Request.hpp"
 
-namespace Unicorn::Aux::X11::Protocol
+namespace Kros::Aux::X11::Protocol
 {
 	class UnknownRequest final :
 		public Request

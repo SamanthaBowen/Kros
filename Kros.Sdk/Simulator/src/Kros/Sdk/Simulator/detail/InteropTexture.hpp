@@ -1,5 +1,5 @@
-#ifndef Unicorn_Sdk_Simulator_detail_InteropTexture_hpp
-#define Unicorn_Sdk_Simulator_detail_InteropTexture_hpp
+#ifndef Kros_Sdk_Simulator_detail_InteropTexture_hpp
+#define Kros_Sdk_Simulator_detail_InteropTexture_hpp
 
 #include <OgreTexture.h>
 #include <opencv2/core.hpp>
@@ -15,7 +15,7 @@ namespace cv
 	}
 }
 
-namespace Unicorn::Sdk::Simulator::detail
+namespace Kros::Sdk::Simulator::detail
 {
 	class InteropTexture
 	{

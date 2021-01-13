@@ -1,13 +1,13 @@
-#ifndef Unicorn_Utils_Typetraits_underlying_type_hpp
-#define Unicorn_Utils_Typetraits_underlying_type_hpp
+#ifndef Kros_Utils_Typetraits_underlying_type_hpp
+#define Kros_Utils_Typetraits_underlying_type_hpp
 
 #include <limits>
 #include <type_traits>
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	/*!
-		\ingroup Unicorn_Cpp_Utils
+		\ingroup Kros_Cpp_Utils
 		\brief Enum type traits containing the min and max values of enum type T.
 		
 		This is intended to be specialized.

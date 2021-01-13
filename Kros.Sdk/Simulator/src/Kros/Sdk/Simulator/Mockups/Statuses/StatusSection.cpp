@@ -1,11 +1,11 @@
 #include "StatusSection.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Graphics::Colors;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Sdk::Simulator::Mockups::Statuses;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::Sdk::Simulator::Mockups::Statuses;
 
 StatusSection::StatusSection(utf8 name, const Color &color) :
 	Section(move(name))

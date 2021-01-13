@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace Unicorn.InternalTools.Aux.X11.ProtoXmlToCpp
+namespace Kros.InternalTools.Aux.X11.ProtoXmlToCpp
 {
 	public class Generator
 	{

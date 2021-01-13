@@ -1,12 +1,12 @@
 #include "SpatialAnchor.hpp"
 
-#include <Unicorn/Utils/Math/euler_angle.hpp>
+#include <Kros/Utils/Math/euler_angle.hpp>
 
 using namespace std;
 using namespace boost::qvm;
-using namespace Unicorn::Utils::Math;
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geometry;
+using namespace Kros::Utils::Math;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geometry;
 
 SpatialAnchor::SpatialAnchor(Space position, Space pitch, Space yaw, Space roll) :
 	mInnerEntity(nullptr),

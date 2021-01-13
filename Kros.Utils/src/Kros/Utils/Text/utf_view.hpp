@@ -1,12 +1,12 @@
-#ifndef Unicorn_Utils_Text_utf_view_hpp
-#define Unicorn_Utils_Text_utf_view_hpp
+#ifndef Kros_Utils_Text_utf_view_hpp
+#define Kros_Utils_Text_utf_view_hpp
 
 // TODO: Move all text stuff from Utils::Text to just Utils.
 
 #include "segment_type.hpp"
 #include "detail/text_base_view.hpp"
 
-namespace Unicorn::Utils::Text
+namespace Kros::Utils::Text
 {
 	class utf8_view;
 	class utf16_view;
@@ -17,7 +17,7 @@ namespace Unicorn::Utils::Text
 	utf8 operator +(const utf8 &lhs, utf8_view rhs);
 
 	/*!
-		\ingroup Unicorn_Cpp_Utils
+		\ingroup Kros_Cpp_Utils
 		\brief Similar to std::u8string_view and std::string_view, but explicitly views UTF-8 text.
 
 		Unlike std::u8string_view, this has advanced text iterations features.
@@ -228,9 +228,9 @@ namespace Unicorn::Utils::Text
 namespace std
 {
 	template<>
-	struct hash<Unicorn::Utils::Text::utf8_view::text_iterator>
+	struct hash<Kros::Utils::Text::utf8_view::text_iterator>
 	{
-		std::size_t operator()(const Unicorn::Utils::Text::utf8_view::text_iterator &obj) const
+		std::size_t operator()(const Kros::Utils::Text::utf8_view::text_iterator &obj) const
 		{
 			return obj.hash_code();
 		}

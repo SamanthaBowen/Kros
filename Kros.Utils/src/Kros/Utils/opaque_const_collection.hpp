@@ -1,9 +1,9 @@
-#ifndef Unicorn_Utils_opaque_const_collection_hpp
-#define Unicorn_Utils_opaque_const_collection_hpp
+#ifndef Kros_Utils_opaque_const_collection_hpp
+#define Kros_Utils_opaque_const_collection_hpp
 
-#include "Unicorn/Utils/Pointers/fake_ptr.hpp"
+#include "Kros/Utils/Pointers/fake_ptr.hpp"
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	namespace detail
 	{

@@ -5,10 +5,10 @@
 
 using namespace std;
 
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::Symbolic;
+using namespace Kros::Core;
+using namespace Kros::Core::Symbolic;
 
 Symbol::Symbol(const shared_ptr<Interface> &interface, uint32_t halfIndex) :
 	mInterface(interface),

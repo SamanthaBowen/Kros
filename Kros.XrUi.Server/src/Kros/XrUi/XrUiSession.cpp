@@ -46,13 +46,13 @@ using namespace boost::units;
 
 using namespace OIS;
 
-using namespace Unicorn::Utils;
+using namespace Kros::Utils;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Reference;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Reference;
 
 XrUiSession *XrUiSession::sInstance;
 
@@ -66,7 +66,7 @@ XrUiSession::XrUiSession() :
 	mShutdown(false)
 {
 	if (sInstance)
-		throw logic_error("Only one XR session can be created.");
+		throw logic_error("Only one XR UI session can be created.");
 	else
 		sInstance = this;
 
@@ -78,11 +78,11 @@ XrUiSession::~XrUiSession()
 	Stop();
 
 	/*
-		Because XR stuff may depend on the ability to obtain the singleton instance,
-		we need to delete the XR Root before we set the singleton instance pointer to null.
+		Because XR UI stuff may depend on the ability to obtain the singleton instance,
+		we need to delete the XR UI Root before we set the singleton instance pointer to null.
 	*/
 	mEarth = nullptr;
-	mXrRoot = nullptr;
+	mXrUiRoot = nullptr;
 
 	sInstance = nullptr;
 }
@@ -126,17 +126,17 @@ bool XrUiSession::SetupOgreAndOis()
 	if (!mOgreRoot->restoreConfig())
 	{
 		// TODO: Bring back Config Dialog.
-		throw logic_error("Internal Unicorn Error: OGRE Config Dialog not supported.");
+		throw logic_error("Internal Kros Error: OGRE Config Dialog not supported.");
 		/*
 		if (!mOgreRoot->showConfigDialog())
 			return false;
 		*/
 	}
 
-	mWindow = mOgreRoot->initialise(true, "Unicorn XR Server Simulator");
+	mWindow = mOgreRoot->initialise(true, "Kros XR UI Server Simulator");
 	OgreBites::WindowEventUtilities::_addRenderWindow(mWindow);
 	//mOgreRoot->initialise(false);
-	//mWindow = mOgreRoot->getRenderSystem()->_createRenderWindow("Unicorn XR Server Simulator", 800, 600, false);
+	//mWindow = mOgreRoot->getRenderSystem()->_createRenderWindow("Kros XR UI Server Simulator", 800, 600, false);
 
 	mSceneManager = mOgreRoot->createSceneManager();
 
@@ -149,7 +149,7 @@ bool XrUiSession::SetupOgreAndOis()
 	const auto shadowCasterMaterial = materialManager.getByName("Ogre/shadow/depth/caster");
 	
 	if (!shadowCasterMaterial)
-		throw logic_error("Internal Unicorn Error: Shadow Caster Material not Found");
+		throw logic_error("Internal Kros Error: Shadow Caster Material not Found");
 	
 	mSceneManager->setShadowTextureCasterMaterial(shadowCasterMaterial);
 	mSceneManager->setShadowTechnique(Ogre::SHADOWTYPE_TEXTURE_ADDITIVE);
@@ -187,10 +187,10 @@ bool XrUiSession::SetupOpencv()
 	return true;
 }
 
-bool XrUiSession::SetupXr()
+bool XrUiSession::SetupXrUi()
 {
-	mXrRoot = make_unique<Xr::Root>();
-	mEarth = unique_ptr<Xr::Geolocation::Earth>(new Xr::Geolocation::Earth());
+	mXrUiRoot = make_unique<XrUi::Root>();
+	mEarth = unique_ptr<XrUi::Geolocation::Earth>(new XrUi::Geolocation::Earth());
 
 	mSceneManager->setAmbientLight(Ogre::ColourValue(1.0, 1.0, 1.0));
 
@@ -217,8 +217,8 @@ bool XrUiSession::RunUi()
 		if (!SetupOpencv())
 			throw runtime_error("Failed to setup OpenCV.");
 
-		if (!SetupXr())
-			throw runtime_error("Failed to setup XR.");
+		if (!SetupXrUi())
+			throw runtime_error("Failed to setup XR UI.");
 
 		while (!mShutdown)
 		{
@@ -406,7 +406,7 @@ namespace
 		return XYZ(v)/abs(W(v));
 	}
 
-	constexpr string_view ClipPlanesMaxCountSetStr = "UNICORN_CLIPPLANES_MAX_COUNT=";
+	constexpr string_view ClipPlanesMaxCountSetStr = "KROS_CLIPPLANES_MAX_COUNT=";
 
 	bool TryGetClipPlaneMaxCount(const Ogre::HighLevelGpuProgramPtr &program, uint32_t &out)
 	{
@@ -505,7 +505,7 @@ void XrUiSession::notifyRenderSingleObject
 	const auto fragProgHl = dynamic_pointer_cast<Ogre::UnifiedHighLevelGpuProgram>(pass->getFragmentProgram());
 
 	if (!vertProgHl or !fragProgHl)
-		throw logic_error("Internal Unicorn Error: Cast Woops!");
+		throw logic_error("Internal Kros Error: Cast Woops!");
 
 	bool isClipPlanesMaxCountFresh = true;
 
@@ -528,7 +528,7 @@ void XrUiSession::notifyRenderSingleObject
 	}
 	*/
 
-	auto clipNodeAny = renderable->getUserObjectBindings().getUserAny("Unicorn_ClipNode");
+	auto clipNodeAny = renderable->getUserObjectBindings().getUserAny("Kros_ClipNode");
 	bool hasClipNode = clipNodeAny.has_value();
 	vector<float> clipPlanesData;
 	clipPlanesData.reserve(4 * clipPlanesMaxCount);
@@ -597,10 +597,10 @@ void XrUiSession::notifyRenderSingleObject
 			}
 		}
 
-		passMutable->getUserObjectBindings().setUserAny("Unicorn_Altered", Ogre::Any(true));
+		passMutable->getUserObjectBindings().setUserAny("Kros_Altered", Ogre::Any(true));
 	}
 
-	const auto passAlteredOpt = Ogre::any_cast<bool>(&passMutable->getUserObjectBindings().getUserAny("Unicorn_Altered"));
+	const auto passAlteredOpt = Ogre::any_cast<bool>(&passMutable->getUserObjectBindings().getUserAny("Kros_Altered"));
 	const bool altered =
 		passAlteredOpt ? *passAlteredOpt : false;
 
@@ -675,7 +675,7 @@ void XrUiSession::notifyRenderSingleObject
 			throw
 				logic_error
 				(
-					"Internal Unicorn Error: Def Size Woops with " +
+					"Internal Kros Error: Def Size Woops with " +
 					std::to_string(clipPlanesDefSize) + " != " + std::to_string(clipPlanesData.size()) + "."
 				);
 
@@ -690,6 +690,6 @@ void XrUiSession::notifyRenderSingleObject
 		mSceneManager->_markGpuParamsDirty(Ogre::GpuParamVariability::GPV_ALL);
 
 		if (!hasClipNode)
-			passMutable->getUserObjectBindings().setUserAny("Unicorn_Altered", Ogre::Any(false));
+			passMutable->getUserObjectBindings().setUserAny("Kros_Altered", Ogre::Any(false));
 	}
 }

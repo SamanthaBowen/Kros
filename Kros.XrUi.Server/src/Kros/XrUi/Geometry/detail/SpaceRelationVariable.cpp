@@ -3,8 +3,8 @@
 #include "SpaceRelationVariable.hpp"
 
 using namespace std;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Geometry::detail;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Geometry::detail;
 
 SpaceRelationVariable::SpaceRelationVariable(Space subject, Space base) :
 	mSubject(subject),

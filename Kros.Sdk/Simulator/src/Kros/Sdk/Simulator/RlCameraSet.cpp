@@ -1,24 +1,24 @@
 #include "RlCameraSet.hpp"
 
-#include <Unicorn/Aux/Media/Filters/Queue.hpp>
-#include <Unicorn/Aux/Media/Sources/V4lSource.hpp>
-#include <Unicorn/Aux/Media/Video/IntraframeFormat.hpp>
-#include <Unicorn/Aux/Media/Video/Codecs/OpencvCodec.hpp>
-#include <Unicorn/Aux/Media/Video/Codecs/StereoCodec.hpp>
-#include <Unicorn/Aux/Media/Video/Filters/StereoLabeler.hpp>
+#include <Kros/Aux/Media/Filters/Queue.hpp>
+#include <Kros/Aux/Media/Sources/V4lSource.hpp>
+#include <Kros/Aux/Media/Video/IntraframeFormat.hpp>
+#include <Kros/Aux/Media/Video/Codecs/OpencvCodec.hpp>
+#include <Kros/Aux/Media/Video/Codecs/StereoCodec.hpp>
+#include <Kros/Aux/Media/Video/Filters/StereoLabeler.hpp>
 
 using namespace std;
 using namespace boost::units;
-using namespace Unicorn::Utils::Geometry;
-using namespace Unicorn::Aux::Graphics::Colors;
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::Filters;
-using namespace Unicorn::Aux::Media::Sources;
-using namespace Unicorn::Aux::Media::Video;
-using namespace Unicorn::Aux::Media::Video::Codecs;
-using namespace Unicorn::Aux::Media::Video::Filters;
-using namespace Unicorn::Aux::Media::Video::Optics;
-using namespace Unicorn::Sdk::Simulator;
+using namespace Kros::Utils::Geometry;
+using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::Aux::Media;
+using namespace Kros::Aux::Media::Filters;
+using namespace Kros::Aux::Media::Sources;
+using namespace Kros::Aux::Media::Video;
+using namespace Kros::Aux::Media::Video::Codecs;
+using namespace Kros::Aux::Media::Video::Filters;
+using namespace Kros::Aux::Media::Video::Optics;
+using namespace Kros::Sdk::Simulator;
 
 namespace
 {
@@ -173,7 +173,7 @@ RlCameraSet RlCameraSet::FromSeparate
 				);
 			}
 			if (leftSource or rightSource)
-				throw logic_error("Internal Unicorn Error: OpenCV Stereo Calibration file not yet supported.");
+				throw logic_error("Internal Kros Error: OpenCV Stereo Calibration file not yet supported.");
 
 			optics = FrameOpticalState(move(views));
 		}
@@ -194,7 +194,7 @@ RlCameraSet RlCameraSet::FromSeparate
 	else
 	{
 		// TODO: Combine separate stereo sources into a single stereo source.
-		throw logic_error("Internal Unicorn Error: Combining video streams into one stereo stream is not yet supported.");
+		throw logic_error("Internal Kros Error: Combining video streams into one stereo stream is not yet supported.");
 	}
 }
 
@@ -213,7 +213,7 @@ RlCameraSet RlCameraSet::FromStereo(string stereoDevicePath, OpticsConfigType op
 			throw logic_error("Fallback Optics can not be used with Stereo.");
 			break;
 		case OpticsConfigType::Opencv:
-			throw logic_error("Internal Unicorn Error: OpenCV Stereo Calibration file not yet supported.");
+			throw logic_error("Internal Kros Error: OpenCV Stereo Calibration file not yet supported.");
 			break;
 		case OpticsConfigType::Stereolabs:
 			optics = FrameOpticalState::FromStereolabsConfigFile("config/RlCamera-Stereolabs.conf");

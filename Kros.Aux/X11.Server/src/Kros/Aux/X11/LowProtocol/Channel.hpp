@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_X11_LowProtocol_Channel_hpp
-#define Unicorn_Aux_X11_LowProtocol_Channel_hpp
+#ifndef Kros_Aux_X11_LowProtocol_Channel_hpp
+#define Kros_Aux_X11_LowProtocol_Channel_hpp
 
 #include <functional>
 #include <memory>
@@ -7,7 +7,7 @@
 
 #include "Blob.hpp"
 
-namespace Unicorn::Aux::X11::LowProtocol
+namespace Kros::Aux::X11::LowProtocol
 {
 	class Channel
 	{

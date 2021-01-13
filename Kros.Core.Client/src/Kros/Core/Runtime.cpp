@@ -4,8 +4,8 @@
 
 using namespace std;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::detail;
+using namespace Kros::Core;
+using namespace Kros::Core::detail;
 
 shared_ptr<Runtime> Runtime::GetCurrent()
 {

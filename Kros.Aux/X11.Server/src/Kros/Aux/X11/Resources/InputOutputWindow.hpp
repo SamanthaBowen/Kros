@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_X11_InputOutputWindow_hpp
-#define Unicorn_Aux_X11_InputOutputWindow_hpp
+#ifndef Kros_Aux_X11_InputOutputWindow_hpp
+#define Kros_Aux_X11_InputOutputWindow_hpp
 
 #include "Window.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	namespace detail
 	{

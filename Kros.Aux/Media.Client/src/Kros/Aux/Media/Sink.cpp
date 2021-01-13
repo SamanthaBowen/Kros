@@ -4,7 +4,7 @@
 
 using namespace std;
 using namespace std::placeholders;
-using namespace Unicorn::Aux::Media;
+using namespace Kros::Aux::Media;
 
 Sink::Sink() :
 	mPin(CreateSinkPin(bind(&Sink::HandleOpenWrite, this, _1)))

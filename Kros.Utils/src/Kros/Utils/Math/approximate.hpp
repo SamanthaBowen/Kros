@@ -1,11 +1,11 @@
-#ifndef Unicorn_Utils_Math_approximate_hpp
-#define Unicorn_Utils_Math_approximate_hpp
+#ifndef Kros_Utils_Math_approximate_hpp
+#define Kros_Utils_Math_approximate_hpp
 
 #include <cmath>
 
 #include "Functions.hpp"
 
-namespace Unicorn::Utils::Math
+namespace Kros::Utils::Math
 {
 	/*!
 		\brief Represents an approximate scalar, with a mean and an error.

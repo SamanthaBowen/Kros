@@ -1,10 +1,10 @@
 #include "SkeletonController.hpp"
 
 using namespace std;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Input;
-using namespace Unicorn::Xr::Input::Skeletons;
-using namespace Unicorn::Sdk::Simulator::Controllers;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Input;
+using namespace Kros::XrUi::Input::Skeletons;
+using namespace Kros::Sdk::Simulator::Controllers;
 
 SkeletonController::SkeletonController() :
 	Controller

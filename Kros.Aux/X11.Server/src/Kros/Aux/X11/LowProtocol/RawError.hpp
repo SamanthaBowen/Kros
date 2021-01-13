@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_X11_LowProtocol_RawError_hpp
-#define Unicorn_Aux_X11_LowProtocol_RawError_hpp
+#ifndef Kros_Aux_X11_LowProtocol_RawError_hpp
+#define Kros_Aux_X11_LowProtocol_RawError_hpp
 
 #include "Blob.hpp"
 #include "../ErrorCode.hpp"
 #include "../Protocol/MajorOpcode.hpp"
 
-namespace Unicorn::Aux::X11::LowProtocol
+namespace Kros::Aux::X11::LowProtocol
 {
 	/*
 		Error X11 Format:

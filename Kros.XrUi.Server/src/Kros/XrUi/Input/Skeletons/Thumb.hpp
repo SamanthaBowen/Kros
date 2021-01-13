@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Input_Skeletons_Thumb_hpp
-#define Unicorn_Xr_Input_Skeletons_Thumb_hpp
+#ifndef Kros_XrUi_Input_Skeletons_Thumb_hpp
+#define Kros_XrUi_Input_Skeletons_Thumb_hpp
 
 #include "Joint.hpp"
 #include "Bone.hpp"
 #include "EndSite.hpp"
 
-namespace Unicorn::Xr::Input::Skeletons
+namespace Kros::XrUi::Input::Skeletons
 {
 	//! \brief Represents a thumb of a Hand.
 	class Thumb

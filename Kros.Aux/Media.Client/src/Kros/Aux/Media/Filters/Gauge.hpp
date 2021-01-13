@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Media_Filters_Gauge_hpp
-#define Unicorn_Aux_Media_Filters_Gauge_hpp
+#ifndef Kros_Aux_Media_Filters_Gauge_hpp
+#define Kros_Aux_Media_Filters_Gauge_hpp
 
 #include <atomic>
 #include <thread>
@@ -8,10 +8,10 @@
 #include <boost/units/systems/si/frequency.hpp>
 #include <boost/units/systems/si/time.hpp>
 
-#include "Unicorn/Aux/Media/Filter.hpp"
-#include "Unicorn/Aux/Media/StreamFormat.hpp"
+#include "Kros/Aux/Media/Filter.hpp"
+#include "Kros/Aux/Media/StreamFormat.hpp"
 
-namespace Unicorn::Aux::Media::Filters
+namespace Kros::Aux::Media::Filters
 {
 	//! \brief A passthrough Node that measures frame rate and latency.
 	class Gauge :

@@ -3,10 +3,10 @@
 #include "Native/NativeModule.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils;
+using namespace Kros::Utils;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::Native;
+using namespace Kros::Core;
+using namespace Kros::Core::Native;
 
 namespace
 {
@@ -16,14 +16,14 @@ namespace
 
 		ModuleCache()
 		{
-			auto boostAtomic = NativeModule::Qnd("org.boost.Boost.Atomic", "/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/external/boost/stage/lib/libboost_atomic.so.1.66.0");
-			auto boostChrono = NativeModule::Qnd("org.boost.Boost.Chrono", "/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/external/boost/stage/lib/libboost_chrono.so.1.66.0");
-			auto boostFilesystem = NativeModule::Qnd("org.boost.Boost.Filesystem", "/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/external/boost/stage/lib/libboost_filesystem.so.1.66.0");
-			auto boostIostreams = NativeModule::Qnd("org.boost.Boost.Iostreams", "/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/external/boost/stage/lib/libboost_iostreams.so.1.66.0");
-			auto boostLocale = NativeModule::Qnd("org.boost.Boost.Locale", "/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/external/boost/stage/lib/libboost_locale.so.1.66.0");
-			auto boostSystem = NativeModule::Qnd("org.boost.Boost.System", "/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/external/boost/stage/lib/libboost_system.so.1.66.0");
-			auto boostThread = NativeModule::Qnd("org.boost.Boost.Thread", "/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/external/boost/stage/lib/libboost_thread.so.1.66.0");
-			auto unicornUtils = NativeModule::Qnd("0.Unicorn.Utils.C++", "/home/sam/Syncs/Common/Mythreal/Software Development/Unicorn/Unicorn.Utils/Debug/Unicorn.Utils.so");
+			auto boostAtomic = NativeModule::Qnd("org.boost.Boost.Atomic", "/home/sam/Syncs/Common/Mythreal/Software Development/Kros/external/boost/stage/lib/libboost_atomic.so.1.66.0");
+			auto boostChrono = NativeModule::Qnd("org.boost.Boost.Chrono", "/home/sam/Syncs/Common/Mythreal/Software Development/Kros/external/boost/stage/lib/libboost_chrono.so.1.66.0");
+			auto boostFilesystem = NativeModule::Qnd("org.boost.Boost.Filesystem", "/home/sam/Syncs/Common/Mythreal/Software Development/Kros/external/boost/stage/lib/libboost_filesystem.so.1.66.0");
+			auto boostIostreams = NativeModule::Qnd("org.boost.Boost.Iostreams", "/home/sam/Syncs/Common/Mythreal/Software Development/Kros/external/boost/stage/lib/libboost_iostreams.so.1.66.0");
+			auto boostLocale = NativeModule::Qnd("org.boost.Boost.Locale", "/home/sam/Syncs/Common/Mythreal/Software Development/Kros/external/boost/stage/lib/libboost_locale.so.1.66.0");
+			auto boostSystem = NativeModule::Qnd("org.boost.Boost.System", "/home/sam/Syncs/Common/Mythreal/Software Development/Kros/external/boost/stage/lib/libboost_system.so.1.66.0");
+			auto boostThread = NativeModule::Qnd("org.boost.Boost.Thread", "/home/sam/Syncs/Common/Mythreal/Software Development/Kros/external/boost/stage/lib/libboost_thread.so.1.66.0");
+			auto krosUtils = NativeModule::Qnd("0.Kros.Utils.C++", "/home/sam/Syncs/Common/Mythreal/Software Development/Kros/Kros.Utils/Debug/Kros.Utils.so");
 
 			AddModule(boostAtomic);
 			AddModule(boostChrono);
@@ -32,7 +32,7 @@ namespace
 			AddModule(boostLocale);
 			AddModule(boostSystem);
 			AddModule(boostThread);
-			AddModule(unicornUtils);
+			AddModule(krosUtils);
 		}
 
 		void AddModule(shared_ptr<Module> &&module)

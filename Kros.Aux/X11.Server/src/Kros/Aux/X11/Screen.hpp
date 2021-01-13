@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_X11_Screen_hpp
-#define Unicorn_Aux_X11_Screen_hpp
+#ifndef Kros_Aux_X11_Screen_hpp
+#define Kros_Aux_X11_Screen_hpp
 
 #include <memory>
 #include <unordered_map>
@@ -18,7 +18,7 @@
 #include "Visuals/Visual.hpp"
 #include "GlxFramebufferConfigs/GlxFramebufferConfig.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	class Colormap;
 	class InputOutputWindow;

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Sdk_Simulator_Controllers_detail_LeapV2Convert_hpp
-#define Unicorn_Sdk_Simulator_Controllers_detail_LeapV2Convert_hpp
+#ifndef Kros_Sdk_Simulator_Controllers_detail_LeapV2Convert_hpp
+#define Kros_Sdk_Simulator_Controllers_detail_LeapV2Convert_hpp
 
 #include <boost/qvm/mat.hpp>
 #include <boost/units/systems/si/prefixes.hpp>
@@ -7,10 +7,10 @@
 #include <boost/units/systems/si/time.hpp>
 #include <boost/units/systems/si/velocity.hpp>
 #include <Leap.h>
-#include <Unicorn/Xr/Handedness.hpp>
-#include <Unicorn/Xr/detail/BoostQvmToOgre.hpp>
+#include <Kros/XrUi/Handedness.hpp>
+#include <Kros/XrUi/detail/BoostQvmToOgre.hpp>
 
-namespace Unicorn::Sdk::Simulator::Controllers::detail
+namespace Kros::Sdk::Simulator::Controllers::detail
 {
 	/*
 	inline Ogre::Matrix4 ToOgre(const Leap::Matrix &leap)
@@ -98,9 +98,9 @@ namespace Unicorn::Sdk::Simulator::Controllers::detail
 		return normalized(q);
 	}
 
-	inline boost::qvm::quat<double> FromBasisToBoostQvm(Leap::Matrix leap, Xr::Handedness handedness)
+	inline boost::qvm::quat<double> FromBasisToBoostQvm(Leap::Matrix leap, XrUi::Handedness handedness)
 	{
-		if (handedness == Xr::Handedness::LeftHanded)
+		if (handedness == XrUi::Handedness::LeftHanded)
 			leap.xBasis *= -1.0;
 
 		const auto basis = ToBoostQvm(leap);

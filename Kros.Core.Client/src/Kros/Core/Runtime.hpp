@@ -1,11 +1,11 @@
-#ifndef Unicorn_Core_Runtime_hpp
-#define Unicorn_Core_Runtime_hpp
+#ifndef Kros_Core_Runtime_hpp
+#define Kros_Core_Runtime_hpp
 
 #include <memory>
 
 #include "Context.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

@@ -3,8 +3,8 @@
 #include "Originals/gl_core/Query.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Graphics::OpenGl;
-using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+using namespace Kros::Aux::Graphics::OpenGl;
+using namespace Kros::Aux::Graphics::OpenGl::detail;
 
 void Query::WriteParameterToBufferInt(BufferObject buffer, GLenum pname, GLintptr offset)
 {

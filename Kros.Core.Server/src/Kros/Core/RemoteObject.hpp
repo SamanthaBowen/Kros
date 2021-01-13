@@ -1,12 +1,12 @@
-#ifndef Unicorn_Core_RemoteObject_hpp
-#define Unicorn_Core_RemoteObject_hpp
+#ifndef Kros_Core_RemoteObject_hpp
+#define Kros_Core_RemoteObject_hpp
 
 #include <memory>
 #include <vector>
 
-#include "Unicorn/Core/RemoteReference.hpp"
+#include "Kros/Core/RemoteReference.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

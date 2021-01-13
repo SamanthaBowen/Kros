@@ -1,14 +1,14 @@
 #include "NativeModule.hpp"
 
 #include <fcntl.h>
-#include <Unicorn/Utils/Posix/PosixError.hpp>
+#include <Kros/Utils/Posix/PosixError.hpp>
 
 using namespace std;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Posix;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Posix;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Core::Native;
+using namespace Kros::Core::Native;
 
 NativeModule::NativeModule(const Id &id, bool isExecutable, const utf8 &payloadPath) :
 	Module(id),

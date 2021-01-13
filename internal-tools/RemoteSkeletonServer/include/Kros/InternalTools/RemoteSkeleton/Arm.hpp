@@ -1,11 +1,11 @@
-#ifndef Unicorn_InternalTools_RemoteSkeleton_Arm_hpp
-#define Unicorn_InternalTools_RemoteSkeleton_Arm_hpp
+#ifndef Kros_InternalTools_RemoteSkeleton_Arm_hpp
+#define Kros_InternalTools_RemoteSkeleton_Arm_hpp
 
 #include "bool64.hpp"
 #include "Pose.hpp"
 #include "Hand.hpp"
 
-namespace Unicorn::InternalTools::RemoteSkeleton
+namespace Kros::InternalTools::RemoteSkeleton
 {
 	struct Arm
 	{

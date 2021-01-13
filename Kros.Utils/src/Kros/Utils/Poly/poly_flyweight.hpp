@@ -1,16 +1,16 @@
-#ifndef Unicorn_Utils_Poly_poly_flyweight_hpp
-#define Unicorn_Utils_Poly_poly_flyweight_hpp
+#ifndef Kros_Utils_Poly_poly_flyweight_hpp
+#define Kros_Utils_Poly_poly_flyweight_hpp
 
 #include <memory>
 #include <boost/flyweight.hpp>
 
 #include "poly_any.hpp"
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	// TODO: clone should not be required?
 	/*!
-		\ingroup Unicorn_Cpp_Utils
+		\ingroup Kros_Cpp_Utils
 		\brief A flyweight for objects of polymorphic types.
 
 		T must be equality comparable and have a hash_code member function.
@@ -110,9 +110,9 @@ namespace Unicorn::Utils
 namespace std
 {
 	template<typename T>
-	struct hash<Unicorn::Utils::poly_flyweight<T>>
+	struct hash<Kros::Utils::poly_flyweight<T>>
 	{
-		std::size_t operator()(const Unicorn::Utils::poly_flyweight<T> &obj) const
+		std::size_t operator()(const Kros::Utils::poly_flyweight<T> &obj) const
 		{
 			return obj.hash_code();
 		}

@@ -1,18 +1,18 @@
 #include "Cursor.hpp"
 
-#include <Unicorn/Xr/detail/Parts/Cube.hpp>
-#include <Unicorn/Xr/Reference/Metric.hpp>
+#include <Kros/XrUi/detail/Parts/Cube.hpp>
+#include <Kros/XrUi/Reference/Metric.hpp>
 
 using namespace std;
 using namespace boost::qvm;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Reference;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::detail::Parts;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Reference;
 
-using namespace Unicorn::Sdk::Simulator;
+using namespace Kros::Sdk::Simulator;
 
 Cursor::Cursor() :
 	MovableEntity("Cursor"),

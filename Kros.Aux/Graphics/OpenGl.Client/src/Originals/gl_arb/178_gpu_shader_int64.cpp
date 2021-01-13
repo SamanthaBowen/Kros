@@ -3,7 +3,7 @@
 #include "../Libraries.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Graphics::OpenGl::detail::Originals;
+using namespace Kros::Aux::Graphics::OpenGl::detail::Originals;
 
 #define DEFINE_ORIGINAL_ARB(extName, name) \
 	decltype(extName :: name) \

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_Test_TestObservableContainers_hpp
-#define Unicorn_Utils_Test_TestObservableContainers_hpp
+#ifndef Kros_Utils_Test_TestObservableContainers_hpp
+#define Kros_Utils_Test_TestObservableContainers_hpp
 
 bool TestObservableContainers();
 

@@ -1,10 +1,10 @@
-#ifndef Unicorn_InternalTools_RemoteSkeleton_Frame_hpp
-#define Unicorn_InternalTools_RemoteSkeleton_Frame_hpp
+#ifndef Kros_InternalTools_RemoteSkeleton_Frame_hpp
+#define Kros_InternalTools_RemoteSkeleton_Frame_hpp
 
 #include "Pose.hpp"
 #include "Arm.hpp"
 
-namespace Unicorn::InternalTools::RemoteSkeleton
+namespace Kros::InternalTools::RemoteSkeleton
 {
 	struct Frame
 	{

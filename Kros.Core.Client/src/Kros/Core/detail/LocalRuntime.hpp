@@ -1,5 +1,5 @@
-#ifndef Unicorn_Core_detail_LocalRuntime_hpp
-#define Unicorn_Core_detail_LocalRuntime_hpp
+#ifndef Kros_Core_detail_LocalRuntime_hpp
+#define Kros_Core_detail_LocalRuntime_hpp
 
 #include <memory>
 #include <mutex>
@@ -10,9 +10,9 @@
 
 #include "Channel.hpp"
 #include "RuntimeProtocol.hpp"
-#include "Unicorn/Core/Runtime.hpp"
+#include "Kros/Core/Runtime.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

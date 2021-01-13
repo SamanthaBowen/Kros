@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_X11_GlxFramebufferConfigs_GlxFramebufferConfig_hpp
-#define Unicorn_Aux_X11_GlxFramebufferConfigs_GlxFramebufferConfig_hpp
+#ifndef Kros_Aux_X11_GlxFramebufferConfigs_GlxFramebufferConfig_hpp
+#define Kros_Aux_X11_GlxFramebufferConfigs_GlxFramebufferConfig_hpp
 
 #include <optional>
 #include <unordered_map>
@@ -7,7 +7,7 @@
 
 #include "../IdentifiedObject.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	class Server;
 

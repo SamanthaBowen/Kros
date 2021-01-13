@@ -1,12 +1,12 @@
-#ifndef Unicorn_Aux_Media_Video_Image_hpp
-#define Unicorn_Aux_Media_Video_Image_hpp
+#ifndef Kros_Aux_Media_Video_Image_hpp
+#define Kros_Aux_Media_Video_Image_hpp
 
-#include <Unicorn/Utils/array_proxy.hpp>
+#include <Kros/Utils/array_proxy.hpp>
 
-#include "Unicorn/Aux/Media/Buffer.hpp"
+#include "Kros/Aux/Media/Buffer.hpp"
 #include "ImageFormat.hpp"
 
-namespace Unicorn::Aux::Media::Video
+namespace Kros::Aux::Media::Video
 {
 	//! \brief Holds video data where each stored pixel within the Image is complete.
 	class Image

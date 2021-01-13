@@ -1,14 +1,14 @@
-#ifndef Unicorn_Xr_Graphics_detail_FreeImagePicture_hpp
-#define Unicorn_Xr_Graphics_detail_FreeImagePicture_hpp
+#ifndef Kros_XrUi_Graphics_detail_FreeImagePicture_hpp
+#define Kros_XrUi_Graphics_detail_FreeImagePicture_hpp
 
 #include <iostream>
 #include <memory>
 
-#include <Unicorn/Aux/Graphics/Colors/IccProfile.hpp>
+#include <Kros/Aux/Graphics/Colors/IccProfile.hpp>
 
 #include "../RasterPicture.hpp"
 
-namespace Unicorn::Xr::Graphics::detail
+namespace Kros::XrUi::Graphics::detail
 {
 	class FreeImagePicture :
 		public RasterPicture

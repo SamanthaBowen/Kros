@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_Context_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_Context_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_Context_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_Context_hpp
 
 #include <iostream>
 #include <stack>
@@ -47,7 +47,7 @@
 
 // TODO: Move everything out of detail namespace.
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

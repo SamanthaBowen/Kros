@@ -1,12 +1,12 @@
-#ifndef Unicorn_Utils_Hash_hasher_hpp
-#define Unicorn_Utils_Hash_hasher_hpp
+#ifndef Kros_Utils_Hash_hasher_hpp
+#define Kros_Utils_Hash_hasher_hpp
 
 #include <functional>
 #include <iterator>
 
 #include "is_hashable.hpp"
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	/*!
 		\brief A hasher that utilizes std::hash, argument-dependent lookup hash_value, collection_hash, and its own implementations for std::pair.

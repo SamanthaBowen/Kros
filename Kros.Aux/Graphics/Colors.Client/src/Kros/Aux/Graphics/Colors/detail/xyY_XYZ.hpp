@@ -1,7 +1,7 @@
-#ifndef Unicorn_Aux_Graphics_Colors_detail_xyY_XYZ_hpp
-#define Unicorn_Aux_Graphics_Colors_detail_xyY_XYZ_hpp
+#ifndef Kros_Aux_Graphics_Colors_detail_xyY_XYZ_hpp
+#define Kros_Aux_Graphics_Colors_detail_xyY_XYZ_hpp
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

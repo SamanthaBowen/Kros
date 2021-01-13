@@ -3,7 +3,7 @@
 #include "Skeleton.hpp"
 
 using namespace std;
-using namespace Unicorn::Xr::Input::Skeletons;
+using namespace Kros::XrUi::Input::Skeletons;
 
 Thumb::Thumb()
 {

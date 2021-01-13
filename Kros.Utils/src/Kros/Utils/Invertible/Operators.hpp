@@ -1,7 +1,7 @@
-#ifndef Unicorn_Utils_Invertible_Operators_hpp
-#define Unicorn_Utils_Invertible_Operators_hpp
+#ifndef Kros_Utils_Invertible_Operators_hpp
+#define Kros_Utils_Invertible_Operators_hpp
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	/*!
 		\brief An identity function object that just returns the argument.

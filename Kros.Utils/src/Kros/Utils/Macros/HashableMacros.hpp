@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_Macros_HashableMacros_hpp
-#define Unicorn_Utils_Macros_HashableMacros_hpp
+#ifndef Kros_Utils_Macros_HashableMacros_hpp
+#define Kros_Utils_Macros_HashableMacros_hpp
 
 /*!
 	\brief Declare and define a specialization of std::hash that calls the member function hash_code.

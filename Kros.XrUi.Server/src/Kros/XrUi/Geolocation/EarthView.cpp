@@ -8,11 +8,11 @@ using namespace std::placeholders;
 using namespace boost::qvm;
 using namespace boost::units;
 
-using namespace Unicorn::Aux::Geolocation;
+using namespace Kros::Aux::Geolocation;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Geolocation;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Geolocation;
 
 EarthView::EarthView(Earth *earth, const shared_ptr<Measurer> &originMeasurer) :
 	mEarth(AddChild(earth)),

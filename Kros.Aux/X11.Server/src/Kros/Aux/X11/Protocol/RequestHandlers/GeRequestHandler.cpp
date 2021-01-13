@@ -1,16 +1,16 @@
 #include "GeRequestHandler.hpp"
 
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
-#include "Unicorn/Aux/X11/latin1.hpp"
-#include "Unicorn/Aux/X11/Client.hpp"
-#include "Unicorn/Aux/X11/Server.hpp"
-#include "Unicorn/Aux/X11/LowProtocol/BlobReader.hpp"
+#include "Kros/Aux/X11/latin1.hpp"
+#include "Kros/Aux/X11/Client.hpp"
+#include "Kros/Aux/X11/Server.hpp"
+#include "Kros/Aux/X11/LowProtocol/BlobReader.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::X11;
-using namespace Unicorn::Aux::X11::Protocol;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::X11;
+using namespace Kros::Aux::X11::Protocol;
 
 void GeRequestHandler::Handle(Client &client, const Request &request)
 {
@@ -19,7 +19,7 @@ void GeRequestHandler::Handle(Client &client, const Request &request)
 	if (genericEvents->GetOwns(request.GetMajorOpcode()))
 		HandleGeQueryVersion(client, static_cast<const GeQueryVersion&>(request));
 	else
-		throw logic_error("Internal Unicorn Error: Handler screwed up.");
+		throw logic_error("Internal Kros Error: Handler screwed up.");
 }
 
 void GeRequestHandler::HandleGeQueryVersion(Client &client, const GeQueryVersion &request)

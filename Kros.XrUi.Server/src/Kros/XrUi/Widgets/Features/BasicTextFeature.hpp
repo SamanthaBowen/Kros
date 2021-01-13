@@ -1,17 +1,17 @@
-#ifndef Unicorn_Xr_Widgets_Features_BasicTextFeature_hpp
-#define Unicorn_Xr_Widgets_Features_BasicTextFeature_hpp
+#ifndef Kros_XrUi_Widgets_Features_BasicTextFeature_hpp
+#define Kros_XrUi_Widgets_Features_BasicTextFeature_hpp
 
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
 #include "TextFeature.hpp"
-#include "Unicorn/Xr/detail/MovableText.hpp"
-#include "Unicorn/Xr/Layout/Alignment.hpp"
-#include "Unicorn/Xr/Layout/Direction.hpp"
-#include "Unicorn/Xr/Styling/FlowSpec.hpp"
+#include "Kros/XrUi/detail/MovableText.hpp"
+#include "Kros/XrUi/Layout/Alignment.hpp"
+#include "Kros/XrUi/Layout/Direction.hpp"
+#include "Kros/XrUi/Styling/FlowSpec.hpp"
 
 #include "Feature.hpp"
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	namespace detail
 	{
@@ -73,12 +73,12 @@ namespace Unicorn::Xr
 				virtual void HandleEffectiveTextFlowChanged(const Styling::Flow &oldTextFlow, const Styling::Flow &newTextFlow) {}
 
 				// TODO: Add protected IsMultiline so this function can be private.
-				Utils::locked_ptr<Xr::detail::MovableText> GetOgreText();
+				Utils::locked_ptr<XrUi::detail::MovableText> GetOgreText();
 			private:
 				std::shared_ptr<Sources::Source<Geometry::Length>> CreateDefaultCharacterHeightSource();
 
 				Ogre::SceneNode *mOgreInner;
-				std::unique_ptr<Xr::detail::MovableText> mOgreText;
+				std::unique_ptr<XrUi::detail::MovableText> mOgreText;
 
 				Sources::WrapperSource<Layout::Alignment> mAlignmentSource;
 				Sources::WrapperSource<Styling::FlowSpec> mTextFlowSpecifiedSource;

@@ -1,16 +1,16 @@
-#ifndef Unicorn_Utils_Invertible_inverse_hpp
-#define Unicorn_Utils_Invertible_inverse_hpp
+#ifndef Kros_Utils_Invertible_inverse_hpp
+#define Kros_Utils_Invertible_inverse_hpp
 
 #include <array>
 #include <functional>
 #include <vector>
 
-#include "Unicorn/Utils/Plusplus.hpp"
+#include "Kros/Utils/Plusplus.hpp"
 
 #include "Operators.hpp"
 #include "mapping.hpp"
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	/*!
 		\brief Get the inverse of the function object.

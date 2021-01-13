@@ -3,8 +3,8 @@
 using namespace std;
 using namespace std::chrono;
 
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Clipboards;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Clipboards;
 
 Clip::Clip(const any_text &obj)
 {

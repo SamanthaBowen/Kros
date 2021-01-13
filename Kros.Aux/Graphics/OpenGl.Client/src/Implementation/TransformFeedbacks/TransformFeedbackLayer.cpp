@@ -3,10 +3,10 @@
 #include "Originals/gl_core/TransformFeedback.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils;
+using namespace Kros::Utils;
 
-using namespace Unicorn::Aux::Graphics::OpenGl;
-using namespace Unicorn::Aux::Graphics::OpenGl::detail;
+using namespace Kros::Aux::Graphics::OpenGl;
+using namespace Kros::Aux::Graphics::OpenGl::detail;
 
 void TransformFeedbackLayer::Create(GLsizei n, GLuint (&out)[])
 {

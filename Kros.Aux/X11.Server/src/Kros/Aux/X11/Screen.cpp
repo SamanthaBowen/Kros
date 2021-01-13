@@ -10,9 +10,9 @@
 using namespace std;
 using namespace boost::units::si;
 
-using namespace Unicorn::Aux::X11;
-using namespace Unicorn::Aux::X11::detail;
-using namespace Unicorn::Aux::X11::LowProtocol;
+using namespace Kros::Aux::X11;
+using namespace Kros::Aux::X11::detail;
+using namespace Kros::Aux::X11::LowProtocol;
 
 Screen::Screen(Server *server, uint32_t id) :
 	mServer(server),

@@ -13,22 +13,22 @@
 #include <OgreTextureManager.h>
 #include <OgrePass.h>
 
-#include "Unicorn/Xr/Reference/Metric.hpp"
-#include "Unicorn/Xr/Styling/Material.hpp"
-#include "Unicorn/Xr/Styling/detail/OgreMaterial.hpp"
+#include "Kros/XrUi/Reference/Metric.hpp"
+#include "Kros/XrUi/Styling/Material.hpp"
+#include "Kros/XrUi/Styling/detail/OgreMaterial.hpp"
 
 #include "Fonts/FontFaceCollection.hpp"
 
 using namespace std;
 using namespace Ogre;
-using namespace Unicorn::Utils;
+using namespace Kros::Utils;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::detail::Fonts;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Layout;
-using namespace Unicorn::Xr::Reference;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::detail::Fonts;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Layout;
+using namespace Kros::XrUi::Reference;
 
 //static const double cRegluarAlpha = 0.75;
 static const double cRegluarAlpha = 1.0;
@@ -61,7 +61,7 @@ namespace
 	}
 }
 
-const string Theme::ResourceGroupName = "Unicorn Xr";
+const string Theme::ResourceGroupName = "Kros XR UI";
 
 namespace
 {
@@ -97,7 +97,7 @@ namespace
 
 	MaterialPtr GenerateFontMaterial(const FontPtr &font)
 	{
-		auto material = font->getMaterial()->clone("Unicorn_Xr_Mat_Font_" + font->getName());
+		auto material = font->getMaterial()->clone("Kros_XrUi_Mat_Font_" + font->getName());
 		if (!material->isLoaded())
 			material->load();
 
@@ -207,7 +207,7 @@ namespace
 
 	MaterialPtr GenerateRegularMaterial(string_view name, ColourValue baseColor, ColourValue emissive = ColourValue(0.0, 0.0, 0.0, 0.0))
 	{
-		string materialName = "Unicorn_Xr_Mat_";
+		string materialName = "Kros_XrUi_Mat_";
 		materialName += name;
 		
 		MaterialManager &matMan = MaterialManager::getSingleton();
@@ -247,7 +247,7 @@ namespace
 		auto texture =
 			GenerateCubeTexture
 			(
-				"Unicorn_Xr_Tex_Test",
+				"Kros_XrUi_Tex_Test",
 				array<ColourValue, 8>
 				{
 					ColourValue(0.0, 0.0, 0.0, 1.0),
@@ -262,7 +262,7 @@ namespace
 			);
 
 		MaterialManager &matMan = MaterialManager::getSingleton();
-		MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Test", Theme::ResourceGroupName);
+		MaterialPtr mat = matMan.create("Kros_XrUi_Mat_Test", Theme::ResourceGroupName);
 
 		Technique *t0 = mat->getTechnique(0);
 		Pass *p0 = t0->getPass(0);
@@ -289,7 +289,7 @@ namespace
 			);
 
 		MaterialManager &matMan = MaterialManager::getSingleton();
-		MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Sky", Theme::ResourceGroupName);
+		MaterialPtr mat = matMan.create("Kros_XrUi_Mat_Sky", Theme::ResourceGroupName);
 
 		Technique *t0 = mat->getTechnique(0);
 		Pass *p0 = t0->getPass(0);
@@ -329,7 +329,7 @@ namespace
 			);
 
 		MaterialManager &matMan = MaterialManager::getSingleton();
-		MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Floor", Theme::ResourceGroupName);
+		MaterialPtr mat = matMan.create("Kros_XrUi_Mat_Floor", Theme::ResourceGroupName);
 
 		Technique *t0 = mat->getTechnique(0);
 		Pass *prephong = t0->getPass(0);
@@ -380,7 +380,7 @@ namespace
 	{
 		auto texture = GenerateCubeTexture
 		(
-			"Unicorn_Xr_Tex_Danger",
+			"Kros_XrUi_Tex_Danger",
 			array<ColourValue, 8>
 			{
 				ColourValue(0.0, 0.0, 0.0, 1.0),
@@ -395,7 +395,7 @@ namespace
 		);
 
 		MaterialManager &matMan = MaterialManager::getSingleton();
-		MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_Danger", Theme::ResourceGroupName);
+		MaterialPtr mat = matMan.create("Kros_XrUi_Mat_Danger", Theme::ResourceGroupName);
 
 		Technique *t0 = mat->getTechnique(0);
 		Pass *p0 = t0->getPass(0);
@@ -404,7 +404,7 @@ namespace
 		p0->setVertexProgram("Textured_v");
 		p0->setFragmentProgram("Textured_f");
 
-		auto texState = p0->createTextureUnitState("Unicorn_Xr_Tex_Danger");
+		auto texState = p0->createTextureUnitState("Kros_XrUi_Tex_Danger");
 		texState->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
 
 		return mat;
@@ -416,7 +416,7 @@ namespace
 		
 		GenerateCubeTexture
 		(
-			"Unicorn_Xr_Tex_" + name,
+			"Kros_XrUi_Tex_" + name,
 			array<ColourValue, 8>
 			{
 				color, color, color, color,
@@ -425,7 +425,7 @@ namespace
 		);
 
 		MaterialManager &matMan = MaterialManager::getSingleton();
-		MaterialPtr mat = matMan.create("Unicorn_Xr_Mat_" + name, Theme::ResourceGroupName);
+		MaterialPtr mat = matMan.create("Kros_XrUi_Mat_" + name, Theme::ResourceGroupName);
 
 		Technique *t0 = mat->getTechnique(0);
 		Pass *p0 = t0->getPass(0);
@@ -434,7 +434,7 @@ namespace
 		p0->setVertexProgram("Textured_v");
 		p0->setFragmentProgram("Textured_f");
 
-		auto texUnitState0 = p0->createTextureUnitState("Unicorn_Xr_Tex_" + name);
+		auto texUnitState0 = p0->createTextureUnitState("Kros_XrUi_Tex_" + name);
 		texUnitState0->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
 
 		return mat;
@@ -484,7 +484,7 @@ namespace
 
 	MeshPtr GenerateCubeMesh(string name, bool hasFront, MaterialPtr mat)
 	{
-		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_" + name));
+		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Kros_XrUi_Mo_" + name));
 
 		mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, Theme::ResourceGroupName);
 		{
@@ -586,12 +586,12 @@ namespace
 		}
 		mo->end();
 
-		return mo->convertToMesh("Unicorn_Xr_" + name, Theme::ResourceGroupName);
+		return mo->convertToMesh("Kros_XrUi_" + name, Theme::ResourceGroupName);
 	}
 
 	MeshPtr GenerateIsoscelesTriangularPrismMesh(MaterialPtr mat)
 	{
-		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_IsoscelesTriangularPrism"));
+		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Kros_XrUi_Mo_IsoscelesTriangularPrism"));
 
 		mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, Theme::ResourceGroupName);
 		{
@@ -674,12 +674,12 @@ namespace
 		}
 		mo->end();
 
-		return mo->convertToMesh("Unicorn_Xr_IsoscelesTriangularPrism", Theme::ResourceGroupName);
+		return mo->convertToMesh("Kros_XrUi_IsoscelesTriangularPrism", Theme::ResourceGroupName);
 	}
 
 	MeshPtr GenerateInsideOutCubeMesh(string name, bool hasFront, MaterialPtr mat)
 	{
-		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_" + name));
+		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Kros_XrUi_Mo_" + name));
 
 		mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, Theme::ResourceGroupName);
 		{
@@ -781,12 +781,12 @@ namespace
 		}
 		mo->end();
 
-		return mo->convertToMesh("Unicorn_Xr_" + name, Theme::ResourceGroupName);
+		return mo->convertToMesh("Kros_XrUi_" + name, Theme::ResourceGroupName);
 	}
 
 	MeshPtr GenerateWireCubeMesh(MaterialPtr mat)
 	{
-		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_WireCube"));
+		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Kros_XrUi_Mo_WireCube"));
 
 		mo->begin(mat->getName(), Ogre::RenderOperation::OT_LINE_LIST, Theme::ResourceGroupName);
 		{
@@ -927,12 +927,12 @@ namespace
 		}
 		mo->end();
 
-		return mo->convertToMesh("Unicorn_Xr_WireCube", Theme::ResourceGroupName);
+		return mo->convertToMesh("Kros_XrUi_WireCube", Theme::ResourceGroupName);
 	}
 
 	MeshPtr GeneratePlaneMesh(MaterialPtr mat)
 	{
-		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_Plane"));
+		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Kros_XrUi_Mo_Plane"));
 		mo->setDynamic(false);
 
 		mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, Theme::ResourceGroupName);
@@ -980,12 +980,12 @@ namespace
 		}
 		mo->end();
 
-		return mo->convertToMesh("Unicorn_Xr_Plane", Theme::ResourceGroupName);
+		return mo->convertToMesh("Kros_XrUi_Plane", Theme::ResourceGroupName);
 	}
 
 	MeshPtr GenerateOneSidedPlaneMesh(MaterialPtr mat)
 	{
-		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_PlaneOneSided"));
+		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Kros_XrUi_Mo_PlaneOneSided"));
 		mo->setDynamic(false);
 
 		mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, Theme::ResourceGroupName);
@@ -1023,12 +1023,12 @@ namespace
 		}
 		mo->end();
 
-		return mo->convertToMesh("Unicorn_Xr_PlaneOneSided", Theme::ResourceGroupName);
+		return mo->convertToMesh("Kros_XrUi_PlaneOneSided", Theme::ResourceGroupName);
 	}
 
 	MeshPtr GeneratePlaneCanvasMesh(MaterialPtr mat)
 	{
-		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Unicorn_Xr_Mo_PlaneCanvas"));
+		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Kros_XrUi_Mo_PlaneCanvas"));
 		mo->setDynamic(false);
 
 		mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, Theme::ResourceGroupName);
@@ -1062,7 +1062,7 @@ namespace
 		}
 		mo->end();
 
-		return mo->convertToMesh("Unicorn_Xr_PlaneCanvas", Theme::ResourceGroupName);
+		return mo->convertToMesh("Kros_XrUi_PlaneCanvas", Theme::ResourceGroupName);
 	}
 }
 

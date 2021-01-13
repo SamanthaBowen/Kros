@@ -1,14 +1,14 @@
-#ifndef Unicorn_Aux_Media_Message_hpp
-#define Unicorn_Aux_Media_Message_hpp
+#ifndef Kros_Aux_Media_Message_hpp
+#define Kros_Aux_Media_Message_hpp
 
 #include <chrono>
-#include <Unicorn/Utils/cloneable.hpp>
-#include <Unicorn/Utils/Poly/poly_flyweight.hpp>
+#include <Kros/Utils/cloneable.hpp>
+#include <Kros/Utils/Poly/poly_flyweight.hpp>
 
 #include "MediaTimestampInfo.hpp"
 #include "MessageFormat.hpp"
 
-namespace Unicorn::Aux::Media
+namespace Kros::Aux::Media
 {
 	namespace detail
 	{

@@ -2,20 +2,20 @@
 
 #include <string>
 
-#include "Unicorn/Xr/Sources/FramePolledPropertySource.hpp"
+#include "Kros/XrUi/Sources/FramePolledPropertySource.hpp"
 
 using namespace std;
 using namespace boost::units;
 
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Sources;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Features;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Features;
 
-using namespace Unicorn::Sdk::Simulator::Playgrounds;
-using namespace Unicorn::Sdk::Simulator::Viewers;
+using namespace Kros::Sdk::Simulator::Playgrounds;
+using namespace Kros::Sdk::Simulator::Viewers;
 
 FpsSign::FpsSign(SimulatorViewer *viewer) :
 	Label

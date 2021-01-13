@@ -1,22 +1,22 @@
 #include "VrGameActivity.hpp"
 
-#include <Unicorn/Utils/Math/Constants.hpp>
+#include <Kros/Utils/Math/Constants.hpp>
 
-#include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
-#include "Unicorn/Sdk/Simulator/Mockups/VrGame/VrGameLayer.hpp"
+#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
+#include "Kros/Sdk/Simulator/Mockups/VrGame/VrGameLayer.hpp"
 
 using namespace std;
 using namespace std::placeholders;
 using namespace boost::qvm;
 using namespace boost::units;
-using namespace Unicorn::Utils::Math;
-using namespace Unicorn::Utils::Geometry;
-using namespace Unicorn::Xr::Geometry;
+using namespace Kros::Utils::Math;
+using namespace Kros::Utils::Geometry;
+using namespace Kros::XrUi::Geometry;
 
-using namespace Unicorn::Sdk::Simulator::Mockups;
-using namespace Unicorn::Sdk::Simulator::Mockups::Activities;
-using namespace Unicorn::Sdk::Simulator::Mockups::VrGame;
-using namespace Unicorn::Sdk::Simulator::Reference;
+using namespace Kros::Sdk::Simulator::Mockups;
+using namespace Kros::Sdk::Simulator::Mockups::Activities;
+using namespace Kros::Sdk::Simulator::Mockups::VrGame;
+using namespace Kros::Sdk::Simulator::Reference;
 
 VrGameActivity::VrGameActivity(ActivityIntent intent) :
 	VrGameActivity(intent, make_shared<World>())

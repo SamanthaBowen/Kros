@@ -1,9 +1,9 @@
-#ifndef Unicorn_Utils_Casts_hpp
-#define Unicorn_Utils_Casts_hpp
+#ifndef Kros_Utils_Casts_hpp
+#define Kros_Utils_Casts_hpp
 
 #include <memory>
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	namespace detail
 	{

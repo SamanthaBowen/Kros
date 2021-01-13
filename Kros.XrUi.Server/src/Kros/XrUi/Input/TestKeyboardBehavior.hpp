@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_Input_TestKeyboardBehavior
-#define Unicorn_Xr_Input_TestKeyboardBehavior
+#ifndef Kros_XrUi_Input_TestKeyboardBehavior
+#define Kros_XrUi_Input_TestKeyboardBehavior
 
 #include "KeyboardBehavior.hpp"
 
-namespace Unicorn::Xr::Input
+namespace Kros::XrUi::Input
 {
 	//! \brief Default keyboard behavior.
 	class TestKeyboardBehavior :

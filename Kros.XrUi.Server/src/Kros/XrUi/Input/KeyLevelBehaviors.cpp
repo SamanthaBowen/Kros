@@ -3,10 +3,10 @@
 #include "BasicTextInputMethod.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Input;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Input;
+using namespace Kros::Aux::Input;
+using namespace Kros::Utils::Text;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Input;
 
 KeyLevelBehavior::KeyLevelBehavior
 (

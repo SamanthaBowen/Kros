@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_Geometry_BoostExtension_units_hpp
-#define Unicorn_Utils_Geometry_BoostExtension_units_hpp
+#ifndef Kros_Utils_Geometry_BoostExtension_units_hpp
+#define Kros_Utils_Geometry_BoostExtension_units_hpp
 
 // TODO: Document that is allows boost::units::quantities to be operating on with slightly different scalars.
 

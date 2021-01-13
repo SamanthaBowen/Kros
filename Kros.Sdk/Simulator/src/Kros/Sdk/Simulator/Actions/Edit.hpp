@@ -1,10 +1,10 @@
-#ifndef Unicorn_Sdk_Simulator_Actions_Edit_hpp
-#define Unicorn_Sdk_Simulator_Actions_Edit_hpp
+#ifndef Kros_Sdk_Simulator_Actions_Edit_hpp
+#define Kros_Sdk_Simulator_Actions_Edit_hpp
 
-#include <Unicorn/Aux/Input/Action.hpp>
+#include <Kros/Aux/Input/Action.hpp>
 
 //! \brief %Edit %Actions.
-namespace Unicorn::Sdk::Simulator::Actions::Edit
+namespace Kros::Sdk::Simulator::Actions::Edit
 {
 	//! \brief Actions available when editing a resource or data.
 	extern Aux::Input::ActionSet ActionSet;

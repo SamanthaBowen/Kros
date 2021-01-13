@@ -2,11 +2,11 @@
 
 using namespace std;
 
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::detail::Framing;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::detail::Framing;
 
 FramePiece::FramePiece(utf8 name) :
 	Widget(move(name))

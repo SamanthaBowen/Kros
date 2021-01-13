@@ -1,35 +1,35 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_VoxelCanvas_BrushSelector_hpp
-#define Unicorn_Sdk_Simulator_Mockups_VoxelCanvas_BrushSelector_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_VoxelCanvas_BrushSelector_hpp
+#define Kros_Sdk_Simulator_Mockups_VoxelCanvas_BrushSelector_hpp
 
-#include <Unicorn/Xr/Sources/Source.hpp>
-#include <Unicorn/Xr/Widgets/Section.hpp>
-#include <Unicorn/Xr/Widgets/WrapperWidget.hpp>
-#include <Unicorn/Xr/Widgets/Containers/FlowContainer.hpp>
-#include <Unicorn/Xr/Widgets/Containers/LinearContainer.hpp>
+#include <Kros/XrUi/Sources/Source.hpp>
+#include <Kros/XrUi/Widgets/Section.hpp>
+#include <Kros/XrUi/Widgets/WrapperWidget.hpp>
+#include <Kros/XrUi/Widgets/Containers/FlowContainer.hpp>
+#include <Kros/XrUi/Widgets/Containers/LinearContainer.hpp>
 
-namespace Unicorn::Sdk::Simulator::Mockups::VoxelCanvas
+namespace Kros::Sdk::Simulator::Mockups::VoxelCanvas
 {
 	//! \brief Pallete from which user can select the active brush material.
 	class BrushSelector :
-		public Xr::Widgets::WrapperWidget<Xr::Widgets::Containers::LinearContainer>
+		public XrUi::Widgets::WrapperWidget<XrUi::Widgets::Containers::LinearContainer>
 	{
 		public:
-			BrushSelector(const std::vector<Utils::poly_any<Xr::Styling::Material>> &materials);
+			BrushSelector(const std::vector<Utils::poly_any<XrUi::Styling::Material>> &materials);
 
-			std::shared_ptr<Xr::Sources::Source<size_t>> GetMaterialIndexSource();
+			std::shared_ptr<XrUi::Sources::Source<size_t>> GetMaterialIndexSource();
 		private:
-			std::unique_ptr<Xr::Widgets::Section> mMaterialDisplay;
-			std::unique_ptr<Xr::Widgets::Containers::FlowContainer> mMaterialsContainer;
+			std::unique_ptr<XrUi::Widgets::Section> mMaterialDisplay;
+			std::unique_ptr<XrUi::Widgets::Containers::FlowContainer> mMaterialsContainer;
 
-			std::vector<Utils::poly_any<Xr::Styling::Material>> mMaterials;
-			std::shared_ptr<Xr::Sources::Source<size_t>> mMaterialIndexSource;
+			std::vector<Utils::poly_any<XrUi::Styling::Material>> mMaterials;
+			std::shared_ptr<XrUi::Sources::Source<size_t>> mMaterialIndexSource;
 
 			void AddMaterialButton(size_t materialIndex);
 
 			void SetMaterial(size_t materialIndex);
 	};
 
-	inline std::shared_ptr<Xr::Sources::Source<size_t>> BrushSelector::GetMaterialIndexSource()
+	inline std::shared_ptr<XrUi::Sources::Source<size_t>> BrushSelector::GetMaterialIndexSource()
 	{
 		return mMaterialIndexSource;
 	}

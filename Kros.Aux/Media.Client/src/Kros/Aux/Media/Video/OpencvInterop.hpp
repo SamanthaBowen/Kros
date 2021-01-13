@@ -1,12 +1,12 @@
-#ifndef Unicorn_Aux_Media_Video_OpencvInterop_hpp
-#define Unicorn_Aux_Media_Video_OpencvInterop_hpp
+#ifndef Kros_Aux_Media_Video_OpencvInterop_hpp
+#define Kros_Aux_Media_Video_OpencvInterop_hpp
 
 #include <opencv2/core/mat.hpp>
 
 #include "Subimage.hpp"
 #include "PixelImageEncoding.hpp"
 
-namespace Unicorn::Aux::Media::Video
+namespace Kros::Aux::Media::Video
 {
 	namespace detail
 	{

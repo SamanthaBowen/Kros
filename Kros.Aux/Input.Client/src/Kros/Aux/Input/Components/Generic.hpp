@@ -1,13 +1,13 @@
-#ifndef Unicorn_Aux_Input_Components_Generic_hpp
-#define Unicorn_Aux_Input_Components_Generic_hpp
+#ifndef Kros_Aux_Input_Components_Generic_hpp
+#define Kros_Aux_Input_Components_Generic_hpp
 
 #include <optional>
 #include <boost/qvm/vec.hpp>
 
-#include "Unicorn/Aux/Input/Component.hpp"
+#include "Kros/Aux/Input/Component.hpp"
 
 //! \brief %Generic Controller %Components.
-namespace Unicorn::Aux::Input::Components::Generic
+namespace Kros::Aux::Input::Components::Generic
 {
 	// Variable Signals
 	// TODO: template<template<?> Template, auto or placeholder Argument> Utils::template_apply.

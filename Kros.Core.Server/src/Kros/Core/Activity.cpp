@@ -3,7 +3,7 @@
 using namespace std;
 using namespace boost::signals2;
 
-using namespace Unicorn::Core;
+using namespace Kros::Core;
 
 Activity::ActivityInfo::ActivityInfo(scoped_connection &&stoppedConnection) :
 	StoppedConnection(move(stoppedConnection))

@@ -3,8 +3,8 @@
 #include "detail/Pipe.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Aux::Media;
+using namespace Kros::Utils;
+using namespace Kros::Aux::Media;
 
 OutStream::OutStream(const shared_ptr<detail::Pipe> &pipe) :
 	mPipe(pipe)

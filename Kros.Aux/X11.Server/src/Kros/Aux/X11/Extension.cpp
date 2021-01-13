@@ -1,8 +1,8 @@
 #include "Extension.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::X11;
-using namespace Unicorn::Aux::X11::Protocol;
+using namespace Kros::Aux::X11;
+using namespace Kros::Aux::X11::Protocol;
 
 Extension::Extension(latin1 name) :
 	mName(name),
@@ -52,7 +52,7 @@ void Extension::Register
 )
 {
 	if (mIsRegistered)
-		throw logic_error("Internal Unicorn Error: Extension already registered.");
+		throw logic_error("Internal Kros Error: Extension already registered.");
 
 	mIsRegistered = true;
 	mMajorOpcode = majorOpcode;

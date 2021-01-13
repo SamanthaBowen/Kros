@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_Widgets_Containers_detail_Grid3dProxies_Aisles_hpp
-#define Unicorn_Xr_Widgets_Containers_detail_Grid3dProxies_Aisles_hpp
+#ifndef Kros_XrUi_Widgets_Containers_detail_Grid3dProxies_Aisles_hpp
+#define Kros_XrUi_Widgets_Containers_detail_Grid3dProxies_Aisles_hpp
 
 #include "Slices.hpp"
 
-namespace Unicorn::Xr::Widgets::Containers
+namespace Kros::XrUi::Widgets::Containers
 {
 	class Grid3dContainer::Cell
 	{

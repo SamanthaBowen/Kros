@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_X11_Server_hpp
-#define Unicorn_Aux_X11_Server_hpp
+#ifndef Kros_Aux_X11_Server_hpp
+#define Kros_Aux_X11_Server_hpp
 
 #include <chrono>
 #include <memory>
@@ -22,7 +22,7 @@
 #include "Visuals/detail/VisualManager.hpp"
 #include "GlxFramebufferConfigs/detail/GlxFramebufferConfigManager.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	class Client;
 	class Screen;

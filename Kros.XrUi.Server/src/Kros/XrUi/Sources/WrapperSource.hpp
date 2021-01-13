@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Sources_WrapperSource_hpp
-#define Unicorn_Xr_Sources_WrapperSource_hpp
+#ifndef Kros_XrUi_Sources_WrapperSource_hpp
+#define Kros_XrUi_Sources_WrapperSource_hpp
 
 #include <functional>
 
@@ -7,7 +7,7 @@
 #include "AdapterSource.hpp"
 #include "StorageSource.hpp"
 
-namespace Unicorn::Xr::Sources
+namespace Kros::XrUi::Sources
 {
 	// TODO: If this violates the conditions of a normal source, perhaps it shouldn't inherit Source?
 	//! \brief Wraps an inner Source that can be changed at runtime.

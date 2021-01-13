@@ -1,10 +1,10 @@
-#ifndef Unicorn_Core_Domain_hpp
-#define Unicorn_Core_Domain_hpp
+#ifndef Kros_Core_Domain_hpp
+#define Kros_Core_Domain_hpp
 
 #include <memory>
 #include "RemoteObject.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

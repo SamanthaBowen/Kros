@@ -8,34 +8,34 @@
 #include <boost/uuid/nil_generator.hpp>
 #include <boost/uuid/uuid_io.hpp>
 
-#include <Unicorn/Utils/Id.hpp>
+#include <Kros/Utils/Id.hpp>
 
-#include "Unicorn/Core/Symbolic/Common/Standard.hpp"
+#include "Kros/Core/Symbolic/Common/Standard.hpp"
 
-//#include "Unicorn/Core/Symbolic/Codecs/ArrayCodec.hpp"
-//#include "Unicorn/Core/Symbolic/Codecs/EncodingTaggedObjectCodec.hpp"
-//#include "Unicorn/Core/Symbolic/Codecs/ExpressionCodec.hpp"
-#include "Unicorn/Core/Symbolic/Codecs/IdCodec.hpp"
-#include "Unicorn/Core/Symbolic/Codecs/ListCodec.hpp"
-#include "Unicorn/Core/Symbolic/Codecs/ObjectCodec.hpp"
-#include "Unicorn/Core/Symbolic/Codecs/PrimitiveCodec.hpp"
-//#include "Unicorn/Core/Symbolic/Codecs/SymbolCodec.hpp"
-//#include "Unicorn/Core/Symbolic/Codecs/TupleCodecs.hpp"
-#include "Unicorn/Core/Symbolic/Codecs/RemoteObjectCodec.hpp"
+//#include "Kros/Core/Symbolic/Codecs/ArrayCodec.hpp"
+//#include "Kros/Core/Symbolic/Codecs/EncodingTaggedObjectCodec.hpp"
+//#include "Kros/Core/Symbolic/Codecs/ExpressionCodec.hpp"
+#include "Kros/Core/Symbolic/Codecs/IdCodec.hpp"
+#include "Kros/Core/Symbolic/Codecs/ListCodec.hpp"
+#include "Kros/Core/Symbolic/Codecs/ObjectCodec.hpp"
+#include "Kros/Core/Symbolic/Codecs/PrimitiveCodec.hpp"
+//#include "Kros/Core/Symbolic/Codecs/SymbolCodec.hpp"
+//#include "Kros/Core/Symbolic/Codecs/TupleCodecs.hpp"
+#include "Kros/Core/Symbolic/Codecs/RemoteObjectCodec.hpp"
 
 using namespace std;
 //using namespace boost::endian;
 using namespace boost::uuids;
 
-using namespace Unicorn::Utils;
+using namespace Kros::Utils;
 
-//using namespace Unicorn::Core;
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::Codecs;
+//using namespace Kros::Core;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::Codecs;
 /*
-using namespace Unicorn::Core::Symbolic::Common;
-using namespace Unicorn::Core::Symbolic::Expressions;
-using namespace Unicorn::Core::Symbolic::Tests;
+using namespace Kros::Core::Symbolic::Common;
+using namespace Kros::Core::Symbolic::Expressions;
+using namespace Kros::Core::Symbolic::Tests;
 
 namespace
 {
@@ -54,7 +54,7 @@ namespace
 static void TestIdCodec()
 {
 	vector<char> data;
-	Id objectWrite = Id(UNICORN_CORE_SYMBOLIC_COMMON_STANDARD_INTERFACE_UUID, "Nachos");
+	Id objectWrite = Id(KROS_CORE_SYMBOLIC_COMMON_STANDARD_INTERFACE_UUID, "Nachos");
 
 	auto codec = IdCodec();
 

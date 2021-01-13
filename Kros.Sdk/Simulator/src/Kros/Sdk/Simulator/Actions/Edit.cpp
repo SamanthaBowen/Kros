@@ -1,13 +1,13 @@
 #include "Edit.hpp"
 
 #include <boost/uuid/nil_generator.hpp>
-#include <Unicorn/Aux/Input/Session.hpp>
+#include <Kros/Aux/Input/Session.hpp>
 
 using namespace std;
 using namespace boost::uuids;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Input;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Input;
 
 namespace
 {
@@ -19,7 +19,7 @@ namespace
 		return
 			Session::GetInstance().ExportActionSet
 			(
-				Id(nil_uuid(), "0.Unicorn.Sdk.Simulator.Edit"),
+				Id(nil_uuid(), "0.Kros.Sdk.Simulator.Edit"),
 				move(info)
 			);
 	}
@@ -40,7 +40,7 @@ namespace
 	}
 }
 
-namespace Unicorn::Sdk::Simulator::Actions
+namespace Kros::Sdk::Simulator::Actions
 {
 	ActionSet Edit::ActionSet = ExportActionSet();
 

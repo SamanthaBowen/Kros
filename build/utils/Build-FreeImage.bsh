@@ -1,4 +1,4 @@
 #!/bin/bash
 
-make -f Makefile.unicorn
-make -f Makefile.fip.unicorn
+make -f Makefile.kros
+make -f Makefile.fip.kros

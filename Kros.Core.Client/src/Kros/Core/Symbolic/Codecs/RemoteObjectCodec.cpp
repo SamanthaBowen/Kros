@@ -1,14 +1,14 @@
-#include "Unicorn/Core/Symbolic/Codecs/RemoteObjectCodec.hpp"
+#include "Kros/Core/Symbolic/Codecs/RemoteObjectCodec.hpp"
 
-#include "Unicorn/Core/RemoteObject.hpp"
-#include "Unicorn/Core/detail/RemoteObjectManager.hpp"
+#include "Kros/Core/RemoteObject.hpp"
+#include "Kros/Core/detail/RemoteObjectManager.hpp"
 
 using namespace std;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::detail;
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::Codecs;
+using namespace Kros::Core;
+using namespace Kros::Core::detail;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::Codecs;
 
 template <boost::endian::order EncodedOrder>
 shared_ptr<RemoteObject> RemoteObjectCodec<EncodedOrder>::ReadObject(RemoteReference ref) const

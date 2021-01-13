@@ -1,13 +1,13 @@
-#ifndef Unicorn_Utils_Text_detail_any_text_impl_hpp
-#define Unicorn_Utils_Text_detail_any_text_impl_hpp
+#ifndef Kros_Utils_Text_detail_any_text_impl_hpp
+#define Kros_Utils_Text_detail_any_text_impl_hpp
 
 #include <cstddef>
-#include "Unicorn/Utils/cloneable.hpp"
-#include "Unicorn/Utils/Text/any_text_iterator.hpp"
-#include "Unicorn/Utils/Text/segment_type.hpp"
-#include "Unicorn/Utils/Text/utf.hpp"
+#include "Kros/Utils/cloneable.hpp"
+#include "Kros/Utils/Text/any_text_iterator.hpp"
+#include "Kros/Utils/Text/segment_type.hpp"
+#include "Kros/Utils/Text/utf.hpp"
 
-namespace Unicorn::Utils::Text
+namespace Kros::Utils::Text
 {
 	class any_text;
 

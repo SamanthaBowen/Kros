@@ -1,12 +1,12 @@
-#ifndef Unicorn_Utils_comparable_hpp
-#define Unicorn_Utils_comparable_hpp
+#ifndef Kros_Utils_comparable_hpp
+#define Kros_Utils_comparable_hpp
 
 #include "equatable.hpp"
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	/*!
-		\ingroup Unicorn_Cpp_Utils
+		\ingroup Kros_Cpp_Utils
 		\brief A base class for polymorphic types that support less-than and greater-than comparisons.
 
 		\tparam T The derived type.

@@ -1,7 +1,7 @@
 #include "InputOnlyWindow.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::X11;
+using namespace Kros::Aux::X11;
 
 InputOnlyWindow::InputOnlyWindow
 (

@@ -2,7 +2,7 @@
 
 #include <boost/qvm/map_mat_mat.hpp>
 #include <boost/units/systems/angle/degrees.hpp>
-#include <Unicorn/Utils/Math/euler_angle.hpp>
+#include <Kros/Utils/Math/euler_angle.hpp>
 
 #include <OgreSceneManager.h>
 #include <OgreMaterialManager.h>
@@ -16,11 +16,11 @@
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
-using namespace Unicorn::Utils::Geometry;
-using namespace Unicorn::Utils::Math;
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::Geometry;
+using namespace Kros::Utils::Geometry;
+using namespace Kros::Utils::Math;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::Geometry;
 
 namespace
 {
@@ -78,7 +78,7 @@ struct Compositor::ViewCompositor
 
 		auto &materialManager = Ogre::MaterialManager::getSingleton();
 
-		Material = materialManager.create("Unicorn_Xr_Mat_" + to_string(uintptr_t(this)), Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);
+		Material = materialManager.create("Kros_XrUi_Mat_" + to_string(uintptr_t(this)), Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);
 		Material->getTechnique(0)->removeAllPasses();
 	}
 
@@ -411,7 +411,7 @@ Compositor::Compositor(bool mirrorsY)
 	mRectangle->setBoundingBox(Ogre::AxisAlignedBox::BOX_INFINITE);
 	mScene->getRootSceneNode()->attachObject(mRectangle.get());
 
-	mCamera = mScene->createCamera("Unicorn_Xr_" + to_string(uintptr_t(this)) + "_Camera");
+	mCamera = mScene->createCamera("Kros_XrUi_" + to_string(uintptr_t(this)) + "_Camera");
 	mCamera->setProjectionType(Ogre::ProjectionType::PT_PERSPECTIVE);
 	mCamera->setNearClipDistance(0.01);
 	mScene->getRootSceneNode()->attachObject(mCamera);

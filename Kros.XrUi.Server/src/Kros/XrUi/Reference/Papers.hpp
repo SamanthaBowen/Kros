@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_Reference_Papers_hpp
-#define Unicorn_Xr_Reference_Papers_hpp
+#ifndef Kros_XrUi_Reference_Papers_hpp
+#define Kros_XrUi_Reference_Papers_hpp
 
 #include "Metric.hpp"
 
-namespace Unicorn::Xr::Reference
+namespace Kros::XrUi::Reference
 {
 	//! \brief Reference Papers Sizes
 	namespace Papers

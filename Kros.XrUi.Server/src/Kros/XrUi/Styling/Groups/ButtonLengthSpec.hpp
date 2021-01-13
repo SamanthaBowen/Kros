@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_Styling_Groups_ButtonLengthSpec_hpp
-#define Unicorn_Xr_Styling_Groups_ButtonLengthSpec_hpp
+#ifndef Kros_XrUi_Styling_Groups_ButtonLengthSpec_hpp
+#define Kros_XrUi_Styling_Groups_ButtonLengthSpec_hpp
 
-#include "Unicorn/Xr/Geometry/Quantities.hpp"
+#include "Kros/XrUi/Geometry/Quantities.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	enum class ButtonLengthOption
 	{

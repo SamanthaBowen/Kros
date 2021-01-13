@@ -2,10 +2,10 @@
 
 using namespace std;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Gestures::detail;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Gestures::detail;
 
 RelativeTouch::RelativeTouch(shared_ptr<Touch> absolute, Space base) :
 	mAbsolute(move(absolute)),

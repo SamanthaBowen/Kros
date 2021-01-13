@@ -1,12 +1,12 @@
-#ifndef Unicorn_Aux_Input_Signal_hpp
-#define Unicorn_Aux_Input_Signal_hpp
+#ifndef Kros_Aux_Input_Signal_hpp
+#define Kros_Aux_Input_Signal_hpp
 
 #include <functional>
 #include <boost/signals2/connection.hpp>
 
 #include "Source.hpp"
 
-namespace Unicorn::Aux::Input
+namespace Kros::Aux::Input
 {
 	/*!
 		\brief Represents a input event sent from the Controller or InputMethod.

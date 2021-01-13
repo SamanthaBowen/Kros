@@ -2,8 +2,8 @@
 
 using namespace std;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Layers;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Layers;
 
 WrapperLayer::WrapperLayer()
 {

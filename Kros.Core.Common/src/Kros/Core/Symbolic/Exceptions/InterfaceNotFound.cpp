@@ -1,7 +1,7 @@
 #include "InterfaceNotFound.hpp"
 
 using namespace std;
-using namespace Unicorn::Core::Symbolic;
+using namespace Kros::Core::Symbolic;
 
 InterfaceNotFound::InterfaceNotFound(const string &message) :
 	mMessage(message)

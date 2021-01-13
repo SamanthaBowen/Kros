@@ -2,18 +2,18 @@
 
 #include "StereoSplitter.hpp"
 
-#include "Unicorn/Aux/Media/Sinks/NullSink.hpp"
-#include "Unicorn/Aux/Media/Control/EndOfStream.hpp"
-#include "Unicorn/Aux/Media/Control/FormatChange.hpp"
-#include "Unicorn/Aux/Media/Video/IntraframeFormat.hpp"
+#include "Kros/Aux/Media/Sinks/NullSink.hpp"
+#include "Kros/Aux/Media/Control/EndOfStream.hpp"
+#include "Kros/Aux/Media/Control/FormatChange.hpp"
+#include "Kros/Aux/Media/Video/IntraframeFormat.hpp"
 
 using namespace std;
 using namespace std::placeholders;
-using namespace Unicorn::Utils;
+using namespace Kros::Utils;
 
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::Video;
-using namespace Unicorn::Aux::Media::Video::Nodes;
+using namespace Kros::Aux::Media;
+using namespace Kros::Aux::Media::Video;
+using namespace Kros::Aux::Media::Video::Nodes;
 
 StereoSplitter::StereoSplitter(enum_set<StereoChannel> channels, bool outputsMono) :
 	mSink(CreateSinkPin(bind(&StereoSplitter::HandleOpenWrite, this, _1))),

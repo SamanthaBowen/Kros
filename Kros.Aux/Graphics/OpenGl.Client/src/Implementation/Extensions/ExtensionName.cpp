@@ -3,8 +3,8 @@
 #include <string_view>
 
 using namespace std;
-using namespace Unicorn::Aux::Graphics;
-using namespace Unicorn::Aux::Graphics::OpenGl;
+using namespace Kros::Aux::Graphics;
+using namespace Kros::Aux::Graphics::OpenGl;
 
 string OpenGl::to_string(ExtensionPlatform obj)
 {

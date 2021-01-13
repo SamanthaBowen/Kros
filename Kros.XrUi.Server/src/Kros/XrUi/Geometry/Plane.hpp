@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Geometry_Plane_hpp
-#define Unicorn_Xr_Geometry_Plane_hpp
+#ifndef Kros_XrUi_Geometry_Plane_hpp
+#define Kros_XrUi_Geometry_Plane_hpp
 
 #include <boost/qvm/mat.hpp>
 #include <boost/qvm/swizzle.hpp>
@@ -10,7 +10,7 @@
 #include "Quantities.hpp"
 #include "Box.hpp"
 
-namespace Unicorn::Xr::Geometry
+namespace Kros::XrUi::Geometry
 {
 	class Plane;
 

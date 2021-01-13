@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_Input_detail_ComponentImpl_hpp
-#define Unicorn_Aux_Input_detail_ComponentImpl_hpp
+#ifndef Kros_Aux_Input_detail_ComponentImpl_hpp
+#define Kros_Aux_Input_detail_ComponentImpl_hpp
 
 #include "../ComponentInfo.hpp"
 
-namespace Unicorn::Aux::Input::detail
+namespace Kros::Aux::Input::detail
 {
 	class ComponentImpl
 	{

@@ -1,5 +1,5 @@
-#ifndef Unicorn_Sdk_Simulator_Controllers_detail_RemoteStream_hpp
-#define Unicorn_Sdk_Simulator_Controllers_detail_RemoteStream_hpp
+#ifndef Kros_Sdk_Simulator_Controllers_detail_RemoteStream_hpp
+#define Kros_Sdk_Simulator_Controllers_detail_RemoteStream_hpp
 
 #include <vector>
 #include <string>
@@ -7,7 +7,7 @@
 
 #include <boost/asio/buffer.hpp>
 
-namespace Unicorn::Sdk::Simulator::Controllers::detail
+namespace Kros::Sdk::Simulator::Controllers::detail
 {
 	template <typename Stream>
 	inline size_t ReadLeb128(Stream &stream)

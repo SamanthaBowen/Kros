@@ -11,30 +11,30 @@
 #include <OgreTechnique.h>
 #include <OgrePass.h>
 
-#include <Unicorn/Aux/Graphics/Colors/Color.hpp>
-#include <Unicorn/Aux/Graphics/Colors/Rgb.hpp>
+#include <Kros/Aux/Graphics/Colors/Color.hpp>
+#include <Kros/Aux/Graphics/Colors/Rgb.hpp>
 
-#include "Unicorn/Xr/Graphics/detail/FreeImagePicture.hpp"
-#include "Unicorn/Xr/Reference/Metric.hpp"
+#include "Kros/XrUi/Graphics/detail/FreeImagePicture.hpp"
+#include "Kros/XrUi/Reference/Metric.hpp"
 
 using namespace std;
 using namespace std::filesystem;
 using namespace boost::qvm;
 using namespace boost::units;
 
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Kros::Aux::Graphics::Colors;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Graphics;
-using namespace Unicorn::Xr::Graphics::detail;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Sources;
-using namespace Unicorn::Xr::Widgets::Features;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::detail::Parts;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Graphics;
+using namespace Kros::XrUi::Graphics::detail;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Widgets::Features;
 
 namespace
 {
@@ -243,7 +243,7 @@ void PictureView::UpdateRasterization()
 		mOgreTexture =
 			ogreTextureMan.createManual
 			(
-				"Unicorn_Xr_Tex_" + std::to_string(uint64_t(&mOgreTexture)),
+				"Kros_XrUi_Tex_" + std::to_string(uint64_t(&mOgreTexture)),
 				//Theme::ResourceGroupName,
 				Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
 				Ogre::TEX_TYPE_2D,
@@ -275,7 +275,7 @@ void PictureView::UpdateRasterization()
 			mOgreMaterial =
 				ogreMaterialMan.create
 				(
-					"Unicorn_Xr_Mat_" + std::to_string(uint64_t(&mOgreMaterial)),
+					"Kros_XrUi_Mat_" + std::to_string(uint64_t(&mOgreMaterial)),
 					//Theme::ResourceGroupName,
 					Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME
 				);

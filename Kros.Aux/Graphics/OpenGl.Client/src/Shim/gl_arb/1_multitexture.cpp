@@ -19,7 +19,7 @@ extern "C"
 	}
 }
 
-#define DEFINE_PROCEDURE(name) static Unicorn::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
+#define DEFINE_PROCEDURE(name) static Kros::Aux::Graphics::OpenGl::detail::Procedure name ## _Procedure(#name, name)
 
 DEFINE_PROCEDURE(glActiveTextureARB);
 DEFINE_PROCEDURE(glClientActiveTextureARB);

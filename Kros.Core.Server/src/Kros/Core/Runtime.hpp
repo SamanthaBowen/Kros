@@ -1,5 +1,5 @@
-#ifndef Unicorn_Core_Runtime_hpp
-#define Unicorn_Core_Runtime_hpp
+#ifndef Kros_Core_Runtime_hpp
+#define Kros_Core_Runtime_hpp
 
 #include <config.hpp>
 
@@ -7,9 +7,9 @@
 #include <shared_mutex>
 
 #include "detail/Context.hpp"
-#include "Unicorn/Core/detail/Indexing.hpp"
+#include "Kros/Core/detail/Indexing.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {
@@ -76,7 +76,7 @@ namespace Core
 
 #include "Context.hpp"
 #include "Domain.hpp"
-#include "Unicorn/Core/Symbolic/Interface.hpp"
-#include "Unicorn/Core/Symbolic/Symbol.hpp"
+#include "Kros/Core/Symbolic/Interface.hpp"
+#include "Kros/Core/Symbolic/Symbol.hpp"
 
 #endif

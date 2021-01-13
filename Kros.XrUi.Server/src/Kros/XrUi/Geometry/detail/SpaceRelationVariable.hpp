@@ -1,13 +1,13 @@
 #include "../Space.hpp"
 
-#ifndef Unicorn_Xr_Geometry_detail_SpaceRelationVariable_hpp
-#define Unicorn_Xr_Geometry_detail_SpaceRelationVariable_hpp
+#ifndef Kros_XrUi_Geometry_detail_SpaceRelationVariable_hpp
+#define Kros_XrUi_Geometry_detail_SpaceRelationVariable_hpp
 
 #include <optional>
 #include <boost/signals2/signal.hpp>
 #include "../SpaceRelation.hpp"
 
-namespace Unicorn::Xr::Geometry
+namespace Kros::XrUi::Geometry
 {
 	namespace detail
 	{

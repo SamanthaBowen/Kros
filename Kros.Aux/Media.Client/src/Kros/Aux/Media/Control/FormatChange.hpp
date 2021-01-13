@@ -1,14 +1,14 @@
-#ifndef Unicorn_Aux_Media_Control_FormatChange_hpp
-#define Unicorn_Aux_Media_Control_FormatChange_hpp
+#ifndef Kros_Aux_Media_Control_FormatChange_hpp
+#define Kros_Aux_Media_Control_FormatChange_hpp
 
 #include <typeindex>
 #include <typeinfo>
-#include <Unicorn/Utils/Poly/poly_flyweight.hpp>
+#include <Kros/Utils/Poly/poly_flyweight.hpp>
 
-#include "Unicorn/Aux/Media/Message.hpp"
-#include "Unicorn/Aux/Media/StreamFormat.hpp"
+#include "Kros/Aux/Media/Message.hpp"
+#include "Kros/Aux/Media/StreamFormat.hpp"
 
-namespace Unicorn::Aux::Media::Control
+namespace Kros::Aux::Media::Control
 {
 	//! \brief Message that indicates that Messages in the media after the given timestamp adhere to a new StreamFormat.
 	class FormatChange :

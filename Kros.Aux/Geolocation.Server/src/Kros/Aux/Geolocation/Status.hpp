@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_Geolocation_Status_hpp
-#define Unicorn_Aux_Geolocation_Status_hpp
+#ifndef Kros_Aux_Geolocation_Status_hpp
+#define Kros_Aux_Geolocation_Status_hpp
 
 #include "Location.hpp"
 #include "CompassOrientation.hpp"
 #include "Pose.hpp"
 
-namespace Unicorn::Aux::Geolocation
+namespace Kros::Aux::Geolocation
 {
 	//! \brief Represents a pose measurement in Earth's reference frame.
 	class Status

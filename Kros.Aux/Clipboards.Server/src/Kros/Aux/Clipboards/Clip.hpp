@@ -1,13 +1,13 @@
-#ifndef Unicorn_Aux_Clipboards_Clip_hpp
-#define Unicorn_Aux_Clipboards_Clip_hpp
+#ifndef Kros_Aux_Clipboards_Clip_hpp
+#define Kros_Aux_Clipboards_Clip_hpp
 
 #include <chrono>
 #include <optional>
 
-#include <Unicorn/Utils/Text/any_text.hpp>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/any_text.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
-namespace Unicorn::Aux::Clipboards
+namespace Kros::Aux::Clipboards
 {
 	class Clipboard;
 

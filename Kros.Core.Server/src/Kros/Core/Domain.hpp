@@ -1,5 +1,5 @@
-#ifndef Unicorn_Core_Domain_hpp
-#define Unicorn_Core_Domain_hpp
+#ifndef Kros_Core_Domain_hpp
+#define Kros_Core_Domain_hpp
 
 #include <memory>
 #include <mutex>
@@ -10,16 +10,16 @@
 
 #include <boost/signals2/signal.hpp>
 
-#include <Unicorn/Utils/hashable_weak_ptr.hpp>
-#include <Unicorn/Utils/poly_any.hpp>
+#include <Kros/Utils/hashable_weak_ptr.hpp>
+#include <Kros/Utils/poly_any.hpp>
 
-#include "Unicorn/Core/RemoteReference.hpp"
-#include "Unicorn/Core/detail/Indexing.hpp"
+#include "Kros/Core/RemoteReference.hpp"
+#include "Kros/Core/detail/Indexing.hpp"
 #include "detail/RemoteObjectManager.hpp"
 #include "Permissions/Permission.hpp"
 #include "Permissions/PermissionSet.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

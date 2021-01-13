@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Media_SourcePin_hpp
-#define Unicorn_Aux_Media_SourcePin_hpp
+#ifndef Kros_Aux_Media_SourcePin_hpp
+#define Kros_Aux_Media_SourcePin_hpp
 
 #include <functional>
 #include <memory>
@@ -7,7 +7,7 @@
 #include "InStream.hpp"
 #include "OutStream.hpp"
 
-namespace Unicorn::Aux::Media
+namespace Kros::Aux::Media
 {
 	class Node;
 	class SinkPin;

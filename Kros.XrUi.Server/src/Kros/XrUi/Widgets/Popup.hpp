@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Widgets_Popup_hpp
-#define Unicorn_Xr_Widgets_Popup_hpp
+#ifndef Kros_XrUi_Widgets_Popup_hpp
+#define Kros_XrUi_Widgets_Popup_hpp
 
 #include <boost/qvm/vec.hpp>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
 #include "Containers/FilledContainer.hpp"
 
-namespace Unicorn::Xr::Widgets
+namespace Kros::XrUi::Widgets
 {
 	class PopupButton;
 

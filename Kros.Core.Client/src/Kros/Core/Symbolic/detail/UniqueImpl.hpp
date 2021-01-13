@@ -1,11 +1,11 @@
-#ifndef Unicorn_Core_Symbolic_detail_UniqueImpl_hpp
-#define Unicorn_Core_Symbolic_detail_UniqueImpl_hpp
+#ifndef Kros_Core_Symbolic_detail_UniqueImpl_hpp
+#define Kros_Core_Symbolic_detail_UniqueImpl_hpp
 
 #include <memory>
 
-#include "Unicorn/Core/RemoteObject.hpp"
+#include "Kros/Core/RemoteObject.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

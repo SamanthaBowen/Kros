@@ -1,9 +1,9 @@
-#ifndef Unicorn_Utils_Invertible_chain_ops_hpp
-#define Unicorn_Utils_Invertible_chain_ops_hpp
+#ifndef Kros_Utils_Invertible_chain_ops_hpp
+#define Kros_Utils_Invertible_chain_ops_hpp
 
 #include "Operators.hpp"
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	/*!
 		\brief Gets the function object that applies the given functions in order from first to last.

@@ -5,72 +5,72 @@
 #include <cmath>
 #include <string>
 
-#include <Unicorn/Utils/Math/Constants.hpp>
-#include <Unicorn/Utils/Text/utf.hpp>
-#include <Unicorn/Aux/Geolocation/Measurer.hpp>
-#include <Unicorn/Aux/Geolocation/Wgs.hpp>
+#include <Kros/Utils/Math/Constants.hpp>
+#include <Kros/Utils/Text/utf.hpp>
+#include <Kros/Aux/Geolocation/Measurer.hpp>
+#include <Kros/Aux/Geolocation/Wgs.hpp>
 
-#include <Unicorn/Xr/SpatialAnchor.hpp>
-#include <Unicorn/Xr/Geolocation/Earth.hpp>
-#include <Unicorn/Xr/Graphics/detail/FreeImagePicture.hpp>
-#include <Unicorn/Xr/Graphics/detail/OpencvPicture.hpp>
+#include <Kros/XrUi/SpatialAnchor.hpp>
+#include <Kros/XrUi/Geolocation/Earth.hpp>
+#include <Kros/XrUi/Graphics/detail/FreeImagePicture.hpp>
+#include <Kros/XrUi/Graphics/detail/OpencvPicture.hpp>
 
-#include <Unicorn/Xr/Reference/HumanScale.hpp>
-#include <Unicorn/Xr/Reference/HumanDummy.hpp>
-#include <Unicorn/Xr/Reference/Metric.hpp>
+#include <Kros/XrUi/Reference/HumanScale.hpp>
+#include <Kros/XrUi/Reference/HumanDummy.hpp>
+#include <Kros/XrUi/Reference/Metric.hpp>
 
-#include <Unicorn/Xr/Sources/AdapterSource.hpp>
-#include <Unicorn/Xr/Sources/PropertySource.hpp>
-#include <Unicorn/Xr/Sources/FramePolledPropertySource.hpp>
-#include <Unicorn/Xr/Sources/UntieSource.hpp>
+#include <Kros/XrUi/Sources/AdapterSource.hpp>
+#include <Kros/XrUi/Sources/PropertySource.hpp>
+#include <Kros/XrUi/Sources/FramePolledPropertySource.hpp>
+#include <Kros/XrUi/Sources/UntieSource.hpp>
 
-#include <Unicorn/Xr/Widgets/ButtonBase.hpp>
-#include <Unicorn/Xr/Widgets/Expandable.hpp>
-#include <Unicorn/Xr/Widgets/Section.hpp>
-#include <Unicorn/Xr/Widgets/TextCaret.hpp>
-#include <Unicorn/Xr/Widgets/TestWidget.hpp>
+#include <Kros/XrUi/Widgets/ButtonBase.hpp>
+#include <Kros/XrUi/Widgets/Expandable.hpp>
+#include <Kros/XrUi/Widgets/Section.hpp>
+#include <Kros/XrUi/Widgets/TextCaret.hpp>
+#include <Kros/XrUi/Widgets/TestWidget.hpp>
 
-#include <Unicorn/Xr/Widgets/Containers/FreeformContainer.hpp>
-#include <Unicorn/Xr/Widgets/Containers/LinearContainer.hpp>
-#include <Unicorn/Xr/Widgets/Containers/Grid3dContainer.hpp>
-#include <Unicorn/Xr/Widgets/Containers/BookContainer.hpp>
-#include <Unicorn/Xr/Widgets/Containers/ScrollableContainer.hpp>
+#include <Kros/XrUi/Widgets/Containers/FreeformContainer.hpp>
+#include <Kros/XrUi/Widgets/Containers/LinearContainer.hpp>
+#include <Kros/XrUi/Widgets/Containers/Grid3dContainer.hpp>
+#include <Kros/XrUi/Widgets/Containers/BookContainer.hpp>
+#include <Kros/XrUi/Widgets/Containers/ScrollableContainer.hpp>
 
-#include <Unicorn/Xr/Widgets/Features/Label.hpp>
-#include <Unicorn/Xr/Widgets/Features/PictureView.hpp>
-#include <Unicorn/Xr/Widgets/Features/ProcedureButton.hpp>
-#include <Unicorn/Xr/Widgets/Features/RangeSlider.hpp>
-#include <Unicorn/Xr/Widgets/Features/ScalarSlider.hpp>
-#include <Unicorn/Xr/Widgets/Features/Table.hpp>
-#include <Unicorn/Xr/Widgets/Features/TextField.hpp>
-#include <Unicorn/Xr/Widgets/Features/TextLineField.hpp>
-#include <Unicorn/Xr/Widgets/Features/ToggleButton.hpp>
+#include <Kros/XrUi/Widgets/Features/Label.hpp>
+#include <Kros/XrUi/Widgets/Features/PictureView.hpp>
+#include <Kros/XrUi/Widgets/Features/ProcedureButton.hpp>
+#include <Kros/XrUi/Widgets/Features/RangeSlider.hpp>
+#include <Kros/XrUi/Widgets/Features/ScalarSlider.hpp>
+#include <Kros/XrUi/Widgets/Features/Table.hpp>
+#include <Kros/XrUi/Widgets/Features/TextField.hpp>
+#include <Kros/XrUi/Widgets/Features/TextLineField.hpp>
+#include <Kros/XrUi/Widgets/Features/ToggleButton.hpp>
 
-#include <Unicorn/Xr/Tests/TestEntity.hpp>
+#include <Kros/XrUi/Tests/TestEntity.hpp>
 
-#include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
+#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 
-#include "Unicorn/Sdk/Simulator/Viewers/DesktopViewer.hpp"
-#include "Unicorn/Sdk/Simulator/Viewers/OpenvrViewer.hpp"
+#include "Kros/Sdk/Simulator/Viewers/DesktopViewer.hpp"
+#include "Kros/Sdk/Simulator/Viewers/OpenvrViewer.hpp"
 
-#include "Unicorn/Sdk/Simulator/Mockups/BookPanel.hpp"
-#include "Unicorn/Sdk/Simulator/Mockups/EmailPanel.hpp"
-#include "Unicorn/Sdk/Simulator/Mockups/MinimalWindow.hpp"
+#include "Kros/Sdk/Simulator/Mockups/BookPanel.hpp"
+#include "Kros/Sdk/Simulator/Mockups/EmailPanel.hpp"
+#include "Kros/Sdk/Simulator/Mockups/MinimalWindow.hpp"
 
-#include "Unicorn/Sdk/Simulator/Mockups/MediaPlayer/PlaylistTable.hpp"
-#include "Unicorn/Sdk/Simulator/Mockups/MediaPlayer/PlayerPanel.hpp"
+#include "Kros/Sdk/Simulator/Mockups/MediaPlayer/PlaylistTable.hpp"
+#include "Kros/Sdk/Simulator/Mockups/MediaPlayer/PlayerPanel.hpp"
 
-#include "Unicorn/Sdk/Simulator/Mockups/Navigator/Compass.hpp"
-#include "Unicorn/Sdk/Simulator/Mockups/Navigator/Minimap.hpp"
-#include "Unicorn/Sdk/Simulator/Mockups/Navigator/PathSegment.hpp"
-#include "Unicorn/Sdk/Simulator/Mockups/Navigator/TurnArrow.hpp"
+#include "Kros/Sdk/Simulator/Mockups/Navigator/Compass.hpp"
+#include "Kros/Sdk/Simulator/Mockups/Navigator/Minimap.hpp"
+#include "Kros/Sdk/Simulator/Mockups/Navigator/PathSegment.hpp"
+#include "Kros/Sdk/Simulator/Mockups/Navigator/TurnArrow.hpp"
 
 #include "FpsSign.hpp"
 #include "GeolocationSign.hpp"
 #include "PoseSign.hpp"
 #include "WelcomeSign.hpp"
 
-#include "Unicorn/Sdk/Simulator/Mockups/VoxelCanvas/Canvas.hpp"
+#include "Kros/Sdk/Simulator/Mockups/VoxelCanvas/Canvas.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -78,33 +78,33 @@ using namespace std::placeholders;
 using namespace boost::qvm;
 using namespace boost::units;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Math;
-using namespace Unicorn::Utils::ObservableContainers;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Math;
+using namespace Kros::Utils::ObservableContainers;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Aux::Geolocation;
-using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Kros::Aux::Geolocation;
+using namespace Kros::Aux::Graphics::Colors;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geolocation;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Graphics;
-using namespace Unicorn::Xr::Graphics::detail;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Sources;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Containers;
-using namespace Unicorn::Xr::Widgets::Features;
-using namespace Unicorn::Xr::Tests;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geolocation;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Graphics;
+using namespace Kros::XrUi::Graphics::detail;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Containers;
+using namespace Kros::XrUi::Widgets::Features;
+using namespace Kros::XrUi::Tests;
 
-using namespace Unicorn::Sdk::Simulator;
-using namespace Unicorn::Sdk::Simulator::Mockups;
-using namespace Unicorn::Sdk::Simulator::Playgrounds;
-using namespace Unicorn::Sdk::Simulator::Reference;
-using namespace Unicorn::Sdk::Simulator::Viewers;
+using namespace Kros::Sdk::Simulator;
+using namespace Kros::Sdk::Simulator::Mockups;
+using namespace Kros::Sdk::Simulator::Playgrounds;
+using namespace Kros::Sdk::Simulator::Reference;
+using namespace Kros::Sdk::Simulator::Viewers;
 
 namespace
 {
@@ -255,7 +255,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 		make_shared<PictureView>
 		(
 			"Picture",
-			make_shared<FreeImagePicture>("/home/sam/Projects/unicorn/Unicorn.Sdk/Simulator/data/textures/Floor-Normal.png")
+			make_shared<FreeImagePicture>("/home/sam/Projects/kros/Kros.Sdk/Simulator/data/textures/Floor-Normal.png")
 		);
 	//pictureView->SetSize(10*cm, 10*cm, 10*cm);
 	superspace->AddWidget(pictureView);
@@ -293,7 +293,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	*/
 
 	/*
-	auto picture = make_shared<Graphics::detail::OpencvPicture>("data/Unicorn-Minimap-Test.png", 38.0/cm);
+	auto picture = make_shared<Graphics::detail::OpencvPicture>("data/Kros-Minimap-Test.png", 38.0/cm);
 	auto pictureView = superspace->AddWidget(make_shared<PictureView>(picture), FreeformContainer::SizeMode::Manual);
 	pictureView->SetUpscaleMode(PictureView::ScaleMode::Fill);
 	pictureView->SetPose({ -0.4*m, 20*cm, -0.5*m }, roty_quat(quarter_tau*(0.75)));
@@ -325,7 +325,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	}
 	*/
 
-	//auto fpsSign = MakeMinimalWindow("XR Performance", Grey, make_unique<FpsSign>(viewer));
+	//auto fpsSign = MakeMinimalWindow("XR UI Performance", Grey, make_unique<FpsSign>(viewer));
 	//superspace->AddWidget(fpsSign);
 	//fpsSign->SetPose({ 0.0*m, 0.25*m, -0.7*m }, rotx_quat(quarter_tau/2));
 

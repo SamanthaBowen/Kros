@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Sources_DefaultedSource_hpp
-#define Unicorn_Xr_Sources_DefaultedSource_hpp
+#ifndef Kros_XrUi_Sources_DefaultedSource_hpp
+#define Kros_XrUi_Sources_DefaultedSource_hpp
 
 #include <boost/signals2/connection.hpp>
 
 #include "Source.hpp"
 #include "StorageSource.hpp"
 
-namespace Unicorn::Xr::Sources
+namespace Kros::XrUi::Sources
 {
 	//! \brief Holds a Source that provides the default value, but can be overriden by setting a value.
 	template <typename T>

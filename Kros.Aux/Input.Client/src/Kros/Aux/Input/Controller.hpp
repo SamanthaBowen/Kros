@@ -1,18 +1,18 @@
-#ifndef Unicorn_Aux_Input_Controller_hpp
-#define Unicorn_Aux_Input_Controller_hpp
+#ifndef Kros_Aux_Input_Controller_hpp
+#define Kros_Aux_Input_Controller_hpp
 
 #include <any>
 #include <optional>
 #include <unordered_map>
 
-#include <Unicorn/Utils/Casts.hpp>
+#include <Kros/Utils/Casts.hpp>
 
 #include "Path.hpp"
 #include "StorageVariable.hpp"
 #include "SimpleSignal.hpp"
 #include "detail/Accessed.hpp"
 
-namespace Unicorn::Aux::Input
+namespace Kros::Aux::Input
 {
 	/*!
 		\brief Represents a user device with inputs and output that can be addressed with input Paths.

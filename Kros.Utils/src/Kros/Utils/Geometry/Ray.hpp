@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_Geometry_Ray_hpp
-#define Unicorn_Utils_Geometry_Ray_hpp
+#ifndef Kros_Utils_Geometry_Ray_hpp
+#define Kros_Utils_Geometry_Ray_hpp
 
 #include <boost/qvm/mat.hpp>
 #include <boost/qvm/swizzle.hpp>
@@ -9,10 +9,10 @@
 
 #include "Pose.hpp"
 
-namespace Unicorn::Utils::Geometry
+namespace Kros::Utils::Geometry
 {
 	/*!
-		\ingroup Unicorn_Cpp_Utils
+		\ingroup Kros_Cpp_Utils
 		\brief Represents a ray, which has a start position and a direction.
 
 		This uses the right-hand convention where positive X is rightwards, positive Y is upwards, and positive Z is backwards.

@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Layout_BoxThicknessSpec_hpp
-#define Unicorn_Xr_Layout_BoxThicknessSpec_hpp
+#ifndef Kros_XrUi_Layout_BoxThicknessSpec_hpp
+#define Kros_XrUi_Layout_BoxThicknessSpec_hpp
 
-#include "Unicorn/Xr/Geometry/BoxThickness.hpp"
-#include "Unicorn/Xr/Geometry/Quantities.hpp"
+#include "Kros/XrUi/Geometry/BoxThickness.hpp"
+#include "Kros/XrUi/Geometry/Quantities.hpp"
 
 #include "Flow.hpp"
 
-namespace Unicorn::Xr::Layout
+namespace Kros::XrUi::Layout
 {
 	// TODO: Obsolete, merge with Geometry/Styling.
 

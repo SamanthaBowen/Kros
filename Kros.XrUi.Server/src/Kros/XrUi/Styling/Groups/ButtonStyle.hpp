@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Styling_Groups_ButtonStyle_hpp
-#define Unicorn_Xr_Styling_Groups_ButtonStyle_hpp
+#ifndef Kros_XrUi_Styling_Groups_ButtonStyle_hpp
+#define Kros_XrUi_Styling_Groups_ButtonStyle_hpp
 
 #include <boost/qvm/vec.hpp>
-#include <Unicorn/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
 
 #include "../Material.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	class ColorStyle;
 
@@ -120,9 +120,9 @@ namespace Unicorn::Xr::Styling
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Xr::Styling::ButtonStyle>
+	struct hash<Kros::XrUi::Styling::ButtonStyle>
 	{
-		inline size_t operator ()(const Unicorn::Xr::Styling::ButtonStyle &obj)
+		inline size_t operator ()(const Kros::XrUi::Styling::ButtonStyle &obj)
 		{
 			return obj.hash_code();
 		}

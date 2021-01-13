@@ -4,7 +4,7 @@
 #include <optional>
 #include <openxr/openxr.h>
 
-//#include <Unicorn/Xr/Geometry/SpaceRelation.hpp>
+//#include <Kros/XrUi/Geometry/SpaceRelation.hpp>
 
 #include "Pose.hpp"
 #include "Quaternion.hpp"
@@ -43,7 +43,7 @@ namespace Xr
 		public:
 			constexpr explicit SpaceRelation(const XrSpaceLocation &location, const XrSpaceVelocity &velocity);
 
-			//operator Unicorn::Xr::Geometry::SpaceRelation() const;
+			//operator Kros::XrUi::Geometry::SpaceRelation() const;
 
 			constexpr SpaceLocationFlags GetLocationFlags() const;
 			constexpr bool GetIsOrientationValid() const;
@@ -75,9 +75,9 @@ namespace Xr
 	}
 
 	/*
-	inline SpaceRelation::operator Unicorn::Xr::Geometry::SpaceRelation() const
+	inline SpaceRelation::operator Kros::XrUi::Geometry::SpaceRelation() const
 	{
-		Unicorn::Xr::Geometry::SpaceRelation relation;
+		Kros::XrUi::Geometry::SpaceRelation relation;
 
 		// TODO: Provide Tracked bits, somehow.
 
@@ -86,7 +86,7 @@ namespace Xr
 		if (GetIsPositionValid())
 		{
 			relation.Position =
-				boost::qvm::vec<Unicorn::Xr::Geometry::Length, 3>
+				boost::qvm::vec<Kros::XrUi::Geometry::Length, 3>
 				{
 					mPose.position.x * boost::units::si::meters,
 					mPose.position.y * boost::units::si::meters,

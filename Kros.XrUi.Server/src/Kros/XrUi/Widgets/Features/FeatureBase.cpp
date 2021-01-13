@@ -2,10 +2,10 @@
 
 using namespace std;
 
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Editing;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Editing;
 
-using namespace Unicorn::Xr::Widgets::Features;
+using namespace Kros::XrUi::Widgets::Features;
 
 FeatureBase::FeatureBase(const utf8 &name) :
 	Widget(name),

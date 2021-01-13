@@ -1,15 +1,15 @@
-#ifndef Unicorn_Sdk_Simulator_Viewers_OpenvrViewer_hpp
-#define Unicorn_Sdk_Simulator_Viewers_OpenvrViewer_hpp
+#ifndef Kros_Sdk_Simulator_Viewers_OpenvrViewer_hpp
+#define Kros_Sdk_Simulator_Viewers_OpenvrViewer_hpp
 
-#ifdef UNICORN_WITH_OPENVR
+#ifdef KROS_WITH_OPENVR
 
 #include <atomic>
 #include <vector>
 
-#include <Unicorn/Aux/Media/Video/StereoChannel.hpp>
-#include <Unicorn/Xr/Geolocation/Earth.hpp>
+#include <Kros/Aux/Media/Video/StereoChannel.hpp>
+#include <Kros/XrUi/Geolocation/Earth.hpp>
 
-#include "Unicorn/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
+#include "Kros/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
 #include "SimulatorViewer.hpp"
 #include "ArCameraSet.hpp"
 
@@ -21,7 +21,7 @@ namespace vr
 	struct VREvent_t;
 }
 
-namespace Unicorn::Sdk::Simulator::Viewers
+namespace Kros::Sdk::Simulator::Viewers
 {
 	class ArCamera;
 
@@ -53,7 +53,7 @@ namespace Unicorn::Sdk::Simulator::Viewers
 			OpenvrViewer
 			(
 				Ogre::RenderWindow *monoWindow,
-				Xr::Geolocation::Earth *earth,
+				XrUi::Geolocation::Earth *earth,
 				std::unique_ptr<ArCameraSet> arCameraSet,
 				const std::optional<Controllers::RemoteSkeletonAuthority> &remoteSkeletonAuthority = std::nullopt
 			);
@@ -98,6 +98,6 @@ namespace Unicorn::Sdk::Simulator::Viewers
 	};
 }
 
-#endif // #ifdef UNICORN_WITH_OPENVR
+#endif // #ifdef KROS_WITH_OPENVR
 
 #endif

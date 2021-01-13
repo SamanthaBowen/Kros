@@ -1,15 +1,15 @@
 #include "SymbolicObject.hpp"
 
-#include <Unicorn/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
 
 using namespace std;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::detail;
-using namespace Unicorn::Core::Symbolic::Expressions;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::detail;
+using namespace Kros::Core::Symbolic::Expressions;
 
 SymbolicObject::SymbolicObject() :
 	SymbolicObject(monostate())
@@ -194,7 +194,7 @@ bool SymbolicObject::operator==(const SymbolicObject &rhs) const
 				return Get<Category::ReferencedTransient>() == rhs.Get<Category::ReferencedTransient>();
 		}
 
-		throw std::logic_error("Internal Unicorn Error: Non-Enum Enum Value");
+		throw std::logic_error("Internal Kros Error: Non-Enum Enum Value");
 	}
 }
 
@@ -244,7 +244,7 @@ bool SymbolicObject::operator!=(const SymbolicObject &rhs) const
 				return Get<Category::ReferencedTransient>() != rhs.Get<Category::ReferencedTransient>();
 		}
 
-		throw std::logic_error("Internal Unicorn Error: Non-Enum Enum Value");
+		throw std::logic_error("Internal Kros Error: Non-Enum Enum Value");
 	}
 }
 
@@ -295,7 +295,7 @@ bool SymbolicObject::operator<(const SymbolicObject &rhs) const
 				return Get<Category::ReferencedTransient>() < rhs.Get<Category::ReferencedTransient>();
 		}
 
-		throw std::logic_error("Internal Unicorn Error: Non-Enum Enum Value");
+		throw std::logic_error("Internal Kros Error: Non-Enum Enum Value");
 	}
 }
 
@@ -346,7 +346,7 @@ bool SymbolicObject::operator>(const SymbolicObject &rhs) const
 				return Get<Category::ReferencedTransient>() > rhs.Get<Category::ReferencedTransient>();
 		}
 
-		throw std::logic_error("Internal Unicorn Error: Non-Enum Enum Value");
+		throw std::logic_error("Internal Kros Error: Non-Enum Enum Value");
 	}
 }
 
@@ -397,7 +397,7 @@ bool SymbolicObject::operator<=(const SymbolicObject &rhs) const
 				return Get<Category::ReferencedTransient>() <= rhs.Get<Category::ReferencedTransient>();
 		}
 
-		throw std::logic_error("Internal Unicorn Error: Non-Enum Enum Value");
+		throw std::logic_error("Internal Kros Error: Non-Enum Enum Value");
 	}
 }
 
@@ -448,7 +448,7 @@ bool SymbolicObject::operator>=(const SymbolicObject &rhs) const
 				return Get<Category::ReferencedTransient>() >= rhs.Get<Category::ReferencedTransient>();
 		}
 
-		throw std::logic_error("Internal Unicorn Error: Non-Enum Enum Value");
+		throw std::logic_error("Internal Kros Error: Non-Enum Enum Value");
 	}
 }
 

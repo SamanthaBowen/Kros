@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_Media_Sources_detail_V4lSourceControl_hpp
-#define Unicorn_Aux_Media_Sources_detail_V4lSourceControl_hpp
+#ifndef Kros_Aux_Media_Sources_detail_V4lSourceControl_hpp
+#define Kros_Aux_Media_Sources_detail_V4lSourceControl_hpp
 
 #include "../V4lSource.hpp"
 
-namespace Unicorn::Aux::Media::Sources
+namespace Kros::Aux::Media::Sources
 {
 	template <typename T>
 	inline V4lSource::Control<T, std::enable_if_t<std::is_arithmetic_v<T>>>::Control(V4lSource *source, IntegerControlImpl *impl) :

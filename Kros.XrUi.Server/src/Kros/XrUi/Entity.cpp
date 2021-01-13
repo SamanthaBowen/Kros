@@ -25,16 +25,16 @@ using namespace std::placeholders;
 using namespace boost::qvm;
 using namespace boost::signals2;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
-using namespace Unicorn::Aux::Graphics::Colors;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Graphics::Colors;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Styling;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::detail::Parts;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Styling;
 
 Entity::Entity() :
 	Entity("Unnamed Entity")
@@ -105,7 +105,7 @@ Entity::~Entity()
 			sceneManager->destroyMovableObject(obj);
 		sceneNode->detachAllObjects();
 
-		// Remove, but don't destory all children, since the child Unicorn Entities still assume that their OGRE scene nodes are valid.
+		// Remove, but don't destory all children, since the child Kros Entities still assume that their OGRE scene nodes are valid.
 		sceneNode->removeAllChildren();
 
 		sceneManager->destroySceneNode(sceneNode.get());
@@ -727,9 +727,9 @@ namespace
 	void UpdateClipBoxesImpl(Ogre::Renderable *renderable, const ClipNode *clip)
 	{
 		if (clip)
-			renderable->getUserObjectBindings().setUserAny("Unicorn_ClipNode", Ogre::Any(clip));
+			renderable->getUserObjectBindings().setUserAny("Kros_ClipNode", Ogre::Any(clip));
 		else
-			renderable->getUserObjectBindings().eraseUserAny("Unicorn_ClipNode");
+			renderable->getUserObjectBindings().eraseUserAny("Kros_ClipNode");
 	}
 
 	class ClipBoxUpdaterRenderableVisitor :

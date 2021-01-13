@@ -1,11 +1,11 @@
-#ifndef Unicorn_Utils_ObservableContainers_observable_set_hpp
-#define Unicorn_Utils_ObservableContainers_observable_set_hpp
+#ifndef Kros_Utils_ObservableContainers_observable_set_hpp
+#define Kros_Utils_ObservableContainers_observable_set_hpp
 
 #include <set>
 
 #include "observable_associative_container.hpp"
 
-namespace Unicorn::Utils::ObservableContainers
+namespace Kros::Utils::ObservableContainers
 {
 	/*!
 		\brief Similar to std::set, but has a changed event that can be handled.

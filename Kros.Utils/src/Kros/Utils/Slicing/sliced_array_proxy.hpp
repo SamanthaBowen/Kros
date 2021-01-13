@@ -1,10 +1,10 @@
-#ifndef Unicorn_Utils_Slicing_sliced_array_proxy_hpp
-#define Unicorn_Utils_Slicing_sliced_array_proxy_hpp
+#ifndef Kros_Utils_Slicing_sliced_array_proxy_hpp
+#define Kros_Utils_Slicing_sliced_array_proxy_hpp
 
-#include "Unicorn/Utils/array_proxy.hpp"
+#include "Kros/Utils/array_proxy.hpp"
 #include "slice.hpp"
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	namespace detail
 	{
@@ -40,7 +40,7 @@ namespace Unicorn::Utils
 	}
 	
 	/*!
-		\ingroup Unicorn_Cpp_Utils
+		\ingroup Kros_Cpp_Utils
 		\brief Represents a slice of an array created using a slice.
 	*/
 	template <typename T>

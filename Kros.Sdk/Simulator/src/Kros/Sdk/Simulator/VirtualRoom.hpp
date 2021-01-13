@@ -1,16 +1,16 @@
-#ifndef Unicorn_Sdk_Simulator_VirtualRoom_hpp
-#define Unicorn_Sdk_Simulator_VirtualRoom_hpp
+#ifndef Kros_Sdk_Simulator_VirtualRoom_hpp
+#define Kros_Sdk_Simulator_VirtualRoom_hpp
 
-#include <Unicorn/Xr/MovableEntity.hpp>
+#include <Kros/XrUi/MovableEntity.hpp>
 
-namespace Unicorn::Sdk::Simulator
+namespace Kros::Sdk::Simulator
 {
 	//! \brief Represents a virtual environment as a background for the virtual environment.
 	class VirtualRoom :
-		public Xr::MovableEntity
+		public XrUi::MovableEntity
 	{
 		public:
-			VirtualRoom(const Xr::detail::Theme &theme);
+			VirtualRoom(const XrUi::detail::Theme &theme);
 	};
 }
 

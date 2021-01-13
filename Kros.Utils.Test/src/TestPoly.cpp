@@ -1,13 +1,13 @@
 #include <iostream>
 
-#include "Unicorn/Utils/cloneable.hpp"
-#include "Unicorn/Utils/equatable.hpp"
-#include "Unicorn/Utils/Poly/poly_any.hpp"
-#include "Unicorn/Utils/Macros/CloneableMacros.hpp"
-#include "Unicorn/Utils/Macros/HashableMacros.hpp"
+#include "Kros/Utils/cloneable.hpp"
+#include "Kros/Utils/equatable.hpp"
+#include "Kros/Utils/Poly/poly_any.hpp"
+#include "Kros/Utils/Macros/CloneableMacros.hpp"
+#include "Kros/Utils/Macros/HashableMacros.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils;
+using namespace Kros::Utils;
 
 namespace
 {

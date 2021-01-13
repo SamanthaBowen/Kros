@@ -1,13 +1,13 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_EmailPanel_hpp
-#define Unicorn_Sdk_Simulator_Mockups_EmailPanel_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_EmailPanel_hpp
+#define Kros_Sdk_Simulator_Mockups_EmailPanel_hpp
 
-#include <Unicorn/Xr/Widgets/Containers/LinearContainer.hpp>
+#include <Kros/XrUi/Widgets/Containers/LinearContainer.hpp>
 
-namespace Unicorn::Sdk::Simulator::Mockups
+namespace Kros::Sdk::Simulator::Mockups
 {
 	//! \brief Widget used by mockup email drafting activity.
 	class EmailPanel :
-		public Xr::Widgets::Containers::LinearContainer
+		public XrUi::Widgets::Containers::LinearContainer
 	{
 		public:
 			EmailPanel();

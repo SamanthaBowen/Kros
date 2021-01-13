@@ -1,7 +1,7 @@
-#ifndef Unicorn_Xr_Styling_Style_hpp
-#define Unicorn_Xr_Styling_Style_hpp
+#ifndef Kros_XrUi_Styling_Style_hpp
+#define Kros_XrUi_Styling_Style_hpp
 
-#include <Unicorn/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
 
 #include "Groups/ColorStyle.hpp"
 #include "Groups/ModelStyle.hpp"
@@ -9,7 +9,7 @@
 #include "Groups/TextStyle.hpp"
 #include "Groups/ButtonStyle.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	//! \brief A set of properties that affect the appearance of StylableEntities.
 	struct Style
@@ -80,9 +80,9 @@ namespace Unicorn::Xr::Styling
 namespace std
 {
 	template <>
-	struct hash<Unicorn::Xr::Styling::Style>
+	struct hash<Kros::XrUi::Styling::Style>
 	{
-		inline size_t operator ()(const Unicorn::Xr::Styling::Style &obj)
+		inline size_t operator ()(const Kros::XrUi::Styling::Style &obj)
 		{
 			return obj.hash_code();
 		}

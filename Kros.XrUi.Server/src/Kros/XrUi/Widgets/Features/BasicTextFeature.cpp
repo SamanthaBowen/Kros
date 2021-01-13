@@ -8,30 +8,30 @@
 #include <OgreSceneNode.h>
 
 #include "detail/SourceTextIterator.hpp"
-#include "Unicorn/Xr/detail/Theme.hpp"
-#include "Unicorn/Xr/Reference/Metric.hpp"
-#include "Unicorn/Xr/Sources/ThemeDefaultSource.hpp"
+#include "Kros/XrUi/detail/Theme.hpp"
+#include "Kros/XrUi/Reference/Metric.hpp"
+#include "Kros/XrUi/Sources/ThemeDefaultSource.hpp"
 
 using namespace std;
 
 using namespace boost::qvm;
 using namespace boost::units;
 
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Input;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Sources;
-using namespace Unicorn::Xr::Styling;
-using namespace Unicorn::Xr::Widgets::Features;
-using namespace Unicorn::Xr::Widgets::Features::detail;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Input;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets::Features;
+using namespace Kros::XrUi::Widgets::Features::detail;
 
 BasicTextFeature::BasicTextFeature(const utf8 &name) :
-	BasicTextFeature(name, u8"Unicorn XR ÿΔא")
+	BasicTextFeature(name, u8"Kros XR UI ÿΔא")
 {
 }
 
@@ -189,7 +189,7 @@ any_text_iterator BasicTextFeature::GetOffsetTextPosition
 					offsetTextPosition.offset(segment_type::Character, char(direction.LinearDirection));
 					break;
 				case TextUnit::Page:
-					throw logic_error("Internal Unicorn Error: Not yet implemented. Sorry!");
+					throw logic_error("Internal Kros Error: Not yet implemented. Sorry!");
 					break;
 				case TextUnit::Document:
 					switch (direction.LinearDirection)

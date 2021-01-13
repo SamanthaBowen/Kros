@@ -1,7 +1,7 @@
-#ifndef Unicorn_Aux_X11_Resources_detail_ResourceManager_hpp
-#define Unicorn_Aux_X11_Resources_detail_ResourceManager_hpp
+#ifndef Kros_Aux_X11_Resources_detail_ResourceManager_hpp
+#define Kros_Aux_X11_Resources_detail_ResourceManager_hpp
 
-#include "Unicorn/Aux/X11/detail/ObjectManager.hpp"
+#include "Kros/Aux/X11/detail/ObjectManager.hpp"
 
 #include "../Resource.hpp"
 #include "../Colormap.hpp"
@@ -14,7 +14,7 @@
 #include "../InputOnlyWindow.hpp"
 #include "../InputOutputWindow.hpp"
 
-namespace Unicorn::Aux::X11::detail
+namespace Kros::Aux::X11::detail
 {
 	class ResourceManager :
 		ObjectManager<Resource>

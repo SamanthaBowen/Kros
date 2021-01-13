@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_Input_StorageVariable_hpp
-#define Unicorn_Aux_Input_StorageVariable_hpp
+#ifndef Kros_Aux_Input_StorageVariable_hpp
+#define Kros_Aux_Input_StorageVariable_hpp
 
 #include "Variable.hpp"
 
-namespace Unicorn::Aux::Input
+namespace Kros::Aux::Input
 {
 	/*!
 		\brief A Variable that is implemented by a stored variable.

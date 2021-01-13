@@ -1,16 +1,16 @@
-#ifndef Unicorn_Xr_Gestures_RelativePush_hpp
-#define Unicorn_Xr_Gestures_RelativePush_hpp
+#ifndef Kros_XrUi_Gestures_RelativePush_hpp
+#define Kros_XrUi_Gestures_RelativePush_hpp
 
 #include <boost/signals2/connection.hpp>
 #include <boost/signals2/signal.hpp>
 
-#include "Unicorn/Xr/Entity.hpp"
-#include "Unicorn/Xr/Pose.hpp"
-#include "Unicorn/Xr/Geometry/Sphere.hpp"
+#include "Kros/XrUi/Entity.hpp"
+#include "Kros/XrUi/Pose.hpp"
+#include "Kros/XrUi/Geometry/Sphere.hpp"
 
 #include "PushInfo.hpp"
 
-namespace Unicorn::Xr::Gestures
+namespace Kros::XrUi::Gestures
 {
 	class Push;
 

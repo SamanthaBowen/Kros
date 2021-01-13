@@ -1,21 +1,21 @@
-#ifndef Unicorn_Aux_Media_Video_Codecs_UnicornCodec_hpp
-#define Unicorn_Aux_Media_Video_Codecs_UnicornCodec_hpp
+#ifndef Kros_Aux_Media_Video_Codecs_KrosCodec_hpp
+#define Kros_Aux_Media_Video_Codecs_KrosCodec_hpp
 
 #include <atomic>
 #include <thread>
 
-#include "Unicorn/Aux/Media/BufferPool.hpp"
-#include "Unicorn/Aux/Media/SimpleConverter.hpp"
-#include "Unicorn/Aux/Media/Video/Frame.hpp"
+#include "Kros/Aux/Media/BufferPool.hpp"
+#include "Kros/Aux/Media/SimpleConverter.hpp"
+#include "Kros/Aux/Media/Video/Frame.hpp"
 
-namespace Unicorn::Aux::Media::Video::Codecs
+namespace Kros::Aux::Media::Video::Codecs
 {
 	//! SimpleConverter to B8G8R8.
-	class UnicornCodec final :
+	class KrosCodec final :
 		public SimpleConverter<Frame, Frame>
 	{
 		public:
-			virtual ~UnicornCodec() = default;
+			virtual ~KrosCodec() = default;
 
 			virtual Utils::poly_flyweight<StreamFormat> GetConvertedFormat
 			(

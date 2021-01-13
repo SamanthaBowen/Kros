@@ -12,36 +12,36 @@
 #include <OgreSceneNode.h>
 #include <OgreViewport.h>
 
-#include <Unicorn/Utils/Math/Constants.hpp>
+#include <Kros/Utils/Math/Constants.hpp>
 
-#include <Unicorn/Aux/Geolocation/Measurers/FixedMeasurer.hpp>
-#include <Unicorn/Aux/Input/Components/Generic.hpp>
-#include <Unicorn/Aux/Input/Components/Keyboard.hpp>
+#include <Kros/Aux/Geolocation/Measurers/FixedMeasurer.hpp>
+#include <Kros/Aux/Input/Components/Generic.hpp>
+#include <Kros/Aux/Input/Components/Keyboard.hpp>
 
-#include <Unicorn/Xr/Root.hpp>
-#include <Unicorn/Xr/XrUiSession.hpp>
+#include <Kros/XrUi/Root.hpp>
+#include <Kros/XrUi/XrUiSession.hpp>
 
-#include <Unicorn/Xr/Geolocation/EarthView.hpp>
-#include <Unicorn/Xr/Geolocation/TrackedEntityMeasurer.hpp>
+#include <Kros/XrUi/Geolocation/EarthView.hpp>
+#include <Kros/XrUi/Geolocation/TrackedEntityMeasurer.hpp>
 
-#include <Unicorn/Xr/Gestures/Pointing.hpp>
-#include <Unicorn/Xr/Gestures/Touch.hpp>
-#include <Unicorn/Xr/Gestures/Grab.hpp>
-#include <Unicorn/Xr/Gestures/Push.hpp>
+#include <Kros/XrUi/Gestures/Pointing.hpp>
+#include <Kros/XrUi/Gestures/Touch.hpp>
+#include <Kros/XrUi/Gestures/Grab.hpp>
+#include <Kros/XrUi/Gestures/Push.hpp>
 
-#include <Unicorn/Xr/Input/Components/Ois.hpp>
-#include <Unicorn/Xr/Input/SkeletonOverlays/SkeletonOverlay.hpp>
+#include <Kros/XrUi/Input/Components/Ois.hpp>
+#include <Kros/XrUi/Input/SkeletonOverlays/SkeletonOverlay.hpp>
 
-#include <Unicorn/Xr/Reference/HumanScale.hpp>
-#include <Unicorn/Xr/Reference/HumanDummy.hpp>
-#include <Unicorn/Xr/Reference/Metric.hpp>
+#include <Kros/XrUi/Reference/HumanScale.hpp>
+#include <Kros/XrUi/Reference/HumanDummy.hpp>
+#include <Kros/XrUi/Reference/Metric.hpp>
 
-#include <Unicorn/Xr/Widgets/TextCaret.hpp>
+#include <Kros/XrUi/Widgets/TextCaret.hpp>
 
-#include "Unicorn/Sdk/Simulator/Cursor.hpp"
-#include "Unicorn/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
-#include "Unicorn/Sdk/Simulator/Viewers/ArCamera.hpp"
-#include "Unicorn/Sdk/Simulator/Viewers/detail/HandGestureController.hpp"
+#include "Kros/Sdk/Simulator/Cursor.hpp"
+#include "Kros/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
+#include "Kros/Sdk/Simulator/Viewers/ArCamera.hpp"
+#include "Kros/Sdk/Simulator/Viewers/detail/HandGestureController.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -50,35 +50,35 @@ using namespace boost::algorithm;
 using namespace boost::qvm;
 using namespace boost::units;
 
-using namespace Unicorn::Utils::Geometry;
-using namespace Unicorn::Utils::Math;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils::Geometry;
+using namespace Kros::Utils::Math;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Aux::Clipboards;
-using namespace Unicorn::Aux::Geolocation;
-using namespace Unicorn::Aux::Input;
-using namespace Unicorn::Aux::Input::Components;
-using namespace Unicorn::Aux::Media;
+using namespace Kros::Aux::Clipboards;
+using namespace Kros::Aux::Geolocation;
+using namespace Kros::Aux::Input;
+using namespace Kros::Aux::Input::Components;
+using namespace Kros::Aux::Media;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::Geolocation;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Input;
-using namespace Unicorn::Xr::Input::Components;
-using namespace Unicorn::Xr::Input::Skeletons;
-using namespace Unicorn::Xr::Input::SkeletonOverlays;
-using namespace Unicorn::Xr::Layers;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Widgets;
-using namespace Unicorn::Xr::Widgets::Features;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::Geolocation;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Input;
+using namespace Kros::XrUi::Input::Components;
+using namespace Kros::XrUi::Input::Skeletons;
+using namespace Kros::XrUi::Input::SkeletonOverlays;
+using namespace Kros::XrUi::Layers;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Widgets;
+using namespace Kros::XrUi::Widgets::Features;
 
-using namespace Unicorn::Sdk::Simulator;
-using namespace Unicorn::Sdk::Simulator::Controllers;
-using namespace Unicorn::Sdk::Simulator::Mockups;
-using namespace Unicorn::Sdk::Simulator::Mockups::Orbiting;
-using namespace Unicorn::Sdk::Simulator::Viewers;
-using namespace Unicorn::Sdk::Simulator::Viewers::detail;
+using namespace Kros::Sdk::Simulator;
+using namespace Kros::Sdk::Simulator::Controllers;
+using namespace Kros::Sdk::Simulator::Mockups;
+using namespace Kros::Sdk::Simulator::Mockups::Orbiting;
+using namespace Kros::Sdk::Simulator::Viewers;
+using namespace Kros::Sdk::Simulator::Viewers::detail;
 
 namespace
 {
@@ -330,7 +330,7 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 		orientationDelta = inverse(oldPose.Orientation) * roty_quat(dYaw) * oldPose.Orientation * rotx_quat(dPitch);
 	}
 
-	// TODO: Have Mouse use Unicorn Input system.
+	// TODO: Have Mouse use Kros Input system.
 	double twist = 0;
 	if (mouseState.buttonDown(OIS::MouseButtonID::MB_Button3))
 		twist += 1;
@@ -360,7 +360,7 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 
 	auto cursorPose = mXrCursor->GetPose();
 
-	const Unicorn::Utils::Geometry::Ray ray(cursorPose.Position, cursorPose.Orientation * vec<double, 3> { 0, 0, -1 });
+	const Kros::Utils::Geometry::Ray ray(cursorPose.Position, cursorPose.Orientation * vec<double, 3> { 0, 0, -1 });
 
 	mXrGesturePointing->SetRay(ray);
 	

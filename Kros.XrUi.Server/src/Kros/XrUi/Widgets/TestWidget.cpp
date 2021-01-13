@@ -1,21 +1,21 @@
 #include <cmath>
 #include <boost/qvm/quat_operations.hpp>
 
-#include "Unicorn/Xr/Gestures/Grab.hpp"
-#include "Unicorn/Xr/Reference/Metric.hpp"
+#include "Kros/XrUi/Gestures/Grab.hpp"
+#include "Kros/XrUi/Reference/Metric.hpp"
 
 #include "TestWidget.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 
-using namespace Unicorn::Utils;
+using namespace Kros::Utils;
 
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Widgets;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::detail::Parts;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Widgets;
 
 TestWidget::TestWidget() :
 	Widget("Test Widget"),

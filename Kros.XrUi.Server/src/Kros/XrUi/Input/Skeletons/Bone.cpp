@@ -5,9 +5,9 @@
 #include "Skeleton.hpp"
 
 using namespace std;
-using namespace Unicorn::Aux::Input;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Input::Skeletons;
+using namespace Kros::Aux::Input;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Input::Skeletons;
 
 Bone::Bone() :
 	Bone(nullptr)

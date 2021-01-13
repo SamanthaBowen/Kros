@@ -1,5 +1,5 @@
-#ifndef Unicorn_Sdk_Simulator_Viewers_CalibrationTool_hpp
-#define Unicorn_Sdk_Simulator_Viewers_CalibrationTool_hpp
+#ifndef Kros_Sdk_Simulator_Viewers_CalibrationTool_hpp
+#define Kros_Sdk_Simulator_Viewers_CalibrationTool_hpp
 
 #include <OgreViewport.h>
 
@@ -7,15 +7,15 @@
 #include <OISInputManager.h>
 #include <OISKeyboard.h>
 
-#include <Unicorn/Xr/Viewer.hpp>
+#include <Kros/XrUi/Viewer.hpp>
 
 #include "ArCameraSet.hpp"
 
-namespace Unicorn::Sdk::Simulator::Viewers
+namespace Kros::Sdk::Simulator::Viewers
 {
 	//! \brief Pseudo-Viewer designed to calibrate AR cameras.
 	class CalibrationTool :
-		public Xr::Viewer, private OIS::KeyListener
+		public XrUi::Viewer, private OIS::KeyListener
 	{
 		public:
 			CalibrationTool
@@ -27,15 +27,15 @@ namespace Unicorn::Sdk::Simulator::Viewers
 
 			virtual ~CalibrationTool();
 
-			virtual Xr::Geometry::Space GetStageSpace() const override;
+			virtual XrUi::Geometry::Space GetStageSpace() const override;
 
 			virtual void Update() override;
 			boost::units::quantity<boost::units::si::frequency> GetAverageFramerate();
 
-			virtual std::shared_ptr<Xr::Widgets::TextCaret> ConsiderCaret
+			virtual std::shared_ptr<XrUi::Widgets::TextCaret> ConsiderCaret
 			(
-				Xr::Widgets::Features::TextFeatureBase *target,
-				const boost::qvm::vec<Xr::Geometry::Length, 3> &relativePosition
+				XrUi::Widgets::Features::TextFeatureBase *target,
+				const boost::qvm::vec<XrUi::Geometry::Length, 3> &relativePosition
 			) override;
 		private:
 			enum class State :

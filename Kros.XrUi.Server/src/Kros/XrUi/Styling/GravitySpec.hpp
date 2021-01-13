@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_Styling_GravitySpec_hpp
-#define Unicorn_Xr_Styling_GravitySpec_hpp
+#ifndef Kros_XrUi_Styling_GravitySpec_hpp
+#define Kros_XrUi_Styling_GravitySpec_hpp
 
 #include "Gravity.hpp"
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	enum class AxisMode
 	{

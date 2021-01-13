@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_Widgets_Features_Feature_hpp
-#define Unicorn_Xr_Widgets_Features_Feature_hpp
+#ifndef Kros_XrUi_Widgets_Features_Feature_hpp
+#define Kros_XrUi_Widgets_Features_Feature_hpp
 
 #include <memory>
 #include <string>
@@ -7,15 +7,15 @@
 #include <boost/signals2/signal.hpp>
 #include <boost/signals2/connection.hpp>
 
-#include <Unicorn/Aux/Editing/UndoRedoHistory.hpp>
+#include <Kros/Aux/Editing/UndoRedoHistory.hpp>
 
-#include "Unicorn/Xr/Sources/AdapterSource.hpp"
-#include "Unicorn/Xr/Sources/StorageSource.hpp"
-#include "Unicorn/Xr/Sources/WrapperSource.hpp"
+#include "Kros/XrUi/Sources/AdapterSource.hpp"
+#include "Kros/XrUi/Sources/StorageSource.hpp"
+#include "Kros/XrUi/Sources/WrapperSource.hpp"
 
 #include "FeatureBase.hpp"
 
-namespace Unicorn::Xr::Widgets::Features
+namespace Kros::XrUi::Widgets::Features
 {
 	/*!
 		\brief A base class of Widgets that are bound to data or a function via a Source.

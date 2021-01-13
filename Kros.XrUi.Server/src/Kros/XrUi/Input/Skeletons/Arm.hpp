@@ -1,13 +1,13 @@
-#ifndef Unicorn_Xr_Input_Skeletons_Arm_hpp
-#define Unicorn_Xr_Input_Skeletons_Arm_hpp
+#ifndef Kros_XrUi_Input_Skeletons_Arm_hpp
+#define Kros_XrUi_Input_Skeletons_Arm_hpp
 
-#include "Unicorn/Xr/Handedness.hpp"
+#include "Kros/XrUi/Handedness.hpp"
 
 #include "Joint.hpp"
 #include "Bone.hpp"
 #include "Hand.hpp"
 
-namespace Unicorn::Xr::Input::Skeletons
+namespace Kros::XrUi::Input::Skeletons
 {
 	//! \brief Represents an arm of the Skeleton.
 	class Arm

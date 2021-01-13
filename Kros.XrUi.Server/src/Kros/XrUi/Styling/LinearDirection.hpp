@@ -1,7 +1,7 @@
-#ifndef Unicorn_Xr_Styling_LinearDirection_hpp
-#define Unicorn_Xr_Styling_LinearDirection_hpp
+#ifndef Kros_XrUi_Styling_LinearDirection_hpp
+#define Kros_XrUi_Styling_LinearDirection_hpp
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	//! \brief The direction on the axis that content is placed.
 	enum class LinearDirection :

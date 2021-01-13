@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Sources_PropertySource_hpp
-#define Unicorn_Xr_Sources_PropertySource_hpp
+#ifndef Kros_XrUi_Sources_PropertySource_hpp
+#define Kros_XrUi_Sources_PropertySource_hpp
 
 #include <functional>
 
 #include "Source.hpp"
 
-namespace Unicorn::Xr::Sources
+namespace Kros::XrUi::Sources
 {
 	//! \brief A Source that contains functions to handle reading and writing.
 	template <typename T>

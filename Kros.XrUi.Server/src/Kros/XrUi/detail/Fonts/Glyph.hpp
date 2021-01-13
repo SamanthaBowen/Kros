@@ -1,5 +1,5 @@
-#ifndef Unicorn_Xr_detail_Fonts_Glyph_hpp
-#define Unicorn_Xr_detail_Fonts_Glyph_hpp
+#ifndef Kros_XrUi_detail_Fonts_Glyph_hpp
+#define Kros_XrUi_detail_Fonts_Glyph_hpp
 
 #include <cstdint>
 
@@ -10,7 +10,7 @@
 
 #include "Rectangle.hpp"
 
-namespace Unicorn::Xr::detail::Fonts
+namespace Kros::XrUi::detail::Fonts
 {
 	struct Glyph
 	{

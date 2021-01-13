@@ -1,15 +1,15 @@
-#ifndef Unicorn_Xr_Styling_StylePseudoTag_hpp
-#define Unicorn_Xr_Styling_StylePseudoTag_hpp
+#ifndef Kros_XrUi_Styling_StylePseudoTag_hpp
+#define Kros_XrUi_Styling_StylePseudoTag_hpp
 
 #include <bitset>
-#include <Unicorn/Utils/array_view.hpp>
+#include <Kros/Utils/array_view.hpp>
 
-namespace Unicorn::Xr::Widgets
+namespace Kros::XrUi::Widgets
 {
 	class Widget;
 }
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	/*!
 		\brief A tag attached to and removed from a StylableEntity based on its state.

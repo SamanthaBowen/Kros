@@ -1,11 +1,11 @@
-#ifndef Unicorn_Aux_X11_Colormap_hpp
-#define Unicorn_Aux_X11_Colormap_hpp
+#ifndef Kros_Aux_X11_Colormap_hpp
+#define Kros_Aux_X11_Colormap_hpp
 
-#include "Unicorn/Aux/X11/Visuals/Visual.hpp"
+#include "Kros/Aux/X11/Visuals/Visual.hpp"
 
 #include "Resource.hpp"
 
-namespace Unicorn::Aux::X11
+namespace Kros::Aux::X11
 {
 	class Screen;
 	class Server;
@@ -36,6 +36,6 @@ namespace Unicorn::Aux::X11
 	};
 }
 
-#include "Unicorn/Aux/X11/Screen.hpp"
+#include "Kros/Aux/X11/Screen.hpp"
 
 #endif

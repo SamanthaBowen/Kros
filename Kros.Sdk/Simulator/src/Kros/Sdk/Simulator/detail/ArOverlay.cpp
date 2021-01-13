@@ -9,7 +9,7 @@
 
 using namespace std;
 using namespace Ogre;
-using namespace Unicorn::Sdk::Simulator::detail;
+using namespace Kros::Sdk::Simulator::detail;
 
 namespace
 {

@@ -1,14 +1,14 @@
-#ifndef Unicorn_Xr_Input_Skeletons_Hand_hpp
-#define Unicorn_Xr_Input_Skeletons_Hand_hpp
+#ifndef Kros_XrUi_Input_Skeletons_Hand_hpp
+#define Kros_XrUi_Input_Skeletons_Hand_hpp
 
-#include "Unicorn/Xr/Handedness.hpp"
+#include "Kros/XrUi/Handedness.hpp"
 
 #include "Bone.hpp"
 #include "HandSurface.hpp"
 #include "Thumb.hpp"
 #include "Finger.hpp"
 
-namespace Unicorn::Xr::Input::Skeletons
+namespace Kros::XrUi::Input::Skeletons
 {
 	class Joint;
 

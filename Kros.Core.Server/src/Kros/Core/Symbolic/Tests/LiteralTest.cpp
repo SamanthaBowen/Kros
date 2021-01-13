@@ -6,17 +6,17 @@
 #include <tuple>
 #include <vector>
 
-#include "Unicorn/Core/Symbolic/Common/Standard.hpp"
-#include "Unicorn/Core/Symbolic/Expressions/Literal.hpp"
+#include "Kros/Core/Symbolic/Common/Standard.hpp"
+#include "Kros/Core/Symbolic/Expressions/Literal.hpp"
 
 using namespace std;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::Codecs;
-using namespace Unicorn::Core::Symbolic::Common;
-using namespace Unicorn::Core::Symbolic::Expressions;
-using namespace Unicorn::Core::Symbolic::Tests;
+using namespace Kros::Core;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::Codecs;
+using namespace Kros::Core::Symbolic::Common;
+using namespace Kros::Core::Symbolic::Expressions;
+using namespace Kros::Core::Symbolic::Tests;
 
 namespace
 {

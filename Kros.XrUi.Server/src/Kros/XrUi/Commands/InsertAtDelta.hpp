@@ -1,12 +1,12 @@
-#ifndef Unicorn_Xr_Commands_InsertDelta_hpp
-#define Unicorn_Xr_Commands_InsertDelta_hpp
+#ifndef Kros_XrUi_Commands_InsertDelta_hpp
+#define Kros_XrUi_Commands_InsertDelta_hpp
 
 #include <memory>
 
 #include "UseFeatureDelta.hpp"
-#include "Unicorn/Xr/Widgets/Features/TextFeature.hpp"
+#include "Kros/XrUi/Widgets/Features/TextFeature.hpp"
 
-namespace Unicorn::Xr::Commands
+namespace Kros::XrUi::Commands
 {
 	class InsertAtDelta :
 		public UseFeatureDelta<Widgets::Features::TextFeatureBase>

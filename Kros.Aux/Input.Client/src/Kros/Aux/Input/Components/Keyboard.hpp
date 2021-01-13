@@ -1,10 +1,10 @@
-#ifndef Unicorn_Xr_Input_Components_Keyboard_hpp
-#define Unicorn_Xr_Input_Components_Keyboard_hpp
+#ifndef Kros_Xr_Input_Components_Keyboard_hpp
+#define Kros_Xr_Input_Components_Keyboard_hpp
 
-#include "Unicorn/Aux/Input/Component.hpp"
+#include "Kros/Aux/Input/Component.hpp"
 
 //! \brief %Keyboard %Components.
-namespace Unicorn::Aux::Input::Components::Keyboard
+namespace Kros::Aux::Input::Components::Keyboard
 {
 	extern Component<void> A;	//!< Addresses alphabetic key labeled "A".
 	extern Component<void> B;	//!< Addresses alphabetic key labeled "B".

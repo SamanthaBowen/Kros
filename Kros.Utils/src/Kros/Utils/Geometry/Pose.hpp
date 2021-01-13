@@ -1,5 +1,5 @@
-#ifndef Unicorn_Utils_Geometry_Pose_hpp
-#define Unicorn_Utils_Geometry_Pose_hpp
+#ifndef Kros_Utils_Geometry_Pose_hpp
+#define Kros_Utils_Geometry_Pose_hpp
 
 #include <boost/qvm/mat.hpp>
 #include <boost/qvm/mat_operations.hpp>
@@ -23,10 +23,10 @@
 
 #include "BoostExtension/qvm_units.hpp"
 
-namespace Unicorn::Utils::Geometry
+namespace Kros::Utils::Geometry
 {
 	/*!
-		\ingroup Unicorn_Cpp_Utils
+		\ingroup Kros_Cpp_Utils
 		\brief Represents a position and orientation.
 
 		This uses the right-hand convention where positive X is rightwards, positive Y is upwards, and positive Z is backwards.

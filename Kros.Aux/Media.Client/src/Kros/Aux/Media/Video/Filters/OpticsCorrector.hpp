@@ -1,15 +1,15 @@
-#ifndef Unicorn_Aux_Media_Video_Filters_OpticsCorrector_hpp
-#define Unicorn_Aux_Media_Video_Filters_OpticsCorrector_hpp
+#ifndef Kros_Aux_Media_Video_Filters_OpticsCorrector_hpp
+#define Kros_Aux_Media_Video_Filters_OpticsCorrector_hpp
 
 #include <vector>
 #include <opencv2/core/mat.hpp>
 
-#include "Unicorn/Aux/Media/BufferPool.hpp"
-#include "Unicorn/Aux/Media/SimpleConverter.hpp"
-#include "Unicorn/Aux/Media/Video/Frame.hpp"
-#include "Unicorn/Aux/Media/Video/Optics/FrameOpticalState.hpp"
+#include "Kros/Aux/Media/BufferPool.hpp"
+#include "Kros/Aux/Media/SimpleConverter.hpp"
+#include "Kros/Aux/Media/Video/Frame.hpp"
+#include "Kros/Aux/Media/Video/Optics/FrameOpticalState.hpp"
 
-namespace Unicorn::Aux::Media::Video::Filters
+namespace Kros::Aux::Media::Video::Filters
 {
 	//! \brief Converts Frames to a FrameOpticalState without distortion.
 	class OpticsCorrector final :

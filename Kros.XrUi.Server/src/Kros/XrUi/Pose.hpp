@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Pose_hpp
-#define Unicorn_Xr_Pose_hpp
+#ifndef Kros_XrUi_Pose_hpp
+#define Kros_XrUi_Pose_hpp
 
-#include <Unicorn/Utils/Geometry/Pose.hpp>
+#include <Kros/Utils/Geometry/Pose.hpp>
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
-	using Pose = Unicorn::Utils::Geometry::Pose;
+	using Pose = Kros::Utils::Geometry::Pose;
 }
 
 #endif

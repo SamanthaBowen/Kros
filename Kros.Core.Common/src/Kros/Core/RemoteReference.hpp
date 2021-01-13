@@ -1,13 +1,13 @@
-#ifndef Unicorn_Core_RemoteReference_hpp
-#define Unicorn_Core_RemoteReference_hpp
+#ifndef Kros_Core_RemoteReference_hpp
+#define Kros_Core_RemoteReference_hpp
 
 #include <cstdint>
 #include <iomanip>
 
-#include <Unicorn/Utils/Hash/hash.hpp>
-#include <Unicorn/Utils/Text/utf.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {
@@ -78,9 +78,9 @@ namespace Core
 namespace std
 {
 	template<>
-	struct hash<Unicorn::Core::RemoteReference>
+	struct hash<Kros::Core::RemoteReference>
 	{
-		std::size_t operator()(const Unicorn::Core::RemoteReference &obj) const
+		std::size_t operator()(const Kros::Core::RemoteReference &obj) const
 		{
 			return obj.hash_code();
 		}

@@ -9,10 +9,10 @@ using namespace std;
 using namespace std::filesystem;
 using namespace boost::qvm;
 using namespace boost::units;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Geometry;
-using namespace Unicorn::Aux::Media::Video;
-using namespace Unicorn::Aux::Media::Video::Optics;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Geometry;
+using namespace Kros::Aux::Media::Video;
+using namespace Kros::Aux::Media::Video::Optics;
 
 FrameOpticalState FrameOpticalState::GetEmpty()
 {

@@ -6,20 +6,20 @@
 #include <opencv2/calib3d.hpp>
 #include <opencv2/imgproc.hpp>
 
-#include "Unicorn/Aux/Media/Video/IntraframeFormat.hpp"
-#include "Unicorn/Aux/Media/Video/PixelImageEncoding.hpp"
-#include "Unicorn/Aux/Media/Video/OpencvInterop.hpp"
+#include "Kros/Aux/Media/Video/IntraframeFormat.hpp"
+#include "Kros/Aux/Media/Video/PixelImageEncoding.hpp"
+#include "Kros/Aux/Media/Video/OpencvInterop.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Geometry;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Geometry;
 
-using namespace Unicorn::Aux::Media;
-using namespace Unicorn::Aux::Media::Video;
-using namespace Unicorn::Aux::Media::Video::Optics;
-using namespace Unicorn::Aux::Media::Video::Filters;
+using namespace Kros::Aux::Media;
+using namespace Kros::Aux::Media::Video;
+using namespace Kros::Aux::Media::Video::Optics;
+using namespace Kros::Aux::Media::Video::Filters;
 
 OpticsCorrector::OpticsCorrector(const Optics::FrameOpticalState &inputState, bool stereoRectifies) :
 	mInputState(inputState),
@@ -91,7 +91,7 @@ namespace
 		OpencvIntrinsic(const ViewOpticalState &intrinsic, const vec<size_t, 2> inResolution)
 		{
 			if (intrinsic.GetProjection() != Projection::Rectilinear)
-				throw logic_error("Internal Unicorn Error: No input projection besides Rectilinear is supported.");
+				throw logic_error("Internal Kros Error: No input projection besides Rectilinear is supported.");
 
 			const auto focalLengthInPixels = cwise_multiply(intrinsic.GetFocalLengthsBySensorSize(), inResolution);
 			const auto principalOffsetInPixels = cwise_multiply(intrinsic.GetPrincipalOffsetBySensorSize(), inResolution);

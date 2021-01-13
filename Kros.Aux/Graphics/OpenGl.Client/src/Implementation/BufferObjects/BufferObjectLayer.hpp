@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_BufferObjectLayer_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_BufferObjectLayer_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_BufferObjectLayer_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_BufferObjectLayer_hpp
 
 #include <memory>
 
@@ -13,13 +13,13 @@
 #include <GL/gl.h>
 #endif
 
-#include <Unicorn/Utils/array_view.hpp>
+#include <Kros/Utils/array_view.hpp>
 
 #include "BufferObject.hpp"
 #include <Implementation/BufferObjects/BufferObjectTarget.hpp>
 #include "BufferObjectTargetName.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

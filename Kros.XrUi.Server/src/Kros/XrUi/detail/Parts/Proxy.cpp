@@ -5,14 +5,14 @@
 #include <OgreSceneManager.h>
 #include <OgreSceneNode.h>
 
-#include "Unicorn/Xr/detail/Theme.hpp"
+#include "Kros/XrUi/detail/Theme.hpp"
 
 using namespace std;
 using namespace boost::qvm;
-using namespace Unicorn::Utils;
+using namespace Kros::Utils;
 
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail::Parts;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail::Parts;
 
 Proxy::Proxy() :
 	Proxy({ 1.0, 1.0, 1.0 })

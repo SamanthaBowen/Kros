@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_FramebufferTarget_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_FramebufferTarget_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_FramebufferTarget_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_FramebufferTarget_hpp
 
 #ifndef GL_GLEXT_PROTOTYPES
 #define GL_GLEXT_PROTOTYPES
@@ -9,14 +9,14 @@
 #include <GL/glcorearb.h>
 #endif
 
-#include <Unicorn/Utils/array_view.hpp>
+#include <Kros/Utils/array_view.hpp>
 
 #include "Framebuffer.hpp"
 #include "../Renderbuffers/Renderbuffer.hpp"
 #include "../Renderbuffers/RenderbufferTarget.hpp"
 #include "../Textures/Texture.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

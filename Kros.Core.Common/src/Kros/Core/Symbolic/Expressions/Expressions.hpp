@@ -1,6 +1,6 @@
-#ifndef Unicorn_Core_Symbolic_Expressions_Expressions_hpp
+#ifndef Kros_Core_Symbolic_Expressions_Expressions_hpp
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {
@@ -30,24 +30,24 @@ namespace Expressions
 #include "SymbolOf.hpp"
 #include "Throw.hpp"
 
-#ifndef Unicorn_Core_Symbolic_Expressions_Expressions_hpp
+#ifndef Kros_Core_Symbolic_Expressions_Expressions_hpp
 
 #if \
-	defined(Unicorn_Core_Symbolic_Expressions_Expression_hpp_1) && \
-	defined(Unicorn_Core_Symbolic_Expressions_Access_hpp_1) && \
-	defined(Unicorn_Core_Symbolic_Expressions_Apply_hpp_1) && \
-	defined(Unicorn_Core_Symbolic_Expressions_ExpressionOf_hpp_1) && \
-	defined(Unicorn_Core_Symbolic_Expressions_Invoke_hpp_1) && \
-	defined(Unicorn_Core_Symbolic_Expressions_Literal_hpp_1) && \
-	defined(Unicorn_Core_Symbolic_Expressions_Placeholder_hpp_1) && \
-	defined(Unicorn_Core_Symbolic_Expressions_Return_hpp_1) && \
-	defined(Unicorn_Core_Symbolic_Expressions_Root_hpp_1) && \
-	defined(Unicorn_Core_Symbolic_Expressions_SymbolOf_hpp_1) && \
-	defined(Unicorn_Core_Symbolic_Expressions_Free_hpp_1) && \
-	defined(Unicorn_Core_Symbolic_Expressions_Throw_hpp_1)
-#define Unicorn_Core_Symbolic_Expressions_Expressions_hpp
+	defined(Kros_Core_Symbolic_Expressions_Expression_hpp_1) && \
+	defined(Kros_Core_Symbolic_Expressions_Access_hpp_1) && \
+	defined(Kros_Core_Symbolic_Expressions_Apply_hpp_1) && \
+	defined(Kros_Core_Symbolic_Expressions_ExpressionOf_hpp_1) && \
+	defined(Kros_Core_Symbolic_Expressions_Invoke_hpp_1) && \
+	defined(Kros_Core_Symbolic_Expressions_Literal_hpp_1) && \
+	defined(Kros_Core_Symbolic_Expressions_Placeholder_hpp_1) && \
+	defined(Kros_Core_Symbolic_Expressions_Return_hpp_1) && \
+	defined(Kros_Core_Symbolic_Expressions_Root_hpp_1) && \
+	defined(Kros_Core_Symbolic_Expressions_SymbolOf_hpp_1) && \
+	defined(Kros_Core_Symbolic_Expressions_Free_hpp_1) && \
+	defined(Kros_Core_Symbolic_Expressions_Throw_hpp_1)
+#define Kros_Core_Symbolic_Expressions_Expressions_hpp
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {
@@ -132,6 +132,6 @@ namespace Expressions
 
 #endif // #if ...
 
-#endif // #ifndef Unicorn_Core_Symbolic_Expressions_Expressions_hpp
+#endif // #ifndef Kros_Core_Symbolic_Expressions_Expressions_hpp
 
-#endif // #ifndef Unicorn_Core_Symbolic_Expressions_Expressions_hpp
+#endif // #ifndef Kros_Core_Symbolic_Expressions_Expressions_hpp

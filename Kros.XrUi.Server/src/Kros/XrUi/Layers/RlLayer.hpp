@@ -1,16 +1,16 @@
-#ifndef Unicorn_Xr_Layers_RlLayer_hpp
-#define Unicorn_Xr_Layers_RlLayer_hpp
+#ifndef Kros_XrUi_Layers_RlLayer_hpp
+#define Kros_XrUi_Layers_RlLayer_hpp
 
 #include <mutex>
 
-#include <Unicorn/Aux/Media/SourcePin.hpp>
-#include <Unicorn/Aux/Media/Nodes/DynamicTee.hpp>
-#include <Unicorn/Aux/Media/Video/Filters/OpticsCorrector.hpp>
-#include <Unicorn/Aux/Media/Video/Optics/FrameOpticalState.hpp>
+#include <Kros/Aux/Media/SourcePin.hpp>
+#include <Kros/Aux/Media/Nodes/DynamicTee.hpp>
+#include <Kros/Aux/Media/Video/Filters/OpticsCorrector.hpp>
+#include <Kros/Aux/Media/Video/Optics/FrameOpticalState.hpp>
 
-#include "Unicorn/Xr/Layer.hpp"
+#include "Kros/XrUi/Layer.hpp"
 
-namespace Unicorn::Xr::Layers
+namespace Kros::XrUi::Layers
 {
 	//! \brief A real life (RL) Layer implemented using input video streams from real life cameras.
 	class RlLayer :

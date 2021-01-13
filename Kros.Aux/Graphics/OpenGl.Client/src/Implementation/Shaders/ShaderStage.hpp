@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_ShaderStage_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_ShaderStage_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_ShaderStage_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_ShaderStage_hpp
 
 #include <string>
 #include <vector>
@@ -12,7 +12,7 @@
 #include <GL/glcorearb.h>
 #endif
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

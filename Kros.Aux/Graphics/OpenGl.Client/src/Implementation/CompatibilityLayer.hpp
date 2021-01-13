@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_CompatibilityLayer_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_CompatibilityLayer_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_CompatibilityLayer_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_CompatibilityLayer_hpp
 
 #include <stack>
 
@@ -15,7 +15,7 @@
 
 #include <glm/glm.hpp>
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

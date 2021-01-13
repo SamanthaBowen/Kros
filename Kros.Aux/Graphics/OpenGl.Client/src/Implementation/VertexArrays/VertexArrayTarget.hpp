@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_VertexArrayTarget_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_VertexArrayTarget_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_VertexArrayTarget_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_VertexArrayTarget_hpp
 
 #include <string>
 #include <vector>
@@ -17,7 +17,7 @@
 #include "VertexArray.hpp"
 #include "../BufferObjects/BufferObject.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

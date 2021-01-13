@@ -1,14 +1,14 @@
-#ifndef Unicorn_Utils_Text_any_text_iterator_hpp
-#define Unicorn_Utils_Text_any_text_iterator_hpp
+#ifndef Kros_Utils_Text_any_text_iterator_hpp
+#define Kros_Utils_Text_any_text_iterator_hpp
 
 #include <type_traits>
 #include <utility>
 
-#include "Unicorn/Utils/Poly/poly_any.hpp"
+#include "Kros/Utils/Poly/poly_any.hpp"
 
 #include "segment_type.hpp"
 
-namespace Unicorn::Utils::Text
+namespace Kros::Utils::Text
 {
 	namespace detail
 	{
@@ -102,7 +102,7 @@ namespace Unicorn::Utils::Text
 #include "any_text.hpp"
 #include "detail/te_any_text_iterator_impl.hpp"
 
-namespace Unicorn::Utils::Text
+namespace Kros::Utils::Text
 {
 	template <typename TextIter, typename... Args>
 	inline

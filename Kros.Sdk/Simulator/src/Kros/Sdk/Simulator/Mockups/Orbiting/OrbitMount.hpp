@@ -1,24 +1,24 @@
-#ifndef Unicorn_Sdk_Simulator_Mockups_Orbiting_OrbitMount_hpp
-#define Unicorn_Sdk_Simulator_Mockups_Orbiting_OrbitMount_hpp
+#ifndef Kros_Sdk_Simulator_Mockups_Orbiting_OrbitMount_hpp
+#define Kros_Sdk_Simulator_Mockups_Orbiting_OrbitMount_hpp
 
 #include <vector>
 
-#include <Unicorn/Xr/MovableEntity.hpp>
+#include <Kros/XrUi/MovableEntity.hpp>
 
-namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
+namespace Kros::Sdk::Simulator::Mockups::Orbiting
 {
 	class Orbit;
 	class OrbitHandle;
 
 	//! \brief Place within the Orbit to mount an Entity.
 	class OrbitMount :
-		public Xr::MovableEntity
+		public XrUi::MovableEntity
 	{
 		friend Orbit;
 		friend OrbitHandle;
 
 		public:
-			OrbitMount(OrbitHandle *handle, boost::qvm::vec<Xr::Geometry::Length, 2> offset);
+			OrbitMount(OrbitHandle *handle, boost::qvm::vec<XrUi::Geometry::Length, 2> offset);
 			virtual ~OrbitMount();
 
 			void SetInnerEntity(Entity *innerEntity);
@@ -26,12 +26,12 @@ namespace Unicorn::Sdk::Simulator::Mockups::Orbiting
 			void SetInnerEntity(std::unique_ptr<Entity> innerEntity);
 		private:
 			OrbitHandle *mHandle;
-			boost::qvm::vec<Xr::Geometry::Length, 2> mOffset;
+			boost::qvm::vec<XrUi::Geometry::Length, 2> mOffset;
 			boost::signals2::scoped_connection mHandlePoseInParentChangedConnection;
 
 			Entity *mInner;
 
-			virtual void HandleParentChanged(Xr::Entity *oldParent, Xr::Entity *newParent) override final;
+			virtual void HandleParentChanged(XrUi::Entity *oldParent, XrUi::Entity *newParent) override final;
 			void UpdatePose();
 	};
 

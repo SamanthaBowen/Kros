@@ -1,10 +1,10 @@
-#ifndef Unicorn_Aux_X11_detail_AnyData
-#define Unicorn_Aux_X11_detail_AnyData
+#ifndef Kros_Aux_X11_detail_AnyData
+#define Kros_Aux_X11_detail_AnyData
 
 #include <variant>
 #include <vector>
 
-namespace Unicorn::Aux::X11::detail
+namespace Kros::Aux::X11::detail
 {
 	class AnyData
 	{

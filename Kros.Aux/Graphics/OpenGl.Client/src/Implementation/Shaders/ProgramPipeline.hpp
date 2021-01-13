@@ -1,12 +1,12 @@
-#ifndef Unicorn_Aux_Graphics_OpenGl_Implementation_ProgramPipeline_hpp
-#define Unicorn_Aux_Graphics_OpenGl_Implementation_ProgramPipeline_hpp
+#ifndef Kros_Aux_Graphics_OpenGl_Implementation_ProgramPipeline_hpp
+#define Kros_Aux_Graphics_OpenGl_Implementation_ProgramPipeline_hpp
 
 #include <string>
 
 #include "Program.hpp"
 #include "../IdentifiedObject.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

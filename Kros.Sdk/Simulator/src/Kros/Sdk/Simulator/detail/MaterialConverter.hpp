@@ -1,17 +1,17 @@
-#ifndef Unicorn_Sdk_Simulator_detail_MaterialConverter_hpp
-#define Unicorn_Sdk_Simulator_detail_MaterialConverter_hpp
+#ifndef Kros_Sdk_Simulator_detail_MaterialConverter_hpp
+#define Kros_Sdk_Simulator_detail_MaterialConverter_hpp
 
 #include <OgreMaterial.h>
 
-#include <Unicorn/Xr/Styling/SolidColorMaterial.hpp>
-#include <Unicorn/Xr/Styling/PhongMaterial.hpp>
+#include <Kros/XrUi/Styling/SolidColorMaterial.hpp>
+#include <Kros/XrUi/Styling/PhongMaterial.hpp>
 
-namespace Unicorn::Sdk::Simulator::detail
+namespace Kros::Sdk::Simulator::detail
 {
 	namespace MaterialConverter
 	{
-		std::shared_ptr<Ogre::Material> GetMaterial(const Xr::Styling::SolidColorMaterial &material);
-		std::shared_ptr<Ogre::Material> GetMaterial(const Xr::Styling::PhongMaterial &material);
+		std::shared_ptr<Ogre::Material> GetMaterial(const XrUi::Styling::SolidColorMaterial &material);
+		std::shared_ptr<Ogre::Material> GetMaterial(const XrUi::Styling::PhongMaterial &material);
 	}
 }
 

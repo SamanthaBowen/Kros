@@ -1,12 +1,12 @@
-#ifndef Unicorn_Utils_Text_Concepts_text_iterator_hpp
-#define Unicorn_Utils_Text_Concepts_text_iterator_hpp
+#ifndef Kros_Utils_Text_Concepts_text_iterator_hpp
+#define Kros_Utils_Text_Concepts_text_iterator_hpp
 
 #include <boost/type_erasure/concept_interface.hpp>
 #include <boost/type_erasure/operators.hpp>
 
-#include "Unicorn/Utils/Text/segment_type.hpp"
+#include "Kros/Utils/Text/segment_type.hpp"
 
-namespace Unicorn::Utils::Text::Concepts
+namespace Kros::Utils::Text::Concepts
 {
 	template <typename Text>
 	struct text;
@@ -80,79 +80,79 @@ namespace Unicorn::Utils::Text::Concepts
 namespace boost::type_erasure
 {
 	template <typename TextIter, typename Base>
-	struct concept_interface<Unicorn::Utils::Text::Concepts::has_get_codepoint<TextIter>, Base, TextIter> :
+	struct concept_interface<Kros::Utils::Text::Concepts::has_get_codepoint<TextIter>, Base, TextIter> :
 		Base
 	{
 		char32_t get_codepoint() const
 		{
-			return call(Unicorn::Utils::Text::Concepts::has_get_codepoint<TextIter>(), *this);
+			return call(Kros::Utils::Text::Concepts::has_get_codepoint<TextIter>(), *this);
 		}
 	};
 
 	template <typename TextIter, typename Text, typename Base>
-	struct concept_interface<Unicorn::Utils::Text::Concepts::has_get_character<TextIter, Text>, Base, TextIter> :
+	struct concept_interface<Kros::Utils::Text::Concepts::has_get_character<TextIter, Text>, Base, TextIter> :
 		Base
 	{
 		typename as_param<Base, Text>::type get_character() const;
 	};
 
 	template <typename TextIter, typename Base>
-	struct concept_interface<Unicorn::Utils::Text::Concepts::has_offset<TextIter>, Base, TextIter> :
+	struct concept_interface<Kros::Utils::Text::Concepts::has_offset<TextIter>, Base, TextIter> :
 		Base
 	{
-		typename as_param<Base, TextIter>::type offset(Unicorn::Utils::Text::segment_type segmentType, size_t amount)
+		typename as_param<Base, TextIter>::type offset(Kros::Utils::Text::segment_type segmentType, size_t amount)
 		{
-			return call(Unicorn::Utils::Text::Concepts::has_offset<TextIter>(), *this, segmentType, amount);
+			return call(Kros::Utils::Text::Concepts::has_offset<TextIter>(), *this, segmentType, amount);
 		}
 	};
 
 	template <typename TextIter, typename Base>
-	struct concept_interface<Unicorn::Utils::Text::Concepts::has_get_codeunit_index<TextIter>, Base, TextIter> :
+	struct concept_interface<Kros::Utils::Text::Concepts::has_get_codeunit_index<TextIter>, Base, TextIter> :
 		Base
 	{
 		size_t get_codeunit_index() const
 		{
-			return call(Unicorn::Utils::Text::Concepts::has_get_codeunit_index<TextIter>(), *this);
+			return call(Kros::Utils::Text::Concepts::has_get_codeunit_index<TextIter>(), *this);
 		}
 	};
 
 	template <typename TextIter, typename Base>
-	struct concept_interface<Unicorn::Utils::Text::Concepts::has_get_codepoint_index<TextIter>, Base, TextIter> :
+	struct concept_interface<Kros::Utils::Text::Concepts::has_get_codepoint_index<TextIter>, Base, TextIter> :
 		Base
 	{
 		size_t get_codepoint_index() const
 		{
-			return call(Unicorn::Utils::Text::Concepts::has_get_codepoint_index<TextIter>(), *this);
+			return call(Kros::Utils::Text::Concepts::has_get_codepoint_index<TextIter>(), *this);
 		}
 	};
 
 	template <typename TextIter, typename Base>
-	struct concept_interface<Unicorn::Utils::Text::Concepts::has_get_character_index<TextIter>, Base, TextIter> :
+	struct concept_interface<Kros::Utils::Text::Concepts::has_get_character_index<TextIter>, Base, TextIter> :
 		Base
 	{
 		size_t get_character_index() const
 		{
-			return call(Unicorn::Utils::Text::Concepts::has_get_character_index<TextIter>(), *this);
+			return call(Kros::Utils::Text::Concepts::has_get_character_index<TextIter>(), *this);
 		}
 	};
 
 	template <typename TextIter, typename Base>
-	struct concept_interface<Unicorn::Utils::Text::Concepts::has_get_line_index<TextIter>, Base, TextIter> :
+	struct concept_interface<Kros::Utils::Text::Concepts::has_get_line_index<TextIter>, Base, TextIter> :
 		Base
 	{
 		size_t get_line_index() const
 		{
-			return call(Unicorn::Utils::Text::Concepts::has_get_line_index<TextIter>(), *this);
+			return call(Kros::Utils::Text::Concepts::has_get_line_index<TextIter>(), *this);
 		}
 	};
 
 	template <typename TextIter, typename Base>
-	struct concept_interface<Unicorn::Utils::Text::Concepts::has_get_linechar_index<TextIter>, Base, TextIter> :
+	struct concept_interface<Kros::Utils::Text::Concepts::has_get_linechar_index<TextIter>, Base, TextIter> :
 		Base
 	{
 		size_t get_linechar_index() const
 		{
-			return call(Unicorn::Utils::Text::Concepts::has_get_linechar_index<TextIter>(), *this);
+			return call(Kros::Utils::Text::Concepts::has_get_linechar_index<TextIter>(), *this);
 		}
 	};
 }
@@ -160,17 +160,17 @@ namespace boost::type_erasure
 #include "text.hpp"
 
 template <typename TextIter, typename Text>
-Text Unicorn::Utils::Text::Concepts::has_get_character<TextIter, Text>::apply(const TextIter &iter)
+Text Kros::Utils::Text::Concepts::has_get_character<TextIter, Text>::apply(const TextIter &iter)
 {
 	return iter.get_character();
 }
 
 template <typename TextIter, typename Text, typename Base>
 typename boost::type_erasure::as_param<Base, Text>::type
-boost::type_erasure::concept_interface<Unicorn::Utils::Text::Concepts::has_get_character<TextIter, Text>, Base, TextIter>::
+boost::type_erasure::concept_interface<Kros::Utils::Text::Concepts::has_get_character<TextIter, Text>, Base, TextIter>::
 	get_character() const
 {
-	return boost::type_erasure::call(Unicorn::Utils::Text::Concepts::has_get_character<TextIter, Text>(), *this);
+	return boost::type_erasure::call(Kros::Utils::Text::Concepts::has_get_character<TextIter, Text>(), *this);
 }
 
 #endif

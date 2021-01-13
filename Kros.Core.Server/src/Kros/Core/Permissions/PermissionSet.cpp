@@ -1,7 +1,7 @@
 #include "PermissionSet.hpp"
 
 using namespace std;
-using namespace Unicorn::Core::Permissions;
+using namespace Kros::Core::Permissions;
 
 PermissionSet::PermissionSet(const PermissionSet *superset) :
 	mSuperset(superset)

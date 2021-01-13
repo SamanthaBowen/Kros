@@ -1,11 +1,11 @@
-#ifndef Unicorn_Xr_Widgets_Containers_BookContainer_hpp
-#define Unicorn_Xr_Widgets_Containers_BookContainer_hpp
+#ifndef Kros_XrUi_Widgets_Containers_BookContainer_hpp
+#define Kros_XrUi_Widgets_Containers_BookContainer_hpp
 
 #include "Container.hpp"
 
-#include "Unicorn/Xr/Styling/DirectionSpec.hpp"
+#include "Kros/XrUi/Styling/DirectionSpec.hpp"
 
-namespace Unicorn::Xr::Widgets::Containers
+namespace Kros::XrUi::Widgets::Containers
 {
 	//! \brief Container that presents its Widgets like pages of a book.
 	class BookContainer :

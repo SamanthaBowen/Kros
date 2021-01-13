@@ -3,8 +3,8 @@
 #include "detail/ComponentImpl.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Aux::Input;
+using namespace Kros::Utils;
+using namespace Kros::Aux::Input;
 
 Component<void>::Component(const detail::ComponentImpl *impl) :
 	mImpl(impl)

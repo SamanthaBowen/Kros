@@ -1,15 +1,15 @@
-#ifndef Unicorn_Xr_Widgets_Containers_Container_hpp
-#define Unicorn_Xr_Widgets_Containers_Container_hpp
+#ifndef Kros_XrUi_Widgets_Containers_Container_hpp
+#define Kros_XrUi_Widgets_Containers_Container_hpp
 
 #include <optional>
 #include <unordered_map>
 
 #include <boost/range/adaptor/map.hpp>
 
-#include "Unicorn/Xr/Sources/WrapperSource.hpp"
-#include "Unicorn/Xr/Widgets/Widget.hpp"
+#include "Kros/XrUi/Sources/WrapperSource.hpp"
+#include "Kros/XrUi/Widgets/Widget.hpp"
 
-namespace Unicorn::Xr::Widgets
+namespace Kros::XrUi::Widgets
 {
 	class Compartment;
 
@@ -189,6 +189,6 @@ namespace Unicorn::Xr::Widgets
 	}
 }
 
-#include "Unicorn/Xr/Widgets/Compartment.hpp"
+#include "Kros/XrUi/Widgets/Compartment.hpp"
 
 #endif

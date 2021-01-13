@@ -1,9 +1,9 @@
-#ifndef Unicorn_Xr_detail_Fonts_Rectangle_hpp
-#define Unicorn_Xr_detail_Fonts_Rectangle_hpp
+#ifndef Kros_XrUi_detail_Fonts_Rectangle_hpp
+#define Kros_XrUi_detail_Fonts_Rectangle_hpp
 
 #include <boost/qvm/vec.hpp>
 
-namespace Unicorn::Xr::detail::Fonts
+namespace Kros::XrUi::detail::Fonts
 {
 	template <typename T>
 	struct Rectangle

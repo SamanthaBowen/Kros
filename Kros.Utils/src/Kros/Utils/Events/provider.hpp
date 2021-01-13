@@ -1,9 +1,9 @@
-#ifndef Unicorn_Utils_Events_provider_hpp
-#define Unicorn_Utils_Events_provider_hpp
+#ifndef Kros_Utils_Events_provider_hpp
+#define Kros_Utils_Events_provider_hpp
 
 #include "event.hpp"
 
-namespace Unicorn::Utils::Events
+namespace Kros::Utils::Events
 {
 	template <typename F>
 	class provider;

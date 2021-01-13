@@ -1,12 +1,12 @@
-#ifndef Unicorn_Aux_Media_Video_MacropixelImageEncoding_hpp
-#define Unicorn_Aux_Media_Video_MacropixelImageEncoding_hpp
+#ifndef Kros_Aux_Media_Video_MacropixelImageEncoding_hpp
+#define Kros_Aux_Media_Video_MacropixelImageEncoding_hpp
 
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 
 #include "ImageEncoding.hpp"
 
-namespace Unicorn::Aux::Media::Video
+namespace Kros::Aux::Media::Video
 {
 	//! \brief An encoding scheme for Images where pixels or contigious groups of pixels (called macropixels) are encoded independently.
 	enum class MacropixelImageEncoding

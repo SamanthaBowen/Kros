@@ -1,9 +1,9 @@
-#ifndef Unicorn_Aux_X11_Resource_hpp
-#define Unicorn_Aux_X11_Resource_hpp
+#ifndef Kros_Aux_X11_Resource_hpp
+#define Kros_Aux_X11_Resource_hpp
 
-#include "Unicorn/Aux/X11/IdentifiedObject.hpp"
+#include "Kros/Aux/X11/IdentifiedObject.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Aux
 {

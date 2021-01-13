@@ -1,27 +1,27 @@
 #include "HandGestureController.hpp"
 
-#include <Unicorn/Xr/Gestures/Pointing.hpp>
-#include <Unicorn/Xr/Gestures/Touch.hpp>
-#include <Unicorn/Xr/Gestures/Grab.hpp>
-#include <Unicorn/Xr/Gestures/Push.hpp>
-#include <Unicorn/Xr/Reference/Metric.hpp>
-#include <Unicorn/Xr/Styling/SolidColorMaterial.hpp>
+#include <Kros/XrUi/Gestures/Pointing.hpp>
+#include <Kros/XrUi/Gestures/Touch.hpp>
+#include <Kros/XrUi/Gestures/Grab.hpp>
+#include <Kros/XrUi/Gestures/Push.hpp>
+#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Styling/SolidColorMaterial.hpp>
 
 using namespace std;
 using namespace boost::qvm;
 
-using namespace Unicorn::Utils::Geometry;
-using namespace Unicorn::Xr;
-using namespace Unicorn::Xr::detail;
-using namespace Unicorn::Xr::detail::Parts;
-using namespace Unicorn::Xr::Geometry;
-using namespace Unicorn::Xr::Gestures;
-using namespace Unicorn::Xr::Input::Skeletons;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Xr::Styling;
+using namespace Kros::Utils::Geometry;
+using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::detail::Parts;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Input::Skeletons;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Styling;
 
-using namespace Unicorn::Sdk::Simulator::Viewers::detail;
+using namespace Kros::Sdk::Simulator::Viewers::detail;
 
 namespace
 {
@@ -106,7 +106,7 @@ HandGestureController::HandGestureController(Viewer *viewer, const Skeleton *ske
 {
 }
 
-void HandGestureController::InjectInto(Xr::Root *root)
+void HandGestureController::InjectInto(XrUi::Root *root)
 {
 	InjectInto(root, mSkeleton->LeftArm.Hand, mLeftHand);
 	InjectInto(root, mSkeleton->RightArm.Hand, mRightHand);

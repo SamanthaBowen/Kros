@@ -1,5 +1,5 @@
-#ifndef Unicorn_Aux_X11_LowProtocol_RawResponse_hpp
-#define Unicorn_Aux_X11_LowProtocol_RawResponse_hpp
+#ifndef Kros_Aux_X11_LowProtocol_RawResponse_hpp
+#define Kros_Aux_X11_LowProtocol_RawResponse_hpp
 
 #include <variant>
 
@@ -7,7 +7,7 @@
 #include "RawError.hpp"
 #include "RawEvent.hpp"
 
-namespace Unicorn::Aux::X11::LowProtocol
+namespace Kros::Aux::X11::LowProtocol
 {
 	using RawResponse =
 		std::variant

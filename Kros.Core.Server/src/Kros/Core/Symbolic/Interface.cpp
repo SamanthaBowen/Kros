@@ -1,11 +1,11 @@
-#include "Unicorn/Core/Symbolic/Interface.hpp"
+#include "Kros/Core/Symbolic/Interface.hpp"
 
 using namespace std;
-using namespace Unicorn::Utils;
-using namespace Unicorn::Utils::Text;
+using namespace Kros::Utils;
+using namespace Kros::Utils::Text;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::Symbolic;
+using namespace Kros::Core;
+using namespace Kros::Core::Symbolic;
 
 uint32_t Interface::CreateSymbol(uint32_t supersymbolIndex, Utils::Text::utf8 &&name)
 {
@@ -14,7 +14,7 @@ uint32_t Interface::CreateSymbol(uint32_t supersymbolIndex, Utils::Text::utf8 &&
 	if (mExporting)
 		halfIndex = mMasterList.size();
 	else
-		throw std::logic_error("Internal Unicorn Error: All Interfaces should be exported within the Core Server.");
+		throw std::logic_error("Internal Kros Error: All Interfaces should be exported within the Core Server.");
 
 	if (MaxHalfIndex < halfIndex)
 		throw out_of_range("Interfaces can only have a maximum of uint32.MaxValue - 1 Symbols, including itself.");

@@ -2,8 +2,8 @@
 
 #include <limits>
 
-#include "Unicorn/Xr/Reference/Metric.hpp"
-#include "Unicorn/Sdk/Simulator/Reference/Colors.hpp"
+#include "Kros/XrUi/Reference/Metric.hpp"
+#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 
 #include "Station.hpp"
 
@@ -11,11 +11,11 @@ using namespace std;
 using namespace std::placeholders;
 using namespace boost::qvm;
 using namespace boost::units;
-using namespace Unicorn::Utils::Geometry;
-using namespace Unicorn::Xr::Reference;
-using namespace Unicorn::Sdk::Simulator;
-using namespace Unicorn::Sdk::Simulator::Mockups;
-using namespace Unicorn::Sdk::Simulator::Reference;
+using namespace Kros::Utils::Geometry;
+using namespace Kros::XrUi::Reference;
+using namespace Kros::Sdk::Simulator;
+using namespace Kros::Sdk::Simulator::Mockups;
+using namespace Kros::Sdk::Simulator::Reference;
 
 RlMarker::RlMarker(Station *station, shared_ptr<const RlPoint> point) :
 	MinimalWindow("RL Marker", Black),
@@ -103,7 +103,7 @@ void RlMarker::UpdatePose()
 			pointDirection = *point/pointDepth;
 		}
 		else
-			throw logic_error("Internal Unicorn Error: Unexpected variant value.");
+			throw logic_error("Internal Kros Error: Unexpected variant value.");
 
 		const auto stationRadius = mStationOrbit ? mStationOrbit->GetRadius() : 0.5*m;
 		//const auto maximumDepth = GetIsBeingPointedAt() ? stationRadius : stationRadius + 0.5*m;

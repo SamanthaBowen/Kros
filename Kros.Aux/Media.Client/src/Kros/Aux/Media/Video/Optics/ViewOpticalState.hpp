@@ -1,17 +1,17 @@
-#ifndef Unicorn_Aux_Media_Video_Optics_ViewOpticalState_hpp
-#define Unicorn_Aux_Media_Video_Optics_ViewOpticalState_hpp
+#ifndef Kros_Aux_Media_Video_Optics_ViewOpticalState_hpp
+#define Kros_Aux_Media_Video_Optics_ViewOpticalState_hpp
 
 #include <filesystem>
 #include <optional>
 #include <boost/qvm/vec.hpp>
 #include <boost/units/systems/si/length.hpp>
-#include <Unicorn/Utils/Geometry/Fov.hpp>
-#include <Unicorn/Utils/Geometry/Ray.hpp>
+#include <Kros/Utils/Geometry/Fov.hpp>
+#include <Kros/Utils/Geometry/Ray.hpp>
 
 #include "Projection.hpp"
 #include "LensDistortion.hpp"
 
-namespace Unicorn::Aux::Media::Video::Optics
+namespace Kros::Aux::Media::Video::Optics
 {
 	// TODO: Rename to ViewIntrinsicOpticState?
 	//! \brief Represents the intrinsic optical state of the OpticalView.

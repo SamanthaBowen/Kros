@@ -1,12 +1,12 @@
 #include "Runtime.hpp"
 
-#include "Unicorn/Core/Symbolic/Common/Standard.hpp"
+#include "Kros/Core/Symbolic/Common/Standard.hpp"
 
 using namespace std;
 
-using namespace Unicorn::Core;
-using namespace Unicorn::Core::Symbolic;
-using namespace Unicorn::Core::Symbolic::detail;
+using namespace Kros::Core;
+using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::Symbolic::detail;
 
 Runtime::Runtime() :
 	mDomain(nullptr)

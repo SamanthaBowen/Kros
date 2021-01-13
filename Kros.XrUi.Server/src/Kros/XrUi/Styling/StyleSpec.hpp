@@ -1,18 +1,18 @@
-#ifndef Unicorn_Xr_Styling_StyleSpec_hpp
-#define Unicorn_Xr_Styling_StyleSpec_hpp
+#ifndef Kros_XrUi_Styling_StyleSpec_hpp
+#define Kros_XrUi_Styling_StyleSpec_hpp
 
-#include <Unicorn/Utils/Pointers/value_ptr.hpp>
+#include <Kros/Utils/Pointers/value_ptr.hpp>
 
 #include "Style.hpp"
 #include "StyleTag.hpp"
 #include "Stylesheet.hpp"
 
-namespace Unicorn::Xr
+namespace Kros::XrUi
 {
 	class StylableEntity;
 }
 
-namespace Unicorn::Xr::Styling
+namespace Kros::XrUi::Styling
 {
 	//! \brief Specification of a StylableEntity's Style.
 	class StyleSpec

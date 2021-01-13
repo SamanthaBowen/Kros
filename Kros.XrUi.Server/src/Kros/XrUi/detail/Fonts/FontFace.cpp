@@ -5,8 +5,8 @@
 
 using namespace std;
 using namespace boost::qvm;
-using namespace Unicorn::Aux::Fonts;
-using namespace Unicorn::Xr::detail::Fonts;
+using namespace Kros::Aux::Fonts;
+using namespace Kros::XrUi::detail::Fonts;
 
 struct FreeTypeLibrary
 {

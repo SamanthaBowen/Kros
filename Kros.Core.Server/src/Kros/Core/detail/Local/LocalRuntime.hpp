@@ -1,11 +1,11 @@
-#ifndef Unicorn_Core_detail_Local_LocalRuntime_hpp
-#define Unicorn_Core_detail_Local_LocalRuntime_hpp
+#ifndef Kros_Core_detail_Local_LocalRuntime_hpp
+#define Kros_Core_detail_Local_LocalRuntime_hpp
 
 #include <config.hpp>
 
-#include "Unicorn/Core/Runtime.hpp"
+#include "Kros/Core/Runtime.hpp"
 
-namespace Unicorn
+namespace Kros
 {
 namespace Core
 {

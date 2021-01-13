@@ -1,16 +1,16 @@
-#ifndef Unicorn_Xr_Input_VirtualKeyboard
-#define Unicorn_Xr_Input_VirtualKeyboard
+#ifndef Kros_XrUi_Input_VirtualKeyboard
+#define Kros_XrUi_Input_VirtualKeyboard
 
 #include <unordered_map>
 #include <list>
-#include <Unicorn/Aux/Input/Component.hpp>
+#include <Kros/Aux/Input/Component.hpp>
 
 #include "SimpleKeyboard.hpp"
 
-#include "Unicorn/Xr/Widgets/WrapperWidget.hpp"
-#include "Unicorn/Xr/Widgets/Containers/LinearContainer.hpp"
+#include "Kros/XrUi/Widgets/WrapperWidget.hpp"
+#include "Kros/XrUi/Widgets/Containers/LinearContainer.hpp"
 
-namespace Unicorn::Xr::Input
+namespace Kros::XrUi::Input
 {
 	namespace detail
 	{

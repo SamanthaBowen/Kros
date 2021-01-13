@@ -1,5 +1,5 @@
-#ifndef Unicorn_Sdk_Simulator_CameraInfo_hpp
-#define Unicorn_Sdk_Simulator_CameraInfo_hpp
+#ifndef Kros_Sdk_Simulator_CameraInfo_hpp
+#define Kros_Sdk_Simulator_CameraInfo_hpp
 
 #include <filesystem>
 #include <vector>
@@ -10,14 +10,14 @@
 #include <boost/units/systems/si/length.hpp>
 #include <boost/units/systems/si/plane_angle.hpp>
 
-#include <Unicorn/Utils/Text/utf.hpp>
-#include <Unicorn/Aux/Media/SourcePin.hpp>
+#include <Kros/Utils/Text/utf.hpp>
+#include <Kros/Aux/Media/SourcePin.hpp>
 
 #include <opencv2/core.hpp>
 
 #include "CameraProfile.hpp"
 
-namespace Unicorn::Sdk::Simulator
+namespace Kros::Sdk::Simulator
 {
 	namespace Viewers
 	{

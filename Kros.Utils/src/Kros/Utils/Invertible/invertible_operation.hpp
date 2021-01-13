@@ -1,11 +1,11 @@
-#ifndef Unicorn_Utils_Invertible_invertible_operation_hpp
-#define Unicorn_Utils_Invertible_invertible_operation_hpp
+#ifndef Kros_Utils_Invertible_invertible_operation_hpp
+#define Kros_Utils_Invertible_invertible_operation_hpp
 
 #include <functional>
 
 #include "inverse.hpp"
 
-namespace Unicorn::Utils
+namespace Kros::Utils
 {
 	/*
 		HACK: Name lookup in invertible_operation's constructor insists on looking at member functions because of inverse(), so we'll have

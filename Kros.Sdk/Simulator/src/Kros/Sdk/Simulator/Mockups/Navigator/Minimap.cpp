@@ -49,8 +49,8 @@ Minimap::Minimap(const shared_ptr<Measurer> &measurer, bool centeredOnYou) :
 	mMap = AddChildUnowned(make_unique<Map>());
 
 	// 38/cm is a metric approximation of 96/in.
-	//auto picture = make_shared<Graphics::detail::FreeImagePicture>("data/Kros-Minimap-Test.png");
-	auto picture = make_shared<Graphics::detail::OpencvPicture>("data/Kros-Minimap-Test.png", 38.0/cm);\
+	//auto picture = make_shared<Graphics::detail::FreeImagePicture>("data/Minimap-Test.png");
+	auto picture = make_shared<Graphics::detail::OpencvPicture>("data/Minimap-Test.png", 38.0/cm);\
 
 	mPictureView = mMap->AddChildUnowned(make_unique<PictureView>(picture));
 	mPictureView->SetUpscaleMode(PictureView::ScaleMode::Fill);

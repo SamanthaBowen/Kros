@@ -293,7 +293,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	*/
 
 	/*
-	auto picture = make_shared<Graphics::detail::OpencvPicture>("data/Kros-Minimap-Test.png", 38.0/cm);
+	auto picture = make_shared<Graphics::detail::OpencvPicture>("data/Minimap-Test.png", 38.0/cm);
 	auto pictureView = superspace->AddWidget(make_shared<PictureView>(picture), FreeformContainer::SizeMode::Manual);
 	pictureView->SetUpscaleMode(PictureView::ScaleMode::Fill);
 	pictureView->SetPose({ -0.4*m, 20*cm, -0.5*m }, roty_quat(quarter_tau*(0.75)));

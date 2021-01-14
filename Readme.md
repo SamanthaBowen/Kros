@@ -137,4 +137,6 @@ Finally, when you're ready to run the Simulator, your current directory needs to
 * `Kros.Utils.Test`: C++ Utility library Test program.
 * `Kros.XrUi.Server`: XR UI Server library
 
-## [Copyright](Copyright)
+## Copyright
+
+See [`Copyright.md`](Copyright.md) for information.

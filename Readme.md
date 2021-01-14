@@ -1,0 +1,140 @@
+# Kros
+
+This repository is for the development of the Kros operating system.
+
+Kros is an operating system and operating system interface primarily for portable wearable computers with a virtual reality and augmented reality user interface.
+
+## Subprojects
+
+Please note that these descriptions are for what they should be and not what they are. Functionality and usage is not guaranteed.
+
+* Kros Services: services with a Server application and Client libraries
+	* `Kros.Core`: the microkernel-style Core service
+	* `Kros.Aux`: Auxiliary services, a set of common non-microkernel services and macrokernel interfaces
+		* `Clipboards`: provides copy and paste functionality
+		* `Editing`: provides undo and redo functionality
+		* `Fonts`: provides access to fonts
+		* `Geolocation`: provides geolocation tracking
+		* `Graphics`: Graphics services
+			* `Colors`: provides display color profile functionality
+			* `OpenGl`: OpenGL API implementation
+		* `Input`: provides input devices and methods
+		* `Media`: handles multimedia streams
+		* `X11`: emulated X11 for compatability with traditional desktop software
+	* `Kros.XrUi`: XR UI service, the XR (eXtended Reality) user interface service
+* `Kros.Sdk`: SDK (Software Development Kit), software development tools for Kros
+	* `Simulator`: Simulator of Kros environment
+* Internal Tools: for use by developers of this project
+	* `RemoteSkeletonServer`: Remote Skeleton tracking Server, for use as hand tracking input.
+	* `Viejo`: A currently unused C++ wrapper for the Mono runtime embedding library.
+
+## Current Status
+
+| Subproject                           | Status                                                                    |
+| ------------------------------------ | ------------------------------------------------------------------------- |
+| `Kros.Sdk.Simulator`                 | Works as proof-of-concept, but requires assets not in the repository.     |
+| `Kros.XrUi.Server`                   | Incomplete, but used as a library by Simulator                            |
+| `Kros.Aux.Clipboards.Server`         | Incomplete, but used as a library by Simulator                            |
+| `Kros.Aux.Editing.Server`            | Incomplete                                                                |
+| `Kros.Aux.Fonts.Client`              | Incomplete, but used by Simulator                                         |
+| `Kros.Aux.Geolocation.Server`        | Incomplete, but used as a library by Simulator                            |
+| `Kros.Aux.Graphics.Colors.Client`    | Incomplete, but used as a library by Simulator                            |
+| `Kros.Aux.Graphics.OpenGl.Client`    | Practically useless, but worked as proof-of-concept for projection hacks. |
+| `Kros.Input.Client`                  | Incomplete, but used by Simulator.                                        |
+| `Kros.Media.Client`                  | Incomplete, but used by Simulator.                                        |
+| `Kros.X11.Server`                    | Practically useless.                                                      |
+| `Kros.Core`                          | Practically useless.                                                      |
+| `Kros.Utils`                         | Useful throughout the whole project.                                      |
+| Internal Tool `RemoteSkeletonServer` | Works                                                                     |
+| Internal Tool `Viejo`                | Seems to work, but not currently used.                                    |
+
+## Trying Out the Simulator
+
+These instructions assume that:
+
+* you have sufficient knowledge of Linux and software development so you can fill any gaps in these instructions.
+* that you have access to the asset and configuration files that are outside of this repository.
+
+### On Ubuntu (including on NVIDIA Jetson)
+
+If you don't have `git` already, you will need to install that with `sudo apt install git`.
+
+First, go ahead and install everything you will need to build and run the Simulator. This includes:
+
+* for building
+	* `cmake`
+	* `ninja-build` (may not be necessary, but `make` is untested)
+	* `clang` (possibly avoidable by editing toolchain file, but `gcc` is untested)
+* for compiling and running
+	* `libatlas-base-dev`
+	* `libfreetype-dev`
+	* `libharfbuzz-dev`
+	* `liblcms2-dev`
+	* `libssl-dev`
+	* `libv4l-dev`
+	* `libxaw7-dev`
+	* `libxrandr-dev`
+	* `qt5-default` (possibly just `qtbase5-dev` instead, but that is untested)
+
+You can install all that with `sudo apt install [packages]` with "`[packages]`" replaced with the package names. However, there may be a few more packages you need like the package for OpenCL header files.
+
+Next, clone the repository. Due to the heavy use of Git submodules, you should clone it recursively.
+
+`git clone --recursive git@bitbucket.org:SamBowen/kros.git Kros`
+
+You can technically put your build directory anywhere, but for a Release build using Ninja, you should set it up the following way.
+
+```
+cd Kros # (or wherever the cloned repository is)
+cd build
+mkdir Ninja-Release
+cd Ninja-Release
+cmake -DCMAKE_BUILD_TYPE=Release -GNinja ../..
+```
+
+In that directory, once you're ready to wait a while, compile with `ninja`.
+
+When it's succesfully compile, you still need to do some fixes:
+
+* copy the missing asset and configuration files.
+* change directory back to the root of the repository and then to `Kros.Sdk/Simulator` and do `ln -s ../../external` to create a symbolic link to the external libraries folder.
+* (possibly) patch the `Kros.Sdk.Simulator` executable to convert the `RUNPATH` property to a `RPATH` property.
+
+Finally, when you're ready to run the Simulator, your current directory needs to be `Kros/Kros.Sdk/Simulator`. From there, do `../../build/Ninja-Release/Kros.Sdk/Simulator/Kros.Sdk.Simulator` to run the executable. You can run it with `--help` to get some information about the options it accepts, but it will help a lot to read the source code.
+
+## Repository Structure
+
+* `build/utils`: Build utilities and output
+	* `utils`: Utilities, including tools and scripts.
+* `doc`: Documentation
+	* `doxygen`: additional Doxygen documentation comment files
+* `external`: External projects, including build information and some Git submodules.
+* `external-licenses`: Licenses for External software used by this project.
+* `internal-tools`: Internal Tools
+	* `RemoteSkeletonServer`: Remote Skeleton tracking Server subproject
+	* `Viejo`: Viejo subproject
+* `Kros.Aux`: Auxiliary Services subprojects
+	* `Clipboards.Server`: Clipboards Server library
+	* `Editing.Server`: Editing Server library
+	* `Fonts.Client`: Fonts Client library
+	* `Geolocation.Server`: Geolocation Server library
+	* `Geolocation.Test`: Geolocation Server library Test program
+	* `Graphics`: Auxiliary Graphics subprojects
+		* `Colors.Client`: Colors Client library
+		* `OpenGl.Client`: OpenGL Client library
+		* `OpenGl.Test`: OpenGL Client library Test
+	* `Input.Client`: Input Client library
+	* `Media.Client`: Media Client library
+	* `Media.Test`: Media Client library Test program
+	* `X11.Server`: X11 emulation Server library
+* `Kros.Core.Client`: Core Client library
+* `Kros.Core.Common`: Core Common code, shared code between Core libraries and server.
+* `Kros.Core.Server`: Core Server application
+* `Kros.Core.Standalone`: Core Standalone library, a standalone subset of Core, but it's currently unused.
+* `Kros.Sdk`: SDK
+	* `Simulator`: SDK Simulator
+* `Kros.Utils`: C++ Utility library
+* `Kros.Utils.Test`: C++ Utility library Test program.
+* `Kros.XrUi.Server`: XR UI Server library
+
+## [Copyright](Copyright)

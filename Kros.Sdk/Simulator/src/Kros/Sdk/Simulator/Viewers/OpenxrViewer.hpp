@@ -4,6 +4,8 @@
 #include <Kros/XrUi/Compositor.hpp>
 #include <Kros/XrUi/SpatialAnchor.hpp>
 
+#include <OgreWindowEventUtilities.h>
+
 #include "Kros/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
 #include "SimulatorViewer.hpp"
 
@@ -23,7 +25,8 @@ namespace Kros::Sdk::Simulator::Viewers
 
 	//! \brief VR Viewer implemented using Khronos' OpenXR API.
 	class OpenxrViewer :
-		public SimulatorViewer
+		public SimulatorViewer,
+		private OgreBites::WindowEventListener
 	{
 		public:
 			OpenxrViewer
@@ -60,6 +63,8 @@ namespace Kros::Sdk::Simulator::Viewers
 			std::unique_ptr<Impl> mImpl;
 			// TODO: Use OpenXR's projection layers instead of Compositor.
 			std::unique_ptr<XrUi::Compositor> mCompositor;
+			Ogre::RenderWindow *mWindow;
+			std::unique_ptr<XrUi::View> mViewDebug;
 
 			std::unique_ptr<XrUi::SpatialAnchor> mStationOrbitAnchor;
 			std::unique_ptr<Mockups::Orbiting::Orbit> mStationOrbit;
@@ -71,6 +76,8 @@ namespace Kros::Sdk::Simulator::Viewers
 			virtual void HandleParentChanged(Entity *oldParent, Entity *newParent) override;
 
 			void HandleHandsMoved();
+
+			virtual void windowResized(Ogre::RenderWindow* rw) override;
 	};
 }
 

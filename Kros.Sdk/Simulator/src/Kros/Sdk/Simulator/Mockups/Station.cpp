@@ -94,8 +94,8 @@ Station::Station(SimulatorViewer *viewer) :
 	mRlMarkersContainer->SetAllowUserArrangement(false);
 	mRlMarkersContainer->SetSize(infLength, infLength, infLength);
 
-	//CreateActivityWindow(ActivityIntent({ "Welcome" }));
-	CreateActivityWindow(ActivityIntent({ "Launch Menu" }));
+	CreateActivityWindow(ActivityIntent({ "Welcome" }));
+	//CreateActivityWindow(ActivityIntent({ "Launch Menu" }));
 	//CreateActivityWindow(ActivityIntent({ "New", "VR Game" }));
 	//CreateActivityWindow(ActivityIntent({ "New", "Email Draft" }));
 }

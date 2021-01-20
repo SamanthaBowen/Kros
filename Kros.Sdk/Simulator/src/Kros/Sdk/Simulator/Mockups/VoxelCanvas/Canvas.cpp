@@ -35,6 +35,7 @@ Canvas::Canvas(shared_ptr<Source<size_t>> materialIndexSource, const vector<poly
 {
 	auto &grid = *mGrid;
 
+	/*
 	grid[{ 0, 0, 0 }] = 1;
 	grid[{ 1, 0, 0 }] = 2;
 	grid[{ 2, 0, 0 }] = 3;
@@ -49,6 +50,7 @@ Canvas::Canvas(shared_ptr<Source<size_t>> materialIndexSource, const vector<poly
 	grid[{ 1, 2, 0 }] = 10;
 	grid[{ 2, 2, 0 }] = 11;
 	grid[{ 3, 2, 0 }] = 12;
+	*/
 }
 
 Canvas::Canvas(shared_ptr<Source<size_t>> materialIndexSource, vec<size_t, 3> gridSize, const vector<poly_any<Material>> &materials) :

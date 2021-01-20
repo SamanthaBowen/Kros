@@ -204,7 +204,8 @@ OpenxrViewer::OpenxrViewer
 	SimulatorViewer("OpenXR Simulator Viewer", earth, move(rlCameraSet)),
 	//mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
 	mImpl(make_unique<Impl>()),
-	mCompositor(make_unique<Compositor>(true)),
+	mCompositor(make_unique<Compositor>()),
+	mWindow(monoWindow),
 	mStationOrbitAnchor(nullptr),
 	mStationOrbit(nullptr),
 	mStation(nullptr)
@@ -474,8 +475,14 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 		implView.Images = implView.Swapchain.GetImages<Xr::OpenglImage>();
 
 		if (mCompositor)
-			mCompositor->SetViewRenderTarget(implView.GetViewerView(), implView.RenderTarget);
+			mCompositor->SetViewRenderTarget(implView.GetViewerView(), implView.RenderTarget, true);
 	}
+	
+	mViewDebug = AddView(nullopt, GetSpace());
+	mCompositor->SetViewRenderTarget(mViewDebug.get(), monoWindow);
+	
+	OgreBites::WindowEventUtilities::addWindowEventListener(monoWindow, this);
+	windowResized(monoWindow);
 	
 	optional<Xr::EnvironmentBlendMode> environmentBlendMode;
 	for (const auto ebm : viewConfig.GetEnvironmentBlendModes())
@@ -633,7 +640,9 @@ void OpenxrViewer::Update()
 					);
 				}
 			}
-			
+
+			mWindow->update(true);
+
 			for (auto &view : views)
 				view.Swapchain.ReleaseImage();
 			
@@ -757,4 +766,17 @@ void OpenxrViewer::HandleHandsMoved()
 		else
 			SetIsVrActivityWindowStubPresented(false);
 	}
+}
+
+void OpenxrViewer::windowResized(Ogre::RenderWindow* rw)
+{
+	unsigned int width, height, depth;
+	int left, top;
+	rw->getMetrics(width, height, depth, left, top);
+
+	const double aspectRatio = double(width)/double(height);
+	const quantity<si::plane_angle> fovY(45 * degree::degrees);
+
+	mViewDebug->SetFov(Utils::Geometry::Fov(2 * atan(tan(fovY/2) * aspectRatio), fovY));
+	mViewDebug->SetRecommendedImageResolution(width, height);
 }

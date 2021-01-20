@@ -68,11 +68,13 @@ struct Compositor::ViewCompositor
 	Ogre::Viewport *Viewport;
 	std::shared_ptr<Ogre::Material> Material;
 	std::vector<std::unique_ptr<CompositorLayer>> Layers;
+	bool MirrorsY;
 
-	ViewCompositor(const class View *view, Ogre::Camera *camera, Ogre::RenderTarget *renderTarget) :
+	ViewCompositor(const class View *view, Ogre::Camera *camera, Ogre::RenderTarget *renderTarget, bool mirrorsY) :
 		View(view),
 		Camera(camera),
-		Viewport(nullptr)
+		Viewport(nullptr),
+		MirrorsY(mirrorsY)
 	{
 		SetRenderTarget(renderTarget);
 
@@ -134,6 +136,9 @@ void Compositor::ViewCompositor::SetRenderTarget(Ogre::RenderTarget *renderTarge
 
 void Compositor::ViewCompositor::Render(Ogre::Rectangle2D *rectangle, Ogre::Camera *camera, const vector<LayerFrame> &layerFrames)
 {
+	const auto mirrorY = MirrorsY ? -1.0 : 1.0;
+
+	rectangle->setUVs(Ogre::Vector2(-0.5, mirrorY * 0.5), Ogre::Vector2(-0.5, mirrorY * -0.5), Ogre::Vector2(0.5, mirrorY * 0.5), Ogre::Vector2(0.5, mirrorY * -0.5));
 	rectangle->setMaterial(Material);
 
 	camera->setFrustumExtents
@@ -400,14 +405,11 @@ void Compositor::ViewCompositor::CompositorLayer::Update(const Space &frameSpace
 	TextureUnitState->setTextureTransform(transform);
 }
 
-Compositor::Compositor(bool mirrorsY)
+Compositor::Compositor()
 {
-	const auto mirrorY = mirrorsY ? -1.0 : 1.0;
-
 	mScene = XrUiSession::GetInstance().GetOgreRoot()->createSceneManager();
 	mRectangle = make_unique<Ogre::Rectangle2D>(true);
 	mRectangle->setCorners(-1, 1, 1, -1);
-	mRectangle->setUVs(Ogre::Vector2(-0.5, mirrorY * 0.5), Ogre::Vector2(-0.5, mirrorY * -0.5), Ogre::Vector2(0.5, mirrorY * 0.5), Ogre::Vector2(0.5, mirrorY * -0.5));
 	mRectangle->setBoundingBox(Ogre::AxisAlignedBox::BOX_INFINITE);
 	mScene->getRootSceneNode()->attachObject(mRectangle.get());
 
@@ -428,12 +430,12 @@ void Compositor::ClearViews()
 	mViewCompositors.clear();
 }
 
-void Compositor::SetViewRenderTarget(const View *view, Ogre::RenderTarget *renderTarget)
+void Compositor::SetViewRenderTarget(const View *view, Ogre::RenderTarget *renderTarget, bool mirrorsY)
 {
 	if (mViewCompositors.count(view))
 		mViewCompositors.at(view)->SetRenderTarget(renderTarget);
 	else
-		mViewCompositors.emplace(view, make_unique<ViewCompositor>(view, mCamera, renderTarget));
+		mViewCompositors.emplace(view, make_unique<ViewCompositor>(view, mCamera, renderTarget, mirrorsY));
 }
 
 void Compositor::Render(const vector<LayerFrame> &layerFrames)

@@ -12,16 +12,17 @@ namespace Kros::XrUi
 	class Compositor
 	{
 		public:
-			//! \param mirrorsY Whether the Y coordinate should be the opposite of what is conventional for OGRE.
-			Compositor(bool mirrorsY = false);
-
+			Compositor();
 			~Compositor();
 
 			//! \brief Remove all view render targets.
 			void ClearViews();
 
-			//! \brief Set the render target for the given View.
-			void SetViewRenderTarget(const View *view, Ogre::RenderTarget *renderTarget);
+			/*!
+				\brief Set the render target for the given View.
+				\param mirrorsY Whether the Y coordinate should be the opposite of what is conventional for OGRE.
+			*/
+			void SetViewRenderTarget(const View *view, Ogre::RenderTarget *renderTarget, bool mirrorsY = false);
 
 			//! \brief Render composite of the given LayerFrames.
 			void Render(const std::vector<LayerFrame> &layerFrames);

@@ -137,7 +137,7 @@ void ActivityWindowStub::UpdateEffectiveAccentColor()
 	else
 		color = mColor;
 
-	mInnerWidget->SetSpecifiedStyle
+	SetSpecifiedStyle
 	(
 		StyleSpec
 		{

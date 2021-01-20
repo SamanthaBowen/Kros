@@ -87,7 +87,7 @@ class RlLayer::ViewInfo
 		Length mApproximateDepth;
 
 		object_pool<ViewImageInfo, 2> mTextureUnrendered;
-		managed_unique_ptr<Ogre::GL3PlusTexture> mTextureRendered;
+		shared_ptr<Ogre::GL3PlusTexture> mTextureRendered;
 };
 
 RlLayer::ViewInfo::ViewInfo(vec<size_t, 2> resolution, PixelImageEncoding imageEncoding, Length approximateDepth) :
@@ -122,7 +122,7 @@ void RlLayer::ViewInfo::Update(const Subimage &subimage)
 	copy(bufferSliced.begin(), bufferSliced.end(), (std::byte *)(texturePixelBox.data));
 
 	texBuf->unlock();
-	mTextureRendered = managed_unique_ptr<Ogre::GL3PlusTexture>(move(imageInfoPtr), texture);
+	mTextureRendered = shared_ptr<Ogre::GL3PlusTexture>(shared_ptr<ViewImageInfo>(move(imageInfoPtr)), texture);
 }
 
 LayerViewImage RlLayer::ViewInfo::Render(const Space &viewerSpace, const Space &rlLayerSpace, const OpticalView &opticalView)
@@ -133,7 +133,7 @@ LayerViewImage RlLayer::ViewInfo::Render(const Space &viewerSpace, const Space &
 			rlLayerSpace.OffsetBy(opticalView.GetCenter()).GetRelationPose(viewerSpace).value(),
 			opticalView.GetIntrinsic().GetFov(),
 			mApproximateDepth,
-			move(mTextureRendered)
+			mTextureRendered
 		);
 }
 
@@ -203,6 +203,8 @@ void RlLayer::HandleMessage(poly_any<FormatChange> formatChange)
 		const auto &stereoFormat = frameFormat.GetStereoFormat();
 		const PixelImageEncoding imageEncoding = PixelImageEncodingInfo::TryGet(frameFormat.GetImageFormat().GetEncoding()).value();
 		unique_lock lock(mMutex);
+
+		mViewInfos.clear();
 
 		for (const auto channel : frameFormat.GetStereoChannels())
 		{

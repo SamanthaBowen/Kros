@@ -211,7 +211,7 @@ void Station::SetKeyboardIsEnabled(bool isEnabled)
 	if (!mMiscWidgetsContainer->ContainsWidget(mKeyboard.get()) and isEnabled)
 	{
 		mMiscWidgetsContainer->AddWidget(mKeyboard.get());
-		mKeyboard->SetPose(Pose(8*cm, -31*cm, 13*cm, rotx_quat(-(3/16.0)*tau)));
+		mKeyboard->SetPose(Pose(8*cm, -27*cm, 17*cm, rotx_quat(-(1/6.0)*tau)));
 	}
 	else if (mMiscWidgetsContainer->ContainsWidget(mKeyboard.get()) and !isEnabled)
 		mMiscWidgetsContainer->RemoveWidget(mKeyboard.get());

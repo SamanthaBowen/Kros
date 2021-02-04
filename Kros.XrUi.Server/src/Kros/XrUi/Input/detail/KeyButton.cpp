@@ -88,9 +88,10 @@ void KeyButton::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &
 	(
 		StyleBlock
 		{
-			ColorStyleSpec(newStyle.Colors),
-			ModelStyleSpec(newStyle.Model),
-			ButtonStyleSpec(newStyle.Buttons)
+			//Styling::ColorStyleSpec(newStyle.Colors),
+			//Styling::ModelStyleSpec(newStyle.Model),
+			//Styling::TextStyleSpec(newStyle.Texts),
+			Styling::ButtonStyleSpec(newStyle.Buttons)
 		}
 	);
 }

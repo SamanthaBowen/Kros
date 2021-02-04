@@ -533,7 +533,8 @@ unique_ptr<KeyButton> VirtualKeyboard::CreateKey(Component<void> component, floa
 			BoxingStyleSpec
 			{
 				BoxThicknessSpec::Unspecified,													// Margin
-				LogicalBoxThickness { { gapHalf, gapHalf }, { gapHalf, gapHalf }, { 0.0625*cm, 0*cm } },	// Padding
+				//LogicalBoxThickness { { gapHalf, gapHalf }, { gapHalf, gapHalf }, { 0.0625*cm, 0*cm } },	// Padding
+				LogicalBoxThickness { { gapHalf, gapHalf }, { gapHalf, gapHalf }, { 0.1*cm, 0*cm } },	// Padding
 			}
 		}	
 	);

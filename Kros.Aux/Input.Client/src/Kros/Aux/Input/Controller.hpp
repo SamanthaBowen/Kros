@@ -8,9 +8,9 @@
 #include <Kros/Utils/Casts.hpp>
 
 #include "Path.hpp"
-#include "StorageVariable.hpp"
 #include "SimpleSignal.hpp"
 #include "detail/Accessed.hpp"
+#include "Variables/StorageVariable.hpp"
 
 namespace Kros::Aux::Input
 {
@@ -23,6 +23,8 @@ namespace Kros::Aux::Input
 	class Controller
 	{
 		public:
+			class ControllerBuilder;
+
 			//! \brief Try to access the value within Controller at the given Path address.
 			const std::any *TryAccess(const Path<void> &path) const;
 
@@ -47,36 +49,6 @@ namespace Kros::Aux::Input
 			template <typename T>
 			const T &Access(Component<T> path) const;
 		protected:
-			//! \brief A mutable set of fields that will be used to build a Controller.
-			class ControllerBuilder
-			{
-				friend Controller;
-
-				public:
-					template <typename P, typename F>
-					ControllerBuilder &AddField(const Path<P> &path, F field) &;
-					template <typename P, typename F>
-					ControllerBuilder &&AddField(const Path<P> &path, F field) &&;
-
-					template <typename T>
-					ControllerBuilder &AddField(const VariablePath<const T> &path, T defaultValue = T()) &;
-					template <typename T>
-					ControllerBuilder &&AddField(const VariablePath<const T> &path, T defaultValue = T()) &&;
-
-					template <typename T>
-					ControllerBuilder &AddField(const InSignalPath<T> &path) &;
-					template <typename T>
-					ControllerBuilder &&AddField(const InSignalPath<T> &path) &&;
-
-					// To allow Component<T> to be used as a path.
-					template <typename P, typename... Args>
-					ControllerBuilder &AddField(Component<P> path, Args &&... args) &;
-					template <typename P, typename... Args>
-					ControllerBuilder &&AddField(Component<P> path, Args &&... args) &&;
-				private:
-					std::unordered_map<Path<void>, detail::Accessed> mFields;
-			};
-
 			Controller(ControllerBuilder &&builder);
 
 			template <typename T, typename P>
@@ -84,6 +56,39 @@ namespace Kros::Aux::Input
 
 			template <typename T, typename P>
 			T Access(Component<P> path);
+		private:
+			std::unordered_map<Path<void>, detail::Accessed> mFields;
+	};
+
+	//! \brief A mutable set of fields that will be used to build a Controller.
+	class Controller::ControllerBuilder
+	{
+		friend Controller;
+
+		public:
+			template <typename T>
+			T &Access(const Path<T> &path);
+
+			template <typename P, typename F>
+			ControllerBuilder &AddField(const Path<P> &path, F field) &;
+			template <typename P, typename F>
+			ControllerBuilder &&AddField(const Path<P> &path, F field) &&;
+
+			template <typename T>
+			ControllerBuilder &AddField(const VariablePath<const T> &path, T defaultValue = T()) &;
+			template <typename T>
+			ControllerBuilder &&AddField(const VariablePath<const T> &path, T defaultValue = T()) &&;
+
+			template <typename T>
+			ControllerBuilder &AddField(const InSignalPath<T> &path) &;
+			template <typename T>
+			ControllerBuilder &&AddField(const InSignalPath<T> &path) &&;
+
+			// To allow Component<T> to be used as a path.
+			template <typename P, typename... Args>
+			ControllerBuilder &AddField(Component<P> path, Args &&... args) &;
+			template <typename P, typename... Args>
+			ControllerBuilder &&AddField(Component<P> path, Args &&... args) &&;
 		private:
 			std::unordered_map<Path<void>, detail::Accessed> mFields;
 	};
@@ -154,14 +159,14 @@ namespace Kros::Aux::Input
 	inline Controller::ControllerBuilder &Controller::ControllerBuilder::AddField(const VariablePath<const T> &path, T defaultValue) &
 	{
 		return
-			AddField(path, std::static_pointer_cast<Variable<const T>>(std::make_shared<StorageVariable<T>>(defaultValue)));
+			AddField(path, std::static_pointer_cast<Variable<const T>>(std::make_shared<Variables::StorageVariable<T>>(defaultValue)));
 	}
 
 	template <typename T>
 	inline Controller::ControllerBuilder &&Controller::ControllerBuilder::AddField(const VariablePath<const T> &path, T defaultValue) &&
 	{
 		return
-			std::move(*this).AddField(path, std::static_pointer_cast<Variable<const T>>(std::make_shared<StorageVariable<T>>(defaultValue)));
+			std::move(*this).AddField(path, std::static_pointer_cast<Variable<const T>>(std::make_shared<Variables::StorageVariable<T>>(defaultValue)));
 	}
 
 	template <typename T>

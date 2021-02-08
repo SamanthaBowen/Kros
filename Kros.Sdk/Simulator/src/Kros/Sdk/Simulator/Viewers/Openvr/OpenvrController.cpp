@@ -36,6 +36,7 @@ using namespace Kros::Utils::Math;
 using namespace Kros::Utils::Text;
 
 using namespace Kros::Aux::Input;
+using namespace Kros::Aux::Input::Variables;
 
 using namespace Kros::XrUi;
 using namespace Kros::XrUi::detail::Parts;

@@ -6,6 +6,7 @@ using namespace std;
 using namespace std::placeholders;
 using namespace boost::qvm;
 using namespace Kros::Aux::Input;
+using namespace Kros::Aux::Input::Variables;
 
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Input::Skeletons;
@@ -13,7 +14,7 @@ using namespace Kros::XrUi::Input::Skeletons;
 Joint::Joint() :
 	mBone(nullptr),
 	mAutoBendVariable(make_shared<StorageVariable<quat<double>>>()),
-	mBendVariable(mAutoBendVariable)
+	mBendVariable(make_shared<WrapperVariable<const quat<double>>>(mAutoBendVariable))
 {
 }
 
@@ -22,9 +23,9 @@ shared_ptr<Variable<const quat<double>>> Joint::GetBendVariable() const
 	return mBendVariable;
 }
 
-void Joint::SetBendVariable(shared_ptr<Variable<const quat<double>>> bendVariable)
+void Joint::SetBendInnerVariable(shared_ptr<Variable<const quat<double>>> bendVariable)
 {
-	mBendVariable = bendVariable;
+	mBendVariable->SetInnerVariable(move(bendVariable));
 }
 
 void Joint::SetBone(Bone *bone)

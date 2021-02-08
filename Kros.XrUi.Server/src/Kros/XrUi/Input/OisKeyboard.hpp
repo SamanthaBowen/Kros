@@ -30,9 +30,9 @@ namespace Kros::XrUi::Input
 
 			struct Key
 			{
-				Aux::Input::StorageVariable<bool> *Click;
+				Aux::Input::Variables::StorageVariable<bool> *Click;
 				Aux::Input::SimpleSignal<void> *Repeat;
-				Aux::Input::StorageVariable<char32_t> *Text;
+				Aux::Input::Variables::StorageVariable<char32_t> *Text;
 
 				boost::signals2::scoped_connection ClickChangedConnection;
 				boost::signals2::scoped_connection RepeatedConnection;

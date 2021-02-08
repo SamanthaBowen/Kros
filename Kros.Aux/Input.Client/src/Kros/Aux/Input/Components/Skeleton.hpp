@@ -1,5 +1,5 @@
-#ifndef Kros_Xr_Input_Components_Skeleton_hpp
-#define Kros_Xr_Input_Components_Skeleton_hpp
+#ifndef Kros_Aux_Input_Components_Skeleton_hpp
+#define Kros_Aux_Input_Components_Skeleton_hpp
 
 #include "Kros/Aux/Input/Component.hpp"
 
@@ -16,6 +16,10 @@ namespace Kros::Aux::Input::Components::Skeleton
 	
 	namespace Arm
 	{
+		extern Component<void> Shoulder;
+		extern Component<void> UpperArm;
+		extern Component<void> Elbow;
+		extern Component<void> Forearm;
 		extern Component<void> Hand;
 	}
 
@@ -24,6 +28,7 @@ namespace Kros::Aux::Input::Components::Skeleton
 		extern Component<void> Wrist;
 		extern Component<void> Carpus;
 		extern Component<void> Palm;
+		extern Component<void> Back;
 		extern Component<void> Thumb;
 		extern Component<void> FirstFinger;		//!< The first finger, also called the index finger.
 		extern Component<void> SecondFinger;	//!< The second finger, also called the middle finger.

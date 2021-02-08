@@ -5,7 +5,8 @@
 #include <boost/qvm/quat.hpp>
 #include <boost/signals2/connection.hpp>
 #include <Kros/Aux/Input/Variable.hpp>
-#include <Kros/Aux/Input/StorageVariable.hpp>
+#include <Kros/Aux/Input/Variables/StorageVariable.hpp>
+#include <Kros/Aux/Input/Variables/WrapperVariable.hpp>
 
 #include "Site.hpp"
 #include "Bone.hpp"
@@ -27,12 +28,12 @@ namespace Kros::XrUi::Input::Skeletons
 			//! \brief Get the variable object representing the orientation of the child bone relative to the parent bone.
 			std::shared_ptr<Aux::Input::Variable<const boost::qvm::quat<double>>> GetBendVariable() const;
 			
-			void SetBendVariable(std::shared_ptr<Aux::Input::Variable<const boost::qvm::quat<double>>> bendVariable);
+			void SetBendInnerVariable(std::shared_ptr<Aux::Input::Variable<const boost::qvm::quat<double>>> bendVariable);
 		private:
 			Bone *mBone;
 
-			std::shared_ptr<Aux::Input::StorageVariable<boost::qvm::quat<double>>> mAutoBendVariable;
-			std::shared_ptr<Aux::Input::Variable<const boost::qvm::quat<double>>> mBendVariable;
+			std::shared_ptr<Aux::Input::Variables::StorageVariable<boost::qvm::quat<double>>> mAutoBendVariable;
+			std::shared_ptr<Aux::Input::Variables::WrapperVariable<const boost::qvm::quat<double>>> mBendVariable;
 
 			boost::signals2::scoped_connection mBoneSpaceRelationChangedConnection;
 

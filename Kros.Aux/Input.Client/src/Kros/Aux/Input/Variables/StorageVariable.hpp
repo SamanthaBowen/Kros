@@ -1,9 +1,9 @@
 #ifndef Kros_Aux_Input_StorageVariable_hpp
 #define Kros_Aux_Input_StorageVariable_hpp
 
-#include "Variable.hpp"
+#include "../Variable.hpp"
 
-namespace Kros::Aux::Input
+namespace Kros::Aux::Input::Variables
 {
 	/*!
 		\brief A Variable that is implemented by a stored variable.

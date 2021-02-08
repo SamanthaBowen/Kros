@@ -110,16 +110,6 @@ RemoteSkeletonController::~RemoteSkeletonController()
 {
 }
 
-const Skeleton &RemoteSkeletonController::GetSkeleton() const
-{
-	return mSkeleton;
-}
-
-void RemoteSkeletonController::SetOrigin(Space space)
-{
-	return mSkeleton.GetSpaceOrigin()->Update(space, SpaceRelation::GetIdentity());
-}
-
 namespace
 {
 	void Translate(Space skeletonSpace, const Pose &remote, Site &kros)
@@ -257,6 +247,6 @@ void RemoteSkeletonController::Update()
 	{
 		mImpl->ReadResult.get();
 		
-		Translate(mImpl->ReadFrame, mSkeleton);
+		Translate(mImpl->ReadFrame, GetSkeletonImpl());
 	}
 }

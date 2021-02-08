@@ -70,16 +70,6 @@ LeapMotionV2::~LeapMotionV2()
 	mImpl->Controller.removeListener(*mImpl);
 }
 
-const Skeleton &LeapMotionV2::GetSkeleton() const
-{
-	return mSkeleton;
-}
-
-void LeapMotionV2::SetOrigin(Space space)
-{
-	return mSkeleton.GetSpaceOrigin()->Update(space, SpaceRelation::GetIdentity());
-}
-
 void LeapMotionV2::HandleConnected()
 {
 	//mImpl->Controller.setPolicy(Leap::Controller::PolicyFlag::POLICY_BACKGROUND_FRAMES);
@@ -330,7 +320,7 @@ void LeapMotionV2::Update()
 				numeric_limits<decltype(mImpl->NextFrameId)>::lowest() :
 				frameId + 1;
 
-		Translate(frame, mSkeleton);
+		Translate(frame, GetSkeletonImpl());
 	}
 }
 

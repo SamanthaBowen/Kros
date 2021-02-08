@@ -13,7 +13,7 @@ External software used by Kros in the `external` and `modified-external` folders
 
 ## Explicitly Licensed Files
 
-* Files that are explicitly copyrighted and/or licensed. (e.g. )
+* Files that are explicitly copyrighted and/or licensed.
 
 ### Examples
 

@@ -34,7 +34,11 @@ namespace Kros::Aux::Input::Components
 	Component Skeleton::LeftArm = ExportSkeletonComponent<void>("Left Arm");
 	Component Skeleton::RightArm = ExportSkeletonComponent<void>("Right Arm");
 
-	Component Skeleton::Arm::Hand = ExportSkeletonComponent<void>("Hand");
+	Component Skeleton::Arm::Shoulder = ExportSkeletonComponent<void>("Arm.Shoulder");
+	Component Skeleton::Arm::UpperArm = ExportSkeletonComponent<void>("Arm.Upper Arm");
+	Component Skeleton::Arm::Elbow = ExportSkeletonComponent<void>("Arm.Elbow");
+	Component Skeleton::Arm::Forearm = ExportSkeletonComponent<void>("Arm.Forearm");
+	Component Skeleton::Arm::Hand = ExportSkeletonComponent<void>("Arm.Hand");
 
 	Component Skeleton::Hand::Carpus = ExportSkeletonComponent<void>("Hand.Carpus");
 	Component Skeleton::Hand::Thumb = ExportSkeletonComponent<void>("Hand.Thumb");

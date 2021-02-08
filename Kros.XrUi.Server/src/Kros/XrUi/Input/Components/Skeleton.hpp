@@ -9,6 +9,11 @@
 
 namespace Kros::XrUi::Input::Components::Skeleton
 {
+	namespace HandSurface
+	{
+		extern Aux::Input::Component<Geometry::Space> Center;
+	}
+
 	namespace Site
 	{
 		extern Aux::Input::Component<Geometry::Space> Space;

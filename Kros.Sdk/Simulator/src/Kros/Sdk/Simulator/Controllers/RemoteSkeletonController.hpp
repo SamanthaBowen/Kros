@@ -11,21 +11,18 @@
 namespace Kros::Sdk::Simulator::Controllers
 {
 	//! \brief Provides a Skeleton using a remote skeleton server.
-	class RemoteSkeletonController
+	class RemoteSkeletonController :
+		public SkeletonController
 	{
 		public:
 			RemoteSkeletonController(const RemoteSkeletonAuthority &authority);
 			~RemoteSkeletonController();
-
-			const XrUi::Input::Skeletons::Skeleton &GetSkeleton() const;
-			void SetOrigin(XrUi::Geometry::Space space);
 
 			void Update();
 		private:
 			struct Impl;
 
 			std::unique_ptr<Impl> mImpl;
-			XrUi::Input::Skeletons::Skeleton mSkeleton;
 	};
 }
 

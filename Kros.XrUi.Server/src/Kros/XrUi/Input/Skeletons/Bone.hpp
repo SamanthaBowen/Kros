@@ -3,7 +3,8 @@
 
 #include <memory>
 #include <Kros/Aux/Input/Variable.hpp>
-#include <Kros/Aux/Input/StorageVariable.hpp>
+#include <Kros/Aux/Input/Variables/StorageVariable.hpp>
+#include <Kros/Aux/Input/Variables/WrapperVariable.hpp>
 #include "Kros/XrUi/Geometry/SpaceOrigin.hpp"
 #include "Kros/XrUi/Geometry/Quantities.hpp"
 #include "Site.hpp"
@@ -26,15 +27,15 @@ namespace Kros::XrUi::Input::Skeletons
 			Geometry::Space GetMidpointSpace() const;
 			std::shared_ptr<Geometry::SpaceOrigin> GetMidpointSpaceOrigin();
 			std::shared_ptr<Aux::Input::Variable<const Geometry::Length>> GetLengthVariable() const;
-			void SetLengthVariable(std::shared_ptr<Aux::Input::Variable<const Geometry::Length>> lengthVariable);
+			void SetLengthInnerVariable(std::shared_ptr<Aux::Input::Variable<const Geometry::Length>> lengthVariable);
 		private:
 			Site *mHead;
 			Site *mTail;
 
 			std::shared_ptr<Geometry::SpaceOrigin> mAutoMidpointSpaceOrigin;
 			std::shared_ptr<Geometry::SpaceOrigin> mMidpointSpaceOrigin;
-			std::shared_ptr<Aux::Input::StorageVariable<Geometry::Length>> mAutoLengthVariable;
-			std::shared_ptr<Aux::Input::Variable<const Geometry::Length>> mLengthVariable;
+			std::shared_ptr<Aux::Input::Variables::StorageVariable<Geometry::Length>> mAutoLengthVariable;
+			std::shared_ptr<Aux::Input::Variables::WrapperVariable<const Geometry::Length>> mLengthVariable;
 
 			void SetHead(Site *head);
 			void SetTail(Site *tail);

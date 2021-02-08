@@ -6,6 +6,7 @@
 
 using namespace std;
 using namespace Kros::Aux::Input;
+using namespace Kros::Aux::Input::Variables;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Input::Skeletons;
 
@@ -20,7 +21,7 @@ Bone::Bone(Site *head) :
 	mAutoMidpointSpaceOrigin(make_shared<SpaceOrigin>()),
 	mMidpointSpaceOrigin(make_shared<SpaceOrigin>()),
 	mAutoLengthVariable(make_shared<StorageVariable<Length>>()),
-	mLengthVariable(mAutoLengthVariable)
+	mLengthVariable(make_shared<WrapperVariable<const Length>>(mAutoLengthVariable))
 {
 	mMidpointSpaceOrigin->Update(mAutoMidpointSpaceOrigin, SpaceRelation::GetIdentity());
 }
@@ -45,9 +46,9 @@ shared_ptr<Variable<const Length>> Bone::GetLengthVariable() const
 	return mLengthVariable;
 }
 
-void Bone::SetLengthVariable(shared_ptr<Variable<const Length>> lengthVariable)
+void Bone::SetLengthInnerVariable(shared_ptr<Variable<const Length>> lengthVariable)
 {
-	mLengthVariable = lengthVariable;
+	mLengthVariable->SetInnerVariable(move(lengthVariable));
 }
 
 void Bone::SetHead(Site *head)

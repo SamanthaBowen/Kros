@@ -16,8 +16,12 @@ namespace Kros::Sdk::Simulator::Controllers
 			virtual void Update() = 0;
 
 			const XrUi::Input::Skeletons::Skeleton &GetSkeleton() const;
+		protected:
+			XrUi::Input::Skeletons::Skeleton &GetSkeletonImpl();
 		private:
-			XrUi::Input::Skeletons::Skeleton mSkeleton;
+			std::unique_ptr<XrUi::Input::Skeletons::Skeleton> mSkeleton;
+
+			SkeletonController(std::unique_ptr<XrUi::Input::Skeletons::Skeleton> skeleton);
 	};
 }
 

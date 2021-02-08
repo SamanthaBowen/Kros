@@ -12,6 +12,7 @@ using namespace std;
 using namespace Kros::Utils::Text;
 using namespace Kros::Aux::Input;
 using namespace Kros::Aux::Input::Components;
+using namespace Kros::Aux::Input::Variables;
 
 using namespace Kros::XrUi;
 using namespace Kros::XrUi::Input;

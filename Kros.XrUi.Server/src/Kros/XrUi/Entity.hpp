@@ -229,7 +229,7 @@ namespace Kros::XrUi
 			Geometry::Space GetSpace() const;
 
 			//! \brief Get this Entity's Pose within the parent's Space.
-			const Pose &GetPose() const;
+			Pose GetPose() const;
 
 			//! \param handler A function object with signiture `void (const Pose& oldPose, const Pose& newPose)`.
 			template <typename Func>
@@ -239,7 +239,7 @@ namespace Kros::XrUi
 			void RemovePoseChangedHandler(Func &&func) { mPoseChanged.disconnect(func); }
 
 			//! \brief Get this Entity's position within the parent's Space.
-			const boost::qvm::vec<Pose::Length, 3> &GetPosition() const;
+			boost::qvm::vec<Pose::Length, 3> GetPosition() const;
 
 			//! \brief Get this Entity's orientation within the parent's Space.
 			boost::qvm::quat<double> GetOrientation() const;
@@ -422,13 +422,13 @@ namespace Kros::XrUi
 			void RemoveChildRemovedHandler(Func &&func) { mChildRemoved.disconnect(func); }
 
 			//! \brief Set the Pose within the parent's Space.
-			void SetPose(const Pose &pose);
+			void SetPose(Pose pose);
 
 			//! \brief Set the Pose within the parent's Space.
 			void SetPose
 			(
-				const boost::qvm::vec<Geometry::Length, 3> position,
-				const boost::qvm::quat<double> orientation
+				boost::qvm::vec<Geometry::Length, 3> position,
+				boost::qvm::quat<double> orientation
 			);
 
 			/*!
@@ -436,7 +436,7 @@ namespace Kros::XrUi
 
 				The orientation will be set to the identity roation quaternion.
 			*/
-			void SetPose(const boost::qvm::vec<Geometry::Length, 3> position);
+			void SetPose(boost::qvm::vec<Geometry::Length, 3> position);
 
 			/*!
 				\brief Set the Pose within the parent's Space.
@@ -446,16 +446,16 @@ namespace Kros::XrUi
 			void SetPose(Geometry::Length x, Geometry::Length y, Geometry::Length z);
 
 			//! \brief Set the position within the parent's Space without changing the orientation.
-			void SetPosition(const boost::qvm::vec<Geometry::Length, 3> &position);
+			void SetPosition(boost::qvm::vec<Geometry::Length, 3> position);
 
 			//! \brief Set the position within the parent's Space without changing the orientation.
 			void SetPosition(Geometry::Length x, Geometry::Length y, Geometry::Length z);
 
 			//! \brief Set the orientation within the parent's Space without changing the position.
-			void SetOrientation(const boost::qvm::quat<double> &orientation);
+			void SetOrientation(boost::qvm::quat<double> orientation);
 
 			//! \brief Set the absolute orientation without changing the position.
-			void SetAbsoluteOrientation(const boost::qvm::quat<double> &orientation);
+			void SetAbsoluteOrientation(boost::qvm::quat<double> orientation);
 
 			//! \brief Called when the parent has changed.
 			virtual void HandleParentChanged(Entity *oldParent, Entity *newParent) {}
@@ -599,21 +599,21 @@ namespace Kros::XrUi
 		return mName;
 	}
 
-	inline const Pose &Entity::GetPose() const
+	inline Pose Entity::GetPose() const
 	{
 		return mPose;
 	}
 
 	inline void Entity::SetPose
 	(
-		const boost::qvm::vec<Geometry::Length, 3> position,
-		const boost::qvm::quat<double> orientation
+		boost::qvm::vec<Geometry::Length, 3> position,
+		boost::qvm::quat<double> orientation
 	)
 	{
 		SetPose(Pose(position, orientation));
 	}
 
-	inline void Entity::SetPose(const boost::qvm::vec<Geometry::Length, 3> position)
+	inline void Entity::SetPose(boost::qvm::vec<Geometry::Length, 3> position)
 	{
 		SetPose(Pose(position));
 	}
@@ -623,12 +623,12 @@ namespace Kros::XrUi
 		SetPose({ x, y, z });
 	}
 
-	inline const boost::qvm::vec<Pose::Length, 3> &Entity::GetPosition() const
+	inline boost::qvm::vec<Pose::Length, 3> Entity::GetPosition() const
 	{
 		return GetPose().Position;
 	}
 
-	inline void Entity::SetPosition(const boost::qvm::vec<Pose::Length, 3> &position)
+	inline void Entity::SetPosition(boost::qvm::vec<Pose::Length, 3> position)
 	{
 		SetPose(Pose(position, mPose.Orientation));
 	}
@@ -643,7 +643,7 @@ namespace Kros::XrUi
 		return GetPose().Orientation;
 	}
 
-	inline void Entity::SetOrientation(const boost::qvm::quat<double> &orientation)
+	inline void Entity::SetOrientation(boost::qvm::quat<double> orientation)
 	{
 		SetPose(Pose(mPose.Position, orientation));
 	}

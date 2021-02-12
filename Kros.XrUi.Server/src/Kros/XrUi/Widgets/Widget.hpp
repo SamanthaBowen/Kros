@@ -59,23 +59,23 @@ namespace Kros::XrUi
 
 					If this Widget is inside a Container, an exception will be thrown unless Container.GetWidgetProgrammerMovable() is true.
 				*/
-				void SetPose(const Pose &pose);
-				void SetPose(const boost::qvm::vec<Geometry::Length, 3> position);
+				void SetPose(Pose pose);
+				void SetPose(boost::qvm::vec<Geometry::Length, 3> position);
 				void SetPose(Geometry::Length x, Geometry::Length y, Geometry::Length z);
 
 				void SetPose
 				(
-					const boost::qvm::vec<Geometry::Length, 3> position,
-					const boost::qvm::quat<double> orientation
+					boost::qvm::vec<Geometry::Length, 3> position,
+					boost::qvm::quat<double> orientation
 				);
 
-				void SetPosition(const boost::qvm::vec<Geometry::Length, 3> &position);
+				void SetPosition(boost::qvm::vec<Geometry::Length, 3> position);
 				void SetPosition(Geometry::Length x, Geometry::Length y, Geometry::Length z);
-				void SetOrientation(const boost::qvm::quat<double> &orientation);
-				void SetAbsoluteOrientation(const boost::qvm::quat<double> &orientation);
+				void SetOrientation(boost::qvm::quat<double> orientation);
+				void SetAbsoluteOrientation(boost::qvm::quat<double> orientation);
 
-				const boost::qvm::vec<Geometry::Length, 3> &GetSize() const;							//!< \brief Get this widgets's size.
-				void SetSize(const boost::qvm::vec<Geometry::Length, 3> &size);							//!< \brief Set this widgets's size.
+				boost::qvm::vec<Geometry::Length, 3> GetSize() const;							//!< \brief Get this widgets's size.
+				void SetSize(boost::qvm::vec<Geometry::Length, 3> size);							//!< \brief Set this widgets's size.
 				void SetSize(Geometry::Length width, Geometry::Length height, Geometry::Length depth);	//!< \brief Set this widgets's size.
 				// TODO: ? void SetSize(double width, double height, double depth);	//!< \brief Set this widgets's size.
 
@@ -262,8 +262,8 @@ namespace Kros::XrUi
 
 				using Entity::SetGestureBoundingBox;
 
-				void SetPoseInternal(const Pose &pose);
-				void SetSizeInternal(const Geometry::Size &size);
+				void SetPoseInternal(Pose pose);
+				void SetSizeInternal(Geometry::Size size);
 
 				void UpdateAutoSize();
 
@@ -286,14 +286,14 @@ namespace Kros::XrUi
 
 		inline void Widget::SetPose
 		(
-			const boost::qvm::vec<Geometry::Length, 3> position,
-			const boost::qvm::quat<double> orientation
+			boost::qvm::vec<Geometry::Length, 3> position,
+			boost::qvm::quat<double> orientation
 		)
 		{
 			SetPose(Pose(position, orientation));
 		}
 
-		inline void Widget::SetPose(const boost::qvm::vec<Geometry::Length, 3> position)
+		inline void Widget::SetPose(boost::qvm::vec<Geometry::Length, 3> position)
 		{
 			SetPose(Pose(position));
 		}
@@ -303,7 +303,7 @@ namespace Kros::XrUi
 			SetPose({x, y, z});
 		}
 
-		inline void Widget::SetPosition(const boost::qvm::vec<Geometry::Length, 3> &position)
+		inline void Widget::SetPosition(boost::qvm::vec<Geometry::Length, 3> position)
 		{
 			SetPose(Pose(position, GetOrientation()));
 		}
@@ -313,12 +313,12 @@ namespace Kros::XrUi
 			SetPosition({ x, y, z });
 		}
 
-		inline void Widget::SetOrientation(const boost::qvm::quat<double> &orientation)
+		inline void Widget::SetOrientation(boost::qvm::quat<double> orientation)
 		{
 			SetPose(Pose(GetPosition(), orientation));
 		}
 
-		inline const boost::qvm::vec<Geometry::Length, 3> &Widget::GetSize() const
+		inline boost::qvm::vec<Geometry::Length, 3> Widget::GetSize() const
 		{
 			return mSize;
 		}

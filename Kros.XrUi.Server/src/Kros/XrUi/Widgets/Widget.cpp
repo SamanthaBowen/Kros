@@ -112,7 +112,7 @@ const Container *Widget::GetContainer() const
 		return nullptr;
 }
 
-void Widget::SetPose(const Pose &pose)
+void Widget::SetPose(Pose pose)
 {
 	if (auto container = GetContainer())
 	{
@@ -125,12 +125,12 @@ void Widget::SetPose(const Pose &pose)
 	SetPoseInternal(pose);
 }
 
-void Widget::SetPoseInternal(const Pose &pose)
+void Widget::SetPoseInternal(Pose pose)
 {
 	Entity::SetPose(pose);
 }
 
-void Widget::SetAbsoluteOrientation(const quat<double> &orientation)
+void Widget::SetAbsoluteOrientation(quat<double> orientation)
 {
 	if (auto parent = GetParent())
 		SetOrientation(inverse(parent->GetAbsoluteOrientation()) * orientation);
@@ -138,7 +138,7 @@ void Widget::SetAbsoluteOrientation(const quat<double> &orientation)
 		SetOrientation(orientation);
 }
 
-void Widget::SetSize(const vec<Length, 3> &size)
+void Widget::SetSize(vec<Length, 3> size)
 {
 	if (auto container = GetContainer())
 	{
@@ -198,7 +198,7 @@ namespace
 	}
 }
 
-void Widget::SetSizeInternal(const vec<Length, 3> &size)
+void Widget::SetSizeInternal(vec<Length, 3> size)
 {
 	const auto &sizeMinimum = mSizeConstraints.Minimum;
 	const auto &sizeMaximum = mSizeConstraints.Maximum;

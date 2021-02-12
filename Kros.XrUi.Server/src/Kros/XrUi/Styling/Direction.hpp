@@ -50,7 +50,10 @@ namespace Kros::XrUi::Styling
 		LinearDirection LinearDirection;
 		
 		template <typename V>
-		auto dot(V &&vec) const -> decltype(detail::make_proxy(1.0, X(vec)));
+		auto dot(const V &vec) const -> decltype(detail::make_proxy(1.0, X(vec)));
+
+		template <typename V>
+		auto dot(V &vec) const -> decltype(detail::make_proxy(1.0, X(vec)));
 		
 		boost::qvm::vec<double, 3> GetUnitVec() const;
 	};
@@ -75,7 +78,23 @@ namespace Kros::XrUi::Styling
 	}
 	
 	template <typename V>
-	inline auto Direction::dot(V &&vec) const -> decltype(detail::make_proxy(1.0, X(vec)))
+	inline auto Direction::dot(const V &vec) const -> decltype(detail::make_proxy(1.0, X(vec)))
+	{
+		switch (Axis)
+		{
+			case Axis::X:
+				return detail::make_proxy(int8_t(LinearDirection), X(vec));
+			case Axis::Y:
+				return detail::make_proxy(int8_t(LinearDirection), Y(vec));
+			case Axis::Z:
+				return detail::make_proxy(int8_t(LinearDirection), Z(vec));
+			default:
+				throw std::logic_error("Invalid Value");
+		}
+	}
+
+	template <typename V>
+	inline auto Direction::dot(V &vec) const -> decltype(detail::make_proxy(1.0, X(vec)))
 	{
 		switch (Axis)
 		{

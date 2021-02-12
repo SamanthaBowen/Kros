@@ -310,7 +310,7 @@ void Entity::UpdateSpace()
 	}
 }
 
-void Entity::SetPose(const Pose &pose)
+void Entity::SetPose(Pose pose)
 {
 	// TODO: Consider only triggering event if newPose != oldPose.
 
@@ -480,7 +480,7 @@ quat<double> Entity::GetAbsoluteOrientation() const
 	return GetAbsolutePose().Orientation;
 }
 
-void Entity::SetAbsoluteOrientation(const quat<double> &orientation)
+void Entity::SetAbsoluteOrientation(quat<double> orientation)
 {
 	if (mParent)
 		SetOrientation(inverse(mParent->GetAbsoluteOrientation()) * orientation);

@@ -31,7 +31,7 @@ inline std::string Geometry::to_string(const Pose &pose)
 		"qz=" + std::to_string(boost::qvm::Z(pose.Orientation)) + ")]";
 }
 
-Pose Pose::OffsetBy(const Pose &offset) const
+Pose Pose::OffsetBy(Pose offset) const
 {
 	return
 		Pose
@@ -41,7 +41,17 @@ Pose Pose::OffsetBy(const Pose &offset) const
 		);
 }
 
-Pose Pose::RelativeTo(const Pose &origin) const
+Pose Pose::OffsetBy(vec<Length, 3> positionOffset) const
+{
+	return
+		Pose
+		(
+			Position + (Orientation * positionOffset),
+			Orientation
+		);
+}
+
+Pose Pose::RelativeTo(Pose origin) const
 {
 	return
 		Pose

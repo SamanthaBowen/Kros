@@ -8,6 +8,7 @@
 
 #include "Kros/XrUi/Geometry/Box.hpp"
 #include "Container.hpp"
+#include "detail/SizeAllocation.hpp"
 
 namespace Kros::XrUi::Widgets::Containers
 {
@@ -16,13 +17,6 @@ namespace Kros::XrUi::Widgets::Containers
 		public Container
 	{
 		public:
-			enum class SizeMode
-			{
-				Preferred,
-				Maximized,
-				Manual
-			};
-
 			FilledContainer();
 			FilledContainer(Utils::Text::utf8 name);
 			FilledContainer(Widget *widget);
@@ -39,23 +33,9 @@ namespace Kros::XrUi::Widgets::Containers
 			/*!
 				\brief Set a widget for this container.
 
-				Like the raw pointer overload of AddChild, this overload does not take ownership of widget.
-			*/
-			Widget *AddWidget(Widget *widget, SizeMode sizeMode);
-
-			/*!
-				\brief Set a widget for this container.
-
 				Like the shared pointer overload of AddChild, this overload takes shared ownership of widget.
 			*/
 			const std::shared_ptr<Widget> &AddWidget(const std::shared_ptr<Widget> &widget);
-
-			/*!
-				\brief Set a widget for this container.
-
-				Like the shared pointer overload of AddChild, this overload takes shared ownership of widget.
-			*/
-			const std::shared_ptr<Widget> &AddWidget(const std::shared_ptr<Widget> &widget, SizeMode sizeMode);
 
 			/*!
 				\brief Set a widget for this container.
@@ -64,58 +44,45 @@ namespace Kros::XrUi::Widgets::Containers
 			*/
 			void AddWidget(std::unique_ptr<Widget> widget);
 
-			/*!
-				\brief Set a widget for this container.
-
-				Like the unique pointer overload of AddChild, this overload takes exclusive ownership of widget.
-			*/
-			void AddWidget(std::unique_ptr<Widget> widget, SizeMode sizeMode);
+			template <typename W>
+			void AddWidget(std::unique_ptr<W> widget);
 
 			//! \brief Set a widget for this container without taking ownership of the widget.
 			template <typename W, typename... Args>
 			void AddWidgetUnowned(const std::unique_ptr<W> &widget, Args &&... args);
 
 			virtual void RemoveWidget(Widget *widget) override;
-
-			SizeMode GetWidgetSizeMode(Widget *widget) const;
-			void SetWidgetSizeMode(Widget *widget, SizeMode sizeMode);
 		protected:
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 		private:
-			struct WidgetInfo
-			{
-				SizeMode SizeMode;
-
-				explicit WidgetInfo(enum SizeMode sizeMode);
-			};
-
-			std::unordered_map<Widget*, WidgetInfo> mWidgetInfos;
+			boost::qvm::vec<detail::MaxSizeAllocation, 3> mSizeAllocations;
 
 			void AddWidgetImpl(Widget *widget);
-			void AddWidgetImpl(Widget *widget, SizeMode sizeMode);
 			void AddWidgetImpl(const std::shared_ptr<Widget> &widget);
-			void AddWidgetImpl(const std::shared_ptr<Widget> &widget, SizeMode sizeMode);
 
-			virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldArragementBox, const Geometry::Box &newArrangementBox) override;
 			virtual void HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldArrangementSizeConstraints, const SizeConstraints &newArrangementSizeConstraints) override;
-			virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
+		
+			virtual void HandleArrangementSemiresolvedSizeChanged
+			(
+				Widget *widget,
+				const Styling::SizeSemiresolved &oldSemiresolvedSize, const Styling::SizeSemiresolved &newSemiresolvedSize
+			)
+			override;
 			
 			virtual void HandleWidgetReleased(Widget *widget) override;
 
-			void UpdateSizeConstraints();
 			void UpdateWidgetRules(Widget *widget);
-			void UpdateWidgetSize(Widget *widget);
+
+			void InvalidateLayoutConstraints();
+			void InvalidateLayout();
+
+			void UpdateLayoutConstraints();
+			void UpdateLayout();
 	};
 
 	inline Widget *FilledContainer::AddWidget(Widget *widget)
 	{
 		AddWidgetImpl(widget);
-		return widget;
-	}
-
-	inline Widget *FilledContainer::AddWidget(Widget *widget, SizeMode sizeMode)
-	{
-		AddWidgetImpl(widget, sizeMode);
 		return widget;
 	}
 
@@ -125,22 +92,16 @@ namespace Kros::XrUi::Widgets::Containers
 		return widget;
 	}
 
-	inline const std::shared_ptr<Widget> &FilledContainer::AddWidget(const std::shared_ptr<Widget> &widget, SizeMode sizeMode)
-	{
-		AddWidgetImpl(widget, sizeMode);
-		return widget;
-	}
-
 	inline void FilledContainer::AddWidget(std::unique_ptr<Widget> widget)
 	{
 		// TODO: Use AddEntity(unique_ptr).
 		AddWidget(std::shared_ptr<Widget>(move(widget)));
 	}
 
-	inline void FilledContainer::AddWidget(std::unique_ptr<Widget> widget, SizeMode sizeMode)
+	template <typename W>
+	inline void FilledContainer::AddWidget(std::unique_ptr<W> widget)
 	{
-		// TODO: Use AddEntity(unique_ptr).
-		AddWidget(std::shared_ptr<Widget>(move(widget)), sizeMode);
+		return AddWidget(std::unique_ptr<Widget>(std::move(widget)));
 	}
 
 	template <typename W, typename... Args>

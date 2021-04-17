@@ -1,9 +1,10 @@
 #ifndef Kros_XrUi_Widgets_Containers_BookContainer_hpp
 #define Kros_XrUi_Widgets_Containers_BookContainer_hpp
 
-#include "Container.hpp"
-
 #include "Kros/XrUi/Styling/DirectionSpec.hpp"
+
+#include "Container.hpp"
+#include "detail/SizeAllocation.hpp"
 
 namespace Kros::XrUi::Widgets::Containers
 {
@@ -12,13 +13,6 @@ namespace Kros::XrUi::Widgets::Containers
 		public Container
 	{
 		public:
-			enum class SizeMode
-			{
-				Preferred,
-				MaximizedPreferred,
-				Manual
-			};
-
 			BookContainer
 			(
 				Utils::Text::utf8 name,
@@ -68,9 +62,6 @@ namespace Kros::XrUi::Widgets::Containers
 
 			virtual void RemoveWidget(Widget *widget) override;
 
-			SizeMode GetWidgetSizeMode(Widget *widget) const;
-			void SetWidgetSizeMode(Widget *widget, SizeMode sizeMode);
-
 			std::pair<ssize_t, ssize_t> GetTopPagesRange() const;
 			void SetTopPagesRange(const std::pair<ssize_t, ssize_t> &range);
 			void SetTopPagesRange(ssize_t begin, ssize_t end);
@@ -95,18 +86,6 @@ namespace Kros::XrUi::Widgets::Containers
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 		private:
-			struct WidgetInfo
-			{
-				size_t Index;
-				enum SizeMode SizeMode;
-
-				explicit WidgetInfo
-				(
-					size_t index,
-					enum SizeMode SizeMode
-				);
-			};
-
 			boost::signals2::signal
 			<
 				void
@@ -117,33 +96,31 @@ namespace Kros::XrUi::Widgets::Containers
 			>
 			mTopPagesRangeChanged;
 
-			std::unordered_map<Widget*, WidgetInfo> mWidgetInfos;
+			std::unordered_map<Widget*, size_t> mWidgetIndexes;
 			std::vector<Widget*> mWidgetsIndexed;
-
 			std::pair<ssize_t, ssize_t> mTopPagesRange;
-
 			Styling::DirectionSpec mDirectionSpecified;
+
+			detail::MaxSizeAllocation mSizeAllocationAlong;
+			detail::MaxSizeAllocation mSizeAllocationAcross;
+			detail::TotalSizeAllocation mSizeAllocationDepth;
 
 			template <typename WPtr>
 			void AddWidgetImpl(WPtr widget);
 			template <typename WPtr>
 			void AddWidgetImpl(WPtr widget, size_t index);
-			template <typename WPtr>
-			void AddWidgetImpl(WPtr widget, size_t index, SizeMode sizeMode);
 
-			virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
 			virtual void HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints) override;
-			virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
-			
 			virtual void HandleWidgetReleased(Widget *widget) override;
 
 			size_t GetIndexFromPosition(const boost::qvm::vec<Geometry::Length, 3> &position) const;
 			void UpdatePlacement();
 
-			void UpdateEffectiveDirection();
-			void UpdateSizeConstraints();
 			void UpdateWidgetRules(Widget *widget);
-			void UpdateWidgetSize(Widget *widget);
+			void UpdateSizeConstraints();
+			void UpdateWidgetArrangementSizes();
+
+			void UpdateEffectiveDirection();
 	};
 
 	inline Widget *BookContainer::AddWidget(Widget *widget)

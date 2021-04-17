@@ -21,13 +21,13 @@ namespace Kros::XrUi::Gestures
 			Pointing(Viewer *viewer, Geometry::Space space);
 			Pointing(Viewer *viewer, Geometry::Space space, const Utils::Geometry::Ray &ray);
 		private:
-			std::unordered_map<Entity*, boost::signals2::scoped_connection> mPropagatedEntities;
+			std::unordered_map<Entity*, boost::signals2::scoped_connection> mEnteredEntities;
 
 			virtual void InjectInto(Root *root) override;
 
-			bool Propagate(Entity *entity);
-			bool PropagateImpl(Entity *entity);
-			void Unpropagate(Entity *entity);
+			bool TryEnter(Entity *entity);
+			bool TryEnter(Entity *entity, bool contacts);
+			void Exit(Entity *entity);
 	};
 
 	class AbsolutePointing :

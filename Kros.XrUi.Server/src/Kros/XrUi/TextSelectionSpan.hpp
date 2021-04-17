@@ -1,16 +1,20 @@
-#ifndef Kros_XrUi_Widgets_TextSelectionSpan_hpp
-#define Kros_XrUi_Widgets_TextSelectionSpan_hpp
+#ifndef Kros_XrUi_TextSelectionSpan_hpp
+#define Kros_XrUi_TextSelectionSpan_hpp
 
 #include "Kros/XrUi/detail/Parts/Plane.hpp"
 
-#include "Widget.hpp"
+#include "SimpleUiElement.hpp"
 
-namespace Kros::XrUi::Widgets
+namespace Kros::XrUi
 {
+	class TextSelection;
+
 	//! \brief A contiguous piece of the TextSelection.
 	class TextSelectionSpan :
-		public Widget
+		public SimpleUiElement
 	{
+		friend TextSelection;
+
 		public:
 			TextSelectionSpan();
 		protected:

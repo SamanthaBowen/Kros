@@ -9,13 +9,9 @@ using namespace Kros::Utils::Text;
 
 using namespace Kros::XrUi;
 using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Widgets;
 using namespace Kros::XrUi::Widgets::Containers;
-
-inline FilledContainer::WidgetInfo::WidgetInfo(enum SizeMode sizeMode) :
-	SizeMode(sizeMode)
-{
-}
 
 FilledContainer::FilledContainer() :
 	FilledContainer("Filled Container")
@@ -25,7 +21,7 @@ FilledContainer::FilledContainer() :
 FilledContainer::FilledContainer(utf8 name) :
 	Container(move(name))
 {
-	UpdateSizeConstraints();
+	InvalidateLayoutConstraints();
 }
 
 FilledContainer::FilledContainer(Widget *widget) :
@@ -46,112 +42,43 @@ FilledContainer::~FilledContainer()
 
 void FilledContainer::AddWidgetImpl(Widget *widget)
 {
-	if (widget->GetIsAutoSized())
-		AddWidgetImpl(widget, SizeMode::Maximized);
-	else
-		AddWidgetImpl(widget, SizeMode::Manual);
-}
-
-void FilledContainer::AddWidgetImpl(const shared_ptr<Widget> &widget)
-{
-	if (widget->GetIsAutoSized())
-		AddWidgetImpl(widget, SizeMode::Maximized);
-	else
-		AddWidgetImpl(widget, SizeMode::Manual);
-}
-
-void FilledContainer::AddWidgetImpl(Widget *widget, SizeMode mode)
-{
-	if (!widget->GetIsAutoSized() and (mode != SizeMode::Manual))
-		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
-
-	mWidgetInfos.emplace(widget, WidgetInfo(mode));
 	AddWidgetInternal(widget);
 
 	SetArrangementPose(widget, Pose());
 
 	UpdateWidgetRules(widget);
-	UpdateWidgetSize(widget);
-	UpdateSizeConstraints();
+	InvalidateLayoutConstraints();
 }
 
-void FilledContainer::AddWidgetImpl(const shared_ptr<Widget> &widget, SizeMode mode)
+void FilledContainer::AddWidgetImpl(const shared_ptr<Widget> &widget)
 {
-	if (!widget->GetIsAutoSized() and (mode != SizeMode::Manual))
-		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
-
-	mWidgetInfos.emplace(widget.get(), WidgetInfo(mode));
 	AddWidgetInternal(widget);
 
 	SetArrangementPose(widget.get(), Pose());
 
 	UpdateWidgetRules(widget.get());
-	UpdateWidgetSize(widget.get());
-	UpdateSizeConstraints();
+	InvalidateLayoutConstraints();
 }
 
 void FilledContainer::RemoveWidget(Widget *widget)
 {
 	RemoveWidgetInternal(widget);
-	mWidgetInfos.erase(widget);
-
-	UpdateSizeConstraints();
-}
-
-FilledContainer::SizeMode FilledContainer::GetWidgetSizeMode(Widget *widget) const
-{
-	return mWidgetInfos.at(widget).SizeMode;
-}
-
-namespace
-{
-	bool is_defined(FilledContainer::SizeMode obj)
-	{
-		switch (obj)
-		{
-			case FilledContainer::SizeMode::Preferred:
-			case FilledContainer::SizeMode::Maximized:
-			case FilledContainer::SizeMode::Manual:
-				return true;
-		}
-
-		return false;
-	}
-}
-
-void FilledContainer::SetWidgetSizeMode(Widget *widget, SizeMode sizeMode)
-{
-	if (sizeMode != SizeMode::Manual and widget->GetIsAutoSized())
-		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
-
-	if (!is_defined(sizeMode))
-		throw invalid_argument("Invalid enum value.");
-
-	mWidgetInfos.at(widget).SizeMode = sizeMode;
-	UpdateWidgetSize(widget);
+	InvalidateLayoutConstraints();
 }
 
 void FilledContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
-	for (auto &&widgetInfoPair : mWidgetInfos)
-		UpdateWidgetSize(widgetInfoPair.first);
-}
-
-void FilledContainer::HandleArrangementBoxChanged(Widget *widget, const Box &oldArragementBox, const Box &newArrangementBox)
-{
-	UpdateSizeConstraints();
+	InvalidateLayout();
 }
 
 void FilledContainer::HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldArrangementSizeConstraints, const SizeConstraints &newArrangementSizeConstraints)
 {
-	UpdateSizeConstraints();
-	UpdateWidgetSize(widget);
+	InvalidateLayoutConstraints();
 }
 
-void FilledContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
+void FilledContainer::HandleArrangementSemiresolvedSizeChanged(Widget *widget, const SizeSemiresolved &oldSize, const SizeSemiresolved &newSize)
 {
-	if (!newIsAutoSized)
-		SetWidgetSizeMode(widget, SizeMode::Manual);
+	InvalidateLayoutConstraints();
 }
 
 void FilledContainer::HandleWidgetReleased(Widget *widget)
@@ -159,7 +86,24 @@ void FilledContainer::HandleWidgetReleased(Widget *widget)
 	// Widget should be immovable and non-resizable.
 }
 
-void FilledContainer::UpdateSizeConstraints()
+void FilledContainer::UpdateWidgetRules(Widget *widget)
+{
+	SetWidgetProgrammerMovable(widget, false);
+	SetWidgetUserMovable(widget, false);
+}
+
+void FilledContainer::InvalidateLayoutConstraints()
+{
+	UpdateLayoutConstraints();
+	UpdateLayout();
+}
+
+void FilledContainer::InvalidateLayout()
+{
+	UpdateLayout();
+}
+
+void FilledContainer::UpdateLayoutConstraints()
 {
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
@@ -168,79 +112,49 @@ void FilledContainer::UpdateSizeConstraints()
 
 	sizeConstraints.Maximum = { infLength, infLength, infLength };
 
+	X(mSizeAllocations).Reset();
+	Y(mSizeAllocations).Reset();
+	Z(mSizeAllocations).Reset();
+
 	for (auto &&widget : widgets)
 	{
-		const SizeMode widgetSizeMode = GetWidgetSizeMode(widget);
+		const auto widgetArrangementSizeMin = widget->GetMinimumResolvedArrangementSize();
+		const auto widgetArrangementSizePreferred = widget->GetPreferredResolvedArrangementSize();
+		const auto widgetArrangementSizeSemiresolved = widget->GetSemiresolvedArrangementSize();
 
-		switch (widgetSizeMode)
-		{
-			case SizeMode::Preferred:
-			case SizeMode::Maximized:
-			{
-				const auto &widgetMinSize = GetMinimumArrangementSize(widget);
-				const auto &widgetPrfSize = GetPreferredArrangementSize(widget);
+		X(mSizeAllocations).Accumulate(X(widgetArrangementSizeSemiresolved));
+		Y(mSizeAllocations).Accumulate(Y(widgetArrangementSizeSemiresolved));
+		Z(mSizeAllocations).Accumulate(Z(widgetArrangementSizeSemiresolved));
 
-				X(sizeConstraints.Minimum) = max(X(sizeConstraints.Minimum), X(widgetMinSize));
-				Y(sizeConstraints.Minimum) = max(Y(sizeConstraints.Minimum), Y(widgetMinSize));
-				Z(sizeConstraints.Minimum) = max(Z(sizeConstraints.Minimum), Z(widgetMinSize));
+		X(sizeConstraints.Minimum) = max(X(sizeConstraints.Minimum), X(widgetArrangementSizeMin));
+		Y(sizeConstraints.Minimum) = max(Y(sizeConstraints.Minimum), Y(widgetArrangementSizeMin));
+		Z(sizeConstraints.Minimum) = max(Z(sizeConstraints.Minimum), Z(widgetArrangementSizeMin));
 
-				X(sizeConstraints.Preferred) = max(X(sizeConstraints.Preferred), X(widgetPrfSize));
-				Y(sizeConstraints.Preferred) = max(Y(sizeConstraints.Preferred), Y(widgetPrfSize));
-				Z(sizeConstraints.Preferred) = max(Z(sizeConstraints.Preferred), Z(widgetPrfSize));
-			}
-				break;
-			case SizeMode::Manual:
-			{
-				const auto &widgetSize = GetArrangementSize(widget);
-
-				X(sizeConstraints.Minimum) = max(X(sizeConstraints.Minimum), X(widgetSize));
-				Y(sizeConstraints.Minimum) = max(Y(sizeConstraints.Minimum), Y(widgetSize));
-				Z(sizeConstraints.Minimum) = max(Z(sizeConstraints.Minimum), Z(widgetSize));
-
-				X(sizeConstraints.Preferred) = max(X(sizeConstraints.Preferred), X(widgetSize));
-				Y(sizeConstraints.Preferred) = max(Y(sizeConstraints.Preferred), Y(widgetSize));
-				Z(sizeConstraints.Preferred) = max(Z(sizeConstraints.Preferred), Z(widgetSize));
-			}
-				break;
-		}
+		X(sizeConstraints.Preferred) = max(X(sizeConstraints.Preferred), X(widgetArrangementSizePreferred));
+		Y(sizeConstraints.Preferred) = max(Y(sizeConstraints.Preferred), Y(widgetArrangementSizePreferred));
+		Z(sizeConstraints.Preferred) = max(Z(sizeConstraints.Preferred), Z(widgetArrangementSizePreferred));
 	}
 
 	SetSizeConstraints(sizeConstraints);
 }
 
-void FilledContainer::UpdateWidgetRules(Widget *widget)
+void FilledContainer::UpdateLayout()
 {
-	SetWidgetProgrammerMovable(widget, false);
-	SetWidgetUserMovable(widget, false);
-	SetWidgetUserResizableDimensions(widget, false, false, false);
+	const auto containerSize = GetSize();
 
-	switch (GetWidgetSizeMode(widget))
+	const vec<double, 3> containerRatios =
+		{
+			X(mSizeAllocations).GetContainerRatio(X(containerSize)),
+			Y(mSizeAllocations).GetContainerRatio(Y(containerSize)),
+			Z(mSizeAllocations).GetContainerRatio(Z(containerSize))
+		};
+
+	for (auto *const widget : GetWidgets())
 	{
-		case SizeMode::Preferred:
-		case SizeMode::Maximized:
-			SetWidgetProgrammerResizableDimensions(widget, false, false, false);
-			return;
-		case SizeMode::Manual:
-			SetWidgetProgrammerResizableDimensions(widget, true, true, true);
-			return;
+		SetArrangementSize
+		(
+			widget,
+			widget->GetSemiresolvedArrangementSize().Resolve(containerSize, containerRatios)
+		);
 	}
-
-	throw invalid_argument("Internal Kros Error: Invalid enum value.");
-}
-
-void FilledContainer::UpdateWidgetSize(Widget *widget)
-{
-	switch (GetWidgetSizeMode(widget))
-	{
-		case SizeMode::Preferred:
-			SetArrangementSize(widget, GetPreferredArrangementSize(widget));
-			return;
-		case SizeMode::Maximized:
-			SetArrangementSize(widget, GetSize());
-			return;
-		case SizeMode::Manual:
-			return;
-	}
-
-	throw invalid_argument("Internal Kros Error: Invalid enum value.");
 }

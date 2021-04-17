@@ -11,6 +11,7 @@
 #include <Kros/Aux/Geolocation/Wgs.hpp>
 
 #include <Kros/XrUi/SpatialAnchor.hpp>
+#include <Kros/XrUi/TextCaret.hpp>
 #include <Kros/XrUi/Geolocation/Earth.hpp>
 #include <Kros/XrUi/Graphics/detail/FreeImagePicture.hpp>
 #include <Kros/XrUi/Graphics/detail/OpencvPicture.hpp>
@@ -27,11 +28,11 @@
 #include <Kros/XrUi/Widgets/ButtonBase.hpp>
 #include <Kros/XrUi/Widgets/Expandable.hpp>
 #include <Kros/XrUi/Widgets/Section.hpp>
-#include <Kros/XrUi/Widgets/TextCaret.hpp>
 #include <Kros/XrUi/Widgets/TestWidget.hpp>
 
 #include <Kros/XrUi/Widgets/Containers/FreeformContainer.hpp>
 #include <Kros/XrUi/Widgets/Containers/LinearContainer.hpp>
+#include <Kros/XrUi/Widgets/Containers/FlowContainer.hpp>
 #include <Kros/XrUi/Widgets/Containers/Grid3dContainer.hpp>
 #include <Kros/XrUi/Widgets/Containers/BookContainer.hpp>
 #include <Kros/XrUi/Widgets/Containers/ScrollableContainer.hpp>
@@ -218,11 +219,28 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 	AddChild(testEntity);
 	*/
 
-	auto superspace = make_shared<FreeformContainer>();
-	superspace->SetSize(inf*m, inf*m, inf*m);
+	auto superspace = make_shared<FreeformContainer>("Superspace");
+	superspace->SetSpecifiedSize(inf*m, inf*m, inf*m);
 	superspace->SetAllowUserArrangement(true);
 
 	AddChild(superspace);
+
+	// TODO: Figure out why resizing doesn't work even when enabled.
+
+	auto container = make_unique<FlowContainer>();
+	container->SetAllowUserArrangement(true);
+	container->SetDebugSizeBoxIsVisible(true);
+
+	auto alphaSection = make_unique<Section>("Alpha Section", make_unique<Label>("Alpha", "Alpha"));
+	alphaSection->SetSpecifiedStyle(StyleTag::Accent);
+	container->AddWidget(move(alphaSection));
+	container->AddWidget(make_unique<ProcedureButton>("Beta", [](){}, make_unique<Label>("l", "Beta")));
+
+	auto gamma = make_unique<ScalarSlider>("Gamma");
+	gamma->SetDebugSizeBoxIsVisible(true);
+	container->AddWidget(move(gamma));
+
+	superspace->AddWidget(move(container));
 
 	//auto welcomeSign = yield_shared(new WelcomeSign());
 	//superspace->AddWidget(welcomeSign);

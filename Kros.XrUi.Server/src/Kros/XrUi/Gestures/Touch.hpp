@@ -38,12 +38,12 @@ namespace Kros::XrUi::Gestures
 			Touch(Viewer *viewer, Geometry::Space space);
 			Touch(Viewer *viewer, Geometry::Space space, const Geometry::Sphere &sphere);
 		private:
-			std::unordered_map<Entity*, boost::signals2::scoped_connection> mPropagatedEntities;
+			std::unordered_map<Entity*, boost::signals2::scoped_connection> mEnteredEntities;
 
 			virtual void InjectInto(Root *root) override;
 
-			bool Propagate(Entity *entity);
-			void Unpropagate(Entity *entity);
+			bool TryEnter(Entity *entity);
+			void Exit(Entity *entity);
 	};
 
 	class AbsoluteTouch :

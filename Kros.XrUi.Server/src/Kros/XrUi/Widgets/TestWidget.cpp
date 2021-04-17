@@ -23,7 +23,8 @@ TestWidget::TestWidget() :
 	mIsHighlighted(false)
 {
 	AddSizeChangedHandler([this](auto &&, auto &&newSize){ mCube->SetSize(newSize); });
-	SetSize(0.1*m, 0.1*m, 0.1*m);
+
+	SetPreferredSize(0.1*m, 0.1*m, 0.1*m);
 }
 
 void TestWidget::HandleThemeChanged()

@@ -17,7 +17,7 @@ RulerEnd::RulerEnd() :
 	mCube(AddChildUnowned(make_unique<Cube>())),
 	mOpposite()
 {
-	SetSize(0.01*m, 0.01*m, 0.01*m);
+	SetSpecifiedSize(0.01*m, 0.01*m, 0.01*m);
 }
 
 RulerEnd *RulerEnd::GetOpposite()

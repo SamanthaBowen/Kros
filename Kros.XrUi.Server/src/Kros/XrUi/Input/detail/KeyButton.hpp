@@ -4,13 +4,13 @@
 #include "KeyFace.hpp"
 
 #include "Kros/XrUi/Sources/StorageSource.hpp"
-#include "Kros/XrUi/Widgets/Widget.hpp"
+#include "Kros/XrUi/Widgets/WrapperWidget.hpp"
 #include "Kros/XrUi/Widgets/Features/ToggleableHoldButton.hpp"
 
 namespace Kros::XrUi::Input::detail
 {
 	class KeyButton :
-		public Widgets::Widget
+		public Widgets::WrapperWidget<Widgets::Features::ToggleableHoldButton>
 	{
 		public:
 			KeyButton
@@ -30,7 +30,7 @@ namespace Kros::XrUi::Input::detail
 			boost::signals2::connection AddIsPressedChangedHandler(H &&handler)
 			{
 				return
-					mInner->AddValueChangedHandler
+					mInnerWidget->AddValueChangedHandler
 					(
 						[ h { std::forward<H>(handler) } ]
 						(auto &&o, auto &&n)
@@ -47,7 +47,6 @@ namespace Kros::XrUi::Input::detail
 			void SetOverrideLabel(std::optional<Utils::Text::utf8> overrideLabel);
 		private:
 			std::unique_ptr<KeyFace> mFace;
-			std::unique_ptr<Widgets::Features::ToggleableHoldButton> mInner;
 
 			std::optional<Utils::Text::utf8> mTextLevel0;
 			std::optional<Utils::Text::utf8> mTextLevel1;
@@ -56,24 +55,16 @@ namespace Kros::XrUi::Input::detail
 
 			std::shared_ptr<Sources::StorageSource<std::optional<Utils::Text::utf8>>> mTextOverrideSource;
 			boost::signals2::scoped_connection mTextOverrideChangedConnection;
-
-			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
-
-			virtual void HandleSizeChanged
-			(
-				const Geometry::Size &oldSize,
-				const Geometry::Size &newSize
-			) override;
 	};
 
 	inline bool KeyButton::GetIsPressed() const
 	{
-		return mInner->GetValue();
+		return mInnerWidget->GetValue();
 	}
 
 	inline std::shared_ptr<Sources::Source<bool>> KeyButton::GetIsPressedSource()
 	{
-		return mInner->GetSource();
+		return mInnerWidget->GetSource();
 	}
 }
 

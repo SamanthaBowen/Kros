@@ -73,7 +73,7 @@ void MinimalWindow::MakeTitleVisible()
 	(
 		StyleBlock
 		{
-			BoxingStyleSpec
+			LayoutStyleSpec
 			{
 				BoxThicknessSpec::Unspecified,											// Margin
 				LogicalBoxThickness { { 2*cm, 2*cm }, { 1*cm, 1*cm }, { 0*cm, 0*cm } },	// Padding
@@ -95,7 +95,7 @@ void MinimalWindow::MakeTitleInvisible()
 	(
 		StyleBlock
 		{
-			BoxingStyleSpec
+			LayoutStyleSpec
 			{
 				BoxThicknessSpec::Unspecified,											// Margin
 				LogicalBoxThickness { { 2*cm, 2*cm }, { 1*cm, 1*cm }, { 0*cm, 0*cm } },	// Padding

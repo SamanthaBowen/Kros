@@ -7,12 +7,11 @@
 #include <boost/signals2/connection.hpp>
 #include <boost/signals2/signal.hpp>
 
+#include "Kros/XrUi/SimpleUiElement.hpp"
 #include "Kros/XrUi/Gestures/Grab.hpp"
 #include "Kros/XrUi/Gestures/RelativeGrab.hpp"
 #include "Kros/XrUi/Layout/BoxThicknessSpec.hpp"
 #include "Kros/XrUi/Sources/WrapperSource.hpp"
-
-#include "Widget.hpp"
 
 namespace Kros::XrUi::Widgets
 {
@@ -24,15 +23,14 @@ namespace Kros::XrUi::Widgets
 	namespace Containers
 	{
 		class Container;
-		class FreeformSpace;
-		class LinearSpace;
 	}
 
-	//! \brief Visual cell of Widget of Container that is provided by the Container.
+	//! \brief Visual cell of Widget.
 	class Compartment :
-		public Widget
+		public SimpleUiElement
 	{
-		friend class Containers::Container;
+		friend Widget;
+		friend Containers::Container;
 
 		public:
 			virtual ~Compartment();
@@ -40,22 +38,10 @@ namespace Kros::XrUi::Widgets
 			Widget *GetInnerWidget() const;
 
 			void SetFenceHighlighted(bool highlighted);
-
-			boost::qvm::vec<bool, 3> GetUserResizableDimensions() const;
-			void SetUserResizableDimensions(const boost::qvm::vec<bool, 3> &userResizableDimensions);
-			void SetUserResizableDimensions(bool x, bool y, bool z);
-
-			template <typename Func>
-			boost::signals2::connection AddInnerIsAutoSizedChangedHandler(Func &&func) { return mInnerIsAutoSizedChanged.connect(func); }
-			template <typename Func>
-			void RemoveInnerIsAutoSizedChangedHandler(Func &&func) { mInnerIsAutoSizedChanged.disconnect(func); }
-
 			bool GetGrabbed() const;
 
-			template <typename Func>
-			boost::signals2::connection AddGrabbedChangedHandler(Func &&func) { return mGrabbedChanged.connect(func); }
-			template <typename Func>
-			void RemoveGrabbedChangedHandler(Func &&func) { mGrabbedChanged.disconnect(func); }
+			template <typename Handler>
+			boost::signals2::connection AddGrabbedChangedHandler(Handler &&handler);
 		protected:
 			virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch) override;
 			virtual void HandleTouchEnded(const std::shared_ptr<Gestures::Touch> &touch) override;
@@ -64,45 +50,33 @@ namespace Kros::XrUi::Widgets
 		private:
 			struct GrabInfo
 			{
-				std::shared_ptr<Gestures::RelativeGrab> Relative;
-				boost::signals2::scoped_connection PoseChangedConnection;
+				boost::signals2::scoped_connection RootPoseChangedConnection;
 
 				GrabInfo
 				(
-					const std::shared_ptr<Gestures::RelativeGrab> &relative,
-					boost::signals2::connection &&poseChangedConnection
+					boost::signals2::connection &&rootPoseChangedConnection
 				);
 			};
 
 			Widget *mInner;
-			boost::signals2::signal<void (bool oldIsAutoSized, bool newIsAutoSized)> mInnerIsAutoSizedChanged;
 			boost::signals2::scoped_connection mInnerStyleEffectiveIsPresentedChangedConnection;
 			boost::signals2::scoped_connection mInnerStyleEffectiveChangedConnection;
-			boost::signals2::scoped_connection mInnerPoseChangedConnection;
-			boost::signals2::scoped_connection mInnerSizeChangedConnection;
-			boost::signals2::scoped_connection mInnerSizeConstraintsChangedConnection;
-			boost::signals2::scoped_connection mInnerIsAutoSizedChangedConnection;
 
 			std::unique_ptr<detail::Framing::Frame> mFrame;
-			Pose mPoseOriginalLayout;
-
 			bool mAllowUserMovement;
-			boost::qvm::vec<bool, 3> mUserResizableDimensions;
+			boost::qvm::vec<bool, 3> mResizability;
 
 			boost::signals2::signal<void (bool grabbed)> mGrabbedChanged;
 			std::unordered_map<std::shared_ptr<Gestures::Grab>, GrabInfo> mGrabs;
 
 			boost::qvm::vec<Geometry::Length, 3> mInnerPositionDelta;
-			boost::qvm::vec<Geometry::Length, 3> mPaddingSizeDelta;
 			boost::qvm::vec<Geometry::Length, 3> mSizeDelta;
 
-			Compartment(Containers::Container *container, Widget *inner);
+			Compartment(Widget *inner);
 
 			boost::qvm::vec<Geometry::Length, 3> GetInnerPositionDelta() const;
 			boost::qvm::vec<Geometry::Length, 3> GetSizeDelta() const;
 
-			void SetFrameIsVisible(bool frameIsVisible);
-			
 			bool GetAllowUserMovement() const;
 			void SetAllowUserMovement(bool allowUserMovement);
 
@@ -112,27 +86,20 @@ namespace Kros::XrUi::Widgets
 			void HandleGrabStartedImpl(const std::shared_ptr<Gestures::Grab> &grab);
 			void HandleGrabEndedImpl(const std::shared_ptr<Gestures::Grab> &grab);
 
-			virtual void HandleThemeChanged() override;
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 
-			void HandleInnerEffectiveIsPresentedChanged(const bool oldEffectiveIsPresented, bool newEffectiveIsPresented);
+			void HandleInnerEffectiveIsPresentedChanged(bool newEffectiveIsPresented);
 			void HandleInnerEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle);
-			void HandleInnerPoseChanged(const Pose &newInnerPose);
-			void HandleInnerSizeChanged();
-			void HandleInnerSizeConstraintsChanged(const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints);
-			void HandleInnerIsAutoSizedChanged(bool oldIsAutoSized, bool newIsAutoSized);
-			void HandleGrabMove(std::shared_ptr<Gestures::Grab> grab, const Pose &oldPose, const Pose &newPose);
+			void HandleGrabMove(std::shared_ptr<Gestures::Grab> grab, const Pose &oldRootPose, const Pose &newRootPose);
 
 			void UpdateBoxing();
-			void UpdateMarginAndPadding();
-			void UpdateSize();
-			void UpdateSizeConstraints();
 	};
 
-	inline void Compartment::SetUserResizableDimensions(bool x, bool y, bool z)
+	template <typename Handler>
+	inline boost::signals2::connection Compartment::AddGrabbedChangedHandler(Handler &&handler)
 	{
-		SetUserResizableDimensions(boost::qvm::vec<bool, 3>{x, y, z});
+		return mGrabbedChanged.connect(std::forward<Handler>(handler));
 	}
 }
 

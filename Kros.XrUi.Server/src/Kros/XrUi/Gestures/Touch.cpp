@@ -41,17 +41,17 @@ namespace
 void Touch::InjectInto(Root *root)
 {
 	vector<Entity *> entitiesToCheck;
-	entitiesToCheck.reserve(mPropagatedEntities.size());
-	for (const auto &entityConnectionPair : mPropagatedEntities)
+	entitiesToCheck.reserve(mEnteredEntities.size());
+	for (const auto &entityConnectionPair : mEnteredEntities)
 		entitiesToCheck.push_back(entityConnectionPair.first);
 
 	for (const auto entity : entitiesToCheck)
 	{
 		if (entity->GetRoot() != root)
-			Unpropagate(entity);
+			Exit(entity);
 	}
 
-	Propagate(root);
+	TryEnter(root);
 }
 
 optional<Sphere> Touch::GetSphereRelativeTo(Space space) const
@@ -62,63 +62,56 @@ optional<Sphere> Touch::GetSphereRelativeTo(Space space) const
 		return nullopt;
 }
 
-bool Touch::Propagate(Entity *entity)
+bool Touch::TryEnter(Entity *entity)
 {
-	if (Intersects(entity, *this))
+	const bool contacts = Intersects(entity, *this);
+	bool foundTarget = false;
+
+	for (auto &&child : entity->GetGestureEnterableChildren(contacts))
 	{
-		bool foundTarget = false;
-
-		for (auto &&child : entity->GetChildren())
-		{
-			if (Propagate(child))
-				foundTarget = true;
-		}
-
-		// Both the parent and the child can be targeted at the same time.
-		if (entity->GetTouchTargetable())
-		{
-			Target(entity);
+		if (TryEnter(child))
 			foundTarget = true;
-		}
+	}
 
-		if (foundTarget)
+	// Both the parent and the child can be targeted at the same time.
+	if (contacts and entity->GetTouchTargetable())
+	{
+		Target(entity);
+		foundTarget = true;
+	}
+
+	if (foundTarget)
+	{
+		if (!mEnteredEntities.count(entity))
 		{
-			if (!mPropagatedEntities.count(entity))
-			{
-				mPropagatedEntities.emplace
+			mEnteredEntities.emplace
+			(
+				entity,
+				entity->AddDestroyedHandler
 				(
-					entity,
-					entity->AddDestroyedHandler
-					(
-						[this, entity]()
-						{
-							mPropagatedEntities.erase(entity);
-						}
-					)
-				);
-			}
+					[this, entity]()
+					{
+						mEnteredEntities.erase(entity);
+					}
+				)
+			);
 		}
-		else
-			Unpropagate(entity);
-
-		return foundTarget;
 	}
 	else
-	{
-		Unpropagate(entity);
-		return false;
-	}
+		Exit(entity);
+
+	return foundTarget;
 }
 
-void Touch::Unpropagate(Entity *entity)
+void Touch::Exit(Entity *entity)
 {
-	if (mPropagatedEntities.count(entity))
+	if (mEnteredEntities.count(entity))
 	{
 		Untarget(entity);
-		mPropagatedEntities.erase(entity);
+		mEnteredEntities.erase(entity);
 
 		for (auto &&child : entity->GetChildren())
-			Unpropagate(child);
+			Exit(child);
 	}
 }
 

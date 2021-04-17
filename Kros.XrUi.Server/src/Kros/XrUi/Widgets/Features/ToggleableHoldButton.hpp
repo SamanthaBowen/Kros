@@ -30,8 +30,6 @@ namespace Kros::XrUi::Widgets::Features
 			void SetIsToggled(bool isToggled);
 			std::shared_ptr<Sources::Source<bool>> GetIsToggledSource();
 			void SetIsToggledSource(std::shared_ptr<Sources::Source<bool>> source);
-		protected:
-			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 		private:
 			Styling::StylePseudoTagSwitch<1> mStylePressedSwitch;
 			Styling::StylePseudoTagSwitch<2> mStyleToggledSwitch;

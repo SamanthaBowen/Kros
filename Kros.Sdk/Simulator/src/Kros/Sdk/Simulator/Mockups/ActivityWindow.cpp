@@ -75,11 +75,12 @@ ActivityWindow::ActivityWindow(Station *station) :
 	(
 		StyleBlock
 		{
-			BoxingStyleSpec
+			LayoutStyleSpec
 			{
-				BoxThicknessSpec::Unspecified,											// Margin
-				LogicalBoxThickness { { 1*cm, 1*cm }, { 0*cm, 0*cm }, { 0*cm, 0*cm } },	// Padding
-			},
+				LogicalSizeSpec { SizeLengthContainerRatio(1.0), SizeLengthSpec::Unspecified },	// Size
+				BoxThicknessSpec::Unspecified,													// Margin
+				LogicalBoxThickness { { 1*cm, 1*cm }, { 0*cm, 0*cm }, { 0*cm, 0*cm } },			// Padding
+			}
 		}
 	);
 
@@ -87,7 +88,7 @@ ActivityWindow::ActivityWindow(Station *station) :
 	(
 		StyleBlock
 		{
-			BoxingStyleSpec
+			LayoutStyleSpec
 			{
 				BoxThicknessSpec::Unspecified,											// Margin
 				LogicalBoxThickness { { 2*cm, 2*cm }, { 1*cm, 1*cm }, { 0*cm, 0*cm } },	// Padding
@@ -96,7 +97,7 @@ ActivityWindow::ActivityWindow(Station *station) :
 		}
 	);
 
-	mTitleMainRow->AddWidget(mTitleLabel.get(), LinearContainer::AlongSizeMode::Max);
+	mTitleMainRow->AddWidget(mTitleLabel.get());
 	mTitleMainRow->AddWidget(mIsFullspaceButton.get());
 	mTitleMainRow->AddWidget(mIsHiddenButton.get());
 	mTitleMainRow->AddWidget(mCloseButton.get());
@@ -111,7 +112,7 @@ ActivityWindow::ActivityWindow(Station *station) :
 	(
 		StyleBlock
 		{
-			BoxingStyleSpec
+			LayoutStyleSpec
 			{
 				BoxThicknessSpec::Unspecified,											// Margin
 				LogicalBoxThickness { { 0*cm, 1*cm }, { 0*cm, 0*cm }, { 0*cm, 0*cm } },	// Padding
@@ -129,7 +130,7 @@ ActivityWindow::ActivityWindow(Station *station) :
 	(
 		StyleBlock
 		{
-			BoxingStyleSpec
+			LayoutStyleSpec
 			{
 				BoxThicknessSpec::Unspecified,											// Margin
 				LogicalBoxThickness { { 1*cm, 0*cm }, { 0*cm, 0*cm }, { 0*cm, 0*cm } },	// Padding

@@ -24,9 +24,8 @@ KeyButton::KeyButton
 	double heightRatio,
 	double widthRatio
 ) :
-	Widget(lv0 ? ("\"" + *lv0 + "\"" " Key Button") : "Unknown Key Button"),
+	WrapperWidget(lv0 ? ("\"" + *lv0 + "\"" " Key Button") : "Unknown Key Button"),
 	mFace(unique_ptr<KeyFace>(new KeyFace())),
-	mInner(AddChildUnowned(make_unique<ToggleableHoldButton>())),
 	mTextLevel0(move(lv0)),
 	mTextLevel1(move(lv1)),
 	mTextLevel2(move(lv2)),
@@ -37,10 +36,10 @@ KeyButton::KeyButton
 
 	SetPreferredSize(2*cm * heightRatio, 2*cm * widthRatio, 0*cm);
 
-	//mInner->SetIsAutoSized(false);
-	mInner->SetFaceWidget(mFace.get());
+	//mInnerWidget->SetIsAutoSized(false);
+	mInnerWidget->SetFaceWidget(mFace.get());
 
-	mInner->AddSizeConstraintsChangedHandler
+	mInnerWidget->AddSizeConstraintsChangedHandler
 	(
 		[this](auto &&o, auto &&n)
 		{
@@ -64,12 +63,12 @@ KeyButton::KeyButton
 
 shared_ptr<Source<bool>> KeyButton::GetIsToggledSource()
 {
-	return mInner->GetIsToggledSource();
+	return mInnerWidget->GetIsToggledSource();
 }
 
 void KeyButton::SetIsToggledSource(shared_ptr<Sources::Source<bool>> source)
 {
-	mInner->SetIsToggledSource(move(source));
+	mInnerWidget->SetIsToggledSource(move(source));
 }
 
 shared_ptr<Source<optional<utf8>>> KeyButton::GetOverrideLabelSource()
@@ -80,22 +79,4 @@ shared_ptr<Source<optional<utf8>>> KeyButton::GetOverrideLabelSource()
 void KeyButton::SetOverrideLabel(optional<utf8> overrideLabel)
 {
 	mTextOverrideSource->SetValue(move(overrideLabel));
-}
-
-void KeyButton::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
-{
-	mInner->SetSpecifiedStyle
-	(
-		StyleBlock
-		{
-			ColorStyleSpec(newStyle.Colors),
-			ModelStyleSpec(newStyle.Model),
-			ButtonStyleSpec(newStyle.Buttons)
-		}
-	);
-}
-
-void KeyButton::HandleSizeChanged(const Size &oldSize, const Size &newSize)
-{
-	mInner->SetSize(newSize);
 }

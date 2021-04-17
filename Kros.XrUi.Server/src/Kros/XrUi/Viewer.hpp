@@ -13,6 +13,7 @@
 namespace Kros::XrUi
 {
 	class Layer;
+	class TextCaret;
 
 	namespace Layers
 	{
@@ -21,8 +22,6 @@ namespace Kros::XrUi
 
 	namespace Widgets
 	{
-		class TextCaret;
-
 		namespace Features
 		{
 			class TextFeatureBase;
@@ -108,7 +107,7 @@ namespace Kros::XrUi
 				\param target The given Text Feature.
 				\param relativePosition The given position within the Text Feature.
 			*/
-			virtual std::shared_ptr<Widgets::TextCaret> ConsiderCaret
+			virtual std::shared_ptr<TextCaret> ConsiderCaret
 			(
 				Widgets::Features::TextFeatureBase *target,
 				const boost::qvm::vec<Pose::Length, 3> &relativePosition
@@ -154,6 +153,6 @@ namespace Kros::XrUi
 	}
 }
 
-#include "Kros/XrUi/Widgets/TextCaret.hpp"
+#include "Kros/XrUi/TextCaret.hpp"
 
 #endif

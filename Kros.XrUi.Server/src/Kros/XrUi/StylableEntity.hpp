@@ -11,6 +11,7 @@
 namespace Kros::XrUi
 {
 	class Root;
+	class UiElement;
 
 	namespace Widgets
 	{
@@ -22,6 +23,7 @@ namespace Kros::XrUi
 		public Entity
 	{
 		friend Root;
+		friend UiElement;
 		friend Widgets::Widget;
 
 		public:
@@ -41,7 +43,7 @@ namespace Kros::XrUi
 
 				The effective Style is computed from this Entity's style specification, this Entity's type, and any applicable Stylesheets.
 			*/
-			virtual Styling::Style GetEffectiveStyle() const override final;
+			virtual const Styling::Style &GetEffectiveStyle() const override final;
 
 			// TODO: Should this not cascade style tags?
 			bool GetHasStyleTag(Styling::StyleTag tag) const;	//!< Get whether the given style tag is set in the style specification.

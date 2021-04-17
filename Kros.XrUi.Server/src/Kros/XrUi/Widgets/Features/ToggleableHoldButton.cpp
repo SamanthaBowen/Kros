@@ -120,16 +120,3 @@ void ToggleableHoldButton::HandleIsToggledChanged(optional<bool> oldValue, optio
 		mStyleToggledSwitch.Set(0b01);
 	}
 }
-
-void ToggleableHoldButton::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
-{
-	mInnerWidget->SetSpecifiedStyle
-	(
-		StyleBlock
-		{
-			ColorStyleSpec(newStyle.Colors),
-			ModelStyleSpec(newStyle.Model),
-			ButtonStyleSpec(newStyle.Buttons)
-		}
-	);
-}

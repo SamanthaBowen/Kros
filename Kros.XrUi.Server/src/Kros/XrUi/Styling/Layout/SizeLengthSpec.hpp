@@ -1,0 +1,90 @@
+#ifndef Kros_XrUi_Styling_Layout_SizeLengthSpec_hpp
+#define Kros_XrUi_Styling_Layout_SizeLengthSpec_hpp
+
+namespace Kros::XrUi::Styling
+{
+	class SizeLengthSpec
+	{
+		public:
+			static constexpr const SizeLengthSpecOption Unspecified = SizeLengthSpecOption::Unspecified;
+			static constexpr const SizeLengthSpecOption Inherit = SizeLengthSpecOption::Inherit;
+			static constexpr const SizeLengthSpecOption Auto = SizeLengthSpecOption::Auto;
+			static constexpr const Geometry::Length Zero = Geometry::Length::from_value(0);
+			static constexpr const Geometry::Length Infinity = Geometry::Length::from_value(std::numeric_limits<double>::infinity());
+
+			constexpr SizeLengthSpec(SizeLengthSpecOption value);
+			constexpr SizeLengthSpec(Geometry::Length value);
+			constexpr SizeLengthSpec(SizeLengthContainerRatio value);
+
+			constexpr bool operator ==(const SizeLengthSpec &rhs) const;
+			constexpr bool operator !=(const SizeLengthSpec &rhs) const;
+
+			constexpr bool GetIsFullySpecified() const;
+			constexpr SizeLengthSpec Cascade(SizeLengthSpec upper) const;
+			SizeLengthComputed Compute(const SizeLengthComputed *parent) const;
+		private:
+			std::variant
+			<
+				SizeLengthSpecOption,
+				Geometry::Length,
+				SizeLengthContainerRatio
+			>
+			mValue;
+	};
+
+	inline constexpr SizeLengthSpec::SizeLengthSpec(SizeLengthSpecOption value) :
+		mValue(value)
+	{
+	}
+
+	inline constexpr SizeLengthSpec::SizeLengthSpec(Geometry::Length value) :
+		mValue(value)
+	{
+	}
+
+	inline constexpr SizeLengthSpec::SizeLengthSpec(SizeLengthContainerRatio value) :
+		mValue(value)
+	{
+	}
+
+	inline constexpr bool SizeLengthSpec::operator ==(const SizeLengthSpec &rhs) const
+	{
+		return mValue == rhs.mValue;
+	}
+
+	inline constexpr bool SizeLengthSpec::operator !=(const SizeLengthSpec &rhs) const
+	{
+		return mValue != rhs.mValue;
+	}
+
+	inline constexpr bool SizeLengthSpec::GetIsFullySpecified() const
+	{
+		if (const auto *option = std::get_if<SizeLengthSpecOption>(&mValue))
+		{
+			switch (*option)
+			{
+				case Unspecified:
+				case Inherit:
+					return false;
+				case Auto:
+					return true;
+			}
+		}
+		else if (std::get_if<Geometry::Length>(&mValue))
+			return true;
+		else if (std::get_if<SizeLengthContainerRatio>(&mValue))
+			return true;
+		else
+			throw std::bad_variant_access();
+	}
+
+	inline constexpr SizeLengthSpec SizeLengthSpec::Cascade(SizeLengthSpec upper) const
+	{
+		if (*this == Unspecified)
+			return upper;
+		else
+			return *this;
+	}
+}
+
+#endif

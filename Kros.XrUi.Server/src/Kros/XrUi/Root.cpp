@@ -67,7 +67,10 @@ const Theme &Root::GetTheme() const
 void Root::InjectGesture(shared_ptr<Gesture> gesture)
 {
 	if (gesture->GetIsMade())
+	{
+		gesture->mRoot = this;
 		gesture->InjectInto(this);
+	}
 }
 
 void Root::OnStylesheetChanged(const shared_ptr<Stylesheet> &oldStylesheet, const shared_ptr<Stylesheet> &newStylesheet)

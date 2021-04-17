@@ -50,17 +50,17 @@ namespace
 void Push::InjectInto(Root *root)
 {
 	vector<Entity *> entitiesToCheck;
-	entitiesToCheck.reserve(mPropagatedEntities.size());
-	for (const auto &entityConnectionPair : mPropagatedEntities)
+	entitiesToCheck.reserve(mEnteredEntities.size());
+	for (const auto &entityConnectionPair : mEnteredEntities)
 		entitiesToCheck.push_back(entityConnectionPair.first);
 
 	for (const auto entity : entitiesToCheck)
 	{
 		if (entity->GetRoot() != root)
-			Unpropagate(entity);
+			Exit(entity);
 	}
 
-	Propagate(root);
+	TryEnter(root);
 }
 
 optional<PushInfo> Push::GetInfoRelativeTo(Space space) const
@@ -95,55 +95,48 @@ optional<Pose> Push::GetPoseRelativeTo(Space space) const
 		return nullopt;
 }
 
-bool Push::Propagate(Entity *entity)
+bool Push::TryEnter(Entity *entity)
 {
-	if (Intersects(entity, *this))
+	const bool contacts = Intersects(entity, *this);
+	bool foundTarget = false;
+
+	for (auto &&child : entity->GetGestureEnterableChildren(contacts))
 	{
-		bool foundTarget = false;
-
-		for (auto &&child : entity->GetChildren())
+		if (!foundTarget)
 		{
-			if (!foundTarget)
-			{
-				if (Propagate(child))
-					foundTarget = true;
-			}
-			else
-				Unpropagate(child);
-		}
-
-		if (!foundTarget and entity->GetPushTargetable())
-		{
-			Target(entity);
-			foundTarget = true;
-		}
-
-		if (foundTarget)
-		{
-			if (!mPropagatedEntities.count(entity))
-				mPropagatedEntities.emplace(entity, entity->AddDestroyedHandler([this, entity]() { mPropagatedEntities.erase(entity); }));
+			if (TryEnter(child))
+				foundTarget = true;
 		}
 		else
-			Unpropagate(entity);
+			Exit(child);
+	}
 
-		return foundTarget;
+	if (!foundTarget and contacts and entity->GetPushTargetable())
+	{
+		Target(entity);
+		foundTarget = true;
+	}
+
+	if (foundTarget)
+	{
+		if (!mEnteredEntities.count(entity))
+			mEnteredEntities.emplace(entity, entity->AddDestroyedHandler([this, entity]() { mEnteredEntities.erase(entity); }));
 	}
 	else
-	{
-		Unpropagate(entity);
-		return false;
-	}
+		Exit(entity);
+
+	return foundTarget;
 }
 
-void Push::Unpropagate(Entity *entity)
+void Push::Exit(Entity *entity)
 {
-	if (mPropagatedEntities.count(entity))
+	if (mEnteredEntities.count(entity))
 	{
 		Untarget(entity);
-		mPropagatedEntities.erase(entity);
+		mEnteredEntities.erase(entity);
 
 		for (auto &&child : entity->GetChildren())
-			Unpropagate(child);
+			Exit(child);
 	}
 }
 

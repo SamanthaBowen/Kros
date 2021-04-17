@@ -9,6 +9,7 @@
 #include "Kros/XrUi/Geometry/Box.hpp"
 
 #include "Container.hpp"
+#include "detail/SizeAllocation.hpp"
 
 namespace Kros::XrUi::Widgets::Containers
 {
@@ -17,12 +18,6 @@ namespace Kros::XrUi::Widgets::Containers
 		public Container
 	{
 		public:
-			enum class SizeMode
-			{
-				Preferred,
-				Manual
-			};
-
 			FreeformContainer();
 			FreeformContainer(Utils::Text::utf8 name);
 			virtual ~FreeformContainer();
@@ -32,21 +27,7 @@ namespace Kros::XrUi::Widgets::Containers
 
 				Like the raw pointer overload of AddChild, this overload does not take ownership of widget.
 			*/
-			Widget *AddWidget(Widget *widget, bool keepBox = false);
-
-			/*!
-				\brief Add a widget to this container
-
-				Like the raw pointer overload of AddChild, this overload does not take ownership of widget.
-			*/
-			Widget *AddWidget(Widget *widget, SizeMode sizeMode);
-
-			/*!
-				\brief Add a widget to this container
-
-				Like the raw pointer overload of AddChild, this overload does not take ownership of widget.
-			*/
-			Widget *AddWidget(Widget *widget, const Geometry::Box &box);
+			Widget *AddWidget(Widget *widget, bool keepPose = false);
 
 			/*!
 				\brief Add a widget to this container.
@@ -75,69 +56,50 @@ namespace Kros::XrUi::Widgets::Containers
 			virtual void RemoveWidget(Widget *widget) override;
 			using Container::RemoveWidget;
 
-			SizeMode GetWidgetSizeMode(Widget *widget) const;
-			void SetWidgetSizeMode(Widget *widget, SizeMode sizeMode);
-
 			boost::qvm::vec<bool, 3> GetArrangeableDimensions() const;
 			void SetArrangeableDimensions(boost::qvm::vec<bool, 3> arrangeableDimensions);
 			void SetArrangeableDimensions(bool x, bool y, bool z);
 		protected:
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 		private:
-			struct WidgetInfo
-			{
-				SizeMode SizeMode;
-
-				explicit WidgetInfo(enum SizeMode sizeMode);
-			};
-			
-			std::shared_ptr<Sources::Source<Layout::BoxThicknessSpec>> CreateDefaultDefaultFramePaddingSource();
-
-			std::unordered_map<Widget*, WidgetInfo> mWidgetInfos;
 			boost::qvm::vec<bool, 3> mArrangeableDimensions;
+			boost::qvm::vec<detail::MaxSizeAllocation, 3> mSizeAllocations;
 
-			void AddWidgetImpl(Widget *widget, SizeMode sizeMode);
-			void AddWidgetImpl(Widget *widget, bool keepBox);
-			void AddWidgetImpl(Widget *widget, const Geometry::Box &box);
+			bool mLayoutConstraintsValid;
+			bool mLayoutValid;
 
-			virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldArragementBox, const Geometry::Box &newArrangementBox) override;
+			void InvalidateLayoutConstraints();
+			void InvalidateLayout();
+
+			void AddWidgetImpl(Widget *widget, bool keepPose);
+
 			virtual void HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldArrangementSizeConstraints, const SizeConstraints &newArrangementSizeConstraints) override;
-			virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
+			
+			virtual void HandleArrangementSemiresolvedSizeChanged
+			(
+				Widget *widget,
+				const Styling::SizeSemiresolved &oldSemiresolvedSize, const Styling::SizeSemiresolved &newSemiresolvedSize
+			)
+			override;
 			
 			virtual void HandleWidgetReleased(Widget *widget) override;
 
+			void UpdateWidgetRules(Widget *widget);
+			void UpdateLayoutConstraints();
+			void UpdateLayout();
+
 			void ConstrainWidget(Widget *widget);
 			void ConstrictDimensions(Geometry::Box &box) const;
-			void UpdateSizeConstraints();
-			void UpdateWidgetRules(Widget *widget);
-			void UpdateWidgetSize(Widget *widget);
 	};
-
-	inline FreeformContainer::WidgetInfo::WidgetInfo(enum SizeMode sizeMode) :
-		SizeMode(sizeMode)
-	{
-	}
 
 	inline void FreeformContainer::SetArrangeableDimensions(bool x, bool y, bool z)
 	{
 		SetArrangeableDimensions({ x, y, z });
 	}
 
-	inline Widget *FreeformContainer::AddWidget(Widget *widget, SizeMode sizeMode)
+	inline Widget *FreeformContainer::AddWidget(Widget *widget, bool keepPose)
 	{
-		AddWidgetImpl(widget, sizeMode);
-		return widget;
-	}
-
-	inline Widget *FreeformContainer::AddWidget(Widget *widget, bool keepBox)
-	{
-		AddWidgetImpl(widget, keepBox);
-		return widget;
-	}
-
-	inline Widget *FreeformContainer::AddWidget(Widget *widget, const Geometry::Box &box)
-	{
-		AddWidgetImpl(widget, box);
+		AddWidgetImpl(widget, keepPose);
 		return widget;
 	}
 

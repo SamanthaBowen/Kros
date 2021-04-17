@@ -101,8 +101,11 @@ void SliderTrackTick::UpdateParts()
 
 	constexpr auto zeroLength = Length::from_value(0);
 	const double tauDiv4 = acos(0.0);
+
+	// TODO: Move to Style
 	const auto thickness = GetTheme()->GetSliderTrackThickness();
 	const auto height = GetTheme()->GetSliderTrackTickHeight();
+
 	const auto sidePieceHeight = (height - thickness)/2;
 	const auto sidePiecePosition = height/2 - sidePieceHeight/2;
 
@@ -126,7 +129,7 @@ void SliderTrackTick::UpdateParts()
 			mBack->SetSize(mWidth, height);
 			mBack->SetPose({0, 0, -thickness/2}, identity_quat<double>());
 
-			SetSize(mWidth, height, thickness);
+			SetPreferredSize(mWidth, height, thickness);
 			break;
 		case Axis::Y:
 			mTop->SetSize(thickness, mWidth);
@@ -146,7 +149,7 @@ void SliderTrackTick::UpdateParts()
 			mBack->SetSize(height, mWidth);
 			mBack->SetPose({zeroLength, zeroLength, -thickness/2}, identity_quat<double>());
 
-			SetSize(height, mWidth, thickness);
+			SetPreferredSize(height, mWidth, thickness);
 			break;
 		case Axis::Z:
 		{
@@ -174,7 +177,7 @@ void SliderTrackTick::UpdateParts()
 					mBack->SetSize(mWidth, height);
 					mBack->SetPose({ -pld*thickness/2, zeroLength, zeroLength }, roty_quat(pld*tauDiv4));
 
-					SetSize(thickness, height, mWidth);
+					SetPreferredSize(thickness, height, mWidth);
 				}
 					break;
 				case Orientation::Vertical:
@@ -196,7 +199,7 @@ void SliderTrackTick::UpdateParts()
 					mBack->SetSize(height, mWidth);
 					mBack->SetPose({ zeroLength, -pld*thickness/2, zeroLength }, rotx_quat(pld*tauDiv4));
 
-					SetSize(height, thickness, mWidth);
+					SetPreferredSize(height, thickness, mWidth);
 				}
 					break;
 			}

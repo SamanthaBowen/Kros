@@ -20,7 +20,7 @@ Grab::Grab(Viewer *viewer, Space space, const Sphere &sphere, const quat<double>
 	Gesture(viewer),
 	mSpace(move(space)),
 	mInfo(sphere, orientation),
-	mGrabbedEntity(nullptr)
+	mTarget(nullptr)
 {
 }
 
@@ -41,18 +41,18 @@ namespace
 
 void Grab::InjectInto(Root *root)
 {
-	if (!mGrabbedEntity)
+	if (!mTarget)
 	{
-		if (!PropagateImpl(root))
+		if (!TryEnter(root))
 			Unmake();
 	}
-	else if (root != mGrabbedEntity->GetRoot())
+	else if (root != mTarget->GetRoot())
 		Unmake();
 }
 
 Entity *Grab::GetTarget() const
 {
-	return mGrabbedEntity;
+	return mTarget;
 }
 
 optional<GrabInfo> Grab::GetInfoRelativeTo(Space space) const
@@ -91,42 +91,37 @@ namespace
 	};
 }
 
-#include <iostream>
-
-bool Grab::PropagateImpl(Entity *entity)
+bool Grab::TryEnter(Entity *entity)
 {
-	if (Contains(entity, *this))
+	const bool contacts = Contains(entity, *this);
+
+	// Maybe not a hack. It makes since to prioritize small ones.
+	// HACK: This was to get around Compartments not getting grabbed when they should be.
+
+	const auto &childrenUnsorted = entity->GetGestureEnterableChildren(contacts);
+
+	multiset<Entity*, EntityVolumeComparer> children
+	(
+		childrenUnsorted.cbegin(),
+		childrenUnsorted.cend()
+	);
+
+	for (auto &&child : children)
 	{
-		// Maybe not a hack. It makes since to prioritize small ones.
-		// HACK: This was to get around Compartments not getting grabbed when they should be.
-
-		const auto &childrenUnsorted = entity->GetChildren();
-
-		multiset<Entity*, EntityVolumeComparer> children
-		(
-			childrenUnsorted.cbegin(),
-			childrenUnsorted.cend()
-		);
-
-		for (auto &&child : children)
-		{
-			if (PropagateImpl(child))
-				return true;
-		}
-
-		if (entity->GetGrabTargetable())
-		{
-			if (mGrabbedEntity != entity)
-			{
-				mGrabbedEntity = entity;
-				mGrabbedEntityDestroyedConnection = entity->AddDestroyedHandler([this]() { mGrabbedEntity = nullptr; });
-				Target(entity);
-			}
-			
+		if (TryEnter(child))
 			return true;
+	}
+
+	if (contacts and entity->GetGrabTargetable())
+	{
+		if (mTarget != entity)
+		{
+			mTarget = entity;
+			mTargetDestroyedConnection = entity->AddDestroyedHandler([this]() { mTarget = nullptr; });
+			Target(entity);
 		}
-		else
-			return false;
+		
+		return true;
 	}
 	else
 		return false;

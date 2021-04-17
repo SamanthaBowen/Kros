@@ -5,6 +5,7 @@
 #include <Kros/Utils/Hash/hash.hpp>
 
 #include "Kros/XrUi/Geometry/Quantities.hpp"
+#include "../LengthSpec.hpp"
 
 namespace Kros::XrUi::Styling
 {
@@ -48,114 +49,17 @@ namespace Kros::XrUi::Styling
 		return Utils::combined_hash(FontSize.value());
 	}
 
-	enum class FontSizeSpecOption
-	{
-		Unspecified,
-		Inherit,
-	};
-
-	struct FontSizeSpec
-	{
-		public:
-			static constexpr const FontSizeSpecOption Unspecified = FontSizeSpecOption::Unspecified;
-			static constexpr const FontSizeSpecOption Inherit = FontSizeSpecOption::Inherit;
-
-			constexpr FontSizeSpec();
-			constexpr FontSizeSpec(const FontSizeSpec &other);
-			constexpr FontSizeSpec(FontSizeSpecOption value);
-			constexpr FontSizeSpec(Geometry::Length value);
-
-			constexpr explicit operator Geometry::Length() const;
-
-			constexpr bool operator ==(const FontSizeSpec &rhs) const;
-			constexpr bool operator !=(const FontSizeSpec &rhs) const;
-
-			constexpr bool GetIsFullySpecified() const;
-			constexpr FontSizeSpec Cascade(const FontSizeSpec &upper) const;
-			Geometry::Length Compute(std::optional<std::reference_wrapper<const Geometry::Length>> parent) const;
-		private:
-			std::variant
-			<
-				FontSizeSpecOption,
-				Geometry::Length
-			>
-			mValue;
-	};
-
-	inline constexpr FontSizeSpec::FontSizeSpec(const FontSizeSpec &other) :
-		FontSizeSpec()
-	{
-		mValue = other.mValue;
-	}
-
-	inline constexpr FontSizeSpec::FontSizeSpec(FontSizeSpecOption value) :
-		mValue(value)
-	{
-	}
-
-	inline constexpr FontSizeSpec::FontSizeSpec(Geometry::Length value) :
-		mValue(value)
-	{
-	}
-
-	inline constexpr FontSizeSpec::FontSizeSpec() :
-		FontSizeSpec(Unspecified)
-	{
-	}
-
-	inline constexpr FontSizeSpec::operator Geometry::Length() const
-	{
-		return std::get<Geometry::Length>(mValue);
-	}
-
-	inline constexpr bool FontSizeSpec::operator ==(const FontSizeSpec &rhs) const
-	{
-		return mValue == rhs.mValue;
-	}
-
-	inline constexpr bool FontSizeSpec::operator !=(const FontSizeSpec &rhs) const
-	{
-		return mValue != rhs.mValue;
-	}
-
-	inline constexpr bool FontSizeSpec::GetIsFullySpecified() const
-	{
-		return std::holds_alternative<Geometry::Length>(mValue);
-	}
-
-	inline constexpr FontSizeSpec FontSizeSpec::Cascade(const FontSizeSpec &upper) const
-	{
-		if (*this == Unspecified)
-			return upper;
-		else
-			return *this;
-	}
-
-	inline Geometry::Length FontSizeSpec::Compute(std::optional<std::reference_wrapper<const Geometry::Length>> parent) const
-	{
-		if (const auto option = std::get_if<FontSizeSpecOption>(&mValue))
-		{
-			switch (*option)
-			{
-				case Unspecified:
-					return parent.value();
-				case Inherit:
-					return parent.value();
-			}
-		}
-		else if (const auto fontSize = std::get_if<Geometry::Length>(&mValue))
-			return *fontSize;
-		else
-			throw std::bad_variant_access();
-	}
-
 	struct TextStyleSpec
 	{
-		FontSizeSpec FontSize;
+		static const TextStyleSpec Unspecified;
+		static const TextStyleSpec Inherit;
+
+		LengthSpec FontSize;
 		
 		constexpr TextStyleSpec() = default;
 		constexpr TextStyleSpec(TextStyle other);
-		constexpr explicit TextStyleSpec(FontSizeSpec fontSize);
+		constexpr explicit TextStyleSpec(LengthSpec fontSize);
+		constexpr explicit TextStyleSpec(LengthSpecOption fontSize);
 		
 		constexpr explicit operator TextStyle() const;
 		
@@ -175,10 +79,18 @@ namespace Kros::XrUi::Styling
 	{
 	}
 
-	inline constexpr TextStyleSpec::TextStyleSpec(FontSizeSpec fontSize) :
+	inline constexpr TextStyleSpec::TextStyleSpec(LengthSpec fontSize) :
 		FontSize(fontSize)
 	{
 	}
+
+	inline constexpr TextStyleSpec::TextStyleSpec(LengthSpecOption fontSize) :
+		FontSize(fontSize)
+	{
+	}
+
+	inline constexpr const TextStyleSpec TextStyleSpec::Unspecified {};
+	inline constexpr const TextStyleSpec TextStyleSpec::Inherit { LengthSpec::Inherit };
 
 	inline constexpr TextStyleSpec::operator TextStyle() const
 	{
@@ -206,7 +118,7 @@ namespace Kros::XrUi::Styling
 	inline constexpr bool TextStyleSpec::GetIsDefault() const
 	{
 		return
-			(FontSize == FontSizeSpec::Unspecified);
+			(FontSize == LengthSpec::Unspecified);
 	}
 
 	inline constexpr bool TextStyleSpec::GetIsFullySpecified() const

@@ -36,7 +36,7 @@
 #include <Kros/XrUi/Reference/HumanDummy.hpp>
 #include <Kros/XrUi/Reference/Metric.hpp>
 
-#include <Kros/XrUi/Widgets/TextCaret.hpp>
+#include <Kros/XrUi/TextCaret.hpp>
 
 #include "Kros/Sdk/Simulator/Cursor.hpp"
 #include "Kros/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
@@ -557,8 +557,8 @@ bool DesktopViewer::mousePressed(const OIS::MouseEvent &arg, OIS::MouseButtonID 
 		case OIS::MB_Right:
 			if (mXrGestureGrabSecondary)
 			{
-				mXrCursorSecondaryGrab->SetParent(nullptr);
 				mXrGestureGrabSecondary->Unmake();
+				mXrCursorSecondaryGrab->SetParent(nullptr);
 				mXrGestureGrabSecondary = nullptr;
 			}
 			else

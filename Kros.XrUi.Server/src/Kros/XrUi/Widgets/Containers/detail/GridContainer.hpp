@@ -4,14 +4,18 @@
 #include <memory>
 #include <unordered_map>
 #include <vector>
+
 #include <boost/qvm/vec.hpp>
+#include <Kros/Utils/Collections/dynamic_array.hpp>
 #include <Kros/Utils/Hash/hasher.hpp>
 #include <Kros/Utils/Text/utf.hpp>
 
 #include "Kros/XrUi/Geometry/Box.hpp"
 #include "Kros/XrUi/Layout/Alignment.hpp"
+#include "Kros/XrUi/Styling/AxisSpec.hpp"
 
 #include "../Container.hpp"
+#include "SizeAllocation.hpp"
 
 namespace Kros::XrUi::Widgets::Containers::detail
 {
@@ -21,7 +25,6 @@ namespace Kros::XrUi::Widgets::Containers::detail
 			Resize:							?
 			Widget Add/Remove:				?
 			Widget Size Specs Changed:		?
-			Widget Auto Sized Disabled:		?
 			Widget Grabbed Move/Resize:		?
 			Widget Ungrabbed Move/Resize:	?
 			Widget Released:				?
@@ -77,18 +80,24 @@ namespace Kros::XrUi::Widgets::Containers::detail
 
 			struct SliceInfo
 			{
-				bool Expand;
 				Geometry::Length Thickness;
 				Geometry::Length ThicknessMin;
 				Geometry::Length ThicknessPreferred;
+				detail::MaxSizeAllocation SizeAllocation;
 
 				SliceInfo();
-				void ClearThickness();
-				void UpdateThickness
+				void ResetConstraints();
+				void AccumulateConstraints
+				(
+					Styling::Axis axis,
+					const Widget *widget,
+					size_t span
+				);
+
+				void ResetSize();
+				void AccumulateSize
 				(
 					Geometry::Length thickness,
-					Geometry::Length thicknessMin,
-					Geometry::Length thicknessPreferred,
 					size_t span
 				);
 			};
@@ -112,32 +121,26 @@ namespace Kros::XrUi::Widgets::Containers::detail
 			bool mSliceSizesInvalidated;
 			bool mPlacementInvalidated;
 
-			// HACK: To prevent reentrance in UpdateSlices, UpdateExistingSlices, and UpdatePlacement.
-			bool mAlteringSlices;
-			bool mAlteringSliceSizes;
-			bool mAlteringPlacement;
-
 			virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
 			virtual void HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints) override;
-			virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
 			
 			virtual void HandleWidgetReleased(Widget *widget) override;
 
 			void SetWidgetPlacement(Widget *widget, const Placement &placement, bool updateLayout = true);
 			void RemoveWidgetImpl(Widget *widget, bool updateLayout);
 
-			virtual void UpdateLayoutImpl() override;
-
 			void InvalidateSlices();
 			void InvalidateSliceSizes();
 			void InvalidatePlacement();
 
 			void UpdateSlices();
-			void UpdateSliceSizes();
 			void UpdatePlacement();
 
 			void UpdateWidgetRules(Widget *widget);
-			void UpdateWidgetSize(Widget *widget);
+			void UpdateWidgetLayoutConstraints(Widget *widget);
+			void UpdateSliceLayoutConstraints(Styling::LogicalAxis axis, size_t sliceIndex);
+			void UpdateLayoutConstraints();
+			void UpdateLayoutSizes();
 	};
 }
 

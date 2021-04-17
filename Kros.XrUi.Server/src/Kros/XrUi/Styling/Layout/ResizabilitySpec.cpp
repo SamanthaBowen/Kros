@@ -1,0 +1,96 @@
+#include "ResizabilitySpec.hpp"
+
+#include <stdexcept>
+
+using namespace std;
+using namespace Kros::XrUi::Styling;
+
+ResizabilitySpec ResizabilitySpec::Cascade(const ResizabilitySpec &upper) const
+{
+	if (const auto *physical = get_if<PhysicalResizabilitySpec>(&mValue))
+	{
+		if (const auto *upperPhysical = get_if<PhysicalResizabilitySpec>(&upper.mValue))
+		{
+			return
+				PhysicalResizabilitySpec
+				(
+					physical->Horizontal.Cascade(upperPhysical->Horizontal),
+					physical->Vertical.Cascade(upperPhysical->Vertical),
+					physical->Depthical.Cascade(upperPhysical->Depthical)
+				);
+		}
+		else if (const auto *upperLogical = get_if<LogicalResizabilitySpec>(&upper.mValue))
+		{
+			if ((physical->Horizontal != Unspecified) and (physical->Vertical != Unspecified))
+			{
+				return
+					PhysicalResizabilitySpec
+					(
+						physical->Horizontal, physical->Vertical,
+						physical->Depthical.Cascade(upperLogical->Tertiary)
+					);
+			}
+			else if ((physical->Horizontal == Unspecified) and (physical->Vertical == Unspecified))
+			{
+				return
+					LogicalResizabilitySpec
+					(
+						upperLogical->Primary, upperLogical->Secondary,
+						physical->Depthical.Cascade(upperLogical->Tertiary)
+					);
+			}
+			else
+				throw invalid_argument("Can not cascade a specified logical resizability onto a partially specified physical resizability.");
+		}
+	}
+	else if (const auto *logical = get_if<LogicalResizabilitySpec>(&mValue))
+	{
+		if (const auto *upperPhysical = get_if<PhysicalResizabilitySpec>(&upper.mValue))
+		{
+			if ((logical->Primary != Unspecified) and (logical->Secondary != Unspecified))
+			{
+				return
+					LogicalResizabilitySpec
+					(
+						logical->Primary, logical->Secondary,
+						logical->Tertiary.Cascade(upperPhysical->Depthical)
+					);
+			}
+			else if (upperPhysical->Horizontal == upperPhysical->Vertical)
+			{
+				// If horizontal and vertical of upper are equal, upper can be treated as a logical resizability spec.
+				return
+					LogicalResizabilitySpec
+					(
+						logical->Primary.Cascade(upperPhysical->Horizontal),
+						logical->Secondary.Cascade(upperPhysical->Vertical),
+						logical->Tertiary.Cascade(upperPhysical->Depthical)
+					);
+			}
+			else
+				throw invalid_argument("Can not cascade a specified physical resizability onto a partially specified logical resizability.");
+		}
+		else if (const auto *upperLogical = get_if<LogicalResizabilitySpec>(&upper.mValue))
+		{
+			return
+				LogicalResizabilitySpec
+				(
+					logical->Primary.Cascade(upperLogical->Primary),
+					logical->Secondary.Cascade(upperLogical->Secondary),
+					logical->Tertiary.Cascade(upperLogical->Tertiary)
+				);
+		}
+	}
+
+	throw bad_variant_access();
+}
+
+Resizability ResizabilitySpec::Compute(const Resizability *parent, const Flow &flow) const
+{
+	if (const auto *physical = get_if<PhysicalResizabilitySpec>(&mValue))
+		return physical->Compute(parent);
+	else if (const auto *logical = get_if<LogicalResizabilitySpec>(&mValue))
+		return logical->Compute(parent, flow);
+	else
+		throw bad_variant_access();
+}

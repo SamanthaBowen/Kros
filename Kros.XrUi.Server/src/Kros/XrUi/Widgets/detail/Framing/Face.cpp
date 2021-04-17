@@ -15,6 +15,7 @@ using namespace Kros::XrUi::Widgets::detail::Framing;
 Face::Face(Axis axis, bool position) :
 	FramePiece("Frame Face"),
 	mPosition({ axis, position }),
+	mSize({ 0, 0 }),
 	mMode(Mode::Solid),
 	mIsHighlightedSpecified(false),
 	//mPlane(AddChildUnowned(make_unique<Plane>(false)))
@@ -43,15 +44,28 @@ void Face::SetIsHighlighted(bool isHighlighted)
 
 vec<Length, 2> Face::GetWidthAndHeight() const
 {
-	return XY(GetSize());
+	return mSize;
 }
 
 void Face::SetWidthAndHeight(const vec<Length, 2> &widthAndHeight)
 {
-	const auto thickness = max(2 * GetTheme()->GetFrameFaceInnerThickness(), 2 * GetTheme()->GetFrameFaceOuterThickness());
-	
-	SetSize(X(widthAndHeight), Y(widthAndHeight), thickness);
+	mSize = widthAndHeight;
 	UpdateParts();
+}
+
+Length Face::GetOuterThickness() const
+{
+	const auto &faces = GetEffectiveStyle().Layout.Framing.Faces;
+
+	switch (mPosition.Axis)
+	{
+		case Axis::X:
+			return mPosition.Position ? faces.GetThickness().Right : faces.GetThickness().Left;
+		case Axis::Y:
+			return mPosition.Position ? faces.GetThickness().Top : faces.GetThickness().Bottom;
+		case Axis::Z:
+			return mPosition.Position ? faces.GetThickness().Front : faces.GetThickness().Back;
+	}
 }
 
 void Face::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
@@ -66,20 +80,16 @@ void Face::HandleIsBeingGrabbedChanged(bool oldIsGrabbed, bool newIsGrabbed)
 
 void Face::UpdateModel()
 {
-	constexpr auto zeroLength = Length::from_value(0);
-	const auto widghtAndHeight = GetWidthAndHeight();
-	const auto thickness = max(2 * GetTheme()->GetFrameFaceInnerThickness(), 2 * GetTheme()->GetFrameFaceOuterThickness());
-
 	switch (mMode)
 	{
 		case Mode::Invisible:
+			//cout << "Invisible" << endl;
 			SetSpecifiedIsPresented(false);
             //mPlane->SetIsDoubleSided(false);
-			SetSize(X(widghtAndHeight), Y(widghtAndHeight), zeroLength);
 			break;
 		case Mode::Solid:
+			//cout << GetOuterThickness().value() << "m" << endl;
             //mPlane->SetIsDoubleSided(true);
-            SetSize(X(widghtAndHeight), Y(widghtAndHeight), thickness);
 			UpdateParts();
 			//mInner->SetSpecifiedIsPresented(true);
 			mInner->SetSpecifiedIsPresented(false);
@@ -88,7 +98,6 @@ void Face::UpdateModel()
             break;
 		case Mode::Wisp:
             //mPlane->SetIsDoubleSided(false);
-			SetSize(X(widghtAndHeight), Y(widghtAndHeight), thickness);
 			UpdateParts();
 			//mInner->SetSpecifiedIsPresented(true);
 			mInner->SetSpecifiedIsPresented(false);
@@ -112,18 +121,16 @@ void Face::UpdateParts()
 		case Mode::Wisp:
 		default:
 			innerThickness = GetTheme()->GetFrameWispInnerThickness();
-			outerThickness = GetTheme()->GetFrameWispOuterThickness();
 			break;
 		case Mode::Solid:
 			innerThickness = GetTheme()->GetFrameFaceInnerThickness();
-			outerThickness = GetTheme()->GetFrameFaceOuterThickness();
 			break;
 	}
+
+	outerThickness = GetOuterThickness();
 	
-	const auto size = GetSize();
-	
-	mInner->SetSize(X(size), Y(size), innerThickness);
-	mOuter->SetSize(X(size), Y(size), outerThickness);
+	mInner->SetSize(X(mSize), Y(mSize), innerThickness);
+	mOuter->SetSize(X(mSize), Y(mSize), outerThickness);
 	
 	mInner->SetPosition(zeroLength, zeroLength, innerThickness/2);
 	mOuter->SetPosition(zeroLength, zeroLength, -outerThickness/2);
@@ -131,7 +138,7 @@ void Face::UpdateParts()
 	SetGestureBoundingBox
 	(
 		Pose(zeroLength, zeroLength, (innerThickness - outerThickness)/2),
-		{ X(size), Y(size), innerThickness + outerThickness }
+		vec<Length, 3> { X(mSize), Y(mSize), innerThickness + outerThickness }
 	);
 }
 

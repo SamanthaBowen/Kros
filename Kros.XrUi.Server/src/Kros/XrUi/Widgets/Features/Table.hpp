@@ -222,8 +222,7 @@ namespace Kros::XrUi::Widgets::Features
 				(
 					"Entries",
 					Styling::DirectionSpec::NextLine
-				),
-				Containers::LinearContainer::AlongSizeMode::Max
+				)
 			)
 		),
 		mAttributesPanel
@@ -247,6 +246,12 @@ namespace Kros::XrUi::Widgets::Features
 		),
 		mHeaderVisibleSource(true)
 	{
+		// TODO: Have Entries panel be a pseudo-element of Table that can be customized from a Stylesheet?
+		mEntriesPanel->SetSpecifiedStyle
+		(
+			{ Styling::LayoutStyleSpec { Styling::LogicalSizeSpec { Styling::SizeLengthSpec::Unspecified, Styling::SizeLengthContainerRatio(1) } } }
+		);
+
 		SetAddCollectionChangedHandler(std::forward<AddCollectionChangedHandler>(addCollectionChangedHandler));
 
 		mPrimaryPanelSizeConstraintsChangedConnection = mPrimaryPanel->AddSizeConstraintsChangedHandler([this](auto &&o, auto &&n) { UpdateSizeConstraints(); });
@@ -465,10 +470,11 @@ namespace Kros::XrUi::Widgets::Features
 			axisP(cellPosition) = attributeRelativePosition - axisP(mEntriesPanel->GetPosition()) - axisP(entry->GetPosition());
 			cell->SetPosition(cellPosition);
 
+			// TODO: Put cells in grid.
 			auto cellSize = cell->GetPreferredSize();
 			axisP(cellSize) = attributeThickness;
 			axisS(cellSize) = entryThickness;
-			cell->SetSize(cellSize);
+			cell->SetSpecifiedSize(cellSize);
 		}
 	}
 
@@ -493,10 +499,11 @@ namespace Kros::XrUi::Widgets::Features
 			axisP(cellPosition) = attributeRelativePosition - axisP(mHeader->GetPosition());
 			cell->SetPosition(cellPosition);
 
+			// TODO: Place cells in grid container.
 			auto cellSize = cell->GetPreferredSize();
 			axisP(cellSize) = attributeThickness;
 			axisS(cellSize) = axisS(mHeader->GetSize());
-			cell->SetSize(cellSize);
+			cell->SetSpecifiedSize(cellSize);
 		}
 	}
 
@@ -715,7 +722,7 @@ namespace Kros::XrUi::Widgets::Features
 		Geometry::BoxThickness result = Geometry::BoxThickness(Geometry::Length::from_value(0));
 		
 		for (const auto &widget : mEntriesPanel->GetWidgets())
-			result += widget->GetEffectiveStyle().Boxing.Padding;
+			result += widget->GetEffectiveStyle().Layout.Padding;
 		
 		return result;
 	}
@@ -741,12 +748,14 @@ namespace Kros::XrUi::Widgets::Features
 		// TODO: If the Attributes Container has different margin and padding from Entries Container (which it does, this will probably be wrong.
 		XY(attributesPanelSize) -= XY(attributesPanelPositionOffset);
 		
+		// TODO: Don't use SetSpecifiedSize for Primary and Attributes panels.
+
 		boost::qvm::vec<Geometry::Length, 3> primaryPanelSize = size;
 		Z(primaryPanelSize) -= attributesPanelDepth/2;
-		mPrimaryPanel->SetSize(primaryPanelSize);
+		mPrimaryPanel->SetSpecifiedSize(primaryPanelSize);
 		mPrimaryPanel->SetPose(Pose(0, 0, (Z(size) - Z(mPrimaryPanel->GetSize()))/2));
 		
-		mAttributesPanel->SetSize(attributesPanelSize);
+		mAttributesPanel->SetSpecifiedSize(attributesPanelSize);
 		mAttributesPanel->SetPose(attributesPanelPositionOffset);
 	}
 	

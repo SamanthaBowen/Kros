@@ -72,7 +72,7 @@ namespace Kros::Sdk::Simulator::Viewers
 
 			void SetVrFullspaceActivity(Mockups::VrActivity *vrActivity);
 
-			virtual std::shared_ptr<XrUi::Widgets::TextCaret> ConsiderCaret
+			virtual std::shared_ptr<XrUi::TextCaret> ConsiderCaret
 			(
 				XrUi::Widgets::Features::TextFeatureBase *target,
 				const boost::qvm::vec<XrUi::Geometry::Length, 3> &relativePosition
@@ -107,13 +107,13 @@ namespace Kros::Sdk::Simulator::Viewers
 		private:
 			struct PrimaryCaretInfo
 			{
-				XrUi::Widgets::TextCaret *Caret;
+				XrUi::TextCaret *Caret;
 				boost::signals2::scoped_connection RootChangedConnection;
 				boost::signals2::scoped_connection RemovedConnection;
 
 				PrimaryCaretInfo
 				(
-					XrUi::Widgets::TextCaret *caret,
+					XrUi::TextCaret *caret,
 					boost::signals2::scoped_connection rootChangedConnection, boost::signals2::scoped_connection removedConnection
 				);
 			};
@@ -125,8 +125,8 @@ namespace Kros::Sdk::Simulator::Viewers
 			std::unique_ptr<XrUi::Widgets::Containers::FilledContainer> mVrActivityWindowStubContainer;
 			std::unique_ptr<Mockups::VrActivityWindowStubWindow> mVrActivityWindowStub;
 
-			std::unordered_map<XrUi::Widgets::TextCaret *, PrimaryCaretInfo> mPrimaryCaretInfos;
-			Aux::Input::OutSignal<std::shared_ptr<const XrUi::Widgets::TextCaret>> *mPrimaryCaretCreated;
+			std::unordered_map<XrUi::TextCaret *, PrimaryCaretInfo> mPrimaryCaretInfos;
+			Aux::Input::OutSignal<std::shared_ptr<const XrUi::TextCaret>> *mPrimaryCaretCreated;
 
 			std::shared_ptr<Mockups::MediaControl::Player> mPlayer;
 
@@ -136,7 +136,7 @@ namespace Kros::Sdk::Simulator::Viewers
 			>
 			mPlayerChanged;
 			
-			void RemovePrimaryCaret(XrUi::Widgets::TextCaret *caret);
+			void RemovePrimaryCaret(XrUi::TextCaret *caret);
 	};
 
 	template <typename Handler>

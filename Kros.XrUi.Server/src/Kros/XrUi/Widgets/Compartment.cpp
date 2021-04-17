@@ -11,6 +11,7 @@
 #include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/Sources/WrapperDefaultSource.hpp"
 
+#include "Widget.hpp"
 #include "detail/Framing/Frame.hpp"
 
 using namespace std;
@@ -26,46 +27,46 @@ using namespace Kros::XrUi::Sources;
 using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Widgets;
 using namespace Kros::XrUi::Widgets::detail::Framing;
-using namespace Kros::XrUi::Widgets::Containers;
 
-Compartment::GrabInfo::GrabInfo(const shared_ptr<RelativeGrab> &relative, boost::signals2::connection &&poseChangedConnection) :
-	Relative(relative),
-	PoseChangedConnection(move(poseChangedConnection))
+Compartment::GrabInfo::GrabInfo(boost::signals2::connection &&rootPoseChangedConnection) :
+	RootPoseChangedConnection(move(rootPoseChangedConnection))
 {
 }
 
-Compartment::Compartment(Container *container, Widget *inner) :
+Compartment::Compartment(Widget *inner) :
 	//Widget("Compartment for \"" + inner->GetName() << "\""),	// TODO: This is a compile error, but importantly it crashes Clang. Report bug to LLVM Project.
-	Widget("Compartment for \"" + inner->GetName() + "\""),
+	SimpleUiElement("Compartment for \"" + inner->GetName() + "\""),
 	mInner(inner),
 	mFrame(AddChildUnowned(make_unique<Frame>())),
 	mAllowUserMovement(false),
-	mUserResizableDimensions({ false, false, false })
+	mResizability({ false, false, false })
 {
 	SetAllowUserMovement(false);
 	
-	mInnerStyleEffectiveIsPresentedChangedConnection =
-		mInner->AddEffectiveIsPresentedChangedHandler(bind(&Compartment::HandleInnerEffectiveIsPresentedChanged, this, _1, _2));
-	mInnerStyleEffectiveChangedConnection = mInner->AddEffectiveStyleChangedHandler(bind(&Compartment::HandleInnerEffectiveStyleChanged, this, _1, _2));
-	mInnerPoseChangedConnection = mInner->AddPoseChangedHandler(bind(&Compartment::HandleInnerPoseChanged, this, _2));
-	mInnerSizeChangedConnection = mInner->AddSizeChangedHandler(bind(&Compartment::HandleInnerSizeChanged, this));
-	mInnerSizeConstraintsChangedConnection = mInner->AddSizeConstraintsChangedHandler(bind(&Compartment::HandleInnerSizeConstraintsChanged, this, _1, _2));
-	mInnerIsAutoSizedChangedConnection = mInner->AddIsAutoSizedChangedHandler(bind(&Compartment::HandleInnerIsAutoSizedChanged, this, _1, _2));
-
-	HandleInnerPoseChanged(mInner->GetPose());
-	UpdateMarginAndPadding();
-	SetSpecifiedStyle(StyleBlock { inner->GetEffectiveStyle().Boxing });
-
-	mFrame->AddSizeDeltaChangedHandler
+	SetSpecifiedStyle
 	(
-		[this](const auto)
+		StyleBlock
 		{
-			// TODO: This function call order seems like it could lose some size information.
-			UpdateSize();
-			UpdateSizeConstraints();
+			LayoutStyleSpec { BoxThicknessSpec::Inherit, BoxThicknessSpec::Inherit, FramingSpec::Inherit },
+			BoxingStyleSpec::Inherit
 		}
 	);
-	
+
+	mFrame->SetSpecifiedStyle
+	(
+		StyleBlock
+		{
+			LayoutStyleSpec { BoxThicknessSpec::Inherit, BoxThicknessSpec::Inherit, FramingSpec::Inherit },
+			BoxingStyleSpec::Inherit
+		}
+	);
+
+	mInnerStyleEffectiveIsPresentedChangedConnection =
+		mInner->AddEffectiveIsPresentedChangedHandler(bind(&Compartment::HandleInnerEffectiveIsPresentedChanged, this, _2));
+	mInnerStyleEffectiveChangedConnection = mInner->AddEffectiveStyleChangedHandler(bind(&Compartment::HandleInnerEffectiveStyleChanged, this, _1, _2));
+
+	UpdateBoxing();
+
 	mFrame->AddPieceGrabChangedHandler
 	(
 		[this](auto &&g, auto &&b)
@@ -97,22 +98,19 @@ bool Compartment::GetTouchTargetableImpl() const
 
 bool Compartment::GetGrabTargetableImpl() const
 {
+	return false;
+	/*
 	return
 		mAllowUserMovement or
-		X(mUserResizableDimensions) or
-		Y(mUserResizableDimensions) or
-		Z(mUserResizableDimensions);
+		X(mResizability) or
+		Y(mResizability) or
+		Z(mResizability);
+	*/
 }
 
 Widget *Compartment::GetInnerWidget() const
 {
 	return mInner;
-}
-
-void Compartment::SetFrameIsVisible(bool frameIsVisible)
-{
-	mFrame->SetSpecifiedIsPresented(frameIsVisible);
-	UpdateMarginAndPadding();
 }
 
 bool Compartment::GetAllowUserMovement() const
@@ -123,16 +121,6 @@ bool Compartment::GetAllowUserMovement() const
 void Compartment::SetAllowUserMovement(bool allowUserMovement)
 {
 	mAllowUserMovement = allowUserMovement;
-}
-
-boost::qvm::vec<bool, 3> Compartment::GetUserResizableDimensions() const
-{
-	return mUserResizableDimensions;
-}
-
-void Compartment::SetUserResizableDimensions(const boost::qvm::vec<bool, 3> &userResizableDimensions)
-{
-	mUserResizableDimensions = userResizableDimensions;
 }
 
 bool Compartment::GetGrabbed() const
@@ -148,13 +136,6 @@ vec<Length, 3> Compartment::GetInnerPositionDelta() const
 vec<Length, 3> Compartment::GetSizeDelta() const
 {
 	return mSizeDelta;
-}
-
-void Compartment::HandleThemeChanged()
-{
-	// TODO: This function call order seems like it could lose some size information.
-	UpdateSize();
-	UpdateSizeConstraints();
 }
 
 void Compartment::HandleTouchStarted(const shared_ptr<Touch> &touch)
@@ -185,12 +166,7 @@ void Compartment::HandleGrabStartedImpl(const shared_ptr<Grab> &grab)
 	bool firstGrab = false;
 
 	if (!mGrabs.size())
-	{
-		mPoseOriginalLayout = GetPose();
 		firstGrab = true;
-	}
-
-	const auto &relativeGrab = make_shared<RelativeGrab>(grab, GetParent()->GetSpace());
 
 	mGrabs.emplace
 	(
@@ -198,9 +174,9 @@ void Compartment::HandleGrabStartedImpl(const shared_ptr<Grab> &grab)
 		make_tuple(grab),
 		make_tuple
 		(
-			relativeGrab,
-			relativeGrab->AddPoseChangedHandler
+			grab->AddPoseChangedHandler
 			(
+				grab->GetRoot()->GetSpace(),
 				[this, grab](auto &&o, auto &&n)
 				{
 					// HACK: If there is no spatial relation, use default pose.
@@ -222,63 +198,41 @@ void Compartment::HandleGrabEndedImpl(const shared_ptr<Grab> &grab)
 
 void Compartment::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
-	mFrame->SetInnerSize(mInner->GetSize() + mPaddingSizeDelta);
+	const auto innerSize = GetSize() - mSizeDelta;
+
+	mFrame->SetInnerSize(innerSize);
 }
 
 void Compartment::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
-	UpdateMarginAndPadding();
+	UpdateBoxing();
 }
 
-void Compartment::HandleInnerEffectiveIsPresentedChanged(bool oldEffectiveIsPresented, bool newEffectiveIsPresented)
+void Compartment::HandleInnerEffectiveIsPresentedChanged(bool newEffectiveIsPresented)
 {
-	UpdateBoxing();
-
-	// TODO: This function call order seems like it could lose some size information.
-	UpdateSize();
-	UpdateSizeConstraints();
+	SetSpecifiedIsPresented(newEffectiveIsPresented);
 }
 
 void Compartment::HandleInnerEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	UpdateBoxing();
+	mResizability = newStyle.Layout.Resizability;
 }
 
-void Compartment::HandleInnerPoseChanged(const Pose &newInnerPose)
+void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &grabOldRootPose, const Pose &grabNewRootPose)
 {
-	SetPose(newInnerPose.Position - GetInnerPositionDelta(), newInnerPose.Orientation);
-}
-
-void Compartment::HandleInnerSizeChanged()
-{
-	UpdateSize();
-}
-
-void Compartment::HandleInnerSizeConstraintsChanged(const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints)
-{
-	UpdateSizeConstraints();
-}
-
-void Compartment::HandleInnerIsAutoSizedChanged(bool oldIsAutoSized, bool newIsAutoSized)
-{
-	mInnerIsAutoSizedChanged(oldIsAutoSized, newIsAutoSized);
-}
-
-void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, const Pose &newPose)
-{
-	const Pose innerOldPose = mInner->GetPose();
+	const Pose oldAbsolutePose = mInner->GetArrangementAbsolutePose();
 
 	if (mAllowUserMovement && mGrabs.size() == 1)
 	{
-		quat<double> orientationDelta = newPose.Orientation * inverse(oldPose.Orientation);
+		quat<double> orientationDelta = grabNewRootPose.Orientation * inverse(grabOldRootPose.Orientation);
 
-		mInner->SetPoseInternal
+		mInner->SetArrangementAbsolutePoseInternal
 		(
-			Pose
-			(
-				orientationDelta*(innerOldPose.Position - oldPose.Position) + newPose.Position,
-				orientationDelta * innerOldPose.Orientation
-			)
+			{
+				orientationDelta*(oldAbsolutePose.Position - grabOldRootPose.Position) + grabNewRootPose.Position,
+				orientationDelta * oldAbsolutePose.Orientation
+			}
 		);
 	}
 	else if (mGrabs.size() == 2)
@@ -295,12 +249,12 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 		}
 
 		// HACK: If there is no spatial relation, just use default pose.
-		const Pose &other = mGrabs.at(otherGrab).Relative->GetPose().value_or(Pose());
+		const Pose &other = otherGrab->GetPoseRelativeTo(otherGrab->GetRoot()->GetSpace()).value_or(Pose());
 
 		if
 		(
 			mAllowUserMovement and
-			(X(mUserResizableDimensions) or Y(mUserResizableDimensions) or Z(mUserResizableDimensions))
+			(X(mResizability) or Y(mResizability) or Z(mResizability))
 		)
 		{
 			const auto &gci0 = mFrame->GetCornerInfo(grab->GetTarget());
@@ -310,9 +264,9 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 			{
 				const vec<bool, 3> resizeDimensions
 				{
-					X(mUserResizableDimensions) and (X(*gci0) xor X(*gci1)),
-					Y(mUserResizableDimensions) and (Y(*gci0) xor Y(*gci1)),
-					Z(mUserResizableDimensions) and (Z(*gci0) xor Z(*gci1))
+					X(mResizability) and (X(*gci0) xor X(*gci1)),
+					Y(mResizability) and (Y(*gci0) xor Y(*gci1)),
+					Z(mResizability) and (Z(*gci0) xor Z(*gci1))
 				};
 
 				/*
@@ -369,11 +323,10 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 				);
 				*/
 
-				const Pose innerPose = mInner->GetPose();
-				const auto &innerOrientationInverse = inverse(innerPose.Orientation);
+				const auto &oldOrientationInverse = inverse(oldAbsolutePose.Orientation);
 
-				auto distanceNew = (innerOrientationInverse * (newPose.Position - other.Position));
-				auto distanceOld = (innerOrientationInverse * (oldPose.Position - other.Position));
+				auto distanceNew = (oldOrientationInverse * (grabNewRootPose.Position - other.Position));
+				auto distanceOld = (oldOrientationInverse * (grabOldRootPose.Position - other.Position));
 				auto strech = distanceNew - distanceOld;
 
 				X(distanceNew) = abs(X(distanceNew));
@@ -387,23 +340,14 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 				Y(strech) = Y(resizeDimensions) ? Y(strech) : 0;
 				Z(strech) = Z(resizeDimensions) ? Z(strech) : 0;
 
-				mInner->SetPoseInternal
-				(
-					Pose
-					(
-						innerPose.Position + (innerPose.Orientation * strech/2),
-						innerPose.Orientation
-					)
-				);
+				mInner->SetArrangementAbsolutePoseInternal(oldAbsolutePose.OffsetBy(strech/2));
 
 				auto distanceDelta = distanceNew - distanceOld;
 				X(distanceDelta) = X(resizeDimensions) ? X(distanceDelta) : 0;
 				Y(distanceDelta) = Y(resizeDimensions) ? Y(distanceDelta) : 0;
 				Z(distanceDelta) = Z(resizeDimensions) ? Z(distanceDelta) : 0;
 
-				auto size = mInner->GetSize() + distanceDelta;
-
-				mInner->SetSizeInternal(size);
+				mInner->SetSpecifiedSize(mInner->GetSize() + distanceDelta);
 				return;
 			}
 		}
@@ -411,8 +355,8 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 		if (mAllowUserMovement)
 		{
 			quat<double> orientationDelta;
-			const auto v0 = (oldPose.Position - other.Position) / si::meters;
-			const auto v1 = (newPose.Position - other.Position) / si::meters;
+			const auto v0 = (grabOldRootPose.Position - other.Position) / si::meters;
+			const auto v1 = (grabNewRootPose.Position - other.Position) / si::meters;
 
 			const auto &crossed = cross(v0, v1);
 			X(orientationDelta) = X(crossed);
@@ -425,37 +369,36 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 			else
 				orientationDelta = identity_quat<double>();
 
-			mInner->SetPoseInternal
+			mInner->SetArrangementAbsolutePoseInternal
 			(
-				Pose
-				(
-					orientationDelta*(innerOldPose.Position - other.Position) + other.Position,
-					orientationDelta * innerOldPose.Orientation
-				)
+				{
+					orientationDelta*(oldAbsolutePose.Position - other.Position) + other.Position,
+					orientationDelta * oldAbsolutePose.Orientation
+				}
 			);
+			return;
 		}
 
 		if
 		(
 			mAllowUserMovement or
-			(X(mUserResizableDimensions) or Y(mUserResizableDimensions) or Z(mUserResizableDimensions))
+			(X(mResizability) or Y(mResizability) or Z(mResizability))
 		)
 		{
-			const Pose innerPose = mInner->GetPose();
-			const auto &innerOrientationInverse = inverse(innerPose.Orientation);
+			const auto &oldOrientationInverse = inverse(oldAbsolutePose.Orientation);
 
-			const auto relativeNewPosition = newPose.Position - other.Position;
-			const auto relativeOldPosition = oldPose.Position - other.Position;
-			const auto distanceDelta = mag(relativeNewPosition) - mag(relativeOldPosition);
+			const auto relativeGrabNewPosition = grabNewRootPose.Position - other.Position;
+			const auto relativeGrabOldPosition = grabOldRootPose.Position - other.Position;
+			const auto distanceDelta = mag(relativeGrabNewPosition) - mag(relativeGrabOldPosition);
 
 			vec<double, 3> strechDir =
-				(innerOrientationInverse * newPose.Position - innerOrientationInverse * other.Position)
+				(oldOrientationInverse * grabNewRootPose.Position - oldOrientationInverse * other.Position)
 					/ si::meters;
 
 			if (mag_sqr(strechDir) == 0)
 			{
 				strechDir =
-					(innerOrientationInverse * oldPose.Position - innerOrientationInverse * other.Position)
+					(oldOrientationInverse * grabNewRootPose.Position - oldOrientationInverse * other.Position)
 						/ si::meters;
 			}
 
@@ -464,107 +407,59 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldPose, con
 
 			if (mAllowUserMovement)
 			{
-				mInner->SetPoseInternal
+				mInner->SetArrangementAbsolutePoseInternal
 				(
-					Pose
-					(
-						innerPose.Position + (innerPose.Orientation * (distanceDelta/2 * strechDir)),
-						innerPose.Orientation
-					)
+					oldAbsolutePose.OffsetBy(distanceDelta/2 * strechDir)
 				);
 			}
 
 			{
-				const vec<Length, 3> relativeNewPositionMasked
+				const vec<Length, 3> relativeGrabNewPositionMasked
 				{
-					X(mUserResizableDimensions) ? X(innerOrientationInverse * relativeNewPosition) : 0,
-					Y(mUserResizableDimensions) ? Y(innerOrientationInverse * relativeNewPosition) : 0,
-					Z(mUserResizableDimensions) ? Z(innerOrientationInverse * relativeNewPosition) : 0
+					X(mResizability) ? X(oldOrientationInverse * relativeGrabOldPosition) : 0,
+					Y(mResizability) ? Y(oldOrientationInverse * relativeGrabOldPosition) : 0,
+					Z(mResizability) ? Z(oldOrientationInverse * relativeGrabOldPosition) : 0
 				};
 
-				const vec<Length, 3> relativeOldPositionMasked
+				const vec<Length, 3> relativeGrabOldPositionMasked
 				{
-					X(mUserResizableDimensions) ? X(innerOrientationInverse * relativeOldPosition) : 0,
-					Y(mUserResizableDimensions) ? Y(innerOrientationInverse * relativeOldPosition) : 0,
-					Z(mUserResizableDimensions) ? Z(innerOrientationInverse * relativeOldPosition) : 0
+					X(mResizability) ? X(oldOrientationInverse * relativeGrabOldPosition) : 0,
+					Y(mResizability) ? Y(oldOrientationInverse * relativeGrabOldPosition) : 0,
+					Z(mResizability) ? Z(oldOrientationInverse * relativeGrabOldPosition) : 0
 				};
 
-				X(strechDir) = X(mUserResizableDimensions) ? abs(X(strechDir)) : 0;
-				Y(strechDir) = Y(mUserResizableDimensions) ? abs(Y(strechDir)) : 0;
-				Z(strechDir) = Z(mUserResizableDimensions) ? abs(Z(strechDir)) : 0;
+				X(strechDir) = X(mResizability) ? abs(X(strechDir)) : 0;
+				Y(strechDir) = Y(mResizability) ? abs(Y(strechDir)) : 0;
+				Z(strechDir) = Z(mResizability) ? abs(Z(strechDir)) : 0;
 
 				if (mag_sqr(strechDir) != 0)
 					normalize(strechDir);
 
-				auto strech = (mag(relativeNewPositionMasked) - mag(relativeOldPositionMasked)) * strechDir;
+				auto strech = (mag(relativeGrabNewPositionMasked) - mag(relativeGrabOldPositionMasked)) * strechDir;
 
-				const auto size = mInner->GetSize() + strech;
-
-				mInner->SetSizeInternal(size);
+				mInner->SetSpecifiedSize(mInner->GetSize() + strech);
 			}
 		}
 	}
 }
 
-void Compartment::UpdateSize()
-{
-	constexpr auto zeroLength = Length::from_value(0);
-
-	if (mInner->GetEffectiveIsPresented())
-		SetSize(mInner->GetSize() + GetSizeDelta());
-	else
-		SetSize(zeroLength, zeroLength, zeroLength);
-}
-
-void Compartment::UpdateSizeConstraints()
-{
-	if (mInner->GetEffectiveIsPresented())
-		SetSizeConstraints(mInner->GetSizeConstraints() + GetSizeDelta());
-	else
-		SetSizeConstraints(SizeConstraints());
-}
-
 void Compartment::UpdateBoxing()
-{
-	if (mInner->GetEffectiveIsPresented())
-	{
-		const auto innerBoxingStyle = mInner->GetEffectiveStyle().Boxing;
-		SetFrameIsVisible(innerBoxingStyle.FrameIsVisible);
-		UpdateMarginAndPadding();
-		mFrame->SetSpecifiedStyle(StyleBlock { innerBoxingStyle });
-	}
-	else
-	{
-		SetFrameIsVisible(false);
-		UpdateMarginAndPadding();
-	}
-}
-
-void Compartment::UpdateMarginAndPadding()
 {
 	{
 		const auto &innerStyle = mInner->GetEffectiveStyle();
-		const auto &boxingStyle = innerStyle.Boxing;
-		
-		mInnerPositionDelta =
-			GetOrientation() *
-			(
-				boxingStyle.Padding.GetCenterDelta() +
-				boxingStyle.Margin.GetCenterDelta()
-			);
-		
-		mPaddingSizeDelta = boxingStyle.Padding.GetSizeDelta();
-		mSizeDelta = mPaddingSizeDelta + boxingStyle.Margin.GetSizeDelta();
-		
-		if (mFrame->GetSpecifiedIsPresented())
-			mSizeDelta += mFrame->GetSizeDelta();
-	}
-	
-	const auto pose = GetPose();
-	
-	mInner->SetPoseInternal(Pose(pose.Position + GetInnerPositionDelta(), pose.Orientation));
+		const auto &layoutStyle = innerStyle.Layout;
+		const auto &framingThickness = layoutStyle.Framing.GetThickness();
 
-	// TODO: This function call order seems like it could lose some size information.
-	UpdateSize();
-	UpdateSizeConstraints();
+		mInnerPositionDelta =
+			layoutStyle.Padding.GetCenterDelta() +
+			framingThickness.GetCenterDelta() +
+			layoutStyle.Margin.GetCenterDelta();
+		
+		mSizeDelta =
+			layoutStyle.Padding.GetSizeDelta() +
+			framingThickness.GetSizeDelta() +
+			layoutStyle.Margin.GetSizeDelta();
+	}
+
+	mFrame->SetPose(mInnerPositionDelta);
 }

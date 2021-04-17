@@ -15,6 +15,7 @@ using namespace Kros::XrUi::Widgets::detail::Framing;
 Edge::Edge(Axis axis, vec<bool, 2> position) :
 	FramePiece("Frame Edge"),
 	mPosition({ axis, position }),
+	mLength(Geometry::Length(0)),
 	mMode(Mode::Solid),
 	mIsHighlightedSpecified(false),
 	mCube(AddChildUnowned(make_unique<Cube>()))
@@ -40,13 +41,12 @@ void Edge::SetIsHighlighted(bool isHighlighted)
 
 Length Edge::GetLength() const
 {
-	return X(GetSize());
+	return mLength;
 }
 
 void Edge::SetLength(Length length)
 {
-	const auto &size = GetSize();
-	SetSize(length, Y(size), Z(size));
+	SetLength(length);
 	UpdateParts();
 }
 
@@ -70,26 +70,10 @@ void Edge::UpdateModel()
 	{
 		case Mode::Invisible:
 			SetSpecifiedIsPresented(false);
-			SetSize(length, zeroLength, zeroLength);
 			break;
 		case Mode::Solid:
-		{
-			const auto outerThickness = GetTheme()->GetFrameCornerOuterThickness();
-			const auto innerThickness = GetTheme()->GetFrameCornerInnerThickness();
-			const auto thickness = max(2 * outerThickness, 2 * innerThickness);
-			
-			SetSize(length, thickness, thickness);
-			UpdateParts();
-			SetSpecifiedIsPresented(true);
-		}
-			break;
 		case Mode::Wisp:
 		{
-			const auto outerThickness = GetTheme()->GetFrameWispOuterThickness();
-			const auto innerThickness = GetTheme()->GetFrameWispInnerThickness();
-			const auto thickness = max(2 * outerThickness, 2 * innerThickness);
-			
-			SetSize(length, thickness, thickness);
 			UpdateParts();
 			SetSpecifiedIsPresented(true);
 		}

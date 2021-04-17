@@ -56,19 +56,6 @@ void PopupButton::HandleRootChanged(Root *oldRoot, Root *newRoot)
 		mPopup->SetParent(newRoot);
 }
 
-void PopupButton::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
-{
-	mInnerWidget->SetSpecifiedStyle
-	(
-		StyleBlock
-		{
-			ColorStyleSpec(newStyle.Colors),
-			ModelStyleSpec(newStyle.Model),
-			ButtonStyleSpec(newStyle.Buttons)
-		}
-	);
-}
-
 void PopupButton::HandleIsToggledChanged(optional<bool> newIsToggled)
 {
 	if (newIsToggled.value_or(false))

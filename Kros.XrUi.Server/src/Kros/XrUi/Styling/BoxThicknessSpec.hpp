@@ -27,6 +27,7 @@ namespace Kros::XrUi::Styling
 			
 			constexpr BoxThicknessSpec();
 			constexpr BoxThicknessSpec(BoxThicknessSpecOption other);
+			constexpr BoxThicknessSpec(Geometry::Length other);
 			constexpr BoxThicknessSpec(const Geometry::BoxThickness& other);
 			constexpr BoxThicknessSpec(const LogicalBoxThickness& other);
 
@@ -56,6 +57,15 @@ namespace Kros::XrUi::Styling
 	
 	inline constexpr BoxThicknessSpec::BoxThicknessSpec(BoxThicknessSpecOption other) :
 		mValue(other)
+	{
+	}
+
+	inline constexpr BoxThicknessSpec::BoxThicknessSpec(Geometry::Length other) :
+		mValue
+		(
+			std::in_place_type<Geometry::BoxThickness>,
+			other, other, other, other, other, other
+		)
 	{
 	}
 	

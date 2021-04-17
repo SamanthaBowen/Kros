@@ -16,6 +16,7 @@
 #include "Kros/XrUi/Styling/Gravity.hpp"
 
 #include "Container.hpp"
+#include "detail/SizeAllocation.hpp"
 
 namespace Kros::XrUi::Widgets::Containers
 {
@@ -29,21 +30,6 @@ namespace Kros::XrUi::Widgets::Containers
 		public Container
 	{
 		public:
-			enum class AcrossSizeMode
-			{
-				Preferred,
-				Max, // TODO: Rename to Maximize
-				Manual
-			};
-
-			enum class AlongSizeMode
-			{
-				Preferred,
-				Max, // TODO: Rename to Maximize
-				MaximizedManual,
-				Manual
-			};
-
 			LinearContainer
 			(
 				Utils::Text::utf8 name,
@@ -72,48 +58,6 @@ namespace Kros::XrUi::Widgets::Containers
 
 			//! \brief Add a widget to this container without taking ownership of the widget.
 			Widget *AddWidget(Widget *widget, size_t index, const Layout::Alignment &alignment);
-
-			//! \brief Add a widget to this container without taking ownership of the widget.
-			Widget *AddWidget(Widget *widget, AlongSizeMode alongSizeMode, AcrossSizeMode acrossSizeMode);
-
-			//! \brief Add a widget to this container without taking ownership of the widget.
-			Widget *AddWidget(Widget *widget, AlongSizeMode alongSizeMode);
-
-			//! \brief Add a widget to this container without taking ownership of the widget.
-			Widget *AddWidget(Widget *widget, AcrossSizeMode acrossSizeMode);
-
-			//! \brief Add a widget to this container without taking ownership of the widget.
-			Widget *AddWidget(Widget *widget, size_t index, AlongSizeMode alongSizeMode, AcrossSizeMode acrossSizeMode);
-
-			//! \brief Add a widget to this container without taking ownership of the widget.
-			Widget *AddWidget(Widget *widget, size_t index, AcrossSizeMode acrossSizeMode);
-
-			/*!
-				\brief Add a widget to this container
-
-				Like the raw pointer overload of AddChild, this overload does not take ownership of widget.
-			*/
-			Widget *AddWidget
-			(
-				Widget *widget,
-				const Layout::Alignment &alignment,
-				AlongSizeMode alongSizeMode,
-				AcrossSizeMode acrossSizeMode = AcrossSizeMode::Max
-			);
-
-			/*!
-				\brief Add a widget to this container
-
-				Like the raw pointer overload of AddChild, this overload does not take ownership of widget.
-			*/
-			Widget *AddWidget
-			(
-				Widget *widget,
-				size_t index,
-				const Layout::Alignment &alignment,
-				AlongSizeMode alongSizeMode,
-				AcrossSizeMode acrossSizeMode = AcrossSizeMode::Max
-			);
 
 			/*!
 				\brief Add a widget to this container.
@@ -150,12 +94,6 @@ namespace Kros::XrUi::Widgets::Containers
 
 			void SetWidgetAlignment(Widget *widget, const Layout::Alignment &alignment);
 
-			AlongSizeMode GetWidgetAlongSizeMode(Widget *widget) const;
-			void SetWidgetAlongSizeMode(Widget *widget, AlongSizeMode alongSizeMode);
-
-			AcrossSizeMode GetWidgetAcrossSizeMode(Widget *widget) const;
-			void SetWidgetAcrossSizeMode(Widget *widget, AcrossSizeMode acrossSizeMode);
-
 			Styling::DirectionSpec GetSpecifiedDirection() const;
 			void SetSpecifiedDirection(Styling::DirectionSpec direction);
 			Styling::Direction GetEffectiveDirection() const;
@@ -174,16 +112,12 @@ namespace Kros::XrUi::Widgets::Containers
 			{
 				size_t Index;
 				Layout::Alignment Alignment;
-				AlongSizeMode AlongSizeMode;
-				AcrossSizeMode AcrossSizeMode;
 				boost::qvm::vec<Geometry::Length, 3> ReleasedSize;
 
 				explicit WidgetInfo
 				(
 					size_t index,
-					const Layout::Alignment &alignment,
-					enum AlongSizeMode alongSizeMode,
-					enum AcrossSizeMode acrossSizeMode
+					const Layout::Alignment &alignment
 				);
 			};
 			
@@ -200,48 +134,43 @@ namespace Kros::XrUi::Widgets::Containers
 			Styling::LinearGravitySpec mGravitySpecified;
 			Styling::StylePseudoTagSwitch<2> mStyleDirectionSwitch;
 
-			bool mPlacementInvalidated;
+			bool mLayoutConstraintsValid;
+			bool mLayoutSizesValid;
+			bool mLayoutPlacementsValid;
+
+			detail::TotalSizeAllocation mSizeAllocationAlong;
+			detail::MaxSizeAllocation mSizeAllocationAcross;
+			detail::MaxSizeAllocation mSizeAllocationDepth;
 
 			void AddWidgetImpl(Widget *widget, const Layout::Alignment &alignment);
 			void AddWidgetImpl(Widget *widget, size_t index, const Layout::Alignment &alignment);
-			void AddWidgetImpl(Widget *widget, AlongSizeMode alongSizeMode, AcrossSizeMode acrossSizeMode);
-			void AddWidgetImpl(Widget *widget, size_t index, AlongSizeMode alongSizeMode, AcrossSizeMode acrossSizeMode);
+			void AddWidgetImpl(Widget *widget);
+			void AddWidgetImpl(Widget *widget, size_t index);
 
-			void AddWidgetImpl
-			(
-				Widget *widget,
-				const Layout::Alignment &alignment,
-				AlongSizeMode alongSizeMode,
-				AcrossSizeMode acrossSizeMode = AcrossSizeMode::Max
-			);
-
-			void AddWidgetImpl
-			(
-				Widget *widget,
-				size_t index,
-				const Layout::Alignment &alignment,
-				AlongSizeMode alongSizeMode,
-				AcrossSizeMode acrossSizeMode = AcrossSizeMode::Max
-			);
+			void InvalidateLayoutConstraints();
+			void InvalidateLayoutSizes();
+			void InvalidateLayoutPlacements();
 
 			virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
 			virtual void HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints) override;
-			virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
 			
+			virtual void HandleArrangementSemiresolvedSizeChanged
+			(
+				Widget *widget,
+				const Styling::SizeSemiresolved &oldSemiresolvedSize, const Styling::SizeSemiresolved &newSemiresolvedSize
+			)
+			override;
+
 			virtual void HandleWidgetReleased(Widget *widget) override;
 
-			virtual void UpdateLayoutImpl() override;
-
-			void InvalidatePlacement();
-			void UpdatePlacement();
+			void UpdateWidgetRules(Widget *widget);
+			void UpdateLayoutConstraints();
+			void UpdateLayoutSizes();
+			void UpdateLayoutPlacements();
 
 			void OnEffectiveDirectionChanged(Styling::Direction oldDirection, Styling::Direction newDirection);
 			void UpdateEffectiveDirection();
 			void UpdateWidgetReleasedSize(Widget *widget, const Geometry::Size &widgetSize);
-			void UpdateAlongMaximizedWidgets();
-			void UpdateSizeConstraints();
-			void UpdateWidgetRules(Widget *widget);
-			void UpdateWidgetSize(Widget *widget);
 	};
 
 	inline Widget *LinearContainer::AddWidget(Widget *widget)
@@ -263,71 +192,6 @@ namespace Kros::XrUi::Widgets::Containers
 	inline Widget *LinearContainer::AddWidget(Widget *widget, size_t index, const Layout::Alignment &alignment)
 	{
 		AddWidgetImpl(widget, index, alignment);
-		return widget;
-	}
-
-	inline Widget *LinearContainer::AddWidget(Widget *widget, AlongSizeMode alongSizeMode, AcrossSizeMode acrossSizeMode)
-	{
-		AddWidgetImpl(widget, alongSizeMode, acrossSizeMode);
-		return widget;
-	}
-
-	inline Widget *LinearContainer::AddWidget
-	(
-		Widget *widget,
-		AlongSizeMode alongSizeMode
-	)
-	{
-		return AddWidget(widget, alongSizeMode, AcrossSizeMode::Max);
-	}
-
-	inline Widget *LinearContainer::AddWidget
-	(
-		Widget *widget,
-		AcrossSizeMode acrossSizeMode
-	)
-	{
-		return AddWidget(widget, AlongSizeMode::Preferred, acrossSizeMode);
-	}
-
-	inline Widget *LinearContainer::AddWidget(Widget *widget, size_t index, AlongSizeMode alongSizeMode, AcrossSizeMode acrossSizeMode)
-	{
-		AddWidgetImpl(widget, index, alongSizeMode, acrossSizeMode);
-		return widget;
-	}
-
-	inline Widget *LinearContainer::AddWidget
-	(
-		Widget *widget,
-		size_t index,
-		AcrossSizeMode acrossSizeMode
-	)
-	{
-		return AddWidget(widget, index, AlongSizeMode::Preferred, acrossSizeMode);
-	}
-
-	inline Widget *LinearContainer::AddWidget
-	(
-		Widget *widget,
-		const Layout::Alignment &alignment,
-		AlongSizeMode alongSizeMode,
-		AcrossSizeMode acrossSizeMode
-	)
-	{
-		AddWidgetImpl(widget, alignment, alongSizeMode, acrossSizeMode);
-		return widget;
-	}
-
-	inline Widget *LinearContainer::AddWidget
-	(
-		Widget *widget,
-		size_t index,
-		const Layout::Alignment &alignment,
-		AlongSizeMode alongSizeMode,
-		AcrossSizeMode acrossSizeMode
-	)
-	{
-		AddWidgetImpl(widget, index, alignment, alongSizeMode, acrossSizeMode);
 		return widget;
 	}
 

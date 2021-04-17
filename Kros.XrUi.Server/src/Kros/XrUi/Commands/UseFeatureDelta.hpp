@@ -4,8 +4,6 @@
 #include <memory>
 #include <Kros/Aux/Editing/Delta.hpp>
 
-#include "Kros/XrUi/Widgets/Features/Feature.hpp"
-
 namespace Kros::XrUi::Commands
 {
 	template <typename TFeature>

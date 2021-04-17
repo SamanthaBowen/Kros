@@ -47,11 +47,11 @@ namespace Kros::XrUi::Gestures
 			Grab(Viewer *viewer, Geometry::Space space);
 			Grab(Viewer *viewer, Geometry::Space space, const Geometry::Sphere &sphere, const boost::qvm::quat<double> &orientation);
 		private:
-			Entity *mGrabbedEntity;
-			boost::signals2::scoped_connection mGrabbedEntityDestroyedConnection;
+			Entity *mTarget;
+			boost::signals2::scoped_connection mTargetDestroyedConnection;
 
 			virtual void InjectInto(Root *root) override;
-			bool PropagateImpl(Entity *entity);
+			bool TryEnter(Entity *entity);
 	};
 
 	class AbsoluteGrab :

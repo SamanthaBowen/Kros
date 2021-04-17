@@ -19,7 +19,7 @@ namespace Kros::XrUi::Widgets
 		class SliderTrackTick :
 			public Widget
 		{
-			friend Widgets::SliderBase;
+			friend SliderBase;
 			friend Features::SliderBar;
 
 			public:

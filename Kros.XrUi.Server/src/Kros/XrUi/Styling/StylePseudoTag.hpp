@@ -4,9 +4,9 @@
 #include <bitset>
 #include <Kros/Utils/array_view.hpp>
 
-namespace Kros::XrUi::Widgets
+namespace Kros::XrUi
 {
-	class Widget;
+	class UiElement;
 }
 
 namespace Kros::XrUi::Styling
@@ -70,9 +70,9 @@ namespace Kros::XrUi::Styling
 			friend class Styling::StylePseudoTagSwitch;
 			
 			private:
-				Widgets::Widget *mWidget;
+				UiElement *mUiElement;
 				
-				StylePseudoTagSwitchBase(Widgets::Widget *widget);
+				StylePseudoTagSwitchBase(UiElement *uiElement);
 				
 				unsigned long GetHasStylePseudoTags(Utils::array_view<Styling::StylePseudoTag> tags) const;
 				void SetHasStylePseudoTags(Utils::array_view<Styling::StylePseudoTag> tags, unsigned long flags);
@@ -84,7 +84,7 @@ namespace Kros::XrUi::Styling
 	class StylePseudoTagSwitch :
 		private detail::StylePseudoTagSwitchBase
 	{
-		friend Widgets::Widget;
+		friend XrUi::UiElement;
 		
 		public:
 			StylePseudoTagSwitch() = delete;
@@ -94,18 +94,18 @@ namespace Kros::XrUi::Styling
 			std::bitset<N> Get() const;
 			void Set(std::bitset<N> flags);
 		private:
-			Widgets::Widget *mWidget;
+			UiElement *mUiElement;
 			std::array<StylePseudoTag, N> mTags;
 			
 			template <typename... Tags>
-			StylePseudoTagSwitch(Widgets::Widget *widget, Tags &&... tags);
+			StylePseudoTagSwitch(UiElement *uiElement, Tags &&... tags);
 	};
 	
 	template <>
 	class StylePseudoTagSwitch<1> :
 		private detail::StylePseudoTagSwitchBase
 	{
-		friend Widgets::Widget;
+		friend XrUi::UiElement;
 		
 		public:
 			StylePseudoTagSwitch() = delete;
@@ -115,16 +115,16 @@ namespace Kros::XrUi::Styling
 			bool Get() const;
 			void Set(bool flag);
 		private:
-			Widgets::Widget *mWidget;
+			UiElement *mUiElement;
 			StylePseudoTag mTag;
 			
-			StylePseudoTagSwitch(Widgets::Widget *widget, StylePseudoTag tag);
+			StylePseudoTagSwitch(UiElement *uiElement, StylePseudoTag tag);
 	};
 	
 	template <size_t N>
 	template <typename... Tags>
-	inline StylePseudoTagSwitch<N>::StylePseudoTagSwitch(Widgets::Widget *widget, Tags &&... tags) :
-		StylePseudoTagSwitchBase(widget),
+	inline StylePseudoTagSwitch<N>::StylePseudoTagSwitch(UiElement *uiElement, Tags &&... tags) :
+		StylePseudoTagSwitchBase(uiElement),
 		mTags({ std::forward<Tags>(tags)... })
 	{
 	}

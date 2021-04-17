@@ -22,7 +22,8 @@ VrActivity::VrActivity(utf8 title, Color accentColor, ActivityIntent intent, sha
 	mLayerPreview(make_unique<LayerPreview>()),
 	mIsFullspace(false)
 {
-	mLayerPreview->SetSize(16*cm, 16*cm, 1*cm);
+	// TODO: Stylesheet LayerPreview preferred size.
+	mLayerPreview->SetSpecifiedSize(16*cm, 16*cm, 1*cm);
 
 	// HACK: This lets us get around not being able to set the size when Window wants to not use manual sizing.
 	SetWidget(make_unique<FilledContainer>(mLayerPreview.get()));

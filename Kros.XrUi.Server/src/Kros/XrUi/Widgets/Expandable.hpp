@@ -1,7 +1,7 @@
 #ifndef Kros_XrUi_Widgets_Features_Expandable_hpp
 #define Kros_XrUi_Widgets_Features_Expandable_hpp
 
-#include "Widget.hpp"
+#include "WrapperWidget.hpp"
 #include "Containers/LinearContainer.hpp"
 #include "Features/ToggleButton.hpp"
 
@@ -9,7 +9,7 @@ namespace Kros::XrUi::Widgets
 {
 	//! \brief A widget that shows a small preview widget, but can be expanded.
 	class Expandable :
-		public Widget
+		public WrapperWidget<Containers::LinearContainer>
 	{
 		public:
 			// TODO: Use unique_ptr?
@@ -23,12 +23,9 @@ namespace Kros::XrUi::Widgets
 			);
 
 			virtual ~Expandable() = default;
-		protected:
-			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 		private:
 			Sources::WrapperSource<bool> mExpandedSource;
 
-			std::unique_ptr<Containers::LinearContainer> mPanel;
 			std::shared_ptr<Features::ToggleButton> mExpandButton;
 			std::shared_ptr<Widget> mExpanded;
 			std::function<WidgetFactory> mPreviewFactory;

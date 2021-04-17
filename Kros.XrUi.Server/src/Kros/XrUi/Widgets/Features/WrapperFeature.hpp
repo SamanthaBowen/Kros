@@ -24,10 +24,7 @@ namespace Kros::XrUi::Widgets::Features
 			virtual ~WrapperFeature() = default;
 		protected:
 			std::unique_ptr<W> mInnerWidget;
-			boost::signals2::scoped_connection mStyleEffectiveChangedConnection;
 			boost::signals2::scoped_connection mInnerWidgetSizeContraintsChangedConnection;
-
-			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 	};
 
 	template <typename T, typename W>
@@ -35,23 +32,25 @@ namespace Kros::XrUi::Widgets::Features
 		Feature<T>(std::move(name), std::move(source)),
 		mInnerWidget(Feature<T>::AddChildUnowned(std::move(innerWidget)))
 	{
-		mStyleEffectiveChangedConnection =
-			this->AddEffectiveStyleChangedHandler
-			(
-				[this](const auto &o, const auto &newStyle)
+		mInnerWidget->SetSpecifiedStyle
+		(
+			Styling::StyleBlock
+			{
+				Styling::ColorStyleSpec::Inherit,
+				Styling::ModelStyleSpec::Inherit,
+				Styling::TextStyleSpec::Inherit,
+				Styling::ButtonStyleSpec::Inherit,
+				// TODO: Use inherit style on inner widget.
+				Styling::LayoutStyleSpec
 				{
-					mInnerWidget->SetSpecifiedStyle
-					(
-						Styling::StyleBlock
-						{
-							Styling::ColorStyleSpec(newStyle.Colors),
-							Styling::ModelStyleSpec(newStyle.Model),
-							Styling::TextStyleSpec(newStyle.Texts),
-							Styling::ButtonStyleSpec(newStyle.Buttons)
-						}
-					);
+					Styling::SizeLengthContainerRatio(1),	// Size
+					false,									// Resizability
+					Geometry::Length::from_value(0),		// Margin
+					Geometry::Length::from_value(0),		// Padding
+					Styling::FramingSpec::None,				// Framing
 				}
-			);
+			}
+		);
 
 		mInnerWidgetSizeContraintsChangedConnection =
 			mInnerWidget->AddSizeConstraintsChangedHandler([this](auto &&o, auto &&n) { Feature<T>::SetSizeConstraints(n); });
@@ -67,12 +66,6 @@ namespace Kros::XrUi::Widgets::Features
 			std::move(name), std::move(source), std::make_unique<W>(std::forward<Args>(innerWidgetArgs)...)
 		)
 	{
-	}
-
-	template <typename T, typename W>
-	void WrapperFeature<T, W>::HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize)
-	{
-		mInnerWidget->SetSize(newSize);
 	}
 }
 

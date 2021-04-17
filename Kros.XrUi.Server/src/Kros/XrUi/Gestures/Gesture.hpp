@@ -25,6 +25,8 @@ namespace Kros::XrUi
 				//! \brief Get the Viewer that is making this gesture.
 				Viewer *GetViewer() const;
 
+				Root *GetRoot() const;
+
 				//! \brief Get whether this gesture is still being made.
 				bool GetIsMade() const;
 
@@ -40,6 +42,7 @@ namespace Kros::XrUi
 				Gesture(Viewer *viewer);
 				virtual ~Gesture();
 
+				const std::unordered_set<Entity *> &GetTargets();
 				void Target(Entity *entity);
 				void Untarget(Entity *entity);
 
@@ -67,8 +70,11 @@ namespace Kros::XrUi
 				boost::signals2::signal<void ()> mUnmade;
 				std::unordered_set<Entity*> mTargets;
 				std::unordered_map<Entity*, TargetInfo> mTargetInfos;
+				Root *mRoot;
 
 				virtual void InjectInto(Root *root) = 0;
+				virtual void HandleEntityTargeted(Entity *entity) {}
+				virtual void HandleEntityUntargeted(Entity *entity) {}
 		};
 
 		template <typename Handler>
@@ -81,6 +87,11 @@ namespace Kros::XrUi
 		inline void Gesture::RemoveUnmadeHandler(Handler &&handler)
 		{
 			mUnmade.disconnect(std::forward<Handler>(handler));
+		}
+
+		inline const std::unordered_set<Entity *> &Gesture::GetTargets()
+		{
+			return mTargets;
 		}
 	}
 }

@@ -32,7 +32,7 @@ namespace Kros::Sdk::Simulator::Viewers
 			virtual void Update() override;
 			boost::units::quantity<boost::units::si::frequency> GetAverageFramerate();
 
-			virtual std::shared_ptr<XrUi::Widgets::TextCaret> ConsiderCaret
+			virtual std::shared_ptr<XrUi::TextCaret> ConsiderCaret
 			(
 				XrUi::Widgets::Features::TextFeatureBase *target,
 				const boost::qvm::vec<XrUi::Geometry::Length, 3> &relativePosition

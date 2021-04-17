@@ -4,6 +4,8 @@
 #include <Kros/Aux/Graphics/Colors/Rgb.hpp>
 
 #include "Kros/XrUi/Root.hpp"
+#include "Kros/XrUi/TextCaret.hpp"
+#include "Kros/XrUi/TextSelectionSpan.hpp"
 #include "Kros/XrUi/Input/detail/KeyButton.hpp"
 #include "Kros/XrUi/Reference/Metric.hpp"
 #include "Kros/XrUi/Widgets/Popup.hpp"
@@ -11,8 +13,6 @@
 #include "Kros/XrUi/Widgets/Section.hpp"
 #include "Kros/XrUi/Widgets/SliderHandle.hpp"
 #include "Kros/XrUi/Widgets/SliderFilling.hpp"
-#include "Kros/XrUi/Widgets/TextCaret.hpp"
-#include "Kros/XrUi/Widgets/TextSelectionSpan.hpp"
 #include "Kros/XrUi/Widgets/Widget.hpp"
 #include "Kros/XrUi/Widgets/Containers/FreeformContainer.hpp"
 #include "Kros/XrUi/Widgets/Containers/LinearContainer.hpp"
@@ -28,6 +28,7 @@
 
 using namespace std;
 using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::Utils::Geometry;
 
 using namespace Kros::XrUi;
 using namespace Kros::XrUi::Geometry;
@@ -221,16 +222,36 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 							HorizontalFlow::LtrTtb,
 							VerticalFlow::TtbLtr
 						},
-						BoxingStyleSpec
+						LayoutStyleSpec
 						{
+							SizeSpec::Auto,						// Size
+							//SizeSpec::Zero,					// Size Minimums
+							//SizeSpec::Infinity				// Size Maximums
+							Resizability(false, false, false),	// Resizability
 							BoxThickness { { tinyLen, tinyLen }, { tinyLen, tinyLen }, { tinyLen, 0*cm } },	// Margin
 							BoxThickness { 0*cm },															// Padding
-							MaterialSpec::Background,														// Frame Material
-							false																			// Frame Is Visible
+							FramingSpec
+							{
+								FramingFacesSpec
+								{
+									// Thickness
+									BoxFaces3d<LengthSpec>
+									{
+										0*cm, 0*cm,
+										0*cm, 0*cm,
+										1.5*cm, 0*cm
+									},
+									false			// Visibility
+								}
+							},
+						},
+						BoxingStyleSpec
+						{
+							MaterialSpec::Background,	// Frame Material
 						},
 						TextStyleSpec
 						{
-							FontSizeSpec::Unspecified	// Font Size	// TODO: Unspecified or Inherit?
+							LengthSpec::Unspecified		// Font Size	// TODO: Unspecified or Inherit?
 						},
 						ButtonStyleSpec
 						{
@@ -285,27 +306,12 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					StyleSelector::GetTypeSelector<Popup>(),
 					StyleBlock
 					{
-						BoxingStyleSpec
+						LayoutStyleSpec
 						{
 							BoxThicknessSpec::Unspecified,
 							BoxThickness(0*cm),
-							MaterialSpec::Unspecified,
-							true
-						}
-					}
-				)
-				.AddBlock
-				(
-					StyleSelector::GetTypeSelector<FreeformContainer>().GetAsDirectParentSelector() & StylePseudoTag::UserArrangeable,
-					StyleBlock
-					{
-						BoxingStyleSpec
-						{
-							BoxThicknessSpec::Unspecified,												// Margin
-							LogicalBoxThickness { { 2*cm, 2*cm }, { 2*cm, 2*cm }, { tinyLen, 0*cm } },	// Padding
-							MaterialSpec::Unspecified,													// Frame Material
-							true																		// Frame Is Visible
-						}
+							FramingFacesSpec { FramingFacesVisibilitySpec::BackOnly }
+						},
 					}
 				)
 				.AddBlock
@@ -313,7 +319,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					StyleSelector::GetTypeSelector<ScrollableContainer>().GetAsDirectParentSelector(), // TODO: ScrollableContainer with User Scrolling should be considered "User Arrangeable".
 					StyleBlock
 					{
-						BoxingStyleSpec
+						LayoutStyleSpec
 						{
 							BoxThicknessSpec::Unspecified,												// Margin
 							LogicalBoxThickness { { 0*cm, 0*cm }, { 0*cm, 0*cm }, { tinyLen, 2*cm } },	// Padding
@@ -326,71 +332,95 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					StyleSelector::GetTypeSelector<FreeformContainer>().GetAsDirectParentSelector() & StylePseudoTag::UserArrangeable,
 					StyleBlock
 					{
-						BoxingStyleSpec
+						LayoutStyleSpec
 						{
 							BoxThicknessSpec::Unspecified,												// Margin
 							LogicalBoxThickness { { 2*cm, 2*cm }, { 2*cm, 2*cm }, { tinyLen, 0*cm } },	// Padding
-							MaterialSpec::Unspecified,													// Frame Material
-							true																		// Frame Is Visible
+							FramingFacesSpec { FramingFacesVisibilitySpec::BackOnly }
 						}
 					}
 				)
 				.AddBlock
 				(
-					StyleSelector::GetTypeSelector<BookContainer>().GetAsDirectParentSelector() &
-					StylePseudoTag::UserArrangeable,
+					StyleSelector::GetTypeSelector<BookContainer>().GetAsDirectParentSelector() & StylePseudoTag::UserArrangeable,
 					StyleBlock
 					{
-						BoxingStyleSpec
+						LayoutStyleSpec
 						{
 							BoxThicknessSpec::Unspecified,												// Margin
 							LogicalBoxThickness { { 2*cm, 2*cm }, { 2*cm, 2*cm }, { tinyLen, 0*cm } },	// Padding
-							MaterialSpec::Unspecified,													// Frame Material
-							true																		// Frame Is Visible
-						}
+							FramingFacesSpec { FramingFacesVisibilitySpec::BackOnly }
+						},
 					}
 				)
 				.AddBlock
 				(
-					(StyleSelector::GetTypeSelector<LinearContainer>() & StylePseudoTag::DirectionVertical).GetAsDirectParentSelector() & StylePseudoTag::UserArrangeable,
+					StyleSelector::GetTypeSelector<LinearContainer>().GetAsDirectParentSelector()
+						 & StylePseudoTag::UserArrangeable,
 					StyleBlock
 					{
-						BoxingStyleSpec
+						LayoutStyleSpec { FramingFacesSpec { FramingFacesVisibilitySpec::BackOnly } },
+					}
+				)
+				.AddBlock
+				(
+					(
+						StyleSelector::GetTypeSelector<LinearContainer>()
+							& StylePseudoTag::DirectionHorizontal
+					).GetAsDirectParentSelector()
+						& StylePseudoTag::UserArrangeable,
+					StyleBlock
+					{
+						LayoutStyleSpec
 						{
 							BoxThicknessSpec::Unspecified,												// Margin
 							LogicalBoxThickness { { 0*cm, 0*cm }, { 0*cm, 2*cm }, { tinyLen, 0*cm } },	// Padding
-							MaterialSpec::Unspecified,													// Frame Material
-							true																		// Frame Is Visible
-						}
+						},
+					}
+				)
+				.AddBlock
+				(
+					(
+						StyleSelector::GetTypeSelector<LinearContainer>()
+							& StylePseudoTag::DirectionVertical
+					).GetAsDirectParentSelector()
+						& StylePseudoTag::UserArrangeable,
+					StyleBlock
+					{
+						LayoutStyleSpec
+						{
+							BoxThicknessSpec::Unspecified,												// Margin
+							LogicalBoxThickness { { 2*cm, 0*cm }, { 0*cm, 0*cm }, { tinyLen, 0*cm } },	// Padding
+						},
 					}
 				)
 				// TODO: Selector |
 				.AddBlock
 				(
-					StyleSelector::GetTypeSelector<Grid2dContainer>().GetAsDirectParentSelector() & StylePseudoTag::UserArrangeable,
+					StyleSelector::GetTypeSelector<Grid2dContainer>().GetAsDirectParentSelector()
+						& StylePseudoTag::UserArrangeable,
 					StyleBlock
 					{
-						BoxingStyleSpec
+						LayoutStyleSpec
 						{
 							BoxThicknessSpec::Unspecified,												// Margin
 							LogicalBoxThickness { { 0*cm, 0*cm }, { 0*cm, 2*cm }, { tinyLen, 0*cm } },	// Padding
-							MaterialSpec::Unspecified,													// Frame Material
-							true																		// Frame Is Visible
-						}
+							FramingFacesSpec { FramingFacesVisibilitySpec::BackOnly }
+						},
 					}
 				)
 				.AddBlock
 				(
-					StyleSelector::GetTypeSelector<Grid3dContainer>().GetAsDirectParentSelector() & StylePseudoTag::UserArrangeable,
+					StyleSelector::GetTypeSelector<Grid3dContainer>().GetAsDirectParentSelector()
+						& StylePseudoTag::UserArrangeable,
 					StyleBlock
 					{
-						BoxingStyleSpec
+						LayoutStyleSpec
 						{
 							BoxThicknessSpec::Unspecified,												// Margin
 							LogicalBoxThickness { { 0*cm, 0*cm }, { 0*cm, 2*cm }, { tinyLen, 0*cm } },	// Padding
-							MaterialSpec::Unspecified,													// Frame Material
-							true																		// Frame Is Visible
-						}
+							FramingFacesSpec { FramingFacesVisibilitySpec::BackOnly }
+						},
 					}
 				)
 				.AddBlock

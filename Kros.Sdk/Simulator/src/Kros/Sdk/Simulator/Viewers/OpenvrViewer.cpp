@@ -19,10 +19,10 @@
 #include <Kros/Utils/Math/Constants.hpp>
 
 #include <Kros/XrUi/Light.hpp>
+#include <Kros/XrUi/TextCaret.hpp>
 #include <Kros/XrUi/Input/SkeletonOverlays/SkeletonOverlay.hpp>
 #include <Kros/XrUi/Reference/HumanScale.hpp>
 #include <Kros/XrUi/Reference/Metric.hpp>
-#include <Kros/XrUi/Widgets/TextCaret.hpp>
 
 #include "Openvr/Convert.hpp"
 #include "Openvr/OpenvrTrackedEntity.hpp"

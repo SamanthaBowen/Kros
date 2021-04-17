@@ -25,32 +25,27 @@ using namespace Kros::XrUi::Widgets::Containers;
 
 Container::WidgetInfo::WidgetInfo
 (
-	unique_ptr<class Compartment> &&compartment,
-	scoped_connection compartmentPoseChangedConnection,
-	scoped_connection compartmentSizeChangedConnection,
-	scoped_connection compartmentGrabbedChangedConnection,
-	scoped_connection compartmentSizeConstraintsChangedConnection,
-	scoped_connection isAutoSizedChangedConnection
+	Widget *widget,
+	scoped_connection widgetIsPresentedEffectiveChangedConnection,
+	scoped_connection widgetArrangementBoxChangedConnection,
+	scoped_connection widgetIsDraggedChangedConnection,
+	scoped_connection widgetArrangementSizeConstraintsChangedConnection,
+	scoped_connection arrangementSizeSemiresolvedChangedConnection
 ) :
-	Compartment(move(compartment)),
 	ProgrammerMovable(false),
-	ProgrammerResizableDimensions({false, false, false}),
 	UserMovable(false),
-	UserResizableDimensions({false, false, false}),
-	StyleUserArrangeableSwitch(Compartment->GetInnerWidget()->CreateStylePseudoTagSwitch(StylePseudoTag::UserArrangeable)),
-	CompartmentPoseChangedConnection(move(compartmentPoseChangedConnection)),
-	CompartmentSizeChangedConnection(move(compartmentSizeChangedConnection)),
-	CompartmentGrabbedChangedConnection(move(compartmentGrabbedChangedConnection)),
-	CompartmentSizeConstraintsChangedConnection(move(compartmentSizeConstraintsChangedConnection)),
-	IsAutoSizedChangedConnection(move(isAutoSizedChangedConnection))
+	StyleUserArrangeableSwitch(widget->CreateStylePseudoTagSwitch(StylePseudoTag::UserArrangeable)),
+	WidgetIsPresentedEffectiveChangedConnection(move(widgetIsPresentedEffectiveChangedConnection)),
+	WidgetArrangementBoxChangedConnection(move(widgetArrangementBoxChangedConnection)),
+	WidgetIsDraggedChangedConnection(move(widgetIsDraggedChangedConnection)),
+	WidgetArrangementSizeConstraintsChangedConnection(move(widgetArrangementSizeConstraintsChangedConnection)),
+	ArrangementSizeSemiresolvedChangedConnection(move(arrangementSizeSemiresolvedChangedConnection))
 {
 }
 
 Container::Container(utf8 name) :
 	Widget(move(name)),
-	mAllowUserArrangement(false),
-	mLayoutFreezeCount(0),
-	mLayoutInvalidated(false)
+	mAllowUserArrangement(false)
 {
 }
 
@@ -93,50 +88,32 @@ void Container::SetAllowUserArrangement(bool allowUserArrangement)
 	mAllowUserArrangement = allowUserArrangement;
 
 	for (auto &&pair : mWidgetInfos)
-		UpdateCompartment(pair.first, pair.second.Compartment.get());
-}
-
-Compartment *Container::GetCompartment(Widget *widget)
-{
-	return mWidgetInfos.at(widget).Compartment.get();
+		UpdateCompartment(pair.first);
 }
 
 Box Container::GetArrangementBox(Widget *widget) const
 {
-	const auto &compartment = mWidgetInfos.at(widget).Compartment;
+	return widget->GetArrangementBox();
+}
 
-	return Box(compartment->GetPose(), compartment->GetSize());
+Pose Container::GetArrangementPose(Widget *widget) const
+{
+	return widget->GetArrangementPose();
 }
 
 vec<Length, 3> Container::GetArrangementSize(Widget *widget) const
 {
-	return mWidgetInfos.at(widget).Compartment->GetSize();
-}
-
-vec<Length, 3> Container::GetArrangementSize(Widget *widget, const vec<Geometry::Length, 3> &hypotheticalSize) const
-{
-	return hypotheticalSize + mWidgetInfos.at(widget).Compartment->GetSizeDelta();
-}
-
-vec<Length, 3> Container::GetMinimumArrangementSize(Widget *widget) const
-{
-	return mWidgetInfos.at(widget).Compartment->GetMinimumSize();
-}
-
-vec<Length, 3> Container::GetPreferredArrangementSize(Widget *widget) const
-{
-	return mWidgetInfos.at(widget).Compartment->GetPreferredSize();
-}
-
-vec<Length, 3> Container::GetMaximumArrangementSize(Widget *widget) const
-{
-	return mWidgetInfos.at(widget).Compartment->GetMaximumSize();
+	return widget->GetArrangementSize();
 }
 
 void Container::SetArrangementBox(Widget *widget, const Box &box)
 {
-	SetArrangementPose(widget, box.Pose);
-	SetArrangementSize(widget, box.Size);
+	widget->SetArrangementBoxInternal(box);
+}
+
+void Container::SetArrangementBox(Widget *widget, const Pose &pose, const vec<Length, 3> &size)
+{
+	SetArrangementBox(widget, Box(pose, size));
 }
 
 void Container::SetArrangementBox(Widget *widget, const vec<Length, 3> &position, const vec<Length, 3> &size)
@@ -146,53 +123,36 @@ void Container::SetArrangementBox(Widget *widget, const vec<Length, 3> &position
 
 void Container::SetArrangementPose(Widget *widget, const Pose &pose)
 {
-	widget->SetPoseInternal(Pose(pose.Position + GetCompartment(widget)->GetInnerPositionDelta(), pose.Orientation));
+	SetArrangementBox(widget, pose, widget->GetArrangementSize());
 }
 
 void Container::SetArrangementSize(Widget *widget, const vec<Length, 3> &size)
 {
-	widget->SetSizeInternal(size - GetCompartment(widget)->GetSizeDelta());
+	SetArrangementBox(widget, widget->GetArrangementPose(), size);
 }
-
-/*
-void Container::SetArrangementSize(Widget *widget, optional<Length> width, optional<Length> height, optional<Length> depth)
-{
-	const auto sizeDelta = GetCompartment(widget)->GetSizeDelta();
-	auto oldSize = widget->GetSize();
-
-	auto widthVal = width ? *width - X(sizeDelta) : X(oldSize);
-	auto heightVal = height ? *height - Y(sizeDelta) : Y(oldSize);
-	auto depthVal = depth ? *depth - Z(sizeDelta) : Z(oldSize);
-
-	widget->SetSizeInternal({ widthVal, heightVal, depthVal });
-}
-*/
 
 void Container::AddWidgetInternal(Widget *widget)
 {
 	if (!mWidgetInfos.count(widget))
 	{
-		auto compartmentUp = CreateCompartment(widget);
-		auto compartment = compartmentUp.get();
-
 		mWidgetInfos.emplace
 		(
 			piecewise_construct,
 			forward_as_tuple(widget),
 			forward_as_tuple
 			(
-				move(compartmentUp),
-				compartment->AddPoseChangedHandler(bind(&Container::OnCompartmentMoved, this, widget, _1, _2)),
-				compartment->AddSizeChangedHandler(bind(&Container::OnCompartmentResized, this, widget, _1, _2)),
-				compartment->AddGrabbedChangedHandler(bind(&Container::OnCompartmentGrabbedChanged, this, widget, _1)),
-				compartment->AddSizeConstraintsChangedHandler(bind(&Container::OnCompartmentSizeConstraintsChanged, this, widget, _1, _2)),
-				compartment->AddInnerIsAutoSizedChangedHandler(bind(&Container::OnCompartmentIsAutoSizedChanged, this, widget, _1, _2))
+				widget,
+				widget->AddEffectiveIsPresentedChangedHandler(bind(&Container::OnWidgetEffectiveIsPresentedChanged, this, widget, _1, _2)),
+				widget->AddArrangementBoxChangedHandler(bind(&Container::HandleArrangementBoxChanged, this, widget, _1, _2)),
+				widget->AddIsBeingDraggedChangedHandler(bind(&Container::OnWidgetIsBeingDraggedChanged, this, widget, _1)),
+				widget->AddArrangementSizeConstraintsChangedHandler(bind(&Container::OnWidgetArrangementSizeConstraintsChanged, this, widget, _1, _2)),
+				widget->AddSemiresolvedArrangementSizeChangedHandler(bind(&Container::OnArrangementSemiresolvedSizeChanged, this, widget, _1, _2))
 			)
 		);
 
-		AddChild(compartment);
 		AddChild(widget);
-		UpdateCompartment(widget, compartment);
+		UpdateCompartment(widget);
+
 		mWidgetAdded(widget);
 	}
 }
@@ -207,14 +167,8 @@ void Container::RemoveWidgetInternal(Widget *widget)
 {
 	if (mWidgetInfos.count(widget))
 	{
-		// Remove and delete the compartment first, since all the Widget-Compartment interactions are managed by Compartment.
-		{
-			auto compartment = move(mWidgetInfos.at(widget).Compartment);
-			mWidgetInfos.erase(widget);
-
-			RemoveChild(compartment);
-		}
-
+		mWidgetInfos.erase(widget);
+		UpdateCompartment(widget);
 		RemoveChild(widget);
 
 		// TODO: widget may have been deleted. If so, we should not be spreading around a pointer to it.
@@ -250,16 +204,6 @@ void Container::SetWidgetProgrammerMovable(Widget *widget, bool programmerMovabl
 	mWidgetInfos.at(widget).ProgrammerMovable = programmerMovable;
 }
 
-vec<bool, 3> Container::GetWidgetProgrammerResizableDimensions(Widget *widget) const
-{
-	return mWidgetInfos.at(widget).ProgrammerResizableDimensions;
-}
-
-void Container::SetWidgetProgrammerResizableDimensions(Widget *widget, const vec<bool, 3> &programmerResiszableDimensions)
-{
-	mWidgetInfos.at(widget).ProgrammerResizableDimensions = programmerResiszableDimensions;
-}
-
 bool Container::GetWidgetUserMovable(Widget *widget) const
 {
 	return mWidgetInfos.at(widget).UserMovable;
@@ -271,118 +215,54 @@ void Container::SetWidgetUserMovable(Widget *widget, bool userMovable)
 	widgetInfo.UserMovable = userMovable;
 
 	if (mAllowUserArrangement)
-		widgetInfo.Compartment->SetAllowUserMovement(widgetInfo.UserMovable);
+		widget->mCompartment.SetAllowUserMovement(widgetInfo.UserMovable);
 }
 
-vec<bool, 3> Container::GetWidgetUserResizableDimensions(Widget *widget) const
+void Container::UpdateCompartment(Widget *widget)
 {
-	return mWidgetInfos.at(widget).UserResizableDimensions;
-}
-
-void Container::SetWidgetUserResizableDimensions(Widget *widget, const vec<bool, 3> &userResiszableDimensions)
-{
-	auto &widgetInfo = mWidgetInfos.at(widget);
-	widgetInfo.UserResizableDimensions = userResiszableDimensions;
-
-	if (mAllowUserArrangement)
-		widgetInfo.Compartment->SetUserResizableDimensions(widgetInfo.UserResizableDimensions);
-}
-
-unique_ptr<Compartment> Container::CreateCompartment(Widget *widget)
-{
-	return unique_ptr<Compartment>(new Compartment(this, widget));
-}
-
-void Container::UpdateCompartment(Widget *widget, Compartment *compartment)
-{
-	auto &widgetInfo = mWidgetInfos.at(widget);
-	
-	if (mAllowUserArrangement)
+	if (mWidgetInfos.count(widget))
 	{
-		widgetInfo.StyleUserArrangeableSwitch.Set(true);
-		compartment->SetAllowUserMovement(widgetInfo.UserMovable);
-		compartment->SetUserResizableDimensions(widgetInfo.UserResizableDimensions);
+		auto &widgetInfo = mWidgetInfos.at(widget);
+		
+		if (mAllowUserArrangement)
+		{
+			widgetInfo.StyleUserArrangeableSwitch.Set(true);
+			widget->mCompartment.SetAllowUserMovement(widgetInfo.UserMovable);
+		}
+		else
+		{
+			widgetInfo.StyleUserArrangeableSwitch.Set(false);
+			widget->mCompartment.SetAllowUserMovement(false);
+		}
 	}
 	else
-	{
-		widgetInfo.StyleUserArrangeableSwitch.Set(false);
-		compartment->SetAllowUserMovement(false);
-		compartment->SetUserResizableDimensions(false, false, false);
-	}
+		widget->mCompartment.SetAllowUserMovement(false);
 }
 
-void Container::OnCompartmentMoved(Widget *widget, const Pose &oldPose, const Pose &newPose)
+void Container::OnWidgetEffectiveIsPresentedChanged(Widget *widget, bool oldIsPresented, bool newIsPresented)
 {
-	if (oldPose != newPose)
-	{
-		const auto size = GetCompartment(widget)->GetSize();
-		Box oldBox(oldPose, size);
-		Box newBox(newPose, size);
-
-		HandleArrangementBoxChanged(widget, oldBox, newBox);
-	}
+	// TODO: Make Widget Arrangement Size and Size Constraints zero.
 }
 
-void Container::OnCompartmentResized(Widget *widget, const Size &oldSize, const Size &newSize)
-{
-	if (oldSize != newSize)
-	{
-		const auto pose = GetCompartment(widget)->GetPose();
-		Box oldBox(pose, oldSize);
-		Box newBox(pose, newSize);
-
-		HandleArrangementBoxChanged(widget, oldBox, newBox);
-	}
-}
-
-void Container::OnCompartmentSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints)
+void Container::OnWidgetArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints)
 {
 	if (oldSizeConstraints != newSizeConstraints)
 		HandleArrangementSizeConstraintsChanged(widget, oldSizeConstraints, newSizeConstraints);
 }
 
-void Container::OnCompartmentIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
+void Container::OnArrangementSemiresolvedSizeChanged
+(
+	Widget *widget, const SizeSemiresolved &oldSemiresolvedSize, const SizeSemiresolved &newSemiresolvedSize
+)
 {
-	HandleWidgetIsAutoSizedChanged(widget, oldIsAutoSized, newIsAutoSized);
+	if (oldSemiresolvedSize != newSemiresolvedSize)
+		HandleArrangementSemiresolvedSizeChanged(widget, oldSemiresolvedSize, newSemiresolvedSize);
 }
 
-void Container::OnCompartmentGrabbedChanged(Widget *widget, bool grabbed)
+void Container::OnWidgetIsBeingDraggedChanged(Widget *widget, bool grabbed)
 {
 	if (grabbed)
 		HandleWidgetGrabbed(widget);
 	else
 		HandleWidgetReleased(widget);
-}
-
-void Container::FreezeLayoutImpl()
-{
-	++mLayoutFreezeCount;
-}
-
-void Container::ThawLayoutImpl()
-{
-	if (mLayoutFreezeCount <= 0)
-		throw logic_error("Can not call ThawLayout when layout is not frozen.");
-	else
-	{
-		if (--mLayoutFreezeCount <= 0)
-			UpdateLayout();
-	}
-}
-
-void Container::InvalidateLayout()
-{
-	mLayoutInvalidated = true;
-
-	if (mLayoutFreezeCount <= 0)
-		UpdateLayout();
-}
-
-void Container::UpdateLayout()
-{
-	if (mLayoutInvalidated)
-	{
-		UpdateLayoutImpl();
-		mLayoutInvalidated = false;
-	}
 }

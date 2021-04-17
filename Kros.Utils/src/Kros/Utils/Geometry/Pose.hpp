@@ -41,7 +41,7 @@ namespace Kros::Utils::Geometry
 		//! \brief Construct a pose at the center of the parent space with no rotation in the parent space
 		Pose();
 
-		explicit Pose(const boost::qvm::vec<Length, 3> &position, const boost::qvm::quat<double> &orientation);
+		Pose(const boost::qvm::vec<Length, 3> &position, const boost::qvm::quat<double> &orientation);
 
 		//! \brief Construct a pose with the given position and with no rotation in the parent space.
 		explicit Pose(boost::qvm::vec<Length, 3> position);
@@ -52,16 +52,18 @@ namespace Kros::Utils::Geometry
 		//! \brief Construct a pose with the given position and with no rotation in the parent space.
 		explicit Pose(Length x, Length y, Length z);
 
-		explicit Pose(Length x, Length y, Length z, const boost::qvm::quat<double> &orientation);
+		explicit Pose(Length x, Length y, Length z, boost::qvm::quat<double> orientation);
 
 		bool operator==(const Pose &rhs) const;
 		bool operator!=(const Pose &rhs) const;
 
 		//! \return The absolute Pose of this space's child with offset.
-		Pose OffsetBy(const Pose &offset) const;
+		Pose OffsetBy(Pose offset) const;
+
+		Pose OffsetBy(boost::qvm::vec<Length, 3> positionOffset) const;
 
 		//! \return If this Pose and origin are in the same space, this Pose transformed to origin's space.
-		Pose RelativeTo(const Pose &origin) const;
+		Pose RelativeTo(Pose origin) const;
 
 		/*!
 			Get the transformation matrix from the self/local space to the parent space.
@@ -115,7 +117,7 @@ namespace Kros::Utils::Geometry
 	{
 	}
 
-	inline Pose::Pose(Length x, Length y, Length z, const boost::qvm::quat<double> &orientation) :
+	inline Pose::Pose(Length x, Length y, Length z, boost::qvm::quat<double> orientation) :
 		Pose({ x, y, z }, orientation)
 	{
 	}

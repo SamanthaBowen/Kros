@@ -1,6 +1,6 @@
 #include "TextFeatureBase.hpp"
 
-#include "Kros/XrUi/Widgets/TextCaret.hpp"
+#include "Kros/XrUi/TextCaret.hpp"
 
 using namespace std;
 

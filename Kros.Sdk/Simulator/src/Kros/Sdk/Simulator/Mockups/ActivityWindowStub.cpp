@@ -32,7 +32,7 @@ using namespace Kros::Sdk::Simulator::Reference;
 ActivityWindowStub::ActivityWindowStub(ActivityWindow *value) :
 	WrapperFeature("Activity Window Stub", make_shared<StorageSource<ActivityWindow *const>>(value)),
 	mContainer(make_unique<LinearContainer>(DirectionSpec::Next)),
-	mTitleLabel(mContainer->AddWidgetUnowned(make_unique<Label>(), LinearContainer::AlongSizeMode::Max)),
+	mTitleLabel(mContainer->AddWidgetUnowned(make_unique<Label>())),
 	mWindowIsHiddenSource
 	(
 		MakeSubpropertySource
@@ -89,6 +89,11 @@ ActivityWindowStub::ActivityWindowStub(ActivityWindow *value) :
 		)
 	)
 {
+	mTitleLabel->SetSpecifiedStyle
+	(
+		{ LayoutStyleSpec { LogicalSizeSpec { SizeLengthContainerRatio(1.0), SizeLengthSpec::Unspecified } } }
+	);
+
 	mIsHiddenButton->SetFaceWidget(mIsHiddenButtonLabel.get());
 	mCloseButton->SetFaceWidget(make_unique<Label>("cbl", "X"));
 	mInnerWidget->SetInnerWidget(mContainer.get());

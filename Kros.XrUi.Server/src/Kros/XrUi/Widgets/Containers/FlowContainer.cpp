@@ -37,7 +37,7 @@ GravitySpec FlowContainer::GetSpecifiedGravity() const
 void FlowContainer::SetSpecifiedGravity(GravitySpec gravity)
 {
 	mGravitySpecified = gravity;
-	UpdatePlacement();
+	InvalidateLayoutPlacements();
 	// TODO: OnEffectiveGravityChanged
 }
 
@@ -74,8 +74,7 @@ void FlowContainer::AddWidgetImpl(Widget *widget, size_t index, const GravitySpe
 
 	AddWidgetInternal(widget);
 
-	UpdateSizeConstraints();
-	UpdatePlacement();
+	InvalidateLayoutConstraints();
 }
 
 void FlowContainer::RemoveWidget(Widget *widget)
@@ -91,8 +90,7 @@ void FlowContainer::RemoveWidget(Widget *widget)
 		mWidgetInfos.erase(widget);
 		RemoveWidgetInternal(widget);
 
-		UpdateSizeConstraints();
-		UpdatePlacement();
+		InvalidateLayoutConstraints();
 	}
 }
 
@@ -122,58 +120,151 @@ void FlowContainer::SetIndexOfWidget(Widget *widget, size_t index)
 	for (size_t i = min(index0, index1); i <= max(index0, index1); ++i)
 		mWidgetInfos.at(mWidgetsIndexed[i]).Index = i;
 
-	UpdatePlacement();
+	InvalidateLayoutPlacements();
 }
 
 void FlowContainer::SetWidgetSpecifiedGravity(Widget *widget, const GravitySpec &gravity)
 {
 	mWidgetInfos.at(widget).Gravity = gravity;
-	UpdatePlacement();
+	InvalidateLayoutPlacements();
 }
 
 void FlowContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
-	UpdatePlacement();
+	InvalidateLayoutSizes();
 }
 
 void FlowContainer::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
-	UpdatePlacement();
+	InvalidateLayoutPlacements();
 }
 
 void FlowContainer::HandleArrangementBoxChanged(Widget *widget, const Box &oldBox, const Box &newBox)
 {
-	// TODO: if widget is grabbed UpdatePlacement();
-
-	if (oldBox.Size != newBox.Size)
-	{
-		UpdateSizeConstraints();
-		UpdatePlacement();
-	}
+	if (widget->GetIsBeingDragged())
+		InvalidateLayoutPlacements();
 }
 
 void FlowContainer::HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints)
 {
-	UpdateSizeConstraints();
-
-	if (widget->GetIsAutoSized())
-		SetArrangementSize(widget, GetPreferredArrangementSize(widget));
+	InvalidateLayoutConstraints();
 }
 
-void FlowContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
+void FlowContainer::HandleArrangementSemiresolvedSizeChanged
+(
+	Widget *widget, const SizeSemiresolved &oldSemiresolvedSize, const SizeSemiresolved &newSemiresolvedSize
+)
 {
-	if (widget->GetIsAutoSized())
-		SetArrangementSize(widget, GetPreferredArrangementSize(widget));
+	InvalidateLayoutConstraints();
 }
 
 void FlowContainer::HandleWidgetReleased(Widget *widget)
 {
 	// TODO: ...
 	// TODO: Update Indexes
-	// TODO: UpdateSizeConstraints, and UpdatePlacement
+	// TODO: InvalidateLayoutConstraints or InvalidateLayoutSizes
 }
 
-void FlowContainer::UpdatePlacement()
+void FlowContainer::InvalidateLayoutConstraints()
+{
+	UpdateLayoutConstraints();
+	UpdateLayoutSizes();
+	UpdateLayoutPlacements();
+}
+
+void FlowContainer::InvalidateLayoutSizes()
+{
+	UpdateLayoutSizes();
+	UpdateLayoutPlacements();
+}
+
+void FlowContainer::InvalidateLayoutPlacements()
+{
+	UpdateLayoutPlacements();
+}
+
+void FlowContainer::UpdateLayoutConstraints()
+{
+	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
+
+	X(mSizeAllocations).Reset();
+	Y(mSizeAllocations).Reset();
+	Z(mSizeAllocations).Reset();
+
+	// TODO: More sophisticated size constraint system that offers a range of minimum sizes (e.g. [2m, 1m, 1m] vs [1m, 2m, 1m]).
+
+	const Flow flow = GetEffectiveFlow();
+	const Axis primaryAxis = flow.GetPrimaryAxis();
+	const Axis secondaryAxis = flow.GetSecondaryAxis();
+	const Axis tertiaryAxis = flow.GetTertiaryAxis();
+
+	Length maxPrimary = Length::from_value(0);
+	Length maxTertiary = Length::from_value(0);
+
+	for (const auto &widget : mWidgetsIndexed)
+	{
+		const auto &widgetArrangementSize = GetArrangementSize(widget);
+		maxPrimary = max(maxPrimary, primaryAxis(widgetArrangementSize));
+		maxTertiary = max(maxTertiary, tertiaryAxis(widgetArrangementSize));
+	}
+
+	Length totalSecondary = Length::from_value(0);
+	Length rowPrimary = Length::from_value(0);
+	Length rowSecondary = Length::from_value(0);
+	for (const auto &widget : mWidgetsIndexed)
+	{
+		const auto &widgetArrangementSizeMin = widget->GetMinimumResolvedArrangementSize();
+
+		X(mSizeAllocations).Accumulate(X(widgetArrangementSizeMin));
+		Y(mSizeAllocations).Accumulate(Y(widgetArrangementSizeMin));
+		Z(mSizeAllocations).Accumulate(Z(widgetArrangementSizeMin));
+
+		// TODO: Use epsilon?
+		if (maxPrimary < rowPrimary + primaryAxis(widgetArrangementSizeMin))
+		{
+			totalSecondary += rowSecondary;
+			rowPrimary = Length::from_value(0);
+			rowSecondary = Length::from_value(0);
+		}
+
+		rowPrimary += primaryAxis(widgetArrangementSizeMin);
+		rowSecondary = max(rowSecondary, secondaryAxis(widgetArrangementSizeMin));
+	}
+	totalSecondary += rowSecondary;
+
+	SizeConstraints sizeConstraints;
+
+	sizeConstraints.Minimum =
+		primaryAxis.GetPositiveUnitVec()*maxPrimary + secondaryAxis.GetPositiveUnitVec()*totalSecondary + tertiaryAxis.GetPositiveUnitVec()*maxTertiary;
+	sizeConstraints.Preferred =
+		primaryAxis.GetPositiveUnitVec()*maxPrimary + secondaryAxis.GetPositiveUnitVec()*totalSecondary + tertiaryAxis.GetPositiveUnitVec()*maxTertiary;
+	sizeConstraints.Maximum = { infLength, infLength, infLength };
+
+	SetSizeConstraints(sizeConstraints);
+}
+
+void FlowContainer::UpdateLayoutSizes()
+{
+	const auto containerSize = GetSize();
+	vec<double, 3> containerRatios;
+
+	X(containerRatios) = X(mSizeAllocations).GetContainerRatio(X(containerSize));
+	Y(containerRatios) = Y(mSizeAllocations).GetContainerRatio(Y(containerSize));
+	Z(containerRatios) = Z(mSizeAllocations).GetContainerRatio(Z(containerSize));
+
+	for (auto *widget : mWidgetsIndexed)
+	{
+		const auto widgetArrangementSizeSemiresolved = widget->GetSemiresolvedArrangementSize();
+
+		SetArrangementSize
+		(
+			widget,
+			widgetArrangementSizeSemiresolved.Resolve(containerSize, containerRatios)
+		);
+	}
+}
+
+void FlowContainer::UpdateLayoutPlacements()
 {
 	const auto gravity = GetEffectiveGravity();
 
@@ -275,56 +366,4 @@ void FlowContainer::UpdatePlacement()
 			s += int_fast8_t(secondaryLinDir) * rowSecondary/2;
 		}
 	}
-}
-
-void FlowContainer::UpdateSizeConstraints()
-{
-	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
-
-	// TODO: More sophisticated size constraint system that offers a range of minimum sizes (e.g. [2m, 1m, 1m] vs [1m, 2m, 1m]).
-
-	const Flow flow = GetEffectiveFlow();
-	const Axis primaryAxis = flow.GetPrimaryAxis();
-	const Axis secondaryAxis = flow.GetSecondaryAxis();
-	const Axis tertiaryAxis = flow.GetTertiaryAxis();
-
-	Length maxPrimary = Length::from_value(0);
-	Length maxTertiary = Length::from_value(0);
-
-	for (const auto &widget : mWidgetsIndexed)
-	{
-		const auto &widgetArrangementSize = GetArrangementSize(widget);
-		maxPrimary = max(maxPrimary, primaryAxis(widgetArrangementSize));
-		maxTertiary = max(maxTertiary, tertiaryAxis(widgetArrangementSize));
-	}
-
-	Length totalSecondary = Length::from_value(0);
-	Length rowPrimary = Length::from_value(0);
-	Length rowSecondary = Length::from_value(0);
-	for (const auto &widget : mWidgetsIndexed)
-	{
-		const auto &widgetArrangementSize = GetArrangementSize(widget);
-
-		// TODO: Use epsilon?
-		if (maxPrimary < rowPrimary + primaryAxis(widgetArrangementSize))
-		{
-			totalSecondary += rowSecondary;
-			rowPrimary = Length::from_value(0);
-			rowSecondary = Length::from_value(0);
-		}
-
-		rowPrimary += primaryAxis(widgetArrangementSize);
-		rowSecondary = max(rowSecondary, secondaryAxis(widgetArrangementSize));
-	}
-	totalSecondary += rowSecondary;
-
-	SizeConstraints sizeConstraints;
-
-	sizeConstraints.Minimum =
-		primaryAxis.GetPositiveUnitVec()*maxPrimary + secondaryAxis.GetPositiveUnitVec()*totalSecondary + tertiaryAxis.GetPositiveUnitVec()*maxTertiary;
-	sizeConstraints.Preferred =
-		primaryAxis.GetPositiveUnitVec()*maxPrimary + secondaryAxis.GetPositiveUnitVec()*totalSecondary + tertiaryAxis.GetPositiveUnitVec()*maxTertiary;
-	sizeConstraints.Maximum = { infLength, infLength, infLength };
-
-	SetSizeConstraints(sizeConstraints);
 }

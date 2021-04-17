@@ -17,6 +17,7 @@ using namespace Kros::XrUi::detail;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Reference;
 using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Widgets;
 using namespace Kros::XrUi::Widgets::Containers;
 
@@ -27,7 +28,9 @@ FreeformContainer::FreeformContainer() :
 
 FreeformContainer::FreeformContainer(utf8 name) :
 	Container(move(name)),
-	mArrangeableDimensions({ true, true, true })
+	mArrangeableDimensions({ true, true, true }),
+	mLayoutConstraintsValid(true),
+	mLayoutValid(true)
 {
 }
 
@@ -35,11 +38,11 @@ FreeformContainer::~FreeformContainer()
 {
 }
 
-void FreeformContainer::AddWidgetImpl(Widget *widget, bool keepBox)
+void FreeformContainer::AddWidgetImpl(Widget *widget, bool keepPose)
 {
 	constexpr auto zeroLen = Length::from_value(0);
 
-	if (!keepBox)
+	if (!keepPose)
 	{
 		auto current = GetWidgets();
 
@@ -63,16 +66,7 @@ void FreeformContainer::AddWidgetImpl(Widget *widget, bool keepBox)
 			maxZ = max(maxZ, Z(somePosition) + Z(someSizeHalf));
 		}
 
-		const bool widgetIsAutoSized = widget->GetIsAutoSized();
-
-		// Non-Auto Sized widgets forced to Manual Size Mode.
-		if (widget->GetIsAutoSized())
-			mWidgetInfos.emplace(widget, WidgetInfo(SizeMode::Preferred));
-		else
-			mWidgetInfos.emplace(widget, WidgetInfo(SizeMode::Manual));
-
 		AddWidgetInternal(widget);
-
 		UpdateWidgetRules(widget);
 
 		const auto midX = (minX + maxX)/2;
@@ -85,7 +79,7 @@ void FreeformContainer::AddWidgetImpl(Widget *widget, bool keepBox)
 
 		Pose suggestedPose;
 		const auto suggestedSize =
-			GetArrangementSize(widget, widgetIsAutoSized ? widget->GetPreferredSize() : widget->GetSize());
+			GetArrangementSize(widget);
 
 		if (deltaX <= deltaY && deltaX <= deltaZ)
 		{
@@ -121,110 +115,167 @@ void FreeformContainer::AddWidgetImpl(Widget *widget, bool keepBox)
 	}
 	else
 	{
-		mWidgetInfos.emplace(widget, WidgetInfo(SizeMode::Manual));
 		AddWidgetInternal(widget);
 		UpdateWidgetRules(widget);
 	}
 
-	UpdateSizeConstraints();
-}
-
-void FreeformContainer::AddWidgetImpl(Widget *widget, SizeMode sizeMode)
-{
-	// TODO: Exception if Size Mode is not manual but widget is not Auto Sized.
-
-	switch (sizeMode)
-	{
-		case SizeMode::Preferred:
-			AddWidgetImpl(widget, false);
-			return;
-		case SizeMode::Manual:
-			AddWidgetImpl(widget, true);
-			return;
-	}
-}
-
-void FreeformContainer::AddWidgetImpl(Widget *widget, const Box &box)
-{
-	mWidgetInfos.emplace(widget, WidgetInfo(SizeMode::Manual));
-	AddWidgetInternal(widget);
-
-	Box box2 = box;
-	ConstrictDimensions(box2);
-	SetArrangementBox(widget, box2);
-	UpdateSizeConstraints();
+	InvalidateLayoutConstraints();
 }
 
 void FreeformContainer::RemoveWidget(Widget *widget)
 {
-	mWidgetInfos.erase(widget);
 	RemoveWidgetInternal(widget);
-	UpdateSizeConstraints();
-}
-
-FreeformContainer::SizeMode FreeformContainer::GetWidgetSizeMode(Widget *widget) const
-{
-	return mWidgetInfos.at(widget).SizeMode;
-}
-
-namespace
-{
-	bool is_defined(typename FreeformContainer::SizeMode obj)
-	{
-		switch (obj)
-		{
-			case FreeformContainer::SizeMode::Manual:
-			case FreeformContainer::SizeMode::Preferred:
-				return true;
-		}
-
-		return false;
-	}
-}
-
-void FreeformContainer::SetWidgetSizeMode(Widget *widget, SizeMode sizeMode)
-{
-	if (sizeMode != SizeMode::Manual && widget->GetIsAutoSized())
-		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
-
-	if (!is_defined(sizeMode))
-		throw invalid_argument("Invalid enum value.");
-
-	mWidgetInfos.at(widget).SizeMode = sizeMode;
-	UpdateWidgetRules(widget);
-	UpdateWidgetSize(widget);
+	InvalidateLayoutConstraints();
 }
 
 void FreeformContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
-	for (auto &&widgetInfoPair : mWidgetInfos)
-		ConstrainWidget(widgetInfoPair.first);
+	UpdateLayout();
+
+	for (auto &&widget : GetWidgets())
+		ConstrainWidget(widget);
 }
 
-void FreeformContainer::HandleArrangementBoxChanged(Widget *widget, const Box &oldArragementBox, const Box &newArrangementBox)
+void FreeformContainer::InvalidateLayoutConstraints()
 {
-	if (!GetCompartment(widget)->GetGrabbed())
+	if (mLayoutConstraintsValid)
 	{
-		ConstrainWidget(widget);
-		UpdateSizeConstraints();
+		mLayoutConstraintsValid = false;
+		mLayoutValid = false;
+
+		UpdateLayoutConstraints();
+		mLayoutConstraintsValid = true;
+		UpdateLayout();
+		mLayoutValid = true;
+	}
+}
+
+void FreeformContainer::InvalidateLayout()
+{
+	if (mLayoutValid)
+	{
+		mLayoutValid = false;
+		UpdateLayout();
+		mLayoutValid = true;
 	}
 }
 
 void FreeformContainer::HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldArrangementSizeConstraints, const SizeConstraints &newArrangementSizeConstraints)
 {
-	UpdateWidgetSize(widget);
+	InvalidateLayoutConstraints();
 }
 
-void FreeformContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
+void FreeformContainer::HandleArrangementSemiresolvedSizeChanged(Widget *widget, const SizeSemiresolved &oldSize, const SizeSemiresolved &newSize)
 {
-	if (!newIsAutoSized)
-		SetWidgetSizeMode(widget, SizeMode::Manual);
+	InvalidateLayoutConstraints();
 }
 
 void FreeformContainer::HandleWidgetReleased(Widget *widget)
 {
 	ConstrainWidget(widget);
-	UpdateSizeConstraints();
+	InvalidateLayoutConstraints();
+}
+
+void FreeformContainer::UpdateWidgetRules(Widget *widget)
+{
+	SetWidgetProgrammerMovable(widget, true);
+	SetWidgetUserMovable(widget, true);
+}
+
+void FreeformContainer::UpdateLayoutConstraints()
+{
+	constexpr auto zeroLength = Length::from_value(0);
+	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
+
+	Length minimumSizeLength = zeroLength;
+	auto minX = zeroLength;
+	auto maxX = zeroLength;
+	auto minY = zeroLength;
+	auto maxY = zeroLength;
+	auto minZ = zeroLength;
+	auto maxZ = zeroLength;
+
+	X(mSizeAllocations).Reset();
+	Y(mSizeAllocations).Reset();
+	Z(mSizeAllocations).Reset();
+
+	for (auto *const widget : GetWidgets())
+	{
+		const auto widgetArrangementSizeMin = widget->GetMinimumResolvedArrangementSize();
+		const auto widgetArrangementBoxMin = Box(GetArrangementPose(widget), widgetArrangementSizeMin);
+
+		minimumSizeLength =
+			max
+			(
+				minimumSizeLength,
+				max
+				(
+					X(widgetArrangementSizeMin),
+					max
+					(
+						Y(widgetArrangementSizeMin),
+						Z(widgetArrangementSizeMin)
+					)
+				)
+			);
+
+		// TODO: Accumulate mSizeAllocations correctly even if Widget is not identity-oriented.
+
+		if (widget->GetOrientation() == identity_quat<double>())
+		{
+			X(mSizeAllocations).Accumulate(X(widgetArrangementSizeMin));
+			Y(mSizeAllocations).Accumulate(Y(widgetArrangementSizeMin));
+			Z(mSizeAllocations).Accumulate(Z(widgetArrangementSizeMin));
+		}
+
+		for (const auto &corner : widgetArrangementBoxMin.GetCorners())
+		{
+			minX = min(minX, X(corner));
+			maxX = max(maxX, X(corner));
+			minY = min(minY, Y(corner));
+			maxY = max(maxY, Y(corner));
+			minZ = min(minZ, Z(corner));
+			maxZ = max(maxZ, Z(corner));
+		}
+	}
+
+	SetSizeConstraints
+	(
+		{ minimumSizeLength, minimumSizeLength, minimumSizeLength },
+		{ 2*max(abs(minX), abs(maxX)), 2*max(abs(minY), abs(maxY)), 2*max(abs(minZ), abs(maxZ)) },
+		{ infLength, infLength, infLength }
+	);
+}
+
+void FreeformContainer::UpdateLayout()
+{
+	const auto containerSize = GetSize();
+
+	for (auto *const widget : GetWidgets())
+	{
+		const auto widgetArrangementSizeSemiresolved = widget->GetSemiresolvedArrangementSize();
+
+		if (widget->GetOrientation() == identity_quat<double>())
+		{
+			SetArrangementSize
+			(
+				widget,
+				widgetArrangementSizeSemiresolved.Resolve
+				(
+					containerSize,
+					{
+						X(mSizeAllocations).GetContainerRatio(X(containerSize)),
+						Y(mSizeAllocations).GetContainerRatio(Y(containerSize)),
+						Z(mSizeAllocations).GetContainerRatio(Z(containerSize))
+					}
+				)
+			);
+		}
+		else
+			SetArrangementSize(widget, widgetArrangementSizeSemiresolved.Resolve());
+
+		ConstrainWidget(widget);
+	}
 }
 
 void FreeformContainer::ConstrainWidget(Widget *widget)
@@ -326,86 +377,6 @@ void FreeformContainer::ConstrictDimensions(Geometry::Box &box) const
 		Y(box.Pose.Position) = -Y(size)/2 + Y(box.Size)/2;
 	if (!Z(mArrangeableDimensions))
 		Z(box.Pose.Position) = -Z(size)/2 + Z(box.Size)/2;
-}
-
-void FreeformContainer::UpdateSizeConstraints()
-{
-	constexpr auto zeroLength = Length::from_value(0);
-
-	// TODO: Should this be...
-	// MinSize = widgets.Size.sum()
-	// PrfSize = MinSize
-	// MaxSize = (inf, inf, inf)
-	// ...?
-
-	const auto &current = GetWidgets();
-
-	auto minX = zeroLength, maxX = zeroLength, sizeX = zeroLength;
-	auto minY = zeroLength, maxY = zeroLength, sizeY = zeroLength;
-	auto minZ = zeroLength, maxZ = zeroLength, sizeZ = zeroLength;
-
-	for (auto &&someWidget : current)
-	{
-		auto &&somePosition = someWidget->GetPose().Position;
-		auto &&someSize = GetArrangementSize(someWidget);
-		auto &&someSizeHalf = someSize/2;
-
-		minX = min(minX, X(somePosition) - X(someSizeHalf));
-		maxX = max(maxX, X(somePosition) + X(someSizeHalf));
-		sizeX = max(sizeX, X(someSize));
-
-		minY = min(minY, Y(somePosition) - Y(someSizeHalf));
-		maxY = max(maxY, Y(somePosition) + Y(someSizeHalf));
-		sizeY = max(sizeY, Y(someSize));
-
-		minZ = min(minZ, Z(somePosition) - Z(someSizeHalf));
-		maxZ = max(maxZ, Z(somePosition) + Z(someSizeHalf));
-		sizeZ = max(sizeZ, Z(someSize));
-	}
-
-	SetMinimumSize(sizeX, sizeY, sizeZ);
-
-	SetPreferredSize
-	(
-		max(abs(minX), abs(maxX)),
-		max(abs(minY), abs(maxY)),
-		max(abs(minZ), abs(maxZ))
-	);
-}
-
-void FreeformContainer::UpdateWidgetRules(Widget *widget)
-{
-	SetWidgetProgrammerMovable(widget, true);
-	SetWidgetUserMovable(widget, true);
-
-	switch (GetWidgetSizeMode(widget))
-	{
-		case SizeMode::Preferred:
-			SetWidgetProgrammerResizableDimensions(widget, false, false, false);
-			SetWidgetUserResizableDimensions(widget, false, false, false);
-			return;
-		case SizeMode::Manual:
-			SetWidgetProgrammerResizableDimensions(widget, true, true, true);
-			SetWidgetUserResizableDimensions(widget, true, true, true);
-			return;
-	}
-
-	throw invalid_argument("Internal Kros Error: Invalid enum value.");
-}
-
-void FreeformContainer::UpdateWidgetSize(Widget *widget)
-{
-	switch (GetWidgetSizeMode(widget))
-	{
-		case SizeMode::Preferred:
-			SetArrangementSize(widget, GetPreferredArrangementSize(widget));
-			ConstrainWidget(widget);
-			return;
-		case SizeMode::Manual:
-			return;
-	}
-
-	throw invalid_argument("Internal Kros Error: Invalid enum value.");
 }
 
 vec<bool, 3> FreeformContainer::GetArrangeableDimensions() const

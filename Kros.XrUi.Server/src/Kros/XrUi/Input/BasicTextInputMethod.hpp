@@ -8,7 +8,7 @@
 #include <Kros/Aux/Input/Controller.hpp>
 #include <Kros/Aux/Input/InputMethod.hpp>
 
-#include "Kros/XrUi/Widgets/TextCaret.hpp"
+#include "Kros/XrUi/TextCaret.hpp"
 #include "CaretOperation.hpp"
 
 namespace Kros::XrUi::Input
@@ -30,7 +30,7 @@ namespace Kros::XrUi::Input
 					Context(const Context &) = delete;
 					Context(Context &&) = delete;
 
-					std::shared_ptr<const Widgets::TextCaret> GetCaret() const;
+					std::shared_ptr<const TextCaret> GetCaret() const;
 					Aux::Clipboards::Clipboard &GetClipboard();
 
 					void CaretMove(Utils::Text::any_text_iterator textPosition);
@@ -89,8 +89,8 @@ namespace Kros::XrUi::Input
 
 			// TODO: Get and Set KeyHoldRepeatFrequency
 		private:
-			std::shared_ptr<const Widgets::TextCaret> GetCaret();
-			void SetCaret(std::shared_ptr<const Widgets::TextCaret> caret);
+			std::shared_ptr<const TextCaret> GetCaret();
+			void SetCaret(std::shared_ptr<const TextCaret> caret);
 
 			std::shared_ptr<Aux::Input::Controller> mKeyboard;
 			std::shared_ptr<const KeyboardBehavior> mBehavior;
@@ -112,7 +112,7 @@ namespace Kros::XrUi::Input
 			std::chrono::steady_clock::time_point mKeyHoldStart;
 			std::chrono::steady_clock::time_point mKeyHoldNextRepeat;
 
-			std::shared_ptr<const Widgets::TextCaret> mCaret;
+			std::shared_ptr<const TextCaret> mCaret;
 			boost::signals2::scoped_connection mCaretRemovedConnection;
 
 			Aux::Input::OutSignal<CaretOperation<Utils::Text::any_text_iterator>> *mCaretMove;

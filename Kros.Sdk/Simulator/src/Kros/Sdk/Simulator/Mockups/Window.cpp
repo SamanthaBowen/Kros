@@ -5,6 +5,7 @@
 #include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 
 using namespace std;
+using namespace Kros::Utils::Geometry;
 using namespace Kros::Utils::Text;
 using namespace Kros::Aux::Graphics::Colors;
 
@@ -28,12 +29,14 @@ namespace
 					StyleSelector::GetTypeSelector<Window>(),
 					StyleBlock
 					{
-						BoxingStyleSpec
+						LayoutStyleSpec
 						{
-							BoxThicknessSpec::Unspecified,
-							BoxThickness(0*cm),
-							MaterialSpec::Unspecified,
-							true
+							BoxThicknessSpec::Unspecified,	// Margin
+							BoxThickness(0*cm),				// Padding
+							FramingSpec
+							{
+								FramingFacesSpec { FramingFacesVisibilitySpec::BackOnly }
+							}
 						}
 					}
 				)
@@ -42,8 +45,9 @@ namespace
 					StyleSelector::GetTypeSelector<Window>().GetAsDirectParentSelector(),
 					StyleBlock
 					{
-						BoxingStyleSpec
+						LayoutStyleSpec
 						{
+							PhysicalSizeSpec { SizeLengthContainerRatio(1), SizeLengthContainerRatio(1) },	// Size
 							BoxThicknessSpec::Unspecified,													// Margin
 							LogicalBoxThickness { { 2*cm, 2*cm }, { 0*cm, 2*cm }, { (1/32.0)*cm, 0*cm } },	// Padding
 						}
@@ -75,8 +79,9 @@ Window::Window(utf8 name, Color accentColor, unique_ptr<Widget> innerWidget) :
 			{ StyleTag::Accent },
 			StyleBlock
 			{
-				BoxingStyleSpec
+				LayoutStyleSpec
 				{
+					LogicalSizeSpec { SizeLengthContainerRatio(1), SizeLengthSpec::Auto },			// Size
 					BoxThickness { { tinyLen, tinyLen }, { tinyLen, tinyLen }, { tinyLen, 0*cm } },	// Margin
 					BoxThickness { 0*cm }															// Padding
 				},
@@ -84,7 +89,8 @@ Window::Window(utf8 name, Color accentColor, unique_ptr<Widget> innerWidget) :
 		}
 	);
 
-	AddWidgetUnowned(mTitleSection, 0, LinearContainer::AlongSizeMode::Preferred, LinearContainer::AcrossSizeMode::Max);
+	AddWidgetUnowned(mTitleSection, 0);
+
 	SetInnerWidget(move(innerWidget));
 }
 
@@ -104,13 +110,6 @@ void Window::SetAccentColor(Color accentColor)
 				ColoraSpec::Unspecified,	// Foreground
 				ColoraSpec::Unspecified,	// Background
 				Colora(accentColor)			// Accent
-			},
-			BoxingStyleSpec
-			{
-				BoxThicknessSpec::Unspecified,
-				BoxThickness(0*cm),
-				MaterialSpec::Unspecified,
-				true
 			}
 		}
 	);
@@ -124,7 +123,7 @@ void Window::SetInnerWidget(Widget *innerWidget)
 	mInnerWidget = innerWidget;
 
 	if (innerWidget)
-		AddWidget(innerWidget, LinearContainer::AlongSizeMode::Max);
+		AddWidget(innerWidget);
 }
 
 void Window::SetInnerWidget(unique_ptr<Widget> innerWidget)
@@ -135,5 +134,5 @@ void Window::SetInnerWidget(unique_ptr<Widget> innerWidget)
 	mInnerWidget = innerWidget.get();
 
 	if (innerWidget)
-		AddWidget(move(innerWidget), LinearContainer::AlongSizeMode::Max);
+		AddWidget(move(innerWidget));
 }

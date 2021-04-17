@@ -36,12 +36,6 @@ namespace Kros::XrUi
 			// TODO: Prevent setting IsUserArrangable to true.
 
 			public:
-				enum class SizeMode
-				{
-					Preferred,
-					Manual
-				};
-
 				enum class ScrollBarVisibility
 				{
 					Never,
@@ -62,14 +56,6 @@ namespace Kros::XrUi
 				*/
 				template <typename W>
 				W *SetWidget(W *widget);
-
-				/*!
-					\brief Set a widget for this container.
-
-					Like the raw pointer overload of AddChild, this overload does not take ownership of widget.
-				*/
-				template <typename W>
-				W *SetWidget(W *widget, SizeMode sizeMode);
 
 				/*!
 					\brief Set a widget for this container.
@@ -98,9 +84,6 @@ namespace Kros::XrUi
 				virtual void RemoveWidget(Widget *widget) override;
 				using Container::RemoveWidget;
 
-				SizeMode GetWidgetSizeMode() const;
-				void SetWidgetSizeMode(SizeMode sizeMode);
-
 				boost::qvm::vec<Geometry::Length, 3> GetScrollPosition() const;
 				void SetScrollPosition(const boost::qvm::vec<Geometry::Length, 3> &scrollPosition);
 				boost::qvm::vec<Geometry::Length, 3> GetScrollWindowSize() const;
@@ -125,14 +108,6 @@ namespace Kros::XrUi
 			protected:
 				virtual void HandleThemeChanged() override;
 			private:
-				struct WidgetInfo
-				{
-					SizeMode SizeMode;
-
-					WidgetInfo();
-					explicit WidgetInfo(enum SizeMode sizeMode);
-				};
-
 				struct GrabInfo
 				{
 					std::shared_ptr<Gestures::RelativeGrab> Relative;
@@ -169,7 +144,6 @@ namespace Kros::XrUi
 				mScrollContentSizeChanged;
 
 				Widget *mWidget;
-				WidgetInfo mWidgetInfo;
 				boost::qvm::vec<bool, 3> mScrollableDimensions;
 				boost::qvm::vec<Geometry::Length, 3> mScrollPosition;
 				boost::qvm::vec<Geometry::Length, 3> mScrollWindowOffset;
@@ -208,7 +182,6 @@ namespace Kros::XrUi
 				virtual void HandleGrabEnded(const std::shared_ptr<Gestures::Grab> &grab) override;
 
 				void SetWidgetImpl(Widget *widget);
-				void SetWidgetImpl(Widget *widget, SizeMode sizeMode);
 
 				virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldArragementBox, const Geometry::Box &newArrangementBox) override;
 				
@@ -218,17 +191,16 @@ namespace Kros::XrUi
 					const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints
 				) override;
 
-				virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
-				
 				virtual void HandleWidgetReleased(Widget *widget) override;
 
 				void HandleGrabMove(std::shared_ptr<Gestures::Grab> grab, const Pose &oldPose, const Pose &newPose);
 
+				void UpdateWidgetRules();
 				void UpdateSizeConstraints();
+				void UpdateWidgetArrangementSize();
+
 				void UpdateWidgetPose();
 				void UpdateScrollWindowAndScrollBars();
-				void UpdateWidgetRules();
-				void UpdateWidgetSize();
 		};
 
 		inline Widget *ScrollableContainer::GetWidget()
@@ -240,13 +212,6 @@ namespace Kros::XrUi
 		inline W *ScrollableContainer::SetWidget(W *widget)
 		{
 			SetWidgetImpl(widget);
-			return widget;
-		}
-
-		template <typename W>
-		inline W *ScrollableContainer::SetWidget(W *widget, SizeMode sizeMode)
-		{
-			SetWidgetImpl(widget, sizeMode);
 			return widget;
 		}
 

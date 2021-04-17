@@ -13,6 +13,9 @@ namespace Kros::XrUi::Styling
 {
 	struct ButtonStyleSpec
 	{
+		static const ButtonStyleSpec Unspecified;
+		static const ButtonStyleSpec Inherit;
+
 		ButtonLengthSpec Travel;
 		ButtonLengthSpec MaxTravel;
 		ButtonLengthSpec BlockDepth;

@@ -60,7 +60,6 @@ namespace Kros::XrUi
 				Geometry::Length GetFrameCornerInnerThickness() const;
 				Geometry::Length GetFrameEdgeOuterThickness() const;
 				Geometry::Length GetFrameEdgeInnerThickness() const;
-				Geometry::Length GetFrameFaceOuterThickness() const;
 				Geometry::Length GetFrameFaceInnerThickness() const;
 				Geometry::Length GetFrameWispOuterThickness() const;
 				Geometry::Length GetFrameWispInnerThickness() const;

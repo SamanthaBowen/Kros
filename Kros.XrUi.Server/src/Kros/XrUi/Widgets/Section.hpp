@@ -32,6 +32,9 @@ namespace Kros::XrUi::Widgets
 			template <typename W>
 			Section(std::unique_ptr<W> inner);
 
+			template <typename W>
+			Section(Utils::Text::utf8 name, std::unique_ptr<W> inner);
+
 			virtual ~Section();
 
 			void SetInnerWidget(Widget *innerWidget);
@@ -56,6 +59,12 @@ namespace Kros::XrUi::Widgets
 	template <typename W>
 	Section::Section(std::unique_ptr<W> inner) :
 		Section(std::unique_ptr<Widget>(std::move(inner)))
+	{
+	}
+
+	template <typename W>
+	Section::Section(Utils::Text::utf8 name, std::unique_ptr<W> inner) :
+		Section(std::move(name), std::unique_ptr<Widget>(std::move(inner)))
 	{
 	}
 

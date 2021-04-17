@@ -539,7 +539,7 @@ int main(int argc, char **argv)
 				
 				auto playground = make_shared<Playground>(earth, viewerSimulation.get());
 				playground->SetPosition(0, Human::Height::cFemale5p, 0);
-				root->AddChild(playground);
+				//root->AddChild(playground);
 			}
 		}
 	);

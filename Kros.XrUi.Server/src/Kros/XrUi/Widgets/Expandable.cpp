@@ -19,13 +19,12 @@ Expandable::Expandable
 	function<Expandable::WidgetFactory> previewFactory,
 	function<Expandable::WidgetFactory> expandedFactory
 ) :
-	Widget(move(name)),
+	WrapperWidget(move(name)),
 	mExpandedSource(false),
-	mPanel(AddChildUnowned(make_unique<LinearContainer>())),
 	mExpandButton
 	(
 		// TODO: Use unique_ptr.
-		mPanel->AddWidget
+		mInnerWidget->AddWidget
 		(
 			make_shared<ToggleButton>
 			(
@@ -44,17 +43,7 @@ Expandable::Expandable
 		{ HandleExpandedChanged(*o, *n); }
 	);
 
-	// TODO: WrapperWidget
-	mPanel->AddMinimumSizeChangedHandler([this](auto &&o, auto &&n) { SetMinimumSize(n); });
-	mPanel->AddPreferredSizeChangedHandler([this](auto &&o, auto &&n) { SetPreferredSize(n); });
-	mPanel->AddMaximumSizeChangedHandler([this](auto &&o, auto &&n) { SetMaximumSize(n); });
-
 	mExpandButton->SetFaceWidget(mPreviewFactory());
-}
-
-void Expandable::HandleSizeChanged(const Size &oldSize, const Size &newSize)
-{
-	mPanel->SetSize(newSize);
 }
 
 void Expandable::HandleExpandedChanged(bool oldValue, bool newValue)
@@ -63,11 +52,11 @@ void Expandable::HandleExpandedChanged(bool oldValue, bool newValue)
 	{
 		mExpanded = mExpandedFactory();
 
-		mPanel->AddWidget(mExpanded, true);
+		mInnerWidget->AddWidget(mExpanded, true);
 	}
 	else if (oldValue && !newValue)
 	{
-		mPanel->RemoveWidget(mExpanded);
+		mInnerWidget->RemoveWidget(mExpanded);
 		mExpanded = nullptr;
 	}
 }

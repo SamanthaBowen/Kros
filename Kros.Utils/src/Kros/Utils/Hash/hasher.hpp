@@ -17,7 +17,7 @@ namespace Kros::Utils
 	struct hasher;
 
 	template <typename... TArgs>
-	std::size_t combined_hash(TArgs&&... args);
+	constexpr std::size_t combined_hash(TArgs&&... args);
 
 	template <typename T, class ItemHasher = Utils::hasher<std::remove_cv_t< std::remove_reference_t<decltype(*std::declval<T>().begin())> >>>
 	std::size_t collection_hash(T &&arg);

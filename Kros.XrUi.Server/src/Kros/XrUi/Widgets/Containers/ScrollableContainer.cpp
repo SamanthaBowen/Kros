@@ -19,16 +19,6 @@ using namespace Kros::XrUi::Widgets;
 using namespace Kros::XrUi::Widgets::Containers;
 using namespace Kros::XrUi::Widgets::Features;
 
-inline ScrollableContainer::WidgetInfo::WidgetInfo(enum SizeMode sizeMode) :
-	SizeMode(sizeMode)
-{
-}
-
-inline ScrollableContainer::WidgetInfo::WidgetInfo() :
-	WidgetInfo(SizeMode::Preferred)
-{
-}
-
 namespace
 {
 	struct Xdim
@@ -212,18 +202,7 @@ bool ScrollableContainer::GetGrabTargetableImpl() const
 
 void ScrollableContainer::SetWidgetImpl(Widget *widget)
 {
-	if (widget->GetIsAutoSized())
-		SetWidgetImpl(widget, SizeMode::Preferred);
-	else
-		SetWidgetImpl(widget, SizeMode::Manual);
-}
-
-void ScrollableContainer::SetWidgetImpl(Widget *widget, SizeMode mode)
-{
 	constexpr auto zeroLength = Length::from_value(0);
-
-	if (!widget->GetIsAutoSized() and (mode != SizeMode::Manual))
-		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
 
 	vec<Length, 3> oldScrollContentSize = zero_vec<Length, 3>();
 
@@ -236,7 +215,6 @@ void ScrollableContainer::SetWidgetImpl(Widget *widget, SizeMode mode)
 	}
 
 	mWidget = widget;
-	mWidgetInfo = WidgetInfo(mode);
 
 	if (mWidget)
 	{
@@ -251,49 +229,14 @@ void ScrollableContainer::SetWidgetImpl(Widget *widget, SizeMode mode)
 		mScrollContentSizeChanged(oldScrollContentSize, {zeroLength, zeroLength, zeroLength});
 
 	UpdateWidgetRules();
-	UpdateWidgetSize();
 	UpdateSizeConstraints();
+	UpdateWidgetArrangementSize();
 }
 
 void ScrollableContainer::RemoveWidget(Widget *widget)
 {
 	if (mWidget == widget)
 		SetWidgetImpl(nullptr);
-}
-
-ScrollableContainer::SizeMode ScrollableContainer::GetWidgetSizeMode() const
-{
-	return mWidgetInfo.SizeMode;
-}
-
-namespace
-{
-	bool is_defined(ScrollableContainer::SizeMode obj)
-	{
-		switch (obj)
-		{
-			case ScrollableContainer::SizeMode::Preferred:
-			case ScrollableContainer::SizeMode::Manual:
-				return true;
-		}
-
-		return false;
-	}
-}
-
-void ScrollableContainer::SetWidgetSizeMode(SizeMode sizeMode)
-{
-	if (!mWidget)
-		throw logic_error("Can not set size mode when there is no Widget.");
-
-	if (sizeMode != SizeMode::Manual && mWidget->GetIsAutoSized())
-		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
-
-	if (!is_defined(sizeMode))
-		throw invalid_argument("Invalid enum value.");
-
-	mWidgetInfo.SizeMode = sizeMode;
-	UpdateWidgetSize();
 }
 
 vec<bool, 3> ScrollableContainer::GetScrollableDimensions() const
@@ -434,25 +377,18 @@ void ScrollableContainer::HandleArrangementBoxChanged(Widget *widget, const Box 
 	if (oldArragementBox.Size != newArrangementBox.Size)
 	{
 		mScrollContentSizeChanged(oldArragementBox.Size, newArrangementBox.Size);
-		UpdateSizeConstraints();
 		UpdateScrollWindowAndScrollBars();
 	}
 }
 
 void ScrollableContainer::HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints)
 {
-	UpdateWidgetSize();
-}
-
-void ScrollableContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
-{
-	if (!newIsAutoSized)
-		SetWidgetSizeMode(SizeMode::Manual);
+	UpdateSizeConstraints();
 }
 
 void ScrollableContainer::HandleWidgetReleased(Widget *widget)
 {
-	// TODO: Widget should be immovable and non-resizable?
+	// TODO: Widget should be movable but non-resizable?
 }
 
 void ScrollableContainer::HandleGrabStarted(const shared_ptr<Grab> &grab)
@@ -490,6 +426,15 @@ void ScrollableContainer::HandleGrabMove(shared_ptr<Grab> grab, const Pose &oldP
 	SetScrollPosition(GetScrollPosition() - delta);
 }
 
+void ScrollableContainer::UpdateWidgetRules()
+{
+	if (mWidget)
+	{
+		SetWidgetProgrammerMovable(mWidget, false);
+		SetWidgetUserMovable(mWidget, false);
+	}
+}
+
 void ScrollableContainer::UpdateSizeConstraints()
 {
 	constexpr auto zeroLength = Length::from_value(0);
@@ -497,52 +442,28 @@ void ScrollableContainer::UpdateSizeConstraints()
 
 	SizeConstraints sizeConstraints;
 
+	// TODO: Minimum should have room for scroll bars.
 	sizeConstraints.Minimum = { zeroLength, zeroLength, zeroLength };
 	sizeConstraints.Maximum = { infLength, infLength, infLength };
 
 	if (mWidget)
-	{
-		const SizeMode widgetSizeMode = GetWidgetSizeMode();
-
-		switch (widgetSizeMode)
-		{
-			case SizeMode::Preferred:
-			{
-				const auto &widgetPrfSize = GetPreferredArrangementSize(mWidget);
-				const auto widgetPrfSizeMinXY = min(X(widgetPrfSize), Y(widgetPrfSize));
-
-				X(sizeConstraints.Preferred) = widgetPrfSizeMinXY;
-				Y(sizeConstraints.Preferred) = widgetPrfSizeMinXY;
-				Z(sizeConstraints.Preferred) = Z(widgetPrfSize);
-
-				if (!X(mScrollableDimensions))
-					X(sizeConstraints.Minimum) = X(widgetPrfSize);
-				if (!Y(mScrollableDimensions))
-					Y(sizeConstraints.Minimum) = Y(widgetPrfSize);
-				if (!Z(mScrollableDimensions))
-					Z(sizeConstraints.Minimum) = Z(widgetPrfSize);
-			}
-				break;
-			case SizeMode::Manual:
-			{
-				const auto &widgetSize = GetArrangementSize(mWidget);
-
-				X(sizeConstraints.Preferred) = X(widgetSize);
-				Y(sizeConstraints.Preferred) = Y(widgetSize);
-				Z(sizeConstraints.Preferred) = Z(widgetSize);
-
-				if (!X(mScrollableDimensions))
-					X(sizeConstraints.Minimum) = X(widgetSize);
-				if (!Y(mScrollableDimensions))
-					Y(sizeConstraints.Minimum) = Y(widgetSize);
-				if (!Z(mScrollableDimensions))
-					Z(sizeConstraints.Minimum) = Z(widgetSize);
-			}
-				break;
-		}
-	}
+		sizeConstraints.Preferred = mWidget->GetMinimumResolvedArrangementSize();
+	else
+		sizeConstraints.Preferred = { zeroLength, zeroLength, zeroLength };
 
 	SetSizeConstraints(sizeConstraints);
+}
+
+void ScrollableContainer::UpdateWidgetArrangementSize()
+{
+	if (mWidget)
+	{
+		SetArrangementSize
+		(
+			mWidget,
+			mWidget->GetSemiresolvedArrangementSize().Resolve(GetSize(), { 1, 1, 1 })
+		);
+	}
 }
 
 void ScrollableContainer::UpdateWidgetPose()
@@ -603,38 +524,29 @@ void ScrollableContainer::UpdateScrollWindowAndScrollBars()
 	const auto horLinearDir = flow.GetHorizontalLinearDirection();
 	const auto verLinearDir = flow.GetVerticalLinearDirection();
 
-	if (hasX)
-		mScrollBarX->SetSize(mScrollBarX->GetPreferredSize());
-	if (hasY)
-		mScrollBarY->SetSize(mScrollBarY->GetPreferredSize());
-	if (hasZ)
-		mScrollBarZ->SetSize(mScrollBarZ->GetPreferredSize());
-
-	vec<Length, 3> scrollBarXSize = zero_vec<Length, 3>();
-	vec<Length, 3> scrollBarYSize = zero_vec<Length, 3>();
-	vec<Length, 3> scrollBarZSize = zero_vec<Length, 3>();
+	vec<Length, 3> scrollBarXSizePreferred = zero_vec<Length, 3>();
+	vec<Length, 3> scrollBarYSizePreferred = zero_vec<Length, 3>();
+	vec<Length, 3> scrollBarZSizePreferred = zero_vec<Length, 3>();
 
 	if (hasX)
-		scrollBarXSize = mScrollBarX->GetSize();
+		scrollBarXSizePreferred = mScrollBarX->GetPreferredSize();
 	if (hasY)
-		scrollBarYSize = mScrollBarY->GetSize();
+		scrollBarYSizePreferred = mScrollBarY->GetPreferredSize();
 	if (hasZ)
-		scrollBarZSize = mScrollBarZ->GetSize();
+		scrollBarZSizePreferred = mScrollBarZ->GetPreferredSize();
 
-	auto gapX = max(X(scrollBarYSize), X(scrollBarZSize));
-	auto gapY = max(Y(scrollBarXSize), Y(scrollBarZSize));
-	auto gapZ = max(Z(scrollBarXSize), Z(scrollBarYSize));
+	auto gapX = max(X(scrollBarYSizePreferred), X(scrollBarZSizePreferred));
+	auto gapY = max(Y(scrollBarXSizePreferred), Y(scrollBarZSizePreferred));
+	auto gapZ = max(Z(scrollBarXSizePreferred), Z(scrollBarYSizePreferred));
 
 	if (hasX)
 	{
-		const auto scrollBarPrfSize =
-			mScrollBarX->GetPreferredSize();
-
-		mScrollBarX->SetSize
+		// TODO: Use grid container to layout scroll bars.
+		mScrollBarX->SetSpecifiedSize
 		(
 			X(size) - gapX,
-			Y(scrollBarPrfSize),
-			Z(scrollBarPrfSize)
+			SizeLengthSpec::Auto,
+			SizeLengthSpec::Auto
 		);
 
 		const auto offset = (size - mScrollBarX->GetSize())/2;
@@ -649,14 +561,12 @@ void ScrollableContainer::UpdateScrollWindowAndScrollBars()
 
 	if (hasY)
 	{
-		const auto scrollBarPrfSize =
-			mScrollBarY->GetPreferredSize();
-
-		mScrollBarY->SetSize
+		// TODO: Use grid container to layout scroll bars.
+		mScrollBarY->SetSpecifiedSize
 		(
-			X(scrollBarPrfSize),
+			SizeLengthSpec::Auto,
 			Y(size) - gapY,
-			Z(scrollBarPrfSize)
+			SizeLengthSpec::Auto
 		);
 
 		const auto offset = (size - mScrollBarY->GetSize())/2;
@@ -671,13 +581,11 @@ void ScrollableContainer::UpdateScrollWindowAndScrollBars()
 
 	if (hasZ)
 	{
-		const auto scrollBarPrfSize =
-			mScrollBarZ->GetPreferredSize();
-
-		mScrollBarZ->SetSize
+		// TODO: Use grid container to layout scroll bars.
+		mScrollBarZ->SetSpecifiedSize
 		(
-			X(scrollBarPrfSize),
-			Y(scrollBarPrfSize),
+			SizeLengthSpec::Auto,
+			SizeLengthSpec::Auto,
 			Z(size) - gapZ
 		);
 
@@ -736,43 +644,4 @@ void ScrollableContainer::UpdateScrollWindowAndScrollBars()
 
 	mScrollWindowBox->SetPosition(mScrollWindowOffset);
 	mScrollWindowBox->SetSize(GetScrollWindowSize());
-}
-
-void ScrollableContainer::UpdateWidgetRules()
-{
-	if (mWidget)
-	{
-		SetWidgetProgrammerMovable(mWidget, false);
-		SetWidgetUserMovable(mWidget, false);
-		SetWidgetUserResizableDimensions(mWidget, false, false, false);
-
-		switch (GetWidgetSizeMode())
-		{
-			case SizeMode::Preferred:
-				SetWidgetProgrammerResizableDimensions(mWidget, false, false, false);
-				return;
-			case SizeMode::Manual:
-				SetWidgetProgrammerResizableDimensions(mWidget, true, true, true);
-				return;
-		}
-
-		throw invalid_argument("Internal Kros Error: Invalid enum value.");
-	}
-}
-
-void ScrollableContainer::UpdateWidgetSize()
-{
-	if (mWidget)
-	{
-		switch (GetWidgetSizeMode())
-		{
-			case SizeMode::Preferred:
-				SetArrangementSize(mWidget, GetPreferredArrangementSize(mWidget));
-				return;
-			case SizeMode::Manual:
-				return;
-		}
-
-		throw invalid_argument("Internal Kros Error: Invalid enum value.");
-	}
 }

@@ -48,7 +48,7 @@ namespace Kros::XrUi::Styling
 			}
 			
 			constexpr operator uint8_t() const;
-			
+
 			constexpr Axis GetComplimentaryAxis() const;
 			boost::qvm::vec<double, 3> GetPositiveUnitVec() const;
 			boost::qvm::vec<bool, 3> GetMaskVec() const;
@@ -71,7 +71,7 @@ namespace Kros::XrUi::Styling
 	{
 		return uint8_t(mValue);
 	}
-	
+
 	inline constexpr Axis Axis::GetComplimentaryAxis() const
 	{
 		switch (*this)
@@ -82,9 +82,9 @@ namespace Kros::XrUi::Styling
 				return X;
 			case Z:
 				throw std::invalid_argument("Z does not have a complimentary axis.");
-			default:
-				throw std::logic_error("Invalid Axis Value");
 		}
+
+		throw std::logic_error("Invalid Axis Value");
 	}
 	
 	inline boost::qvm::vec<double, 3> Axis::GetPositiveUnitVec() const
@@ -97,9 +97,9 @@ namespace Kros::XrUi::Styling
 				return boost::qvm::vec<double, 3> { 0, 1, 0 };
 			case Z:
 				return boost::qvm::vec<double, 3> { 0, 0, 1 };
-			default:
-				throw std::logic_error("Invalid Axis Value");
 		}
+
+		throw std::logic_error("Invalid Axis Value");
 	}
 	
 	inline boost::qvm::vec<bool, 3> Axis::GetMaskVec() const
@@ -112,9 +112,9 @@ namespace Kros::XrUi::Styling
 				return {false, true, false};
 			case Axis::Z:
 				return {false, false, true};
-			default:
-				throw std::logic_error("Invalid Axis Value");
 		}
+
+		throw std::logic_error("Invalid Axis Value");
 	}
 }
 

@@ -89,6 +89,8 @@ void SliderTrackSegment::UpdateParts()
 	// TODO: Refactor
 
 	const double tauDiv4 = acos(0.0);
+
+	// TODO: Move to Style
 	const auto thickness = GetTheme()->GetSliderTrackThickness();
 
 	switch (mAxis)
@@ -101,7 +103,7 @@ void SliderTrackSegment::UpdateParts()
 			mEdge1->SetSize(mLength, thickness);
 			mEdge1->SetPose({ zeroLength, -thickness/2, zeroLength }, rotx_quat(-tauDiv4));
 
-			SetSize(mLength, thickness, thickness);
+			SetPreferredSize(mLength, thickness, thickness);
 			break;
 		case Axis::Y:
 			mBack->SetSize(thickness, mLength);
@@ -111,7 +113,7 @@ void SliderTrackSegment::UpdateParts()
 			mEdge1->SetSize(thickness, mLength);
 			mEdge1->SetPose({ thickness/2, zeroLength, zeroLength }, roty_quat(-tauDiv4));
 
-			SetSize(thickness, mLength, thickness);
+			SetPreferredSize(thickness, mLength, thickness);
 			break;
 		case Axis::Z:
 		{
@@ -138,7 +140,7 @@ void SliderTrackSegment::UpdateParts()
 					break;
 			}
 
-			SetSize(thickness, thickness, mLength);
+			SetPreferredSize(thickness, thickness, mLength);
 		}
 			break;
 	}

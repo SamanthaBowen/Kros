@@ -101,16 +101,3 @@ void ProcedureButton::SetFaceWidget(shared_ptr<Widget> faceWidget)
 {
 	mInnerWidget->SetFaceWidget(move(faceWidget));
 }
-
-void ProcedureButton::HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle)
-{
-	mInnerWidget->SetSpecifiedStyle
-	(
-		StyleBlock
-		{
-			ColorStyleSpec(newStyle.Colors),
-			ModelStyleSpec(newStyle.Model),
-			ButtonStyleSpec(newStyle.Buttons)
-		}
-	);
-}

@@ -1,56 +1,64 @@
 #ifndef Kros_XrUi_Styling_Groups_ButtonSlotPaddingSpec_hpp
 #define Kros_XrUi_Styling_Groups_ButtonSlotPaddingSpec_hpp
 
+#include <boost/qvm/vec_access.hpp>
+
+#include "../LengthSpec.hpp"
+
 namespace Kros::XrUi::Styling
 {
-	class ButtonSlotPaddingSpec
+	struct ButtonSlotPaddingSpec
 	{
-		public:
-			static const ButtonSlotPaddingSpec Unspecified;
+		static const LengthSpecOption Unspecified = LengthSpecOption::Unspecified;
+		static const LengthSpecOption Inherit = LengthSpecOption::Inherit;
 
-			constexpr ButtonSlotPaddingSpec();
-			ButtonSlotPaddingSpec(boost::qvm::vec<Geometry::Length, 2> value);
-			ButtonSlotPaddingSpec(Geometry::Length x, Geometry::Length y);
+		LengthSpec X;
+		LengthSpec Y;
 
-			constexpr bool operator ==(const ButtonSlotPaddingSpec &rhs) const;
-			constexpr bool operator !=(const ButtonSlotPaddingSpec &rhs) const;
+		constexpr ButtonSlotPaddingSpec();
+		ButtonSlotPaddingSpec(const ButtonSlotPaddingSpec &rhs) = default;
+		constexpr ButtonSlotPaddingSpec(LengthSpecOption value);
+		ButtonSlotPaddingSpec(LengthSpec x, LengthSpec y);
+		ButtonSlotPaddingSpec(boost::qvm::vec<Geometry::Length, 2> value);
 
-			explicit operator boost::qvm::vec<Geometry::Length, 2>() const;
+		constexpr bool operator ==(const ButtonSlotPaddingSpec &rhs) const;
+		constexpr bool operator !=(const ButtonSlotPaddingSpec &rhs) const;
 
-			constexpr bool GetIsDefault() const;
-			constexpr bool GetIsFullySpecified() const;
-			ButtonSlotPaddingSpec Cascade(const ButtonSlotPaddingSpec &upper) const;
-			boost::qvm::vec<Geometry::Length, 2> Compute(std::optional<boost::qvm::vec<Geometry::Length, 2>> parent) const;
-		private:
-			std::optional<boost::qvm::vec<Geometry::Length, 2>> mValue;
+		explicit operator boost::qvm::vec<Geometry::Length, 2>() const;
+
+		constexpr bool GetIsDefault() const;
+		constexpr bool GetIsFullySpecified() const;
+		ButtonSlotPaddingSpec Cascade(const ButtonSlotPaddingSpec &upper) const;
+		boost::qvm::vec<Geometry::Length, 2> Compute(std::optional<boost::qvm::vec<Geometry::Length, 2>> parent) const;
 	};
 
 	inline constexpr ButtonSlotPaddingSpec::ButtonSlotPaddingSpec()
 	{
 	}
 
-	inline constexpr const ButtonSlotPaddingSpec ButtonSlotPaddingSpec::Unspecified = ButtonSlotPaddingSpec();
-
-	inline ButtonSlotPaddingSpec::ButtonSlotPaddingSpec(boost::qvm::vec<Geometry::Length, 2> value) :
-		mValue(value)
+	inline constexpr ButtonSlotPaddingSpec::ButtonSlotPaddingSpec(LengthSpecOption value) :
+		X(value),
+		Y(value)
 	{
 	}
 
-	inline ButtonSlotPaddingSpec::ButtonSlotPaddingSpec(Geometry::Length x, Geometry::Length y) :
-		mValue({ x, y })
+	inline ButtonSlotPaddingSpec::ButtonSlotPaddingSpec(LengthSpec x, LengthSpec y) :
+		X(x),
+		Y(y)
+	{
+	}
+
+	inline ButtonSlotPaddingSpec::ButtonSlotPaddingSpec(boost::qvm::vec<Geometry::Length, 2> value) :
+		X(boost::qvm::X(value)),
+		Y(boost::qvm::Y(value))
 	{
 	}
 
 	inline constexpr bool ButtonSlotPaddingSpec::operator ==(const ButtonSlotPaddingSpec &rhs) const
 	{
-		if (mValue and rhs.mValue)
-		{
-			return
-				(X(*mValue) == X(*rhs.mValue)) and
-				(Y(*mValue) == Y(*rhs.mValue));
-		}
-		else
-			return !mValue and !rhs.mValue;
+		return
+			(X == rhs.X) and
+			(Y == rhs.Y);
 	}
 
 	inline constexpr bool ButtonSlotPaddingSpec::operator !=(const ButtonSlotPaddingSpec &rhs) const
@@ -60,33 +68,32 @@ namespace Kros::XrUi::Styling
 
 	inline ButtonSlotPaddingSpec::operator boost::qvm::vec<Geometry::Length, 2>() const
 	{
-		return mValue.value();
+		return { Geometry::Length(X), Geometry::Length(Y) };
 	}
 
 	inline constexpr bool ButtonSlotPaddingSpec::GetIsDefault() const
 	{
-		return mValue == std::nullopt;
+		return *this == Unspecified;
 	}
 
 	inline constexpr bool ButtonSlotPaddingSpec::GetIsFullySpecified() const
 	{
-		return mValue.has_value();
+		return
+			X.GetIsFullySpecified() and
+			Y.GetIsFullySpecified();
 	}
 
 	inline ButtonSlotPaddingSpec ButtonSlotPaddingSpec::Cascade(const ButtonSlotPaddingSpec &upper) const
 	{
-		if (*this == Unspecified)
-			return upper;
-		else
-			return *this;
+		return { X.Cascade(upper.X), Y.Cascade(upper.Y) };
 	}
 
 	inline boost::qvm::vec<Geometry::Length, 2> ButtonSlotPaddingSpec::Compute(std::optional<boost::qvm::vec<Geometry::Length, 2>> parent) const
 	{
-		if (mValue)
-			return *mValue;
+		if (parent)
+			return { X.Compute(boost::qvm::X(*parent)), Y.Compute(boost::qvm::Y(*parent)) };
 		else
-			return parent.value();
+			return { X.Compute(std::nullopt), Y.Compute(std::nullopt) };
 	}
 }
 

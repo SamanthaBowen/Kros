@@ -54,9 +54,11 @@ Minimap::Minimap(const shared_ptr<Measurer> &measurer, bool centeredOnYou) :
 
 	mPictureView = mMap->AddChildUnowned(make_unique<PictureView>(picture));
 	mPictureView->SetUpscaleMode(PictureView::ScaleMode::Fill);
-	mPictureView->SetSize(8*cm, 8*cm, 1*cm);
 
-	SetSize(8*cm, 8*cm, 1*cm);
+	// TODO: Same size as Minimap?
+	mPictureView->SetSpecifiedSize(8*cm, 8*cm, 1*cm);
+
+	SetPreferredSize(8*cm, 8*cm, 1*cm);
 
 	mStatusChangedConnection =
 		mMeasurer->AddStatusChangedHandler

@@ -10,7 +10,7 @@ namespace Kros::XrUi::Input::Actions::Text
 	extern Aux::Input::ActionSet ActionSet;
 
 	//! \brief Occurs when a primary text caret is created.
-	extern Aux::Input::OutSignalAction<std::shared_ptr<const Widgets::TextCaret>> PrimaryCaretCreated;
+	extern Aux::Input::OutSignalAction<std::shared_ptr<const TextCaret>> PrimaryCaretCreated;
 
 	namespace Caret
 	{

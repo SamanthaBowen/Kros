@@ -5,7 +5,6 @@
 #include <utility>
 
 #include <boost/algorithm/clamp.hpp>
-#include <boost/dynamic_bitset.hpp>
 
 #include "Kros/XrUi/Gestures/Pointing.hpp"
 #include "Kros/XrUi/Gestures/Touch.hpp"
@@ -14,7 +13,6 @@
 
 using namespace std;
 
-using boost::dynamic_bitset;
 using boost::algorithm::clamp;
 using namespace boost::qvm;
 using namespace boost::signals2;
@@ -47,7 +45,7 @@ Widget::Widget(const utf8 &name) :
 }
 
 Widget::Widget(utf8 &&name) :
-	StylableEntity(move(name)),
+	UiElement(move(name)),
 	mSize({0, 0, 0}),
 	mSizeConstraints
 	(
@@ -55,33 +53,49 @@ Widget::Widget(utf8 &&name) :
 		{ 4*cm, 4*cm, 4*cm },
 		{ inf*m, inf*m, inf*m }
 	),
-	mIsAutoSized(true),
-	mStyleEffectiveFlow(Flow::LtrTtb),
-	mPointingCount(0),
-	mTouchCount(0),
-	mGrabCount(0)
+	mCompartment(this)
 {
-	mStyleEffectiveFlow = GetEffectiveStyle().Flows.GetPreferredFlow();
-	
+	AddProtrudingChild(&mCompartment);
+
 	Entity::SetGestureBoundingBox(Box(Pose(), mSize));
 
-	mParentChangedConnection =
-		AddParentChangedHandler
-		(
-			[this](auto &&o, auto &&n)
-			{
-				UpdateAutoSize();
-			}
-		);
-	
 	mStyleEffectiveChangedConnection =
 		AddEffectiveStyleChangedHandler
 		(
 			[this](const auto &o, const auto &n)
 			{
-				mStyleEffectiveFlow = n.Flows.GetPreferredFlow();
-				
 				// TODO: Update Debug Size Box with debug-sizebox-material property
+
+				const auto &arrangementThickness = GetEffectiveStyle().Layout.GetArrangementBoxThickness();
+				
+				mCompartment.SetPose(-arrangementThickness.GetCenterDelta());
+
+				if (mDebugArrangementBox)
+					mDebugArrangementBox->SetPose(-arrangementThickness.GetCenterDelta());
+
+				if (GetContainer() == nullptr)
+					UpdateSelfLayoutSize();
+				else
+				{
+					const auto arrangementSizeDelta = arrangementThickness.GetSizeDelta();
+					const auto oldSize = exchange(mSize, mArrangementBox.Size - arrangementSizeDelta);
+					OnSizeChanged(oldSize, mSize);
+				}
+
+				const auto sizeConstraints = GetSizeConstraints();
+				const auto preferredSize = sizeConstraints.Preferred;
+				
+				OnArrangementSemiresolvedSizeChanged
+				(
+					o.Layout.GetSemiresolvedArrangementSize(preferredSize),
+					n.Layout.GetSemiresolvedArrangementSize(preferredSize)
+				);
+
+				mArrangementSizeConstraintsChanged
+				(
+					sizeConstraints + o.Layout.GetArrangementSizeDelta(),
+					sizeConstraints + n.Layout.GetArrangementSizeDelta()
+				);
 			}
 		);
 }
@@ -122,12 +136,7 @@ void Widget::SetPose(Pose pose)
 			throw logic_error("Widget's Container does not allow moving of Widget.");
 	}
 
-	SetPoseInternal(pose);
-}
-
-void Widget::SetPoseInternal(Pose pose)
-{
-	Entity::SetPose(pose);
+	SetArrangementPoseInternal(pose.OffsetBy(-GetEffectiveStyle().Layout.GetArrangementBoxThickness().GetCenterDelta()));
 }
 
 void Widget::SetAbsoluteOrientation(quat<double> orientation)
@@ -136,52 +145,6 @@ void Widget::SetAbsoluteOrientation(quat<double> orientation)
 		SetOrientation(inverse(parent->GetAbsoluteOrientation()) * orientation);
 	else
 		SetOrientation(orientation);
-}
-
-void Widget::SetSize(vec<Length, 3> size)
-{
-	if (auto container = GetContainer())
-	{
-		auto resizable = container->GetWidgetProgrammerResizableDimensions(this);
-
-		if (!X(resizable) || !Y(resizable) || !Z(resizable))
-			throw logic_error("Widget's Container does not allow resizing of Widget along certain dimensions.");
-	}
-	else
-	{
-		if (mIsAutoSized)
-			SetIsAutoSized(false);
-	}
-
-	SetSizeInternal(size);
-}
-
-void Widget::SetSize(optional<Length> width, optional<Length> height, optional<Length> depth)
-{
-	if (auto container = GetContainer())
-	{
-		auto resizable = container->GetWidgetProgrammerResizableDimensions(this);
-
-		if
-		(
-			(width && !X(resizable)) ||
-			(height && !Y(resizable)) ||
-			(depth && !Z(resizable))
-		)
-			throw logic_error("Widget's Container does not allow resizing of Widget along certain dimensions.");
-	}
-
-	if (mIsAutoSized)
-		SetIsAutoSized(false);
-
-	SetSizeInternal
-	(
-		{
-			width ? *width : X(mSize),
-			height ? *height : Y(mSize),
-			depth ? *depth : Z(mSize)
-		}
-	);
 }
 
 namespace
@@ -198,13 +161,8 @@ namespace
 	}
 }
 
-void Widget::SetSizeInternal(vec<Length, 3> size)
+void Widget::OnSizeChanged(vec<Length, 3> oldSize, vec<Length, 3> newSize)
 {
-	const auto &sizeMinimum = mSizeConstraints.Minimum;
-	const auto &sizeMaximum = mSizeConstraints.Maximum;
-	
-	const auto oldSize = exchange(mSize, Clamp(size, sizeMinimum, sizeMaximum));
-
 	Entity::SetGestureBoundingBox(Box(Pose(), mSize));
 
 	if (mDebugSizeBox)
@@ -216,13 +174,90 @@ void Widget::SetSizeInternal(vec<Length, 3> size)
 
 namespace
 {
-	inline bool IsClamped(const vec<Length, 3> &size, const vec<Length, 3> &minSize, const vec<Length, 3> &maxSize)
+	void CheckSize(vec<Length, 3> size)
 	{
-		return
-			((X(minSize) <= X(size)) and (X(size) <= X(maxSize))) and
-			((Y(minSize) <= Y(size)) and (Y(size) <= Y(maxSize))) and
-			((Z(minSize) <= Z(size)) and (Z(size) <= Z(maxSize)));
+		if
+		(
+			(isinf(X(size)) != isinf(Y(size))) or
+			(isinf(X(size)) != isinf(Z(size)))
+		)
+			throw invalid_argument("Partially infinite sizes are not allowed.");
 	}
+}
+
+void Widget::SetArrangementBoxInternal(const Box &box)
+{
+	CheckSize(box.Size);
+
+	const auto oldArrangementBox = exchange(mArrangementBox, box);
+	const auto &arrangementThickness = GetEffectiveStyle().Layout.GetArrangementBoxThickness();
+	const auto arrangementSizeDelta = arrangementThickness.GetSizeDelta();
+
+	// Clamp arrangement box size.
+	const auto arrangementSizeMinimum = mSizeConstraints.Minimum + arrangementSizeDelta;
+	const auto arrangementSizeMaximum = mSizeConstraints.Maximum + arrangementSizeDelta;
+	mArrangementBox.Size = Clamp(mArrangementBox.Size, arrangementSizeMinimum, arrangementSizeMaximum);
+
+	Entity::SetPose(box.Pose.OffsetBy(arrangementThickness.GetCenterDelta()));
+
+	const auto oldSize = exchange(mSize, box.Size - arrangementSizeDelta);
+	OnSizeChanged(oldSize, mSize);
+
+	OnArrangementBoxChanged(oldArrangementBox, mArrangementBox);
+}
+
+void Widget::SetArrangementPoseInternal(Pose pose)
+{
+	const auto oldArrangementBox = exchange(mArrangementBox, Box(pose, mArrangementBox.Size));
+	const auto &arrangementThickness = GetEffectiveStyle().Layout.GetArrangementBoxThickness();
+
+	Entity::SetPose(pose.OffsetBy(arrangementThickness.GetCenterDelta()));
+
+	OnArrangementBoxChanged(oldArrangementBox, mArrangementBox);
+}
+
+Pose Widget::GetArrangementAbsolutePose() const
+{
+	if (mParent)
+		return mParent->GetAbsolutePose().OffsetBy(mArrangementBox.Pose);
+	else
+		return mArrangementBox.Pose;
+}
+
+void Widget::SetArrangementAbsolutePoseInternal(Pose pose)
+{
+	if (mParent)
+		return SetArrangementPoseInternal(pose.RelativeTo(mParent->GetAbsolutePose()));
+	else
+		return SetArrangementPoseInternal(pose);
+}
+
+void Widget::SetArrangementSizeInternal(vec<Length, 3> size)
+{
+	CheckSize(size);
+
+	const auto oldArrangementBox = exchange(mArrangementBox, Box(mArrangementBox.Pose, size));
+	const auto &arrangementThickness = GetEffectiveStyle().Layout.GetArrangementBoxThickness();
+	const auto arrangementSizeDelta = arrangementThickness.GetSizeDelta();
+
+	// Clamp arrangement box size.
+	const auto arrangementSizeMinimum = mSizeConstraints.Minimum + arrangementSizeDelta;
+	const auto arrangementSizeMaximum = mSizeConstraints.Maximum + arrangementSizeDelta;
+	mArrangementBox.Size = Clamp(mArrangementBox.Size, arrangementSizeMinimum, arrangementSizeMaximum);
+
+	const auto oldSize = exchange(mSize, size - arrangementSizeDelta);
+	OnSizeChanged(oldSize, mSize);
+
+	OnArrangementBoxChanged(oldArrangementBox, mArrangementBox);
+}
+
+void Widget::OnArrangementBoxChanged(const Box &oldBox, const Box &newBox)
+{
+	if (mDebugArrangementBox)
+		mDebugArrangementBox->SetSize(newBox.Size);
+
+	mCompartment.SetSize(newBox.Size);
+	mArrangementBoxChanged(oldBox, newBox);
 }
 
 void Widget::SetSizeConstraints(const SizeConstraints &sizeConstraints)
@@ -236,22 +271,25 @@ void Widget::SetSizeConstraints(const SizeConstraints &sizeConstraints)
 	if (mDebugSizeMinimumBox)
 		mDebugSizeMinimumBox->SetSize(GetMinimumSize());
 
-	// Update size.
-	if (mIsAutoSized && !GetContainer())
-		SetSizeInternal(GetPreferredSize());
-	else if (!IsClamped(mSize, GetMinimumSize(), GetMaximumSize()))
-		SetSizeInternal(GetSize());
+	// TODO: Use Style to directly set Size if no container.
 
-	HandlePreferredSizeChanged(oldSizeConstraints.Preferred, GetPreferredSize());
+	OnPreferredSizeChanged(oldSizeConstraints.Preferred, GetPreferredSize());
 
 	mSizeMinimumChanged(oldSizeConstraints.Minimum, GetMinimumSize());
 	mSizeMaximumChanged(oldSizeConstraints.Maximum, GetMaximumSize());
-	mSizePreferredChanged(oldSizeConstraints.Preferred, GetPreferredSize());
 
-	mSizeConstraintsChanged
+	OnSizeConstraintsChanged
 	(
 		oldSizeConstraints,
 		mSizeConstraints
+	);
+
+	const auto &layoutStyle = GetEffectiveStyle().Layout;
+
+	OnArrangementSemiresolvedSizeChanged
+	(
+		layoutStyle.GetSemiresolvedArrangementSize(oldSizeConstraints.Preferred),
+		layoutStyle.GetSemiresolvedArrangementSize(GetPreferredSize())
 	);
 }
 
@@ -262,13 +300,9 @@ void Widget::SetMinimumSize(const vec<Length, 3> &minimumSize)
 	if (mDebugSizeMinimumBox)
 		mDebugSizeMinimumBox->SetSize(GetMinimumSize());
 
-	// Update size.
-	if (!IsClamped(mSize, GetMinimumSize(), GetMaximumSize()))
-		SetSizeInternal(GetSize());
-
 	mSizeMinimumChanged(oldSizeMinimum, GetMinimumSize());
 
-	mSizeConstraintsChanged
+	OnSizeConstraintsChanged
 	(
 		SizeConstraints(oldSizeMinimum, GetPreferredSize(), GetMaximumSize()),
 		mSizeConstraints
@@ -279,13 +313,9 @@ void Widget::SetMaximumSize(const vec<Length, 3> &maximumSize)
 {
 	const auto oldSizeMaximum = exchange(mSizeConstraints.Maximum, maximumSize);
 
-	// Update size.
-	if (!IsClamped(mSize, GetMinimumSize(), GetMaximumSize()))
-		SetSizeInternal(GetSize());
-
 	mSizeMaximumChanged(oldSizeMaximum, GetMaximumSize());
 
-	mSizeConstraintsChanged
+	OnSizeConstraintsChanged
 	(
 		SizeConstraints(GetMinimumSize(), GetPreferredSize(), oldSizeMaximum),
 		mSizeConstraints
@@ -296,46 +326,120 @@ void Widget::SetPreferredSize(const vec<Length, 3> &preferredSize)
 {
 	const auto oldSizePreferred = exchange(mSizeConstraints.Preferred, preferredSize);
 
-	//if (mDebugSizePreferredBox)
-	//	mDebugSizePreferredBox->SetSize(GetPreferredSize());
+	OnPreferredSizeChanged(oldSizePreferred, GetPreferredSize());
 
-	UpdateAutoSize();
-
-	HandlePreferredSizeChanged(oldSizePreferred, GetPreferredSize());
-	mSizePreferredChanged(oldSizePreferred, GetPreferredSize());
-
-	mSizeConstraintsChanged
+	OnSizeConstraintsChanged
 	(
 		SizeConstraints(GetMinimumSize(), oldSizePreferred, GetMaximumSize()),
 		mSizeConstraints
 	);
+
+	const auto &layoutStyle = GetEffectiveStyle().Layout;
+	
+	OnArrangementSemiresolvedSizeChanged
+	(
+		layoutStyle.GetSemiresolvedArrangementSize(oldSizePreferred),
+		layoutStyle.GetSemiresolvedArrangementSize(GetPreferredSize())
+	);
 }
 
-void Widget::SetIsAutoSized(bool isAutoSized)
+void Widget::OnSizeConstraintsChanged(const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints)
 {
-	auto oldIsAutoSized = exchange(mIsAutoSized, isAutoSized);
+	mSizeConstraintsChanged(oldSizeConstraints, newSizeConstraints);
 
-	if (oldIsAutoSized != isAutoSized)
+	const auto arrangementSizeDelta = GetEffectiveStyle().Layout.GetArrangementSizeDelta();
+	mArrangementSizeConstraintsChanged(oldSizeConstraints + arrangementSizeDelta, newSizeConstraints + arrangementSizeDelta);
+}
+
+void Widget::OnPreferredSizeChanged(const Size &oldPreferredSize, const Size &newPreferredSize)
+{
+	if (mDebugSizePreferredBox)
+		mDebugSizePreferredBox->SetSize(mSizeConstraints.Preferred);
+
+	HandlePreferredSizeChanged(oldPreferredSize, newPreferredSize);
+	mSizePreferredChanged(oldPreferredSize, newPreferredSize);
+}
+
+namespace
+{
+	SizeLengthSemiresolved Semiresolve(SizeLengthComputed sizeLength, Length preferred)
 	{
-		UpdateAutoSize();
+		if (const auto *option = get_if<SizeLengthComputedOption>(&sizeLength))
+		{
+			switch (*option)
+			{
+				case SizeLengthComputedOption::Auto:
+					return preferred;
+			}
 
-		mIsAutoSizedChanged(oldIsAutoSized, isAutoSized);
+			throw invalid_argument("Invalid Enum Value");
+		}
+		else if (const auto *length = get_if<Length>(&sizeLength))
+			return *length;
+		else if (const auto *ratio = get_if<SizeLengthContainerRatio>(&sizeLength))
+			return *ratio;
+
+		throw bad_variant_access();
+	}
+
+	Length Resolve(SizeLengthSemiresolved sizeLength, Length minimum)
+	{
+		if (const auto *length = get_if<Length>(&sizeLength))
+			return *length;
+		else if (const auto *ratio = get_if<SizeLengthContainerRatio>(&sizeLength))
+			return minimum;
+
+		throw bad_variant_access();
+	}
+
+	Length Resolve(SizeLengthComputed sizeLength, Length minimum, Length preferred)
+	{
+		return Resolve(Semiresolve(sizeLength, preferred), minimum);
 	}
 }
 
-bool Widget::GetIsBeingPointedAt() const
+SizeSemiresolved Widget::GetSemiresolvedArrangementSize() const
 {
-	return mPointingCount > 0;
+	return GetEffectiveStyle().Layout.GetSemiresolvedArrangementSize(GetPreferredSize());
 }
 
-bool Widget::GetIsBeingTouched() const
+void Widget::OnArrangementSemiresolvedSizeChanged(const SizeSemiresolved &oldSize, const SizeSemiresolved &newSize)
 {
-	return mTouchCount > 0;
+	if (GetContainer() == nullptr)
+		UpdateSelfLayoutSize();
+
+	mArrangementSizeSemiresolvedChanged(oldSize, newSize);
 }
 
-bool Widget::GetIsBeingGrabbed() const
+vec<Length, 3> Widget::GetMinimumResolvedArrangementSize() const
 {
-	return mGrabCount > 0;
+	const auto &layout = GetEffectiveStyle().Layout;
+	const auto sizeComputed = layout.Size;
+	const auto thicknessDelta = layout.GetArrangementBoxThickness().GetSizeDelta();
+	const auto minimumSize = GetMinimumSize();
+	const auto preferredSize = GetPreferredSize();
+
+	return
+		{
+			Resolve(X(sizeComputed), X(minimumSize), X(preferredSize)) + X(thicknessDelta),
+			Resolve(Y(sizeComputed), Y(minimumSize), Y(preferredSize)) + Y(thicknessDelta),
+			Resolve(Z(sizeComputed), Z(minimumSize), Z(preferredSize)) + Z(thicknessDelta)
+		};
+}
+
+vec<Length, 3> Widget::GetPreferredResolvedArrangementSize() const
+{
+	const auto &layout = GetEffectiveStyle().Layout;
+	const auto sizeComputed = layout.Size;
+	const auto thicknessDelta = layout.GetArrangementBoxThickness().GetSizeDelta();
+	const auto preferredSize = GetPreferredSize();
+
+	return
+		{
+			Resolve(X(sizeComputed), X(preferredSize), X(preferredSize)) + X(thicknessDelta),
+			Resolve(Y(sizeComputed), Y(preferredSize), Y(preferredSize)) + Y(thicknessDelta),
+			Resolve(Z(sizeComputed), Z(preferredSize), Z(preferredSize)) + Z(thicknessDelta)
+		};
 }
 
 void Widget::SetGestureBoundingBox(const Box &gestureBoundingBox)
@@ -360,202 +464,44 @@ void Widget::SetSpecifiedStylesheet(shared_ptr<Stylesheet> stylesheet)
 	OnStylesheetChanged(oldStylesheet, mStylesheetSpecified);
 }
 
+void Widget::SetSpecifiedSize(const Styling::SizeSpec &size)
+{
+	const auto specifiedStyle = GetSpecifiedStyle();
+	auto newBlock = specifiedStyle.GetBlock();
+	newBlock.Layout.Size = size;
+	SetSpecifiedStyle(StyleSpec(specifiedStyle.GetTags(), newBlock));
+}
+
+void Widget::UpdateSelfLayoutSize()
+{
+	const auto arrangementSizeDelta = GetEffectiveStyle().Layout.GetArrangementSizeDelta();
+	const auto arrangementSizeSemiresolved = GetSemiresolvedArrangementSize();
+	const auto arrangementMinimumSize = GetMinimumSize() + arrangementSizeDelta;
+
+	SetArrangementSizeInternal
+	(
+		vec<Length, 3>
+		{
+			Resolve(X(arrangementSizeSemiresolved), X(arrangementMinimumSize)),
+			Resolve(Y(arrangementSizeSemiresolved), Y(arrangementMinimumSize)),
+			Resolve(Z(arrangementSizeSemiresolved), Z(arrangementMinimumSize))
+		}
+	);
+}
+
 void Widget::OnStylesheetChanged(const shared_ptr<Stylesheet> &oldStylesheet, const shared_ptr<Stylesheet> &newStylesheet)
 {
 	// TODO: Invoke events.
 }
 
-bool Widget::GetHasStylePseudoTag(Styling::StylePseudoTag tag) const
+Flow Widget::GetEffectiveFlow() const
 {
-	return find(mStylePseudoTagsActive.begin(), mStylePseudoTagsActive.end(), tag) != mStylePseudoTagsActive.end();
+	return GetEffectiveStyle().Flows.GetPreferredFlow();
 }
 
-void Widget::SetHasStylePseudoTag(Styling::StylePseudoTag tag, bool hasTag)
+bool Widget::GetIsBeingDragged() const
 {
-	const auto end = mStylePseudoTagsActive.end();
-	const auto iter = find(mStylePseudoTagsActive.begin(), end, tag);
-	const bool oldHasTag = (iter != end);
-
-	if (hasTag)
-	{
-		if (!oldHasTag)
-			mStylePseudoTagsActive.push_back(tag);
-	}
-	else
-	{
-		if (oldHasTag)
-			mStylePseudoTagsActive.erase(iter);
-	}
-
-	if (oldHasTag != hasTag)
-	{
-		UpdateEffectiveStyle();
-		mStylePseudoTagHasTagChanged(tag, hasTag);
-	}
-}
-
-void Widget::SetHasStylePseudoTags(array_view<const StylePseudoTag> tags, unsigned long flags)
-{
-	dynamic_bitset<unsigned long> flagsChangedBitset(tags.size(), 0);
-	dynamic_bitset<unsigned long> flagsBitset(tags.size(), flags);
-
-	for (size_t i = 0; i < tags.size(); ++i)
-	{
-		const auto end = mStylePseudoTagsActive.end();
-		const auto &tag = tags[i];
-		const auto iter = find(mStylePseudoTagsActive.begin(), end, tag);
-		const bool oldHasTag = (iter != end);
-
-		if (flagsBitset.test(i))
-		{
-			// If the flag is not already active.
-			if (!oldHasTag)
-			{
-				flagsChangedBitset.set(i, true);
-				mStylePseudoTagsActive.push_back(tag);
-			}
-		}
-		else
-		{
-			// If the flag is not already inactive.
-			if (oldHasTag)
-			{
-				flagsChangedBitset.set(i, true);
-				mStylePseudoTagsActive.erase(iter);
-			}
-		}
-	}
-
-	if (flagsChangedBitset.any())
-	{
-		UpdateEffectiveStyle();
-
-		// Trigger tag changed event.
-		for (size_t i = 0; i < tags.size(); ++i)
-		{
-			if (flagsChangedBitset.test(i))
-				mStylePseudoTagHasTagChanged(tags[i], flagsBitset.test(i));
-		}
-	}
-}
-
-void Widget::GrabStylePseudoTagSwitch(StylePseudoTag tag)
-{
-	if (find(mStylePseudoTagsReserved.begin(), mStylePseudoTagsReserved.end(), tag) != mStylePseudoTagsReserved.end())
-		throw logic_error("Only one Switch per Entity-StylePseudoTag pair allowed.");
-	
-	mStylePseudoTagsReserved.push_back(tag);
-}
-
-void Widget::ReleaseStylePseudoTagSwitch(StylePseudoTag tag)
-{
-	mStylePseudoTagsReserved.erase(find(mStylePseudoTagsReserved.begin(), mStylePseudoTagsReserved.end(), tag));
-}
-
-const Flow &Widget::GetEffectiveFlow() const
-{
-	return mStyleEffectiveFlow;
-}
-
-void Widget::UpdateAutoSize()
-{
-	// Only directly set size if AutoSized and widget is not a container item.
-	if (mIsAutoSized && !GetContainer())
-		SetSizeInternal(GetPreferredSize());
-}
-
-void Widget::OnTargetedByGesture(shared_ptr<Gesture> gesture)
-{
-	if (!mTargetingGestures.count(gesture))
-	{
-		mTargetingGestures.insert(gesture);
-		mTargetedByGesture(gesture);
-
-		if (dynamic_pointer_cast<const Pointing>(gesture))
-		{
-			if (++mPointingCount == 1)
-				HandlePointingStarted();
-		}
-		else if (const auto &touch = dynamic_pointer_cast<Touch>(gesture))
-		{
-			if (++mTouchCount == 1)
-				HandleIsBeingTouchedChanged(false, true);
-
-			HandleTouchStarted(touch);
-		}
-		else if (const auto &grab = dynamic_pointer_cast<Grab>(gesture))
-		{
-			if (++mGrabCount == 1)
-				HandleIsBeingGrabbedChanged(false, true);
-			
-			HandleGrabStarted(grab);
-		}
-		else if (const auto &push = dynamic_pointer_cast<Push>(gesture))
-			HandlePushStarted(push);
-	}
-}
-
-void Widget::OnUntargetedByGesture(shared_ptr<Gesture> gesture)
-{
-	if (mTargetingGestures.count(gesture))
-	{
-		mTargetingGestures.erase(gesture);
-		mUntargetedByGesture(gesture);
-
-		if (dynamic_pointer_cast<const Pointing>(gesture))
-		{
-			if (--mPointingCount == 0)
-				HandlePointingEnded();
-		}
-		else if (const auto &touch = dynamic_pointer_cast<Touch>(gesture))
-		{
-			if (--mTouchCount == 0)
-				HandleIsBeingTouchedChanged(true, false);
-
-			HandleTouchEnded(touch);
-		}
-		else if (const auto &grab = dynamic_pointer_cast<Grab>(gesture))
-		{
-			if (--mGrabCount == 0)
-				HandleIsBeingGrabbedChanged(true, false);
-			
-			HandleGrabEnded(grab);
-		}
-		else if (const auto &push = dynamic_pointer_cast<Push>(gesture))
-			HandlePushEnded(push);
-	}
-}
-
-void Widget::HandlePointingStarted()
-{
-}
-
-void Widget::HandlePointingEnded()
-{
-}
-
-void Widget::HandleTouchStarted(const shared_ptr<Touch> &touch)
-{
-}
-
-void Widget::HandleTouchEnded(const shared_ptr<Touch> &touch)
-{
-}
-
-void Widget::HandleGrabStarted(const shared_ptr<Grab> &grab)
-{
-}
-
-void Widget::HandleGrabEnded(const shared_ptr<Grab> &grab)
-{
-}
-
-void Widget::HandlePushStarted(const shared_ptr<Push> &push)
-{
-}
-
-void Widget::HandlePushEnded(const shared_ptr<Push> &push)
-{
+	return mCompartment.GetGrabbed();
 }
 
 void Widget::SetDebugSizeBoxIsVisible(bool isVisible)
@@ -582,26 +528,52 @@ void Widget::SetDebugSizeBoxIsVisible(bool isVisible)
 	}
 }
 
-void Widget::SetDebugMinimumSizeBoxIsVisible(bool isVisible)
+void Widget::SetDebugPreferredSizeBoxIsVisible(bool isVisible)
 {
 	if (isVisible)
 	{
-		if (!mDebugSizeMinimumBox)
+		if (!mDebugSizePreferredBox)
 		{
-			mDebugSizeMinimumBox = make_unique<WireCube>();
-			// TODO: Styling debug-sizebox-material property
-			mDebugSizeMinimumBox->SetMaterial(SolidColorMaterial(0.0, 1.0, 1.0));
-			mDebugSizeMinimumBox->SetSize(mSize);
+			mDebugSizePreferredBox = make_unique<WireCube>();
+			// TODO: Styling debug-preferredsizebox-material property
+			mDebugSizePreferredBox->SetMaterial(SolidColorMaterial(0.0, 1.0, 1.0));
+			mDebugSizePreferredBox->SetSize(mSizeConstraints.Preferred);
 
-			AddChildUnowned(mDebugSizeMinimumBox);
+			AddChildUnowned(mDebugSizePreferredBox);
 		}
 	}
 	else
 	{
-		if (mDebugSizeMinimumBox)
+		if (mDebugSizePreferredBox)
 		{
-			RemoveChild(mDebugSizeMinimumBox);
-			mDebugSizeMinimumBox = nullptr;
+			RemoveChild(mDebugSizePreferredBox);
+			mDebugSizePreferredBox = nullptr;
+		}
+	}
+}
+void Widget::SetDebugArrangementBoxIsVisible(bool isVisible)
+{
+	if (isVisible)
+	{
+		if (!mDebugArrangementBox)
+		{
+			mDebugArrangementBox = make_unique<WireCube>();
+			// TODO: Styling debug-arrangementbox-material property
+			mDebugArrangementBox->SetMaterial(SolidColorMaterial(1.0, 0.5, 0.0));
+
+			const auto &arrangementThickness = GetEffectiveStyle().Layout.GetArrangementBoxThickness();
+			mDebugArrangementBox->SetPose(-arrangementThickness.GetCenterDelta());
+			mDebugArrangementBox->SetSize(GetArrangementSize());
+
+			AddChildUnowned(mDebugArrangementBox);
+		}
+	}
+	else
+	{
+		if (mDebugArrangementBox)
+		{
+			RemoveChild(mDebugArrangementBox);
+			mDebugArrangementBox = nullptr;
 		}
 	}
 }

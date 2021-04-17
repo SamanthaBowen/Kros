@@ -22,7 +22,7 @@ BrushSelector::BrushSelector(const vector<poly_any<Material>> &materials) :
 	mMaterialIndexSource(make_shared<StorageSource<size_t>>(0))
 {
 	mMaterialDisplay = make_unique<Section>();
-	mMaterialDisplay->SetSize(7*cm, 1*cm, 1*cm);
+	mMaterialDisplay->SetSpecifiedSize(7*cm, 1*cm, 1*cm);
 
 	mMaterialsContainer = make_unique<FlowContainer>();
 	mMaterialsContainer->AddWidgetUnowned(mMaterialDisplay);

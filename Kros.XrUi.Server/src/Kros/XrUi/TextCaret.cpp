@@ -35,7 +35,7 @@ TextCaret::TextCaret
 	TextFeatureBase *textFeature,
 	any_text_iterator textPosition
 ) :
-	Widget("Text Caret"),
+	SimpleUiElement("Text Caret"),
 	mViewer(viewer),
 	mText(textFeature),
 	mTextPosition(textPosition),
@@ -269,6 +269,7 @@ void TextCaret::UpdateSize()
 {
 	if (mText)
 	{
+		// TODO: Move Caret Depth to Style
 		const auto theme = GetTheme();
 
 		if (mText->GetTextDirectionAt(mTextPosition).Orientation == Layout::Orientation::Vertical)

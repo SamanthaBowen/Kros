@@ -46,7 +46,7 @@ ButtonBlock::PushInfo::PushInfo(connection &&boxChangedConnection, connection &&
 }
 
 ButtonBlock::ButtonBlock() :
-	Widget("Button Block"),
+	SimpleUiElement("Button Block"),
 	mMinZ(),
 	mMaxZ(),
 	mCube(AddChildUnowned(make_unique<Cube>())),

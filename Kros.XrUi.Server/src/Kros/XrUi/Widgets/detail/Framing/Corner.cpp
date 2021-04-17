@@ -51,32 +51,15 @@ void Corner::HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched)
 void Corner::UpdateModel()
 {
 	constexpr auto zeroLength = Length::from_value(0);
-	
 
 	switch (mMode)
 	{
 		case Mode::Invisible:
 			SetSpecifiedIsPresented(false);
-			SetSize(zeroLength, zeroLength, zeroLength);
 			break;
 		case Mode::Solid:
-		{
-			const auto outerThickness = GetTheme()->GetFrameCornerOuterThickness();
-			const auto innerThickness = GetTheme()->GetFrameCornerInnerThickness();
-			const auto width = max(2 * outerThickness, 2 * innerThickness);
-			
-			SetSize(width, width, width);
-			UpdateParts();
-			SetSpecifiedIsPresented(true);
-		}
-			break;
 		case Mode::Wisp:
 		{
-			const auto outerThickness = GetTheme()->GetFrameWispOuterThickness();
-			const auto innerThickness = GetTheme()->GetFrameWispInnerThickness();
-			const auto width = max(2 * outerThickness, 2 * innerThickness);
-			
-			SetSize(width, width, width);
 			UpdateParts();
 			SetSpecifiedIsPresented(true);
 		}

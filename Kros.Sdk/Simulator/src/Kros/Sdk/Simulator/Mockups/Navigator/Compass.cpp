@@ -55,7 +55,7 @@ Compass::Compass(Earth *earth, const Location &target, shared_ptr<Widget> affixe
 	SetIsClipped(true);
 
 	// This will also set the clip bounding box.
-	SetSize(8*cm, 8*cm, 1*cm);
+	SetSpecifiedSize(8*cm, 8*cm, 1*cm);
 
 	mEarthMovedConnection =
 		mEarth->GetSpace().AddRelativePoseChangedHandler

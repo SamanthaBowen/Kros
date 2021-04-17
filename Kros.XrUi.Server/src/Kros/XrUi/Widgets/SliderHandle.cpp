@@ -58,7 +58,10 @@ void SliderHandle::HandleThemeChanged()
 void SliderHandle::UpdateParts()
 {
 	auto &&theme = GetTheme();
-	const auto &flow = GetEffectiveFlow();
+	const auto &style = GetEffectiveStyle();
+	const auto &flow = style.Flows.GetPreferredFlow();
+
+	// TODO: Move to stylesheet
 	auto thickness = theme->GetSliderHandleThickness();
 	auto height = theme->GetSliderHandleHeight();
 	auto depth = theme->GetSliderHandleDepth();

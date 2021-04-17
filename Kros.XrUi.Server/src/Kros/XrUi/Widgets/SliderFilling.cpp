@@ -66,6 +66,8 @@ void SliderFilling::HandleEffectiveStyleChanged(const Style &oldStyle, const Sty
 void SliderFilling::UpdateParts()
 {
 	auto &&theme = GetTheme();
+
+	// TODO: Move to SliderStyle
 	const auto thickness = theme->GetSliderTrackFillingThickness();
 
 	switch (GetAxis())

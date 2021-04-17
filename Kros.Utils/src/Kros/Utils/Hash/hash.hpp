@@ -13,13 +13,13 @@ namespace Kros::Utils
 		{
 			std::size_t Value;
 
-			identity_hash(std::size_t value) :
+			constexpr identity_hash(std::size_t value) :
 				Value(value)
 			{
 			}
 		};
 
-		inline std::size_t hash_value(const identity_hash &ih)
+		inline constexpr std::size_t hash_value(const identity_hash &ih)
 		{
 			return ih.Value;
 		}
@@ -30,7 +30,7 @@ namespace Kros::Utils
 		template <>
 		struct hash_accumulator<>
 		{
-			inline std::size_t operator()(std::size_t seed)
+			inline constexpr std::size_t operator()(std::size_t seed)
 			{
 				return seed;
 			}
@@ -39,7 +39,7 @@ namespace Kros::Utils
 		template <typename T0, typename... TRemain>
 		struct hash_accumulator<T0, TRemain...>
 		{
-			inline std::size_t operator()(std::size_t seed, T0 &&arg0, TRemain&&... argsRemain)
+			inline constexpr std::size_t operator()(std::size_t seed, T0 &&arg0, TRemain&&... argsRemain)
 			{
 				boost::hash_combine
 				(
@@ -61,7 +61,7 @@ namespace Kros::Utils
 		\return The combined hash.
 	*/
 	template <typename... TArgs>
-	std::size_t combined_hash(TArgs&&... args)
+	inline constexpr std::size_t combined_hash(TArgs&&... args)
 	{
 		return detail::hash_accumulator<TArgs...>()(0, std::forward<TArgs&&>(args)...);
 	}

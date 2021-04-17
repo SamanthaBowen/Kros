@@ -8,6 +8,8 @@ namespace Kros::XrUi::Styling
 {
 	struct ColorStyleSpec
 	{
+		static const ColorStyleSpec Inherit;
+
 		ColoraSpec Color;
 		ColoraSpec BackgroundColor;
 		ColoraSpec AccentColor;
@@ -95,6 +97,11 @@ namespace Kros::XrUi::Styling
 		TextColor(other.TextColor)
 	{
 	}
+
+	inline constexpr const ColorStyleSpec ColorStyleSpec::Inherit
+	{
+		ColoraSpec::Inherit, ColoraSpec::Inherit, ColoraSpec::Inherit, ColoraSpec::Inherit
+	};
 
 	inline constexpr ColorStyleSpec::operator ColorStyle() const
 	{

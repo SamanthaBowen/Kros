@@ -3,8 +3,11 @@
 
 #include <boost/qvm/vec.hpp>
 #include <Kros/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Poly/poly_any.hpp>
 
+#include "Kros/XrUi/Geometry/Quantities.hpp"
 #include "../Material.hpp"
+#include "../PhongMaterial.hpp"
 
 namespace Kros::XrUi::Styling
 {

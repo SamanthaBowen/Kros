@@ -13,7 +13,7 @@ namespace Kros::XrUi::Styling
 	class ModelStyle;
 	class ModelStyleSpec;
 	
-	enum MaterialSpecOption
+	enum class MaterialSpecOption
 	{
 		Unspecified,
 		Inherit,		//!< Inherit effective value from parent.

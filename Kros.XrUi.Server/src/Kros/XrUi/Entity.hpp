@@ -167,6 +167,8 @@ namespace Kros::XrUi
 			//! \brief Get the Root this entity is a direct or indirect child of.
 			Root *GetRoot();
 
+			const Root *GetRoot() const;
+
 			//! \param handler A function object with signiture `void (Root* oldRoot, Root* newRoot)`.
 			template <typename Handler>
 			boost::signals2::connection AddRootChangedHandler(Handler &&handler);
@@ -199,6 +201,8 @@ namespace Kros::XrUi
 
 			//! \brief Get the set of Entities that have this as their parent.
 			const std::unordered_set<Entity*> &GetChildren() const;
+
+			const std::unordered_set<Entity*> &GetGestureEnterableChildren(bool gestureContactsParent) const;
 
 			/*!
 				\brief Get this entity's name.
@@ -463,6 +467,8 @@ namespace Kros::XrUi
 			//! \brief Set the local bounding box within which Gestures must intersect in order to propogate within this Entity.
 			void SetGestureBoundingBox(const Geometry::Box &box);
 
+			void SetGestureBoundingBox(const Pose &pose, const boost::qvm::vec<Geometry::Length, 3> &size);
+
 			//! \brief Get if this can be targeted by a Pointing gesture.
 			virtual bool GetPointingTargetableImpl() const { return false; }
 
@@ -476,7 +482,7 @@ namespace Kros::XrUi
 			virtual bool GetPushTargetableImpl() const { return false; }
 
 			//! \brief Get this Entity's effective Style, computed from applicable Stylesheets and specified Styles.
-			virtual Styling::Style GetEffectiveStyle() const;
+			virtual const Styling::Style &GetEffectiveStyle() const;
 			
 			//! \brief Get the detail::Theme associated with this entity.
 			const detail::Theme *GetTheme() const;
@@ -511,6 +517,7 @@ namespace Kros::XrUi
 			Entity *mParent;
 			std::unordered_set<Entity*> mChildren;
 			std::unordered_map<Entity*, std::shared_ptr<Entity>> mChildrenShared;
+			std::unordered_set<Entity*> mChildrenProtruding;
 			Utils::Text::utf8 mName;
 
 			/*
@@ -542,8 +549,7 @@ namespace Kros::XrUi
 
 			std::unique_ptr<XrUi::detail::Parts::WireCube> mDebugGestureBox;
 
-			const Root *GetRoot() const;
-
+			void AddProtrudingChild(Entity *child);
 			void AddChildImpl(Entity *child);
 			void AddChildImpl(std::shared_ptr<Entity> child);
 			void AddChildImpl(std::unique_ptr<Entity> &&child);
@@ -711,6 +717,11 @@ namespace Kros::XrUi
 	inline boost::signals2::connection Entity::AddChildRemovedHandler(Handler &&handler)
 	{
 		return mChildRemoved.connect(std::forward<Handler>(handler));
+	}
+
+	inline void Entity::SetGestureBoundingBox(const Pose &pose, const boost::qvm::vec<Geometry::Length, 3> &size)
+	{
+		SetGestureBoundingBox(Geometry::Box(pose, size));
 	}
 }
 

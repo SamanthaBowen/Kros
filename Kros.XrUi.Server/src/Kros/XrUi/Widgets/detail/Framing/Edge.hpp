@@ -35,6 +35,7 @@ namespace Kros::XrUi::Widgets::detail::Framing
 			}
 			mPosition;
 			
+			Geometry::Length mLength;
 			Mode mMode;
 			bool mIsHighlightedSpecified;
 			std::unique_ptr<XrUi::detail::Parts::Cube> mCube;

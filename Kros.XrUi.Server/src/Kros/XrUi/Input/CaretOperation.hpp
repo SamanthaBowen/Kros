@@ -1,7 +1,7 @@
 #ifndef Kros_XrUi_Input_CaretOperation_hpp
 #define Kros_XrUi_Input_CaretOperation_hpp
 
-#include "Kros/XrUi/Widgets/TextCaret.hpp"
+#include "Kros/XrUi/TextCaret.hpp"
 
 namespace Kros::XrUi::Input
 {
@@ -13,14 +13,14 @@ namespace Kros::XrUi::Input
 	template <typename T>
 	struct CaretOperation
 	{
-		std::shared_ptr<const Widgets::TextCaret> Caret;
+		std::shared_ptr<const TextCaret> Caret;
 		T Value;
 	};
 
 	template <>
 	struct CaretOperation<void>
 	{
-		std::shared_ptr<const Widgets::TextCaret> Caret;
+		std::shared_ptr<const TextCaret> Caret;
 	};
 }
 

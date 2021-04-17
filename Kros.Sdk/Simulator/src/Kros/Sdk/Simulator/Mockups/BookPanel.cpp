@@ -49,7 +49,7 @@ namespace
 			"ipsum malesuada odio pulvinar proin, diam habitant felis. " "\n"
 		);
 
-		paper->SetSize
+		paper->SetSpecifiedSize
 		(
 			Papers::IsoA4::Width,
 			Papers::IsoA4::Height,

@@ -2,11 +2,11 @@
 
 #include <stdexcept>
 
-#include "Features/TextFeature.hpp"
+#include "Widgets/Features/TextFeature.hpp"
 
 using namespace std;
 using namespace Kros::Utils::Text;
-
+using namespace Kros::XrUi;
 using namespace Kros::XrUi::Widgets;
 
 TextSelection::TextSelection(TextCaret *caret0, TextCaret *caret1) :
@@ -237,7 +237,7 @@ void TextSelection::SetSpan(TextSelectionSpan *span, const any_text_iterator &it
 			(
 				text->GetFontSize(iter0),
 				abs(Y(iter0S) - Y(iter1S)),
-				GetTheme()->GetCaretThickness()
+				GetTheme()->GetCaretThickness()	// TODO: Move to Style
 			);
 			break;
 		default:
@@ -245,7 +245,7 @@ void TextSelection::SetSpan(TextSelectionSpan *span, const any_text_iterator &it
 			(
 				abs(X(iter0S) - X(iter1S)),
 				text->GetFontSize(iter0),
-				GetTheme()->GetCaretThickness()
+				GetTheme()->GetCaretThickness() // TODO: Move to Style
 			);
 			break;
 	}

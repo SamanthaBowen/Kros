@@ -23,14 +23,10 @@ using namespace Kros::XrUi::Widgets::Containers::detail;
 LinearContainer::WidgetInfo::WidgetInfo
 (
 	size_t index,
-	const Layout::Alignment &alignment,
-	enum AlongSizeMode alongSizeMode,
-	enum AcrossSizeMode acrossSizeMode
+	const Layout::Alignment &alignment
 ) :
 	Index(index),
 	Alignment(alignment),
-	AlongSizeMode(alongSizeMode),
-	AcrossSizeMode(acrossSizeMode),
 	ReleasedSize(zero_vec<Length, 3>())
 {
 }
@@ -52,7 +48,9 @@ LinearContainer::LinearContainer
 			StylePseudoTag::DirectionVertical
 		)
 	),
-	mPlacementInvalidated(false)
+	mLayoutConstraintsValid(true),
+	mLayoutSizesValid(true),
+	mLayoutPlacementsValid(true)
 {
 	UpdateEffectiveDirection();
 }
@@ -80,71 +78,18 @@ void LinearContainer::AddWidgetImpl(Widget *widget, const Layout::Alignment &ali
 	AddWidgetImpl(widget, mWidgetsIndexed.size(), alignment);
 }
 
-void LinearContainer::AddWidgetImpl
-(
-	Widget *widget, size_t index, const Layout::Alignment &alignment
-)
+void LinearContainer::AddWidgetImpl(Widget *widget)
 {
-	bool widgetIsAutoSized = widget->GetIsAutoSized();
-
-	AddWidgetImpl
-	(
-		widget,
-		index,
-		alignment,
-		widgetIsAutoSized ? AlongSizeMode::Preferred : AlongSizeMode::Manual,
-		widgetIsAutoSized ? AcrossSizeMode::Max : AcrossSizeMode::Manual
-	);
+	AddWidgetImpl(widget, mWidgetsIndexed.size());
 }
 
-void LinearContainer::AddWidgetImpl
-(
-	Widget *widget,
-	AlongSizeMode alongSizeMode,
-	AcrossSizeMode acrossSizeMode
-)
+void LinearContainer::AddWidgetImpl(Widget *widget, size_t index)
 {
-	AddWidgetImpl(widget, mWidgetsIndexed.size(), alongSizeMode, acrossSizeMode);
+	AddWidgetImpl(widget, index, Layout::Alignment::CenterBack);
 }
 
-void LinearContainer::AddWidgetImpl
-(
-	Widget *widget,
-	size_t index,
-	AlongSizeMode alongSizeMode,
-	AcrossSizeMode acrossSizeMode
-)
+void LinearContainer::AddWidgetImpl(Widget *widget, size_t index, const Layout::Alignment &alignment)
 {
-	AddWidgetImpl(widget, index, Layout::Alignment::CenterBack, alongSizeMode, acrossSizeMode);
-}
-
-void LinearContainer::AddWidgetImpl
-(
-	Widget *widget,
-	const Layout::Alignment &alignment,
-	AlongSizeMode alongSizeMode,
-	AcrossSizeMode acrossSizeMode
-)
-{
-	AddWidgetImpl(widget, mWidgetsIndexed.size(), alignment, alongSizeMode, acrossSizeMode);
-}
-
-void LinearContainer::AddWidgetImpl
-(
-	Widget *widget,
-	size_t index,
-	const Layout::Alignment &alignment,
-	AlongSizeMode alongSizeMode,
-	AcrossSizeMode acrossSizeMode
-)
-{
-	if
-	(
-		!widget->GetIsAutoSized() and
-		((alongSizeMode != AlongSizeMode::Manual) or (acrossSizeMode != AcrossSizeMode::Manual))
-	)
-		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
-
 	if (mWidgetsIndexed.size() < index)
 		throw out_of_range("Index must be within [0, size].");
 
@@ -155,9 +100,7 @@ void LinearContainer::AddWidgetImpl
 		forward_as_tuple
 		(
 			index,
-			alignment,
-			alongSizeMode,
-			acrossSizeMode
+			alignment
 		)
 	);
 
@@ -169,10 +112,7 @@ void LinearContainer::AddWidgetImpl
 	AddWidgetInternal(widget);
 
 	UpdateWidgetRules(widget);
-	UpdateWidgetSize(widget);
-	UpdateSizeConstraints();
-	UpdateAlongMaximizedWidgets();
-	InvalidatePlacement();
+	InvalidateLayoutConstraints();
 }
 
 void LinearContainer::RemoveWidget(Widget *widget)
@@ -188,9 +128,7 @@ void LinearContainer::RemoveWidget(Widget *widget)
 		mWidgetInfos.erase(widget);
 		RemoveWidgetInternal(widget);
 
-		UpdateSizeConstraints();
-		UpdateAlongMaximizedWidgets();
-		InvalidatePlacement();
+		InvalidateLayoutConstraints();
 	}
 }
 
@@ -226,39 +164,7 @@ void LinearContainer::SetIndexOfWidget(Widget *widget, size_t index)
 void LinearContainer::SetWidgetAlignment(Widget *widget, const Layout::Alignment &alignment)
 {
 	mWidgetInfos.at(widget).Alignment = alignment;
-	InvalidatePlacement();
-}
-
-typename LinearContainer::AlongSizeMode LinearContainer::GetWidgetAlongSizeMode(Widget *widget) const
-{
-	return mWidgetInfos.at(widget).AlongSizeMode;
-}
-
-void LinearContainer::SetWidgetAlongSizeMode(Widget *widget, AlongSizeMode alongSizeMode)
-{
-	if (!widget->GetIsAutoSized() && (alongSizeMode != AlongSizeMode::Manual))
-		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
-
-	mWidgetInfos.at(widget).AlongSizeMode = alongSizeMode;
-	UpdateWidgetRules(widget);
-	UpdateWidgetSize(widget);
-	UpdateAlongMaximizedWidgets();
-}
-
-typename LinearContainer::AcrossSizeMode LinearContainer::GetWidgetAcrossSizeMode(Widget *widget) const
-{
-	return mWidgetInfos.at(widget).AcrossSizeMode;
-}
-
-void LinearContainer::SetWidgetAcrossSizeMode(Widget *widget, AcrossSizeMode acrossSizeMode)
-{
-	if (!widget->GetIsAutoSized() && (acrossSizeMode != AcrossSizeMode::Manual))
-		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
-
-	mWidgetInfos.at(widget).AcrossSizeMode = acrossSizeMode;
-	UpdateWidgetRules(widget);
-	UpdateWidgetSize(widget);
-	UpdateAlongMaximizedWidgets();
+	InvalidateLayoutPlacements();
 }
 
 DirectionSpec LinearContainer::GetSpecifiedDirection() const
@@ -289,7 +195,7 @@ void LinearContainer::SetSpecifiedGravity(LinearGravitySpec gravity)
 	mGravitySpecified = gravity;
 	
 	// TODO: OnEffectiveGravityChanged
-	InvalidatePlacement();
+	InvalidateLayoutPlacements();
 }
 
 LinearGravity LinearContainer::GetEffectiveGravity() const
@@ -300,13 +206,7 @@ LinearGravity LinearContainer::GetEffectiveGravity() const
 void LinearContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	if (oldSize != newSize)
-	{
-		for (auto &&widgetInfoPair : mWidgetInfos)
-			UpdateWidgetSize(widgetInfoPair.first);
-
-		UpdateAlongMaximizedWidgets();
-		InvalidatePlacement();
-	}
+		InvalidateLayoutSizes();
 }
 
 void LinearContainer::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
@@ -318,49 +218,26 @@ void LinearContainer::HandleEffectiveStyleChanged(const Style &oldStyle, const S
 
 void LinearContainer::HandleArrangementBoxChanged(Widget *widget, const Box &oldBox, const Box &newBox)
 {
-	if (GetCompartment(widget)->GetGrabbed())
+	if (widget->GetIsBeingDragged())
 	{
-		// TODO: Update even if not grabbed.
-		if (oldBox.Size != newBox.Size)
-			UpdateAlongMaximizedWidgets();
+		if (oldBox != newBox)
+			InvalidateLayoutPlacements();
 	}
 	else
 		UpdateWidgetReleasedSize(widget, newBox.Size);
-
-	if (oldBox != newBox)
-		InvalidatePlacement();
-
-	/*
-	if (GetCompartment(widget)->GetGrabbed())
-	{
-		if (oldBox.Size != newBox.Size)
-			UpdateAlongMaximizedWidgets();
-
-		InvalidatePlacement();
-	}
-	else
-	{
-		UpdateWidgetReleasedSize(widget, newBox.Size);
-		InvalidatePlacement();
-	}
-	*/
 }
 
 void LinearContainer::HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints)
 {
-	UpdateSizeConstraints();
-
-	UpdateWidgetSize(widget);
-	UpdateAlongMaximizedWidgets();
+	InvalidateLayoutConstraints();
 }
 
-void LinearContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
+void LinearContainer::HandleArrangementSemiresolvedSizeChanged
+(
+	Widget *widget, const SizeSemiresolved &oldSemiresolvedSize, const SizeSemiresolved &newSemiresolvedSize
+)
 {
-	if (oldIsAutoSized && !newIsAutoSized)
-	{
-		SetWidgetAlongSizeMode(widget, AlongSizeMode::Manual);
-		SetWidgetAcrossSizeMode(widget, AcrossSizeMode::Manual);
-	}
+	InvalidateLayoutConstraints();
 }
 
 namespace
@@ -424,31 +301,136 @@ void LinearContainer::HandleWidgetReleased(Widget *widget)
 	}
 
 	UpdateWidgetReleasedSize(widget, GetArrangementSize(widget));
-	InvalidatePlacement();
+	InvalidateLayoutPlacements();
 }
 
-void LinearContainer::UpdateLayoutImpl()
+void LinearContainer::UpdateWidgetRules(Widget *widget)
 {
-	if (mPlacementInvalidated)
-		UpdatePlacement();
+	SetWidgetProgrammerMovable(widget, false);
+	SetWidgetUserMovable(widget, true);
 }
 
-void LinearContainer::InvalidatePlacement()
+void LinearContainer::InvalidateLayoutConstraints()
 {
-	mPlacementInvalidated = true;
-	InvalidateLayout();
+	if (mLayoutConstraintsValid)
+	{
+		mLayoutConstraintsValid = false;
+		mLayoutSizesValid = false;
+		mLayoutPlacementsValid = false;
+
+		UpdateLayoutConstraints();
+		mLayoutConstraintsValid = true;
+		UpdateLayoutSizes();
+		mLayoutSizesValid = true;
+		UpdateLayoutPlacements();
+		mLayoutPlacementsValid = true;
+	}
 }
 
-void LinearContainer::UpdatePlacement()
+void LinearContainer::InvalidateLayoutSizes()
+{
+	if (mLayoutSizesValid)
+	{
+		mLayoutSizesValid = false;
+		mLayoutPlacementsValid = false;
+
+		UpdateLayoutSizes();
+		mLayoutSizesValid = true;
+		UpdateLayoutPlacements();
+		mLayoutPlacementsValid = true;
+	}
+}
+
+void LinearContainer::InvalidateLayoutPlacements()
+{
+	if (mLayoutPlacementsValid)
+	{
+		mLayoutPlacementsValid = false;
+		UpdateLayoutPlacements();
+		mLayoutPlacementsValid = true;
+	}
+}
+
+void LinearContainer::UpdateLayoutConstraints()
+{
+	constexpr auto zeroLength = Length::from_value(0);
+	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
+
+	const auto alongAxis = GetEffectiveDirection().Axis;
+	const auto acrossAxis = alongAxis.GetComplimentaryAxis();
+	const auto depthAxis = Axis::Z;
+
+	mSizeAllocationAlong.Reset();
+	mSizeAllocationAcross.Reset();
+	mSizeAllocationDepth.Reset();
+
+	vec<Length, 3> sizeMinimum = { zeroLength, zeroLength, zeroLength };
+
+	for (const auto *widget : mWidgetsIndexed)
+	{
+		const auto widgetArrangementSizeSemiresolved = widget->GetSemiresolvedArrangementSize();
+		const auto widgetArrangementSizeMin = widget->GetMinimumResolvedArrangementSize();
+
+		mSizeAllocationAlong.Accumulate(alongAxis(widgetArrangementSizeSemiresolved));
+		mSizeAllocationAcross.Accumulate(acrossAxis(widgetArrangementSizeSemiresolved));
+		mSizeAllocationDepth.Accumulate(depthAxis(widgetArrangementSizeSemiresolved));
+
+		alongAxis(sizeMinimum) += alongAxis(widgetArrangementSizeMin);
+		acrossAxis(sizeMinimum) = max(acrossAxis(sizeMinimum), acrossAxis(widgetArrangementSizeMin));
+		depthAxis(sizeMinimum) = max(depthAxis(sizeMinimum), depthAxis(widgetArrangementSizeMin));
+	}
+
+	SetSizeConstraints
+	(
+		sizeMinimum,
+		sizeMinimum, // TODO: Is preferred different?
+		{ infLength, infLength, infLength }
+	);
+}
+
+void LinearContainer::UpdateLayoutSizes()
+{
+	const auto containerSize = GetSize();
+	vec<double, 3> containerRatios;
+
+	switch (GetEffectiveDirection().Axis)
+	{
+		case Axis::X:
+			X(containerRatios) = mSizeAllocationAlong.GetContainerRatio(X(containerSize));
+			Y(containerRatios) = mSizeAllocationAcross.GetContainerRatio(Y(containerSize));
+			break;
+		case Axis::Y:
+			X(containerRatios) = mSizeAllocationAcross.GetContainerRatio(X(containerSize));
+			Y(containerRatios) = mSizeAllocationAlong.GetContainerRatio(Y(containerSize));
+			break;
+		case Axis::Z:
+			throw logic_error("Z-direction Linear Containers not yet supported.");
+	}
+
+	Z(containerRatios) = mSizeAllocationDepth.GetContainerRatio(Z(containerSize));
+
+	for (auto *widget : mWidgetsIndexed)
+	{
+		const auto widgetArrangementSizeSemiresolved = widget->GetSemiresolvedArrangementSize();
+
+		SetArrangementSize
+		(
+			widget,
+			widgetArrangementSizeSemiresolved.Resolve(containerSize, containerRatios)
+		);
+	}
+}
+
+void LinearContainer::UpdateLayoutPlacements()
 {
 	constexpr auto zeroLength = Length::from_value(0);
 
-	// TODO: Same code for isAnyWidgetGrabbed and NOT isAnyWidgetGrabbed.
+	// TODO: Same code for isAnyWidgetDragged and NOT isAnyWidgetDragged.
 
 	const auto direction = GetEffectiveDirection();
 	const auto dir = direction.GetUnitVec();
 	multimap<Length, Widget*> widgetsByL;
-	bool isAnyWidgetGrabbed = false;
+	bool isAnyWidgetDragged = false;
 
 	// Generate ordered list of widgets based on Direction position, accumulate occupied along space, and check if any widget is grabbed.
 	Length occupiedLength = zeroLength;
@@ -457,9 +439,9 @@ void LinearContainer::UpdatePlacement()
 		widgetsByL.insert(make_pair(cwise_product_sum(dir, widget->GetPosition()), widget));
 		occupiedLength += abs(cwise_product_sum(dir, GetArrangementSize(widget)));
 
-		// Update isAnyWidgetGrabbed.
-		if (!isAnyWidgetGrabbed && GetCompartment(widget)->GetGrabbed())
-			isAnyWidgetGrabbed = true;
+		// Update isAnyWidgetDragged.
+		if (!isAnyWidgetDragged && widget->GetIsBeingDragged())
+			isAnyWidgetDragged = true;
 	}
 
 	const auto &containerSizeHalf = GetSize()/2;
@@ -470,7 +452,7 @@ void LinearContainer::UpdatePlacement()
 	// Calculate unoffset position of starting point.
 	vec<Length, 3> xyz = cwise_product(gravityVec, containerSizeHalf) - (gravityVec + dir) * occupiedLength/2;
 
-	if (isAnyWidgetGrabbed)
+	if (isAnyWidgetDragged)
 	{
 		Widget *widgetPrevious = nullptr;
 
@@ -491,7 +473,7 @@ void LinearContainer::UpdatePlacement()
 			auto oz = Length::from_value(0);
 
 			// Calculate position offset if previous widget is grabbed.
-			if (widgetPrevious && GetCompartment(widgetPrevious)->GetGrabbed())
+			if (widgetPrevious && widgetPrevious->GetIsBeingDragged())
 			{
 				const auto &wpPos = widgetPrevious->GetPosition();
 				const auto wpArSizeHalf = GetArrangementSize(widgetPrevious)/2;
@@ -503,7 +485,7 @@ void LinearContainer::UpdatePlacement()
 			}
 
 			// Calculate position offset if next widget is grabbed.
-			if (widgetNext && GetCompartment(widgetNext)->GetGrabbed())
+			if (widgetNext && widgetNext->GetIsBeingDragged())
 			{
 				const auto &wnPos = widgetNext->GetPosition();
 				const auto wnArSizeHalf = GetArrangementSize(widgetNext)/2;
@@ -515,7 +497,7 @@ void LinearContainer::UpdatePlacement()
 			}
 
 			// Apply position offset if current widget is NOT grabbed.
-			if (!GetCompartment(widget)->GetGrabbed())
+			if (!widget->GetIsBeingDragged())
 			{
 				vec<double, 3> alignment = mWidgetInfos.at(widget).Alignment.GetXYZ(GetEffectiveFlow());
 				alignment = cwise_product(alignment, vec<double, 3>{1 - abs(X(dir)), 1 - abs(Y(dir)), 1 - abs(Z(dir))});
@@ -548,14 +530,11 @@ void LinearContainer::UpdatePlacement()
 			const auto xyzAligned = xyz + cwise_product(alignment, containerSizeHalf - widgetArSizeHalf);
 
 			Box box = Box(Pose(xyzAligned), GetArrangementSize(widget));
-			// TODO: We don't need to ConstrictDimensions like in FreeformContainer, right?
 			SetArrangementPose(widget, box.Pose);
 
 			xyz += cwise_product(dir, widgetArSizeHalf);
 		}
 	}
-
-	mPlacementInvalidated = false;
 }
 
 void LinearContainer::OnEffectiveDirectionChanged(Direction oldDirection, Direction newDirection)
@@ -577,403 +556,17 @@ void LinearContainer::UpdateEffectiveDirection()
 			break;
 	}
 	
-	for (auto &&widgetInfoPair : mWidgetInfos)
-		UpdateWidgetSize(widgetInfoPair.first);
-
-	UpdateSizeConstraints();
-	UpdateAlongMaximizedWidgets();
-	InvalidatePlacement();
+	InvalidateLayoutConstraints();
 }
 
 void LinearContainer::UpdateWidgetReleasedSize(Widget *widget, const Size &widgetSize)
 {
+	// TODO: Overhaul widget resizing.
+
 	auto &widgetInfo = mWidgetInfos.at(widget);
 
 	if (widgetSize != widgetInfo.ReleasedSize)
 	{
-		const vec<double, 3> alongVec = GetEffectiveDirection().Axis.GetComplimentaryAxis().GetPositiveUnitVec();
-		const auto acrossVec = vec<double, 3>{ 1, 1, 1 } - alongVec;
-
-		const auto widgetSizeDelta = widgetSize - widgetInfo.ReleasedSize;
 		widgetInfo.ReleasedSize = widgetSize;
-
-		if
-		(
-			((cwise_product(alongVec, widgetSizeDelta) != zero_vec<Length, 3>()) and (widgetInfo.AlongSizeMode != AlongSizeMode::Max)) and
-			((cwise_product(acrossVec, widgetSizeDelta) != zero_vec<Length, 3>()) and (widgetInfo.AcrossSizeMode != AcrossSizeMode::Max))
-		)
-			UpdateSizeConstraints();
-
-		if (cwise_product(alongVec, widgetSizeDelta) != zero_vec<Length, 3>())
-		{
-			UpdateAlongMaximizedWidgets();
-			InvalidatePlacement();
-		}
 	}
-}
-
-void LinearContainer::UpdateAlongMaximizedWidgets()
-{
-	const auto alongAxis = GetEffectiveDirection().Axis;
-
-	auto freeSpace = alongAxis(GetSize());
-	vector<Widget*> autoMaximizedWidgets;
-	vector<Widget*> manualMaximizedWidgets;
-
-	// Calculate total free space for auto Maximized widgets and collect list of auto and manual Maximized widgets.
-	for (auto &&widgetInfoPair : mWidgetInfos)
-	{
-		const auto &widget = widgetInfoPair.first;
-		const auto &widgetInfo = widgetInfoPair.second;
-
-		switch (widgetInfo.AlongSizeMode)
-		{
-			case AlongSizeMode::Preferred:
-			case AlongSizeMode::Manual:
-			{
-				const auto &widgetSize = GetArrangementSize(widget);
-				freeSpace -= alongAxis(widgetSize);
-			}
-				break;
-			case AlongSizeMode::Max:
-				autoMaximizedWidgets.push_back(widget);
-				break;
-			case AlongSizeMode::MaximizedManual:
-			{
-				const auto &widgetSize = GetArrangementSize(widget);
-				freeSpace -= alongAxis(widgetSize);
-
-				manualMaximizedWidgets.push_back(widget);
-			}
-				break;
-		}
-	}
-
-	// Resize auto maximized widgets.
-	{
-		Length dividedFreeSpace;
-
-		// Calculate the free space for each auto Maximized widget.
-		bool removedAutoMaximizedWidget = true;
-		while (removedAutoMaximizedWidget)
-		{
-			dividedFreeSpace = freeSpace/autoMaximizedWidgets.size();
-			removedAutoMaximizedWidget = false;
-
-			for (auto itr = autoMaximizedWidgets.begin(); itr != autoMaximizedWidgets.end(); ++itr)
-			{
-				const auto widget = *itr;
-				auto &widgetInfo = mWidgetInfos.at(widget);
-
-				const auto &widgetMaxSize = GetMaximumArrangementSize(widget);
-				const auto &widgetPrfSize = GetPreferredArrangementSize(widget);
-				const auto widgetMaxSpace = alongAxis(widgetMaxSize);
-				const auto widgetPrfSpace = alongAxis(widgetPrfSize);
-
-				if (widgetMaxSpace < dividedFreeSpace)
-				{
-					// Go ahead and handle and remove the widget that would otherwise max out.
-
-					alongAxis(widgetInfo.ReleasedSize) =
-						widgetMaxSpace;
-					freeSpace -= widgetMaxSpace;
-
-					autoMaximizedWidgets.erase(itr);
-					removedAutoMaximizedWidget = true;
-					break;
-				}
-				else if (dividedFreeSpace < widgetPrfSpace)
-				{
-					// Go ahead and handle and remove the widget that would otherwise min out.
-
-					alongAxis(widgetInfo.ReleasedSize) =
-						widgetPrfSpace;
-					freeSpace -= widgetPrfSpace;
-
-					autoMaximizedWidgets.erase(itr);
-					removedAutoMaximizedWidget = true;
-					break;
-				}
-			}
-		}
-
-		// Set the size of each remaining auto Maximized widget.
-		for (auto itr = autoMaximizedWidgets.begin(); itr != autoMaximizedWidgets.end(); ++itr)
-		{
-			const auto &widget = *itr;
-			auto &widgetInfo = mWidgetInfos.at(widget);
-
-			alongAxis(widgetInfo.ReleasedSize) =
-				dividedFreeSpace;
-			freeSpace -= dividedFreeSpace;
-		}
-	}
-
-	// Resize manual maximized widgets.
-	{
-		Length dividedManMaxAdjustment;
-
-		// Calculate the adjustment needed for each manual Maximized widget.
-		bool removedManualMaximizedWidget = true;
-		while (removedManualMaximizedWidget)
-		{
-			dividedManMaxAdjustment = freeSpace/manualMaximizedWidgets.size();
-			removedManualMaximizedWidget = false;
-
-			for (auto itr = manualMaximizedWidgets.begin(); itr != manualMaximizedWidgets.end(); ++itr)
-			{
-				const auto widget = *itr;
-				auto &widgetInfo = mWidgetInfos.at(widget);
-
-				const auto &widgetSize = GetArrangementSize(widget);
-				const auto widgetTargetSpace =
-					alongAxis(widgetSize) +
-					dividedManMaxAdjustment;
-
-				const auto &widgetMaxSize = GetMaximumArrangementSize(widget);
-				const auto &widgetPrfSize = GetPreferredArrangementSize(widget);
-				const auto widgetMaxSpace = alongAxis(widgetMaxSize);
-				const auto widgetPrfSpace = alongAxis(widgetPrfSize);
-
-				if (GetCompartment(widget)->GetGrabbed())
-				{
-					// Remove the grabbed widget.
-
-					manualMaximizedWidgets.erase(itr);
-					removedManualMaximizedWidget = true;
-					break;
-				}
-				else if (widgetMaxSpace < widgetTargetSpace)
-				{
-					// Go ahead and handle and remove the widget that would otherwise max out.
-
-					alongAxis(widgetInfo.ReleasedSize) =
-						widgetMaxSpace;
-					freeSpace -= widgetMaxSpace;
-
-					manualMaximizedWidgets.erase(itr);
-					removedManualMaximizedWidget = true;
-					break;
-				}
-				else if (widgetTargetSpace < widgetPrfSpace)
-				{
-					// Go ahead and handle and remove the widget that would otherwise min out.
-
-					alongAxis(widgetInfo.ReleasedSize) =
-						widgetPrfSpace;
-					freeSpace -= widgetPrfSpace;
-
-					manualMaximizedWidgets.erase(itr);
-					removedManualMaximizedWidget = true;
-					break;
-				}
-			}
-		}
-
-		// Set the size of each remaining manual maximized widget.
-		for (auto itr = manualMaximizedWidgets.begin(); itr != manualMaximizedWidgets.end(); ++itr)
-		{
-			const auto &widget = *itr;
-			auto &widgetInfo = mWidgetInfos.at(widget);
-
-			const auto &widgetSize = GetArrangementSize(widget);
-			const auto widgetTargetSpace =
-				alongAxis(widgetSize) +
-				dividedManMaxAdjustment;
-
-			alongAxis(widgetInfo.ReleasedSize) =
-				widgetTargetSpace;
-			freeSpace -= widgetTargetSpace;
-		}
-	}
-
-	// Apply new sizes.
-	for (auto &&widgetInfoPair : mWidgetInfos)
-	{
-		const auto &widget = widgetInfoPair.first;
-		const auto &widgetInfo = widgetInfoPair.second;
-
-		switch (widgetInfo.AlongSizeMode)
-		{
-			case AlongSizeMode::Preferred:
-			case AlongSizeMode::Manual:
-				break;
-			case AlongSizeMode::Max:
-			case AlongSizeMode::MaximizedManual:
-				if (!GetCompartment(widget)->GetGrabbed())
-					SetArrangementSize(widget, widgetInfo.ReleasedSize);
-				break;
-		}
-	}
-}
-
-void LinearContainer::UpdateSizeConstraints()
-{
-	constexpr double inf = numeric_limits<double>::infinity();
-
-	const auto alongAxis = GetEffectiveDirection().Axis;
-	const auto alongVec = alongAxis.GetPositiveUnitVec();
-	const auto acrossVec = vec<double, 3>{ 1, 1, 1 } - alongVec;
-
-	SizeConstraints sizeConstraints;
-	sizeConstraints.Minimum = vec<double, 3>{ 0, 0, 0 } * si::meters;
-	sizeConstraints.Preferred = vec<double, 3>{ 0, 0, 0 } * si::meters;
-	sizeConstraints.Maximum = vec<double, 3>{ inf, inf, inf } * si::meters;
-
-	for (auto &&widgetInfoPair : mWidgetInfos)
-	{
-		const auto &widget = widgetInfoPair.first;
-		const auto &widgetInfo = widgetInfoPair.second;
-
-		vec<Length, 3> widgetMinPrfSize { 0 * si::meters, 0 * si::meters, 0 * si::meters };
-
-		// Calculate widget "preferred" size.
-
-		switch (widgetInfo.AcrossSizeMode)
-		{
-			case AcrossSizeMode::Preferred:
-			case AcrossSizeMode::Max:
-				widgetMinPrfSize += cwise_product(acrossVec, GetPreferredArrangementSize(widget));
-				break;
-			case AcrossSizeMode::Manual:
-				widgetMinPrfSize += cwise_product(acrossVec, GetArrangementSize(widget));
-				break;
-		}
-
-		switch (widgetInfo.AlongSizeMode)
-		{
-			case AlongSizeMode::Preferred:
-			case AlongSizeMode::Max:
-			case AlongSizeMode::MaximizedManual:
-				widgetMinPrfSize += cwise_product(alongVec, GetPreferredArrangementSize(widget));
-				break;
-			case AlongSizeMode::Manual:
-				widgetMinPrfSize += cwise_product(alongVec, GetArrangementSize(widget));
-				break;
-		}
-
-		// Accumulate size specs.
-		switch (alongAxis)
-		{
-			case Axis::X:
-				X(sizeConstraints.Minimum) += X(widgetMinPrfSize);
-				Y(sizeConstraints.Minimum) = max(Y(sizeConstraints.Minimum), Y(widgetMinPrfSize));
-				Z(sizeConstraints.Minimum) = max(Z(sizeConstraints.Minimum), Z(widgetMinPrfSize));
-				X(sizeConstraints.Preferred) += X(widgetMinPrfSize);
-				Y(sizeConstraints.Preferred) = max(Y(sizeConstraints.Preferred), Y(widgetMinPrfSize));
-				Z(sizeConstraints.Preferred) = max(Z(sizeConstraints.Preferred), Z(widgetMinPrfSize));
-				break;
-			case Axis::Y:
-				X(sizeConstraints.Minimum) = max(X(sizeConstraints.Minimum), X(widgetMinPrfSize));
-				Y(sizeConstraints.Minimum) += Y(widgetMinPrfSize);
-				Z(sizeConstraints.Minimum) = max(Z(sizeConstraints.Minimum), Z(widgetMinPrfSize));
-				X(sizeConstraints.Preferred) = max(X(sizeConstraints.Preferred), X(widgetMinPrfSize));
-				Y(sizeConstraints.Preferred) += Y(widgetMinPrfSize);
-				Z(sizeConstraints.Preferred) = max(Z(sizeConstraints.Preferred), Z(widgetMinPrfSize));
-				break;
-			case Axis::Z:
-				X(sizeConstraints.Minimum) = max(X(sizeConstraints.Minimum), X(widgetMinPrfSize));
-				Y(sizeConstraints.Minimum) = max(Y(sizeConstraints.Minimum), Y(widgetMinPrfSize));
-				Z(sizeConstraints.Minimum) += Z(widgetMinPrfSize);
-				X(sizeConstraints.Preferred) = max(X(sizeConstraints.Preferred), X(widgetMinPrfSize));
-				Y(sizeConstraints.Preferred) = max(Y(sizeConstraints.Preferred), Y(widgetMinPrfSize));
-				Z(sizeConstraints.Preferred) += Z(widgetMinPrfSize);
-				break;
-		}
-	}
-
-	SetSizeConstraints(sizeConstraints);
-}
-
-void LinearContainer::UpdateWidgetRules(Widget *widget)
-{
-	const auto &widgetInfo = mWidgetInfos.at(widget);
-
-	SetWidgetProgrammerMovable(widget, false);
-	SetWidgetUserMovable(widget, true);
-
-	vec<bool, 3> resizableDimensions { false, false, false };
-	const auto alongMask = GetEffectiveDirection().Axis.GetMaskVec();
-	const auto acrossMask = cwise_not(alongMask);
-
-	switch (widgetInfo.AcrossSizeMode)
-	{
-		case AcrossSizeMode::Preferred:
-		case AcrossSizeMode::Max:
-			break;
-		case AcrossSizeMode::Manual:
-			resizableDimensions = cwise_or(resizableDimensions, acrossMask);
-			break;
-	}
-
-	switch (widgetInfo.AlongSizeMode)
-	{
-		case AlongSizeMode::Preferred:
-		case AlongSizeMode::Max:
-			break;
-		case AlongSizeMode::MaximizedManual:
-		case AlongSizeMode::Manual:
-			resizableDimensions = cwise_or(resizableDimensions, alongMask);
-			break;
-	}
-
-	SetWidgetProgrammerResizableDimensions(widget, resizableDimensions);
-	SetWidgetUserResizableDimensions(widget, resizableDimensions);
-}
-
-void LinearContainer::UpdateWidgetSize(Widget *widget)
-{
-	auto &widgetInfo = mWidgetInfos.at(widget);
-
-	vec<Length, 3> widgetSize { 0 * si::meters, 0 * si::meters, 0 * si::meters };
-
-	const auto alongAxis = GetEffectiveDirection().Axis;
-	const auto alongFactor = alongAxis.GetPositiveUnitVec();
-	
-	// HACK: Z/Tertiary should have a separate AcrossSizeMode field, until then, we hardcode it as same as preferred.
-	//const auto acrossFactor = vec<double, 3>{ 1, 1, 1 } - alongFactor;
-	const auto acrossFactor = vec<double, 3>{ 1, 1, 0 } - XY0(alongFactor);
-
-	switch (widgetInfo.AcrossSizeMode)
-	{
-		case AcrossSizeMode::Preferred:
-			widgetSize += cwise_product(acrossFactor, GetPreferredArrangementSize(widget));
-			break;
-		case AcrossSizeMode::Max:
-			widgetSize += cwise_product(acrossFactor, GetSize());
-			break;
-		case AcrossSizeMode::Manual:
-			// TODO: Constrict Manual Size Mode Widgets too?
-			widgetSize += cwise_product(acrossFactor, GetArrangementSize(widget));
-			break;
-	}
-	
-	// HACK: Z/Tertiary should have a separate AcrossSizeMode field, until then, we hardcode it as same as preferred.
-	if (alongAxis != Axis::Z)
-		widgetSize += _00Z(GetPreferredArrangementSize(widget));
-
-	switch (widgetInfo.AlongSizeMode)
-	{
-		case AlongSizeMode::Preferred:
-			widgetSize += cwise_product(alongFactor, GetPreferredArrangementSize(widget));
-			break;
-		case AlongSizeMode::Max:
-		{
-			const auto prfSize = alongAxis(GetPreferredArrangementSize(widget));
-			const auto curSize = alongAxis(GetArrangementSize(widget));
-
-			// Hopefully, UpdateAlongMaximizedWidgets will be called else where.
-			widgetSize += max(prfSize, curSize) * alongFactor;
-			break;
-		}
-		case AlongSizeMode::MaximizedManual:
-			widgetSize += cwise_product(alongFactor, GetArrangementSize(widget));
-			break;
-		case AlongSizeMode::Manual:
-			// TODO: Constrict Manual Size Mode Widgets too??
-			widgetSize += cwise_product(alongFactor, GetArrangementSize(widget));
-			break;
-	}
-
-	SetArrangementSize(widget, widgetSize);
 }

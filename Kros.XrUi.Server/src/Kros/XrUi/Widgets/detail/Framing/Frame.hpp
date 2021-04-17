@@ -9,24 +9,24 @@
 #include "Edge.hpp"
 #include "Face.hpp"
 
-#include "Kros/XrUi/Entity.hpp"
+#include "Kros/XrUi/StylableEntity.hpp"
+
+namespace Kros::XrUi::Widgets
+{
+	class Compartment;
+}
 
 namespace Kros::XrUi::Widgets::detail::Framing
 {
 	class Frame :
-		public Entity
+		public StylableEntity
 	{
+		friend Compartment;
+
 		public:
 			Frame();
 
 			void SetInnerSize(boost::qvm::vec<Geometry::Length, 3> innerSize);
-			boost::qvm::vec<Geometry::Length, 3> GetSizeDelta();
-            
-			template <typename F>
-			boost::signals2::connection AddSizeDeltaChangedHandler(F &&func)
-			{ return mSizeDeltaChanged.connect(std::forward<F>(func)); }
-			
-			void SetSpecifiedStyle(const Styling::StyleSpec &style);
 			
 			void SetIsHighlighted(bool isHighlighted);
 			std::optional<boost::qvm::vec<bool, 3>> GetCornerInfo(Entity *corner) const;
@@ -41,16 +41,6 @@ namespace Kros::XrUi::Widgets::detail::Framing
 		private:
 			boost::qvm::vec<Geometry::Length, 3> mInnerSize;
 			
-			boost::signals2::signal
-			<
-				void
-				(
-					//const boost::qvm::vec<Geometry::Length, 3> &oldSizeDelta,
-					const boost::qvm::vec<Geometry::Length, 3> & newSizeDelta
-				)
-			>
-			mSizeDeltaChanged;
-            
 			std::unique_ptr<Corner>
 				mCornerX0Y0Z0, mCornerX0Y0Z1, mCornerX0Y1Z0, mCornerX0Y1Z1,
 				mCornerX1Y0Z0, mCornerX1Y0Z1, mCornerX1Y1Z0, mCornerX1Y1Z1;
@@ -69,6 +59,9 @@ namespace Kros::XrUi::Widgets::detail::Framing
 			boost::signals2::signal<void(bool oldFenceIsTouched, bool newFenceIsTouched)> mFenceIsTouchedChanged;
 			size_t mFenceTouchCount;
 
+			boost::signals2::scoped_connection mStyleEffectiveChangedConnection;
+
+			void HandleEffectiveStyleChanged(const Styling::Style &oldEffectiveStyle, const Styling::Style &newEffectiveStyle);
 			virtual void HandleThemeChanged() override;
 			void HandlePieceIsTouchedChanged(bool oldPieceIsTouched, bool newPieceIsTouched);
 

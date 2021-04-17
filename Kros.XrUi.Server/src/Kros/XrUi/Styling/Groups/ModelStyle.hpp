@@ -67,6 +67,9 @@ namespace Kros::XrUi::Styling
 
 	struct ModelStyleSpec
 	{
+		static const ModelStyleSpec Unspecified;
+		static const ModelStyleSpec Inherit;
+
 		MaterialSpec Material;
 		MaterialSpec BackgroundMaterial;
 		MaterialSpec AccentMaterial;

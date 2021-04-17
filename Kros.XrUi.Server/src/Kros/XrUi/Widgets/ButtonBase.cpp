@@ -39,7 +39,15 @@ ButtonBase::ButtonBase() :
 	mFaceWidgetContainer(AddChildUnowned(make_unique<FilledContainer>("Face Widget Container"))),
 	mFaceWidget(nullptr)
 {
-	double tauDiv4 = acos(0.0);
+	mBlock->SetSpecifiedStyle
+	(
+		StyleBlock
+		{
+			ModelStyleSpec::Inherit
+		}
+	);
+
+	const double tauDiv4 = acos(0.0);
 
 	mPlaneTop->SetOrientation(rotx_quat(tauDiv4));
 	mPlaneLeft->SetOrientation(roty_quat(tauDiv4));
@@ -126,14 +134,6 @@ void ButtonBase::SetFaceWidget(unique_ptr<Widget> faceWidget)
 
 void ButtonBase::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
-	mBlock->SetSpecifiedStyle
-	(
-		StyleBlock
-		{
-			newStyle.Model
-		}
-	);
-
 	const auto &newButtonStyle = newStyle.Buttons;
 
 	bool zChanged = false;
@@ -224,7 +224,7 @@ void ButtonBase::UpdateFaceWidgetPose()
 
 void ButtonBase::UpdateFaceWidgetSize()
 {
-	mFaceWidgetContainer->SetSize(XY0(mBlock->GetSize()) + _00Z(mFaceWidgetContainer->GetPreferredSize()));
+	mFaceWidgetContainer->SetSpecifiedSize(XY0(mBlock->GetSize()) + _00Z(mFaceWidgetContainer->GetPreferredSize()));
 }
 
 void ButtonBase::UpdateParts(bool cancelPush)

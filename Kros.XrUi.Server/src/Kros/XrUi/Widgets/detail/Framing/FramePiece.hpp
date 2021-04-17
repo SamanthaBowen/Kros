@@ -1,13 +1,17 @@
-#include "Kros/XrUi/Widgets/Widget.hpp"
+#include "Kros/XrUi/UiElement.hpp"
 
 #ifndef Kros_XrUi_Widgets_detail_Framing_FramePiece_hpp
 #define Kros_XrUi_Widgets_detail_Framing_FramePiece_hpp
 
 namespace Kros::XrUi::Widgets::detail::Framing
 {
+	class Frame;
+
 	class FramePiece :
-		public Widget
+		public UiElement
 	{
+		friend Frame;
+
 		public:
 			enum class Mode
 			{

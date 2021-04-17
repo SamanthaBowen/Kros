@@ -5,7 +5,6 @@
 
 #include "BoxingStyle.hpp"
 #include "../BoxThicknessSpec.hpp"
-#include "../BoxFrameVisibilitySpec.hpp"
 #include "../MaterialSpec.hpp"
 
 namespace Kros::XrUi::Styling
@@ -15,15 +14,15 @@ namespace Kros::XrUi::Styling
 
 	struct BoxingStyleSpec
 	{
-		BoxThicknessSpec Margin;
-		BoxThicknessSpec Padding;
+		static const BoxingStyleSpec Unspecified;
+		static const BoxingStyleSpec Inherit;
+
 		MaterialSpec FrameMaterial;
-		BoxFrameVisibilitySpec FrameIsVisible;
 		// TODO: other Frame stuff
 		
-		BoxingStyleSpec() = default;
-		BoxingStyleSpec(BoxThicknessSpec margin, BoxThicknessSpec padding);
-		BoxingStyleSpec(BoxThicknessSpec margin, BoxThicknessSpec padding, MaterialSpec frameMaterial, BoxFrameVisibilitySpec frameIsVisible);
+		constexpr BoxingStyleSpec();
+		constexpr BoxingStyleSpec(MaterialSpecOption frameMaterial);
+		BoxingStyleSpec(MaterialSpec frameMaterial);
 		BoxingStyleSpec(const BoxingStyle &other);
 		BoxingStyleSpec(BoxingStyle &&other);
 		
@@ -48,42 +47,39 @@ namespace Kros::XrUi::Styling
 		) const;
 	};
 
-	inline BoxingStyleSpec::BoxingStyleSpec(BoxThicknessSpec margin, BoxThicknessSpec padding) :
-		Margin(margin),
-		Padding(padding)
+	inline constexpr BoxingStyleSpec::BoxingStyleSpec()
 	{
 	}
 
-	inline BoxingStyleSpec::BoxingStyleSpec(BoxThicknessSpec margin, BoxThicknessSpec padding, MaterialSpec frameMaterial, BoxFrameVisibilitySpec frameIsVisible) :
-		Margin(margin),
-		Padding(padding),
-		FrameMaterial(frameMaterial),
-		FrameIsVisible(frameIsVisible)
+	inline constexpr BoxingStyleSpec::BoxingStyleSpec(MaterialSpecOption frameMaterial) :
+		FrameMaterial(frameMaterial)
+	{
+	}
+
+	inline BoxingStyleSpec::BoxingStyleSpec(MaterialSpec frameMaterial) :
+		FrameMaterial(frameMaterial)
 	{
 	}
 
 	inline BoxingStyleSpec::BoxingStyleSpec(const BoxingStyle &other) :
-		Margin(other.Margin),
-		Padding(other.Padding),
-		FrameMaterial(other.FrameMaterial),
-		FrameIsVisible(other.FrameIsVisible)
+		FrameMaterial(other.FrameMaterial)
 	{
 	}
 
 	inline BoxingStyleSpec::BoxingStyleSpec(BoxingStyle &&other) :
-		Margin(std::move(other.Margin)),
-		Padding(std::move(other.Padding)),
-		FrameMaterial(std::move(other.FrameMaterial)),
-		FrameIsVisible(std::move(other.FrameIsVisible))
+		FrameMaterial(std::move(other.FrameMaterial))
 	{
 	}
+
+	inline const BoxingStyleSpec BoxingStyleSpec::Unspecified {};
+	inline const BoxingStyleSpec BoxingStyleSpec::Inherit { MaterialSpec::Inherit };
 
 	inline BoxingStyleSpec::operator BoxingStyle() const
 	{
 		return
 			BoxingStyle
 			{
-				Geometry::BoxThickness(Margin), Geometry::BoxThickness(Padding), (const Material &)(FrameMaterial), bool(FrameIsVisible)
+				(const Material &)(FrameMaterial)
 			};
 	}
 
@@ -91,8 +87,6 @@ namespace Kros::XrUi::Styling
 	inline bool BoxingStyleSpec::operator ==(const BoxingStyleSpec &rhs) const
 	{
 		return
-			(Margin == rhs.Margin) and
-			(Padding == rhs.Padding) and
 			(FrameMaterial == rhs.FrameMaterial) and
 			(FrameIsVisible == rhs.FrameIsVisible)
 	}
@@ -100,8 +94,6 @@ namespace Kros::XrUi::Styling
 	inline bool BoxingStyleSpec::operator !=(const BoxingStyleSpec &rhs) const
 	{
 		return
-			(Margin != rhs.Margin) or
-			(Padding != rhs.Padding) or
 			(FrameMaterial != rhs.FrameMaterial) or
 			(FrameIsVisible != rhs.FrameIsVisible)
 	}
@@ -110,28 +102,19 @@ namespace Kros::XrUi::Styling
 	inline bool BoxingStyleSpec::GetIsDefault() const
 	{
 		return
-			(Margin == BoxThicknessSpec::Unspecified) and
-			(Padding == BoxThicknessSpec::Unspecified) and
-			(FrameMaterial == MaterialSpec::Unspecified) and
-			(FrameIsVisible == BoxFrameVisibilitySpec::Unspecified);
+			(FrameMaterial == MaterialSpec::Unspecified);
 	}
 
 	inline bool BoxingStyleSpec::GetIsFullySpecified() const
 	{
 		return
-			Margin.GetIsFullySpecified() and
-			Padding.GetIsFullySpecified() and
-			FrameMaterial.GetIsFullySpecified() and
-			FrameIsVisible.GetIsFullySpecified();
+			FrameMaterial.GetIsFullySpecified();
 	}
 
 	inline bool BoxingStyleSpec::GetIsFullySpecified(const ColorStyleSpec &colors, const ModelStyleSpec &model, const FlowStyleSpec &flows) const
 	{
 		return
-			Margin.GetIsFullySpecified(flows) and
-			Padding.GetIsFullySpecified(flows) and
-			FrameMaterial.GetIsFullySpecified(colors, model) and
-			FrameIsVisible.GetIsFullySpecified();
+			FrameMaterial.GetIsFullySpecified(colors, model);
 	}
 
 	inline BoxingStyleSpec BoxingStyleSpec::Cascade(const BoxingStyleSpec &upper) const
@@ -139,10 +122,7 @@ namespace Kros::XrUi::Styling
 		return
 			BoxingStyleSpec
 			{
-				Margin.Cascade(upper.Margin),
-				Padding.Cascade(upper.Padding),
-				FrameMaterial.Cascade(upper.FrameMaterial),
-				FrameIsVisible.Cascade(upper.FrameIsVisible)
+				FrameMaterial.Cascade(upper.FrameMaterial)
 			};
 	}
 
@@ -157,10 +137,7 @@ namespace Kros::XrUi::Styling
 		return
 			BoxingStyle
 			{
-				Margin.Compute(flow, parent ? parent->get().Margin : std::optional<Geometry::BoxThickness>(std::nullopt)),
-				Padding.Compute(flow, parent ? parent->get().Padding : std::optional<Geometry::BoxThickness>(std::nullopt)),
-				FrameMaterial.Compute(colors, model, parent ? (const Material &)(parent->get().FrameMaterial) : std::optional<std::reference_wrapper<const Material>>(std::nullopt)),
-				FrameIsVisible.Compute(parent ? parent->get().FrameIsVisible : std::optional<bool>(std::nullopt))
+				FrameMaterial.Compute(colors, model, parent ? (const Material &)(parent->get().FrameMaterial) : std::optional<std::reference_wrapper<const Material>>(std::nullopt))
 			};
 	}
 }

@@ -22,6 +22,7 @@ namespace Kros::XrUi::Styling
 			StyleSpec(StyleTag tag);
 			StyleSpec(const StyleBlock &block);
 			StyleSpec(std::initializer_list<StyleTag> tags, const StyleBlock &block);
+			StyleSpec(const std::unordered_set<StyleTag> &tags, const StyleBlock &block);
 			~StyleSpec() = default;
 			
 			/* TODO: 

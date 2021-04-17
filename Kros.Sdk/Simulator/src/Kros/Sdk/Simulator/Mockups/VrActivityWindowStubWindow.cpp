@@ -27,8 +27,7 @@ VrActivityWindowStubWindow::VrActivityWindowStubWindow(ActivityWindow *activityW
 					bind(&ActivityWindow::GetTitle, mActivityWindow), nullptr,
 					[this] (auto &&handler) { return mActivityWindow->AddTitleChangedHandler(handler); }
 				)
-			),
-			LinearContainer::AlongSizeMode::Max
+			)
 		)
 	),
 	mWindowIsFullspaceSource
@@ -98,6 +97,8 @@ VrActivityWindowStubWindow::VrActivityWindowStubWindow(ActivityWindow *activityW
 		)
 	)
 {
+	mTitleContainer->SetSpecifiedStyle({ LayoutStyleSpec { LogicalSizeSpec { SizeLengthContainerRatio(1), SizeLengthSpecOption::Unspecified } } });
+
 	GetTitleSection()->SetInnerWidget(mTitleContainer.get());
 
 	mColorChangedConnection = mActivityWindow->AddAccentColorChangedHandler([this](const auto &o, const auto &n) { SetAccentColor(n); });

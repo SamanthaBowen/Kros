@@ -1,11 +1,14 @@
 #ifndef Kros_XrUi_Styling_StyleBlock_hpp
 #define Kros_XrUi_Styling_StyleBlock_hpp
 
+#include <Kros/Utils/arbitrary_args.hpp>
+
 #include "Style.hpp"
 #include "Groups/BoxingStyleSpec.hpp"
 #include "Groups/ButtonStyleSpec.hpp"
 #include "Groups/ColorStyleSpec.hpp"
 #include "Groups/FlowStyleSpec.hpp"
+#include "Groups/LayoutStyleSpec.hpp"
 
 namespace Kros::XrUi::Styling
 {
@@ -15,16 +18,20 @@ namespace Kros::XrUi::Styling
 		ColorStyleSpec Colors;
 		ModelStyleSpec Model;
 		FlowStyleSpec Flows;
-		BoxingStyleSpec Boxing;
+		LayoutStyleSpec Layout;
+		BoxingStyleSpec Boxing; // TODO: Merge Boxing into Layout?
 		TextStyleSpec Texts;
 		ButtonStyleSpec Buttons;
 
 		StyleBlock();
 		StyleBlock(const ColorStyleSpec &colors);
 		StyleBlock(const ModelStyleSpec &model);
+		StyleBlock(const LayoutStyleSpec &layout);
 		StyleBlock(const BoxingStyleSpec &boxing);
 		StyleBlock(const TextStyleSpec &texts);
 		StyleBlock(const ButtonStyleSpec &buttons);
+
+		// TODO: Use a single template constructor to avoid having so many of these constructors.
 
 		StyleBlock
 		(
@@ -42,6 +49,18 @@ namespace Kros::XrUi::Styling
 		(
 			const ColorStyleSpec &colors,
 			const TextStyleSpec &texts
+		);
+
+		StyleBlock
+		(
+			const LayoutStyleSpec &layout,
+			const BoxingStyleSpec &boxing
+		);
+
+		StyleBlock
+		(
+			const LayoutStyleSpec &layout,
+			const TextStyleSpec &boxing
 		);
 
 		StyleBlock
@@ -70,10 +89,14 @@ namespace Kros::XrUi::Styling
 			const ColorStyleSpec &colors,
 			const ModelStyleSpec &model,
 			const FlowStyleSpec &flows,
+			const LayoutStyleSpec &layout,
 			const BoxingStyleSpec &boxing,
 			const TextStyleSpec &texts,
 			const ButtonStyleSpec &buttons
 		);
+
+		template <typename... Args>
+		StyleBlock(Args &&... args);
 
 		explicit operator Style() const;
 
@@ -99,6 +122,11 @@ namespace Kros::XrUi::Styling
 
 	inline StyleBlock::StyleBlock(const ModelStyleSpec &model) :
 		Model(model)
+	{
+	}
+
+	inline StyleBlock::StyleBlock(const LayoutStyleSpec &layout) :
+		Layout(layout)
 	{
 	}
 
@@ -149,6 +177,26 @@ namespace Kros::XrUi::Styling
 
 	inline StyleBlock::StyleBlock
 	(
+		const LayoutStyleSpec &layout,
+		const BoxingStyleSpec &boxing
+	) :
+		Layout(layout),
+		Boxing(boxing)
+	{
+	}
+
+	inline StyleBlock::StyleBlock
+	(
+		const LayoutStyleSpec &layout,
+		const TextStyleSpec &texts
+	) :
+		Layout(layout),
+		Texts(texts)
+	{
+	}
+
+	inline StyleBlock::StyleBlock
+	(
 		const BoxingStyleSpec &boxing,
 		const TextStyleSpec &texts
 	) :
@@ -188,6 +236,7 @@ namespace Kros::XrUi::Styling
 		const ColorStyleSpec &colors,
 		const ModelStyleSpec &model,
 		const FlowStyleSpec &flows,
+		const LayoutStyleSpec &layout,
 		const BoxingStyleSpec &boxing,
 		const TextStyleSpec &texts,
 		const ButtonStyleSpec &buttons
@@ -195,10 +244,27 @@ namespace Kros::XrUi::Styling
 		Colors(colors),
 		Model(model),
 		Flows(flows),
+		Layout(layout),
 		Boxing(boxing),
 		Texts(texts),
 		Buttons(buttons)
 	{
+	}
+
+	template <typename... Args>
+	inline StyleBlock::StyleBlock(Args &&... args)
+	{
+		Utils::arbitrary_params
+		(
+			Colors,
+			Model,
+			Flows,
+			Layout,
+			Boxing,
+			Texts,
+			Buttons
+		) =
+			Utils::arbitrary_args(std::forward<Args>(args)...);
 	}
 
 	inline StyleBlock::operator Style() const
@@ -212,6 +278,7 @@ namespace Kros::XrUi::Styling
 			Colors.GetIsDefault() and
 			Model.GetIsDefault() and
 			Flows.GetIsDefault() and
+			Layout.GetIsDefault() and
 			Boxing.GetIsDefault() and
 			Texts.GetIsDefault() and
 			Buttons.GetIsDefault();
@@ -223,6 +290,7 @@ namespace Kros::XrUi::Styling
 			Colors.GetIsFullySpecified() and
 			Model.GetIsFullySpecified(Colors) and
 			Flows.GetIsFullySpecified() and
+			Layout.GetIsFullySpecified(Flows) and
 			Boxing.GetIsFullySpecified(Colors, Model, Flows) and
 			Texts.GetIsFullySpecified() and
 			Buttons.GetIsFullySpecified(Colors, Model);
@@ -235,6 +303,7 @@ namespace Kros::XrUi::Styling
 			(Colors == rhs.Colors) and
 			(Model == rhs.Model) and
 			(Flows == rhs.Flows) and
+			(Layout == rhs.Layout) and
 			(Boxing == rhs.Boxing) and
 			(Texts == rhs.Texts) and
 			(Buttons == rhs.Buttons);
@@ -254,6 +323,7 @@ namespace Kros::XrUi::Styling
 				Colors.Cascade(upper.Colors),
 				Model.Cascade(upper.Model),
 				Flows.Cascade(upper.Flows),
+				Layout.Cascade(upper.Layout),
 				Boxing.Cascade(upper.Boxing),
 				Texts.Cascade(upper.Texts),
 				Buttons.Cascade(upper.Buttons)

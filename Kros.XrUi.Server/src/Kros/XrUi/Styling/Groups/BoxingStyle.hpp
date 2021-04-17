@@ -5,7 +5,6 @@
 #include <Kros/Utils/Hash/hash.hpp>
 
 #include "../BoxThicknessSpec.hpp"
-#include "../BoxFrameVisibilitySpec.hpp"
 #include "../MaterialSpec.hpp"
 #include "../PhongMaterial.hpp"
 
@@ -18,24 +17,11 @@ namespace Kros::XrUi::Styling
 
 	struct BoxingStyle
 	{
-		//! \brief The spacing between frame border and surroundings.
-		Geometry::BoxThickness Margin;
-
-		//! \brief The spacing between Widget border and frame border.
-		Geometry::BoxThickness Padding;
-
 		// TODO: Rename Frame to Border
 		Utils::poly_any<Material> FrameMaterial;
-		bool FrameIsVisible;
-		// TODO: other Frame stuff
 
 		BoxingStyle();
-
-		BoxingStyle
-		(
-			const Geometry::BoxThickness &margin, const Geometry::BoxThickness &padding,
-			Utils::poly_any<Material> frameMaterial, bool frameIsVisible
-		);
+		BoxingStyle(Utils::poly_any<Material> frameMaterial);
 
 		bool operator ==(const BoxingStyle &rhs) const;
 		bool operator !=(const BoxingStyle &rhs) const;
@@ -44,43 +30,30 @@ namespace Kros::XrUi::Styling
 	};
 
 	inline BoxingStyle::BoxingStyle() :
-		FrameMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 })),
-		FrameIsVisible(false)
+		FrameMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }))
 	{
 	}
 
-	inline BoxingStyle::BoxingStyle
-	(
-		const Geometry::BoxThickness &margin, const Geometry::BoxThickness &padding, Utils::poly_any<Material> frameMaterial, bool frameIsVisible
-	) :
-		Margin(margin),
-		Padding(padding),
-		FrameMaterial(std::move(frameMaterial)),
-		FrameIsVisible(frameIsVisible)
+	inline BoxingStyle::BoxingStyle(Utils::poly_any<Material> frameMaterial) :
+		FrameMaterial(std::move(frameMaterial))
 	{
 	}
 
 	inline bool BoxingStyle::operator ==(const BoxingStyle &rhs) const
 	{
 		return
-			Margin == rhs.Margin and
-			Padding == rhs.Padding and
-			FrameMaterial == rhs.FrameMaterial and
-			FrameIsVisible == rhs.FrameIsVisible;
+			FrameMaterial == rhs.FrameMaterial;
 	}
 
 	inline bool BoxingStyle::operator !=(const BoxingStyle &rhs) const
 	{
 		return
-			Margin != rhs.Margin or
-			Padding != rhs.Padding or
-			FrameMaterial != rhs.FrameMaterial or
-			FrameIsVisible != rhs.FrameIsVisible;
+			FrameMaterial != rhs.FrameMaterial;
 	}
 
 	inline size_t BoxingStyle::hash_code() const
 	{
-		return Utils::combined_hash(Margin, Padding, FrameMaterial, FrameIsVisible);
+		return Utils::combined_hash(FrameMaterial);
 	}
 }
 

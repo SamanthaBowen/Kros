@@ -19,16 +19,6 @@ using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Widgets;
 using namespace Kros::XrUi::Widgets::Containers;
 
-BookContainer::WidgetInfo::WidgetInfo
-(
-	size_t index,
-	enum SizeMode sizeMode
-) :
-	Index(index),
-	SizeMode(sizeMode)
-{
-}
-
 BookContainer::BookContainer(DirectionSpec direction) :
 	BookContainer("Unnamed Book Container", direction)
 {
@@ -69,79 +59,39 @@ void BookContainer::AddWidgetImpl(WPtr widget)
 template <typename WPtr>
 void BookContainer::AddWidgetImpl(WPtr widget, size_t index)
 {
-	SizeMode sizeMode;
-
-	if (widget->GetIsAutoSized())
-		sizeMode = SizeMode::MaximizedPreferred;
-	else
-		sizeMode = SizeMode::Manual;
-
-	AddWidgetImpl(widget, index, sizeMode);
-}
-
-template <typename WPtr>
-void BookContainer::AddWidgetImpl(WPtr widget, size_t index, SizeMode sizeMode)
-{
-	if (sizeMode != SizeMode::Manual && widget->GetIsAutoSized())
-			throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
-
 	if (mWidgetsIndexed.size() < index)
 		throw out_of_range("Index must be within [0, size].");
 
-	mWidgetInfos.emplace
-	(
-		piecewise_construct,
-		forward_as_tuple(get_raw(widget)),
-		forward_as_tuple
-		(
-			index,
-			sizeMode
-		)
-	);
+	mWidgetIndexes.emplace(get_raw(widget), index);
 
 	auto fixStart = mWidgetsIndexed.insert(mWidgetsIndexed.begin() + index, get_raw(widget)) + 1;
 
 	for (auto fixItr = fixStart; fixItr != mWidgetsIndexed.end(); ++fixItr)
-		++mWidgetInfos.at(*fixItr).Index;
+		++mWidgetIndexes.at(*fixItr);
 
 	AddWidgetInternal(widget);
 
 	UpdateWidgetRules(get_raw(widget));
-	UpdateWidgetSize(get_raw(widget));
 	UpdateSizeConstraints();
 	UpdatePlacement();
 }
 
 void BookContainer::RemoveWidget(Widget *widget)
 {
-	if (mWidgetInfos.count(widget))
+	if (mWidgetIndexes.count(widget))
 	{
-		size_t index = mWidgetInfos.at(widget).Index;
+		size_t index = mWidgetIndexes.at(widget);
 		auto fixStart = mWidgetsIndexed.erase(mWidgetsIndexed.begin() + index);
 
 		for (auto fixItr = fixStart; fixItr != mWidgetsIndexed.end(); ++fixItr)
-			--mWidgetInfos.at(*fixItr).Index;
+			--mWidgetIndexes.at(*fixItr);
 
-		mWidgetInfos.erase(widget);
+		mWidgetIndexes.erase(widget);
 		RemoveWidgetInternal(widget);
 
 		UpdateSizeConstraints();
 		UpdatePlacement();
 	}
-}
-
-BookContainer::SizeMode BookContainer::GetWidgetSizeMode(Widget *widget) const
-{
-	return mWidgetInfos.at(widget).SizeMode;
-}
-
-void BookContainer::SetWidgetSizeMode(Widget *widget, SizeMode sizeMode)
-{
-	if (sizeMode != SizeMode::Manual && widget->GetIsAutoSized())
-		throw logic_error("Can not set non-Auto Sized Widget size mode to anything other than Manual.");
-
-	mWidgetInfos.at(widget).SizeMode = sizeMode;
-	UpdateWidgetSize(widget);
 }
 
 pair<ssize_t, ssize_t> BookContainer::GetTopPagesRange() const
@@ -214,9 +164,7 @@ void BookContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	if (oldSize != newSize)
 	{
-		for (auto &&widgetInfoPair : mWidgetInfos)
-			UpdateWidgetSize(widgetInfoPair.first);
-
+		UpdateWidgetArrangementSizes();
 		UpdatePlacement();
 	}
 }
@@ -226,32 +174,16 @@ void BookContainer::HandleEffectiveStyleChanged(const Style &oldStyle, const Sty
 	UpdateEffectiveDirection();
 }
 
-void BookContainer::HandleArrangementBoxChanged(Widget *widget, const Box &oldBox, const Box &newBox)
-{
-	if (oldBox.Pose != newBox.Pose)
-		UpdatePlacement();
-
-	if (oldBox.Size != newBox.Size)
-		UpdateSizeConstraints();
-}
-
 void BookContainer::HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints)
 {
-	UpdateWidgetSize(widget);
 	UpdateSizeConstraints();
-}
-
-void BookContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
-{
-	if (oldIsAutoSized && !newIsAutoSized)
-		SetWidgetSizeMode(widget, SizeMode::Manual);
 }
 
 void BookContainer::HandleWidgetReleased(Widget *widget)
 {
-	const auto &widgetInfo = mWidgetInfos.at(widget);
+	const auto index = mWidgetIndexes.at(widget);
 
-	size_t offset = GetIndexFromPosition(widget->GetPosition()) - widgetInfo.Index;
+	size_t offset = GetIndexFromPosition(widget->GetPosition()) - index;
 
 	SetFirstTopPageIndex(GetFirstTopPageIndex() - offset);
 	UpdatePlacement();
@@ -266,9 +198,8 @@ size_t BookContainer::GetIndexFromPosition(const vec<Length, 3> &position) const
 	Length pageAlongSize = 0 * si::meters;
 	Length pageDepth = 0 * si::meters;
 
-	for (const auto &widgetInfoPair : mWidgetInfos)
+	for (const auto &widget : mWidgetsIndexed)
 	{
-		const auto &widget = widgetInfoPair.first;
 		const auto &widgetSize = GetArrangementSize(widget);
 
 		pageAlongSize = max(pageAlongSize, alongDir.Axis(widgetSize));
@@ -319,9 +250,8 @@ void BookContainer::UpdatePlacement()
 	Length pageAlongSize = 0;
 	Length pageDepth = 0;
 
-	for (const auto &widgetInfoPair : mWidgetInfos)
+	for (const auto &widget : mWidgetsIndexed)
 	{
-		const auto &widget = widgetInfoPair.first;
 		const auto &widgetSize = GetArrangementSize(widget);
 
 		pageAlongSize = max(pageAlongSize, alongDir.Axis(widgetSize));
@@ -337,7 +267,7 @@ void BookContainer::UpdatePlacement()
 	{
 		const auto &widget = mWidgetsIndexed.at(i);
 
-		if (!GetCompartment(widget)->GetGrabbed())
+		if (!widget->GetIsBeingDragged())
 		{
 			Length depth;
 			Length along;
@@ -370,113 +300,100 @@ void BookContainer::UpdatePlacement()
 	}
 }
 
-void BookContainer::UpdateEffectiveDirection()
-{
-	for (auto &&widgetInfoPair : mWidgetInfos)
-		UpdateWidgetSize(widgetInfoPair.first);
-
-	UpdateSizeConstraints();
-	UpdatePlacement();
-}
-
-void BookContainer::UpdateSizeConstraints()
-{
-	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
-
-	const auto &flow = GetEffectiveFlow();
-	
-	const auto alongAxis = GetEffectiveDirection().Axis;
-	const auto acrossAxis = alongAxis.GetComplimentaryAxis();
-	const auto depthAxis = Axis::Z;
-
-	auto pageAlongSize = Length::from_value(0);
-	auto pageAcrossSize = Length::from_value(0);
-	auto pageDepth = Length::from_value(0);
-
-	for (const auto &widgetInfoPair : mWidgetInfos)
-	{
-		const auto &widget = widgetInfoPair.first;
-		const auto &widgetSize = GetArrangementSize(widget);
-
-		pageAlongSize = max(pageAlongSize, alongAxis(widgetSize));
-		pageAcrossSize = max(pageAcrossSize, acrossAxis(widgetSize));
-		pageDepth = max(pageDepth, depthAxis(widgetSize));
-	}
-
-	SizeConstraints sizeConstraints;
-
-	sizeConstraints.Minimum =
-		alongAxis.GetPositiveUnitVec() * max<size_t>(2, GetTopPagesCount()) * pageAlongSize +
-		acrossAxis.GetPositiveUnitVec() * pageAcrossSize +
-		depthAxis.GetPositiveUnitVec() * 2 * pageDepth;
-
-	sizeConstraints.Preferred =
-		alongAxis.GetPositiveUnitVec() * max<size_t>(2, GetTopPagesCount()) * pageAlongSize +
-		acrossAxis.GetPositiveUnitVec() * pageAcrossSize +
-		depthAxis.GetPositiveUnitVec() * mWidgetsIndexed.size() * pageDepth;
-
-	sizeConstraints.Maximum = { infLength, infLength, infLength };
-
-	SetSizeConstraints(sizeConstraints);
-}
-
 void BookContainer::UpdateWidgetRules(Widget *widget)
 {
 	SetWidgetProgrammerMovable(widget, false);
 	SetWidgetUserMovable(widget, true);
-
-	vec<bool, 3> resizableDimensions { false, false, false };
-
-	SetWidgetProgrammerResizableDimensions(widget, resizableDimensions);
-	SetWidgetUserResizableDimensions(widget, resizableDimensions);
 }
 
-void BookContainer::UpdateWidgetSize(Widget *widget)
+namespace
 {
-	const auto &widgetInfo = mWidgetInfos.at(widget);
+	constexpr auto zeroLength = Length::from_value(0);
+	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
+}
 
+void BookContainer::UpdateSizeConstraints()
+{
 	const auto alongAxis = GetEffectiveDirection().Axis;
 	const auto acrossAxis = alongAxis.GetComplimentaryAxis();
 	const auto depthAxis = Axis::Z;
+	const size_t alongPagesCount = max<size_t>(2, GetTopPagesCount());
 
-	auto maxPageAlongSize = Length::from_value(0);
-	auto maxPageAcrossSize = Length::from_value(0);
-	auto maxPageDepth = Length::from_value(0);
+	vec<Length, 3> minimumSize = { zeroLength, zeroLength, zeroLength };
+	Length totalDepth = zeroLength;
 
-	for (const auto &widgetInfoPair : mWidgetInfos)
+	mSizeAllocationAlong.Reset();
+	mSizeAllocationAcross.Reset();
+	mSizeAllocationDepth.Reset();
+
+	for (const auto *widget : mWidgetsIndexed)
 	{
-		const auto &otherWidget = widgetInfoPair.first;
-		const auto &otherWidgetPrfSize = GetPreferredArrangementSize(otherWidget);
+		const auto widgetArrangementSizeSemiresolved = widget->GetSemiresolvedArrangementSize();
+		const auto widgetArrangementSizeMinimum = widget->GetMinimumResolvedArrangementSize();
 
-		maxPageAlongSize = max(maxPageAlongSize, alongAxis(otherWidgetPrfSize));
-		maxPageAcrossSize = max(maxPageAcrossSize, acrossAxis(otherWidgetPrfSize));
-		maxPageDepth = max(maxPageDepth, depthAxis(otherWidgetPrfSize));
+		X(minimumSize) = max(X(minimumSize), X(widgetArrangementSizeMinimum));
+		Y(minimumSize) = max(Y(minimumSize), Y(widgetArrangementSizeMinimum));
+		Z(minimumSize) = max(Z(minimumSize), Z(widgetArrangementSizeMinimum));
+
+		totalDepth += Z(widgetArrangementSizeMinimum);
+
+		mSizeAllocationAlong.Accumulate(alongPagesCount * alongAxis(widgetArrangementSizeSemiresolved));
+		mSizeAllocationAcross.Accumulate(acrossAxis(widgetArrangementSizeSemiresolved));
+		mSizeAllocationDepth.Accumulate(depthAxis(widgetArrangementSizeSemiresolved));
 	}
 
-	const auto maxPageSize =
-		maxPageAlongSize * alongAxis.GetPositiveUnitVec() +
-		maxPageAcrossSize * acrossAxis.GetPositiveUnitVec() +
-		maxPageDepth * depthAxis.GetPositiveUnitVec();
+	alongAxis(minimumSize) *= alongPagesCount;
+	Z(minimumSize) *= 2;
+	Z(minimumSize) = min(Z(minimumSize), totalDepth);
 
-	switch (widgetInfo.SizeMode)
+	SetSizeConstraints
+	(
+		minimumSize,
+		{ X(minimumSize), Y(minimumSize), totalDepth },
+		{ infLength, infLength, infLength }
+	);
+}
+
+void BookContainer::UpdateWidgetArrangementSizes()
+{
+	const auto containerSize = GetSize();
+	vec<double, 3> containerRatios;
+
+	switch (GetEffectiveDirection().Axis)
 	{
-		case SizeMode::Preferred:
-			SetArrangementSize(widget, GetPreferredArrangementSize(widget));
+		case Axis::X:
+			X(containerRatios) = mSizeAllocationAlong.GetContainerRatio(X(containerSize));
+			Y(containerRatios) = mSizeAllocationAcross.GetContainerRatio(Y(containerSize));
 			break;
-		case SizeMode::MaximizedPreferred:
-			SetArrangementSize(widget, maxPageSize);
+		case Axis::Y:
+			X(containerRatios) = mSizeAllocationAcross.GetContainerRatio(X(containerSize));
+			Y(containerRatios) = mSizeAllocationAlong.GetContainerRatio(Y(containerSize));
 			break;
-		case SizeMode::Manual:
-			break;
+		case Axis::Z:
+			throw logic_error("Z-direction Book Containers not supported.");
 	}
+
+	Z(containerRatios) = mSizeAllocationDepth.GetContainerRatio(Z(containerSize));
+
+	for (auto *const widget : mWidgetsIndexed)
+	{
+		const auto widgetArrangementSizeSemiresolved = widget->GetSemiresolvedArrangementSize();
+
+		SetArrangementSize(widget, widgetArrangementSizeSemiresolved.Resolve(containerSize, containerRatios));
+	}
+}
+
+void BookContainer::UpdateEffectiveDirection()
+{
+	UpdateSizeConstraints();
+	UpdateWidgetArrangementSizes();
+	UpdatePlacement();
 }
 
 namespace Kros::XrUi::Widgets::Containers
 {
 	template void BookContainer::AddWidgetImpl<Widget*>(Widget*);
 	template void BookContainer::AddWidgetImpl<Widget*>(Widget*, size_t);
-	template void BookContainer::AddWidgetImpl<Widget*>(Widget*, size_t, SizeMode);
 	template void BookContainer::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &);
 	template void BookContainer::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, size_t);
-	template void BookContainer::AddWidgetImpl<const shared_ptr<Widget> &>(const shared_ptr<Widget> &, size_t, SizeMode);
 }

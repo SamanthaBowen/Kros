@@ -1,7 +1,6 @@
 #define BOOST_BIND_NO_PLACEHOLDERS
 
 #include "Section.hpp"
-
 #include "Kros/XrUi/detail/Parts/Plane.hpp"
 
 using namespace std;
@@ -25,7 +24,7 @@ Section::Section(utf8 name) :
 	mContainer(AddChildUnowned(make_unique<FilledContainer>())),
 	mInnerWidget(nullptr),
 	mBack(AddChildUnowned(make_unique<Plane>(false))),
-	mContainerSizeConstraintsChangedConnection(mContainer->AddSizeConstraintsChangedHandler(bind(&Section::SetSizeConstraints, this, _2)))
+	mContainerSizeConstraintsChangedConnection(mContainer->AddSizeConstraintsChangedHandler([this] (auto &&o, auto &&n) { SetSizeConstraints(n); }))
 {
 	SetSizeConstraints(mContainer->GetSizeConstraints());
 }
@@ -50,7 +49,7 @@ Section::Section(utf8 name, Widget *inner) :
 	mContainer(AddChildUnowned(make_unique<FilledContainer>())),
 	mInnerWidget(nullptr),
 	mBack(AddChildUnowned(make_unique<Plane>(false))),
-	mContainerSizeConstraintsChangedConnection(mContainer->AddSizeConstraintsChangedHandler(bind(&Section::SetSizeConstraints, this, _2)))
+	mContainerSizeConstraintsChangedConnection(mContainer->AddSizeConstraintsChangedHandler([this] (auto &&o, auto &&n) { SetSizeConstraints(n); }))
 {
 	SetInnerWidget(inner);
 	SetSizeConstraints(mContainer->GetSizeConstraints());
@@ -61,7 +60,7 @@ Section::Section(utf8 name, shared_ptr<Widget> inner) :
 	mContainer(AddChildUnowned(make_unique<FilledContainer>())),
 	mInnerWidget(nullptr),
 	mBack(AddChildUnowned(make_unique<Plane>(false))),
-	mContainerSizeConstraintsChangedConnection(mContainer->AddSizeConstraintsChangedHandler(bind(&Section::SetSizeConstraints, this, _2)))
+	mContainerSizeConstraintsChangedConnection(mContainer->AddSizeConstraintsChangedHandler([this] (auto &&o, auto &&n) { SetSizeConstraints(n); }))
 {
 	SetInnerWidget(move(inner));
 	SetSizeConstraints(mContainer->GetSizeConstraints());
@@ -72,7 +71,7 @@ Section::Section(utf8 name, unique_ptr<Widget> inner) :
 	mContainer(AddChildUnowned(make_unique<FilledContainer>())),
 	mInnerWidget(nullptr),
 	mBack(AddChildUnowned(make_unique<Plane>(false))),
-	mContainerSizeConstraintsChangedConnection(mContainer->AddSizeConstraintsChangedHandler(bind(&Section::SetSizeConstraints, this, _2)))
+	mContainerSizeConstraintsChangedConnection(mContainer->AddSizeConstraintsChangedHandler([this] (auto &&o, auto &&n) { SetSizeConstraints(n); }))
 {
 	SetInnerWidget(move(inner));
 	SetSizeConstraints(mContainer->GetSizeConstraints());
@@ -117,7 +116,8 @@ void Section::SetInnerWidget(unique_ptr<Widget> innerWidget)
 
 void Section::HandleSizeChanged(const vec<Length, 3> &oldSize, const vec<Length, 3> &newSize)
 {
-	mContainer->SetSize(newSize);
+	// TODO: WrapperWidget of FilledContainer
+	mContainer->SetSpecifiedSize(newSize);
 	mBack->SetPose(Length::from_value(0), Length::from_value(0), -Z(newSize)/2);
 	mBack->SetSize(XY(newSize));
 }

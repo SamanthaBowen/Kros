@@ -23,6 +23,7 @@
 #include "Activities/VoxelDrawingActivity.hpp"
 #include "Activities/VrGameActivity.hpp"
 #include "Activities/WelcomeActivity.hpp"
+#include "Activities/TestActivity.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -76,7 +77,7 @@ Station::Station(SimulatorViewer *viewer) :
 	mActivityWindowsContainer->AddSizeChangedHandler(bind(&Station::HandleActivityWindowsContainerSizeChanged, this, _2));
 	HandleActivityWindowsContainerSizeChanged(mActivityWindowsContainer->GetSize());
 	mMiscWidgetsContainer->SetAllowUserArrangement(true);
-	mMiscWidgetsContainer->SetSize(infLength, infLength, infLength);
+	mMiscWidgetsContainer->SetSpecifiedSize(infLength, infLength, infLength);
 
 	mActivityManagementWindow->SetPose({ -30*cm, 0*m, 30*cm }, roty_quat(quarter_tau*(0.75)));
 	mActivityManagementWindow->SetTitleIsVisible(true);
@@ -92,10 +93,10 @@ Station::Station(SimulatorViewer *viewer) :
 	}
 
 	mRlMarkersContainer->SetAllowUserArrangement(false);
-	mRlMarkersContainer->SetSize(infLength, infLength, infLength);
+	mRlMarkersContainer->SetSpecifiedSize(infLength, infLength, infLength);
 
-	CreateActivityWindow(ActivityIntent({ "Welcome" }));
-	//CreateActivityWindow(ActivityIntent({ "Launch Menu" }));
+	//CreateActivityWindow(ActivityIntent({ "Welcome" }));
+	CreateActivityWindow(ActivityIntent({ "Launch Menu" }));
 	//CreateActivityWindow(ActivityIntent({ "New", "VR Game" }));
 	//CreateActivityWindow(ActivityIntent({ "New", "Email Draft" }));
 }
@@ -202,6 +203,8 @@ unique_ptr<Activity> Station::AcquireActivity(ActivityIntent intent)
 		return make_unique<VrGameActivity>(move(intent));
 	else if (PathMatches(path, "Demo Playlist"))
 		return make_unique<MediaPlayerActivity>(move(intent));
+	else if (PathMatches(path, "Test"))
+		return make_unique<TestActivity>(move(intent), make_unique<Label>("l", "Test"));
 	else
 		return make_unique<DefaultActivity>(move(intent));
 }

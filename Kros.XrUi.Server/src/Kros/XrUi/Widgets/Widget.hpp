@@ -12,9 +12,11 @@
 #include <Kros/Utils/array_view.hpp>
 
 #include "Kros/XrUi/SizeConstraints.hpp"
-#include "Kros/XrUi/StylableEntity.hpp"
+#include "Kros/XrUi/UiElement.hpp"
 #include "Kros/XrUi/detail/Parts/WireCube.hpp"
 #include "Kros/XrUi/Styling/StylePseudoTag.hpp"
+
+#include "Compartment.hpp"
 
 namespace Kros::XrUi
 {
@@ -28,7 +30,6 @@ namespace Kros::XrUi
 	namespace Widgets
 	{
 		class Compartment;
-		class Widget;
 
 		namespace Containers
 		{
@@ -37,12 +38,10 @@ namespace Kros::XrUi
 
 		//! \brief Base class of user control Entities that can react to user gestures and input.
 		class Widget :
-			public StylableEntity
+			public UiElement
 		{
 			friend Compartment;
 			friend Containers::Container;
-			
-			friend Styling::detail::StylePseudoTagSwitchBase;
 
 			public:
 				Widget();
@@ -75,9 +74,13 @@ namespace Kros::XrUi
 				void SetAbsoluteOrientation(boost::qvm::quat<double> orientation);
 
 				boost::qvm::vec<Geometry::Length, 3> GetSize() const;							//!< \brief Get this widgets's size.
-				void SetSize(boost::qvm::vec<Geometry::Length, 3> size);							//!< \brief Set this widgets's size.
-				void SetSize(Geometry::Length width, Geometry::Length height, Geometry::Length depth);	//!< \brief Set this widgets's size.
+				void SetSpecifiedSize(const Styling::SizeSpec &size);
+				void SetSpecifiedSize(boost::qvm::vec<Geometry::Length, 3> size);
+				void SetSpecifiedSize(Styling::SizeLengthSpec width, Styling::SizeLengthSpec height, Styling::SizeLengthSpec depth);
+				//void SetSize(boost::qvm::vec<Geometry::Length, 3> size);							//!< \brief Set this widgets's size.
+				//void SetSize(Geometry::Length width, Geometry::Length height, Geometry::Length depth);	//!< \brief Set this widgets's size.
 				// TODO: ? void SetSize(double width, double height, double depth);	//!< \brief Set this widgets's size.
+				// TODO: void SetSpecifiedSize(boost::qvm::vec<Geometry::Length, 3> size);		//!< \brief Set this widgets's specified size in specified style.
 
 				/*!
 					\param handler A function object with signiture `void (const boost::qvm::vec<Geometry::Length, 3>& oldValue, const boost::qvm::vec<Geometry::Length, 3>& newValue)`.
@@ -92,89 +95,69 @@ namespace Kros::XrUi
 				const boost::qvm::vec<Geometry::Length, 3> &GetMinimumSize() const;	//!< \return This widgets's minimum size.
 				const boost::qvm::vec<Geometry::Length, 3> &GetMaximumSize() const;	//!< \return This widgets's maximum size.
 
+				Styling::SizeSemiresolved GetSemiresolvedArrangementSize() const;
+				boost::qvm::vec<Geometry::Length, 3> GetMinimumResolvedArrangementSize() const;
+				boost::qvm::vec<Geometry::Length, 3> GetPreferredResolvedArrangementSize() const;
+
+				template <typename Handler>
+				boost::signals2::connection AddSemiresolvedArrangementSizeChangedHandler(Handler &&handler);
+
+				const Geometry::Box &GetArrangementBox() const;
+				Pose GetArrangementPose() const;
+				Pose GetArrangementAbsolutePose() const;
+				boost::qvm::vec<Geometry::Length, 3> GetArrangementSize() const;
+
+				template <typename Handler>
+				boost::signals2::connection AddArrangementBoxChangedHandler(Handler &&handler);
+
 				/*!
 					\brief Gets this widget's preferred size.
 
-					The preferred size is used when IsAutoSized is true for each dimension where the Container (if there is one)
+					The preferred size is used when the specified size is Auto
 					leaves unaltered.
 
 					\return This widgets's preferred size.
 				*/
 				const boost::qvm::vec<Geometry::Length, 3> &GetPreferredSize() const;
 
-				bool GetIsAutoSized() const;			//!< \return Whether this widget's size is automatically set.
-
-				/*!
-					\brief Sets whether this widget's size is automatically set.
-
-					If IsAutoSized is true, the preferred size is used for each dimension where the Container (if there is one)
-					leaves unaltered.
-
-					If the programmer manually calls SetSize, it may cause IsAutoSized to be set to false.
-				*/
-				void SetIsAutoSized(bool isAutoSized);
-
 				virtual std::shared_ptr<Styling::Stylesheet> GetSpecifiedStylesheet() const override final;
 				void SetSpecifiedStylesheet(std::shared_ptr<Styling::Stylesheet> stylesheet);
-				bool GetHasStylePseudoTag(Styling::StylePseudoTag tag) const;
-
-				//! \param handler A function object with signiture `void (Styling::StylePseudoTag tag, bool hasTag)`.
-				template <typename Handler>
-				boost::signals2::connection AddStylePseudoTagHasTagChangedHandler(Handler &&handler);
 
 				//! \brief Get the preferred Flow of the effective Style.
-				const Styling::Flow &GetEffectiveFlow() const;
+				Styling::Flow GetEffectiveFlow() const;
 
 				//! \param handler A function object with signiture `void (const SizeConstraints& oldValue, const SizeConstraints& newValue)`.
 				template <typename Handler>
 				boost::signals2::connection AddSizeConstraintsChangedHandler(Handler &&handler);
 
 				template <typename Handler>
-				void RemoveSizeConstraintsChangedHandler(Handler &&handler);
+				boost::signals2::connection AddArrangementSizeConstraintsChangedHandler(Handler &&handler);
 
 				template <typename Func>
 				boost::signals2::connection AddMinimumSizeChangedHandler(Func &&func) { return mSizeMinimumChanged.connect(func); }
 				template <typename Func>
-				void RemoveMinimumSizeChangedHandler(Func &&func) { mSizeMinimumChanged.disconnect(func); }
-
-				template <typename Func>
 				boost::signals2::connection AddMaximumSizeChangedHandler(Func &&func) { return mSizeMaximumChanged.connect(func); }
 				template <typename Func>
-				void RemoveMaximumSizeChangedHandler(Func &&func) { mSizeMaximumChanged.disconnect(func); }
-
-				template <typename Func>
 				boost::signals2::connection AddPreferredSizeChangedHandler(Func &&func) { return mSizePreferredChanged.connect(func); }
-				template <typename Func>
-				void RemovePreferredSizeChangedHandler(Func &&func) { mSizePreferredChanged.disconnect(func); }
 
-				//! \param handler A function object with signiture `void (bool oldValue, bool newValue)`.
+				bool GetIsBeingDragged() const;
+
 				template <typename Handler>
-				boost::signals2::connection AddIsAutoSizedChangedHandler(Handler &&handler)
-				{
-					return mIsAutoSizedChanged.connect(std::forward<Handler>(handler));
-				}
-
-				template <typename Func>
-				void RemoveIsAutoSizedChangedHandler(Func &&func) { mIsAutoSizedChanged.disconnect(func); }
-
-				//! \param handler A function object with signiture `void (std::shared_ptr<Gestures::Gesture>)`.
-				template <typename Func>
-				boost::signals2::connection AddTargetedByGestureHandler(Func &&handler) { return mTargetedByGesture.connect(handler); }
-
-				template <typename Func>
-				void RemoveTargetedByGestureHandler(Func &&func) { mTargetedByGesture.disconnect(func); }
-
-				//! \param handler A function object with signiture `void (std::shared_ptr<Gestures::Gesture>)`.
-				template <typename Func>
-				boost::signals2::connection AddUntargetedByGestureHandler(Func &&handler) { return mUntargetedByGesture.connect(handler); }
-
-				template <typename Func>
-				void RemoveUntargetedByGestureHandler(Func &&func) { mUntargetedByGesture.disconnect(func); }
+				boost::signals2::connection AddIsBeingDraggedChangedHandler(Handler &&handler);
 
 				void SetDebugSizeBoxIsVisible(bool isVisible);
-				void SetDebugMinimumSizeBoxIsVisible(bool isVisible);
+				void SetDebugPreferredSizeBoxIsVisible(bool isVisible);
+				void SetDebugArrangementBoxIsVisible(bool isVisible);
 			protected:
 				void SetSizeConstraints(const SizeConstraints &sizeConstraints);
+
+				void SetSizeConstraints
+				(
+					const boost::qvm::vec<Geometry::Length, 3> &minimumSize,
+					const boost::qvm::vec<Geometry::Length, 3> &preferredSize,
+					const boost::qvm::vec<Geometry::Length, 3> &maximumSize
+				);
+
 				void SetMinimumSize(const boost::qvm::vec<Geometry::Length, 3> &minimumSize);
 				void SetMinimumSize(Geometry::Length minimumWidth, Geometry::Length minimumHeight, Geometry::Length minimumDepth);
 				void SetMaximumSize(const boost::qvm::vec<Geometry::Length, 3> &maximumSize);
@@ -182,12 +165,6 @@ namespace Kros::XrUi
 				void SetPreferredSize(const boost::qvm::vec<Geometry::Length, 3> &preferredSize);
 				void SetPreferredSize(Geometry::Length preferredWidth, Geometry::Length preferredHeight, Geometry::Length preferredDepth);
 
-				template <typename... Tags>
-				Styling::StylePseudoTagSwitch<sizeof...(Tags)> CreateStylePseudoTagSwitch(Tags &&... tags);
-
-				bool GetIsBeingPointedAt() const;
-				bool GetIsBeingTouched() const;
-				bool GetIsBeingGrabbed() const;
 				void SetGestureBoundingBox(const Geometry::Box &gestureBoundingBox);
 				void SetGestureBoundingBox(const Pose &pose, const boost::qvm::vec<Geometry::Length, 3> &size);
 
@@ -203,85 +180,56 @@ namespace Kros::XrUi
 					const boost::qvm::vec<Geometry::Length, 3> &oldPreferredSize,
 					const boost::qvm::vec<Geometry::Length, 3> &newPreferredSize
 				) {}
-				
-				virtual void HandlePointingStarted();
-				virtual void HandlePointingEnded();
-				virtual void HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched) {}
-				virtual void HandleIsBeingGrabbedChanged(bool oldIsTouched, bool newIsTouched) {}
-				virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch);
-				virtual void HandleTouchEnded(const std::shared_ptr<Gestures::Touch> &touch);
-				virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab);
-				virtual void HandleGrabEnded(const std::shared_ptr<Gestures::Grab> &grab);
-				virtual void HandlePushStarted(const std::shared_ptr<Gestures::Push> &push);
-				virtual void HandlePushEnded(const std::shared_ptr<Gestures::Push> &push);
 			private:
 				using Entity::SetPose;
 				using Entity::SetPosition;
 				using Entity::SetOrientation;
 				using Entity::SetAbsoluteOrientation;
 
-				void SetSize
-				(
-					std::optional<Geometry::Length> width,
-					std::optional<Geometry::Length> height,
-					std::optional<Geometry::Length> depth
-				);
+				Geometry::Box mArrangementBox;
 
-				boost::signals2::scoped_connection mParentChangedConnection;
 				boost::signals2::scoped_connection mStyleEffectiveChangedConnection;
 
-				boost::signals2::signal<void (const boost::qvm::vec<Geometry::Length, 3> &, const boost::qvm::vec<Geometry::Length, 3> &)> mSizeChanged;
 				boost::qvm::vec<Geometry::Length, 3> mSize;
+				boost::signals2::signal<void (const boost::qvm::vec<Geometry::Length, 3> &, const boost::qvm::vec<Geometry::Length, 3> &)> mSizeChanged;
 
+				SizeConstraints mSizeConstraints;
 				boost::signals2::signal<void (const SizeConstraints &, const SizeConstraints &)> mSizeConstraintsChanged;
 				boost::signals2::signal<void (const boost::qvm::vec<Geometry::Length, 3> &, const boost::qvm::vec<Geometry::Length, 3> &)> mSizeMinimumChanged;
 				boost::signals2::signal<void (const boost::qvm::vec<Geometry::Length, 3> &, const boost::qvm::vec<Geometry::Length, 3> &)> mSizePreferredChanged;
 				boost::signals2::signal<void (const boost::qvm::vec<Geometry::Length, 3> &, const boost::qvm::vec<Geometry::Length, 3> &)> mSizeMaximumChanged;
-				SizeConstraints mSizeConstraints;
 
-				boost::signals2::signal<void (bool, bool)> mIsAutoSizedChanged;
-				bool mIsAutoSized;
+				boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mArrangementBoxChanged;
+				boost::signals2::signal<void (const Styling::SizeSemiresolved &, const Styling::SizeSemiresolved &)> mArrangementSizeSemiresolvedChanged;
+				boost::signals2::signal<void (const SizeConstraints &, const SizeConstraints &)> mArrangementSizeConstraintsChanged;
 
 				std::shared_ptr<Styling::Stylesheet> mStylesheetSpecified;
-				std::vector<Styling::StylePseudoTag> mStylePseudoTagsReserved;
-				std::vector<Styling::StylePseudoTag> mStylePseudoTagsActive;
-				boost::signals2::signal<void (Styling::StylePseudoTag tag, bool hasTag)> mStylePseudoTagHasTagChanged;
-
-				Styling::Flow mStyleEffectiveFlow;
-
-				boost::signals2::signal<void (std::shared_ptr<Gestures::Gesture>)> mTargetedByGesture;
-				boost::signals2::signal<void (std::shared_ptr<Gestures::Gesture>)> mUntargetedByGesture;
-
-				std::unordered_set<std::shared_ptr<const Gestures::Gesture>> mTargetingGestures;
-				int mPointingCount;
-				int mTouchCount;
-				int mGrabCount;
 
 				std::unique_ptr<XrUi::detail::Parts::WireCube> mDebugSizeBox;
+				std::unique_ptr<XrUi::detail::Parts::WireCube> mDebugSizePreferredBox;
 				std::unique_ptr<XrUi::detail::Parts::WireCube> mDebugSizeMinimumBox;
+				std::unique_ptr<XrUi::detail::Parts::WireCube> mDebugArrangementBox;
+
+				Compartment mCompartment;
 
 				using Entity::SetGestureBoundingBox;
 
-				void SetPoseInternal(Pose pose);
-				void SetSizeInternal(Geometry::Size size);
+				void SetArrangementBoxInternal(const Geometry::Box &box);
+				void SetArrangementBoxInternal(const Pose &pose, const boost::qvm::vec<Geometry::Length, 3> &size);
+				void SetArrangementPoseInternal(Pose pose);
+				void SetArrangementPoseInternal(boost::qvm::vec<Geometry::Length, 3> position, boost::qvm::quat<double> orientation);
+				void SetArrangementAbsolutePoseInternal(Pose pose);
+				void SetArrangementSizeInternal(boost::qvm::vec<Geometry::Length, 3> size);
+				void OnArrangementBoxChanged(const Geometry::Box &oldBox, const Geometry::Box &newBox);
+				void UpdateSelfLayoutSize();
 
-				void UpdateAutoSize();
+				void OnSizeChanged(boost::qvm::vec<Geometry::Length, 3> oldSize, boost::qvm::vec<Geometry::Length, 3> newSize);
 
-				void SetHasStylePseudoTag(Styling::StylePseudoTag tag, bool hasTag);
-				void GrabStylePseudoTagSwitch(Styling::StylePseudoTag tag);
-				void ReleaseStylePseudoTagSwitch(Styling::StylePseudoTag tag);
-				
-				void GrabStylePseudoTagSwitches();
-				
-				template <typename Arg0, typename... ArgsR>
-				void GrabStylePseudoTagSwitches(Arg0 && arg0, ArgsR &&... argsR);
-				
-				void SetHasStylePseudoTags(Utils::array_view<const Styling::StylePseudoTag> tags, unsigned long flags);
+				void OnSizeConstraintsChanged(const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints);
+				void OnPreferredSizeChanged(const Geometry::Size &oldPreferredSize, const Geometry::Size &newPreferredSize);
+				void OnArrangementSemiresolvedSizeChanged(const Styling::SizeSemiresolved &oldSize, const Styling::SizeSemiresolved &newSize);
 
 				void OnStylesheetChanged(const std::shared_ptr<Styling::Stylesheet> &oldStylesheet, const std::shared_ptr<Styling::Stylesheet> &newStylesheet);
-
-				virtual void OnTargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture) override final;
-				virtual void OnUntargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture) override final;
 		};
 
 		inline void Widget::SetPose
@@ -323,9 +271,45 @@ namespace Kros::XrUi
 			return mSize;
 		}
 
-		inline void Widget::SetSize(Geometry::Length width, Geometry::Length height, Geometry::Length depth)
+		inline const Geometry::Box &Widget::GetArrangementBox() const
 		{
-			SetSize(boost::qvm::vec<Geometry::Length, 3>{ width, height, depth });
+			return mArrangementBox;
+		}
+
+		inline void Widget::SetArrangementBoxInternal(const Pose &pose, const boost::qvm::vec<Geometry::Length, 3> &size)
+		{
+			SetArrangementBoxInternal(Geometry::Box(pose, size));
+		}
+
+		inline Pose Widget::GetArrangementPose() const
+		{
+			return mArrangementBox.Pose;
+		}
+
+		inline void Widget::SetArrangementPoseInternal(boost::qvm::vec<Geometry::Length, 3> position, boost::qvm::quat<double> orientation)
+		{
+			return SetArrangementPoseInternal(Pose(position, orientation));
+		}
+
+		inline boost::qvm::vec<Geometry::Length, 3> Widget::GetArrangementSize() const
+		{
+			return mArrangementBox.Size;
+		}
+
+		template <typename Handler>
+		inline boost::signals2::connection Widget::AddArrangementBoxChangedHandler(Handler &&handler)
+		{
+			return mArrangementBoxChanged.connect(std::forward<Handler>(handler));
+		}
+
+		inline void Widget::SetSpecifiedSize(boost::qvm::vec<Geometry::Length, 3> size)
+		{
+			SetSpecifiedSize(Styling::SizeSpec(size));
+		}
+
+		inline void Widget::SetSpecifiedSize(Styling::SizeLengthSpec width, Styling::SizeLengthSpec height, Styling::SizeLengthSpec depth)
+		{
+			SetSpecifiedSize(Styling::PhysicalSizeSpec { width, height, depth });
 		}
 
 		template <typename Handler>
@@ -360,9 +344,14 @@ namespace Kros::XrUi
 			return GetSizeConstraints().Preferred;
 		}
 
-		inline bool Widget::GetIsAutoSized() const
+		inline void Widget::SetSizeConstraints
+		(
+			const boost::qvm::vec<Geometry::Length, 3> &minimumSize,
+			const boost::qvm::vec<Geometry::Length, 3> &preferredSize,
+			const boost::qvm::vec<Geometry::Length, 3> &maximumSize
+		)
 		{
-			return mIsAutoSized;
+			return SetSizeConstraints(SizeConstraints(minimumSize, preferredSize, maximumSize));
 		}
 
 		inline void Widget::SetMinimumSize(Geometry::Length minimumWidth, Geometry::Length minimumHeight, Geometry::Length minimumDepth)
@@ -387,28 +376,15 @@ namespace Kros::XrUi
 		}
 
 		template <typename Handler>
-		inline void Widget::RemoveSizeConstraintsChangedHandler(Handler &&handler)
+		inline boost::signals2::connection Widget::AddArrangementSizeConstraintsChangedHandler(Handler &&handler)
 		{
-			mSizeConstraintsChanged.disconnect(std::forward<Handler>(handler));
+			return mArrangementSizeConstraintsChanged.connect(std::forward<Handler>(handler));
 		}
 
-		template <typename... Tags>
-		inline Styling::StylePseudoTagSwitch<sizeof...(Tags)> Widget::CreateStylePseudoTagSwitch(Tags &&... tags)
+		template <typename Handler>
+		inline boost::signals2::connection Widget::AddSemiresolvedArrangementSizeChangedHandler(Handler &&handler)
 		{
-			GrabStylePseudoTagSwitches(tags...);
-			
-			return Styling::StylePseudoTagSwitch<sizeof...(Tags)>(this, std::forward<Tags>(tags)...);
-		}
-
-		inline void Widget::GrabStylePseudoTagSwitches()
-		{
-		}
-
-		template <typename Arg0, typename... ArgsR>
-		inline void Widget::GrabStylePseudoTagSwitches(Arg0 && arg0, ArgsR &&... argsR)
-		{
-			GrabStylePseudoTagSwitch(std::forward<Arg0>(arg0));
-			GrabStylePseudoTagSwitches(std::forward<ArgsR>(argsR)...);
+			return mArrangementSizeSemiresolvedChanged.connect(std::forward<Handler>(handler));
 		}
 
 		inline void Widget::SetGestureBoundingBox
@@ -421,16 +397,13 @@ namespace Kros::XrUi
 		}
 
 		template <typename Handler>
-		inline boost::signals2::connection Widget::AddStylePseudoTagHasTagChangedHandler(Handler &&handler)
+		inline boost::signals2::connection Widget::AddIsBeingDraggedChangedHandler(Handler &&handler)
 		{
-			return mStylePseudoTagHasTagChanged.connect(std::forward<Handler>(handler));
+			return mCompartment.AddGrabbedChangedHandler(std::forward<Handler>(handler));
 		}
 	}
 }
 
 #include "Containers/Container.hpp"
-#include "../Gestures/Grab.hpp"
-#include "../Gestures/Push.hpp"
-#include "../Gestures/Touch.hpp"
 
 #endif

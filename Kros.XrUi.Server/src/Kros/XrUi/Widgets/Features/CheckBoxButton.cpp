@@ -112,16 +112,3 @@ void CheckBoxButton::HandleValueChanged(const optional<bool> &oldValue, const op
 		mLabel->SetValue(" ");
 	}
 }
-
-void CheckBoxButton::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
-{
-	mInnerWidget->SetSpecifiedStyle
-	(
-		StyleBlock
-		{
-			ColorStyleSpec(newStyle.Colors),
-			ModelStyleSpec(newStyle.Model),
-			ButtonStyleSpec(newStyle.Buttons)
-		}
-	);
-}

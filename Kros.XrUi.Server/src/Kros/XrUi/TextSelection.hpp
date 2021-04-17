@@ -1,28 +1,28 @@
-#ifndef Kros_XrUi_Widgets_TextSelection_hpp
-#define Kros_XrUi_Widgets_TextSelection_hpp
+#ifndef Kros_XrUi_TextSelection_hpp
+#define Kros_XrUi_TextSelection_hpp
 
 #include <memory>
 #include <deque>
 #include <boost/signals2/connection.hpp>
 #include <Kros/Utils/Text/any_text.hpp>
 
-#include "Kros/XrUi/Widgets/Widget.hpp"
+#include "UiElement.hpp"
 
-namespace Kros::XrUi::Widgets
+namespace Kros::XrUi
 {
 	class TextCaret;
 	class TextSelectionSpan;
 
-	namespace Features
+	namespace Widgets::Features
 	{
 		class TextFeatureBase;
 	}
 
 	class TextSelection :
-		public Widget
+		public UiElement
 	{
-		friend class TextCaret;
-		friend class Features::TextFeatureBase;
+		friend TextCaret;
+		friend Widgets::Features::TextFeatureBase;
 
 		public:
 			TextSelection(TextCaret *caret0, TextCaret *caret1);

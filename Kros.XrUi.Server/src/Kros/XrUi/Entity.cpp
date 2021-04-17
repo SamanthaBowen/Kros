@@ -16,6 +16,7 @@
 #include "detail/ClipNode.hpp"
 #include "detail/OgreConvert.hpp"
 #include "detail/Theme.hpp"
+#include "detail/Parts/WireCube.hpp"
 #include "Styling/SolidColorMaterial.hpp"
 #include "Gestures/Gesture.hpp"
 
@@ -225,9 +226,23 @@ void Entity::OnRootChanged(Root *oldRoot, Root *newRoot)
 	mRootChanged(oldRoot, newRoot);
 }
 
+const unordered_set<Entity*> &Entity::GetGestureEnterableChildren(bool gestureContactsParent) const
+{
+	if (gestureContactsParent)
+		return mChildren;
+	else
+		return mChildrenProtruding;
+}
+
 void Entity::AddChild(unique_ptr<Entity> child)
 {
 	AddChildImpl(move(child));
+}
+
+void Entity::AddProtrudingChild(Entity *child)
+{
+	AddChild(child);
+	mChildrenProtruding.insert(child);
 }
 
 void Entity::AddChildImpl(Entity *child)
@@ -258,12 +273,12 @@ bool Entity::RemoveChild(Entity *child)
 {
 	if (mChildren.erase(child) > 0)
 	{
+		mChildrenProtruding.erase(child);
 		child->SetParent(nullptr);
 		mChildRemoved(child);
 
 		// If child was held by shared_ptr, keep it active until we are done with it.
-		if (!mChildren.count(child))
-			mChildrenShared.erase(child);
+		mChildrenShared.erase(child);
 
 		return true;
 	}
@@ -553,12 +568,14 @@ shared_ptr<Stylesheet> Entity::GetSpecifiedStylesheet() const
 	return nullptr;
 }
 
-Style Entity::GetEffectiveStyle() const
+const Style &Entity::GetEffectiveStyle() const
 {
+	static Style sDefaultStyle;
+
 	if (const auto parent = GetParent())
 		return parent->GetEffectiveStyle();
 	else
-		return Style();
+		return sDefaultStyle;
 }
 
 void Entity::UpdateEffectiveStyle()

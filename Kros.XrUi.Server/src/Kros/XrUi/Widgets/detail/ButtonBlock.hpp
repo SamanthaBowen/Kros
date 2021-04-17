@@ -5,7 +5,7 @@
 #include <unordered_map>
 
 #include "Kros/XrUi/detail/Parts/Cube.hpp"
-#include "Kros/XrUi/Widgets/Widget.hpp"
+#include "Kros/XrUi/SimpleUiElement.hpp"
 
 namespace Kros::XrUi
 {
@@ -15,11 +15,18 @@ namespace Kros::XrUi
 		class RelativePush;
 	}
 
+	namespace Widgets
+	{
+		class ButtonBase;
+	}
+
 	namespace Widgets::detail
 	{
 		class ButtonBlock :
-			public Widget
+			public SimpleUiElement
 		{
+			friend ButtonBase;
+
 			public:
 				ButtonBlock();
 

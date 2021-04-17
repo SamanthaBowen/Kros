@@ -27,7 +27,7 @@ void StylableEntity::SetSpecifiedStyle(Styling::StyleSpec style)
 	UpdateEffectiveStyle();
 }
 
-Style StylableEntity::GetEffectiveStyle() const
+const Style &StylableEntity::GetEffectiveStyle() const
 {
 	return mStyleEffective;
 }

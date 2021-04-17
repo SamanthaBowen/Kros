@@ -48,17 +48,17 @@ namespace
 void Pointing::InjectInto(Root *root)
 {
 	vector<Entity *> entitiesToCheck;
-	entitiesToCheck.reserve(mPropagatedEntities.size());
-	for (const auto &entityConnectionPair : mPropagatedEntities)
+	entitiesToCheck.reserve(mEnteredEntities.size());
+	for (const auto &entityConnectionPair : mEnteredEntities)
 		entitiesToCheck.push_back(entityConnectionPair.first);
 
 	for (const auto entity : entitiesToCheck)
 	{
 		if (entity->GetRoot() != root)
-			Unpropagate(entity);
+			Exit(entity);
 	}
 
-	Propagate(root);
+	TryEnter(root);
 }
 
 optional<Ray> Pointing::GetRayRelativeTo(Space space) const
@@ -69,18 +69,12 @@ optional<Ray> Pointing::GetRayRelativeTo(Space space) const
 		return nullopt;
 }
 
-bool Pointing::Propagate(Entity *entity)
+bool Pointing::TryEnter(Entity *entity)
 {
-	if (Distance(entity, *this))
-		return PropagateImpl(entity);
-	else
-	{
-		Unpropagate(entity);
-		return false;
-	}
+	return TryEnter(entity, Distance(entity, *this).has_value());
 }
 
-bool Pointing::PropagateImpl(Entity *entity)
+bool Pointing::TryEnter(Entity *entity, bool contacts)
 {
 	// Pointing propagated, searching for target.
 
@@ -88,14 +82,14 @@ bool Pointing::PropagateImpl(Entity *entity)
 
 	// Looking for children to propagate to.
 	multimap<double, Entity*> cannidates;
-	for (auto &&child : entity->GetChildren())
+	for (auto &&child : entity->GetGestureEnterableChildren(contacts))
 	{
 		optional<double> distance = Distance(child, *this);
 
 		if (distance)
 			cannidates.insert(make_pair(*distance, child));
 		else
-			Unpropagate(child);
+			Exit(child);
 	}
 
 	for (auto &&cannidatePair : cannidates)
@@ -104,15 +98,15 @@ bool Pointing::PropagateImpl(Entity *entity)
 
 		if (!foundTarget)
 		{
-			if (PropagateImpl(cannidate))
+			if (TryEnter(cannidate, cannidatePair.first))
 				foundTarget = true;
 		}
 		else
-			Unpropagate(cannidate);
+			Exit(cannidate);
 	}
 
 	// If we have not found a target child, check if current entity can be the target.
-	if (!foundTarget and entity->GetPointingTargetable())
+	if (!foundTarget and contacts and entity->GetPointingTargetable())
 	{
 		Target(entity);
 		foundTarget = true;
@@ -121,24 +115,24 @@ bool Pointing::PropagateImpl(Entity *entity)
 	// If we still have no target. Unpropogate ourselves.
 	if (foundTarget)
 	{
-		if (!mPropagatedEntities.count(entity))
-			mPropagatedEntities.emplace(entity, entity->AddDestroyedHandler([this, entity]() { mPropagatedEntities.erase(entity); }));
+		if (!mEnteredEntities.count(entity))
+			mEnteredEntities.emplace(entity, entity->AddDestroyedHandler([this, entity]() { mEnteredEntities.erase(entity); }));
 	}
 	else
-		Unpropagate(entity);
+		Exit(entity);
 
 	return foundTarget;
 }
 
-void Pointing::Unpropagate(Entity *entity)
+void Pointing::Exit(Entity *entity)
 {
-	if (mPropagatedEntities.count(entity))
+	if (mEnteredEntities.count(entity))
 	{
 		Untarget(entity);
-		mPropagatedEntities.erase(entity);
+		mEnteredEntities.erase(entity);
 
 		for (auto &&child : entity->GetChildren())
-			Unpropagate(child);
+			Exit(child);
 	}
 }
 

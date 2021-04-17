@@ -86,7 +86,7 @@ namespace Kros::Sdk::Simulator::Viewers
 			// TODO: Replace with Aux.Input system.
 			virtual const XrUi::Input::Skeletons::Skeleton *GetSkeleton() const override;
 
-			std::shared_ptr<XrUi::Widgets::TextCaret> GetCaret();
+			std::shared_ptr<XrUi::TextCaret> GetCaret();
 		protected:
 			virtual Mockups::Station *GetStation() override;
 			virtual Mockups::Orbiting::Orbit *GetStationOrbit() override;
@@ -120,7 +120,7 @@ namespace Kros::Sdk::Simulator::Viewers
 			std::unique_ptr<Controllers::RemoteSkeletonController> mSkeletonController;
 			std::unique_ptr<detail::HandGestureController> mHandGestures;
 
-			std::shared_ptr<XrUi::Widgets::TextCaret> mXrCaret;
+			std::shared_ptr<XrUi::TextCaret> mXrCaret;
 
 			MouseMode mXrMouseMode;
 			boost::qvm::vec<int, 2> mXrMouseXYi;

@@ -24,8 +24,6 @@ namespace Kros::XrUi::Widgets
 		protected:
 			std::unique_ptr<W> mInnerWidget;
 			boost::signals2::scoped_connection mInnerWidgetSizeContraintsChangedConnection;
-
-			virtual void HandleSizeChanged(const boost::qvm::vec<Geometry::Length, 3> &oldSize, const boost::qvm::vec<Geometry::Length, 3> &newSize) override;
 	};
 
 	template <typename W>
@@ -33,23 +31,37 @@ namespace Kros::XrUi::Widgets
 		Widget(std::move(name)),
 		mInnerWidget(Widget::AddChildUnowned(std::move(innerWidget)))
 	{
+		mInnerWidget->SetSpecifiedStyle
+		(
+			Styling::StyleBlock
+			{
+				Styling::ColorStyleSpec::Inherit,
+				Styling::ModelStyleSpec::Inherit,
+				Styling::TextStyleSpec::Inherit,
+				Styling::ButtonStyleSpec::Inherit,
+				// TODO: Use inherit style on inner widget.
+				Styling::LayoutStyleSpec
+				{
+					Styling::SizeLengthContainerRatio(1),	// Size
+					false,									// Resizability
+					Geometry::Length::from_value(0),		// Margin
+					Geometry::Length::from_value(0),		// Padding
+					Styling::FramingSpec::None,				// Framing
+				}
+			}
+		);
+
 		mInnerWidgetSizeContraintsChangedConnection =
-			mInnerWidget->AddSizeConstraintsChangedHandler([this](auto &&o, auto &&n) { Widget::SetSizeConstraints(n); });
+			mInnerWidget->AddSizeConstraintsChangedHandler([this] (const auto &o, const auto &n) { SetSizeConstraints(n); });
 
 		Widget::SetSizeConstraints(mInnerWidget->GetSizeConstraints());
 	}
 
 	template <typename W>
 	template <typename... Args>
-	WrapperWidget<W>::WrapperWidget(Utils::Text::utf8 name, Args... innerWidgetArgs) :
+	inline WrapperWidget<W>::WrapperWidget(Utils::Text::utf8 name, Args... innerWidgetArgs) :
 		WrapperWidget(std::move(name), std::make_unique<W>(std::forward<Args>(innerWidgetArgs)...))
 	{
-	}
-
-	template <typename W>
-	void WrapperWidget<W>::HandleSizeChanged(const boost::qvm::vec<Geometry::Length, 3> &oldSize, const boost::qvm::vec<Geometry::Length, 3> &newSize)
-	{
-		mInnerWidget->SetSize(newSize);
 	}
 }
 

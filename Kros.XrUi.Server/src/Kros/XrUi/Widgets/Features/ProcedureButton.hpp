@@ -78,8 +78,6 @@ namespace Kros::XrUi::Widgets::Features
 			Widget *GetFaceWidget() const;
 			void SetFaceWidget(Widget *faceWidget);
 			void SetFaceWidget(std::shared_ptr<Widget> faceWidget);
-		protected:
-			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 		private:
 			Styling::StylePseudoTagSwitch<1> mStylePressedSwitch;
 

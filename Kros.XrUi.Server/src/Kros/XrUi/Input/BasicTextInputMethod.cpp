@@ -24,6 +24,7 @@ using namespace Kros::Aux::Clipboards;
 using namespace Kros::Aux::Input;
 using namespace Kros::Aux::Input::Components;
 
+using namespace Kros::XrUi;
 using namespace Kros::XrUi::Input;
 using namespace Kros::XrUi::Input::Components;
 using namespace Kros::XrUi::Widgets;

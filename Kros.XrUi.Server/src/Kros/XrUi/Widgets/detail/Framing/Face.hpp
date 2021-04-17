@@ -37,6 +37,7 @@ namespace Kros::XrUi::Widgets::detail::Framing
 			}
 			mPosition;
 			
+			boost::qvm::vec<Geometry::Length, 2> mSize;
 			Mode mMode;
 			bool mIsHighlightedSpecified;
 			std::unique_ptr<XrUi::detail::Parts::InsideOutCube> mInner;
@@ -53,6 +54,8 @@ namespace Kros::XrUi::Widgets::detail::Framing
 			std::weak_ptr<Corner> mEdgeY0;
 			std::weak_ptr<Corner> mEdgeY1;
 			*/
+
+			Geometry::Length GetOuterThickness() const;
 
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 

@@ -8,7 +8,7 @@
 #include <Kros/Aux/Input/Component.hpp>
 
 #include "Kros/XrUi/Layout/Direction.hpp"
-#include "Kros/XrUi/Widgets/TextCaret.hpp"
+#include "Kros/XrUi/TextCaret.hpp"
 #include "BasicTextInputMethod.hpp"
 
 namespace Kros::XrUi::Input

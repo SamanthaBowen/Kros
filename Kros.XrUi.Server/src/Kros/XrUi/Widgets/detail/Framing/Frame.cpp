@@ -15,11 +15,12 @@ using namespace std::placeholders;
 using namespace boost::qvm;
 
 using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Widgets;
 using namespace Kros::XrUi::Widgets::detail::Framing;
 
 Frame::Frame() :
-	Entity("Frame"),
+	StylableEntity("Frame"),
 	mCornerX0Y0Z0(AddCornerUnowned({ false, false, false })),
 	mCornerX0Y0Z1(AddCornerUnowned({ false, false, true })),
 	mCornerX0Y1Z0(AddCornerUnowned({ false, true, false })),
@@ -69,72 +70,53 @@ Frame::Frame() :
 	mEdgeZaX0Y1->SetMode(FramePiece::Mode::Invisible);
 	mEdgeZaX1Y0->SetMode(FramePiece::Mode::Invisible);
 	mEdgeZaX1Y1->SetMode(FramePiece::Mode::Invisible);
+
+	const auto pieceStyle =
+		StyleBlock
+		{
+			LayoutStyleSpec { BoxThicknessSpec::Inherit, BoxThicknessSpec::Inherit, FramingSpec::Inherit },
+			BoxingStyleSpec::Inherit
+		};
+
+	mCornerX0Y0Z0->SetSpecifiedStyle(pieceStyle);
+	mCornerX0Y0Z1->SetSpecifiedStyle(pieceStyle);
+	mCornerX0Y1Z0->SetSpecifiedStyle(pieceStyle);
+	mCornerX0Y1Z1->SetSpecifiedStyle(pieceStyle);
+	mCornerX1Y0Z0->SetSpecifiedStyle(pieceStyle);
+	mCornerX1Y0Z1->SetSpecifiedStyle(pieceStyle);
+	mCornerX1Y1Z0->SetSpecifiedStyle(pieceStyle);
+	mCornerX1Y1Z1->SetSpecifiedStyle(pieceStyle);
+
+	mEdgeXaY0Z0->SetSpecifiedStyle(pieceStyle);
+	mEdgeXaY0Z1->SetSpecifiedStyle(pieceStyle);
+	mEdgeXaY1Z0->SetSpecifiedStyle(pieceStyle);
+	mEdgeXaY1Z1->SetSpecifiedStyle(pieceStyle);
+
+	mEdgeYaZ0X0->SetSpecifiedStyle(pieceStyle);
+	mEdgeYaZ0X1->SetSpecifiedStyle(pieceStyle);
+	mEdgeYaZ1X0->SetSpecifiedStyle(pieceStyle);
+	mEdgeYaZ1X1->SetSpecifiedStyle(pieceStyle);
+
+	mEdgeZaX0Y0->SetSpecifiedStyle(pieceStyle);
+	mEdgeZaX0Y1->SetSpecifiedStyle(pieceStyle);
+	mEdgeZaX1Y0->SetSpecifiedStyle(pieceStyle);
+	mEdgeZaX1Y1->SetSpecifiedStyle(pieceStyle);
 	
-	mFaceX0->SetMode(FramePiece::Mode::Invisible);
-	mFaceX1->SetMode(FramePiece::Mode::Invisible);
-	mFaceY0->SetMode(FramePiece::Mode::Invisible);
-	mFaceY1->SetMode(FramePiece::Mode::Invisible);
-	mFaceZ0->SetMode(FramePiece::Mode::Solid);
-	mFaceZ1->SetMode(FramePiece::Mode::Invisible);
+	mFaceX0->SetSpecifiedStyle(pieceStyle);
+	mFaceX1->SetSpecifiedStyle(pieceStyle);
+	mFaceY0->SetSpecifiedStyle(pieceStyle);
+	mFaceY1->SetSpecifiedStyle(pieceStyle);
+	mFaceZ0->SetSpecifiedStyle(pieceStyle);
+	mFaceZ1->SetSpecifiedStyle(pieceStyle);
+
+	mStyleEffectiveChangedConnection =
+		AddEffectiveStyleChangedHandler(bind(&Frame::HandleEffectiveStyleChanged, this, _1, _2));
 }
 
 void Frame::SetInnerSize(vec<Length, 3> innerSize)
 {
 	mInnerSize = innerSize;
 	UpdateFence();
-}
-
-vec<Length, 3> Frame::GetSizeDelta()
-{
-	// TODO: Update based on Wisp mode.
-	
-	const auto theme = GetTheme();
-
-	const auto outerThickness =
-		max
-		(
-			{
-				theme->GetFrameCornerOuterThickness(),
-				theme->GetFrameEdgeOuterThickness(),
-				theme->GetFrameFaceOuterThickness()
-			}
-		);
-
-	return 2 * vec<Length, 3>{ outerThickness, outerThickness, outerThickness };
-}
-
-void Frame::SetSpecifiedStyle(const Styling::StyleSpec &style)
-{
-	mCornerX0Y0Z0->SetSpecifiedStyle(style);
-	mCornerX0Y0Z1->SetSpecifiedStyle(style);
-	mCornerX0Y1Z0->SetSpecifiedStyle(style);
-	mCornerX0Y1Z1->SetSpecifiedStyle(style);
-	mCornerX1Y0Z0->SetSpecifiedStyle(style);
-	mCornerX1Y0Z1->SetSpecifiedStyle(style);
-	mCornerX1Y1Z0->SetSpecifiedStyle(style);
-	mCornerX1Y1Z1->SetSpecifiedStyle(style);
-
-	mEdgeXaY0Z0->SetSpecifiedStyle(style);
-	mEdgeXaY0Z1->SetSpecifiedStyle(style);
-	mEdgeXaY1Z0->SetSpecifiedStyle(style);
-	mEdgeXaY1Z1->SetSpecifiedStyle(style);
-
-	mEdgeYaZ0X0->SetSpecifiedStyle(style);
-	mEdgeYaZ0X1->SetSpecifiedStyle(style);
-	mEdgeYaZ1X0->SetSpecifiedStyle(style);
-	mEdgeYaZ1X1->SetSpecifiedStyle(style);
-
-	mEdgeZaX0Y0->SetSpecifiedStyle(style);
-	mEdgeZaX0Y1->SetSpecifiedStyle(style);
-	mEdgeZaX1Y0->SetSpecifiedStyle(style);
-	mEdgeZaX1Y1->SetSpecifiedStyle(style);
-	
-	mFaceX0->SetSpecifiedStyle(style);
-	mFaceX1->SetSpecifiedStyle(style);
-	mFaceY0->SetSpecifiedStyle(style);
-	mFaceY1->SetSpecifiedStyle(style);
-	mFaceZ0->SetSpecifiedStyle(style);
-	mFaceZ1->SetSpecifiedStyle(style);
 }
 
 void Frame::SetIsHighlighted(bool isHighlighted)
@@ -191,10 +173,23 @@ bool Frame::GetFenceIsBeingTouched()
 	return mFenceTouchCount;
 }
 
+void Frame::HandleEffectiveStyleChanged(const Style &oldEffectiveStyle, const Style &newEffectiveStyle)
+{
+	const auto &framingFaces = newEffectiveStyle.Layout.Framing.Faces;
+
+	mFaceX0->SetMode(framingFaces.GetVisibility().Left ? FramePiece::Mode::Solid : FramePiece::Mode::Invisible);
+	mFaceX1->SetMode(framingFaces.GetVisibility().Right ? FramePiece::Mode::Solid : FramePiece::Mode::Invisible);
+	mFaceY0->SetMode(framingFaces.GetVisibility().Bottom ? FramePiece::Mode::Solid : FramePiece::Mode::Invisible);
+	mFaceY1->SetMode(framingFaces.GetVisibility().Top ? FramePiece::Mode::Solid : FramePiece::Mode::Invisible);
+	mFaceZ0->SetMode(framingFaces.GetVisibility().Back ? FramePiece::Mode::Solid : FramePiece::Mode::Invisible);
+	mFaceZ1->SetMode(framingFaces.GetVisibility().Front ? FramePiece::Mode::Solid : FramePiece::Mode::Invisible);
+
+	UpdateFence();
+}
+
 void Frame::HandleThemeChanged()
 {
 	UpdateFence();
-	mSizeDeltaChanged(GetSizeDelta());
 }
 
 void Frame::HandlePieceIsTouchedChanged(bool oldPieceIsTouched, bool newPieceIsTouched)
@@ -214,16 +209,9 @@ void Frame::HandlePieceIsTouchedChanged(bool oldPieceIsTouched, bool newPieceIsT
 void Frame::UpdateFence()
 {
 	auto &&theme = GetTheme();
-	const auto innerSize = mInnerSize;
-	
-	const auto innerWidth = X(innerSize);
-	const auto innerHeight = Y(innerSize);
-	const auto innerDepth = Z(innerSize);
+	const auto innerSizeHalf = mInnerSize / 2;
 
-	const auto cornerX = innerWidth/2;
-	const auto cornerY = innerHeight/2;
-	const auto cornerZ = innerDepth/2;
-
+	/*
 	mCornerX0Y0Z0->SetPose(Pose(-cornerX, -cornerY, -cornerZ));
 	mCornerX0Y0Z1->SetPose(Pose(-cornerX, -cornerY, cornerZ));
 	mCornerX0Y1Z0->SetPose(Pose(-cornerX, cornerY, -cornerZ));
@@ -232,14 +220,7 @@ void Frame::UpdateFence()
 	mCornerX1Y0Z1->SetPose(Pose(cornerX, -cornerY, cornerZ));
 	mCornerX1Y1Z0->SetPose(Pose(cornerX, cornerY, -cornerZ));
 	mCornerX1Y1Z1->SetPose(Pose(cornerX, cornerY, cornerZ));
-
-	const auto edgeX = innerWidth/2;
-	const auto edgeY = innerHeight/2;
-	const auto edgeZ = innerDepth/2;
-	const auto cornerInnerThickness = theme->GetFrameCornerInnerThickness();
-	const auto edgeWidth = innerWidth - cornerInnerThickness;
-	const auto edgeHeight = innerHeight - cornerInnerThickness;
-	const auto edgeDepth = innerDepth - cornerInnerThickness;
+	*/
 
 	const double tauDiv4 = acos(-1.0)/2;
 	auto &&rotx = rotx_quat(tauDiv4);
@@ -247,6 +228,9 @@ void Frame::UpdateFence()
 	auto &&roty = roty_quat(tauDiv4);
 	auto &&rotym = roty_quat(-tauDiv4);
 	auto &&rotz = rotz_quat(tauDiv4);
+
+	/*
+	const auto cornerInnerThickness = theme->GetFrameCornerInnerThickness();
 
 	mEdgeXaY0Z0->SetPose(Pose(0, -edgeY, -edgeZ));
 	mEdgeXaY0Z0->SetLength(edgeWidth);
@@ -274,29 +258,35 @@ void Frame::UpdateFence()
 	mEdgeZaX1Y0->SetLength(edgeDepth);
 	mEdgeZaX1Y1->SetPose(Pose(edgeX, edgeY, 0, roty));
 	mEdgeZaX1Y1->SetLength(edgeDepth);
+	*/
 
-	const auto faceX = innerWidth/2;
-	const auto faceY = innerHeight/2;
-	const auto faceZ = innerDepth/2;
-	const auto edgeInnerThickness = theme->GetFrameEdgeInnerThickness();
-	const auto faceWidth = innerWidth - edgeInnerThickness;
-	const auto faceHeight = innerHeight - edgeInnerThickness;
-	const auto faceDepth = innerDepth - edgeInnerThickness;
+	const auto layoutStyle = GetEffectiveStyle().Layout;
+	const auto padding = layoutStyle.Padding;
+	const auto framingThickness = layoutStyle.Framing.GetThickness();
+	const auto paddingFraming = padding + framingThickness;
+	const auto offset = -paddingFraming.GetCenterDelta();
 
-	mFaceX0->SetPose(Pose(-faceX, 0, 0, roty));
-	mFaceX0->SetWidthAndHeight(faceDepth, faceHeight);
-	mFaceX1->SetPose(Pose(faceX, 0, 0, rotym));
-	mFaceX1->SetWidthAndHeight(faceDepth, faceHeight);
+	const vec<Length, 3> frameSize =
+		{
+			X(mInnerSize) + paddingFraming.Left + paddingFraming.Right,
+			Y(mInnerSize) + paddingFraming.Bottom + paddingFraming.Top,
+			Z(mInnerSize) + paddingFraming.Back + paddingFraming.Front
+		};
 
-	mFaceY0->SetPose(Pose(0, -faceY, 0, rotxm));
-	mFaceY0->SetWidthAndHeight(faceWidth, faceDepth);
-	mFaceY1->SetPose(Pose(0, faceY, 0, rotx));
-	mFaceY1->SetWidthAndHeight(faceWidth, faceDepth);
+	mFaceX0->SetPose(Pose(-X(innerSizeHalf) - padding.Left, Y(offset), Z(offset), roty));
+	mFaceX1->SetPose(Pose(X(innerSizeHalf) + padding.Right, Y(offset), Z(offset), rotym));
+	mFaceX0->SetWidthAndHeight(Z(frameSize), Y(frameSize));
+	mFaceX1->SetWidthAndHeight(Z(frameSize), Y(frameSize));
 
-	mFaceZ0->SetPose(Pose(0, 0, -faceZ));
-	mFaceZ0->SetWidthAndHeight(faceWidth, faceHeight);
-	mFaceZ1->SetPose(Pose(0, 0, faceZ, roty_quat(tauDiv4 * 2.0)));
-	mFaceZ1->SetWidthAndHeight(faceWidth, faceHeight);
+	mFaceY0->SetPose(Pose(X(offset), -Y(innerSizeHalf) - padding.Bottom, Z(offset), rotxm));
+	mFaceY1->SetPose(Pose(X(offset), Y(innerSizeHalf) + padding.Top, Z(offset), rotx));
+	mFaceY0->SetWidthAndHeight(X(frameSize), Z(frameSize));
+	mFaceY1->SetWidthAndHeight(X(frameSize), Z(frameSize));
+
+	mFaceZ0->SetPose(Pose(X(offset), Y(offset), -Z(innerSizeHalf) - padding.Back));
+	mFaceZ1->SetPose(Pose(X(offset), Y(offset), Z(innerSizeHalf) + padding.Front, roty_quat(tauDiv4 * 2.0)));
+	mFaceZ0->SetWidthAndHeight(X(frameSize), Y(frameSize));
+	mFaceZ1->SetWidthAndHeight(X(frameSize), Y(frameSize));
 }
 
 unique_ptr<Corner> Frame::AddCornerUnowned(vec<bool, 3> position)

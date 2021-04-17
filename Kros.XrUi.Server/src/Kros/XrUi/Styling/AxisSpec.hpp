@@ -4,17 +4,10 @@
 #include <variant>
 
 #include "Flow.hpp"
+#include "LogicalAxis.hpp"
 
 namespace Kros::XrUi::Styling
 {
-	enum class LogicalAxis :
-		uint8_t
-	{
-		Primary,	//!< The axis along which content is first placed (left to right for English text).
-		Secondary,	//!< The axis along which content arrays are placed (top to bottom for English text).
-		// TODO: Tertiary, ?
-	};
-	
 	//! \brief Represents a specification of an axis.
 	class AxisSpec
 	{
@@ -55,26 +48,24 @@ namespace Kros::XrUi::Styling
 	}
 	
 	inline constexpr AxisSpec::AxisSpec(LogicalAxis other) :
-		mValue(other)
+		mValue
+		(
+			(other == LogicalAxis::Tertiary) ?
+				decltype(mValue)(Axis::Z) :
+				decltype(mValue)(other)
+		)
 	{
 	}
 	
+	// TODO: Use Orientation as argument instead of Flow.
 	inline constexpr Axis AxisSpec::Compute(const Flow &flow) const
 	{
 		if (std::holds_alternative<std::monostate>(mValue))
-			return AxisSpec(Primary).Compute(flow); // TODO: Allow LogicalAxis.Compute.
+			return Primary.Compute(flow.Orientation);
 		else if (const auto axis = std::get_if<Axis>(&mValue))
 			return *axis;
 		else if (const auto logicalAxis = std::get_if<LogicalAxis>(&mValue))
-		{
-			switch (*logicalAxis)
-			{
-				case LogicalAxis::Primary:
-					return flow.GetPrimaryAxis();
-				case LogicalAxis::Secondary:
-					return flow.GetSecondaryAxis();
-			}
-		}
+			return logicalAxis->Compute(flow.Orientation);
 		else
 			throw std::bad_variant_access();
 	}

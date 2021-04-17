@@ -1158,13 +1158,6 @@ Length Theme::GetFrameEdgeInnerThickness() const
 	return 0*cm;
 }
 
-Length Theme::GetFrameFaceOuterThickness() const
-{
-	//return 0.125*cm;
-	//return 1.0*cm;
-	return 1.5*cm;
-}
-
 Length Theme::GetFrameFaceInnerThickness() const
 {
 	//return 0.125*cm;

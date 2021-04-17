@@ -5,6 +5,7 @@
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 #include <Kros/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Geometry/BoxFaces3d.hpp>
 
 #include "Quantities.hpp"
 
@@ -19,20 +20,23 @@ namespace Kros::XrUi::Geometry
 		Length Right;	//!< The thickness of the right side.
 		Length Bottom;	//!< The thickness of the bottom side.
 		Length Top;		//!< The thickness of the top side.
-		Length Front;	//!< The thickness of the front side.
 		Length Back;	//!< The thickness of the back side.
+		Length Front;	//!< The thickness of the front side.
 
 		//! \brief Construct with zero thickness on each side.
 		constexpr BoxThickness();
 
 		constexpr BoxThickness(Length value);
 		constexpr BoxThickness(std::pair<Length, Length> xValues, std::pair<Length, Length> yValues, std::pair<Length, Length> zValues);
-		constexpr BoxThickness(Length left, Length right, Length bottom, Length top, Length front, Length back);
+		constexpr BoxThickness(Length left, Length right, Length bottom, Length top, Length back, Length front);
+		constexpr BoxThickness(Utils::Geometry::BoxFaces3d<Length> value);
 		
 		constexpr bool operator ==(const BoxThickness &rhs) const;
 		constexpr bool operator !=(const BoxThickness &rhs) const;
 		BoxThickness &operator +=(const BoxThickness &rhs);
 		BoxThickness operator +(const BoxThickness &rhs) const;
+		BoxThickness operator *(double rhs) const;
+		BoxThickness operator /(double rhs) const;
 		
 		size_t hash_code() const;
 
@@ -61,13 +65,23 @@ namespace Kros::XrUi::Geometry
 	{
 	}
 
-	inline constexpr BoxThickness::BoxThickness(Length left, Length right, Length bottom, Length top, Length front, Length back) :
+	inline constexpr BoxThickness::BoxThickness(Length left, Length right, Length bottom, Length top, Length back, Length front) :
 		Left(left),
 		Right(right),
 		Bottom(bottom),
 		Top(top),
-		Front(front),
-		Back(back)
+		Back(back),
+		Front(front)
+	{
+	}
+
+	inline constexpr BoxThickness::BoxThickness(Utils::Geometry::BoxFaces3d<Length> value) :
+		Left(value.Left),
+		Right(value.Right),
+		Bottom(value.Bottom),
+		Top(value.Top),
+		Back(value.Back),
+		Front(value.Front)
 	{
 	}
 
@@ -116,6 +130,29 @@ namespace Kros::XrUi::Geometry
 			);
 	}
 
+	inline BoxThickness BoxThickness::operator *(double rhs) const
+	{
+		return
+			BoxThickness
+			(
+				std::pair<Length, Length> { Left * rhs, Right * rhs },
+				std::pair<Length, Length> { Bottom * rhs, Top * rhs },
+				std::pair<Length, Length> { Back * rhs, Front * rhs }
+			);
+	}
+
+	inline BoxThickness BoxThickness::operator /(double rhs) const
+	{
+		return
+			BoxThickness
+			(
+				std::pair<Length, Length> { Left / rhs, Right / rhs },
+				std::pair<Length, Length> { Bottom / rhs, Top / rhs },
+				std::pair<Length, Length> { Back / rhs, Front / rhs }
+			);
+	}
+
+
 	inline size_t BoxThickness::hash_code() const
 	{
 		return
@@ -133,7 +170,7 @@ namespace Kros::XrUi::Geometry
 			{
 				(Left - Right)/2,
 				(Bottom - Top)/2,
-				(Front - Back)/2
+				(Back - Front)/2
 			};
 	}
 	
@@ -143,7 +180,7 @@ namespace Kros::XrUi::Geometry
 			{
 				Left + Right,
 				Bottom + Top,
-				Front + Back
+				Back + Front
 			};
 	}
 }

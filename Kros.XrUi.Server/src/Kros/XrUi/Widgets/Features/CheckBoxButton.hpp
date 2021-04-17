@@ -24,8 +24,6 @@ namespace Kros::XrUi::Widgets::Features
 			CheckBoxButton(bool value);
 
 			virtual ~CheckBoxButton() = default;
-		protected:
-			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 		private:
 			std::unique_ptr<Label> mLabel;
 

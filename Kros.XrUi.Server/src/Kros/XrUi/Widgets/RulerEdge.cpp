@@ -31,7 +31,7 @@ RulerEdge::RulerEdge(unique_ptr<RulerEnd> &&end0, unique_ptr<RulerEnd> &&end1) :
 	mEnd0(move(end0)),
 	mEnd1(move(end1))
 {
-	SetSize(0.5*cm, 0.5*cm, 0.5*cm);
+	SetSpecifiedSize(0.5*cm, 0.5*cm, 0.5*cm);
 }
 
 pair<RulerEnd*, RulerEnd*> RulerEdge::GetEnds()
@@ -109,7 +109,7 @@ void RulerEdge::Update()
 	{
 		auto delta = p1->Position - p0->Position;
 
-		SetSize(mag(delta) - 1*cm, 0.5*cm, 0.5*cm);
+		SetSpecifiedSize(mag(delta) - 1*cm, 0.5*cm, 0.5*cm);
 
 		vec<double, 3> deltaUnitless = delta / si::meters;
 

@@ -29,28 +29,41 @@ inline GridContainer::WidgetInfo::WidgetInfo(const struct Placement &placement, 
 }
 
 inline GridContainer::SliceInfo::SliceInfo() :
-	Expand(false),
 	Thickness(Length::from_value(0)),
 	ThicknessMin(Length::from_value(0)),
 	ThicknessPreferred(Length::from_value(0))
 {
 }
 
-inline void GridContainer::SliceInfo::ClearThickness()
+inline void GridContainer::SliceInfo::ResetConstraints()
 {
-	Thickness = Length::from_value(0);
 	ThicknessMin = Length::from_value(0);
 	ThicknessPreferred = Length::from_value(0);
+	SizeAllocation.Reset();
 }
 
-inline void GridContainer::SliceInfo::UpdateThickness
+inline void GridContainer::SliceInfo::ResetSize()
+{
+	Thickness = Length::from_value(0);
+}
+
+inline void GridContainer::SliceInfo::AccumulateConstraints
 (
-	Length thickness, Length thicknessMin, Length thicknessPreferred, size_t span
+	Styling::Axis axis, const Widget *widget, size_t span
 )
 {
+	const auto arrangementSizeMin = widget->GetMinimumResolvedArrangementSize();
+	const auto arrangementSizePreferred = widget->GetPreferredResolvedArrangementSize();
+	const auto arrangementSizeSemiresolved = widget->GetSemiresolvedArrangementSize();
+
+	ThicknessMin = max(ThicknessMin, axis(arrangementSizeMin)/span);
+	ThicknessPreferred = max(ThicknessPreferred, axis(arrangementSizePreferred)/span);
+	SizeAllocation.Accumulate(axis(arrangementSizeSemiresolved));
+}
+
+inline void GridContainer::SliceInfo::AccumulateSize(Length thickness, size_t span)
+{
 	Thickness = max(Thickness, thickness/span);
-	ThicknessMin = max(ThicknessMin, thicknessMin/span);
-	ThicknessPreferred = max(ThicknessPreferred, thicknessPreferred/span);
 }
 
 GridContainer::GridContainer(utf8 name) :
@@ -58,10 +71,7 @@ GridContainer::GridContainer(utf8 name) :
 	mGravity(Layout::Alignment::CenterCenter),
 	mSlicesInvalidated(false),
 	mSliceSizesInvalidated(false),
-	mPlacementInvalidated(false),
-	mAlteringSlices(false),
-	mAlteringSliceSizes(false),
-	mAlteringPlacement(false)
+	mPlacementInvalidated(false)
 {
 }
 
@@ -98,12 +108,7 @@ void GridContainer::AddWidgetImpl(Widget *widget, const Placement &placement, La
 
 	if (widget)
 	{
-		AddWidgetInternal(widget);
-		UpdateWidgetRules(widget);
-	}
-
-	if (widget)
-	{
+		// TODO: Displace other widgets and immediately set placement.
 		mInfosByWidget.emplace
 		(
 			piecewise_construct,
@@ -112,7 +117,16 @@ void GridContainer::AddWidgetImpl(Widget *widget, const Placement &placement, La
 		);
 	}
 
+	UpdateSlices();
+
+	if (widget)
+	{
+		AddWidgetInternal(widget);
+		UpdateWidgetRules(widget);
+	}
+
 	SetWidgetPlacement(widget, placement, false);
+	UpdateSlices();
 
 	InvalidateSlices();
 }
@@ -641,45 +655,27 @@ void GridContainer::RemoveWidgetImpl(Widget *widget, bool updateLayout)
 	}
 }
 
-void GridContainer::UpdateLayoutImpl()
-{
-	if (mSlicesInvalidated)
-		UpdateSlices();
-	if (mSliceSizesInvalidated)
-		UpdateSliceSizes();
-	if (mPlacementInvalidated)
-		UpdatePlacement();
-}
-
 void GridContainer::InvalidateSlices()
 {
 	mPlacementInvalidated = true;
 	mSliceSizesInvalidated = true;
 	mSlicesInvalidated = true;
-	InvalidateLayout();
 }
 
 void GridContainer::InvalidateSliceSizes()
 {
 	mPlacementInvalidated = true;
 	mSliceSizesInvalidated = true;
-	InvalidateLayout();
 }
 
 void GridContainer::InvalidatePlacement()
 {
 	mPlacementInvalidated = true;
-	InvalidateLayout();
+	UpdatePlacement();
 }
 
 void GridContainer::UpdateSlices()
 {
-	if (mAlteringSlices)
-		return;
-
-	mAlteringSlices = true;
-	finally f([this](){ mAlteringSlices = false; });
-
 	size_t pCount = 0, sCount = 0, tCount = 0;
 	for (const auto &infoByWidget : mInfosByWidget)
 	{
@@ -710,147 +706,8 @@ namespace
 	}
 }
 
-void GridContainer::UpdateSliceSizes()
-{
-	if (mAlteringSliceSizes)
-		return;
-
-	mAlteringSliceSizes = true;
-	finally f([this](){ mAlteringSliceSizes = false; });
-
-	const auto flow = GetEffectiveFlow();
-	const auto dirPs = flow.GetPrimaryAxis().GetPositiveUnitVec();
-	const auto dirSs = flow.GetSecondaryAxis().GetPositiveUnitVec();
-	const auto dirTs = flow.GetTertiaryAxis().GetPositiveUnitVec();
-	
-	const auto pCount = mSlicesPrimary.size();
-	const auto sCount = mSlicesSecondary.size();
-	const auto tCount = mSlicesTertiary.size();
-
-	for (auto &slice : mSlicesPrimary)
-		slice.ClearThickness();
-	for (auto &slice : mSlicesSecondary)
-		slice.ClearThickness();
-	for (auto &slice : mSlicesTertiary)
-		slice.ClearThickness();
-
-	// For each primary slice.
-	for (size_t p = 0; p < pCount; ++p)
-	{
-		// For each secondary slice.
-		for (size_t s = 0; s < sCount; ++s)
-		{
-			// For each tertiary slice.
-			for (size_t t = 0; t < tCount; ++t)
-			{
-				if (mWidgetsIndexed.count({p, s, t}))
-				{
-					const auto &widget = mWidgetsIndexed.at({p, s, t});
-					auto &sliceP = mSlicesPrimary[p];
-					auto &sliceS = mSlicesSecondary[s];
-					auto &sliceT = mSlicesTertiary[t];
-
-					// TODO: Replace this code.
-					/*
-					if (X(dirPs) && Y(dirSs) && Z(dirTs))
-						SetAutoSizing(widget, {!sliceP.Expand, !sliceS.Expand, !sliceT.Expand});
-					else if (Y(dirPs) && X(dirSs) && Z(dirTs))
-						SetAutoSizing(widget, {!sliceS.Expand, !sliceP.Expand, !sliceT.Expand});
-					else
-						throw logic_error("Internal Kros Error: Non-Z Tertiary Flows not supported by Grid containers.");
-					*/
-
-					const auto widgetSize = GetArrangementSize(widget);
-					const auto widgetSizeMin = GetMinimumArrangementSize(widget);
-					//const auto widgetSizePrf = GetPreferredArrangementSize(widget);
-					const auto &span = mInfosByWidget.at(widget).Placement.Span;
-
-					// Avoid multi-counting by dividing by span.
-					//sliceP.UpdateThickness(dot(dirPs, widgetSize), dot(dirPs, widgetSizeMin), dot(dirPs, widgetSizePrf), span[0]);
-					//sliceS.UpdateThickness(dot(dirSs, widgetSize), dot(dirSs, widgetSizeMin), dot(dirSs, widgetSizePrf), span[1]);
-					//sliceT.UpdateThickness(dot(dirTs, widgetSize), dot(dirTs, widgetSizeMin), dot(dirTs, widgetSizePrf), span[2]);
-					sliceP.UpdateThickness(dot(dirPs, widgetSize), dot(dirPs, widgetSizeMin), dot(dirPs, widgetSize), span[0]);
-					sliceS.UpdateThickness(dot(dirSs, widgetSize), dot(dirSs, widgetSizeMin), dot(dirSs, widgetSize), span[1]);
-					sliceT.UpdateThickness(dot(dirTs, widgetSize), dot(dirTs, widgetSizeMin), dot(dirTs, widgetSize), span[2]);
-				}
-			}
-		}
-	}
-
-	vec<Length, 3> sizeMinLogical { 0 * si::meters, 0 * si::meters, 0 * si::meters };
-	vec<Length, 3> sizePrfLogical { 0 * si::meters, 0 * si::meters, 0 * si::meters };
-	vec<Length, 3> gridSizeLogical { 0 * si::meters, 0 * si::meters, 0 * si::meters };
-
-	size_t expandingPSlices = 0;
-	size_t expandingSSlices = 0;
-	size_t expandingTSlices = 0;
-
-	for (auto &slice : mSlicesPrimary)
-	{
-		if (slice.Expand)
-			++expandingPSlices;
-
-		X(gridSizeLogical) += slice.Thickness;
-		X(sizeMinLogical) += slice.ThicknessMin;
-		X(sizePrfLogical) += slice.ThicknessPreferred;
-		// TODO: X(sizeMaxLogical) += slice.ThicknessMax;
-	}
-	for (auto &slice : mSlicesSecondary)
-	{
-		if (slice.Expand)
-			++expandingSSlices;
-
-		Y(gridSizeLogical) += slice.Thickness;
-		Y(sizeMinLogical) += slice.ThicknessMin;
-		Y(sizePrfLogical) += slice.ThicknessPreferred;
-		// TODO: Y(sizeMaxLogical) += slice.ThicknessMax;
-	}
-	for (auto &slice : mSlicesTertiary)
-	{
-		if (slice.Expand)
-			++expandingTSlices;
-
-		Z(gridSizeLogical) += slice.Thickness;
-		Z(sizeMinLogical) += slice.ThicknessMin;
-		Z(sizePrfLogical) += slice.ThicknessPreferred;
-		// TODO: Z(sizeMaxLogical) += slice.ThicknessMax;
-	}
-
-	const auto size = GetSize();
-	const auto excessDividedLogical =
-		cwise_product(size - gridSizeLogical, vec<double, 3>{ 1.0/expandingPSlices, 1.0/expandingSSlices, 1.0/expandingTSlices });
-
-	for (auto &slice : mSlicesPrimary)
-	{
-		if (slice.Expand)
-			slice.Thickness += X(excessDividedLogical);
-	}
-	for (auto &slice : mSlicesSecondary)
-	{
-		if (slice.Expand)
-			slice.Thickness += Y(excessDividedLogical);
-	}
-	for (auto &slice : mSlicesTertiary)
-	{
-		if (slice.Expand)
-			slice.Thickness += Z(excessDividedLogical);
-	}
-
-	SetMinimumSize(dirPs*X(sizeMinLogical) + dirSs*Y(sizeMinLogical) + dirTs*Z(sizeMinLogical));
-	SetPreferredSize(dirPs*X(sizePrfLogical) + dirSs*Y(sizePrfLogical) + dirTs*Z(sizePrfLogical));
-
-	mSliceSizesInvalidated = false;
-	//InvalidatePlacement();
-}
-
 void GridContainer::UpdatePlacement()
 {
-	if (mAlteringPlacement)
-		return;
-
-	mAlteringPlacement = true;
-	finally f([this](){ mAlteringPlacement = false; });
-
 	const auto flow = GetEffectiveFlow();
 	const auto dirP = flow.GetPrimaryDirection().GetUnitVec();
 	const auto dirS = flow.GetSecondaryDirection().GetUnitVec();
@@ -922,18 +779,13 @@ void GridContainer::UpdatePlacement()
 
 		widgetOffset += gridOffset;
 
-		// TODO: Respect widget's IsAutoSized.
-		//SetArrangementSize(widget, cellSize);
-		UpdateWidgetSize(widget);
+		UpdateLayoutSizes();
 
 		const auto cellAlignmentXyz = mInfosByWidget.at(widget).Alignment.GetXYZ(flow);
 		widgetOffset += cwise_product(cellSize - widget->GetSize(), cellAlignmentXyz)/2;
 
 		SetArrangementPose(widget, Pose(widgetOffset));
 	}
-
-	mPlacementInvalidated = false;
-	mAlteringPlacement = false;
 }
 
 void GridContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize)
@@ -951,7 +803,7 @@ void GridContainer::HandleArrangementBoxChanged(Widget *widget, const Box &oldBo
 {
 	if (oldBox.Pose != newBox.Pose)
 	{
-		if (GetCompartment(widget)->GetGrabbed())
+		if (widget->GetIsBeingDragged())
 			InvalidatePlacement();
 	}
 
@@ -961,15 +813,7 @@ void GridContainer::HandleArrangementBoxChanged(Widget *widget, const Box &oldBo
 
 void GridContainer::HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldArrangementSizeConstraints, const SizeConstraints &newArrangementSizeConstraints)
 {
-	UpdateWidgetSize(widget);
-}
-
-void GridContainer::HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized)
-{
-	// TODO: if (!newIsAutoSized)
-	// TODO:	SetWidgetSizeMode(widget, SizeMode::Manual);
-
-	UpdateWidgetSize(widget);
+	UpdateWidgetLayoutConstraints(widget);
 }
 
 void GridContainer::HandleWidgetReleased(Widget *widget)
@@ -981,14 +825,169 @@ void GridContainer::UpdateWidgetRules(Widget *widget)
 {
 	SetWidgetProgrammerMovable(widget, false);
 	SetWidgetUserMovable(widget, false);
-	SetWidgetProgrammerResizableDimensions(widget, false, false, false);
-	SetWidgetUserResizableDimensions(widget, false, false, false);
 }
 
-void GridContainer::UpdateWidgetSize(Widget *widget)
+void GridContainer::UpdateWidgetLayoutConstraints(Widget *widget)
 {
-	// TODO: Use GridContainer's Size Mode.
+	const auto &placement = mInfosByWidget.at(widget).Placement;
 
-	if (widget->GetIsAutoSized())
-		SetArrangementSize(widget, GetPreferredArrangementSize(widget));
+	for (size_t p = placement.Index[0]; p < placement.Index[0] + placement.Span[0]; ++p)
+		UpdateSliceLayoutConstraints(LogicalAxis::Primary, p);
+
+	for (size_t s = placement.Index[1]; s < placement.Index[1] + placement.Span[1]; ++s)
+		UpdateSliceLayoutConstraints(LogicalAxis::Secondary, s);
+
+	for (size_t t = placement.Index[2]; t < placement.Index[2] + placement.Span[2]; ++t)
+		UpdateSliceLayoutConstraints(LogicalAxis::Tertiary, t);
+
+	UpdateLayoutConstraints();
+}
+
+void GridContainer::UpdateSliceLayoutConstraints(LogicalAxis axis, size_t sliceIndex)
+{
+	SliceInfo *slice = nullptr;
+	size_t iCount = 0;
+	size_t jCount = 0;
+	const auto physicalAxis = axis.Compute(GetEffectiveFlow().Orientation);
+
+	switch (axis)
+	{
+		case LogicalAxis::Primary:
+			slice = &mSlicesPrimary.at(sliceIndex);
+			iCount = mSlicesSecondary.size();
+			jCount = mSlicesTertiary.size();
+			break;
+		case LogicalAxis::Secondary:
+			slice = &mSlicesSecondary.at(sliceIndex);
+			iCount = mSlicesTertiary.size();
+			jCount = mSlicesPrimary.size();
+			break;
+		case LogicalAxis::Tertiary:
+			slice = &mSlicesTertiary.at(sliceIndex);
+			iCount = mSlicesPrimary.size();
+			jCount = mSlicesSecondary.size();
+			break;
+	}
+
+	slice->ResetConstraints();
+
+	for (size_t i = 0; i < iCount; ++i)
+	{
+		for (size_t j = 0; j < jCount; ++j)
+		{
+			Widget *widget = nullptr;
+			
+			switch (axis)
+			{
+				case LogicalAxis::Primary:
+					if (mWidgetsIndexed.count({ sliceIndex, i, j }))
+						widget = mWidgetsIndexed.at({ sliceIndex, i, j });
+					break;
+				case LogicalAxis::Secondary:
+					if (mWidgetsIndexed.count({ j, sliceIndex, i }))
+						widget = mWidgetsIndexed.at({ j, sliceIndex, i });
+					break;
+				case LogicalAxis::Tertiary:
+					if (mWidgetsIndexed.count({ i, j, sliceIndex }))
+						widget = mWidgetsIndexed.at({ i, j, sliceIndex });
+					break;
+			}
+
+			if (widget)
+			{
+				const size_t span = mInfosByWidget.at(widget).Placement.Span.at(size_t(axis));
+				slice->AccumulateConstraints(physicalAxis, widget, span);
+			}
+		}
+	}
+}
+
+void GridContainer::UpdateLayoutConstraints()
+{
+	constexpr auto zeroLength = Length::from_value(0);
+	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
+
+	vec<Length, 3> sizeMin = { zeroLength, zeroLength, zeroLength };
+	vec<Length, 3> sizePreferred = { zeroLength, zeroLength, zeroLength };
+
+	const auto &flow = GetEffectiveFlow();
+	const auto primaryAxis = flow.GetPrimaryAxis();
+	const auto secondaryAxis = flow.GetSecondaryAxis();
+	const auto tertiaryAxis = flow.GetTertiaryAxis();
+
+	for (const auto &slice : mSlicesPrimary)
+	{
+		primaryAxis(sizeMin) += slice.ThicknessMin;
+		primaryAxis(sizePreferred) += slice.ThicknessPreferred;
+	}
+
+	for (const auto &slice : mSlicesSecondary)
+	{
+		secondaryAxis(sizeMin) += slice.ThicknessMin;
+		secondaryAxis(sizePreferred) += slice.ThicknessPreferred;
+	}
+
+	for (const auto &slice : mSlicesTertiary)
+	{
+		tertiaryAxis(sizeMin) += slice.ThicknessMin;
+		tertiaryAxis(sizePreferred) += slice.ThicknessPreferred;
+	}
+
+	SetSizeConstraints(sizeMin, sizePreferred, { infLength, infLength, infLength });
+}
+
+void GridContainer::UpdateLayoutSizes()
+{
+	const auto containerSize = GetSize();
+
+	vec<double, 3> containerRatios = { 1, 1, 1 };
+
+	const auto flow = GetEffectiveFlow();
+	const auto primaryAxis = flow.GetPrimaryAxis();
+	const auto secondaryAxis = flow.GetSecondaryAxis();
+	const auto tertiaryAxis = flow.GetTertiaryAxis();
+
+	for (auto &slice : mSlicesPrimary)
+	{
+		slice.ResetSize();
+		primaryAxis(containerRatios) += slice.SizeAllocation.GetContainerRatio(primaryAxis(containerSize));
+	}
+
+	for (auto &slice : mSlicesSecondary)
+	{
+		slice.ResetSize();
+		secondaryAxis(containerRatios) += slice.SizeAllocation.GetContainerRatio(secondaryAxis(containerSize));
+	}
+
+	for (auto &slice : mSlicesTertiary)
+	{
+		slice.ResetSize();
+		tertiaryAxis(containerRatios) += slice.SizeAllocation.GetContainerRatio(tertiaryAxis(containerSize));
+	}
+
+	for (auto *const widget : GetWidgets())
+	{
+		const auto widgetArrangementSize = widget->GetSemiresolvedArrangementSize().Resolve(containerSize, containerRatios);
+
+		SetArrangementSize(widget, widgetArrangementSize);
+
+		const auto placement = mInfosByWidget.at(widget).Placement;
+
+		const auto pBegin = placement.Index[0];
+		const auto spanP = placement.Span[0];
+		for (size_t p = pBegin; p < pBegin + spanP; ++p)
+			mSlicesPrimary.at(p).AccumulateSize(primaryAxis(widgetArrangementSize), spanP);
+
+		const auto sBegin = placement.Index[1];
+		const auto spanS = placement.Span[1];
+		for (size_t s = sBegin; s < sBegin + spanS; ++s)
+			mSlicesSecondary.at(s).AccumulateSize(secondaryAxis(widgetArrangementSize), spanS);
+		
+		const auto tBegin = placement.Index[2];
+		const auto spanT = placement.Span[2];
+		for (size_t t = tBegin; t < tBegin + spanT; ++t)
+			mSlicesTertiary.at(t).AccumulateSize(tertiaryAxis(widgetArrangementSize), spanT);
+	}
+
+	// TODO: Size Container Ratio vs Cell Ratio?
 }

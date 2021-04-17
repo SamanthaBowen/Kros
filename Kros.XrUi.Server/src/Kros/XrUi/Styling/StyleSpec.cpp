@@ -28,6 +28,12 @@ StyleSpec::StyleSpec(initializer_list<StyleTag> tags, const StyleBlock &block) :
 {
 }
 
+StyleSpec::StyleSpec(const std::unordered_set<StyleTag> &tags, const StyleBlock &block) :
+	mTags(tags),
+	mBlock(!block.GetIsDefault() ? value_ptr(block) : nullptr)
+{
+}
+
 StyleBlock StyleSpec::GetBlock() const
 {
 	if (mBlock)

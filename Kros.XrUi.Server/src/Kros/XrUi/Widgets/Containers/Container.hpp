@@ -11,8 +11,6 @@
 
 namespace Kros::XrUi::Widgets
 {
-	class Compartment;
-
 	namespace Containers
 	{
 		//! \brief Base class of Widget containers with public access.
@@ -20,31 +18,27 @@ namespace Kros::XrUi::Widgets
 			public Widget
 		{
 			friend class Widgets::Widget;
-			friend class Widgets::Compartment;
 
 			private:
 				struct WidgetInfo
 				{
-					std::unique_ptr<Compartment> Compartment;
 					bool ProgrammerMovable;
-					boost::qvm::vec<bool, 3> ProgrammerResizableDimensions;
 					bool UserMovable;
-					boost::qvm::vec<bool, 3> UserResizableDimensions;
 					Styling::StylePseudoTagSwitch<1> StyleUserArrangeableSwitch;
-					boost::signals2::scoped_connection CompartmentPoseChangedConnection;
-					boost::signals2::scoped_connection CompartmentSizeChangedConnection;
-					boost::signals2::scoped_connection CompartmentGrabbedChangedConnection;
-					boost::signals2::scoped_connection CompartmentSizeConstraintsChangedConnection;
-					boost::signals2::scoped_connection IsAutoSizedChangedConnection;
+					boost::signals2::scoped_connection WidgetIsPresentedEffectiveChangedConnection;
+					boost::signals2::scoped_connection WidgetArrangementBoxChangedConnection;
+					boost::signals2::scoped_connection WidgetIsDraggedChangedConnection;
+					boost::signals2::scoped_connection WidgetArrangementSizeConstraintsChangedConnection;
+					boost::signals2::scoped_connection ArrangementSizeSemiresolvedChangedConnection;
 
 					WidgetInfo
 					(
-						std::unique_ptr<class Compartment> &&compartment,
-						boost::signals2::scoped_connection compartmentPoseChangedConnection,
-						boost::signals2::scoped_connection compartmentSizeChangedConnection,
-						boost::signals2::scoped_connection compartmentGrabbedChangedConnection,
-						boost::signals2::scoped_connection compartmentSizeConstraintsChangedConnection,
-						boost::signals2::scoped_connection isAutoSizedChangedConnection
+						Widget *widget,
+						boost::signals2::scoped_connection widgetIsPresentedEffectiveChangedConnection,
+						boost::signals2::scoped_connection widgetArrangementBoxChangedConnection,
+						boost::signals2::scoped_connection widgetIsDraggedChangedConnection,
+						boost::signals2::scoped_connection widgetArrangementSizeConstraintsChangedConnection,
+						boost::signals2::scoped_connection arrangementSizeSemiresolvedChangedConnection
 					);
 				};
 			public:
@@ -89,15 +83,17 @@ namespace Kros::XrUi::Widgets
 				//virtual void HandleSizeChanged(const boost::qvm::vec<double, 3> &oldSize, const boost::qvm::vec<double, 3> &newSize) override;
 				//virtual void HandleThemeChanged() override;
 
-				Compartment *GetCompartment(Widget *widget);
 				Geometry::Box GetArrangementBox(Widget *widget) const;
-				boost::qvm::vec<Geometry::Length, 3> GetArrangementSize(Widget *widget, const boost::qvm::vec<Geometry::Length, 3> &hypotheticalSize) const;
+				Pose GetArrangementPose(Widget *widget) const;
+				//boost::qvm::vec<Geometry::Length, 3> GetArrangementSize(Widget *widget, const boost::qvm::vec<Geometry::Length, 3> &hypotheticalSize) const;
 				
-				boost::qvm::vec<Geometry::Length, 3> GetMinimumArrangementSize(Widget *widget) const;
-				boost::qvm::vec<Geometry::Length, 3> GetPreferredArrangementSize(Widget *widget) const;
-				boost::qvm::vec<Geometry::Length, 3> GetMaximumArrangementSize(Widget *widget) const;
-
 				void SetArrangementBox(Widget *widget, const Geometry::Box &box);
+
+				void SetArrangementBox
+				(
+					Widget *widget,
+					const Pose &pose, const boost::qvm::vec<Geometry::Length, 3> &size
+				);
 
 				void SetArrangementBox
 				(
@@ -124,13 +120,7 @@ namespace Kros::XrUi::Widgets
 				void RemoveWidgetInternal(const std::shared_ptr<Widget> &widget);
 
 				void SetWidgetProgrammerMovable(Widget *widget, bool programmerMovable);
-				void SetWidgetProgrammerResizableDimensions(Widget *widget, const boost::qvm::vec<bool, 3> &programmerResiszableDimensions);
-				void SetWidgetProgrammerResizableDimensions(Widget *widget, bool x, bool y, bool z);
 				void SetWidgetUserMovable(Widget *widget, bool userMovable);
-				void SetWidgetUserResizableDimensions(Widget *widget, const boost::qvm::vec<bool, 3> &userResiszableDimensions);
-				void SetWidgetUserResizableDimensions(Widget *widget, bool x, bool y, bool z);
-
-				void InvalidateLayout();
 			private:
 				std::shared_ptr<Sources::Source<Layout::BoxThicknessSpec>> CreateDefaultDefaultPaddingSource();
 				std::shared_ptr<Sources::Source<Layout::BoxThicknessSpec>> CreateDefaultDefaultMarginSource();
@@ -141,50 +131,38 @@ namespace Kros::XrUi::Widgets
 				boost::signals2::signal<void (Widget *)> mWidgetAdded;
 				boost::signals2::signal<void (Widget *)> mWidgetRemoved;
 
-				size_t mLayoutFreezeCount;
-				bool mLayoutInvalidated;
-
 				bool GetWidgetProgrammerMovable(Widget *widget) const;
-				boost::qvm::vec<bool, 3> GetWidgetProgrammerResizableDimensions(Widget *widget) const;
 				bool GetWidgetUserMovable(Widget *widget) const;
-				boost::qvm::vec<bool, 3> GetWidgetUserResizableDimensions(Widget *widget) const;
-
-				std::unique_ptr<Compartment> CreateCompartment(Widget *widget);
-				void UpdateCompartment(Widget *widget, Compartment *compartment);
+				void UpdateCompartment(Widget *widget);
 
 				virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) {}
 				virtual void HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldArrangementSizeConstraints, const SizeConstraints &newArrangmentSizeConstraints) {}
-				virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) {}
-				
+
+				virtual void HandleArrangementSemiresolvedSizeChanged
+				(
+					Widget *widget,
+					const Styling::SizeSemiresolved &oldSemiresolvedSize, const Styling::SizeSemiresolved &newSemiresolvedSize
+				)
+				{}
+
 				virtual void HandleWidgetGrabbed(Widget *widget) {}
 				virtual void HandleWidgetReleased(Widget *widget) {}
 
-				void OnCompartmentMoved(Widget *widget, const Pose &oldPose, const Pose &newPose);
-				void OnCompartmentResized(Widget *widget, const Geometry::Size &oldSize, const Geometry::Size &newSize);
-				void OnCompartmentSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints);
-				void OnCompartmentIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized);
-				void OnCompartmentGrabbedChanged(Widget *widget, bool grabbed);
+				void OnWidgetEffectiveIsPresentedChanged(Widget *widget, bool oldIsPresented, bool newIsPresented);
+				void OnWidgetArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints);
+				
+				void OnArrangementSemiresolvedSizeChanged
+				(
+					Widget *widget,
+					const Styling::SizeSemiresolved &oldSemiresolvedSize, const Styling::SizeSemiresolved &newSemiresolvedSize
+				);
 
-				// These functions are used to optimize away redundant layout changes.
-				virtual void FreezeLayoutImpl() override;
-				virtual void ThawLayoutImpl() override;
-				void UpdateLayout();
-				virtual void UpdateLayoutImpl() {}
+				void OnWidgetIsBeingDraggedChanged(Widget *widget, bool grabbed);
 		};
 		
 		inline void Container::RemoveWidget(const std::shared_ptr<Widget> &widget)
 		{
 			RemoveWidget(widget.get());
-		}
-
-		inline void Container::SetWidgetProgrammerResizableDimensions(Widget *widget, bool x, bool y, bool z)
-		{
-			SetWidgetProgrammerResizableDimensions(widget, {x, y, z});
-		}
-
-		inline void Container::SetWidgetUserResizableDimensions(Widget *widget, bool x, bool y, bool z)
-		{
-			SetWidgetUserResizableDimensions(widget, {x, y, z});
 		}
 	}
 }

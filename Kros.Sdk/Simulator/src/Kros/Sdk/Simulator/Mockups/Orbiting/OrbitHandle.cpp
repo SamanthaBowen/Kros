@@ -138,7 +138,7 @@ void OrbitHandle::SetRadius(Length radius)
 		nextAngle += segmentAngle;
 	}
 
-	SetSize(mArcLength, mArcLength, depth);
+	SetPreferredSize(mArcLength, mArcLength, depth);
 }
 
 void OrbitHandle::UpdateOrientation()

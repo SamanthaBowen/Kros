@@ -15,7 +15,8 @@ Gesture::TargetInfo::TargetInfo(scoped_connection effectiveIsPresentedChangedCon
 
 Gesture::Gesture(Viewer *viewer) :
 	mViewer(viewer),
-	mIsMade(true)
+	mIsMade(true),
+	mRoot(nullptr)
 {
 }
 
@@ -26,6 +27,11 @@ Gesture::~Gesture()
 Viewer *Gesture::GetViewer() const
 {
 	return mViewer;
+}
+
+Root *Gesture::GetRoot() const
+{
+	return mRoot;
 }
 
 bool Gesture::GetIsMade() const
@@ -64,6 +70,7 @@ void Gesture::Target(Entity *entity)
 		);
 
 		entity->OnTargetedByGesture(shared_from_this());
+		HandleEntityTargeted(entity);
 	}
 }
 
@@ -74,6 +81,7 @@ void Gesture::Untarget(Entity *entity)
 		mTargetInfos.erase(entity);
 		mTargets.erase(entity);
 		entity->OnUntargetedByGesture(shared_from_this());
+		HandleEntityUntargeted(entity);
 	}
 }
 

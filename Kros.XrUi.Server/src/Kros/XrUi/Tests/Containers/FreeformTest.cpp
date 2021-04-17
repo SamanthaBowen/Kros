@@ -28,6 +28,7 @@ using namespace Kros::Utils::Text;
 using namespace Kros::XrUi;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Widgets;
 using namespace Kros::XrUi::Widgets::Containers;
 using namespace Kros::XrUi::Widgets::Features;
@@ -41,7 +42,7 @@ FreeformTest::FreeformTest() :
 		Length::from_value(numeric_limits<double>::infinity());
 
 	auto superspace = make_shared<FreeformContainer>();
-	superspace->SetSize(infLength, infLength, infLength);
+	superspace->SetSpecifiedSize(infLength, infLength, infLength);
 	superspace->SetAllowUserArrangement(true);
 
 	AddChild(superspace);
@@ -51,15 +52,14 @@ FreeformTest::FreeformTest() :
 	space0->SetPose({ 0.0*m, 0.0*m, -0.5*m }, identity_quat<double>());
 	auto space0a = space0->AddWidget(make_shared<Label>("space0a", "Space 0"));
 	auto space0m = space0->AddWidget(make_shared<Label>("", "Manual"));
-	space0m->SetIsAutoSized(false);
+	space0m->SetSpecifiedStyle({ LayoutStyleSpec { Resizability(true) } });
 
 	auto space1 = superspace->AddWidget(make_shared<FreeformContainer>());
 	space1->SetPose({ 0.5*m, 0.0*m, 0.0*m }, roty_quat(-acos(0.0)));
 	auto space1a = space1->AddWidget(make_shared<Label>("", "Space 1"));
 	auto space1m = space1->AddWidget(make_shared<Label>("", "Manual"));
-	space1m->SetIsAutoSized(false);
-	superspace->SetWidgetSizeMode(space1.get(), FreeformContainer::SizeMode::Manual);
-	space1->SetSize(0.125*m, 0.125*m, 0.125*m);
+	space1m->SetSpecifiedStyle({ LayoutStyleSpec { Resizability(true) } });
+	space1->SetSpecifiedStyle({ LayoutStyleSpec { PhysicalSizeSpec { 0.125*m, 0.125*m, 0.125*m }, Resizability(true) } });
 
 	auto panel0 = make_shared<FreeformContainer>();
 	panel0->SetArrangeableDimensions(true, true, false);
@@ -67,7 +67,7 @@ FreeformTest::FreeformTest() :
 	panel0->SetPose({ -0.5*m, 0.0*m, 0.0*m }, roty_quat(acos(0.0)));
 	auto panel0a = make_shared<Label>("", "Panel 0");
 	auto panel0m = make_shared<Label>("", "Manual");
-	panel0m->SetIsAutoSized(false);
+	panel0m->SetSpecifiedStyle({ LayoutStyleSpec { Resizability(true, true, false) } });
 	panel0->AddWidget(panel0a);
 	panel0->AddWidget(panel0m);
 
@@ -77,7 +77,7 @@ FreeformTest::FreeformTest() :
 	panel1->SetPose({ 0.0*m, 0.0*m, 0.5*m }, roty_quat(2*acos(0.0)));
 	auto panel1a = make_shared<Label>("", "Panel 1");
 	auto panel1m = make_shared<Label>("", "Manual");
-	panel1m->SetIsAutoSized(false);
+	panel1m->SetSpecifiedStyle({ LayoutStyleSpec { Resizability(true, true, false) } });
 	panel1->AddWidget(panel1a);
 	panel1->AddWidget(panel1m);
 }

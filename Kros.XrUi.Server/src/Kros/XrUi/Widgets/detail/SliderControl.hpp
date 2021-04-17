@@ -3,6 +3,7 @@
 
 #include <Kros/Utils/Poly/poly_any.hpp>
 
+#include "Kros/XrUi/SimpleUiElement.hpp"
 #include "Kros/XrUi/detail/Parts/Cube.hpp"
 #include "Kros/XrUi/Gestures/Grab.hpp"
 #include "Kros/XrUi/Styling/Axis.hpp"
@@ -22,9 +23,9 @@ namespace Kros::XrUi::Widgets
 	namespace detail
 	{
 		class SliderControl :
-			public Widget // TODO: inherit Feature<double>
+			public SimpleUiElement
 		{
-			friend class Widgets::SliderBase;
+			friend Widgets::SliderBase;
 			friend Features::ScalarSlider;
 
 			public:

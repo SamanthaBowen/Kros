@@ -5,6 +5,7 @@
 #include "Kros/XrUi/Styling/GravitySpec.hpp"
 
 #include "Container.hpp"
+#include "detail/SizeAllocation.hpp"
 
 namespace Kros::XrUi::Widgets::Containers
 {
@@ -116,17 +117,30 @@ namespace Kros::XrUi::Widgets::Containers
 
 			Styling::GravitySpec mGravitySpecified;
 
+			boost::qvm::vec<detail::MaxSizeAllocation, 3> mSizeAllocations;
+
 			void AddWidgetImpl(Widget *widget, const Styling::GravitySpec &gravity);
 			void AddWidgetImpl(Widget *widget, size_t index, const Styling::GravitySpec &gravity);
 
 			virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
 			virtual void HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints) override;
-			virtual void HandleWidgetIsAutoSizedChanged(Widget *widget, bool oldIsAutoSized, bool newIsAutoSized) override;
 			
+			virtual void HandleArrangementSemiresolvedSizeChanged
+			(
+				Widget *widget,
+				const Styling::SizeSemiresolved &oldSemiresolvedSize, const Styling::SizeSemiresolved &newSemiresolvedSize
+			)
+			override;
+
 			virtual void HandleWidgetReleased(Widget *widget) override;
 
-			void UpdatePlacement();
-			void UpdateSizeConstraints();
+			void InvalidateLayoutConstraints();
+			void InvalidateLayoutSizes();
+			void InvalidateLayoutPlacements();
+
+			void UpdateLayoutConstraints();
+			void UpdateLayoutSizes();
+			void UpdateLayoutPlacements();
 	};
 
 	inline Widget *FlowContainer::AddWidget(Widget *widget)

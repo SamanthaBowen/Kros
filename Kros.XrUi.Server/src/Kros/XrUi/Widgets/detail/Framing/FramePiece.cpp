@@ -9,7 +9,7 @@ using namespace Kros::XrUi::Widgets;
 using namespace Kros::XrUi::Widgets::detail::Framing;
 
 FramePiece::FramePiece(utf8 name) :
-	Widget(move(name))
+	UiElement(move(name))
 {
 }
 

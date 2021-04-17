@@ -42,7 +42,7 @@ LinearTest::LinearTest() :
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
 	auto superspace = make_shared<FreeformContainer>();
-	superspace->SetSize({ infLength, infLength, infLength });
+	superspace->SetSpecifiedSize({ infLength, infLength, infLength });
 	superspace->SetAllowUserArrangement(true);
 
 	AddChild(superspace);
@@ -50,11 +50,20 @@ LinearTest::LinearTest() :
 	auto space0 = superspace->AddWidget(make_shared<LinearContainer>());
 	space0->SetAllowUserArrangement(true);
 	space0->SetPose({ 0.0*m, 0.0*m, -0.5*m }, identity_quat<double>());
-	space0->AddWidget(make_shared<Label>("", "Space 0"), LinearContainer::AlongSizeMode::MaximizedManual);
-	space0->AddWidget(make_shared<Label>("", "1"), LinearContainer::AlongSizeMode::Preferred);
-	space0->AddWidget(make_shared<Label>("", "2"), LinearContainer::AlongSizeMode::MaximizedManual);
-	space0->SetIsAutoSized(false);
-	space0->SetSize(0.25*m, 0.25*m, 0.25*m);
+
+	space0->AddWidget(make_shared<Label>("", "Space 0"))->SetSpecifiedStyle
+	(
+		{ LayoutStyleSpec { LogicalSizeSpec { SizeLengthSpec::Unspecified, SizeLengthContainerRatio(1) }, LogicalResizabilitySpec { false, true } } }
+	);
+
+	space0->AddWidget(make_shared<Label>("", "1"));
+
+	space0->AddWidget(make_shared<Label>("", "2"))->SetSpecifiedStyle
+	(
+		{ LayoutStyleSpec { LogicalSizeSpec { SizeLengthSpec::Unspecified, SizeLengthContainerRatio(1) }, LogicalResizabilitySpec { false, true } } }
+	);
+
+	space0->SetSpecifiedStyle({ LayoutStyleSpec { PhysicalSizeSpec { 0.25*m, 0.25*m, 0.25*m }, Resizability(true) } });
 
 	auto space1 = superspace->AddWidget(make_shared<LinearContainer>(DirectionSpec::Next));
 	space1->SetPose({ 0.5*m, 0.0*m, 0.0*m }, roty_quat(-acos(0.0)));

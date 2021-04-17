@@ -36,7 +36,6 @@ namespace Kros::XrUi::Widgets
 			boost::signals2::scoped_connection mIsToggledChangedConnection;
 
 			virtual void HandleRootChanged(Root *oldRoot, Root *newRoot) override;
-			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 			void HandleIsToggledChanged(std::optional<bool> newIsToggled);
 	};
 

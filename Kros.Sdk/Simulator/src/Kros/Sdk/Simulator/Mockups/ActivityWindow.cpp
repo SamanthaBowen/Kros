@@ -37,6 +37,8 @@ ActivityWindow::ActivityWindow(Station *station) :
 	mTitleMainRow = make_unique<LinearContainer>("Title Main Row", DirectionSpec::Next);
 	mTitleNavigationRow = make_unique<LinearContainer>("Title Navigation Row", DirectionSpec::Next);
 
+	mTitleContainer->SetSpecifiedSize(LogicalSizeSpec { SizeLengthContainerRatio(1.0), SizeLengthSpec::Auto });
+
 	mIsFullspaceButton =
 		make_unique<ToggleButton>
 		(
@@ -77,9 +79,9 @@ ActivityWindow::ActivityWindow(Station *station) :
 		{
 			LayoutStyleSpec
 			{
-				LogicalSizeSpec { SizeLengthContainerRatio(1.0), SizeLengthSpec::Unspecified },	// Size
-				BoxThicknessSpec::Unspecified,													// Margin
-				LogicalBoxThickness { { 1*cm, 1*cm }, { 0*cm, 0*cm }, { 0*cm, 0*cm } },			// Padding
+				LogicalSizeSpec { SizeLengthContainerRatio(1.0), SizeLengthSpec::Auto },	// Size
+				BoxThicknessSpec::Unspecified,												// Margin
+				LogicalBoxThickness { { 1*cm, 1*cm }, { 0*cm, 0*cm }, { 0*cm, 0*cm } },		// Padding
 			}
 		}
 	);
@@ -90,8 +92,8 @@ ActivityWindow::ActivityWindow(Station *station) :
 		{
 			LayoutStyleSpec
 			{
-				BoxThicknessSpec::Unspecified,											// Margin
-				LogicalBoxThickness { { 2*cm, 2*cm }, { 1*cm, 1*cm }, { 0*cm, 0*cm } },	// Padding
+				BoxThicknessSpec::Unspecified,												// Margin
+				LogicalBoxThickness { { 2*cm, 2*cm }, { 1*cm, 1*cm }, { 0*cm, 0*cm } },		// Padding
 			},
 			TextStyleSpec { 1.75*cm }
 		}

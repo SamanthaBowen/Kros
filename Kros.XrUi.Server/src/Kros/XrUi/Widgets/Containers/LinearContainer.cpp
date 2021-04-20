@@ -365,11 +365,13 @@ void LinearContainer::UpdateLayoutConstraints()
 	mSizeAllocationDepth.Reset();
 
 	vec<Length, 3> sizeMinimum = { zeroLength, zeroLength, zeroLength };
+	vec<Length, 3> sizePreferred = { zeroLength, zeroLength, zeroLength };
 
 	for (const auto *widget : mWidgetsIndexed)
 	{
 		const auto widgetArrangementSizeSemiresolved = widget->GetSemiresolvedArrangementSize();
 		const auto widgetArrangementSizeMin = widget->GetMinimumResolvedArrangementSize();
+		const auto widgetArrangementSizePrf = widget->GetPreferredResolvedArrangementSize();
 
 		mSizeAllocationAlong.Accumulate(alongAxis(widgetArrangementSizeSemiresolved));
 		mSizeAllocationAcross.Accumulate(acrossAxis(widgetArrangementSizeSemiresolved));
@@ -378,12 +380,16 @@ void LinearContainer::UpdateLayoutConstraints()
 		alongAxis(sizeMinimum) += alongAxis(widgetArrangementSizeMin);
 		acrossAxis(sizeMinimum) = max(acrossAxis(sizeMinimum), acrossAxis(widgetArrangementSizeMin));
 		depthAxis(sizeMinimum) = max(depthAxis(sizeMinimum), depthAxis(widgetArrangementSizeMin));
+
+		alongAxis(sizePreferred) += alongAxis(widgetArrangementSizePrf);
+		acrossAxis(sizePreferred) = max(acrossAxis(sizePreferred), acrossAxis(widgetArrangementSizePrf));
+		depthAxis(sizePreferred) = max(depthAxis(sizePreferred), depthAxis(widgetArrangementSizePrf));
 	}
 
 	SetSizeConstraints
 	(
 		sizeMinimum,
-		sizeMinimum, // TODO: Is preferred different?
+		sizePreferred,
 		{ infLength, infLength, infLength }
 	);
 }

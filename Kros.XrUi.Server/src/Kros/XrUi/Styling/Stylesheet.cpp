@@ -367,6 +367,22 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					(
 						StyleSelector::GetTypeSelector<LinearContainer>()
 							& StylePseudoTag::DirectionHorizontal
+					).GetAsDirectParentSelector(),
+					StyleBlock { LayoutStyleSpec { PhysicalSizeSpec { SizeLengthSpec::Unspecified, SizeLengthContainerRatio(1) } } }
+				)
+				.AddBlock
+				(
+					(
+						StyleSelector::GetTypeSelector<LinearContainer>()
+							& StylePseudoTag::DirectionVertical
+					).GetAsDirectParentSelector(),
+					StyleBlock { LayoutStyleSpec { PhysicalSizeSpec { SizeLengthContainerRatio(1), SizeLengthSpec::Unspecified } } }
+				)
+				.AddBlock
+				(
+					(
+						StyleSelector::GetTypeSelector<LinearContainer>()
+							& StylePseudoTag::DirectionHorizontal
 					).GetAsDirectParentSelector()
 						& StylePseudoTag::UserArrangeable,
 					StyleBlock
@@ -374,6 +390,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						LayoutStyleSpec
 						{
 							BoxThicknessSpec::Unspecified,												// Margin
+
+							// TODO: This is incorrect if flow is primarily vertical.
 							LogicalBoxThickness { { 0*cm, 0*cm }, { 0*cm, 2*cm }, { tinyLen, 0*cm } },	// Padding
 						},
 					}
@@ -390,6 +408,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						LayoutStyleSpec
 						{
 							BoxThicknessSpec::Unspecified,												// Margin
+
+							// TODO: This is incorrect if flow is primarily vertical.
 							LogicalBoxThickness { { 2*cm, 0*cm }, { 0*cm, 0*cm }, { tinyLen, 0*cm } },	// Padding
 						},
 					}

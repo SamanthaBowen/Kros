@@ -66,8 +66,10 @@ Station::Station(SimulatorViewer *viewer) :
 	mViewer(viewer),
 	mActivityWindowsContainer(AddChildUnowned(make_unique<LinearContainer>("Activity Windows Container", DirectionSpec::Next))),
 	mMiscWidgetsContainer(AddChildUnowned(make_unique<FreeformContainer>("Misc Widgets Container"))),
-	mActivityManagementWindow(mMiscWidgetsContainer->AddWidgetUnowned(make_unique<ActivityManagementWindow>(this))),
-	mStatusWindow(mMiscWidgetsContainer->AddWidgetUnowned(make_unique<StatusWindow>(mViewer))),
+	//mActivityManagementWindow(mMiscWidgetsContainer->AddWidgetUnowned(make_unique<ActivityManagementWindow>(this))),
+	mActivityManagementWindow(make_unique<ActivityManagementWindow>(this)),
+	//mStatusWindow(mMiscWidgetsContainer->AddWidgetUnowned(make_unique<StatusWindow>(mViewer))),
+	mStatusWindow(make_unique<StatusWindow>(mViewer)),
 	mRlMarkersContainer(AddChildUnowned(make_unique<FreeformContainer>("RL Markers Container"))),
 	mKeyboard(make_shared<VirtualKeyboard>())
 {

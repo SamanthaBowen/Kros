@@ -59,8 +59,6 @@ bool MinimalWindow::GetTitleIsVisible()
 
 void MinimalWindow::SetTitleIsVisible(bool titleIsVisible)
 {
-	// HACK: Rather than removing or collapsing the label, we blank the text and shrink it so that the title Section will not be of zero size.
-	
 	if (!mTitleIsVisible and titleIsVisible)
 		MakeTitleVisible();
 	else if (mTitleIsVisible and !titleIsVisible)
@@ -89,6 +87,8 @@ void MinimalWindow::MakeTitleVisible()
 
 void MinimalWindow::MakeTitleInvisible()
 {
+	// HACK: Rather than removing or collapsing the label, we blank the text and shrink it so that the title Section will not be of zero size.
+
 	mTitleLabel->SetValue("");
 
 	mTitleLabel->SetSpecifiedStyle

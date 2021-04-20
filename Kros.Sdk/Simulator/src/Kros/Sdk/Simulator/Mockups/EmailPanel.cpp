@@ -75,13 +75,18 @@ EmailPanel::EmailPanel() :
 	contentL->SetAlignment(Layout::Alignment::TextStartCenter);
 	AddWidget(contentL, Layout::Alignment::TextStartBack);
 
-	auto contentF = make_shared<TextField>("Content Field", "Hello viewers");
-	contentF->SetSpecifiedStyle({ LayoutStyleSpec { LogicalSizeSpec { SizeLengthSpecOption::Unspecified, SizeLengthContainerRatio(1) } } });
-	AddWidget(contentF);
+	{
+		auto contentF = make_unique<TextField>("Content Field", "Hello viewers");
+		contentF->SetSpecifiedStyle({ LayoutStyleSpec { LogicalSizeSpec { SizeLengthContainerRatio(1), SizeLengthContainerRatio(1) } } });
+
+		AddWidget(move(contentF));
+	}
 
 	auto sendL = make_shared<Label>("Send Label", "Send");
 	auto sendButton = make_shared<ProcedureButton>("Send Button", [](){});
 	sendButton->SetFaceWidget(sendL);
 	sendButton->SetSpecifiedStyle(StyleTag::Accent);
 	AddWidget(sendButton);
+
+	
 }

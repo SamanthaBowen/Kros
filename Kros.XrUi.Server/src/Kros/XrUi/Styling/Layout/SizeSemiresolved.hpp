@@ -12,8 +12,8 @@ namespace Kros::XrUi::Styling
 	struct SizeSemiresolved
 	{
 		public:
-			static constexpr const Geometry::Length Zero = Geometry::Length::from_value(0);
-			static constexpr const Geometry::Length Infinity = Geometry::Length::from_value(std::numeric_limits<double>::infinity());
+			static const SizeSemiresolved Zero;
+			static const SizeSemiresolved Infinity;
 
 			SizeLengthSemiresolved X;
 			SizeLengthSemiresolved Y;
@@ -22,6 +22,7 @@ namespace Kros::XrUi::Styling
 			/* TODO: constexpr */ SizeSemiresolved(const SizeSemiresolved &other) = default;
 			/* TODO: constexpr */ SizeSemiresolved(SizeLengthSemiresolved value);
 			/* TODO: constexpr */ SizeSemiresolved(SizeLengthSemiresolved x, SizeLengthSemiresolved y, SizeLengthSemiresolved z);
+			constexpr SizeSemiresolved(Geometry::Length x, Geometry::Length y, Geometry::Length z);
 
 			operator boost::qvm::vec<SizeLengthSemiresolved, 3>() const;
 
@@ -33,7 +34,7 @@ namespace Kros::XrUi::Styling
 			boost::qvm::vec<Geometry::Length, 3> Resolve
 			(
 				boost::qvm::vec<Geometry::Length, 3> containerSize,
-				boost::qvm::vec<double, 3> containerTotalRatio
+				boost::qvm::vec<double, 3> containerTotalRatio = { 1, 1, 1 }
 			) const;
 
 			boost::qvm::vec<Geometry::Length, 3> Resolve() const;
@@ -57,11 +58,28 @@ namespace Kros::XrUi::Styling
 	}
 
 	inline SizeSemiresolved::SizeSemiresolved(SizeLengthSemiresolved x, SizeLengthSemiresolved y, SizeLengthSemiresolved z) :
-		X(x),
-		Y(y),
-		Z(z)
+		X(x), Y(y), Z(z)
 	{
 	}
+
+	inline constexpr SizeSemiresolved::SizeSemiresolved(Geometry::Length x, Geometry::Length y, Geometry::Length z) :
+		X(x), Y(y), Z(z)
+	{
+	}
+
+	inline constexpr const SizeSemiresolved SizeSemiresolved::Zero
+	{
+		Geometry::Length::from_value(0),
+		Geometry::Length::from_value(0),
+		Geometry::Length::from_value(0)
+	};
+
+	inline constexpr const SizeSemiresolved SizeSemiresolved::Infinity
+	{
+		Geometry::Length::from_value(std::numeric_limits<double>::infinity()),
+		Geometry::Length::from_value(std::numeric_limits<double>::infinity()),
+		Geometry::Length::from_value(std::numeric_limits<double>::infinity())
+	};
 
 	inline SizeSemiresolved::operator boost::qvm::vec<SizeLengthSemiresolved, 3>() const
 	{

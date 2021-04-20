@@ -227,7 +227,7 @@ Playground::Playground(Earth *earth, SimulatorViewer *viewer) :
 
 	// TODO: Figure out why resizing doesn't work even when enabled.
 
-	auto container = make_unique<FlowContainer>();
+	auto container = make_unique<LinearContainer>(DirectionSpec::Next);
 	container->SetAllowUserArrangement(true);
 	container->SetDebugSizeBoxIsVisible(true);
 

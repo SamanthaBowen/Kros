@@ -249,7 +249,12 @@ namespace Kros::XrUi::Widgets::Features
 		// TODO: Have Entries panel be a pseudo-element of Table that can be customized from a Stylesheet?
 		mEntriesPanel->SetSpecifiedStyle
 		(
-			{ Styling::LayoutStyleSpec { Styling::LogicalSizeSpec { Styling::SizeLengthSpec::Unspecified, Styling::SizeLengthContainerRatio(1) } } }
+			{
+				Styling::LayoutStyleSpec
+				{
+					Styling::LogicalSizeSpec { Styling::SizeLengthContainerRatio(1), Styling::SizeLengthContainerRatio(1) }
+				}
+			}
 		);
 
 		SetAddCollectionChangedHandler(std::forward<AddCollectionChangedHandler>(addCollectionChangedHandler));

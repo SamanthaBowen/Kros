@@ -91,7 +91,7 @@ ActivityWindowStub::ActivityWindowStub(ActivityWindow *value) :
 {
 	mTitleLabel->SetSpecifiedStyle
 	(
-		{ LayoutStyleSpec { LogicalSizeSpec { SizeLengthContainerRatio(1.0), SizeLengthSpec::Unspecified } } }
+		{ LayoutStyleSpec { LogicalSizeSpec { SizeLengthContainerRatio(1.0), SizeLengthSpec::Auto } } }
 	);
 
 	mIsHiddenButton->SetFaceWidget(mIsHiddenButtonLabel.get());

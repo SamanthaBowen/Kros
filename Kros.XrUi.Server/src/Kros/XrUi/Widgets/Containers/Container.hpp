@@ -76,7 +76,7 @@ namespace Kros::XrUi::Widgets
 				*/
 				void SetAllowUserArrangement(bool allowUserArrangement);
 
-				boost::qvm::vec<Geometry::Length, 3> GetArrangementSize(Widget *widget) const;
+				boost::qvm::vec<Geometry::Length, 3> GetArrangementSize(const Widget *widget) const;
 			protected:
 				Container(Utils::Text::utf8 name);
 				

@@ -76,6 +76,7 @@ namespace Kros::XrUi
 				boost::qvm::vec<Geometry::Length, 3> GetSize() const;							//!< \brief Get this widgets's size.
 				void SetSpecifiedSize(const Styling::SizeSpec &size);
 				void SetSpecifiedSize(boost::qvm::vec<Geometry::Length, 3> size);
+				void SetSpecifiedSize(Styling::SizeLengthSpec width, Styling::SizeLengthSpec height);
 				void SetSpecifiedSize(Styling::SizeLengthSpec width, Styling::SizeLengthSpec height, Styling::SizeLengthSpec depth);
 				//void SetSize(boost::qvm::vec<Geometry::Length, 3> size);							//!< \brief Set this widgets's size.
 				//void SetSize(Geometry::Length width, Geometry::Length height, Geometry::Length depth);	//!< \brief Set this widgets's size.
@@ -188,6 +189,7 @@ namespace Kros::XrUi
 
 				Geometry::Box mArrangementBox;
 
+				boost::signals2::scoped_connection mIsPresentedEffectiveChangedConnection;
 				boost::signals2::scoped_connection mStyleEffectiveChangedConnection;
 
 				boost::qvm::vec<Geometry::Length, 3> mSize;
@@ -310,6 +312,11 @@ namespace Kros::XrUi
 		inline void Widget::SetSpecifiedSize(Styling::SizeLengthSpec width, Styling::SizeLengthSpec height, Styling::SizeLengthSpec depth)
 		{
 			SetSpecifiedSize(Styling::PhysicalSizeSpec { width, height, depth });
+		}
+
+		inline void Widget::SetSpecifiedSize(Styling::SizeLengthSpec width, Styling::SizeLengthSpec height)
+		{
+			SetSpecifiedSize(width, height, Styling::SizeLengthSpec::Unspecified);
 		}
 
 		template <typename Handler>

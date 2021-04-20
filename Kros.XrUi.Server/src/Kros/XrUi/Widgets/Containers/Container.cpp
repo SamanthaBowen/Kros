@@ -101,7 +101,7 @@ Pose Container::GetArrangementPose(Widget *widget) const
 	return widget->GetArrangementPose();
 }
 
-vec<Length, 3> Container::GetArrangementSize(Widget *widget) const
+vec<Length, 3> Container::GetArrangementSize(const Widget *widget) const
 {
 	return widget->GetArrangementSize();
 }

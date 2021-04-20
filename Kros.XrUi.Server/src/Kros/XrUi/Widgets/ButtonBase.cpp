@@ -101,8 +101,8 @@ void ButtonBase::SetFaceWidget(Widget *faceWidget)
 
 	mFaceWidget = faceWidget;
 
-	if (faceWidget)
-		mFaceWidgetContainer->AddWidget(faceWidget);
+	if (mFaceWidget)
+		mFaceWidgetContainer->AddWidget(mFaceWidget);
 
 	UpdateFaceWidgetPose();
 	UpdateFaceWidgetSize();

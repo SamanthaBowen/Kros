@@ -122,7 +122,7 @@ PlayerControl::PlayerControl(shared_ptr<Source<shared_ptr<Player>>> source) :
 	timeSliderF->SetMaximumSource(AdaptToReal(lengthS));
 	timeSliderF->SetSource(AdaptToReal(timeS));
 	timeSliderF->SetSpecifiedDirection(DirectionSpec::Next);
-	timeSliderF->SetSpecifiedStyle({ LayoutStyleSpec { LogicalSizeSpec { SizeLengthContainerRatio(1), SizeLengthSpec::Unspecified } } });
+	timeSliderF->SetSpecifiedStyle({ LayoutStyleSpec { LogicalSizeSpec { SizeLengthContainerRatio(1), SizeLengthSpec::Auto } } });
 	seekC->AddWidget(timeSliderF, Layout::Alignment::CenterBack);
 
 	auto lengthF = make_shared<Label>("Length Field", MakeFallbackSource(AdaptToString(lengthS), "-:--"));

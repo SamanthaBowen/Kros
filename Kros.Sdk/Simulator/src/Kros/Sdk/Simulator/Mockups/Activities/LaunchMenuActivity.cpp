@@ -57,6 +57,8 @@ LaunchMenuActivity::LaunchMenuItem::LaunchMenuItem(LaunchMenuActivity *activity,
 		)
 	)
 {
+	mIconView->SetSpecifiedSize(SizeLengthContainerRatio(1), SizeLengthContainerRatio(1));
+
 	SetFaceWidget(mIconView.get());
 }
 

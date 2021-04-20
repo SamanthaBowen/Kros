@@ -38,7 +38,7 @@ namespace Kros::XrUi::Styling
 
 			size_t hash_code() const;
 
-			constexpr Geometry::Length Resolve(Geometry::Length containerLength, double containerTotalRatio) const;
+			constexpr Geometry::Length Resolve(Geometry::Length containerLength, double containerTotalRatio = 1) const;
 			constexpr Geometry::Length Resolve() const;
 		private:
 			std::variant

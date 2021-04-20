@@ -59,6 +59,30 @@ Widget::Widget(utf8 &&name) :
 
 	Entity::SetGestureBoundingBox(Box(Pose(), mSize));
 
+	mIsPresentedEffectiveChangedConnection =
+		AddEffectiveIsPresentedChangedHandler
+		(
+			[this](const auto oldIsPresented, const auto newIsPresented)
+			{
+				if (newIsPresented)
+				{
+					OnArrangementSemiresolvedSizeChanged
+					(
+						SizeSemiresolved::Zero,
+						GetSemiresolvedArrangementSize()
+					);
+				}
+				else if (oldIsPresented)
+				{
+					OnArrangementSemiresolvedSizeChanged
+					(
+						GetEffectiveStyle().Layout.GetSemiresolvedArrangementSize(GetPreferredSize()),
+						SizeSemiresolved::Zero
+					);
+				}
+			}
+		);
+
 	mStyleEffectiveChangedConnection =
 		AddEffectiveStyleChangedHandler
 		(
@@ -85,11 +109,14 @@ Widget::Widget(utf8 &&name) :
 				const auto sizeConstraints = GetSizeConstraints();
 				const auto preferredSize = sizeConstraints.Preferred;
 				
-				OnArrangementSemiresolvedSizeChanged
-				(
-					o.Layout.GetSemiresolvedArrangementSize(preferredSize),
-					n.Layout.GetSemiresolvedArrangementSize(preferredSize)
-				);
+				if (GetEffectiveIsPresented())
+				{
+					OnArrangementSemiresolvedSizeChanged
+					(
+						o.Layout.GetSemiresolvedArrangementSize(preferredSize),
+						n.Layout.GetSemiresolvedArrangementSize(preferredSize)
+					);
+				}
 
 				mArrangementSizeConstraintsChanged
 				(
@@ -168,6 +195,16 @@ void Widget::OnSizeChanged(vec<Length, 3> oldSize, vec<Length, 3> newSize)
 	if (mDebugSizeBox)
 		mDebugSizeBox->SetSize(mSize);
 
+	// HACK: Have children auto layout if this is not a container.
+	if (!dynamic_cast<const Container *>(this))
+	{
+		for (auto *child : GetChildren())
+		{
+			if (auto *widget = dynamic_cast<Widget *>(child))
+				widget->UpdateSelfLayoutSize();
+		}
+	}
+
 	HandleSizeChanged(oldSize, mSize);
 	mSizeChanged(oldSize, mSize);
 }
@@ -190,18 +227,32 @@ void Widget::SetArrangementBoxInternal(const Box &box)
 	CheckSize(box.Size);
 
 	const auto oldArrangementBox = exchange(mArrangementBox, box);
-	const auto &arrangementThickness = GetEffectiveStyle().Layout.GetArrangementBoxThickness();
-	const auto arrangementSizeDelta = arrangementThickness.GetSizeDelta();
 
-	// Clamp arrangement box size.
-	const auto arrangementSizeMinimum = mSizeConstraints.Minimum + arrangementSizeDelta;
-	const auto arrangementSizeMaximum = mSizeConstraints.Maximum + arrangementSizeDelta;
-	mArrangementBox.Size = Clamp(mArrangementBox.Size, arrangementSizeMinimum, arrangementSizeMaximum);
+	if (GetEffectiveIsPresented())
+	{
+		const auto &arrangementThickness = GetEffectiveStyle().Layout.GetArrangementBoxThickness();
+		const auto arrangementSizeDelta = arrangementThickness.GetSizeDelta();
 
-	Entity::SetPose(box.Pose.OffsetBy(arrangementThickness.GetCenterDelta()));
+		// Clamp arrangement box size.
+		const auto arrangementSizeMinimum = mSizeConstraints.Minimum + arrangementSizeDelta;
+		const auto arrangementSizeMaximum = mSizeConstraints.Maximum + arrangementSizeDelta;
+		mArrangementBox.Size = Clamp(mArrangementBox.Size, arrangementSizeMinimum, arrangementSizeMaximum);
 
-	const auto oldSize = exchange(mSize, box.Size - arrangementSizeDelta);
-	OnSizeChanged(oldSize, mSize);
+		const auto oldSize = exchange(mSize, box.Size - arrangementSizeDelta);
+
+		// Apply center offset caused by margin, framing, and padding.
+		Entity::SetPose(box.Pose.OffsetBy(arrangementThickness.GetCenterDelta()));
+
+		OnSizeChanged(oldSize, mSize);
+	}
+	else
+	{
+		const auto oldSize = exchange(mSize, box.Size);
+
+		Entity::SetPose(box.Pose);
+
+		OnSizeChanged(oldSize, mSize);
+	}
 
 	OnArrangementBoxChanged(oldArrangementBox, mArrangementBox);
 }
@@ -232,21 +283,30 @@ void Widget::SetArrangementAbsolutePoseInternal(Pose pose)
 		return SetArrangementPoseInternal(pose);
 }
 
-void Widget::SetArrangementSizeInternal(vec<Length, 3> size)
+void Widget::SetArrangementSizeInternal(vec<Length, 3> arrangementSize)
 {
-	CheckSize(size);
+	CheckSize(arrangementSize);
 
-	const auto oldArrangementBox = exchange(mArrangementBox, Box(mArrangementBox.Pose, size));
-	const auto &arrangementThickness = GetEffectiveStyle().Layout.GetArrangementBoxThickness();
-	const auto arrangementSizeDelta = arrangementThickness.GetSizeDelta();
+	const auto oldArrangementBox = exchange(mArrangementBox, Box(mArrangementBox.Pose, arrangementSize));
 
-	// Clamp arrangement box size.
-	const auto arrangementSizeMinimum = mSizeConstraints.Minimum + arrangementSizeDelta;
-	const auto arrangementSizeMaximum = mSizeConstraints.Maximum + arrangementSizeDelta;
-	mArrangementBox.Size = Clamp(mArrangementBox.Size, arrangementSizeMinimum, arrangementSizeMaximum);
+	if (GetEffectiveIsPresented())
+	{
+		const auto &arrangementThickness = GetEffectiveStyle().Layout.GetArrangementBoxThickness();
+		const auto arrangementSizeDelta = arrangementThickness.GetSizeDelta();
 
-	const auto oldSize = exchange(mSize, size - arrangementSizeDelta);
-	OnSizeChanged(oldSize, mSize);
+		// Clamp arrangement box size.
+		const auto arrangementSizeMinimum = mSizeConstraints.Minimum + arrangementSizeDelta;
+		const auto arrangementSizeMaximum = mSizeConstraints.Maximum + arrangementSizeDelta;
+		mArrangementBox.Size = Clamp(mArrangementBox.Size, arrangementSizeMinimum, arrangementSizeMaximum);
+
+		const auto oldSize = exchange(mSize, arrangementSize - arrangementSizeDelta);
+		OnSizeChanged(oldSize, mSize);
+	}
+	else
+	{
+		const auto oldSize = exchange(mSize, arrangementSize);
+		OnSizeChanged(oldSize, mSize);
+	}
 
 	OnArrangementBoxChanged(oldArrangementBox, mArrangementBox);
 }
@@ -360,47 +420,12 @@ void Widget::OnPreferredSizeChanged(const Size &oldPreferredSize, const Size &ne
 	mSizePreferredChanged(oldPreferredSize, newPreferredSize);
 }
 
-namespace
-{
-	SizeLengthSemiresolved Semiresolve(SizeLengthComputed sizeLength, Length preferred)
-	{
-		if (const auto *option = get_if<SizeLengthComputedOption>(&sizeLength))
-		{
-			switch (*option)
-			{
-				case SizeLengthComputedOption::Auto:
-					return preferred;
-			}
-
-			throw invalid_argument("Invalid Enum Value");
-		}
-		else if (const auto *length = get_if<Length>(&sizeLength))
-			return *length;
-		else if (const auto *ratio = get_if<SizeLengthContainerRatio>(&sizeLength))
-			return *ratio;
-
-		throw bad_variant_access();
-	}
-
-	Length Resolve(SizeLengthSemiresolved sizeLength, Length minimum)
-	{
-		if (const auto *length = get_if<Length>(&sizeLength))
-			return *length;
-		else if (const auto *ratio = get_if<SizeLengthContainerRatio>(&sizeLength))
-			return minimum;
-
-		throw bad_variant_access();
-	}
-
-	Length Resolve(SizeLengthComputed sizeLength, Length minimum, Length preferred)
-	{
-		return Resolve(Semiresolve(sizeLength, preferred), minimum);
-	}
-}
-
 SizeSemiresolved Widget::GetSemiresolvedArrangementSize() const
 {
-	return GetEffectiveStyle().Layout.GetSemiresolvedArrangementSize(GetPreferredSize());
+	if (GetEffectiveIsPresented())
+		return GetEffectiveStyle().Layout.GetSemiresolvedArrangementSize(GetPreferredSize());
+	else
+		return SizeSemiresolved::Zero;
 }
 
 void Widget::OnArrangementSemiresolvedSizeChanged(const SizeSemiresolved &oldSize, const SizeSemiresolved &newSize)
@@ -414,31 +439,30 @@ void Widget::OnArrangementSemiresolvedSizeChanged(const SizeSemiresolved &oldSiz
 vec<Length, 3> Widget::GetMinimumResolvedArrangementSize() const
 {
 	const auto &layout = GetEffectiveStyle().Layout;
-	const auto sizeComputed = layout.Size;
 	const auto thicknessDelta = layout.GetArrangementBoxThickness().GetSizeDelta();
-	const auto minimumSize = GetMinimumSize();
-	const auto preferredSize = GetPreferredSize();
+	const auto minimumArrangementSize = GetMinimumSize() + thicknessDelta;
+	const auto semiresolved = GetSemiresolvedArrangementSize();
 
 	return
 		{
-			Resolve(X(sizeComputed), X(minimumSize), X(preferredSize)) + X(thicknessDelta),
-			Resolve(Y(sizeComputed), Y(minimumSize), Y(preferredSize)) + Y(thicknessDelta),
-			Resolve(Z(sizeComputed), Z(minimumSize), Z(preferredSize)) + Z(thicknessDelta)
+			semiresolved.X.Resolve(X(minimumArrangementSize)),
+			semiresolved.Y.Resolve(Y(minimumArrangementSize)),
+			semiresolved.Z.Resolve(Z(minimumArrangementSize))
 		};
 }
 
 vec<Length, 3> Widget::GetPreferredResolvedArrangementSize() const
 {
 	const auto &layout = GetEffectiveStyle().Layout;
-	const auto sizeComputed = layout.Size;
 	const auto thicknessDelta = layout.GetArrangementBoxThickness().GetSizeDelta();
-	const auto preferredSize = GetPreferredSize();
+	const auto preferredArrangementSize = GetPreferredSize() + thicknessDelta;
+	const auto semiresolved = GetSemiresolvedArrangementSize();
 
 	return
 		{
-			Resolve(X(sizeComputed), X(preferredSize), X(preferredSize)) + X(thicknessDelta),
-			Resolve(Y(sizeComputed), Y(preferredSize), Y(preferredSize)) + Y(thicknessDelta),
-			Resolve(Z(sizeComputed), Z(preferredSize), Z(preferredSize)) + Z(thicknessDelta)
+			semiresolved.X.Resolve(X(preferredArrangementSize)),
+			semiresolved.Y.Resolve(Y(preferredArrangementSize)),
+			semiresolved.Z.Resolve(Z(preferredArrangementSize))
 		};
 }
 
@@ -474,19 +498,12 @@ void Widget::SetSpecifiedSize(const Styling::SizeSpec &size)
 
 void Widget::UpdateSelfLayoutSize()
 {
-	const auto arrangementSizeDelta = GetEffectiveStyle().Layout.GetArrangementSizeDelta();
 	const auto arrangementSizeSemiresolved = GetSemiresolvedArrangementSize();
-	const auto arrangementMinimumSize = GetMinimumSize() + arrangementSizeDelta;
-
-	SetArrangementSizeInternal
-	(
-		vec<Length, 3>
-		{
-			Resolve(X(arrangementSizeSemiresolved), X(arrangementMinimumSize)),
-			Resolve(Y(arrangementSizeSemiresolved), Y(arrangementMinimumSize)),
-			Resolve(Z(arrangementSizeSemiresolved), Z(arrangementMinimumSize))
-		}
-	);
+	
+	if (const auto parent = dynamic_cast<const Widget *>(GetParent()))
+		SetArrangementSizeInternal(arrangementSizeSemiresolved.Resolve(parent->GetSize()));
+	else
+		SetArrangementSizeInternal(GetPreferredResolvedArrangementSize());
 }
 
 void Widget::OnStylesheetChanged(const shared_ptr<Stylesheet> &oldStylesheet, const shared_ptr<Stylesheet> &newStylesheet)

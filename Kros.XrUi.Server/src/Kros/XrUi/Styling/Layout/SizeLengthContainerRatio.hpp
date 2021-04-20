@@ -14,7 +14,7 @@ namespace Kros::XrUi::Styling
 			double Value;
 
 			constexpr SizeLengthContainerRatio(const SizeLengthContainerRatio &other) = default;
-			constexpr SizeLengthContainerRatio(double value);
+			constexpr explicit SizeLengthContainerRatio(double value);
 
 			constexpr operator double() const;
 

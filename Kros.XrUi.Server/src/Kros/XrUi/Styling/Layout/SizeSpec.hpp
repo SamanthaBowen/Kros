@@ -47,8 +47,16 @@ namespace Kros::XrUi::Styling
 			SizeComputed Compute(const SizeComputed *parent, const Flow &flow) const;
 	};
 
+	class SizeSpec;
+
+	template <typename T>
+	constexpr const T *get_if(const SizeSpec *obj);
+
 	class SizeSpec
 	{
+		template <typename T>
+		friend constexpr const T *Styling::get_if(const SizeSpec *obj);
+
 		public:
 			static const SizeLengthSpecOption Unspecified = SizeLengthSpecOption::Unspecified;
 			static const SizeSpec Inherit;
@@ -79,6 +87,12 @@ namespace Kros::XrUi::Styling
 				LogicalSizeSpec
 			> mValue;
 	};
+
+	template <typename T>
+	inline constexpr const T *get_if(const SizeSpec *obj)
+	{
+		return std::get_if<T>(&obj->mValue);
+	}
 
 	inline constexpr PhysicalSizeSpec::PhysicalSizeSpec(SizeLengthSpecOption value) :
 		X(value), Y(value), Z(value)

@@ -21,8 +21,8 @@ KeyButton::KeyButton
 	optional<utf8> lv1,
 	optional<utf8> lv2,
 	optional<utf8> lv3,
-	double heightRatio,
-	double widthRatio
+	double widthRatio,
+	double heightRatio
 ) :
 	WrapperWidget(lv0 ? ("\"" + *lv0 + "\"" " Key Button") : "Unknown Key Button"),
 	mFace(unique_ptr<KeyFace>(new KeyFace())),
@@ -34,19 +34,9 @@ KeyButton::KeyButton
 {
 	mFace->SetLabelValues(mTextLevel0, mTextLevel1, mTextLevel2, mTextLevel3);
 
-	SetPreferredSize(2*cm * heightRatio, 2*cm * widthRatio, 0*cm);
+	//SetSpecifiedSize(2*cm * widthRatio, 2*cm * heightRatio, SizeLengthSpec::Unspecified);
 
-	//mInnerWidget->SetIsAutoSized(false);
 	mInnerWidget->SetFaceWidget(mFace.get());
-
-	mInnerWidget->AddSizeConstraintsChangedHandler
-	(
-		[this](auto &&o, auto &&n)
-		{
-			SetMinimumSize(n.Minimum);
-			SetMaximumSize(n.Maximum);
-		}
-	);
 
 	mTextOverrideChangedConnection =
 		mTextOverrideSource->AddValueChangedHandler

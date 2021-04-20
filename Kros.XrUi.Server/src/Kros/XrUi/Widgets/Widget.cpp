@@ -422,6 +422,7 @@ void Widget::OnPreferredSizeChanged(const Size &oldPreferredSize, const Size &ne
 
 SizeSemiresolved Widget::GetSemiresolvedArrangementSize() const
 {
+	// TODO: Rename GetEffectiveStyle to GetComputedStyle
 	if (GetEffectiveIsPresented())
 		return GetEffectiveStyle().Layout.GetSemiresolvedArrangementSize(GetPreferredSize());
 	else
@@ -488,11 +489,12 @@ void Widget::SetSpecifiedStylesheet(shared_ptr<Stylesheet> stylesheet)
 	OnStylesheetChanged(oldStylesheet, mStylesheetSpecified);
 }
 
-void Widget::SetSpecifiedSize(const Styling::SizeSpec &size)
+void Widget::SetSpecifiedSize(const SizeSpec &size)
 {
 	const auto specifiedStyle = GetSpecifiedStyle();
 	auto newBlock = specifiedStyle.GetBlock();
 	newBlock.Layout.Size = size;
+
 	SetSpecifiedStyle(StyleSpec(specifiedStyle.GetTags(), newBlock));
 }
 

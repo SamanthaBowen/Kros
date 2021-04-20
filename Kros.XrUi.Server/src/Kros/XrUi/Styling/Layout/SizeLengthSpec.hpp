@@ -3,8 +3,16 @@
 
 namespace Kros::XrUi::Styling
 {
+	class SizeLengthSpec;
+
+	template <typename T>
+	constexpr const T *get_if(const SizeLengthSpec *obj);
+
 	class SizeLengthSpec
 	{
+		template <typename T>
+		friend constexpr const T *Styling::get_if(const SizeLengthSpec *obj);
+
 		public:
 			static constexpr const SizeLengthSpecOption Unspecified = SizeLengthSpecOption::Unspecified;
 			static constexpr const SizeLengthSpecOption Inherit = SizeLengthSpecOption::Inherit;
@@ -31,6 +39,12 @@ namespace Kros::XrUi::Styling
 			>
 			mValue;
 	};
+
+	template <typename T>
+	inline constexpr const T *get_if(const SizeLengthSpec *obj)
+	{
+		return std::get_if<T>(&obj->mValue);
+	}
 
 	inline constexpr SizeLengthSpec::SizeLengthSpec(SizeLengthSpecOption value) :
 		mValue(value)

@@ -23,13 +23,10 @@ namespace Kros::XrUi::Styling
 		TextStyleSpec Texts;
 		ButtonStyleSpec Buttons;
 
-		StyleBlock();
-		StyleBlock(const ColorStyleSpec &colors);
-		StyleBlock(const ModelStyleSpec &model);
-		StyleBlock(const LayoutStyleSpec &layout);
-		StyleBlock(const BoxingStyleSpec &boxing);
-		StyleBlock(const TextStyleSpec &texts);
-		StyleBlock(const ButtonStyleSpec &buttons);
+		StyleBlock() = default;
+		StyleBlock(const StyleBlock &other) = default;
+		StyleBlock(StyleBlock &&other) = default;
+		StyleBlock(StyleBlock &other) = default;
 
 		// TODO: Use a single template constructor to avoid having so many of these constructors.
 
@@ -100,6 +97,9 @@ namespace Kros::XrUi::Styling
 
 		explicit operator Style() const;
 
+		StyleBlock &operator =(const StyleBlock &rhs) = default;
+		StyleBlock &operator =(StyleBlock &&rhs) = default;
+
 		/* TODO: 
 		bool operator ==(const StyleBlock &rhs) const;
 		bool operator !=(const StyleBlock &rhs) const;
@@ -107,43 +107,14 @@ namespace Kros::XrUi::Styling
 
 		bool GetIsDefault() const;
 		bool GetIsFullySpecified() const;
-		StyleBlock Cascade(const StyleBlock &upper) const;
-		Style Compute(std::optional<std::reference_wrapper<const Style>> parent) const;
+		StyleBlock GetCascaded(const StyleBlock &upper) const;
+		void Cascade(const StyleBlock &upper);
+		
+		Style Compute(const Style &parent) const &;
+		Style Compute(std::optional<std::reference_wrapper<const Style>> parent) const &;
+		Style Compute(const Style &parent) &&;
+		Style Compute(std::optional<std::reference_wrapper<const Style>> parent) &&;
 	};
-
-	inline StyleBlock::StyleBlock()
-	{
-	}
-
-	inline StyleBlock::StyleBlock(const ColorStyleSpec &colors) :
-		Colors(colors)
-	{
-	}
-
-	inline StyleBlock::StyleBlock(const ModelStyleSpec &model) :
-		Model(model)
-	{
-	}
-
-	inline StyleBlock::StyleBlock(const LayoutStyleSpec &layout) :
-		Layout(layout)
-	{
-	}
-
-	inline StyleBlock::StyleBlock(const BoxingStyleSpec &boxing) :
-		Boxing(boxing)
-	{
-	}
-
-	inline StyleBlock::StyleBlock(const TextStyleSpec &texts) :
-		Texts(texts)
-	{
-	}
-
-	inline StyleBlock::StyleBlock(const ButtonStyleSpec &buttons) :
-		Buttons(buttons)
-	{
-	}
 
 	inline StyleBlock::StyleBlock
 	(
@@ -314,21 +285,6 @@ namespace Kros::XrUi::Styling
 		return !(*this == rhs);
 	}
 	*/
-
-	inline StyleBlock StyleBlock::Cascade(const StyleBlock &upper) const
-	{
-		return
-			StyleBlock
-			{
-				Colors.Cascade(upper.Colors),
-				Model.Cascade(upper.Model),
-				Flows.Cascade(upper.Flows),
-				Layout.Cascade(upper.Layout),
-				Boxing.Cascade(upper.Boxing),
-				Texts.Cascade(upper.Texts),
-				Buttons.Cascade(upper.Buttons)
-			};
-	}
 }
 
 #endif

@@ -21,12 +21,13 @@ Root::Root() :
 	// TODO: Can we get away with bypassing the lock for Theme?
 	mTheme(XrUiSession::GetInstance().GetOgreSceneManager().get())
 {
+	mRoot = this;
 	XrUiSession::GetInstance().GetOgreSceneManager()->getRootSceneNode()->addChild(mSceneNode);
 
 	// This call is necessary, otherwise, the cached EffectiveIsPresented, would remain false as if this were a root-less entity.
-	UpdateEffectiveIsPresented();
+	UpdateEffectiveIsPresentedSilently();
 
-	UpdateEffectiveStyle();
+	InvalidateStylesheets();
 
 	AddParentChangedHandler
 	(
@@ -47,7 +48,7 @@ void Root::SetSpecifiedStylesheet(shared_ptr<Stylesheet> stylesheet)
 {
 	const auto oldStylesheet = exchange(mStylesheetSpecified, move(stylesheet));
 
-	UpdateEffectiveStyle();
+	InvalidateStylesheets();
 
 	OnStylesheetChanged(oldStylesheet, mStylesheetSpecified);
 }

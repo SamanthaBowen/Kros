@@ -23,6 +23,7 @@ namespace Kros::XrUi::Widgets
 			virtual ~WrapperWidget() = default;
 		protected:
 			std::unique_ptr<W> mInnerWidget;
+			boost::signals2::scoped_connection mSizeChangedConnection;
 			boost::signals2::scoped_connection mInnerWidgetSizeContraintsChangedConnection;
 	};
 
@@ -50,6 +51,9 @@ namespace Kros::XrUi::Widgets
 				}
 			}
 		);
+
+		mSizeChangedConnection =
+			Widget::AddSizeChangedHandler([this] (const auto &o, const auto &n) { Widget::SetArrangementSize(mInnerWidget.get(), n); });
 
 		mInnerWidgetSizeContraintsChangedConnection =
 			mInnerWidget->AddSizeConstraintsChangedHandler([this] (const auto &o, const auto &n) { SetSizeConstraints(n); });

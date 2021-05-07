@@ -10,6 +10,7 @@
 
 #include "StyleTag.hpp"
 #include "StylePseudoTag.hpp"
+#include "detail/StyleKeyMask.hpp"
 
 namespace Kros::XrUi
 {
@@ -42,6 +43,7 @@ namespace Kros::XrUi::Styling
 				size_t hash_code() const;
 
 				bool Selects(const StylableEntity *entity) const;
+				void SetKeyMask(SimpleStyleKeyMask &mask) const;
 			private:
 				static std::unordered_map<std::type_index, bool (*)(const StylableEntity *)> sIsFunctions;
 
@@ -158,6 +160,8 @@ namespace std
 
 namespace Kros::XrUi::Styling
 {
+	class Stylesheet;
+
 	/*!
 		\brief A condition that a StylableEntity must meet for the associated StyleBlock to apply.
 
@@ -165,6 +169,8 @@ namespace Kros::XrUi::Styling
 	*/
 	class StyleSelector
 	{
+		friend Stylesheet;
+
 		public:
 			static StyleSelector GetUniversalSelector();
 			static StyleSelector GetTagSelector(StyleTag tag);
@@ -194,17 +200,19 @@ namespace Kros::XrUi::Styling
 			std::string to_string() const;
 
 			StyleSelector GetAsDirectParentSelector() const;
-			StyleSelector GetAsIndirectParentSelector() const;
+			//StyleSelector GetAsIndirectParentSelector() const;
 			bool Selects(const StylableEntity *entity) const;
 		private:
 			detail::SimpleStyleSelector mSimple;
 
 			Utils::value_ptr<StyleSelector> mDirectParentSelector;
-			Utils::value_ptr<StyleSelector> mIndirectParentSelector;
+			//Utils::value_ptr<StyleSelector> mIndirectParentSelector;
 
 			Utils::value_ptr<StyleSelector> mNotSelector;
 
 			StyleSelector(detail::SimpleStyleSelector &&other);
+
+			void SetKeyMask(detail::StyleKeyMask &mask) const;
 	};
 
 	inline StyleSelector::StyleSelector(StyleTag tag) :
@@ -252,16 +260,16 @@ namespace Kros::XrUi::Styling
 	{
 		return
 			(mSimple == rhs.mSimple) and
-			(mDirectParentSelector == rhs.mDirectParentSelector) and
-			(mIndirectParentSelector == rhs.mIndirectParentSelector);
+			(mDirectParentSelector == rhs.mDirectParentSelector);// and
+			//(mIndirectParentSelector == rhs.mIndirectParentSelector);
 	}
 
 	inline bool StyleSelector::operator !=(const StyleSelector &rhs) const
 	{
 		return
 			(mSimple != rhs.mSimple) or
-			(mDirectParentSelector != rhs.mDirectParentSelector) or
-			(mIndirectParentSelector != rhs.mIndirectParentSelector);
+			(mDirectParentSelector != rhs.mDirectParentSelector);// or
+			//(mIndirectParentSelector != rhs.mIndirectParentSelector);
 	}
 
 	inline int StyleSelector::compare(const StyleSelector &rhs) const
@@ -278,6 +286,7 @@ namespace Kros::XrUi::Styling
 				(rhs.mDirectParentSelector ? mDirectParentSelector->compare(*rhs.mDirectParentSelector) : 1) :
 				(rhs.mDirectParentSelector ? -1 : 0);
 
+		/*
 		if (directParentSelectorOrder != 0)
 			return directParentSelectorOrder;
 
@@ -285,6 +294,9 @@ namespace Kros::XrUi::Styling
 			mIndirectParentSelector ?
 				(rhs.mIndirectParentSelector ? mIndirectParentSelector->compare(*rhs.mIndirectParentSelector) : 1) :
 				(rhs.mIndirectParentSelector ? -1 : 0);
+		*/
+
+		return directParentSelectorOrder;
 	}
 
 	inline bool StyleSelector::operator <(const StyleSelector &rhs) const
@@ -298,8 +310,8 @@ namespace Kros::XrUi::Styling
 			Utils::combined_hash
 			(
 				mSimple,
-				mDirectParentSelector,
-				mIndirectParentSelector
+				mDirectParentSelector//,
+				//mIndirectParentSelector
 			);
 	}
 
@@ -311,6 +323,7 @@ namespace Kros::XrUi::Styling
 		return result;
 	}
 
+	/*
 	inline StyleSelector StyleSelector::GetAsIndirectParentSelector() const
 	{
 		StyleSelector result;
@@ -318,6 +331,7 @@ namespace Kros::XrUi::Styling
 
 		return result;
 	}
+	*/
 }
 
 namespace std

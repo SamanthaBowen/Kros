@@ -97,7 +97,7 @@ Widget::Widget(utf8 &&name) :
 				if (mDebugArrangementBox)
 					mDebugArrangementBox->SetPose(-arrangementThickness.GetCenterDelta());
 
-				if (GetContainer() == nullptr)
+				if (dynamic_cast<const Widget *>(GetParent()) == nullptr)
 					UpdateSelfLayoutSize();
 				else
 				{
@@ -190,23 +190,16 @@ namespace
 
 void Widget::OnSizeChanged(vec<Length, 3> oldSize, vec<Length, 3> newSize)
 {
-	Entity::SetGestureBoundingBox(Box(Pose(), mSize));
-
-	if (mDebugSizeBox)
-		mDebugSizeBox->SetSize(mSize);
-
-	// HACK: Have children auto layout if this is not a container.
-	if (!dynamic_cast<const Container *>(this))
+	if (oldSize != newSize)
 	{
-		for (auto *child : GetChildren())
-		{
-			if (auto *widget = dynamic_cast<Widget *>(child))
-				widget->UpdateSelfLayoutSize();
-		}
-	}
+		Entity::SetGestureBoundingBox(Box(Pose(), mSize));
 
-	HandleSizeChanged(oldSize, mSize);
-	mSizeChanged(oldSize, mSize);
+		if (mDebugSizeBox)
+			mDebugSizeBox->SetSize(mSize);
+
+		HandleSizeChanged(oldSize, mSize);
+		mSizeChanged(oldSize, mSize);
+	}
 }
 
 namespace
@@ -320,6 +313,11 @@ void Widget::OnArrangementBoxChanged(const Box &oldBox, const Box &newBox)
 	mArrangementBoxChanged(oldBox, newBox);
 }
 
+vec<Length, 3> Widget::GetPreferredArrangementSize() const
+{
+	return GetPreferredSize() + GetEffectiveStyle().Layout.GetArrangementSizeDelta();
+}
+
 void Widget::SetSizeConstraints(const SizeConstraints &sizeConstraints)
 {
 	SizeConstraints newSizeConstraints = sizeConstraints;
@@ -431,7 +429,7 @@ SizeSemiresolved Widget::GetSemiresolvedArrangementSize() const
 
 void Widget::OnArrangementSemiresolvedSizeChanged(const SizeSemiresolved &oldSize, const SizeSemiresolved &newSize)
 {
-	if (GetContainer() == nullptr)
+	if (dynamic_cast<const Widget *>(GetParent()) == nullptr)
 		UpdateSelfLayoutSize();
 
 	mArrangementSizeSemiresolvedChanged(oldSize, newSize);
@@ -484,7 +482,7 @@ void Widget::SetSpecifiedStylesheet(shared_ptr<Stylesheet> stylesheet)
 {
 	const auto oldStylesheet = exchange(mStylesheetSpecified, move(stylesheet));
 	
-	UpdateEffectiveStyle();
+	InvalidateStylesheets();
 	
 	OnStylesheetChanged(oldStylesheet, mStylesheetSpecified);
 }
@@ -595,4 +593,22 @@ void Widget::SetDebugArrangementBoxIsVisible(bool isVisible)
 			mDebugArrangementBox = nullptr;
 		}
 	}
+}
+
+void Widget::SetArrangementBox(Widget *widget, const Box &box)
+{
+	if (GetChildren().count(widget))
+		widget->SetArrangementBoxInternal(box);
+	else
+		throw std::invalid_argument("Widget must be child.");
+}
+
+void Widget::SetArrangementBox(Widget *widget, const Pose &pose, const vec<Length, 3> &size)
+{
+	SetArrangementBox(widget, Box(pose, size));
+}
+
+void Widget::SetArrangementSize(Widget *widget, vec<Length, 3> size)
+{
+	SetArrangementBox(widget, widget->GetArrangementPose(), size);
 }

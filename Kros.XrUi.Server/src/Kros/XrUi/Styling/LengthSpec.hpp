@@ -29,7 +29,8 @@ namespace Kros::XrUi
 			constexpr explicit operator Geometry::Length() const;
 
 			constexpr bool GetIsFullySpecified() const;
-			constexpr LengthSpec Cascade(LengthSpec upper) const;
+			constexpr LengthSpec GetCascaded(LengthSpec upper) const;
+			constexpr void Cascade(LengthSpec upper);
 			constexpr Geometry::Length Compute(std::optional<Geometry::Length> parent) const;
 		private:
 			std::variant<Geometry::Length, LengthSpecOption> mValue;
@@ -77,12 +78,18 @@ namespace Kros::XrUi
 		return std::get_if<Geometry::Length>(&mValue);
 	}
 
-	inline constexpr LengthSpec LengthSpec::Cascade(LengthSpec upper) const
+	inline constexpr LengthSpec LengthSpec::GetCascaded(LengthSpec upper) const
 	{
 		if (*this == Unspecified)
 			return upper;
 		else
 			return *this;
+	}
+
+	inline constexpr void LengthSpec::Cascade(LengthSpec upper)
+	{
+		if (*this == Unspecified)
+			*this = upper;
 	}
 
 	inline constexpr Geometry::Length LengthSpec::Compute(std::optional<Geometry::Length> parent) const

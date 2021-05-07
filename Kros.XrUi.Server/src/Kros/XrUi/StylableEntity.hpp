@@ -7,11 +7,22 @@
 #include <boost/flyweight.hpp>
 
 #include "Styling/StyleSpec.hpp"
+#include "Styling/detail/StyleKey.hpp"
 
 namespace Kros::XrUi
 {
 	class Root;
 	class UiElement;
+
+	namespace Styling
+	{
+		class Stylesheet;
+
+		namespace detail
+		{
+			class StyleKey;
+		}
+	}
 
 	namespace Widgets
 	{
@@ -24,6 +35,8 @@ namespace Kros::XrUi
 	{
 		friend Root;
 		friend UiElement;
+		friend Styling::Stylesheet;
+		friend Styling::detail::StyleKey;
 		friend Widgets::Widget;
 
 		public:
@@ -47,6 +60,13 @@ namespace Kros::XrUi
 
 			// TODO: Should this not cascade style tags?
 			bool GetHasStyleTag(Styling::StyleTag tag) const;	//!< Get whether the given style tag is set in the style specification.
+
+			virtual bool GetHasStylePseudoTag(Styling::StylePseudoTag tag) const { return false; }
+
+			virtual std::pair<const Styling::StylePseudoTag *, const Styling::StylePseudoTag *> GetStylePseudoTags() const
+			{
+				return { nullptr, nullptr };
+			}
 			
 			//! \param handler A function object with signiture `void (const Styling::Style &oldValue, const Styling::Style &newValue)`.
 			template <typename Handler>
@@ -57,10 +77,20 @@ namespace Kros::XrUi
 			boost::signals2::signal<void (const Styling::Style &, const Styling::Style &)> mStyleEffectiveChanged;
 
 			Styling::StyleSpec mStyleSpecified;
+			const StylableEntity *mPreviousStylesheetProvider;
+			Styling::detail::StyleKey mStyleKeyMasked;
 			//boost::flyweight<Styling::Style> mStyleEffective;
 			Styling::Style mStyleEffective;
 
-			virtual void UpdateEffectiveStyle() override final;
+			Styling::StyleBlock GetCascadedStyle() const;
+			std::optional<std::reference_wrapper<const Styling::Style>> GetInheritedStyle() const;
+
+			virtual void InvalidateStyleKey() override final;
+			virtual void InvalidateStylesheets() override final;
+			virtual void InvalidateSpecifiedStyleBlock() override final;
+			virtual void InvalidateInheritedStyle() override final;
+
+			void UpdateStyleKey();
 	};
 
 	template <typename Handler>

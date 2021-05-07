@@ -261,6 +261,7 @@ shared_ptr<const TextCaret> BasicTextInputMethod::GetCaret()
 void BasicTextInputMethod::SetCaret(shared_ptr<const TextCaret> caret)
 {
 	mCaretRemovedConnection.disconnect();
+
 	mCaret = move(caret);
 
 	if (mCaret)

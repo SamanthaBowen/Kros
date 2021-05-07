@@ -28,7 +28,8 @@ namespace Kros::XrUi::Styling
 			constexpr bool operator !=(const FramingFacesThicknessSpec &rhs) const;
 
 			constexpr bool GetIsFullySpecified() const;
-			FramingFacesThicknessSpec Cascade(const FramingFacesThicknessSpec &upper) const;
+			FramingFacesThicknessSpec GetCascaded(const FramingFacesThicknessSpec &upper) const;
+			void Cascade(const FramingFacesThicknessSpec &upper);
 			Utils::Geometry::BoxFaces3d<Geometry::Length> Compute(const Utils::Geometry::BoxFaces3d<Geometry::Length> &parent, Flow flow) const;
 			Utils::Geometry::BoxFaces3d<Geometry::Length> Compute(std::nullopt_t parent, Flow flow) const;
 		private:
@@ -53,7 +54,8 @@ namespace Kros::XrUi::Styling
 			constexpr bool operator !=(const FramingFacesVisibilitySpec &rhs) const;
 
 			constexpr bool GetIsFullySpecified() const;
-			FramingFacesVisibilitySpec Cascade(const FramingFacesVisibilitySpec &upper) const;
+			FramingFacesVisibilitySpec GetCascaded(const FramingFacesVisibilitySpec &upper) const;
+			void Cascade(const FramingFacesVisibilitySpec &upper);
 			Utils::Geometry::BoxFaces3d<bool> Compute(const Utils::Geometry::BoxFaces3d<bool> &parent, Flow flow) const;
 			Utils::Geometry::BoxFaces3d<bool> Compute(std::nullopt_t parent, Flow flow) const;
 		private:
@@ -84,7 +86,8 @@ namespace Kros::XrUi::Styling
 			constexpr bool operator !=(const FramingFacesSpec &rhs) const;
 
 			constexpr bool GetIsFullySpecified() const;
-			FramingFacesSpec Cascade(const FramingFacesSpec &upper) const;
+			FramingFacesSpec GetCascaded(const FramingFacesSpec &upper) const;
+			void Cascade(const FramingFacesSpec &upper);
 			FramingFaces Compute(const FramingFaces *parent, Flow flow) const;
 	};
 

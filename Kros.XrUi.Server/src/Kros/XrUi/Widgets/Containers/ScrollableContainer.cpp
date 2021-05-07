@@ -191,6 +191,10 @@ ScrollableContainer::ScrollableContainer(utf8 name) :
 	mScrollBarSVisibility(ScrollBarVisibility::Auto),
 	mScrollBarTVisibility(ScrollBarVisibility::Auto)
 {
+	mScrollBarX->SetSpecifiedStyle(StyleBlock { LayoutStyleSpec { SizeSpec::Auto, BoxThicknessSpec::Zero, BoxThicknessSpec::Zero } });
+	mScrollBarY->SetSpecifiedStyle(StyleBlock { LayoutStyleSpec { SizeSpec::Auto, BoxThicknessSpec::Zero, BoxThicknessSpec::Zero } });
+	mScrollBarZ->SetSpecifiedStyle(StyleBlock { LayoutStyleSpec { SizeSpec::Auto, BoxThicknessSpec::Zero, BoxThicknessSpec::Zero } });
+
 	UpdateScrollWindowAndScrollBars();
 }
 
@@ -461,7 +465,7 @@ void ScrollableContainer::UpdateWidgetArrangementSize()
 		SetArrangementSize
 		(
 			mWidget,
-			mWidget->GetSemiresolvedArrangementSize().Resolve(GetSize(), { 1, 1, 1 })
+			mWidget->GetSemiresolvedArrangementSize().Resolve(GetSize())
 		);
 	}
 }
@@ -542,11 +546,14 @@ void ScrollableContainer::UpdateScrollWindowAndScrollBars()
 	if (hasX)
 	{
 		// TODO: Use grid container to layout scroll bars.
-		mScrollBarX->SetSpecifiedSize
+		SetArrangementSize
 		(
-			X(size) - gapX,
-			SizeLengthSpec::Auto,
-			SizeLengthSpec::Auto
+			mScrollBarX.get(),
+			{
+				X(size) - gapX,
+				Y(scrollBarXSizePreferred),
+				Z(scrollBarXSizePreferred)
+			}
 		);
 
 		const auto offset = (size - mScrollBarX->GetSize())/2;
@@ -562,11 +569,14 @@ void ScrollableContainer::UpdateScrollWindowAndScrollBars()
 	if (hasY)
 	{
 		// TODO: Use grid container to layout scroll bars.
-		mScrollBarY->SetSpecifiedSize
+		SetArrangementSize
 		(
-			SizeLengthSpec::Auto,
-			Y(size) - gapY,
-			SizeLengthSpec::Auto
+			mScrollBarY.get(),
+			{
+				X(scrollBarYSizePreferred),
+				Y(size) - gapY,
+				Z(scrollBarYSizePreferred)
+			}
 		);
 
 		const auto offset = (size - mScrollBarY->GetSize())/2;
@@ -582,11 +592,14 @@ void ScrollableContainer::UpdateScrollWindowAndScrollBars()
 	if (hasZ)
 	{
 		// TODO: Use grid container to layout scroll bars.
-		mScrollBarZ->SetSpecifiedSize
+		SetArrangementSize
 		(
-			SizeLengthSpec::Auto,
-			SizeLengthSpec::Auto,
-			Z(size) - gapZ
+			mScrollBarZ.get(),
+			{
+				X(scrollBarZSizePreferred),
+				Y(scrollBarZSizePreferred),
+				Z(size) - gapZ
+			}
 		);
 
 		const auto offset = (size - mScrollBarZ->GetSize())/2;

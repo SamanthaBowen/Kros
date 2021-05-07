@@ -5,6 +5,8 @@
 
 #include "StyleBlock.hpp"
 #include "StyleSelector.hpp"
+#include "detail/StyleKey.hpp"
+#include "detail/StyleKeyMask.hpp"
 
 namespace Kros::XrUi
 {
@@ -24,6 +26,8 @@ namespace Kros::XrUi::Styling
 	*/
 	class Stylesheet
 	{
+		friend StylableEntity;
+
 		public:
 			class Builder
 			{
@@ -50,6 +54,11 @@ namespace Kros::XrUi::Styling
 			StyleBlock GetCascadedBlock(const StylableEntity *entity) const;
 		private:
 			std::map<StyleSelector, StyleBlock> mBlocksBySelector;
+			detail::StyleKeyMask mKeyMask;
+			mutable std::optional<StyleBlock> mUniversalBlockCached;
+			mutable std::unordered_map<detail::StyleKey, StyleBlock> mBlocksByKeyCascaded;
+
+			StyleBlock GenerateCascadedBlock(const StylableEntity *entity) const;
 	};
 	
 	inline Stylesheet::Builder &Stylesheet::Builder::AddBlock(StyleSelector selector, const StyleBlock &block) &

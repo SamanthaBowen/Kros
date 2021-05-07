@@ -470,10 +470,10 @@ bool DesktopViewer::keyPressed(Component<void> key)
 		if (ctrlModifier)
 		{
 			if (mXrDummy->GetParent())
-				mXrDummy->SetParent(nullptr);
+				GetRoot()->RemoveChild(mXrDummy);
 			else
 			{
-				mXrDummy->SetParent(GetRoot());
+				GetRoot()->AddChildUnowned(mXrDummy);
 				mXrDummy->SetPose
 				(
 					vec<double, 3>
@@ -558,12 +558,12 @@ bool DesktopViewer::mousePressed(const OIS::MouseEvent &arg, OIS::MouseButtonID 
 			if (mXrGestureGrabSecondary)
 			{
 				mXrGestureGrabSecondary->Unmake();
-				mXrCursorSecondaryGrab->SetParent(nullptr);
+				GetRoot()->RemoveChild(mXrCursorSecondaryGrab);
 				mXrGestureGrabSecondary = nullptr;
 			}
 			else
 			{
-				mXrCursorSecondaryGrab->SetParent(GetRoot());
+				GetRoot()->AddChildUnowned(mXrCursorSecondaryGrab);
 				mXrCursorSecondaryGrab->SetPose(mXrCursor->GetAbsolutePose());
 				mXrGestureGrabSecondary =
 					make_shared<AbsoluteGrab>

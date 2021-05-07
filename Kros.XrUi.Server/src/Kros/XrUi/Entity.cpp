@@ -2,6 +2,8 @@
 
 #include "Entity.hpp"
 
+#include <algorithm>
+#include <execution>
 #include <limits>
 
 #include <boost/qvm/mat_operations.hpp>
@@ -54,6 +56,7 @@ Entity::Entity(const utf8 &name) :
 }
 
 Entity::Entity(utf8 &&name) :
+	mRoot(nullptr),
 	mParent(nullptr),
 	mName(move(name)),
 	mIsPresentedSpecified(true),
@@ -83,16 +86,15 @@ Entity::Entity(utf8 &&name) :
 
 Entity::~Entity()
 {
-	SetParent(nullptr);
+	if (const auto parent = GetParent())
+		parent->RemoveChild(this);
 
 	// We need to make a copy of the children set to prevent modification of an iterated collection.
 	const auto children = mChildren;
 
 	// This will disconnect the child's event connections to prevent a crash.
 	for (const auto child : children)
-	{
 		RemoveChild(child);
-	}
 
 	if (mIsClipped)
 		delete mClipNode;
@@ -127,59 +129,120 @@ bool Entity::GetIsRoot() const
 
 Root *Entity::GetRoot()
 {
-	if (const auto root = dynamic_cast<Root*>(this))
-		return root;
-	else if (mParent)
-		return mParent->GetRoot();
-	else
-		return nullptr;
+	return mRoot;
 }
 
 const Root *Entity::GetRoot() const
 {
-	if (const auto root = dynamic_cast<const Root *>(this))
-		return root;
-	else if (mParent)
-		return mParent->GetRoot();
-	else
-		return nullptr;
+	return mRoot;
 }
 
-void Entity::SetParent(Entity *newParent)
+namespace
 {
-	const auto oldParent = exchange(mParent, newParent);
+	template <typename F, typename... Args>
+	bool InvokeIsTrue(F &&func, Args &&... args)
+	{
+		if constexpr (is_same_v<invoke_result_t<F, Args...>, void>)
+		{
+			invoke(forward<F>(func), forward<Args>(args)...);
+			return true;
+		}
+		else
+			return invoke(forward<F>(func), forward<Args>(args)...);
+	}
 
-	// TODO: Support keep alive with unique_ptr.
-	const auto keepAlive =
-		oldParent ?
-			(oldParent->mChildrenShared.count(this) ? oldParent->mChildrenShared.at(this) : nullptr) :
-			nullptr;
+	template <typename Handler>
+	inline void Visit(Entity *entity, const Handler &handler)
+	{
+		if (InvokeIsTrue(handler, entity))
+		{
+			const auto &children = entity->GetChildren();
+			vector<Entity *> childrenVec(children.begin(), children.end());
 
-	UpdateSpace();
+			for (const auto child : childrenVec)
+				Visit(child, handler);
+		}
+	}
+
+	template <typename Handler>
+	inline void VisitChildFirst(Entity *entity, const Handler &handler)
+	{
+		for (const auto child : entity->GetChildren())
+			VisitChildFirst(child, handler);
+
+		invoke(handler, entity);
+	}
+}
+
+void Entity::AddParent(Entity *parent)
+{
+	mParent = parent;
+	
+	Visit
+	(
+		this,
+		[root { mParent->mRoot }](auto entity) { entity->mRoot = root; }
+	);
 
 	// Set Clip Node before any events have a chance to trigger.
 	bool clipUpdateNeeded = false;
 	if (mIsClipped)
-		mClipNode->SetParent(newParent ? newParent->mClipNode : nullptr);
+		mClipNode->SetParent(mParent->mClipNode);
 	else
 	{
 		const auto oldClipNode = mClipNode;
-		mClipNode = (newParent ? newParent->mClipNode : nullptr);
+		mClipNode = mParent->mClipNode;
 		clipUpdateNeeded = (mClipNode != oldClipNode);
 	}
 
-	if (oldParent)
-	{
-		mParentRootChangedConnection.disconnect();
-		mParentThemeChangedConnection.disconnect();
-		oldParent->RemoveChild(this);
-	}
+	UpdateSpace();
 
-	if (newParent)
+	// Update cliping.
+	if (clipUpdateNeeded)
+		UpdateClipBoxes();
+
+	UpdateEffectiveIsPresentedSilently();
+
+	// TODO: Public events related to UpdateSpace are triggered before EffectiveStyle is updated. This might cause a bug.
+	InvalidateStylesheets();
+
+	OnParentChanged(nullptr, mParent);
+
+	if (const auto newRoot = mParent->mRoot)
 	{
-		newParent->AddChild(this);
-		mParentRootChangedConnection = newParent->AddRootChangedHandler(bind(&Entity::OnRootChanged, this, _1, _2));
-		mParentThemeChangedConnection = newParent->AddThemeChangedHandler(bind(&Entity::OnThemeChanged, this));
+		Visit
+		(
+			this,
+			[newRoot](auto entity)
+			{
+				entity->OnRootChanged(nullptr, newRoot);
+				entity->OnThemeChanged();
+
+				if (entity->GetEffectiveIsPresented())
+					entity->OnEffectiveIsPresentedChanged(false, true);
+			}
+		);
+	}
+}
+
+void Entity::RemoveParent()
+{
+	const auto oldParent = exchange(mParent, nullptr);
+	
+	Visit
+	(
+		this,
+		[](auto entity) { entity->mRoot = nullptr; }
+	);
+
+	// Set Clip Node before any events have a chance to trigger.
+	bool clipUpdateNeeded = false;
+	if (mIsClipped)
+		mClipNode->SetParent(nullptr);
+	else
+	{
+		const auto oldClipNode = exchange(mClipNode, nullptr);
+		clipUpdateNeeded = (oldClipNode != nullptr);
 	}
 
 	// Reparent Ogre scene node.
@@ -189,29 +252,68 @@ void Entity::SetParent(Entity *newParent)
 
 		if (parentSceneNodeOld)
 			parentSceneNodeOld->removeChild(sceneNode.get());
-
-		if (newParent)
-			newParent->GetSceneNode()->addChild(sceneNode.get());
 	}
+
+	UpdateSpace();
 
 	// Update cliping.
 	if (clipUpdateNeeded)
 		UpdateClipBoxes();
 
-	UpdateEffectiveIsPresented();
+	UpdateEffectiveIsPresentedSilently();
 
 	// TODO: Public events related to UpdateSpace are triggered before EffectiveStyle is updated. This might cause a bug.
-	UpdateEffectiveStyle();
+	InvalidateStylesheets();
 
-	OnParentChanged(oldParent, newParent);
+	OnParentChanged(oldParent, nullptr);
 
-	const auto oldRoot = oldParent ? oldParent->GetRoot() : nullptr;
-	const auto newRoot = newParent ? newParent->GetRoot() : nullptr;
+	if (const auto oldRoot = oldParent->GetRoot())
+	{
+		if (oldRoot->GetEffectiveIsPresented())
+		{
+			Visit
+			(
+				this,
+				[oldRoot](auto entity)
+				{
+					bool isDestroyed = false;
 
-	if (oldRoot != newRoot)
-		OnRootChanged(oldRoot, newRoot);
+					const boost::signals2::scoped_connection destroyedConnection =
+						entity->AddDestroyedHandler( [&isDestroyed]() { isDestroyed = true; } );
 
-	OnThemeChanged();
+					entity->OnRootChanged(oldRoot, nullptr);
+					//entity->OnThemeChanged();
+
+					if (!isDestroyed)
+					{
+						if (entity->GetSpecifiedIsPresented())
+							entity->OnEffectiveIsPresentedChanged(true, false);
+					}
+
+					return !isDestroyed;
+				}
+			);
+		}
+		else
+		{
+			Visit
+			(
+				this,
+				[oldRoot](auto entity)
+				{
+					bool isDestroyed = false;
+
+					const boost::signals2::scoped_connection destroyedConnection =
+						entity->AddDestroyedHandler( [&isDestroyed]() { isDestroyed = true; } );
+
+					entity->OnRootChanged(oldRoot, nullptr);
+					//entity->OnThemeChanged();
+
+					return !isDestroyed;
+				}
+			);
+		}
+	}
 }
 
 void Entity::OnParentChanged(Entity *oldParent, Entity *newParent)
@@ -249,8 +351,11 @@ void Entity::AddChildImpl(Entity *child)
 {
 	if (!mChildren.count(child))
 	{
+		if (child->mParent != nullptr)
+			throw logic_error("Child already has a parent, remove it from that parent first.");
+
 		mChildren.insert(child);
-		child->SetParent(this);
+		child->AddParent(this);
 
 		mChildAdded(child);
 	}
@@ -274,7 +379,7 @@ bool Entity::RemoveChild(Entity *child)
 	if (mChildren.erase(child) > 0)
 	{
 		mChildrenProtruding.erase(child);
-		child->SetParent(nullptr);
+		child->RemoveParent();
 		mChildRemoved(child);
 
 		// If child was held by shared_ptr, keep it active until we are done with it.
@@ -354,16 +459,8 @@ void Entity::SetPose(Pose pose)
 	UpdateSpace();
 
 	// TODO: Since an event handler may destroy this Entity, the events should be unified via GetSpace.
-	// HACK: For now though, we're going to check and see if the Entity got destroyed in between events.
-
-	bool thisIsDestroyed = false;
-	boost::signals2::scoped_connection thisDestroyedConnection = AddDestroyedHandler([&thisIsDestroyed]() { thisIsDestroyed = true; });
-
+	
 	mPoseChanged(oldPose, newPose);
-
-	thisDestroyedConnection.disconnect();
-	if (thisIsDestroyed)
-		return;
 }
 
 Pose Entity::GetAbsolutePose() const
@@ -533,14 +630,22 @@ void Entity::SetSpecifiedIsPresented(bool isPresented)
 {
 	if (mIsPresentedSpecified != isPresented)
 	{
-		bool oldIsPresentedSpecified = exchange(mIsPresentedSpecified, isPresented);
+		const bool oldIsPresentedSpecified = exchange(mIsPresentedSpecified, isPresented);
 
-		UpdateEffectiveIsPresented();
-		mIsPresentedSpecifiedChanged(oldIsPresentedSpecified, mIsPresentedSpecified);
+		UpdateEffectiveIsPresentedSilently();
+
+		if (const auto parent = GetParent())
+		{
+			const auto oldIsPresentedEffective = parent->GetEffectiveIsPresented() and oldIsPresentedSpecified;
+			const auto newIsPresentedEffective = GetEffectiveIsPresented();
+
+			if (oldIsPresentedEffective != newIsPresentedEffective)
+				OnEffectiveIsPresentedChanged(oldIsPresentedEffective, newIsPresentedEffective);
+		}
 	}
 }
 
-void Entity::UpdateEffectiveIsPresented()
+void Entity::UpdateEffectiveIsPresentedSilently()
 {
 	bool oldIsPresentedEffective;
 	
@@ -552,15 +657,39 @@ void Entity::UpdateEffectiveIsPresented()
 	{
 		const auto sceneNode = GetSceneNode();
 
-		sceneNode->setVisible(mIsPresentedSpecified);
+		if (mIsPresentedEffective)
+		{
+			sceneNode->setVisible(true);
+
+			if (mParent)
+				mParent->GetSceneNode()->addChild(sceneNode.get());
+		}
+		else
+		{
+			if (mParent)
+				mParent->GetSceneNode()->removeChild(sceneNode.get());
+
+			sceneNode->setVisible(false);
+		}
 
 		for (auto &&child : mChildren)
-			child->UpdateEffectiveIsPresented();
+			child->UpdateEffectiveIsPresentedSilently();
 	}
-	
-	const auto newIsPresentedEffective = mIsPresentedEffective;
-	HandleEffectiveIsPresentedChanged(oldIsPresentedEffective, newIsPresentedEffective);
+}
+
+void Entity::OnEffectiveIsPresentedChanged(bool oldIsPresentedEffective, bool newIsPresentedEffective)
+{
+	//HandleEffectiveIsPresentedChanged(oldIsPresentedEffective, newIsPresentedEffective);
 	mIsPresentedEffectiveChanged(oldIsPresentedEffective, newIsPresentedEffective);
+
+	for (auto &&child : mChildren)
+	{
+		bool childOldIsPresentedEffective = GetEffectiveIsPresented() and child->GetSpecifiedIsPresented();
+		bool childNewIsPresentedEffective = child->GetEffectiveIsPresented();
+
+		if (childOldIsPresentedEffective != childNewIsPresentedEffective)
+			child->OnEffectiveIsPresentedChanged(childOldIsPresentedEffective, childNewIsPresentedEffective);
+	}
 }
 
 shared_ptr<Stylesheet> Entity::GetSpecifiedStylesheet() const
@@ -578,10 +707,28 @@ const Style &Entity::GetEffectiveStyle() const
 		return sDefaultStyle;
 }
 
-void Entity::UpdateEffectiveStyle()
+void Entity::InvalidateStyleKey()
 {
 	for (const auto child : mChildren)
-		child->UpdateEffectiveStyle();
+		child->InvalidateStyleKey();
+}
+
+void Entity::InvalidateStylesheets()
+{
+	for (const auto child : mChildren)
+		child->InvalidateStylesheets();
+}
+
+void Entity::InvalidateSpecifiedStyleBlock()
+{
+	for (const auto child : mChildren)
+		child->InvalidateInheritedStyle();
+}
+
+void Entity::InvalidateInheritedStyle()
+{
+	for (const auto child : mChildren)
+		child->InvalidateInheritedStyle();
 }
 
 bool Entity::GetIsClipped() const
@@ -715,8 +862,8 @@ void Entity::OnUntargetedByGesture(shared_ptr<Gesture> gesture)
 
 const Theme *Entity::GetTheme() const
 {
-	if (const auto root = GetRoot())
-		return &(root->GetTheme());
+	if (mRoot)
+		return &mRoot->GetTheme();
 	else
 		return &(Theme::GetFallbackTheme());
 }
@@ -808,12 +955,14 @@ void Entity::FreezeLayout()
 {
 	// TODO: Fix a potential bug where if the tree changes between a freeze and thaw, old children will remain frozen and new children will be incorrectly thawed.
 
-	for (const auto child : mChildren)
-		child->FreezeLayout();
+	Visit(this, &Entity::FreezeLayoutConstraintsImpl);
+	Visit(this, &Entity::FreezeLayoutSizesImpl);
+	Visit(this, &Entity::FreezeLayoutPlacementsImpl);
 }
 
 void Entity::ThawLayout()
 {
-	for (const auto child : mChildren)
-		child->ThawLayout();
+	VisitChildFirst(this, &Entity::ThawLayoutConstraintsImpl);
+	Visit(this, &Entity::ThawLayoutSizesImpl);
+	Visit(this, &Entity::ThawLayoutPlacementsImpl);
 }

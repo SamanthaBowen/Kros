@@ -14,7 +14,7 @@
 #include "Kros/XrUi/Layout/Alignment.hpp"
 #include "Kros/XrUi/Styling/AxisSpec.hpp"
 
-#include "../Container.hpp"
+#include "../SimpleContainer.hpp"
 #include "SizeAllocation.hpp"
 
 namespace Kros::XrUi::Widgets::Containers::detail
@@ -31,7 +31,7 @@ namespace Kros::XrUi::Widgets::Containers::detail
 	*/
 
 	class GridContainer :
-		public Container
+		public SimpleContainer
 	{
 		public:
 			GridContainer(Utils::Text::utf8 name);
@@ -67,7 +67,6 @@ namespace Kros::XrUi::Widgets::Containers::detail
 			void RemoveAisle(Axis sliceAxis, size_t sliceI, Axis aisleAxis, size_t aisleI);
 			void RemoveCell(Axis sliceAxis, size_t sliceI, Axis aisleAxis, size_t aisleI, Axis cellAxis, size_t cellI);
 
-			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 		private:
 			struct WidgetInfo
@@ -102,7 +101,7 @@ namespace Kros::XrUi::Widgets::Containers::detail
 				);
 			};
 
-			std::unordered_map<Widget*, WidgetInfo> mInfosByWidget;
+			std::unordered_map<const Widget *, WidgetInfo> mInfosByWidget;
 
 			std::unordered_map
 			<
@@ -119,11 +118,8 @@ namespace Kros::XrUi::Widgets::Containers::detail
 
 			bool mSlicesInvalidated;
 			bool mSliceSizesInvalidated;
-			bool mPlacementInvalidated;
 
 			virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
-			virtual void HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints) override;
-			
 			virtual void HandleWidgetReleased(Widget *widget) override;
 
 			void SetWidgetPlacement(Widget *widget, const Placement &placement, bool updateLayout = true);
@@ -131,15 +127,14 @@ namespace Kros::XrUi::Widgets::Containers::detail
 
 			void InvalidateSlices();
 			void InvalidateSliceSizes();
-			void InvalidatePlacement();
 
 			void UpdateSlices();
-			void UpdatePlacement();
+			void UpdateLayoutPlacements();
 
 			void UpdateWidgetRules(Widget *widget);
-			void UpdateWidgetLayoutConstraints(Widget *widget);
+			virtual void UpdateLayoutWidgetConstraints(const Widget *widget) override;
 			void UpdateSliceLayoutConstraints(Styling::LogicalAxis axis, size_t sliceIndex);
-			void UpdateLayoutConstraints();
+			virtual void UpdateLayoutTotalConstraints() override;
 			void UpdateLayoutSizes();
 	};
 }

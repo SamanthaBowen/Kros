@@ -45,7 +45,8 @@ namespace Kros::XrUi::Styling
 			constexpr bool GetIsFullySpecified() const;
 			constexpr bool GetIsFullySpecified(const ColorStyleSpec &colors) const;
 			bool GetIsFullySpecified(const ColorStyleSpec &colors, const ModelStyleSpec &model) const;
-			MaterialSpec Cascade(const MaterialSpec &upper) const;
+			MaterialSpec GetCascaded(const MaterialSpec &upper) const;
+			void Cascade(const MaterialSpec &upper);
 			Utils::poly_any<Material> Compute
 			(
 				const ColorStyle &colorStyle,
@@ -142,12 +143,18 @@ namespace Kros::XrUi::Styling
 			return false;
 	}
 	
-	inline MaterialSpec MaterialSpec::Cascade(const MaterialSpec &upper) const
+	inline MaterialSpec MaterialSpec::GetCascaded(const MaterialSpec &upper) const
 	{
 		if (*this == Unspecified)
 			return upper;
 		else
 			return *this;
+	}
+
+	inline void MaterialSpec::Cascade(const MaterialSpec &upper)
+	{
+		if (*this == Unspecified)
+			*this = upper;
 	}
 }
 

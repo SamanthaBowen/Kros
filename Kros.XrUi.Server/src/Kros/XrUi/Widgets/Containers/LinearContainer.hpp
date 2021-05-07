@@ -15,7 +15,7 @@
 #include "Kros/XrUi/Styling/DirectionSpec.hpp"
 #include "Kros/XrUi/Styling/Gravity.hpp"
 
-#include "Container.hpp"
+#include "SimpleContainer.hpp"
 #include "detail/SizeAllocation.hpp"
 
 namespace Kros::XrUi::Widgets::Containers
@@ -27,7 +27,7 @@ namespace Kros::XrUi::Widgets::Containers
 	
 	//! \brief A linear container where the Widgets are arranged in a line.
 	class LinearContainer :
-		public Container
+		public SimpleContainer
 	{
 		public:
 			LinearContainer
@@ -105,7 +105,6 @@ namespace Kros::XrUi::Widgets::Containers
 			void SetSpecifiedGravity(Styling::LinearGravitySpec gravity);
 			Styling::LinearGravity GetEffectiveGravity() const;
 		protected:
-			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 		private:
 			struct WidgetInfo
@@ -134,10 +133,6 @@ namespace Kros::XrUi::Widgets::Containers
 			Styling::LinearGravitySpec mGravitySpecified;
 			Styling::StylePseudoTagSwitch<2> mStyleDirectionSwitch;
 
-			bool mLayoutConstraintsValid;
-			bool mLayoutSizesValid;
-			bool mLayoutPlacementsValid;
-
 			detail::TotalSizeAllocation mSizeAllocationAlong;
 			detail::MaxSizeAllocation mSizeAllocationAcross;
 			detail::MaxSizeAllocation mSizeAllocationDepth;
@@ -147,26 +142,14 @@ namespace Kros::XrUi::Widgets::Containers
 			void AddWidgetImpl(Widget *widget);
 			void AddWidgetImpl(Widget *widget, size_t index);
 
-			void InvalidateLayoutConstraints();
-			void InvalidateLayoutSizes();
-			void InvalidateLayoutPlacements();
-
 			virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) override;
-			virtual void HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints) override;
-			
-			virtual void HandleArrangementSemiresolvedSizeChanged
-			(
-				Widget *widget,
-				const Styling::SizeSemiresolved &oldSemiresolvedSize, const Styling::SizeSemiresolved &newSemiresolvedSize
-			)
-			override;
-
 			virtual void HandleWidgetReleased(Widget *widget) override;
 
 			void UpdateWidgetRules(Widget *widget);
-			void UpdateLayoutConstraints();
-			void UpdateLayoutSizes();
-			void UpdateLayoutPlacements();
+			virtual void UpdateLayoutWidgetConstraints(const Widget *widget) override;
+			virtual void UpdateLayoutTotalConstraints() override;
+			virtual void UpdateLayoutSizes() override;
+			virtual void UpdateLayoutPlacements() override;
 
 			void OnEffectiveDirectionChanged(Styling::Direction oldDirection, Styling::Direction newDirection);
 			void UpdateEffectiveDirection();

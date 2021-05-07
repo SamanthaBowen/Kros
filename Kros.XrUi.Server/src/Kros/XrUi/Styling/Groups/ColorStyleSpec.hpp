@@ -45,7 +45,8 @@ namespace Kros::XrUi::Styling
 
 		constexpr bool GetIsDefault() const;
 		constexpr bool GetIsFullySpecified() const;
-		constexpr ColorStyleSpec Cascade(const ColorStyleSpec &upper) const;
+		constexpr ColorStyleSpec GetCascaded(const ColorStyleSpec &upper) const;
+		constexpr void Cascade(const ColorStyleSpec &upper);
 		ColorStyle Compute(std::optional<std::reference_wrapper<const ColorStyle>> parent) const;
 	};
 
@@ -133,16 +134,24 @@ namespace Kros::XrUi::Styling
 			TextColor.GetIsFullySpecified();
 	}
 
-	inline constexpr ColorStyleSpec ColorStyleSpec::Cascade(const ColorStyleSpec &upper) const
+	inline constexpr ColorStyleSpec ColorStyleSpec::GetCascaded(const ColorStyleSpec &upper) const
 	{
 		return
 			ColorStyleSpec
 			{
-				Color.Cascade(upper.Color),
-				BackgroundColor.Cascade(upper.BackgroundColor),
-				AccentColor.Cascade(upper.AccentColor),
-				TextColor.Cascade(upper.TextColor)
+				Color.GetCascaded(upper.Color),
+				BackgroundColor.GetCascaded(upper.BackgroundColor),
+				AccentColor.GetCascaded(upper.AccentColor),
+				TextColor.GetCascaded(upper.TextColor)
 			};
+	}
+
+	inline constexpr void ColorStyleSpec::Cascade(const ColorStyleSpec &upper)
+	{
+		Color.Cascade(upper.Color);
+		BackgroundColor.Cascade(upper.BackgroundColor);
+		AccentColor.Cascade(upper.AccentColor);
+		TextColor.Cascade(upper.TextColor);
 	}
 
 	inline ColorStyle ColorStyleSpec::Compute(std::optional<std::reference_wrapper<const ColorStyle>> parent) const

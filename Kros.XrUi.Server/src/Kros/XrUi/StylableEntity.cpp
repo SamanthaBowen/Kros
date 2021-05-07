@@ -4,14 +4,17 @@ using namespace std;
 using namespace Kros::Utils::Text;
 using namespace Kros::XrUi;
 using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Styling::detail;
 
 StylableEntity::StylableEntity(const utf8 &name) :
-	Entity(name)
+	Entity(name),
+	mPreviousStylesheetProvider(nullptr)
 {
 }
 
 StylableEntity::StylableEntity(utf8 &&name) :
-	Entity(move(name))
+	Entity(move(name)),
+	mPreviousStylesheetProvider(nullptr)
 {
 }
 
@@ -22,9 +25,12 @@ const Styling::StyleSpec &StylableEntity::GetSpecifiedStyle() const
 
 void StylableEntity::SetSpecifiedStyle(Styling::StyleSpec style)
 {
-	mStyleSpecified = move(style);
+	auto oldStyleSpecified = exchange(mStyleSpecified, move(style));
 	
-	UpdateEffectiveStyle();
+	if (mStyleSpecified.GetTags() != oldStyleSpecified.GetTags())
+		InvalidateStyleKey();
+	else
+		InvalidateSpecifiedStyleBlock();
 }
 
 const Style &StylableEntity::GetEffectiveStyle() const
@@ -37,18 +43,127 @@ bool StylableEntity::GetHasStyleTag(Styling::StyleTag tag) const
 	return (mStyleSpecified.GetTags().count(tag) > 0);
 }
 
-void StylableEntity::UpdateEffectiveStyle()
+StyleBlock StylableEntity::GetCascadedStyle() const
 {
-	const auto oldStyle = exchange(mStyleEffective, GetSpecifiedStyle().TryCompute(this).value_or(Style()));
-	const Styling::Style &newStyle = mStyleEffective;
+	auto block = mStyleSpecified.GetBlock();
 
-	// TODO: This should probably be by RAII, otherwise a thrown exception could cause the thawing to be skipped.
-	FreezeLayout();
+	// Cascade Stylesheets
+	for (const Entity *stylesheetProvider = this; stylesheetProvider != nullptr; stylesheetProvider = stylesheetProvider->GetParent())
+	{
+		if (const auto &stylesheet = stylesheetProvider->GetSpecifiedStylesheet())
+			block.Cascade(stylesheet->GetCascadedBlock(this));
+	}
+
+	return block;
+}
+
+optional<reference_wrapper<const Style>> StylableEntity::GetInheritedStyle() const
+{
+	static const Style sDefaultStyle;
+
+	if (const auto parent = GetParent())
+		return parent->GetEffectiveStyle();
+	else
+		return sDefaultStyle;
+}
+
+void StylableEntity::InvalidateStyleKey()
+{
+	const auto oldKey = exchange(mStyleKeyMasked, StyleKey(this));
+
+	// Mask Style Key
+	for (const StylableEntity *stylesheetProvider = this; stylesheetProvider != nullptr; stylesheetProvider = stylesheetProvider->mPreviousStylesheetProvider)
+	{
+		if (const auto &stylesheet = stylesheetProvider->GetSpecifiedStylesheet())
+			mStyleKeyMasked &= stylesheet->mKeyMask;
+	}
+
+	if (mStyleKeyMasked != oldKey)
+	{
+		auto cascaded = GetCascadedStyle();
+		auto inheritedStyle = GetInheritedStyle();
+		Style oldStyle = exchange(mStyleEffective, move(cascaded).Compute(move(inheritedStyle)));
+		const auto &newStyle = mStyleEffective;
+
+		for (const auto child : GetChildren())
+			child->InvalidateStyleKey();
+
+		HandleEffectiveStyleChanged(oldStyle, newStyle);
+		mStyleEffectiveChanged(oldStyle, newStyle);
+	}
+}
+
+void StylableEntity::InvalidateStylesheets()
+{
+	// Update Previous Stylesheet Provider Pointer
+	mPreviousStylesheetProvider = nullptr;
+	for (const Entity *stylesheetProvider = this->GetParent(); stylesheetProvider != nullptr; stylesheetProvider = stylesheetProvider->GetParent())
+	{
+		if (const auto stylesheetProviderSe = dynamic_cast<const StylableEntity *>(stylesheetProvider))
+		{
+			if (const auto &stylesheet = stylesheetProvider->GetSpecifiedStylesheet())
+				mPreviousStylesheetProvider = stylesheetProviderSe;
+			else
+				mPreviousStylesheetProvider = stylesheetProviderSe->mPreviousStylesheetProvider;
+			
+			break;
+		}
+	}
+	
+	UpdateStyleKey();
+
+	auto cascaded = GetCascadedStyle();
+	auto inheritedStyle = GetInheritedStyle();
+	Style oldStyle = exchange(mStyleEffective, move(cascaded).Compute(move(inheritedStyle)));
+	const auto &newStyle = mStyleEffective;
+
+	for (const auto child : GetChildren())
+		child->InvalidateStylesheets();
 
 	HandleEffectiveStyleChanged(oldStyle, newStyle);
 	mStyleEffectiveChanged(oldStyle, newStyle);
+}
 
-	Entity::UpdateEffectiveStyle();
+void StylableEntity::InvalidateSpecifiedStyleBlock()
+{
+	auto cascaded = GetCascadedStyle();
+	auto inheritedStyle = GetInheritedStyle();
+	Style oldStyle = exchange(mStyleEffective, move(cascaded).Compute(move(inheritedStyle)));
+	const auto &newStyle = mStyleEffective;
 
-	ThawLayout();
+	for (const auto child : GetChildren())
+		child->InvalidateInheritedStyle();
+
+	HandleEffectiveStyleChanged(oldStyle, newStyle);
+	mStyleEffectiveChanged(oldStyle, newStyle);
+}
+
+void StylableEntity::InvalidateInheritedStyle()
+{
+	auto cascaded = GetCascadedStyle();
+
+	if (!cascaded.GetIsFullySpecified())
+	{
+		auto inheritedStyle = GetInheritedStyle();
+		Style oldStyle = exchange(mStyleEffective, move(cascaded).Compute(move(inheritedStyle)));
+		const auto &newStyle = mStyleEffective;
+
+		for (const auto child : GetChildren())
+			child->InvalidateInheritedStyle();
+
+		HandleEffectiveStyleChanged(oldStyle, newStyle);
+		mStyleEffectiveChanged(oldStyle, newStyle);
+	}
+}
+
+void StylableEntity::UpdateStyleKey()
+{
+	mStyleKeyMasked = StyleKey(this);
+	
+	// Mask Style Key
+	for (const StylableEntity *stylesheetProvider = this; stylesheetProvider != nullptr; stylesheetProvider = stylesheetProvider->mPreviousStylesheetProvider)
+	{
+		if (const auto &stylesheet = stylesheetProvider->GetSpecifiedStylesheet())
+			mStyleKeyMasked &= stylesheet->mKeyMask;
+	}
 }

@@ -53,7 +53,13 @@ void PopupButton::SetPopupWidget(unique_ptr<Widget> popupWidget)
 void PopupButton::HandleRootChanged(Root *oldRoot, Root *newRoot)
 {
 	if (GetIsToggled())
-		mPopup->SetParent(newRoot);
+	{
+		if (oldRoot)
+			oldRoot->RemoveChild(mPopup);
+
+		if (newRoot)
+			newRoot->AddChildUnowned(mPopup);
+	}
 }
 
 void PopupButton::HandleIsToggledChanged(optional<bool> newIsToggled)
@@ -61,13 +67,15 @@ void PopupButton::HandleIsToggledChanged(optional<bool> newIsToggled)
 	if (newIsToggled.value_or(false))
 	{
 		if (const auto root = GetRoot())
-			mPopup->SetParent(root);
+			root->AddChildUnowned(mPopup);
 
 		mStyleToggledSwitch.Set(0b10);
 	}
 	else
 	{
-		mPopup->SetParent(nullptr);
+		if (const auto root = GetRoot())
+			root->RemoveChild(mPopup);
+
 		mStyleToggledSwitch.Set(0b01);
 	}
 }

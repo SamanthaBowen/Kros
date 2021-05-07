@@ -26,7 +26,6 @@ using namespace Kros::XrUi::Widgets::Containers;
 Container::WidgetInfo::WidgetInfo
 (
 	Widget *widget,
-	scoped_connection widgetIsPresentedEffectiveChangedConnection,
 	scoped_connection widgetArrangementBoxChangedConnection,
 	scoped_connection widgetIsDraggedChangedConnection,
 	scoped_connection widgetArrangementSizeConstraintsChangedConnection,
@@ -35,7 +34,6 @@ Container::WidgetInfo::WidgetInfo
 	ProgrammerMovable(false),
 	UserMovable(false),
 	StyleUserArrangeableSwitch(widget->CreateStylePseudoTagSwitch(StylePseudoTag::UserArrangeable)),
-	WidgetIsPresentedEffectiveChangedConnection(move(widgetIsPresentedEffectiveChangedConnection)),
 	WidgetArrangementBoxChangedConnection(move(widgetArrangementBoxChangedConnection)),
 	WidgetIsDraggedChangedConnection(move(widgetIsDraggedChangedConnection)),
 	WidgetArrangementSizeConstraintsChangedConnection(move(widgetArrangementSizeConstraintsChangedConnection)),
@@ -106,16 +104,6 @@ vec<Length, 3> Container::GetArrangementSize(const Widget *widget) const
 	return widget->GetArrangementSize();
 }
 
-void Container::SetArrangementBox(Widget *widget, const Box &box)
-{
-	widget->SetArrangementBoxInternal(box);
-}
-
-void Container::SetArrangementBox(Widget *widget, const Pose &pose, const vec<Length, 3> &size)
-{
-	SetArrangementBox(widget, Box(pose, size));
-}
-
 void Container::SetArrangementBox(Widget *widget, const vec<Length, 3> &position, const vec<Length, 3> &size)
 {
 	SetArrangementBox(widget, Box(Pose(position), size));
@@ -124,11 +112,6 @@ void Container::SetArrangementBox(Widget *widget, const vec<Length, 3> &position
 void Container::SetArrangementPose(Widget *widget, const Pose &pose)
 {
 	SetArrangementBox(widget, pose, widget->GetArrangementSize());
-}
-
-void Container::SetArrangementSize(Widget *widget, const vec<Length, 3> &size)
-{
-	SetArrangementBox(widget, widget->GetArrangementPose(), size);
 }
 
 void Container::AddWidgetInternal(Widget *widget)
@@ -142,7 +125,6 @@ void Container::AddWidgetInternal(Widget *widget)
 			forward_as_tuple
 			(
 				widget,
-				widget->AddEffectiveIsPresentedChangedHandler(bind(&Container::OnWidgetEffectiveIsPresentedChanged, this, widget, _1, _2)),
 				widget->AddArrangementBoxChangedHandler(bind(&Container::HandleArrangementBoxChanged, this, widget, _1, _2)),
 				widget->AddIsBeingDraggedChangedHandler(bind(&Container::OnWidgetIsBeingDraggedChanged, this, widget, _1)),
 				widget->AddArrangementSizeConstraintsChangedHandler(bind(&Container::OnWidgetArrangementSizeConstraintsChanged, this, widget, _1, _2)),
@@ -237,11 +219,6 @@ void Container::UpdateCompartment(Widget *widget)
 	}
 	else
 		widget->mCompartment.SetAllowUserMovement(false);
-}
-
-void Container::OnWidgetEffectiveIsPresentedChanged(Widget *widget, bool oldIsPresented, bool newIsPresented)
-{
-	// TODO: Make Widget Arrangement Size and Size Constraints zero.
 }
 
 void Container::OnWidgetArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints)

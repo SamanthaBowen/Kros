@@ -3,8 +3,16 @@
 
 #include <memory>
 
+#include "Kros/Utils/Hash/hasher.hpp"
+
 namespace Kros::Utils
 {
+	template <typename T>
+	class value_ptr;
+
+	template <typename T, typename... Args>
+	value_ptr<T> make_value(Args &&... args);
+
 	/*!
 		\brief A value-semantics pointer.
 
@@ -16,6 +24,9 @@ namespace Kros::Utils
 	template <typename T>
 	class value_ptr
 	{
+		template <typename U, typename... Args>
+		friend value_ptr<U> Utils::make_value(Args &&... args);
+
 		public:
 			//! \brief Construct an empty value_ptr.
 			value_ptr();
@@ -81,6 +92,8 @@ namespace Kros::Utils
 			size_t hash_code() const;
 		private:
 			std::unique_ptr<T> mPtr;
+
+			value_ptr(std::unique_ptr<T> &&other);
 	};
 
 	template <typename T>
@@ -119,6 +132,18 @@ namespace Kros::Utils
 	}
 
 	template <typename T>
+	inline value_ptr<T>::value_ptr(std::unique_ptr<T> &&other) :
+		mPtr(std::move(other))
+	{
+	}
+
+	template <typename T, typename... Args>
+	inline value_ptr<T> make_value(Args &&... args)
+	{
+		return value_ptr<T>(std::make_unique<T>(std::forward<Args>(args)...));
+	}
+
+	template <typename T>
 	inline value_ptr<T>::operator bool() const noexcept
 	{
 		return bool(mPtr);
@@ -134,14 +159,22 @@ namespace Kros::Utils
 	template <typename T>
 	inline value_ptr<T> &value_ptr<T>::operator =(const T &rhs)
 	{
-		mPtr = std::make_unique<T>(rhs);
+		if (mPtr)
+			*mPtr = rhs;
+		else
+			mPtr = std::make_unique<T>(rhs);
+
 		return *this;
 	}
 
 	template <typename T>
 	inline value_ptr<T> &value_ptr<T>::operator =(T &&rhs)
 	{
-		mPtr = std::make_unique<T>(std::move(rhs));
+		if (mPtr)
+			*mPtr = std::move(rhs);
+		else
+			mPtr = std::make_unique<T>(std::move(rhs));
+
 		return *this;
 	}
 
@@ -227,8 +260,8 @@ namespace Kros::Utils
 		// Similar to optional<T>'s hash as layout by C++ standard library documentation.
 		return
 			mPtr ?
-				std::hash<std::remove_const_t<T>>()(*mPtr) :
-				std::hash<std::nullptr_t>()(nullptr);
+				Utils::hasher<std::remove_const_t<T>>()(*mPtr) :
+				Utils::hasher<std::nullptr_t>()(nullptr);
 	}
 
 	template <typename T>

@@ -5,6 +5,7 @@
 #include <OgreSceneNode.h>
 
 using namespace std;
+using namespace std::placeholders;
 using namespace boost::qvm;
 using namespace Kros::Utils::Text;
 using namespace Kros::XrUi;
@@ -19,6 +20,9 @@ Light::Light(utf8 name) :
 	mIsLightAttached(false)
 {
 	InitializeOgre();
+
+	mIsPresentedEffectiveChangedConnection =
+		AddEffectiveIsPresentedChangedHandler(bind(&Light::HandleEffectiveIsPresentedChanged, this, _1, _2));
 }
 
 void Light::InitializeOgre()

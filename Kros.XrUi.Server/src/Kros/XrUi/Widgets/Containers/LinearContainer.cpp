@@ -37,7 +37,7 @@ LinearContainer::LinearContainer
 	DirectionSpec direction,
 	LinearGravitySpec gravity
 ) :
-	Container(move(name)),
+	SimpleContainer(move(name)),
 	mDirectionSpecified(direction),
 	mGravitySpecified(gravity),
 	mStyleDirectionSwitch
@@ -47,10 +47,7 @@ LinearContainer::LinearContainer
 			StylePseudoTag::DirectionHorizontal,
 			StylePseudoTag::DirectionVertical
 		)
-	),
-	mLayoutConstraintsValid(true),
-	mLayoutSizesValid(true),
-	mLayoutPlacementsValid(true)
+	)
 {
 	UpdateEffectiveDirection();
 }
@@ -112,7 +109,7 @@ void LinearContainer::AddWidgetImpl(Widget *widget, size_t index, const Layout::
 	AddWidgetInternal(widget);
 
 	UpdateWidgetRules(widget);
-	InvalidateLayoutConstraints();
+	InvalidateLayoutWidgetConstraints(widget);
 }
 
 void LinearContainer::RemoveWidget(Widget *widget)
@@ -128,7 +125,7 @@ void LinearContainer::RemoveWidget(Widget *widget)
 		mWidgetInfos.erase(widget);
 		RemoveWidgetInternal(widget);
 
-		InvalidateLayoutConstraints();
+		InvalidateLayoutTotalConstraints();
 	}
 }
 
@@ -203,12 +200,6 @@ LinearGravity LinearContainer::GetEffectiveGravity() const
 	return mGravitySpecified.Compute(GetEffectiveDirection().LinearDirection);
 }
 
-void LinearContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize)
-{
-	if (oldSize != newSize)
-		InvalidateLayoutSizes();
-}
-
 void LinearContainer::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	OnEffectiveDirectionChanged(mDirectionSpecified.Compute(oldStyle.Flows.GetPreferredFlow()), mDirectionSpecified.Compute(newStyle.Flows.GetPreferredFlow()));
@@ -225,19 +216,6 @@ void LinearContainer::HandleArrangementBoxChanged(Widget *widget, const Box &old
 	}
 	else
 		UpdateWidgetReleasedSize(widget, newBox.Size);
-}
-
-void LinearContainer::HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints)
-{
-	InvalidateLayoutConstraints();
-}
-
-void LinearContainer::HandleArrangementSemiresolvedSizeChanged
-(
-	Widget *widget, const SizeSemiresolved &oldSemiresolvedSize, const SizeSemiresolved &newSemiresolvedSize
-)
-{
-	InvalidateLayoutConstraints();
 }
 
 namespace
@@ -310,48 +288,11 @@ void LinearContainer::UpdateWidgetRules(Widget *widget)
 	SetWidgetUserMovable(widget, true);
 }
 
-void LinearContainer::InvalidateLayoutConstraints()
+void LinearContainer::UpdateLayoutWidgetConstraints(const Widget *widget)
 {
-	if (mLayoutConstraintsValid)
-	{
-		mLayoutConstraintsValid = false;
-		mLayoutSizesValid = false;
-		mLayoutPlacementsValid = false;
-
-		UpdateLayoutConstraints();
-		mLayoutConstraintsValid = true;
-		UpdateLayoutSizes();
-		mLayoutSizesValid = true;
-		UpdateLayoutPlacements();
-		mLayoutPlacementsValid = true;
-	}
 }
 
-void LinearContainer::InvalidateLayoutSizes()
-{
-	if (mLayoutSizesValid)
-	{
-		mLayoutSizesValid = false;
-		mLayoutPlacementsValid = false;
-
-		UpdateLayoutSizes();
-		mLayoutSizesValid = true;
-		UpdateLayoutPlacements();
-		mLayoutPlacementsValid = true;
-	}
-}
-
-void LinearContainer::InvalidateLayoutPlacements()
-{
-	if (mLayoutPlacementsValid)
-	{
-		mLayoutPlacementsValid = false;
-		UpdateLayoutPlacements();
-		mLayoutPlacementsValid = true;
-	}
-}
-
-void LinearContainer::UpdateLayoutConstraints()
+void LinearContainer::UpdateLayoutTotalConstraints()
 {
 	constexpr auto zeroLength = Length::from_value(0);
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
@@ -562,7 +503,7 @@ void LinearContainer::UpdateEffectiveDirection()
 			break;
 	}
 	
-	InvalidateLayoutConstraints();
+	InvalidateLayoutTotalConstraints();
 }
 
 void LinearContainer::UpdateWidgetReleasedSize(Widget *widget, const Size &widgetSize)

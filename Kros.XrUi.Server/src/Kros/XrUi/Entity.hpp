@@ -50,6 +50,7 @@ namespace Kros::XrUi
 	class Light;
 	class StylableEntity;
 	class Viewer;
+	class XrUiSession;
 
 	namespace detail
 	{
@@ -94,6 +95,8 @@ namespace Kros::XrUi
 		// TODO: Don't require friending ScrollableContainer to let it clip.
 		namespace Containers
 		{
+			class Container;
+			class SimpleContainer;
 			class ScrollableContainer;
 			
 			namespace detail
@@ -116,6 +119,7 @@ namespace Kros::XrUi
 		friend Light;
 		friend StylableEntity;
 		friend Viewer;
+		friend XrUiSession;
 
 		friend Gestures::Gesture;
 		friend Styling::StyleSpec;
@@ -126,6 +130,8 @@ namespace Kros::XrUi
 		friend detail::Parts::Proxy;
 		friend Reference::HumanDummy;
 		friend Widgets::Widget;
+		friend Widgets::Containers::Container;
+		friend Widgets::Containers::SimpleContainer;
 		friend Widgets::Features::BasicTextFeature;
 
 		// TODO: Unfriend
@@ -181,16 +187,6 @@ namespace Kros::XrUi
 				\return The parent entity.
 			*/
 			Entity *GetParent() const;
-
-			// TODO: Make this function private (or protected?).
-			/*!
-				\brief Set this entity's parent entity.
-
-				The parent serves as the owner and origin of this entity.
-
-				\param parent The new parent entity.
-			*/
-			void SetParent(Entity *parent);
 
 			//! \param handler A function object with signiture `void (Entity* oldParent, Entity* newParent)`.
 			template <typename Func>
@@ -497,6 +493,13 @@ namespace Kros::XrUi
 			template <typename Func>
 			void RemoveThemeChangedHandler(Func &&func) { mThemeChanged.disconnect(func); }
 		private:
+			Root *mRoot;
+			Entity *mParent;
+			std::unordered_set<Entity*> mChildren;
+			std::unordered_map<Entity*, std::shared_ptr<Entity>> mChildrenShared;
+			std::unordered_set<Entity*> mChildrenProtruding;
+			Utils::Text::utf8 mName;
+
 			boost::signals2::signal<void ()> mDestroyed;
 
 			boost::signals2::signal<void (Entity*, Entity*)> mParentChanged;
@@ -507,18 +510,11 @@ namespace Kros::XrUi
 			boost::signals2::signal<void (const Pose &, const Pose &)> mPoseChanged;
 			std::weak_ptr<boost::signals2::signal<void (const Pose &, const Pose &)>> mAbsolutePoseChanged;
 
-			boost::signals2::signal<void (bool, bool)> mIsPresentedSpecifiedChanged;
 			boost::signals2::signal<void (bool, bool)> mIsPresentedEffectiveChanged;
 
 			boost::signals2::signal<void (bool, bool)> mIsClippedChanged;
 			boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mBoundingBoxGestureChanged;
 			boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mBoundingBoxClipChanged;
-
-			Entity *mParent;
-			std::unordered_set<Entity*> mChildren;
-			std::unordered_map<Entity*, std::shared_ptr<Entity>> mChildrenShared;
-			std::unordered_set<Entity*> mChildrenProtruding;
-			Utils::Text::utf8 mName;
 
 			/*
 				NOTE:
@@ -531,9 +527,6 @@ namespace Kros::XrUi
 
 			Pose mPose;
 			mutable std::optional<Pose> mAbsolutePoseCache;
-
-			boost::signals2::scoped_connection mParentRootChangedConnection;
-			boost::signals2::scoped_connection mParentThemeChangedConnection;
 
 			bool mIsPresentedSpecified;
 			bool mIsPresentedEffective;
@@ -555,8 +548,10 @@ namespace Kros::XrUi
 			void AddChildImpl(std::unique_ptr<Entity> &&child);
 
 			void UpdateSpace();
-			void UpdateEffectiveIsPresented();
-			virtual void UpdateEffectiveStyle();
+
+
+			void UpdateEffectiveIsPresentedSilently();
+			void OnEffectiveIsPresentedChanged(bool oldIsPresentedEffective, bool newIsPresentedEffective);
 
 			void OnRootChanged(Root *oldRoot, Root *newRoot);
 			virtual void HandleRootChanged(Root *oldRoot, Root *newRoot) {}
@@ -564,7 +559,10 @@ namespace Kros::XrUi
 
 			void OnParentChanged(Entity *oldParent, Entity *newParent);
 
-			virtual void HandleEffectiveIsPresentedChanged(bool oldIsPresented, bool newIsPresented) {}
+			virtual void InvalidateStyleKey();
+			virtual void InvalidateStylesheets();
+			virtual void InvalidateSpecifiedStyleBlock();
+			virtual void InvalidateInheritedStyle();
 
 			virtual void OnTargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture);
 			virtual void OnUntargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture);
@@ -582,11 +580,18 @@ namespace Kros::XrUi
 			Utils::locked_ptr<Ogre::SceneNode> GetSceneNode();
 			Utils::locked_ptr<const Ogre::SceneNode> GetSceneNode() const;
 
+			void AddParent(Entity *parent);
+			void RemoveParent();
+
 			// These functions are used to optimize away redundant layout changes.
 			void FreezeLayout();
 			void ThawLayout();
-			virtual void FreezeLayoutImpl() {}
-			virtual void ThawLayoutImpl() {}
+			virtual void FreezeLayoutConstraintsImpl() {}
+			virtual void FreezeLayoutSizesImpl() {}
+			virtual void FreezeLayoutPlacementsImpl() {}
+			virtual void ThawLayoutConstraintsImpl() {}
+			virtual void ThawLayoutSizesImpl() {}
+			virtual void ThawLayoutPlacementsImpl() {}
 	};
 
 	template <typename Handler>

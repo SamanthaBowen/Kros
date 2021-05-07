@@ -40,11 +40,26 @@ namespace Kros::Utils
 	{
 	};
 
+	template <typename T, typename Enable = void>
+	struct has_hash_code_member_func :
+		public std::false_type
+	{
+	};
+
+	template <typename T>
+	struct has_hash_code_member_func<T, std::void_t<decltype(std::declval<T>().hash_code())>> :
+		public std::true_type
+	{
+	};
+
 	template <typename T>
 	constexpr bool is_std_hashable_v = is_std_hashable<T>::value;
 
 	template <typename T>
 	constexpr bool is_boost_hashable_v = is_boost_hashable<T>::value;
+
+	template <typename T>
+	constexpr bool has_hash_code_member_func_v = has_hash_code_member_func<T>::value;
 }
 
 #endif

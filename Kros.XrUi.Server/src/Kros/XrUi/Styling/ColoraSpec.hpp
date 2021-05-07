@@ -84,7 +84,8 @@ namespace Kros::XrUi::Styling
 			constexpr bool operator !=(const ColoraSpec &rhs) const;
 
 			constexpr bool GetIsFullySpecified() const;
-			ColoraSpec Cascade(const ColoraSpec &upper) const;
+			ColoraSpec GetCascaded(const ColoraSpec &upper) const;
+			void Cascade(const ColoraSpec &upper);
 			
 			Aux::Graphics::Colors::Colora Compute
 			(
@@ -207,12 +208,18 @@ namespace Kros::XrUi::Styling
 		return std::holds_alternative<Aux::Graphics::Colors::Colora>(mValue);
 	}
 	
-	inline ColoraSpec ColoraSpec::Cascade(const ColoraSpec &upper) const
+	inline ColoraSpec ColoraSpec::GetCascaded(const ColoraSpec &upper) const
 	{
 		if (*this == Unspecified)
 			return upper;
 		else
 			return *this;
+	}
+
+	inline void ColoraSpec::Cascade(const ColoraSpec &upper)
+	{
+		if (*this == Unspecified)
+			*this = upper;
 	}
 	
 	inline Aux::Graphics::Colors::Colora ColoraSpec::Compute

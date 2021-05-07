@@ -26,7 +26,8 @@ namespace Kros::XrUi::Styling
 			constexpr bool operator !=(FramingVisibilitySpec rhs) const;
 
 			constexpr bool GetIsFullySpecified() const;
-			constexpr FramingVisibilitySpec Cascade(FramingVisibilitySpec upper) const;
+			constexpr FramingVisibilitySpec GetCascaded(FramingVisibilitySpec upper) const;
+			constexpr void Cascade(FramingVisibilitySpec upper);
 			constexpr bool Compute(std::optional<bool> parent) const;
 		private:
 			std::variant<bool, FramingVisibilitySpecOption> mValue;
@@ -67,12 +68,18 @@ namespace Kros::XrUi::Styling
 		return std::get_if<bool>(&mValue);
 	}
 
-	inline constexpr FramingVisibilitySpec FramingVisibilitySpec::Cascade(FramingVisibilitySpec upper) const
+	inline constexpr FramingVisibilitySpec FramingVisibilitySpec::GetCascaded(FramingVisibilitySpec upper) const
 	{
 		if (*this == Unspecified)
 			return upper;
 		else
 			return *this;
+	}
+
+	inline constexpr void FramingVisibilitySpec::Cascade(FramingVisibilitySpec upper)
+	{
+		if (*this == Unspecified)
+			*this = upper;
 	}
 
 	inline constexpr bool FramingVisibilitySpec::Compute(std::optional<bool> parent) const

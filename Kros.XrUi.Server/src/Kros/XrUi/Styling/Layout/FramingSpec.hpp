@@ -26,7 +26,8 @@ namespace Kros::XrUi::Styling
 
 		constexpr bool GetIsFullySpecified() const;
 
-		FramingSpec Cascade(const FramingSpec &upper) const;
+		FramingSpec GetCascaded(const FramingSpec &upper) const;
+		void Cascade(const FramingSpec &upper);
 		Framing Compute(const Framing *parent, Flow flow) const;
 	};
 
@@ -68,13 +69,18 @@ namespace Kros::XrUi::Styling
 		return Faces.GetIsFullySpecified();
 	}
 
-	inline FramingSpec FramingSpec::Cascade(const FramingSpec &upper) const
+	inline FramingSpec FramingSpec::GetCascaded(const FramingSpec &upper) const
 	{
 		return
 			FramingSpec
 			{
-				Faces.Cascade(upper.Faces)
+				Faces.GetCascaded(upper.Faces)
 			};
+	}
+
+	inline void FramingSpec::Cascade(const FramingSpec &upper)
+	{
+		Faces.Cascade(upper.Faces);
 	}
 }
 

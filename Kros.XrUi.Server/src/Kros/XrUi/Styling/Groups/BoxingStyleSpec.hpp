@@ -36,7 +36,8 @@ namespace Kros::XrUi::Styling
 		bool GetIsDefault() const;
 		bool GetIsFullySpecified() const;
 		bool GetIsFullySpecified(const ColorStyleSpec &colors, const ModelStyleSpec &model, const FlowStyleSpec &flows) const;
-		BoxingStyleSpec Cascade(const BoxingStyleSpec &upper) const;
+		BoxingStyleSpec GetCascaded(const BoxingStyleSpec &upper) const;
+		void Cascade(const BoxingStyleSpec &upper);
 		
 		BoxingStyle Compute
 		(
@@ -117,13 +118,18 @@ namespace Kros::XrUi::Styling
 			FrameMaterial.GetIsFullySpecified(colors, model);
 	}
 
-	inline BoxingStyleSpec BoxingStyleSpec::Cascade(const BoxingStyleSpec &upper) const
+	inline BoxingStyleSpec BoxingStyleSpec::GetCascaded(const BoxingStyleSpec &upper) const
 	{
 		return
 			BoxingStyleSpec
 			{
-				FrameMaterial.Cascade(upper.FrameMaterial)
+				FrameMaterial.GetCascaded(upper.FrameMaterial)
 			};
+	}
+
+	inline void BoxingStyleSpec::Cascade(const BoxingStyleSpec &upper)
+	{
+		FrameMaterial.Cascade(upper.FrameMaterial);
 	}
 
 	inline BoxingStyle BoxingStyleSpec::Compute

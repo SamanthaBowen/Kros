@@ -28,7 +28,8 @@ namespace Kros::XrUi::Styling
 
 		constexpr bool GetIsDefault() const;
 		constexpr bool GetIsFullySpecified() const;
-		ButtonSlotPaddingSpec Cascade(const ButtonSlotPaddingSpec &upper) const;
+		ButtonSlotPaddingSpec GetCascaded(const ButtonSlotPaddingSpec &upper) const;
+		void Cascade(const ButtonSlotPaddingSpec &upper);
 		boost::qvm::vec<Geometry::Length, 2> Compute(std::optional<boost::qvm::vec<Geometry::Length, 2>> parent) const;
 	};
 
@@ -83,9 +84,15 @@ namespace Kros::XrUi::Styling
 			Y.GetIsFullySpecified();
 	}
 
-	inline ButtonSlotPaddingSpec ButtonSlotPaddingSpec::Cascade(const ButtonSlotPaddingSpec &upper) const
+	inline ButtonSlotPaddingSpec ButtonSlotPaddingSpec::GetCascaded(const ButtonSlotPaddingSpec &upper) const
 	{
-		return { X.Cascade(upper.X), Y.Cascade(upper.Y) };
+		return { X.GetCascaded(upper.X), Y.GetCascaded(upper.Y) };
+	}
+
+	inline void ButtonSlotPaddingSpec::Cascade(const ButtonSlotPaddingSpec &upper)
+	{
+		X.Cascade(upper.X);
+		Y.Cascade(upper.Y);
 	}
 
 	inline boost::qvm::vec<Geometry::Length, 2> ButtonSlotPaddingSpec::Compute(std::optional<boost::qvm::vec<Geometry::Length, 2>> parent) const

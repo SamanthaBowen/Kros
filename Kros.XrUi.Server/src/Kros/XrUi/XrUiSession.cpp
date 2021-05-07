@@ -238,8 +238,12 @@ bool XrUiSession::RunUi()
 			// TODO: Remove dependency on OgreBites::WindowEventUtilities?
 			OgreBites::WindowEventUtilities::messagePump();
 
+			mXrUiRoot->FreezeLayout();
+
 			if (!mOgreRoot->_fireFrameStarted())
 				return false;
+
+			mXrUiRoot->ThawLayout();
 
 			if (!mOgreRoot->_fireFrameRenderingQueued())
 				return false;

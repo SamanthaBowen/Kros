@@ -1,6 +1,8 @@
 #ifndef Kros_XrUi_Styling_StyleTag_hpp
 #define Kros_XrUi_Styling_StyleTag_hpp
 
+#include <string>
+
 namespace Kros::XrUi::Styling
 {
 	/*!

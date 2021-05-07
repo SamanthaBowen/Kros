@@ -26,6 +26,8 @@ Section::Section(utf8 name) :
 	mBack(AddChildUnowned(make_unique<Plane>(false))),
 	mContainerSizeConstraintsChangedConnection(mContainer->AddSizeConstraintsChangedHandler([this] (auto &&o, auto &&n) { SetSizeConstraints(n); }))
 {
+	mContainer->SetSpecifiedStyle(StyleBlock { LayoutStyleSpec { SizeSpec::Auto, BoxThicknessSpec::Zero, BoxThicknessSpec::Zero } });
+
 	SetSizeConstraints(mContainer->GetSizeConstraints());
 }
 
@@ -117,7 +119,8 @@ void Section::SetInnerWidget(unique_ptr<Widget> innerWidget)
 void Section::HandleSizeChanged(const vec<Length, 3> &oldSize, const vec<Length, 3> &newSize)
 {
 	// TODO: WrapperWidget of FilledContainer
-	mContainer->SetSpecifiedSize(newSize);
+	SetArrangementSize(mContainer.get(), newSize);
+
 	mBack->SetPose(Length::from_value(0), Length::from_value(0), -Z(newSize)/2);
 	mBack->SetSize(XY(newSize));
 }

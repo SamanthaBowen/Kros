@@ -30,7 +30,8 @@ namespace Kros::XrUi::Styling
 			constexpr bool operator !=(const OrientationSpec &rhs) const;
 			
 			constexpr bool GetIsFullySpecified() const;
-			constexpr OrientationSpec Cascade(OrientationSpec upper) const;
+			constexpr OrientationSpec GetCascaded(OrientationSpec upper) const;
+			constexpr void Cascade(OrientationSpec upper);
 			constexpr Orientation Compute(std::optional<Orientation> parent) const;
 		private:
 			enum class Value :
@@ -83,7 +84,7 @@ namespace Kros::XrUi::Styling
 		return *this != Unspecified;
 	}
 	
-	inline constexpr OrientationSpec OrientationSpec::Cascade(OrientationSpec upper) const
+	inline constexpr OrientationSpec OrientationSpec::GetCascaded(OrientationSpec upper) const
 	{
 		switch (mValue)
 		{
@@ -91,6 +92,17 @@ namespace Kros::XrUi::Styling
 				return upper;
 			default:
 				return *this;
+		}
+	}
+
+	inline constexpr void OrientationSpec::Cascade(OrientationSpec upper)
+	{
+		switch (mValue)
+		{
+			case Value::Unspecified:
+				*this = upper;
+			default:
+				; // Do nothing.
 		}
 	}
 	

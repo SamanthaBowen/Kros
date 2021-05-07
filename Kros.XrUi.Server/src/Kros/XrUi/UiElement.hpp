@@ -32,11 +32,8 @@ namespace Kros::XrUi
 			template <typename Func>
 			boost::signals2::connection AddUntargetedByGestureHandler(Func &&handler) { return mUntargetedByGesture.connect(handler); }
 
-			bool GetHasStylePseudoTag(Styling::StylePseudoTag tag) const;
-
-			//! \param handler A function object with signiture `void (Styling::StylePseudoTag tag, bool hasTag)`.
-			template <typename Handler>
-			boost::signals2::connection AddStylePseudoTagHasTagChangedHandler(Handler &&handler);
+			virtual bool GetHasStylePseudoTag(Styling::StylePseudoTag tag) const override final;
+			virtual std::pair<const Styling::StylePseudoTag *, const Styling::StylePseudoTag *> GetStylePseudoTags() const override final;
 		protected:
 			bool GetIsBeingPointedAt() const;
 			bool GetIsBeingTouched() const;
@@ -82,12 +79,6 @@ namespace Kros::XrUi
 			
 			void SetHasStylePseudoTags(Utils::array_view<const Styling::StylePseudoTag> tags, unsigned long flags);
 	};
-
-	template <typename Handler>
-	inline boost::signals2::connection UiElement::AddStylePseudoTagHasTagChangedHandler(Handler &&handler)
-	{
-		return mStylePseudoTagHasTagChanged.connect(std::forward<Handler>(handler));
-	}
 
 	template <typename... Tags>
 	inline Styling::StylePseudoTagSwitch<sizeof...(Tags)> UiElement::CreateStylePseudoTagSwitch(Tags &&... tags)

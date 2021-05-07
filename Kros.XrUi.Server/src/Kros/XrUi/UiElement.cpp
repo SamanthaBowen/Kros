@@ -107,6 +107,11 @@ void UiElement::OnUntargetedByGesture(shared_ptr<Gesture> gesture)
 	}
 }
 
+pair<const StylePseudoTag *, const StylePseudoTag *> UiElement::GetStylePseudoTags() const
+{
+	return { mStylePseudoTagsActive.data(), mStylePseudoTagsActive.data() + mStylePseudoTagsActive.size() };
+}
+
 bool UiElement::GetHasStylePseudoTag(Styling::StylePseudoTag tag) const
 {
 	return find(mStylePseudoTagsActive.begin(), mStylePseudoTagsActive.end(), tag) != mStylePseudoTagsActive.end();
@@ -130,10 +135,7 @@ void UiElement::SetHasStylePseudoTag(Styling::StylePseudoTag tag, bool hasTag)
 	}
 
 	if (oldHasTag != hasTag)
-	{
-		UpdateEffectiveStyle();
-		mStylePseudoTagHasTagChanged(tag, hasTag);
-	}
+		InvalidateStyleKey();
 }
 
 void UiElement::SetHasStylePseudoTags(array_view<const StylePseudoTag> tags, unsigned long flags)
@@ -169,16 +171,7 @@ void UiElement::SetHasStylePseudoTags(array_view<const StylePseudoTag> tags, uns
 	}
 
 	if (flagsChangedBitset.any())
-	{
-		UpdateEffectiveStyle();
-
-		// Trigger tag changed event.
-		for (size_t i = 0; i < tags.size(); ++i)
-		{
-			if (flagsChangedBitset.test(i))
-				mStylePseudoTagHasTagChanged(tags[i], flagsBitset.test(i));
-		}
-	}
+		InvalidateStyleKey();
 }
 
 void UiElement::GrabStylePseudoTagSwitch(StylePseudoTag tag)

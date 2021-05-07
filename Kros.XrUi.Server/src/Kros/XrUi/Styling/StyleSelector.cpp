@@ -4,6 +4,7 @@
 #include "Kros/XrUi/Widgets/Widget.hpp"
 
 using namespace std;
+using namespace Kros::Utils;
 using namespace Kros::XrUi;
 using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Styling::detail;
@@ -119,16 +120,11 @@ bool SimpleStyleSelector::Selects(const StylableEntity *entity) const
 	else if (!mTags.empty())
 		return false;
 
-	if (const auto widget = dynamic_cast<const Widget *>(entity))
+	for (const auto tag : mPseudoTags)
 	{
-		for (const auto tag : mPseudoTags)
-		{
-			if (!widget->GetHasStylePseudoTag(tag))
-				return false;
-		}
+		if (!entity->GetHasStylePseudoTag(tag))
+			return false;
 	}
-	else if (!mPseudoTags.empty())
-		return false;
 
 	for (const auto type : mTypes)
 	{
@@ -137,6 +133,12 @@ bool SimpleStyleSelector::Selects(const StylableEntity *entity) const
 	}
 
 	return true;
+}
+
+void SimpleStyleSelector::SetKeyMask(SimpleStyleKeyMask &mask) const
+{
+	mask.Tags.insert(mTags.begin(), mTags.end());
+	mask.PseudoTags.insert(mPseudoTags.begin(), mPseudoTags.end());
 }
 
 StyleSelector StyleSelector::operator !() const&
@@ -169,7 +171,7 @@ StyleSelector StyleSelector::operator &(const StyleSelector &rhs) const&
 
 	result.mSimple = mSimple & rhs.mSimple;
 	result.mDirectParentSelector = mDirectParentSelector ? (rhs.mDirectParentSelector ? (*mDirectParentSelector & *rhs.mDirectParentSelector) : mDirectParentSelector) : rhs.mDirectParentSelector;
-	result.mIndirectParentSelector = mIndirectParentSelector ? (rhs.mIndirectParentSelector ? (*mIndirectParentSelector & *rhs.mIndirectParentSelector) : mIndirectParentSelector) : rhs.mIndirectParentSelector;
+	//result.mIndirectParentSelector = mIndirectParentSelector ? (rhs.mIndirectParentSelector ? (*mIndirectParentSelector & *rhs.mIndirectParentSelector) : mIndirectParentSelector) : rhs.mIndirectParentSelector;
 
 	if (mNotSelector and rhs.mNotSelector)
 		throw logic_error("Internal Kros Error: Applying the and operator to two selectors each with a not operated subselector is not implemented yet.");
@@ -198,8 +200,10 @@ StyleSelector StyleSelector::operator &(StyleSelector &&rhs) &&
 	else if (rhs.mDirectParentSelector)
 		result.mDirectParentSelector = move(rhs.mDirectParentSelector);
 
+	/*
 	if (mIndirectParentSelector and rhs.mIndirectParentSelector)
 	{
+		// TODO: This is wrong, because "(there exists x element of A) and (there exists x element of B)" ≠ "(there exists x element of A ∩ B)"
 		result.mIndirectParentSelector = *move(mIndirectParentSelector) & *move(rhs.mIndirectParentSelector);
 		mIndirectParentSelector = nullptr;
 		rhs.mIndirectParentSelector = nullptr;
@@ -208,6 +212,7 @@ StyleSelector StyleSelector::operator &(StyleSelector &&rhs) &&
 		result.mIndirectParentSelector = move(mIndirectParentSelector);
 	else if (rhs.mIndirectParentSelector)
 		result.mIndirectParentSelector = move(rhs.mIndirectParentSelector);
+	*/
 	
 	return result;
 }
@@ -231,6 +236,7 @@ bool StyleSelector::Selects(const StylableEntity *entity) const
 			return false;
 	}
 
+	/*
 	if (mIndirectParentSelector)
 	{
 		if (!entity)
@@ -253,6 +259,7 @@ bool StyleSelector::Selects(const StylableEntity *entity) const
 		if (!foundSelectedIndirectParent)
 			return false;
 	}
+	*/
 
 	if (mNotSelector)
 	{
@@ -263,6 +270,22 @@ bool StyleSelector::Selects(const StylableEntity *entity) const
 	return true;
 }
 
+void StyleSelector::SetKeyMask(StyleKeyMask &mask) const
+{
+	mSimple.SetKeyMask(mask.Simple);
+
+	if (mDirectParentSelector)
+	{
+		if (!mask.DirectParent)
+			mask.DirectParent = make_value<StyleKeyMask>();
+
+		mDirectParentSelector->SetKeyMask(mask);
+	}
+
+	if (mNotSelector)
+		mNotSelector->SetKeyMask(mask);
+}
+
 string StyleSelector::to_string() const
 {
 	if (*this == GetUniversalSelector())
@@ -270,10 +293,11 @@ string StyleSelector::to_string() const
 
 	stringstream builder;
 
-	// TODO: This will be wrong if there is both an IndirectParentSelector and a DirectParentSelector
-
+	// TODO: This will be wrong if there is both an IndirectParentSelector and a DirectParentSelector.
+	/*
 	if (mIndirectParentSelector)
 		builder << mIndirectParentSelector->to_string() << " ";
+	*/
 
 	if (mDirectParentSelector)
 		builder << mDirectParentSelector->to_string() << " > ";

@@ -16,7 +16,8 @@ namespace Kros::XrUi::Styling
 
 		This is analogous to CSS's pseudo-class.
 	*/
-	enum class StylePseudoTag
+	enum class StylePseudoTag :
+		uint8_t
 	{
 		// Containment
 		UserArrangeable,

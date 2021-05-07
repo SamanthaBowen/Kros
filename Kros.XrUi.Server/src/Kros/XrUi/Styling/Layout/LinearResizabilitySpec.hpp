@@ -27,7 +27,8 @@ namespace Kros::XrUi::Styling
 			constexpr bool operator !=(LinearResizabilitySpec rhs) const;
 
 			constexpr bool GetIsFullySpecified() const;
-			constexpr LinearResizabilitySpec Cascade(const LinearResizabilitySpec &upper) const;
+			constexpr LinearResizabilitySpec GetCascaded(const LinearResizabilitySpec &upper) const;
+			constexpr void Cascade(const LinearResizabilitySpec &upper);
 			constexpr bool Compute(const bool *parent) const;
 		private:
 			enum class Option
@@ -94,12 +95,18 @@ namespace Kros::XrUi::Styling
 		throw std::bad_variant_access();
 	}
 
-	inline constexpr LinearResizabilitySpec LinearResizabilitySpec::Cascade(const LinearResizabilitySpec &upper) const
+	inline constexpr LinearResizabilitySpec LinearResizabilitySpec::GetCascaded(const LinearResizabilitySpec &upper) const
 	{
 		if (*this == Unspecified)
 			return upper;
 		else
 			return *this;
+	}
+
+	inline constexpr void LinearResizabilitySpec::Cascade(const LinearResizabilitySpec &upper)
+	{
+		if (*this == Unspecified)
+			*this = upper;
 	}
 
 	inline constexpr bool LinearResizabilitySpec::Compute(const bool *parent) const

@@ -64,8 +64,6 @@ namespace Kros::XrUi
 			boost::signals2::signal<void (Widgets::LayerPreview *)> mLayerPreviewAdded;
 			boost::signals2::signal<void (Widgets::LayerPreview *)> mLayerPreviewRemoved;
 
-			using Entity::SetParent;
-			
 			void OnStylesheetChanged(const std::shared_ptr<Styling::Stylesheet> &oldStylesheet, const std::shared_ptr<Styling::Stylesheet> &newStylesheet);
 
 			void AddLayerPreview(Widgets::LayerPreview *layerPreview);

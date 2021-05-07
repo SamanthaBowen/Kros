@@ -70,7 +70,8 @@ namespace Kros::XrUi::Styling
 
 			bool GetIsDefault() const;
 			bool GetIsFullySpecified(const FlowStyleSpec &flows) const;
-			LayoutStyleSpec Cascade(const LayoutStyleSpec &upper) const;
+			LayoutStyleSpec GetCascaded(const LayoutStyleSpec &upper) const;
+			void Cascade(const LayoutStyleSpec &upper);
 			LayoutStyle Compute(std::optional<std::reference_wrapper<const LayoutStyle>> parent, const Flow &flow) const;
 	};
 
@@ -205,17 +206,26 @@ namespace Kros::XrUi::Styling
 			Framing.GetIsFullySpecified();
 	}
 
-	inline LayoutStyleSpec LayoutStyleSpec::Cascade(const LayoutStyleSpec &upper) const
+	inline LayoutStyleSpec LayoutStyleSpec::GetCascaded(const LayoutStyleSpec &upper) const
 	{
 		return
 			LayoutStyleSpec
 			(
-				Size.Cascade(upper.Size),
-				Resizability.Cascade(upper.Resizability),
-				Margin.Cascade(upper.Margin),
-				Padding.Cascade(upper.Padding),
-				Framing.Cascade(upper.Framing)
+				Size.GetCascaded(upper.Size),
+				Resizability.GetCascaded(upper.Resizability),
+				Margin.GetCascaded(upper.Margin),
+				Padding.GetCascaded(upper.Padding),
+				Framing.GetCascaded(upper.Framing)
 			);
+	}
+
+	inline void LayoutStyleSpec::Cascade(const LayoutStyleSpec &upper)
+	{
+		Size.Cascade(upper.Size);
+		Resizability.Cascade(upper.Resizability);
+		Margin.Cascade(upper.Margin);
+		Padding.Cascade(upper.Padding);
+		Framing.Cascade(upper.Framing);
 	}
 
 	inline LayoutStyle LayoutStyleSpec::Compute(std::optional<std::reference_wrapper<const LayoutStyle>> parent, const Flow &flow) const

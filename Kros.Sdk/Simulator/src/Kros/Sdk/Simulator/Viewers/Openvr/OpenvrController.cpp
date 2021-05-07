@@ -141,11 +141,11 @@ OpenvrController::OpenvrController(OpenvrViewer *viewer, uint32_t index) :
 			if ((o < 1.0) and (n >= 1.0))
 			{
 				if (mRulerEdge)
-					mRulerEdge->SetParent(nullptr);
+					mRulerEdge->GetRoot()->RemoveChild(mRulerEdge);
 				if (mRulerEnd0)
-					mRulerEnd0->SetParent(nullptr);
+					mRulerEnd0->GetRoot()->RemoveChild(mRulerEnd0);
 				if (mRulerEnd1)
-					mRulerEnd1->SetParent(nullptr);
+					mRulerEnd1->GetRoot()->RemoveChild(mRulerEnd1);
 
 				auto ruler = RulerEdge::CreateRuler();
 				mRulerEdge = move(ruler);
@@ -166,7 +166,7 @@ OpenvrController::OpenvrController(OpenvrViewer *viewer, uint32_t index) :
 				{
 					auto rulerEnd1Position = mRulerEnd1->GetAbsolutePosition();
 
-					mRulerEnd1->SetParent(GetRoot());
+					GetRoot()->AddChild(mRulerEnd1);
 					mRulerEnd1->SetPosition(rulerEnd1Position);
 				}
 			}

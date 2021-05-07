@@ -46,7 +46,8 @@ namespace Kros::XrUi::Styling
 		bool GetIsDefault() const;
 		bool GetIsFullySpecified() const;
 		bool GetIsFullySpecified(const ColorStyleSpec &colors, const ModelStyleSpec &model) const;
-		ButtonStyleSpec Cascade(const ButtonStyleSpec &upper) const;
+		ButtonStyleSpec GetCascaded(const ButtonStyleSpec &upper) const;
+		void Cascade(const ButtonStyleSpec &upper);
 		ButtonStyle Compute(const ColorStyle &colors, std::optional<std::reference_wrapper<const ButtonStyle>> parent) const;
 	};
 
@@ -156,18 +157,28 @@ namespace Kros::XrUi::Styling
 			SlotMaterial.GetIsFullySpecified(colors, model);
 	}
 
-	inline ButtonStyleSpec ButtonStyleSpec::Cascade(const ButtonStyleSpec &upper) const
+	inline ButtonStyleSpec ButtonStyleSpec::GetCascaded(const ButtonStyleSpec &upper) const
 	{
 		return
 			ButtonStyleSpec
 			{
-				Travel.Cascade(upper.Travel),
-				MaxTravel.Cascade(upper.MaxTravel),
-				BlockDepth.Cascade(upper.BlockDepth),
-				SlotDepth.Cascade(upper.SlotDepth),
-				SlotPadding.Cascade(upper.SlotPadding),
-				SlotMaterial.Cascade(upper.SlotMaterial)
+				Travel.GetCascaded(upper.Travel),
+				MaxTravel.GetCascaded(upper.MaxTravel),
+				BlockDepth.GetCascaded(upper.BlockDepth),
+				SlotDepth.GetCascaded(upper.SlotDepth),
+				SlotPadding.GetCascaded(upper.SlotPadding),
+				SlotMaterial.GetCascaded(upper.SlotMaterial)
 			};
+	}
+
+	inline void ButtonStyleSpec::Cascade(const ButtonStyleSpec &upper)
+	{
+		Travel.Cascade(upper.Travel);
+		MaxTravel.Cascade(upper.MaxTravel);
+		BlockDepth.Cascade(upper.BlockDepth);
+		SlotDepth.Cascade(upper.SlotDepth);
+		SlotPadding.Cascade(upper.SlotPadding);
+		SlotMaterial.Cascade(upper.SlotMaterial);
 	}
 
 	inline ButtonStyle ButtonStyleSpec::Compute(const ColorStyle &colors, std::optional<std::reference_wrapper<const ButtonStyle>> parent) const

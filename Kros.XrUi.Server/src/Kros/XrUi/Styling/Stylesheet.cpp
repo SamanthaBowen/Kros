@@ -28,12 +28,14 @@
 
 using namespace std;
 using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::Utils;
 using namespace Kros::Utils::Geometry;
 
 using namespace Kros::XrUi;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Reference;
 using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Styling::detail;
 using namespace Kros::XrUi::Widgets;
 using namespace Kros::XrUi::Widgets::Containers;
 using namespace Kros::XrUi::Widgets::Features;
@@ -45,7 +47,7 @@ Stylesheet::Builder::Builder()
 void Stylesheet::Builder::AddBlockImpl(StyleSelector selector, const StyleBlock &block)
 {
 	if (mBlocksBySelector.count(selector))
-		mBlocksBySelector.at(selector) = block.Cascade(mBlocksBySelector.at(selector));
+		mBlocksBySelector.at(selector) = block.GetCascaded(mBlocksBySelector.at(selector));
 	else
 		mBlocksBySelector.emplace(selector, block);
 }
@@ -708,6 +710,8 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 Stylesheet::Stylesheet(Builder &&builder) :
 	mBlocksBySelector(move(builder.mBlocksBySelector))
 {
+	for (const auto &blockBySelector : mBlocksBySelector)
+		blockBySelector.first.SetKeyMask(mKeyMask);
 }
 
 bool Stylesheet::GetIsFullySpecified() const
@@ -722,18 +726,43 @@ StyleBlock Stylesheet::GetUniversalBlock() const
 
 StyleBlock Stylesheet::GetRootCascadedBlock() const
 {
-	return mBlocksBySelector.at(StyleSelector::GetTypeSelector<Root>()).Cascade(GetUniversalBlock());
+	return mBlocksBySelector.at(StyleSelector::GetTypeSelector<Root>()).GetCascaded(GetUniversalBlock());
 }
 
 StyleBlock Stylesheet::GetCascadedBlock(const StylableEntity *entity) const
 {
-	StyleBlock styleBlock;
+	if (entity)
+	{
+		const auto iter = mBlocksByKeyCascaded.find(entity->mStyleKeyMasked);
+
+		if (iter != mBlocksByKeyCascaded.end())
+			return iter->second;
+		else
+			return GenerateCascadedBlock(entity);
+	}
+	else
+	{
+		if (mUniversalBlockCached)
+			return *mUniversalBlockCached;
+		else
+			return GenerateCascadedBlock(nullptr);
+	}
+}
+
+StyleBlock Stylesheet::GenerateCascadedBlock(const StylableEntity *entity) const
+{
+	StyleBlock cascadedBlock;
 	
 	for (const auto &blockBySelector : mBlocksBySelector)
 	{
 		if (blockBySelector.first.Selects(entity))
-			styleBlock = blockBySelector.second.Cascade(styleBlock);
+			cascadedBlock = blockBySelector.second.GetCascaded(cascadedBlock);
 	}
 	
-	return styleBlock;
+	if (entity)
+		mBlocksByKeyCascaded.emplace(entity->mStyleKeyMasked, cascadedBlock);
+	else
+		mUniversalBlockCached = cascadedBlock;
+
+	return cascadedBlock;
 }

@@ -78,7 +78,8 @@ namespace Kros::XrUi::Styling
 			constexpr bool operator !=(const SizeSpec &rhs) const;
 
 			constexpr bool GetIsFullySpecified(const FlowStyleSpec &flows) const;
-			SizeSpec Cascade(const SizeSpec &upper) const;
+			SizeSpec GetCascaded(const SizeSpec &upper) const;
+			void Cascade(const SizeSpec &upper);
 			SizeComputed Compute(const SizeComputed *parent, const Flow &flow) const;
 		private:
 			std::variant

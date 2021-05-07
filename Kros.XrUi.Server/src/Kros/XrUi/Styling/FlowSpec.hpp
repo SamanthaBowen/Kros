@@ -30,7 +30,8 @@ namespace Kros::XrUi::Styling
 			constexpr bool operator !=(HorizontalFlowSpec rhs) const;
 			
 			constexpr bool GetIsFullySpecified() const;
-			constexpr HorizontalFlowSpec Cascade(HorizontalFlowSpec upper) const;
+			constexpr HorizontalFlowSpec GetCascaded(HorizontalFlowSpec upper) const;
+			constexpr void Cascade(HorizontalFlowSpec upper);
 			constexpr HorizontalFlow Compute(std::optional<HorizontalFlow> parent) const;
 		private:
 			std::optional<HorizontalFlow> mFlow;
@@ -57,7 +58,8 @@ namespace Kros::XrUi::Styling
 			constexpr bool operator !=(VerticalFlowSpec rhs) const;
 			
 			constexpr bool GetIsFullySpecified() const;
-			constexpr VerticalFlowSpec Cascade(VerticalFlowSpec upper) const;
+			constexpr VerticalFlowSpec GetCascaded(VerticalFlowSpec upper) const;
+			constexpr void Cascade(VerticalFlowSpec upper);
 			constexpr VerticalFlow Compute(std::optional<VerticalFlow> parent) const;
 		private:
 			std::optional<VerticalFlow> mFlow;
@@ -100,14 +102,6 @@ namespace Kros::XrUi::Styling
 	inline constexpr bool HorizontalFlowSpec::GetIsFullySpecified() const
 	{
 		return mFlow.has_value();
-	}
-	
-	inline constexpr HorizontalFlowSpec HorizontalFlowSpec::Cascade(HorizontalFlowSpec upper) const
-	{
-		if (mFlow)
-			return *mFlow;
-		else
-			return upper;
 	}
 	
 	inline constexpr HorizontalFlow HorizontalFlowSpec::Compute(std::optional<HorizontalFlow> parent) const
@@ -155,12 +149,32 @@ namespace Kros::XrUi::Styling
 		return mFlow.has_value();
 	}
 	
-	inline constexpr VerticalFlowSpec VerticalFlowSpec::Cascade(VerticalFlowSpec upper) const
+	inline constexpr HorizontalFlowSpec HorizontalFlowSpec::GetCascaded(HorizontalFlowSpec upper) const
 	{
 		if (mFlow)
 			return *mFlow;
 		else
 			return upper;
+	}
+
+	inline constexpr VerticalFlowSpec VerticalFlowSpec::GetCascaded(VerticalFlowSpec upper) const
+	{
+		if (mFlow)
+			return *mFlow;
+		else
+			return upper;
+	}
+
+	inline constexpr void HorizontalFlowSpec::Cascade(HorizontalFlowSpec upper)
+	{
+		if (!mFlow)
+			*this = upper;
+	}
+
+	inline constexpr void VerticalFlowSpec::Cascade(VerticalFlowSpec upper)
+	{
+		if (!mFlow)
+			*this = upper;
 	}
 	
 	inline constexpr VerticalFlow VerticalFlowSpec::Compute(std::optional<VerticalFlow> parent) const

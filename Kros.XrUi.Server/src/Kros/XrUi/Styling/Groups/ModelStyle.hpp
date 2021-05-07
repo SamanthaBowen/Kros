@@ -90,7 +90,8 @@ namespace Kros::XrUi::Styling
 		bool GetIsDefault() const;
 		bool GetIsFullySpecified() const;
 		bool GetIsFullySpecified(const ColorStyleSpec &colors) const;
-		ModelStyleSpec Cascade(const ModelStyleSpec &upper) const;
+		ModelStyleSpec GetCascaded(const ModelStyleSpec &upper) const;
+		void Cascade(const ModelStyleSpec &upper);
 		ModelStyle Compute(const ColorStyle &colors, std::optional<std::reference_wrapper<const ModelStyle>> parent) const;
 	};
 
@@ -176,15 +177,22 @@ namespace Kros::XrUi::Styling
 			AccentMaterial.GetIsFullySpecified(colors);
 	}
 
-	inline ModelStyleSpec ModelStyleSpec::Cascade(const ModelStyleSpec &upper) const
+	inline ModelStyleSpec ModelStyleSpec::GetCascaded(const ModelStyleSpec &upper) const
 	{
 		return
 			ModelStyleSpec
 			{
-				Material.Cascade(upper.Material),
-				BackgroundMaterial.Cascade(upper.BackgroundMaterial),
-				AccentMaterial.Cascade(upper.AccentMaterial)
+				Material.GetCascaded(upper.Material),
+				BackgroundMaterial.GetCascaded(upper.BackgroundMaterial),
+				AccentMaterial.GetCascaded(upper.AccentMaterial)
 			};
+	}
+
+	inline void ModelStyleSpec::Cascade(const ModelStyleSpec &upper)
+	{
+		Material.Cascade(upper.Material);
+		BackgroundMaterial.Cascade(upper.BackgroundMaterial);
+		AccentMaterial.Cascade(upper.AccentMaterial);
 	}
 
 	inline ModelStyle ModelStyleSpec::Compute(const ColorStyle &colors, std::optional<std::reference_wrapper<const ModelStyle>> parent) const

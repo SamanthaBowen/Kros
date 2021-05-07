@@ -25,10 +25,11 @@ namespace Kros::XrUi
 			Ogre::Light *mLight;
 			bool mIsLightAttached;
 
-			void InitializeOgre();
-			void UpdateAttachment();
+			boost::signals2::scoped_connection mIsPresentedEffectiveChangedConnection;
 
-			virtual void HandleEffectiveIsPresentedChanged(bool oldIsPresented, bool newIsPresented) override;
+			void InitializeOgre();
+
+			void HandleEffectiveIsPresentedChanged(bool oldIsPresented, bool newIsPresented);
 	};
 }
 

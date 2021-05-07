@@ -67,11 +67,10 @@ inline void GridContainer::SliceInfo::AccumulateSize(Length thickness, size_t sp
 }
 
 GridContainer::GridContainer(utf8 name) :
-	Container(move(name)),
+	SimpleContainer(move(name)),
 	mGravity(Layout::Alignment::CenterCenter),
 	mSlicesInvalidated(false),
-	mSliceSizesInvalidated(false),
-	mPlacementInvalidated(false)
+	mSliceSizesInvalidated(false)
 {
 }
 
@@ -87,7 +86,7 @@ Layout::Alignment GridContainer::GetGravity() const
 void GridContainer::SetGravity(Layout::Alignment gravity)
 {
 	mGravity = gravity;
-	InvalidatePlacement();
+	InvalidateLayoutPlacements();
 }
 
 Widget *GridContainer::GetWidget(const array<size_t, 3> &index)
@@ -657,21 +656,15 @@ void GridContainer::RemoveWidgetImpl(Widget *widget, bool updateLayout)
 
 void GridContainer::InvalidateSlices()
 {
-	mPlacementInvalidated = true;
 	mSliceSizesInvalidated = true;
 	mSlicesInvalidated = true;
+	InvalidateLayoutPlacements();
 }
 
 void GridContainer::InvalidateSliceSizes()
 {
-	mPlacementInvalidated = true;
 	mSliceSizesInvalidated = true;
-}
-
-void GridContainer::InvalidatePlacement()
-{
-	mPlacementInvalidated = true;
-	UpdatePlacement();
+	InvalidateLayoutPlacements();
 }
 
 void GridContainer::UpdateSlices()
@@ -706,7 +699,7 @@ namespace
 	}
 }
 
-void GridContainer::UpdatePlacement()
+void GridContainer::UpdateLayoutPlacements()
 {
 	const auto flow = GetEffectiveFlow();
 	const auto dirP = flow.GetPrimaryDirection().GetUnitVec();
@@ -736,10 +729,9 @@ void GridContainer::UpdatePlacement()
 	const auto gridOffset =
 		(cwise_product(size - gridSize, gravityXyz) - cwise_product(gridSize, dirP + dirS + dirT))/2;
 
-	for (const auto &infoByWidget : mInfosByWidget)
+	for (const auto widget : GetWidgets())
 	{
-		const auto &widget = infoByWidget.first;
-		const auto &info = infoByWidget.second;
+		const auto &info = mInfosByWidget.at(widget);
 		const auto &placement = info.Placement;
 		vec<Length, 3> cellSizeLogical = zero_vec<Length, 3>();
 		vec<Length, 3> widgetOffsetLogical = zero_vec<Length, 3>();
@@ -788,12 +780,6 @@ void GridContainer::UpdatePlacement()
 	}
 }
 
-void GridContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize)
-{
-	if (oldSize != newSize)
-		InvalidatePlacement();
-}
-
 void GridContainer::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	InvalidateSliceSizes();
@@ -804,21 +790,16 @@ void GridContainer::HandleArrangementBoxChanged(Widget *widget, const Box &oldBo
 	if (oldBox.Pose != newBox.Pose)
 	{
 		if (widget->GetIsBeingDragged())
-			InvalidatePlacement();
+			InvalidateLayoutPlacements();
 	}
 
 	if (oldBox.Size != newBox.Size)
 		InvalidateSliceSizes();
 }
 
-void GridContainer::HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldArrangementSizeConstraints, const SizeConstraints &newArrangementSizeConstraints)
-{
-	UpdateWidgetLayoutConstraints(widget);
-}
-
 void GridContainer::HandleWidgetReleased(Widget *widget)
 {
-	InvalidatePlacement();
+	InvalidateLayoutPlacements();
 }
 
 void GridContainer::UpdateWidgetRules(Widget *widget)
@@ -827,7 +808,7 @@ void GridContainer::UpdateWidgetRules(Widget *widget)
 	SetWidgetUserMovable(widget, false);
 }
 
-void GridContainer::UpdateWidgetLayoutConstraints(Widget *widget)
+void GridContainer::UpdateLayoutWidgetConstraints(const Widget *widget)
 {
 	const auto &placement = mInfosByWidget.at(widget).Placement;
 
@@ -839,8 +820,6 @@ void GridContainer::UpdateWidgetLayoutConstraints(Widget *widget)
 
 	for (size_t t = placement.Index[2]; t < placement.Index[2] + placement.Span[2]; ++t)
 		UpdateSliceLayoutConstraints(LogicalAxis::Tertiary, t);
-
-	UpdateLayoutConstraints();
 }
 
 void GridContainer::UpdateSliceLayoutConstraints(LogicalAxis axis, size_t sliceIndex)
@@ -902,7 +881,7 @@ void GridContainer::UpdateSliceLayoutConstraints(LogicalAxis axis, size_t sliceI
 	}
 }
 
-void GridContainer::UpdateLayoutConstraints()
+void GridContainer::UpdateLayoutTotalConstraints()
 {
 	constexpr auto zeroLength = Length::from_value(0);
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());

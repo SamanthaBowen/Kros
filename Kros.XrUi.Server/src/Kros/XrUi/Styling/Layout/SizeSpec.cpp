@@ -30,7 +30,7 @@ SizeLengthComputed SizeLengthSpec::Compute(const SizeLengthComputed *parent) con
 		throw bad_variant_access();
 }
 
-SizeSpec SizeSpec::Cascade(const SizeSpec &upper) const
+SizeSpec SizeSpec::GetCascaded(const SizeSpec &upper) const
 {
 	if (const auto *physical = get_if<PhysicalSizeSpec>(&mValue))
 	{
@@ -39,9 +39,9 @@ SizeSpec SizeSpec::Cascade(const SizeSpec &upper) const
 			return
 				PhysicalSizeSpec
 				(
-					physical->X.Cascade(upperPhysical->X),
-					physical->Y.Cascade(upperPhysical->Y),
-					physical->Z.Cascade(upperPhysical->Z)
+					physical->X.GetCascaded(upperPhysical->X),
+					physical->Y.GetCascaded(upperPhysical->Y),
+					physical->Z.GetCascaded(upperPhysical->Z)
 				);
 		}
 		else if (const auto *upperLogical = get_if<LogicalSizeSpec>(&upper.mValue))
@@ -52,7 +52,7 @@ SizeSpec SizeSpec::Cascade(const SizeSpec &upper) const
 					PhysicalSizeSpec
 					(
 						physical->X, physical->Y,
-						physical->Z.Cascade(upperLogical->Tertiary)
+						physical->Z.GetCascaded(upperLogical->Tertiary)
 					);
 			}
 			else if ((physical->X == Unspecified) and (physical->Y == Unspecified))
@@ -61,7 +61,7 @@ SizeSpec SizeSpec::Cascade(const SizeSpec &upper) const
 					LogicalSizeSpec
 					(
 						upperLogical->Primary, upperLogical->Secondary,
-						physical->Z.Cascade(upperLogical->Tertiary)
+						physical->Z.GetCascaded(upperLogical->Tertiary)
 					);
 			}
 			else
@@ -78,7 +78,7 @@ SizeSpec SizeSpec::Cascade(const SizeSpec &upper) const
 					LogicalSizeSpec
 					(
 						logical->Primary, logical->Secondary,
-						logical->Tertiary.Cascade(upperPhysical->Z)
+						logical->Tertiary.GetCascaded(upperPhysical->Z)
 					);
 			}
 			else if (upperPhysical->X == upperPhysical->Y)
@@ -87,9 +87,9 @@ SizeSpec SizeSpec::Cascade(const SizeSpec &upper) const
 				return
 					LogicalSizeSpec
 					(
-						logical->Primary.Cascade(upperPhysical->X),
-						logical->Secondary.Cascade(upperPhysical->Y),
-						logical->Tertiary.Cascade(upperPhysical->Z)
+						logical->Primary.GetCascaded(upperPhysical->X),
+						logical->Secondary.GetCascaded(upperPhysical->Y),
+						logical->Tertiary.GetCascaded(upperPhysical->Z)
 					);
 			}
 			else
@@ -100,10 +100,70 @@ SizeSpec SizeSpec::Cascade(const SizeSpec &upper) const
 			return
 				LogicalSizeSpec
 				(
-					logical->Primary.Cascade(upperLogical->Primary),
-					logical->Secondary.Cascade(upperLogical->Secondary),
-					logical->Tertiary.Cascade(upperLogical->Tertiary)
+					logical->Primary.GetCascaded(upperLogical->Primary),
+					logical->Secondary.GetCascaded(upperLogical->Secondary),
+					logical->Tertiary.GetCascaded(upperLogical->Tertiary)
 				);
+		}
+	}
+
+	throw bad_variant_access();
+}
+
+void SizeSpec::Cascade(const SizeSpec &upper)
+{
+	if (auto *physical = get_if<PhysicalSizeSpec>(&mValue))
+	{
+		if (const auto *upperPhysical = get_if<PhysicalSizeSpec>(&upper.mValue))
+		{
+			physical->X.Cascade(upperPhysical->X);
+			physical->Y.Cascade(upperPhysical->Y);
+			physical->Z.Cascade(upperPhysical->Z);
+			return;
+		}
+		else if (const auto *upperLogical = get_if<LogicalSizeSpec>(&upper.mValue))
+		{
+			if ((physical->X != Unspecified) and (physical->Y != Unspecified))
+				physical->Z.Cascade(upperLogical->Tertiary);
+			else if ((physical->X == Unspecified) and (physical->Y == Unspecified))
+			{
+				mValue =
+					LogicalSizeSpec
+					(
+						upperLogical->Primary, upperLogical->Secondary,
+						physical->Z.GetCascaded(upperLogical->Tertiary)
+					);
+			}
+			else
+				throw invalid_argument("Can not cascade a specified logical size onto a partially specified physical size.");
+
+			return;
+		}
+	}
+	else if (auto *logical = get_if<LogicalSizeSpec>(&mValue))
+	{
+		if (const auto *upperPhysical = get_if<PhysicalSizeSpec>(&upper.mValue))
+		{
+			if ((logical->Primary != Unspecified) and (logical->Secondary != Unspecified))
+				logical->Tertiary.Cascade(upperPhysical->Z);
+			else if (upperPhysical->X == upperPhysical->Y)
+			{
+				// If X and Y of upper are equal, upper can be treated as a logical size spec.
+				logical->Primary.Cascade(upperPhysical->X);
+				logical->Secondary.Cascade(upperPhysical->Y);
+				logical->Tertiary.Cascade(upperPhysical->Z);
+			}
+			else
+				throw invalid_argument("Can not cascade a specified physical size onto a partially specified logical size.");
+
+			return;
+		}
+		else if (const auto *upperLogical = get_if<LogicalSizeSpec>(&upper.mValue))
+		{
+			logical->Primary.Cascade(upperLogical->Primary);
+			logical->Secondary.Cascade(upperLogical->Secondary);
+			logical->Tertiary.Cascade(upperLogical->Tertiary);
+			return;
 		}
 	}
 

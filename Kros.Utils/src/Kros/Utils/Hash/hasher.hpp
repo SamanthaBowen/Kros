@@ -42,6 +42,15 @@ namespace Kros::Utils
 		}
 	};
 
+	template <typename T>
+	struct hasher<T, std::enable_if_t<!is_std_hashable_v<T> and !is_boost_hashable_v<T> and has_hash_code_member_func_v<T>>>
+	{
+		size_t operator()(const T &obj) const
+		{
+			return obj.hash_code();
+		}
+	};
+
 	template <typename T0, typename T1>
 	struct hasher<std::pair<T0, T1>>
 	{

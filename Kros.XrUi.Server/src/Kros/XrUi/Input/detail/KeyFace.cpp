@@ -31,25 +31,12 @@ void KeyFace::SetLabelValues
 	optional<utf8> lv3
 )
 {
-	UpdateLabelValue(mLabel0, mLabel0SizeChangedConnection, move(lv0));
-	UpdateLabelValue(mLabel1, mLabel1SizeChangedConnection, move(lv1));
-	UpdateLabelValue(mLabel2, mLabel2SizeChangedConnection, move(lv2));
-	UpdateLabelValue(mLabel3, mLabel3SizeChangedConnection, move(lv3));
+	UpdateLabelValueInternal(mLabel0, move(lv0));
+	UpdateLabelValueInternal(mLabel1, move(lv1));
+	UpdateLabelValueInternal(mLabel2, move(lv2));
+	UpdateLabelValueInternal(mLabel3, move(lv3));
 
-	UpdateLabelArrangement();
-
-	/*
-	boost::signals2::shared_connection_block block0(mLabel0SizeChangedConnection);
-	boost::signals2::shared_connection_block block1(mLabel1SizeChangedConnection);
-	boost::signals2::shared_connection_block block2(mLabel2SizeChangedConnection);
-	boost::signals2::shared_connection_block block3(mLabel3SizeChangedConnection);
-
-	if (mLabel0) mLabel0->SetValue(mLabel0->GetValue());
-	if (mLabel1) mLabel1->SetValue(mLabel1->GetValue());
-	if (mLabel2) mLabel2->SetValue(mLabel2->GetValue());
-	if (mLabel3) mLabel3->SetValue(mLabel3->GetValue());
-	*/
-
+	UpdateLabelSizes();
 	UpdateLabelArrangement();
 }
 
@@ -68,11 +55,13 @@ void KeyFace::HandleThemeChanged()
 
 void KeyFace::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
+	UpdateLabelSizes();
 	UpdateLabelArrangement();
 }
 
 void KeyFace::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
+	UpdateLabelSizes();
 	UpdateLabelArrangement();
 }
 
@@ -85,10 +74,9 @@ namespace
 	}
 }
 
-void KeyFace::UpdateLabelValue
+void KeyFace::UpdateLabelValueInternal
 (
 	unique_ptr<Label> &label,
-	boost::signals2::scoped_connection &labelSizeChangedConnection,
 	optional<utf8> value
 )
 {
@@ -98,33 +86,43 @@ void KeyFace::UpdateLabelValue
 		{
 			label = AddChildUnowned(make_unique<Label>("Label"));
 			label->SetSpecifiedStyle(StyleBlock { TextStyleSpec { /* FontSize= */ 0.75*cm } });
-			labelSizeChangedConnection = label->AddSizeChangedHandler([this](auto &&o, auto &&n) { UpdateLabelArrangement(); });
 		}
-
-		boost::signals2::shared_connection_block block(labelSizeChangedConnection);
 
 		label->SetValue(*value);
 	}
 	else if (label)
-	{
 		RemoveChild(exchange(label, nullptr));
-		labelSizeChangedConnection.disconnect();
+
+	UpdateLabelSizes();
+	UpdateLabelArrangement();
+}
+
+void KeyFace::UpdateLabelSizes()
+{
+	if (mLabel0)
+	{
+		if (mLabel1)
+			mLabel0->SetSpecifiedStyle(StyleBlock { TextStyleSpec { /* FontSize= */ 0.75*cm } });
+		else
+			mLabel0->SetSpecifiedStyle(StyleBlock { TextStyleSpec { /* FontSize= */ 1.75*cm } });
 	}
+
+	if (mLabel0)
+		SetArrangementSize(mLabel0.get(), mLabel0->GetPreferredResolvedArrangementSize());
+	if (mLabel1)
+		SetArrangementSize(mLabel1.get(), mLabel1->GetPreferredResolvedArrangementSize());
+	if (mLabel2)
+		SetArrangementSize(mLabel2.get(), mLabel2->GetPreferredResolvedArrangementSize());
+	if (mLabel3)
+		SetArrangementSize(mLabel3.get(), mLabel3->GetPreferredResolvedArrangementSize());
 }
 
 void KeyFace::UpdateLabelArrangement()
 {
-	boost::signals2::shared_connection_block block0(mLabel0SizeChangedConnection);
-	boost::signals2::shared_connection_block block1(mLabel1SizeChangedConnection);
-	boost::signals2::shared_connection_block block2(mLabel2SizeChangedConnection);
-	boost::signals2::shared_connection_block block3(mLabel3SizeChangedConnection);
-
 	if (mLabel0)
 	{
 		if (mLabel1)
 		{
-			mLabel0->SetSpecifiedStyle(StyleBlock { TextStyleSpec { /* FontSize= */ 0.75*cm } });
-
 			const auto sizeHalf = 0.5*GetSize();
 			
 			const auto flow = GetEffectiveFlow();
@@ -171,7 +169,6 @@ void KeyFace::UpdateLabelArrangement()
 			// | 0 |
 			// |   |
 
-			mLabel0->SetSpecifiedStyle(StyleBlock { TextStyleSpec { /* FontSize= */ 1.75*cm } });
 			mLabel0->SetPose(Pose(0*m, 0*m, 0*m));
 		}
 	}

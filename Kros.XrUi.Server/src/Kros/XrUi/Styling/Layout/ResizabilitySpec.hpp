@@ -63,7 +63,8 @@ namespace Kros::XrUi::Styling
 
 			constexpr bool GetIsDefault() const;
 			constexpr bool GetIsFullySpecified(const FlowStyleSpec &flows) const;
-			ResizabilitySpec Cascade(const ResizabilitySpec &upper) const;
+			ResizabilitySpec GetCascaded(const ResizabilitySpec &upper) const;
+			void Cascade(const ResizabilitySpec &upper);
 			Resizability Compute(const Resizability *parent, const Flow &flow) const;
 		private:
 			std::variant

@@ -7,14 +7,14 @@
 #include <Kros/Utils/Text/utf.hpp>
 
 #include "Kros/XrUi/Geometry/Box.hpp"
-#include "Container.hpp"
+#include "SimpleContainer.hpp"
 #include "detail/SizeAllocation.hpp"
 
 namespace Kros::XrUi::Widgets::Containers
 {
 	//! \brief Container that only contains one Widget which fills the container.
 	class FilledContainer :
-		public Container
+		public SimpleContainer
 	{
 		public:
 			FilledContainer();
@@ -52,32 +52,20 @@ namespace Kros::XrUi::Widgets::Containers
 			void AddWidgetUnowned(const std::unique_ptr<W> &widget, Args &&... args);
 
 			virtual void RemoveWidget(Widget *widget) override;
-		protected:
-			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 		private:
 			boost::qvm::vec<detail::MaxSizeAllocation, 3> mSizeAllocations;
 
 			void AddWidgetImpl(Widget *widget);
 			void AddWidgetImpl(const std::shared_ptr<Widget> &widget);
 
-			virtual void HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldArrangementSizeConstraints, const SizeConstraints &newArrangementSizeConstraints) override;
-		
-			virtual void HandleArrangementSemiresolvedSizeChanged
-			(
-				Widget *widget,
-				const Styling::SizeSemiresolved &oldSemiresolvedSize, const Styling::SizeSemiresolved &newSemiresolvedSize
-			)
-			override;
-			
 			virtual void HandleWidgetReleased(Widget *widget) override;
 
 			void UpdateWidgetRules(Widget *widget);
 
-			void InvalidateLayoutConstraints();
-			void InvalidateLayout();
-
-			void UpdateLayoutConstraints();
-			void UpdateLayout();
+			virtual void UpdateLayoutWidgetConstraints(const Widget *widget) override;
+			virtual void UpdateLayoutTotalConstraints() override;
+			virtual void UpdateLayoutSizes() override;
+			virtual void UpdateLayoutPlacements() override;
 	};
 
 	inline Widget *FilledContainer::AddWidget(Widget *widget)

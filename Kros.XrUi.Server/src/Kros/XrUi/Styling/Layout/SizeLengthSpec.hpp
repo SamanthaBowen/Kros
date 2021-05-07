@@ -28,7 +28,8 @@ namespace Kros::XrUi::Styling
 			constexpr bool operator !=(const SizeLengthSpec &rhs) const;
 
 			constexpr bool GetIsFullySpecified() const;
-			constexpr SizeLengthSpec Cascade(SizeLengthSpec upper) const;
+			constexpr SizeLengthSpec GetCascaded(SizeLengthSpec upper) const;
+			constexpr void Cascade(SizeLengthSpec upper);
 			SizeLengthComputed Compute(const SizeLengthComputed *parent) const;
 		private:
 			std::variant
@@ -92,12 +93,18 @@ namespace Kros::XrUi::Styling
 			throw std::bad_variant_access();
 	}
 
-	inline constexpr SizeLengthSpec SizeLengthSpec::Cascade(SizeLengthSpec upper) const
+	inline constexpr SizeLengthSpec SizeLengthSpec::GetCascaded(SizeLengthSpec upper) const
 	{
 		if (*this == Unspecified)
 			return upper;
 		else
 			return *this;
+	}
+
+	inline constexpr void SizeLengthSpec::Cascade(SizeLengthSpec upper)
+	{
+		if (*this == Unspecified)
+			*this = upper;
 	}
 }
 

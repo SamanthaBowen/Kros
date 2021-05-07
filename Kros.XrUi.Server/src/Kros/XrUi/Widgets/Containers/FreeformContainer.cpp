@@ -27,10 +27,8 @@ FreeformContainer::FreeformContainer() :
 }
 
 FreeformContainer::FreeformContainer(utf8 name) :
-	Container(move(name)),
-	mArrangeableDimensions({ true, true, true }),
-	mLayoutConstraintsValid(true),
-	mLayoutValid(true)
+	SimpleContainer(move(name)),
+	mArrangeableDimensions({ true, true, true })
 {
 }
 
@@ -119,13 +117,13 @@ void FreeformContainer::AddWidgetImpl(Widget *widget, bool keepPose)
 		UpdateWidgetRules(widget);
 	}
 
-	InvalidateLayoutConstraints();
+	InvalidateLayoutWidgetConstraints(widget);
 }
 
 void FreeformContainer::RemoveWidget(Widget *widget)
 {
 	RemoveWidgetInternal(widget);
-	InvalidateLayoutConstraints();
+	InvalidateLayoutTotalConstraints();
 }
 
 void FreeformContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize)
@@ -136,44 +134,10 @@ void FreeformContainer::HandleSizeChanged(const Size &oldSize, const Size &newSi
 		ConstrainWidget(widget);
 }
 
-void FreeformContainer::InvalidateLayoutConstraints()
-{
-	if (mLayoutConstraintsValid)
-	{
-		mLayoutConstraintsValid = false;
-		mLayoutValid = false;
-
-		UpdateLayoutConstraints();
-		mLayoutConstraintsValid = true;
-		UpdateLayout();
-		mLayoutValid = true;
-	}
-}
-
-void FreeformContainer::InvalidateLayout()
-{
-	if (mLayoutValid)
-	{
-		mLayoutValid = false;
-		UpdateLayout();
-		mLayoutValid = true;
-	}
-}
-
-void FreeformContainer::HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldArrangementSizeConstraints, const SizeConstraints &newArrangementSizeConstraints)
-{
-	InvalidateLayoutConstraints();
-}
-
-void FreeformContainer::HandleArrangementSemiresolvedSizeChanged(Widget *widget, const SizeSemiresolved &oldSize, const SizeSemiresolved &newSize)
-{
-	InvalidateLayoutConstraints();
-}
-
 void FreeformContainer::HandleWidgetReleased(Widget *widget)
 {
 	ConstrainWidget(widget);
-	InvalidateLayoutConstraints();
+	InvalidateLayoutWidgetConstraints(widget);
 }
 
 void FreeformContainer::UpdateWidgetRules(Widget *widget)
@@ -182,7 +146,11 @@ void FreeformContainer::UpdateWidgetRules(Widget *widget)
 	SetWidgetUserMovable(widget, true);
 }
 
-void FreeformContainer::UpdateLayoutConstraints()
+void FreeformContainer::UpdateLayoutWidgetConstraints(const Widget *widget)
+{
+}
+
+void FreeformContainer::UpdateLayoutTotalConstraints()
 {
 	constexpr auto zeroLength = Length::from_value(0);
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
@@ -247,6 +215,15 @@ void FreeformContainer::UpdateLayoutConstraints()
 	);
 }
 
+void FreeformContainer::UpdateLayoutSizes()
+{
+}
+
+void FreeformContainer::UpdateLayoutPlacements()
+{
+	UpdateLayout();
+}
+
 void FreeformContainer::UpdateLayout()
 {
 	const auto containerSize = GetSize();
@@ -280,6 +257,10 @@ void FreeformContainer::UpdateLayout()
 
 void FreeformContainer::ConstrainWidget(Widget *widget)
 {
+	// HACK: Allow Widgets to maintain their pose even if container is no longer presented.
+	if (!GetEffectiveIsPresented())
+		return;
+
 	constexpr auto zeroLength = Length::from_value(0);
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 

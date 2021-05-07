@@ -76,6 +76,7 @@ namespace Kros::XrUi
 				boost::qvm::vec<Geometry::Length, 3> GetSize() const;							//!< \brief Get this widgets's size.
 				void SetSpecifiedSize(const Styling::SizeSpec &size);
 				void SetSpecifiedSize(boost::qvm::vec<Geometry::Length, 3> size);
+				void SetSpecifiedSize(boost::qvm::vec<Geometry::Length, 2> size);
 				void SetSpecifiedSize(Styling::SizeLengthSpec width, Styling::SizeLengthSpec height);
 				void SetSpecifiedSize(Styling::SizeLengthSpec width, Styling::SizeLengthSpec height, Styling::SizeLengthSpec depth);
 				//void SetSize(boost::qvm::vec<Geometry::Length, 3> size);							//!< \brief Set this widgets's size.
@@ -119,7 +120,9 @@ namespace Kros::XrUi
 
 					\return This widgets's preferred size.
 				*/
-				const boost::qvm::vec<Geometry::Length, 3> &GetPreferredSize() const;
+				boost::qvm::vec<Geometry::Length, 3> GetPreferredSize() const;
+
+				boost::qvm::vec<Geometry::Length, 3> GetPreferredArrangementSize() const;
 
 				virtual std::shared_ptr<Styling::Stylesheet> GetSpecifiedStylesheet() const override final;
 				void SetSpecifiedStylesheet(std::shared_ptr<Styling::Stylesheet> stylesheet);
@@ -168,6 +171,16 @@ namespace Kros::XrUi
 
 				void SetGestureBoundingBox(const Geometry::Box &gestureBoundingBox);
 				void SetGestureBoundingBox(const Pose &pose, const boost::qvm::vec<Geometry::Length, 3> &size);
+
+				void SetArrangementBox(Widget *widget, const Geometry::Box &box);
+				
+				void SetArrangementBox
+				(
+					Widget *widget,
+					const Pose &pose, const boost::qvm::vec<Geometry::Length, 3> &size
+				);
+
+				void SetArrangementSize(Widget *widget, boost::qvm::vec<Geometry::Length, 3> size);
 
 				virtual void HandleSizeChanged
 				(
@@ -309,6 +322,11 @@ namespace Kros::XrUi
 			SetSpecifiedSize(Styling::SizeSpec(size));
 		}
 
+		inline void Widget::SetSpecifiedSize(boost::qvm::vec<Geometry::Length, 2> size)
+		{
+			SetSpecifiedSize(boost::qvm::X(size), boost::qvm::Y(size));
+		}
+
 		inline void Widget::SetSpecifiedSize(Styling::SizeLengthSpec width, Styling::SizeLengthSpec height, Styling::SizeLengthSpec depth)
 		{
 			SetSpecifiedSize(Styling::PhysicalSizeSpec { width, height, depth });
@@ -346,7 +364,7 @@ namespace Kros::XrUi
 			return GetSizeConstraints().Maximum;
 		}
 
-		inline const boost::qvm::vec<Geometry::Length, 3> &Widget::GetPreferredSize() const
+		inline boost::qvm::vec<Geometry::Length, 3> Widget::GetPreferredSize() const
 		{
 			return GetSizeConstraints().Preferred;
 		}

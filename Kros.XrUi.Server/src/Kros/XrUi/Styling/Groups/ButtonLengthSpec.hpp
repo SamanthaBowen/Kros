@@ -182,7 +182,8 @@ namespace Kros::XrUi::Styling
 				std::optional<Geometry::Length> slotDepth
 			) const;
 
-			constexpr ButtonLengthSpec Cascade(const ButtonLengthSpec &upper) const;
+			constexpr ButtonLengthSpec GetCascaded(const ButtonLengthSpec &upper) const;
+			constexpr void Cascade(const ButtonLengthSpec &upper);
 
 			constexpr std::optional<Geometry::Length> TryCompute
 			(
@@ -272,12 +273,18 @@ namespace Kros::XrUi::Styling
 			throw std::bad_variant_access();
 	}
 
-	inline constexpr ButtonLengthSpec ButtonLengthSpec::Cascade(const ButtonLengthSpec &upper) const
+	inline constexpr ButtonLengthSpec ButtonLengthSpec::GetCascaded(const ButtonLengthSpec &upper) const
 	{
 		if (*this == Unspecified)
 			return upper;
 		else
 			return *this;
+	}
+
+	inline constexpr void ButtonLengthSpec::Cascade(const ButtonLengthSpec &upper)
+	{
+		if (*this == Unspecified)
+			*this = upper;
 	}
 
 	inline constexpr std::optional<Geometry::Length> ButtonLengthSpec::TryCompute

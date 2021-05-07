@@ -36,7 +36,6 @@ namespace Kros::XrUi::Styling
 			const std::unordered_set<StyleTag> &GetTags() const;
 			
 			bool GetIsFullySpecified() const;
-			std::optional<Style> TryCompute(const StylableEntity *entity) const;
 		private:
 			Utils::value_ptr<StyleBlock> mBlock;	// NOTE: Only Null when equivilant to default Block.
 			std::unordered_set<StyleTag> mTags;

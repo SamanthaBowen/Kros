@@ -8,6 +8,7 @@
 #include "Kros/XrUi/detail/Theme.hpp"
 
 using namespace std;
+using namespace std::placeholders;
 using namespace boost::qvm;
 using namespace Kros::Utils;
 
@@ -27,6 +28,9 @@ Proxy::Proxy(const vec<double, 3> &scale) :
 	mOgreEntity(nullptr)
 {
 	InitializeOgre();
+
+	mIsPresentedEffectiveChangedConnection =
+		AddEffectiveIsPresentedChangedHandler(bind(&Proxy::HandleEffectiveIsPresentedChanged, this, _1, _2));
 }
 
 void Proxy::InitializeOgre()

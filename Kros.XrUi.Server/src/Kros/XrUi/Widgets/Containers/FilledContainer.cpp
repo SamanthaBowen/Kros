@@ -19,9 +19,9 @@ FilledContainer::FilledContainer() :
 }
 
 FilledContainer::FilledContainer(utf8 name) :
-	Container(move(name))
+	SimpleContainer(move(name))
 {
-	InvalidateLayoutConstraints();
+	InvalidateLayoutTotalConstraints();
 }
 
 FilledContainer::FilledContainer(Widget *widget) :
@@ -47,7 +47,7 @@ void FilledContainer::AddWidgetImpl(Widget *widget)
 	SetArrangementPose(widget, Pose());
 
 	UpdateWidgetRules(widget);
-	InvalidateLayoutConstraints();
+	InvalidateLayoutWidgetConstraints(widget);
 }
 
 void FilledContainer::AddWidgetImpl(const shared_ptr<Widget> &widget)
@@ -57,28 +57,13 @@ void FilledContainer::AddWidgetImpl(const shared_ptr<Widget> &widget)
 	SetArrangementPose(widget.get(), Pose());
 
 	UpdateWidgetRules(widget.get());
-	InvalidateLayoutConstraints();
+	InvalidateLayoutWidgetConstraints(widget.get());
 }
 
 void FilledContainer::RemoveWidget(Widget *widget)
 {
 	RemoveWidgetInternal(widget);
-	InvalidateLayoutConstraints();
-}
-
-void FilledContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize)
-{
-	InvalidateLayout();
-}
-
-void FilledContainer::HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldArrangementSizeConstraints, const SizeConstraints &newArrangementSizeConstraints)
-{
-	InvalidateLayoutConstraints();
-}
-
-void FilledContainer::HandleArrangementSemiresolvedSizeChanged(Widget *widget, const SizeSemiresolved &oldSize, const SizeSemiresolved &newSize)
-{
-	InvalidateLayoutConstraints();
+	InvalidateLayoutTotalConstraints();
 }
 
 void FilledContainer::HandleWidgetReleased(Widget *widget)
@@ -92,18 +77,11 @@ void FilledContainer::UpdateWidgetRules(Widget *widget)
 	SetWidgetUserMovable(widget, false);
 }
 
-void FilledContainer::InvalidateLayoutConstraints()
+void FilledContainer::UpdateLayoutWidgetConstraints(const Widget *widget)
 {
-	UpdateLayoutConstraints();
-	UpdateLayout();
 }
 
-void FilledContainer::InvalidateLayout()
-{
-	UpdateLayout();
-}
-
-void FilledContainer::UpdateLayoutConstraints()
+void FilledContainer::UpdateLayoutTotalConstraints()
 {
 	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
 
@@ -138,7 +116,7 @@ void FilledContainer::UpdateLayoutConstraints()
 	SetSizeConstraints(sizeConstraints);
 }
 
-void FilledContainer::UpdateLayout()
+void FilledContainer::UpdateLayoutSizes()
 {
 	const auto containerSize = GetSize();
 
@@ -157,4 +135,8 @@ void FilledContainer::UpdateLayout()
 			widget->GetSemiresolvedArrangementSize().Resolve(containerSize, containerRatios)
 		);
 	}
+}
+
+void FilledContainer::UpdateLayoutPlacements()
+{
 }

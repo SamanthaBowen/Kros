@@ -8,130 +8,284 @@ using namespace Kros::XrUi::Styling;
 namespace
 {
 	template <typename T>
-	variant<BoxFaces3d<T>, LogicalBoxFaces3d<T>> CascadeImpl
+	variant<BoxFaces3d<T>, LogicalBoxFaces3d<T>> GetCascadedImpl
+	(
+		const std::variant<BoxFaces3d<T>, LogicalBoxFaces3d<T>> &value,
+		const BoxFaces3d<T> &upper
+	)
+	{
+		if (const auto *physical = get_if<BoxFaces3d<T>>(&value))
+		{
+			return
+				BoxFaces3d<T>
+				{
+					physical->Left.GetCascaded(upper.Left),
+					physical->Right.GetCascaded(upper.Right),
+					physical->Bottom.GetCascaded(upper.Bottom),
+					physical->Top.GetCascaded(upper.Top),
+					physical->Back.GetCascaded(upper.Back),
+					physical->Front.GetCascaded(upper.Front)
+				};
+		}
+		else if (const auto *logical = get_if<LogicalBoxFaces3d<T>>(&value))
+		{
+			if
+			(
+				(logical->PrimaryPrevious != T::Unspecified) and
+				(logical->PrimaryNext != T::Unspecified) and
+				(logical->SecondaryPrevious != T::Unspecified) and
+				(logical->SecondaryNext != T::Unspecified)
+			)
+			{
+				return
+					LogicalBoxFaces3d<T>
+					{
+						logical->PrimaryPrevious, logical->PrimaryNext,
+						logical->SecondaryPrevious, logical->SecondaryNext,
+						logical->Back.GetCascaded(upper.Back),
+						logical->Front.GetCascaded(upper.Front)
+					};
+			}
+			else if
+			(
+				(upper.Left == upper.Right) and
+				(upper.Bottom == upper.Top) and
+				(upper.Left == upper.Bottom)
+			)
+			{
+				return
+					LogicalBoxFaces3d<T>
+					{
+						logical->PrimaryPrevious.GetCascaded(upper.Left),
+						logical->PrimaryNext.GetCascaded(upper.Left),
+						logical->SecondaryPrevious.GetCascaded(upper.Left),
+						logical->SecondaryNext.GetCascaded(upper.Left),
+						logical->Back.GetCascaded(upper.Back),
+						logical->Front.GetCascaded(upper.Front)
+					};
+			}
+			else
+				throw invalid_argument("Can not cascade a specified physical framing faces onto a partially specified logical framing faces.");
+		}
+
+		throw bad_variant_access();
+	}
+
+	template <typename T>
+	void CascadeImpl
+	(
+		std::variant<BoxFaces3d<T>, LogicalBoxFaces3d<T>> &value,
+		const BoxFaces3d<T> &upper
+	)
+	{
+		if (auto *physical = get_if<BoxFaces3d<T>>(&value))
+		{
+			value =
+				BoxFaces3d<T>
+				{
+					physical->Left.GetCascaded(upper.Left),
+					physical->Right.GetCascaded(upper.Right),
+					physical->Bottom.GetCascaded(upper.Bottom),
+					physical->Top.GetCascaded(upper.Top),
+					physical->Back.GetCascaded(upper.Back),
+					physical->Front.GetCascaded(upper.Front)
+				};
+			return;
+		}
+		else if (auto *logical = get_if<LogicalBoxFaces3d<T>>(&value))
+		{
+			if
+			(
+				(logical->PrimaryPrevious != T::Unspecified) and
+				(logical->PrimaryNext != T::Unspecified) and
+				(logical->SecondaryPrevious != T::Unspecified) and
+				(logical->SecondaryNext != T::Unspecified)
+			)
+			{
+				logical->Back.Cascade(upper.Back);
+				logical->Front.Cascade(upper.Front);
+			}
+			else if
+			(
+				(upper.Left == upper.Right) and
+				(upper.Bottom == upper.Top) and
+				(upper.Left == upper.Bottom)
+			)
+			{
+				logical->PrimaryPrevious.Cascade(upper.Left);
+				logical->PrimaryNext.Cascade(upper.Left);
+				logical->SecondaryPrevious.Cascade(upper.Left);
+				logical->SecondaryNext.Cascade(upper.Left);
+				logical->Back.Cascade(upper.Back);
+				logical->Front.Cascade(upper.Front);
+			}
+			else
+				throw invalid_argument("Can not cascade a specified physical framing faces onto a partially specified logical framing faces.");
+
+			return;
+		}
+
+		throw bad_variant_access();
+	}
+
+	template <typename T>
+	variant<BoxFaces3d<T>, LogicalBoxFaces3d<T>> GetCascadedImpl
+	(
+		const std::variant<BoxFaces3d<T>, LogicalBoxFaces3d<T>> &value,
+		const LogicalBoxFaces3d<T> &upper
+	)
+	{
+		if (const auto *physical = get_if<BoxFaces3d<T>>(&value))
+		{
+			if
+			(
+				(physical->Left != T::Unspecified) and
+				(physical->Right != T::Unspecified) and
+				(physical->Bottom != T::Unspecified) and
+				(physical->Top != T::Unspecified)
+			)
+			{
+				return
+					BoxFaces3d<T>
+					{
+						physical->Left, physical->Right, physical->Bottom, physical->Top,
+						physical->Back.GetCascaded(upper.Back),
+						physical->Front.GetCascaded(upper.Front)
+					};
+			}
+			else if
+			(
+				(physical->Left == T::Unspecified) and
+				(physical->Right == T::Unspecified) and
+				(physical->Bottom == T::Unspecified) and
+				(physical->Top == T::Unspecified)
+			)
+			{
+				return
+					LogicalBoxFaces3d<T>
+					{
+						upper.PrimaryPrevious, upper.PrimaryNext,
+						upper.SecondaryPrevious, upper.SecondaryNext,
+						physical->Back.GetCascaded(upper.Back),
+						physical->Front.GetCascaded(upper.Front)
+					};
+			}
+			else
+				throw invalid_argument("Can not cascade a specified logical framing faces onto a partially specified physical framing faces.");
+		}
+		else if (const auto *logical = get_if<LogicalBoxFaces3d<T>>(&value))
+		{
+			return
+				LogicalBoxFaces3d<T>
+				{
+					logical->PrimaryPrevious.GetCascaded(upper.PrimaryPrevious),
+					logical->PrimaryNext.GetCascaded(upper.PrimaryNext),
+					logical->SecondaryPrevious.GetCascaded(upper.SecondaryPrevious),
+					logical->SecondaryNext.GetCascaded(upper.SecondaryNext),
+					logical->Back.GetCascaded(upper.Back),
+					logical->Front.GetCascaded(upper.Front)
+				};
+		}
+
+		throw bad_variant_access();
+	}
+
+	template <typename T>
+	void CascadeImpl
+	(
+		std::variant<BoxFaces3d<T>, LogicalBoxFaces3d<T>> &value,
+		const LogicalBoxFaces3d<T> &upper
+	)
+	{
+		if (auto *physical = get_if<BoxFaces3d<T>>(&value))
+		{
+			if
+			(
+				(physical->Left != T::Unspecified) and
+				(physical->Right != T::Unspecified) and
+				(physical->Bottom != T::Unspecified) and
+				(physical->Top != T::Unspecified)
+			)
+			{
+				physical->Back.Cascade(upper.Back);
+				physical->Front.Cascade(upper.Front);
+			}
+			else if
+			(
+				(physical->Left == T::Unspecified) and
+				(physical->Right == T::Unspecified) and
+				(physical->Bottom == T::Unspecified) and
+				(physical->Top == T::Unspecified)
+			)
+			{
+				value =
+					LogicalBoxFaces3d<T>
+					{
+						upper.PrimaryPrevious, upper.PrimaryNext,
+						upper.SecondaryPrevious, upper.SecondaryNext,
+						physical->Back.GetCascaded(upper.Back),
+						physical->Front.GetCascaded(upper.Front)
+					};
+			}
+			else
+				throw invalid_argument("Can not cascade a specified logical framing faces onto a partially specified physical framing faces.");
+
+			return;
+		}
+		else if (auto *logical = get_if<LogicalBoxFaces3d<T>>(&value))
+		{
+			logical->PrimaryPrevious.Cascade(upper.PrimaryPrevious);
+			logical->PrimaryNext.Cascade(upper.PrimaryNext);
+			logical->SecondaryPrevious.Cascade(upper.SecondaryPrevious);
+			logical->SecondaryNext.Cascade(upper.SecondaryNext);
+			logical->Back.Cascade(upper.Back);
+			logical->Front.Cascade(upper.Front);
+			return;
+		}
+
+		throw bad_variant_access();
+	}
+
+	template <typename T>
+	variant<BoxFaces3d<T>, LogicalBoxFaces3d<T>> GetCascadedImpl
 	(
 		const std::variant<BoxFaces3d<T>, LogicalBoxFaces3d<T>> &value,
 		const std::variant<BoxFaces3d<T>, LogicalBoxFaces3d<T>> &upper
 	)
 	{
-		if (const auto *physical = get_if<BoxFaces3d<T>>(&value))
+		if (const auto *upperPhysical = get_if<BoxFaces3d<T>>(&upper))
+			return GetCascadedImpl(value, *upperPhysical);
+		else if (const auto *upperLogical = get_if<LogicalBoxFaces3d<T>>(&upper))
+			return GetCascadedImpl(value, *upperLogical);
+
+		throw bad_variant_access();
+	}
+
+	template <typename T>
+	void CascadeImpl
+	(
+		std::variant<BoxFaces3d<T>, LogicalBoxFaces3d<T>> &value,
+		const std::variant<BoxFaces3d<T>, LogicalBoxFaces3d<T>> &upper
+	)
+	{
+		if (const auto *upperPhysical = get_if<BoxFaces3d<T>>(&upper))
 		{
-			if (const auto *upperPhysical = get_if<BoxFaces3d<T>>(&upper))
-			{
-				return
-					BoxFaces3d<T>
-					{
-						physical->Left.Cascade(upperPhysical->Left),
-						physical->Right.Cascade(upperPhysical->Right),
-						physical->Bottom.Cascade(upperPhysical->Bottom),
-						physical->Top.Cascade(upperPhysical->Top),
-						physical->Back.Cascade(upperPhysical->Back),
-						physical->Front.Cascade(upperPhysical->Front)
-					};
-			}
-			else if (const auto *upperLogical = get_if<LogicalBoxFaces3d<T>>(&upper))
-			{
-				if
-				(
-					(physical->Left != T::Unspecified) and
-					(physical->Right != T::Unspecified) and
-					(physical->Bottom != T::Unspecified) and
-					(physical->Top != T::Unspecified)
-				)
-				{
-					return
-						BoxFaces3d<T>
-						{
-							physical->Left, physical->Right, physical->Bottom, physical->Top,
-							physical->Back.Cascade(upperLogical->Back),
-							physical->Front.Cascade(upperLogical->Front)
-						};
-				}
-				else if
-				(
-					(physical->Left == T::Unspecified) and
-					(physical->Right == T::Unspecified) and
-					(physical->Bottom == T::Unspecified) and
-					(physical->Top == T::Unspecified)
-				)
-				{
-					return
-						LogicalBoxFaces3d<T>
-						{
-							upperLogical->PrimaryPrevious, upperLogical->PrimaryNext,
-							upperLogical->SecondaryPrevious, upperLogical->SecondaryNext,
-							physical->Back.Cascade(upperLogical->Back),
-							physical->Front.Cascade(upperLogical->Front)
-						};
-				}
-				else
-					throw invalid_argument("Can not cascade a specified logical framing faces onto a partially specified physical framing faces.");
-			}
+			CascadeImpl(value, *upperPhysical);
+			return;
 		}
-		else if (const auto *logical = get_if<LogicalBoxFaces3d<T>>(&value))
+		else if (const auto *upperLogical = get_if<LogicalBoxFaces3d<T>>(&upper))
 		{
-			if (const auto *upperPhysical = get_if<BoxFaces3d<T>>(&upper))
-			{
-				if
-				(
-					(logical->PrimaryPrevious != T::Unspecified) and
-					(logical->PrimaryNext != T::Unspecified) and
-					(logical->SecondaryPrevious != T::Unspecified) and
-					(logical->SecondaryNext != T::Unspecified)
-				)
-				{
-					return
-						LogicalBoxFaces3d<T>
-						{
-							logical->PrimaryPrevious, logical->PrimaryNext,
-							logical->SecondaryPrevious, logical->SecondaryNext,
-							logical->Back.Cascade(upperPhysical->Back),
-							logical->Front.Cascade(upperPhysical->Front)
-						};
-				}
-				else if
-				(
-					(upperPhysical->Left == upperPhysical->Right) and
-					(upperPhysical->Bottom == upperPhysical->Top) and
-					(upperPhysical->Left == upperPhysical->Bottom)
-				)
-				{
-					return
-						LogicalBoxFaces3d<T>
-						{
-							logical->PrimaryPrevious.Cascade(upperPhysical->Left),
-							logical->PrimaryNext.Cascade(upperPhysical->Left),
-							logical->SecondaryPrevious.Cascade(upperPhysical->Left),
-							logical->SecondaryNext.Cascade(upperPhysical->Left),
-							logical->Back.Cascade(upperPhysical->Back),
-							logical->Front.Cascade(upperPhysical->Front)
-						};
-				}
-				else
-					throw invalid_argument("Can not cascade a specified physical framing faces onto a partially specified logical framing faces.");
-			}
-			else if (const auto *upperLogical = get_if<LogicalBoxFaces3d<T>>(&upper))
-			{
-				return
-					LogicalBoxFaces3d<T>
-					{
-						logical->PrimaryPrevious.Cascade(upperLogical->PrimaryPrevious),
-						logical->PrimaryNext.Cascade(upperLogical->PrimaryNext),
-						logical->SecondaryPrevious.Cascade(upperLogical->SecondaryPrevious),
-						logical->SecondaryNext.Cascade(upperLogical->SecondaryNext),
-						logical->Back.Cascade(upperLogical->Back),
-						logical->Front.Cascade(upperLogical->Front)
-					};
-			}
+			CascadeImpl(value, *upperLogical);
+			return;
 		}
 
 		throw bad_variant_access();
 	}
 }
 
-FramingFacesThicknessSpec FramingFacesThicknessSpec::Cascade(const FramingFacesThicknessSpec &upper) const
+FramingFacesThicknessSpec FramingFacesThicknessSpec::GetCascaded(const FramingFacesThicknessSpec &upper) const
 {
-	const auto &cascaded = CascadeImpl(mValue, upper.mValue);
+	const auto &cascaded = GetCascadedImpl(mValue, upper.mValue);
 
 	if (const auto *physical = get_if<BoxFaces3d<LengthSpec>>(&cascaded))
 		return *physical;
@@ -139,6 +293,11 @@ FramingFacesThicknessSpec FramingFacesThicknessSpec::Cascade(const FramingFacesT
 		return *logical;
 	
 	throw bad_variant_access();
+}
+
+void FramingFacesThicknessSpec::Cascade(const FramingFacesThicknessSpec &upper)
+{
+	CascadeImpl(mValue, upper.mValue);
 }
 
 BoxFaces3d<Length> FramingFacesThicknessSpec::Compute(const BoxFaces3d<Length> &parent, Flow flow) const
@@ -205,9 +364,9 @@ BoxFaces3d<Length> FramingFacesThicknessSpec::Compute(nullopt_t parent, Flow flo
 	throw bad_variant_access();
 }
 
-FramingFacesVisibilitySpec FramingFacesVisibilitySpec::Cascade(const FramingFacesVisibilitySpec &upper) const
+FramingFacesVisibilitySpec FramingFacesVisibilitySpec::GetCascaded(const FramingFacesVisibilitySpec &upper) const
 {
-	const auto &cascaded = CascadeImpl(mValue, upper.mValue);
+	const auto &cascaded = GetCascadedImpl(mValue, upper.mValue);
 
 	if (const auto *physical = get_if<BoxFaces3d<FramingVisibilitySpec>>(&cascaded))
 		return *physical;
@@ -215,6 +374,11 @@ FramingFacesVisibilitySpec FramingFacesVisibilitySpec::Cascade(const FramingFace
 		return *logical;
 	
 	throw bad_variant_access();
+}
+
+void FramingFacesVisibilitySpec::Cascade(const FramingFacesVisibilitySpec &upper)
+{
+	CascadeImpl(mValue, upper.mValue);
 }
 
 BoxFaces3d<bool> FramingFacesVisibilitySpec::Compute(const BoxFaces3d<bool> &parent, Flow flow) const
@@ -281,14 +445,20 @@ BoxFaces3d<bool> FramingFacesVisibilitySpec::Compute(nullopt_t parent, Flow flow
 	throw bad_variant_access();
 }
 
-FramingFacesSpec FramingFacesSpec::Cascade(const FramingFacesSpec &upper) const
+FramingFacesSpec FramingFacesSpec::GetCascaded(const FramingFacesSpec &upper) const
 {
 	return
 		FramingFacesSpec
 		{
-			Thickness.Cascade(upper.Thickness),
-			Visibility.Cascade(upper.Visibility)
+			Thickness.GetCascaded(upper.Thickness),
+			Visibility.GetCascaded(upper.Visibility)
 		};
+}
+
+void FramingFacesSpec::Cascade(const FramingFacesSpec &upper)
+{
+	Thickness.Cascade(upper.Thickness);
+	Visibility.Cascade(upper.Visibility);
 }
 
 FramingFaces FramingFacesSpec::Compute(const FramingFaces *parent, Flow flow) const

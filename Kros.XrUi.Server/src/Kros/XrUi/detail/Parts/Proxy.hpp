@@ -41,12 +41,14 @@ namespace Kros::XrUi::detail
 				Ogre::SceneNode *mOgreInner;
 				Ogre::Entity *mOgreEntity;
 
+				boost::signals2::scoped_connection mIsPresentedEffectiveChangedConnection;
+
 				void InitializeOgre();
 
 				Utils::locked_ptr<Ogre::SceneNode> GetOgreInnerSceneNode();
 				Utils::locked_ptr<Ogre::Entity> GetOgreEntity();
 
-				virtual void HandleEffectiveIsPresentedChanged(bool oldIsPresented, bool newIsPresented) override;
+				void HandleEffectiveIsPresentedChanged(bool oldIsPresented, bool newIsPresented);
 		};
 
 		inline const boost::qvm::vec<double, 3> &Proxy::GetScale() const

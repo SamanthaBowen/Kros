@@ -24,11 +24,6 @@ namespace Kros::XrUi::Input::detail
 			std::unique_ptr<Widgets::Features::Label> mLabel2;
 			std::unique_ptr<Widgets::Features::Label> mLabel3;
 
-			boost::signals2::scoped_connection mLabel0SizeChangedConnection;
-			boost::signals2::scoped_connection mLabel1SizeChangedConnection;
-			boost::signals2::scoped_connection mLabel2SizeChangedConnection;
-			boost::signals2::scoped_connection mLabel3SizeChangedConnection;
-
 			KeyFace();
 
 			void SetLabelValues
@@ -47,13 +42,13 @@ namespace Kros::XrUi::Input::detail
 				const Geometry::Size &oldSize, const Geometry::Size &newSize
 			) override;
 
-			void UpdateLabelValue
+			void UpdateLabelValueInternal
 			(
 				std::unique_ptr<Widgets::Features::Label> &label,
-				boost::signals2::scoped_connection &labelSizeChangedConnection,
 				std::optional<Utils::Text::utf8> value
 			);
 
+			void UpdateLabelSizes();
 			void UpdateLabelArrangement();
 	};
 }

@@ -69,7 +69,7 @@ bool Touch::TryEnter(Entity *entity)
 
 	for (auto &&child : entity->GetGestureEnterableChildren(contacts))
 	{
-		if (TryEnter(child))
+		if (child->GetEffectiveIsPresented() and TryEnter(child))
 			foundTarget = true;
 	}
 

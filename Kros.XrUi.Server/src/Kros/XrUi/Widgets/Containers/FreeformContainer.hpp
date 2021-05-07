@@ -8,14 +8,14 @@
 
 #include "Kros/XrUi/Geometry/Box.hpp"
 
-#include "Container.hpp"
+#include "SimpleContainer.hpp"
 #include "detail/SizeAllocation.hpp"
 
 namespace Kros::XrUi::Widgets::Containers
 {
 	//! \brief Container with Widgets that can be placed arbitrarily by the programmer or, optionally, the user.
 	class FreeformContainer :
-		public Container
+		public SimpleContainer
 	{
 		public:
 			FreeformContainer();
@@ -65,27 +65,15 @@ namespace Kros::XrUi::Widgets::Containers
 			boost::qvm::vec<bool, 3> mArrangeableDimensions;
 			boost::qvm::vec<detail::MaxSizeAllocation, 3> mSizeAllocations;
 
-			bool mLayoutConstraintsValid;
-			bool mLayoutValid;
-
-			void InvalidateLayoutConstraints();
-			void InvalidateLayout();
-
 			void AddWidgetImpl(Widget *widget, bool keepPose);
 
-			virtual void HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldArrangementSizeConstraints, const SizeConstraints &newArrangementSizeConstraints) override;
-			
-			virtual void HandleArrangementSemiresolvedSizeChanged
-			(
-				Widget *widget,
-				const Styling::SizeSemiresolved &oldSemiresolvedSize, const Styling::SizeSemiresolved &newSemiresolvedSize
-			)
-			override;
-			
 			virtual void HandleWidgetReleased(Widget *widget) override;
 
 			void UpdateWidgetRules(Widget *widget);
-			void UpdateLayoutConstraints();
+			virtual void UpdateLayoutWidgetConstraints(const Widget *widget) override;
+			virtual void UpdateLayoutTotalConstraints() override;
+			virtual void UpdateLayoutSizes() override;
+			virtual void UpdateLayoutPlacements() override;
 			void UpdateLayout();
 
 			void ConstrainWidget(Widget *widget);

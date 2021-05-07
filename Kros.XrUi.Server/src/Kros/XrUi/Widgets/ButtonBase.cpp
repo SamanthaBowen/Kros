@@ -56,6 +56,8 @@ ButtonBase::ButtonBase() :
 
 	mBlockPoseChangedConnection = mBlock->AddPoseChangedHandler(bind(&ButtonBase::HandleBlockPoseChanged, this, _1, _2));
 
+	mFaceWidgetContainer->SetSpecifiedStyle(StyleBlock { LayoutStyleSpec { SizeSpec::Auto, BoxThicknessSpec::Zero, BoxThicknessSpec::Zero } });
+
 	mFaceWidgetSizeConstraintsChangedConnection =
 		mFaceWidgetContainer->AddSizeConstraintsChangedHandler
 		(
@@ -224,7 +226,9 @@ void ButtonBase::UpdateFaceWidgetPose()
 
 void ButtonBase::UpdateFaceWidgetSize()
 {
-	mFaceWidgetContainer->SetSpecifiedSize(XY0(mBlock->GetSize()) + _00Z(mFaceWidgetContainer->GetPreferredSize()));
+	// TODO: Allow all Entities to SetArrangementSize of children, not just Containers.
+	const auto blockSize = mBlock->GetSize();
+	SetArrangementSize(mFaceWidgetContainer.get(), { X(blockSize), Y(blockSize), Z(mFaceWidgetContainer->GetPreferredArrangementSize()) });
 }
 
 void ButtonBase::UpdateParts(bool cancelPush)

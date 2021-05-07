@@ -71,7 +71,16 @@ void BrushSelector::AddMaterialButton(size_t materialIndex)
 	{
 		auto demoSection = make_unique<Section>();
 
-		demoSection->SetSpecifiedStyle(StyleBlock { ModelStyleSpec { MaterialSpec::Unspecified, mMaterials[materialIndex - 1] } });
+		// TODO: Should Sections always default to Size = ratio(1)?
+		demoSection->SetSpecifiedStyle
+		(
+			StyleBlock
+			{
+				LayoutStyleSpec { SizeLengthContainerRatio(1) },
+				ModelStyleSpec { MaterialSpec::Unspecified, mMaterials[materialIndex - 1] }
+			}
+		);
+
 		materialButton->SetFaceWidget(move(demoSection));
 	}
 

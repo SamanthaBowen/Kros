@@ -104,7 +104,7 @@ bool Push::TryEnter(Entity *entity)
 	{
 		if (!foundTarget)
 		{
-			if (TryEnter(child))
+			if (child->GetEffectiveIsPresented() and TryEnter(child))
 				foundTarget = true;
 		}
 		else

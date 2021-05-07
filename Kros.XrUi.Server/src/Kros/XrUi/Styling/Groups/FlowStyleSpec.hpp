@@ -21,7 +21,8 @@ namespace Kros::XrUi::Styling
 		
 		bool GetIsDefault() const;
 		bool GetIsFullySpecified() const;
-		FlowStyleSpec Cascade(const FlowStyleSpec &upper) const;
+		FlowStyleSpec GetCascaded(const FlowStyleSpec &upper) const;
+		void Cascade(const FlowStyleSpec &upper);
 		FlowStyle Compute(std::optional<std::reference_wrapper<const FlowStyle>> parent) const;
 	};
 
@@ -70,15 +71,22 @@ namespace Kros::XrUi::Styling
 			PreferredVerticalFlow.GetIsFullySpecified();
 	}
 	
-	inline FlowStyleSpec FlowStyleSpec::Cascade(const FlowStyleSpec &upper) const
+	inline FlowStyleSpec FlowStyleSpec::GetCascaded(const FlowStyleSpec &upper) const
 	{
 		return
 			FlowStyleSpec
 			{
-				PreferredOrientation.Cascade(upper.PreferredOrientation),
-				PreferredHorizontalFlow.Cascade(upper.PreferredHorizontalFlow),
-				PreferredVerticalFlow.Cascade(upper.PreferredVerticalFlow)
+				PreferredOrientation.GetCascaded(upper.PreferredOrientation),
+				PreferredHorizontalFlow.GetCascaded(upper.PreferredHorizontalFlow),
+				PreferredVerticalFlow.GetCascaded(upper.PreferredVerticalFlow)
 			};
+	}
+
+	inline void FlowStyleSpec::Cascade(const FlowStyleSpec &upper)
+	{
+		PreferredOrientation.Cascade(upper.PreferredOrientation);
+		PreferredHorizontalFlow.Cascade(upper.PreferredHorizontalFlow);
+		PreferredVerticalFlow.Cascade(upper.PreferredVerticalFlow);
 	}
 	
 	inline FlowStyle FlowStyleSpec::Compute(std::optional<std::reference_wrapper<const FlowStyle>> parent) const

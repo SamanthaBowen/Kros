@@ -82,12 +82,17 @@ bool Pointing::TryEnter(Entity *entity, bool contacts)
 
 	// Looking for children to propagate to.
 	multimap<double, Entity*> cannidates;
-	for (auto &&child : entity->GetGestureEnterableChildren(contacts))
+	for (const auto child : entity->GetGestureEnterableChildren(contacts))
 	{
-		optional<double> distance = Distance(child, *this);
+		if (child->GetEffectiveIsPresented())
+		{
+			const optional<double> distance = Distance(child, *this);
 
-		if (distance)
-			cannidates.insert(make_pair(*distance, child));
+			if (distance)
+				cannidates.insert(make_pair(*distance, child));
+			else
+				Exit(child);
+		}
 		else
 			Exit(child);
 	}

@@ -77,6 +77,8 @@ namespace Kros::Utils
 
 			constexpr bool operator ==(const enum_set &rhs) const;
 			constexpr bool operator !=(const enum_set &rhs) const;
+			constexpr enum_set operator &(const enum_set &rhs) const;
+			constexpr enum_set<T> &operator &=(const enum_set &rhs);
 			constexpr size_t hash_code() const;
 
 			constexpr const_iterator begin() const;
@@ -91,6 +93,9 @@ namespace Kros::Utils
 			constexpr void clear();
 			constexpr std::pair<const_iterator, bool> insert(value_type value);
 			constexpr size_type erase(key_type key);
+
+			template <typename Iter>
+			constexpr void insert(Iter &&begin, Iter &&end);
 
 			constexpr size_type count(key_type key) const;
 			constexpr const_iterator find(key_type key) const;
@@ -112,6 +117,8 @@ namespace Kros::Utils
 			constexpr bool superset_of(enum_set<T> rhs) const;
 		private:
 			std::bitset<std::underlying_type_t<T>(enum_traits<T>::max()) + 1> mFlags;
+
+			constexpr enum_set(std::bitset<std::underlying_type_t<T>(enum_traits<T>::max()) + 1> flags);
 	};
 
 	template <typename T>
@@ -202,6 +209,12 @@ namespace Kros::Utils
 	}
 
 	template <typename T>
+	inline constexpr enum_set<T>::enum_set(std::bitset<std::underlying_type_t<T>(enum_traits<T>::max()) + 1> flags) :
+		mFlags(flags)
+	{
+	}
+
+	template <typename T>
 	inline constexpr bool enum_set<T>::operator ==(const enum_set &rhs) const
 	{
 		return mFlags == rhs.mFlags;
@@ -211,6 +224,19 @@ namespace Kros::Utils
 	inline constexpr bool enum_set<T>::operator !=(const enum_set &rhs) const
 	{
 		return mFlags != rhs.mFlags;
+	}
+
+	template <typename T>
+	inline constexpr enum_set<T> enum_set<T>::operator &(const enum_set<T> &rhs) const
+	{
+		return enum_set<T>(mFlags & rhs.mFlags);
+	}
+
+	template <typename T>
+	inline constexpr enum_set<T> &enum_set<T>::operator &=(const enum_set<T> &rhs)
+	{
+		mFlags &= rhs.mFlags;
+		return *this;
 	}
 
 	template <typename T>
@@ -282,6 +308,14 @@ namespace Kros::Utils
 
 		mFlags.set(size_type(value));
 		return { find(value), notContained };
+	}
+
+	template <typename T>
+	template <typename Iter>
+	constexpr void enum_set<T>::insert(Iter &&begin, Iter &&end)
+	{
+		for (auto itr = begin; itr != end; ++itr)
+			mFlags.set(size_type(*itr));
 	}
 
 	template <typename T>

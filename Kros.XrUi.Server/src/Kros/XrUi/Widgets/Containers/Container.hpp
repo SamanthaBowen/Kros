@@ -25,7 +25,6 @@ namespace Kros::XrUi::Widgets
 					bool ProgrammerMovable;
 					bool UserMovable;
 					Styling::StylePseudoTagSwitch<1> StyleUserArrangeableSwitch;
-					boost::signals2::scoped_connection WidgetIsPresentedEffectiveChangedConnection;
 					boost::signals2::scoped_connection WidgetArrangementBoxChangedConnection;
 					boost::signals2::scoped_connection WidgetIsDraggedChangedConnection;
 					boost::signals2::scoped_connection WidgetArrangementSizeConstraintsChangedConnection;
@@ -34,7 +33,6 @@ namespace Kros::XrUi::Widgets
 					WidgetInfo
 					(
 						Widget *widget,
-						boost::signals2::scoped_connection widgetIsPresentedEffectiveChangedConnection,
 						boost::signals2::scoped_connection widgetArrangementBoxChangedConnection,
 						boost::signals2::scoped_connection widgetIsDraggedChangedConnection,
 						boost::signals2::scoped_connection widgetArrangementSizeConstraintsChangedConnection,
@@ -87,13 +85,7 @@ namespace Kros::XrUi::Widgets
 				Pose GetArrangementPose(Widget *widget) const;
 				//boost::qvm::vec<Geometry::Length, 3> GetArrangementSize(Widget *widget, const boost::qvm::vec<Geometry::Length, 3> &hypotheticalSize) const;
 				
-				void SetArrangementBox(Widget *widget, const Geometry::Box &box);
-
-				void SetArrangementBox
-				(
-					Widget *widget,
-					const Pose &pose, const boost::qvm::vec<Geometry::Length, 3> &size
-				);
+				using Widget::SetArrangementBox;
 
 				void SetArrangementBox
 				(
@@ -102,7 +94,6 @@ namespace Kros::XrUi::Widgets
 				);
 
 				void SetArrangementPose(Widget *widget, const Pose &pose);
-				void SetArrangementSize(Widget *widget, const boost::qvm::vec<Geometry::Length, 3> &size);
 
 				/*
 				void SetArrangementSize
@@ -148,7 +139,6 @@ namespace Kros::XrUi::Widgets
 				virtual void HandleWidgetGrabbed(Widget *widget) {}
 				virtual void HandleWidgetReleased(Widget *widget) {}
 
-				void OnWidgetEffectiveIsPresentedChanged(Widget *widget, bool oldIsPresented, bool newIsPresented);
 				void OnWidgetArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints);
 				
 				void OnArrangementSemiresolvedSizeChanged

@@ -24,6 +24,7 @@ namespace Kros::XrUi::Styling
 		public:
 			static constexpr BoxThicknessSpecOption Unspecified =	BoxThicknessSpecOption::Unspecified;
 			static constexpr BoxThicknessSpecOption Inherit =		BoxThicknessSpecOption::Inherit;
+			static constexpr Geometry::Length Zero =				Geometry::Length::from_value(0);
 			
 			constexpr BoxThicknessSpec();
 			constexpr BoxThicknessSpec(BoxThicknessSpecOption other);
@@ -39,7 +40,8 @@ namespace Kros::XrUi::Styling
 			bool GetIsFullySpecified() const;
 			bool GetIsFullySpecified(const FlowStyleSpec &flows) const;
 			
-			BoxThicknessSpec Cascade(const BoxThicknessSpec &upper) const;
+			BoxThicknessSpec GetCascaded(const BoxThicknessSpec &upper) const;
+			void Cascade(const BoxThicknessSpec &upper);
 			Geometry::BoxThickness Compute(const Flow &flow, std::optional<std::reference_wrapper<const Geometry::BoxThickness>> parent) const;
 		private:
 			std::variant
@@ -109,12 +111,20 @@ namespace Kros::XrUi::Styling
 			return false;
 	}
 	
-	inline BoxThicknessSpec BoxThicknessSpec::Cascade(const BoxThicknessSpec &upper) const
+	inline BoxThicknessSpec BoxThicknessSpec::GetCascaded(const BoxThicknessSpec &upper) const
 	{
+		// TODO: Component-level cascading.
 		if (*this == Unspecified)
 			return upper;
 		else
 			return *this;
+	}
+
+	inline void BoxThicknessSpec::Cascade(const BoxThicknessSpec &upper)
+	{
+		// TODO: Component-level cascading.
+		if (*this == Unspecified)
+			*this = upper;
 	}
 	
 	inline Geometry::BoxThickness BoxThicknessSpec::Compute

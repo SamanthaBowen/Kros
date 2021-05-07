@@ -42,6 +42,8 @@ void Popup::HandleEffectiveStyleChanged(const Style &oldEffectiveStyle, const St
 
 void Popup::HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize)
 {
+	// HACK: Popup inherits FilledContainer when maybe it shouldn't.
+	FilledContainer::HandleSizeChanged(oldSize, newSize);
 	UpdatePose();
 }
 

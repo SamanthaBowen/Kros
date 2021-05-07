@@ -272,6 +272,7 @@ shared_ptr<TextCaret> SimulatorViewer::ConsiderCaret
 		make_tuple
 		(
 			caretRaw,
+			// TODO: Why is it not already the responsibility of TextFields to remove carets when it its root changes?
 			caretRaw->AddRootChangedHandler
 			(
 				[this, caretRaw] (auto oldRoot, auto newRoot)

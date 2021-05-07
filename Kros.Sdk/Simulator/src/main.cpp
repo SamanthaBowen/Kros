@@ -537,8 +537,8 @@ int main(int argc, char **argv)
 				if (hasVirtualRoom)
 					root->AddChild(make_unique<VirtualRoom>(root->GetTheme()));
 				
-				auto playground = make_shared<Playground>(earth, viewerSimulation.get());
-				playground->SetPosition(0, Human::Height::cFemale5p, 0);
+				//auto playground = make_shared<Playground>(earth, viewerSimulation.get());
+				//playground->SetPosition(0, Human::Height::cFemale5p, 0);
 				//root->AddChild(playground);
 			}
 		}

@@ -355,9 +355,13 @@ void Entity::AddChildImpl(Entity *child)
 			throw logic_error("Child already has a parent, remove it from that parent first.");
 
 		mChildren.insert(child);
+
+		// TODO: It is unclear whether freezing and thawing layout improves performance here.
+		FreezeLayout();
 		child->AddParent(this);
 
 		mChildAdded(child);
+		ThawLayout();
 	}
 }
 
@@ -711,6 +715,12 @@ void Entity::InvalidateStyleKey()
 {
 	for (const auto child : mChildren)
 		child->InvalidateStyleKey();
+}
+
+void Entity::InvalidateParentStyleKey()
+{
+	for (const auto child : mChildren)
+		child->InvalidateParentStyleKey();
 }
 
 void Entity::InvalidateStylesheets()

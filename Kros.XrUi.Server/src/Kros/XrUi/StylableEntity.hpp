@@ -86,6 +86,7 @@ namespace Kros::XrUi
 			std::optional<std::reference_wrapper<const Styling::Style>> GetInheritedStyle() const;
 
 			virtual void InvalidateStyleKey() override final;
+			virtual void InvalidateParentStyleKey() override final;
 			virtual void InvalidateStylesheets() override final;
 			virtual void InvalidateSpecifiedStyleBlock() override final;
 			virtual void InvalidateInheritedStyle() override final;

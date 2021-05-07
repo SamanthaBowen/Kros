@@ -132,10 +132,13 @@ void Container::AddWidgetInternal(Widget *widget)
 			)
 		);
 
+		// TODO: It is unclear whether freezing and thawing layout improves performance here.
+		FreezeLayout();
 		AddChild(widget);
 		UpdateCompartment(widget);
 
 		mWidgetAdded(widget);
+		ThawLayout();
 	}
 }
 

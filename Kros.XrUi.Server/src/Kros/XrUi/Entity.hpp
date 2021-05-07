@@ -560,6 +560,7 @@ namespace Kros::XrUi
 			void OnParentChanged(Entity *oldParent, Entity *newParent);
 
 			virtual void InvalidateStyleKey();
+			virtual void InvalidateParentStyleKey();
 			virtual void InvalidateStylesheets();
 			virtual void InvalidateSpecifiedStyleBlock();
 			virtual void InvalidateInheritedStyle();

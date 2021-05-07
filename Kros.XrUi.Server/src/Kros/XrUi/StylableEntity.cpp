@@ -86,11 +86,42 @@ void StylableEntity::InvalidateStyleKey()
 		const auto &newStyle = mStyleEffective;
 
 		for (const auto child : GetChildren())
-			child->InvalidateStyleKey();
+			child->InvalidateParentStyleKey();
 
 		HandleEffectiveStyleChanged(oldStyle, newStyle);
 		mStyleEffectiveChanged(oldStyle, newStyle);
 	}
+}
+
+void StylableEntity::InvalidateParentStyleKey()
+{
+	const auto oldKey = exchange(mStyleKeyMasked, StyleKey(this));
+
+	// Mask Style Key
+	for (const StylableEntity *stylesheetProvider = this; stylesheetProvider != nullptr; stylesheetProvider = stylesheetProvider->mPreviousStylesheetProvider)
+	{
+		if (const auto &stylesheet = stylesheetProvider->GetSpecifiedStylesheet())
+			mStyleKeyMasked &= stylesheet->mKeyMask;
+	}
+
+	auto cascaded = GetCascadedStyle();
+	auto inheritedStyle = GetInheritedStyle();
+	Style oldStyle = exchange(mStyleEffective, move(cascaded).Compute(move(inheritedStyle)));
+	const auto &newStyle = mStyleEffective;
+
+	if (mStyleKeyMasked != oldKey)
+	{
+		for (const auto child : GetChildren())
+			child->InvalidateParentStyleKey();
+	}
+	else
+	{
+		for (const auto child : GetChildren())
+			child->InvalidateInheritedStyle();
+	}
+
+	HandleEffectiveStyleChanged(oldStyle, newStyle);
+	mStyleEffectiveChanged(oldStyle, newStyle);
 }
 
 void StylableEntity::InvalidateStylesheets()

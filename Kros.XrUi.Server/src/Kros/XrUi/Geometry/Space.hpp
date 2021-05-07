@@ -46,6 +46,8 @@ namespace Kros::XrUi::Geometry
 			//! \brief Get a Space that shares the same frame of reference as this, but offset by the given Pose.
 			Space OffsetBy(const Pose &offset) const;
 
+			Space OffsetBy(Length x, Length y, Length z) const;
+
 			/*!
 				\brief Get the current SpaceRelation between this and the given base Space.
 
@@ -158,6 +160,11 @@ namespace Kros::XrUi::Geometry
 			return Space(mOrigin, mOffset.OffsetBy(offset));
 		else
 			return *this;
+	}
+
+	inline Space Space::OffsetBy(Length x, Length y, Length z) const
+	{
+		return OffsetBy(Pose(x, y, z));
 	}
 
 	inline SpaceRelation Space::RelativeTo(const Space &base) const

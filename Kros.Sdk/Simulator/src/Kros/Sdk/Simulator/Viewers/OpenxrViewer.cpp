@@ -231,7 +231,7 @@ OpenxrViewer::OpenxrViewer
 			(
 				Pose
 				(
-					0*cm, -12*cm, 0*cm, // HACK: Visually line up hand with real life hands in Zed+Leap setup.
+					0*cm, -10*cm, -10*cm, // HACK: Visually line up hand with real life hands in Zed+Leap setup.
 					rotx_quat(-quarter_tau) * roty_quat(half_tau)
 				)
 			)
@@ -478,7 +478,7 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 			mCompositor->SetViewRenderTarget(implView.GetViewerView(), implView.RenderTarget, true);
 	}
 	
-	mViewDebug = AddView(nullopt, GetSpace());
+	mViewDebug = AddView(nullopt, mImpl->Views.at(1).GetViewerView()->GetSpace());
 	mCompositor->SetViewRenderTarget(mViewDebug.get(), monoWindow);
 	
 	OgreBites::WindowEventUtilities::addWindowEventListener(monoWindow, this);
@@ -775,7 +775,7 @@ void OpenxrViewer::windowResized(Ogre::RenderWindow* rw)
 	rw->getMetrics(width, height, depth, left, top);
 
 	const double aspectRatio = double(width)/double(height);
-	const quantity<si::plane_angle> fovY(45 * degree::degrees);
+	const quantity<si::plane_angle> fovY(50 * degree::degrees);
 
 	mViewDebug->SetFov(Utils::Geometry::Fov(2 * atan(tan(fovY/2) * aspectRatio), fovY));
 	mViewDebug->SetRecommendedImageResolution(width, height);

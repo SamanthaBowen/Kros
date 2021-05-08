@@ -14,13 +14,40 @@ namespace Kros::XrUi::Styling::detail
 	{
 		std::unordered_set<StyleTag> Tags;
 		Utils::enum_set<StylePseudoTag> PseudoTags;
+
+		SimpleStyleKeyMask &operator |=(const SimpleStyleKeyMask &rhs);
 	};
 
 	struct StyleKeyMask
 	{
 		SimpleStyleKeyMask Simple;
 		Utils::value_ptr<StyleKeyMask> DirectParent;
+
+		StyleKeyMask &operator |=(const StyleKeyMask &rhs);
 	};
+
+	inline SimpleStyleKeyMask &SimpleStyleKeyMask::operator |=(const SimpleStyleKeyMask &rhs)
+	{
+		Tags.insert(rhs.Tags.begin(), rhs.Tags.end());
+		PseudoTags.insert(rhs.PseudoTags.begin(), rhs.PseudoTags.end());
+
+		return *this;
+	}
+
+	inline StyleKeyMask &StyleKeyMask::operator |=(const StyleKeyMask &rhs)
+	{
+		Simple |= rhs.Simple;
+
+		if (rhs.DirectParent)
+		{
+			if (DirectParent)
+				*DirectParent |= *rhs.DirectParent;
+			else
+				DirectParent = rhs.DirectParent;
+		}
+
+		return *this;
+	}
 }
 
 #endif

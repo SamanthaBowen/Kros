@@ -6,6 +6,7 @@
 #include <Kros/XrUi/Widgets/WrapperWidget.hpp>
 #include <Kros/XrUi/Widgets/Containers/FlowContainer.hpp>
 #include <Kros/XrUi/Widgets/Containers/LinearContainer.hpp>
+#include <Kros/XrUi/Widgets/Containers/Grid2dContainer.hpp>
 
 namespace Kros::Sdk::Simulator::Mockups::VoxelCanvas
 {
@@ -19,7 +20,9 @@ namespace Kros::Sdk::Simulator::Mockups::VoxelCanvas
 			std::shared_ptr<XrUi::Sources::Source<size_t>> GetMaterialIndexSource();
 		private:
 			std::unique_ptr<XrUi::Widgets::Section> mMaterialDisplay;
-			std::unique_ptr<XrUi::Widgets::Containers::FlowContainer> mMaterialsContainer;
+
+			// TODO: Switch back to FlowContainer once size option issues are worked out.
+			std::unique_ptr<XrUi::Widgets::Containers::Grid2dContainer> mMaterialsContainer;
 
 			std::vector<Utils::poly_any<XrUi::Styling::Material>> mMaterials;
 			std::shared_ptr<XrUi::Sources::Source<size_t>> mMaterialIndexSource;

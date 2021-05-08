@@ -30,6 +30,7 @@ namespace Kros::XrUi::Styling::detail
 
 			bool operator ==(const SimpleStyleKey &rhs) const;
 			bool operator !=(const SimpleStyleKey &rhs) const;
+			SimpleStyleKey operator &(const SimpleStyleKeyMask &rhs) &&;
 			SimpleStyleKey &operator &=(const SimpleStyleKeyMask &rhs);
 			size_t hash_code() const;
 
@@ -46,6 +47,7 @@ namespace Kros::XrUi::Styling::detail
 
 			bool operator ==(const StyleKey &rhs) const;
 			bool operator !=(const StyleKey &rhs) const;
+			StyleKey operator &(const StyleKeyMask &rhs) &&;
 			StyleKey &operator &=(const StyleKeyMask &rhs);
 			size_t hash_code() const;
 
@@ -61,10 +63,22 @@ namespace Kros::XrUi::Styling::detail
 			void AndAssign(const StyleKeyMask &rhs);
 	};
 
+	inline SimpleStyleKey SimpleStyleKey::operator &(const SimpleStyleKeyMask &rhs) &&
+	{
+		AndAssign(rhs);
+		return std::move(*this);
+	}
+
 	inline SimpleStyleKey &SimpleStyleKey::operator &=(const SimpleStyleKeyMask &rhs)
 	{
 		AndAssign(rhs);
 		return *this;
+	}
+
+	inline StyleKey StyleKey::operator &(const StyleKeyMask &rhs) &&
+	{
+		AndAssign(rhs);
+		return std::move(*this);
 	}
 
 	inline StyleKey &StyleKey::operator &=(const StyleKeyMask &rhs)

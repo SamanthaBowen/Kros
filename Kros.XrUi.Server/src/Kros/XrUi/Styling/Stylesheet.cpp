@@ -658,6 +658,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						}
 					}
 				)
+				/*
 				.AddBlock
 				(
 					StyleSelector::GetTypeSelector<PopupButton>(),
@@ -690,6 +691,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						}
 					}
 				)
+				*/
 				.AddBlock
 				(
 					StyleTag::Accent,

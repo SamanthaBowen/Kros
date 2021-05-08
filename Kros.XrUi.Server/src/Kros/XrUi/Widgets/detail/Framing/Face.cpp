@@ -83,13 +83,11 @@ void Face::UpdateModel()
 	switch (mMode)
 	{
 		case Mode::Invisible:
-			//cout << "Invisible" << endl;
 			SetSpecifiedIsPresented(false);
             //mPlane->SetIsDoubleSided(false);
 			break;
 		case Mode::Solid:
-			//cout << GetOuterThickness().value() << "m" << endl;
-            //mPlane->SetIsDoubleSided(true);
+			//mPlane->SetIsDoubleSided(true);
 			UpdateParts();
 			//mInner->SetSpecifiedIsPresented(true);
 			mInner->SetSpecifiedIsPresented(false);

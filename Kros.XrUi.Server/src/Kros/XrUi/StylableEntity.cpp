@@ -67,16 +67,22 @@ optional<reference_wrapper<const Style>> StylableEntity::GetInheritedStyle() con
 		return sDefaultStyle;
 }
 
-void StylableEntity::InvalidateStyleKey()
+StyleKeyMask StylableEntity::GetCascadedStyleKeyMask() const
 {
-	const auto oldKey = exchange(mStyleKeyMasked, StyleKey(this));
+	StyleKeyMask cascadedKeyMask;
 
-	// Mask Style Key
 	for (const StylableEntity *stylesheetProvider = this; stylesheetProvider != nullptr; stylesheetProvider = stylesheetProvider->mPreviousStylesheetProvider)
 	{
 		if (const auto &stylesheet = stylesheetProvider->GetSpecifiedStylesheet())
-			mStyleKeyMasked &= stylesheet->mKeyMask;
+			cascadedKeyMask |= stylesheet->mKeyMask;
 	}
+
+	return cascadedKeyMask;
+}
+
+void StylableEntity::InvalidateStyleKey()
+{
+	const auto oldKey = exchange(mStyleKeyMasked, StyleKey(this) & GetCascadedStyleKeyMask());
 
 	if (mStyleKeyMasked != oldKey)
 	{
@@ -95,14 +101,7 @@ void StylableEntity::InvalidateStyleKey()
 
 void StylableEntity::InvalidateParentStyleKey()
 {
-	const auto oldKey = exchange(mStyleKeyMasked, StyleKey(this));
-
-	// Mask Style Key
-	for (const StylableEntity *stylesheetProvider = this; stylesheetProvider != nullptr; stylesheetProvider = stylesheetProvider->mPreviousStylesheetProvider)
-	{
-		if (const auto &stylesheet = stylesheetProvider->GetSpecifiedStylesheet())
-			mStyleKeyMasked &= stylesheet->mKeyMask;
-	}
+	const auto oldKey = exchange(mStyleKeyMasked, StyleKey(this) & GetCascadedStyleKeyMask());
 
 	auto cascaded = GetCascadedStyle();
 	auto inheritedStyle = GetInheritedStyle();
@@ -189,12 +188,5 @@ void StylableEntity::InvalidateInheritedStyle()
 
 void StylableEntity::UpdateStyleKey()
 {
-	mStyleKeyMasked = StyleKey(this);
-	
-	// Mask Style Key
-	for (const StylableEntity *stylesheetProvider = this; stylesheetProvider != nullptr; stylesheetProvider = stylesheetProvider->mPreviousStylesheetProvider)
-	{
-		if (const auto &stylesheet = stylesheetProvider->GetSpecifiedStylesheet())
-			mStyleKeyMasked &= stylesheet->mKeyMask;
-	}
+	mStyleKeyMasked = StyleKey(this) & GetCascadedStyleKeyMask();
 }

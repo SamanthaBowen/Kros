@@ -84,6 +84,7 @@ namespace Kros::XrUi
 
 			Styling::StyleBlock GetCascadedStyle() const;
 			std::optional<std::reference_wrapper<const Styling::Style>> GetInheritedStyle() const;
+			Styling::detail::StyleKeyMask GetCascadedStyleKeyMask() const;
 
 			virtual void InvalidateStyleKey() override final;
 			virtual void InvalidateParentStyleKey() override final;

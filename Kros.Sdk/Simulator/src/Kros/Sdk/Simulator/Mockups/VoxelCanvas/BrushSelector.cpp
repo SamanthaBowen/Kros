@@ -21,16 +21,16 @@ BrushSelector::BrushSelector(const vector<poly_any<Material>> &materials) :
 	mMaterials(materials),
 	mMaterialIndexSource(make_shared<StorageSource<size_t>>(0))
 {
-	mMaterialDisplay = make_unique<Section>();
+	mMaterialDisplay = make_unique<Section>("Material Display");
 	mMaterialDisplay->SetSpecifiedSize(7*cm, 1*cm, 1*cm);
 
-	mMaterialsContainer = make_unique<FlowContainer>();
-	mMaterialsContainer->AddWidgetUnowned(mMaterialDisplay);
+	mMaterialsContainer = make_unique<Grid2dContainer>();
+	//mMaterialsContainer->AddWidgetUnowned(mMaterialDisplay);
 
 	for (size_t i = 0; i < mMaterials.size() + 1; ++i)
 		AddMaterialButton(i);
 
-	//mInnerWidget->AddWidgetUnowned(mMaterialDisplay);
+	mInnerWidget->AddWidgetUnowned(mMaterialDisplay);
 	mInnerWidget->AddWidgetUnowned(mMaterialsContainer);
 
 	SetMaterial(0);
@@ -41,7 +41,7 @@ void BrushSelector::AddMaterialButton(size_t materialIndex)
 	auto materialButton =
 		make_unique<ToggleButton>
 		(
-			"Material Button",
+			"Material Button " + to_string(materialIndex),
 			make_shared<PropertySource<bool>>
 			(
 				[this, materialIndex]() { return mMaterialIndexSource->GetValue() == materialIndex; },
@@ -84,7 +84,7 @@ void BrushSelector::AddMaterialButton(size_t materialIndex)
 		materialButton->SetFaceWidget(move(demoSection));
 	}
 
-	mMaterialsContainer->AddWidget(move(materialButton));
+	mMaterialsContainer->AddWidget(move(materialButton), { materialIndex % 2, materialIndex / 2 });
 }
 
 void BrushSelector::SetMaterial(size_t materialIndex)
@@ -93,8 +93,19 @@ void BrushSelector::SetMaterial(size_t materialIndex)
 
 	mMaterialIndexSource->SetValue(materialIndex);
 
+	MaterialSpec material;
+
 	if (materialIndex == 0)
-		mMaterialDisplay->SetSpecifiedStyle(StyleBlock { ModelStyleSpec { MaterialSpec::Unspecified, SolidColorMaterial(Clear) } });
+		material = SolidColorMaterial(Clear);
 	else
-		mMaterialDisplay->SetSpecifiedStyle(StyleBlock { ModelStyleSpec { MaterialSpec::Unspecified, mMaterials[materialIndex - 1] } });
+		material = mMaterials[materialIndex - 1];
+
+	mMaterialDisplay->SetSpecifiedStyle
+	(
+		StyleBlock
+		{
+			LayoutStyleSpec { PhysicalSizeSpec { 7*cm, 1*cm, 1*cm } },
+			ModelStyleSpec { MaterialSpec::Unspecified, move(material) }
+		}
+	);
 }

@@ -9,6 +9,8 @@ project("Kros" CXX)
 
 option(KROS_WITH_OPENVR "Enable Valve's OpenVR/SteamVR API" ON)
 
+include("external/abseil-cpp.cmake")
+include("external/abseil-cpp-shared-bazel.cmake")
 include("external/boost.cmake")
 include("external/bullet3.cmake")
 include("external/freeimage.cmake")
@@ -17,6 +19,7 @@ include("external/icu4c.cmake")
 include("external/ogre.cmake")
 include("external/ois.cmake")
 include("external/opencv.cmake")
+include("external/mediapipe-solutions-cpp.cmake")
 
 # OpenVR Support
 if(KROS_WITH_OPENVR)

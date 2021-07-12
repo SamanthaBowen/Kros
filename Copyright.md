@@ -9,7 +9,7 @@ Some obvious exceptions include the following.
 
 ## External Software
 
-External software used by Kros in the `external` and `modified-external` folders, regardless of whether modifications by Kros developers were made, are not a part of Kros itself and are licensed under their respective licenses. You can find more information [here](external-licenses/index).
+External software used by Kros and patch files for such software in the `external` folder are not a part of Kros itself and are licensed under their respective licenses. You can find more information [here](external-licenses/index).
 
 ## Explicitly Licensed Files
 

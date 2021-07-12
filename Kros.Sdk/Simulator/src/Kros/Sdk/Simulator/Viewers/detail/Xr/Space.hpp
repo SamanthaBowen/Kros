@@ -24,7 +24,7 @@ namespace Xr
 			
 			Space &operator =(const Space &rhs) = delete;
 			Space &operator =(Space &&rhs);
-			constexpr Space &operator =(std::nullptr_t np);
+			Space &operator =(std::nullptr_t np);
 			
 			SpaceRelation Locate(XrSpace base, Time time, void *next, Result &result);
 			SpaceRelation Locate(XrSpace base, Time time, Result &result);
@@ -76,7 +76,7 @@ namespace Xr
 		return *this;
 	}
 	
-	inline constexpr Space &Space::operator =(std::nullptr_t np)
+	inline Space &Space::operator =(std::nullptr_t np)
 	{
 		mInternal = np;
 		return *this;

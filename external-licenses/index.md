@@ -2,6 +2,7 @@
 
 The license text of these pieces of software are included for compliance and courtesy.
 
+* Abseil (C++) <<https://abseil.io/>> ([Apache 2.0](AbseilCpp.txt))
 * Boost <<https://www.boost.org>> ([Boost Software License](Boost.txt))
 * Botan <<https://botan.randombit.net>> ([Simplified BSD License](Botan.txt)
 * Bullet Physics <<https://bulletphysics.org>/<https://pybullet.org>> ([zlib License](Bullet.txt))

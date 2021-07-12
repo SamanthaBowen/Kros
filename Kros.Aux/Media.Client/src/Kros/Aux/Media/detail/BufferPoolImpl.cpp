@@ -1,5 +1,7 @@
 #include "BufferPoolImpl.hpp"
 
+#include <mutex>
+
 using namespace std;
 using namespace Kros::Aux::Media::detail;
 

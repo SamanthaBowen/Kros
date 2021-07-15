@@ -8,6 +8,9 @@ set(CMAKE_SYSTEM_PROCESSOR x86_64)
 
 set_property(GLOBAL PROPERTY TARGET_SUPPORTS_SHARED_LIBS ON)
 
+# It's important to use a consistent language version since headers may use preprocessor to change the API.
+set(CMAKE_CXX_STANDARD 17)
+
 # Use Clang.
 set(CMAKE_C_COMPILER clang)
 set(CMAKE_C_COMPILER_TARGET ${triple})

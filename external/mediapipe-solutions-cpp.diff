@@ -1,0 +1,142 @@
+diff --git a/WORKSPACE b/WORKSPACE
+index 6d08494..61fc150 100644
+--- a/WORKSPACE
++++ b/WORKSPACE
+@@ -31,13 +31,18 @@ load("@bazel_skylib//lib:versions.bzl", "versions")
+ versions.check(minimum_bazel_version = "3.7.2")
+ 
+ # ABSL cpp library lts_2021_03_24.2
+-http_archive(
+-    name = "com_google_absl",
+-    urls = [
+-        "https://github.com/abseil/abseil-cpp/archive/20210324.2.tar.gz",
+-    ],
+-    strip_prefix = "abseil-cpp-20210324.2",
+-    sha256 = "59b862f50e710277f8ede96f083a5bb8d7c9595376146838b9580be90374ee1f"
++#http_archive(
++#    name = "com_google_absl",
++#    urls = [
++#        "https://github.com/abseil/abseil-cpp/archive/20210324.2.tar.gz",
++#    ],
++#    strip_prefix = "abseil-cpp-20210324.2",
++#    sha256 = "59b862f50e710277f8ede96f083a5bb8d7c9595376146838b9580be90374ee1f"
++#)
++
++local_repository(
++	name = "com_google_absl",
++	path = "../abseil-cpp-shared-bazel/install",
+ )
+ 
+ http_archive(
+@@ -249,6 +254,12 @@ http_archive(
+     url = "https://github.com/opencv/opencv/releases/download/3.2.0/opencv-3.2.0-ios-framework.zip",
+ )
+ 
++new_local_repository(
++    name = "kros_source_opencv",
++    build_file = "@//third_party:opencv_kros_source.BUILD",
++    path = "..",
++)
++
+ http_archive(
+     name = "stblib",
+     strip_prefix = "stb-b42009b3b9d4ca35bc703f5310eedc74f584be58",
+@@ -355,4 +366,5 @@ http_archive(
+     name = "com_google_mediapipe",
+     urls = ["https://github.com/google/mediapipe/archive/v0.8.5.tar.gz"],
+     strip_prefix = "mediapipe-0.8.5",
++    repo_mapping = {"@linux_opencv" : "@kros_source_opencv"},
+ )
+diff --git a/mediapipe-solutions/BUILD.bazel b/mediapipe-solutions/BUILD.bazel
+index 83f1aea..3adf96f 100644
+--- a/mediapipe-solutions/BUILD.bazel
++++ b/mediapipe-solutions/BUILD.bazel
+@@ -54,6 +54,17 @@ cc_library(
+ 	],
+ )
+ 
++cc_binary(
++	name = "shared_library",
++	srcs = [
++		"solution_base", "hands"
++	],
++	deps = [
++		"solution_base", "hands",
++	],
++	linkshared=True,
++)
++
+ cc_binary(
+ 	name = "hands-test",
+ 	srcs = ["hands/test.cc"],
+diff --git a/third_party/BUILD b/third_party/BUILD
+index 0da9be9..335935e 100644
+--- a/third_party/BUILD
++++ b/third_party/BUILD
+@@ -160,6 +160,7 @@ alias(
+         "@com_google_mediapipe//mediapipe:ios": "@ios_opencv//:opencv",
+         "@com_google_mediapipe//mediapipe:macos": "@macos_opencv//:opencv",
+         "@com_google_mediapipe//mediapipe:windows": "@windows_opencv//:opencv",
+-        "//conditions:default": "@linux_opencv//:opencv",
++        #"//conditions:default": "@linux_opencv//:opencv",
++        "//conditions:default": "@kros_source_opencv//:opencv",
+     }),
+ )
+diff --git a/third_party/opencv_kros_source.BUILD b/third_party/opencv_kros_source.BUILD
+new file mode 100644
+index 0000000..e87cac4
+--- /dev/null
++++ b/third_party/opencv_kros_source.BUILD
+@@ -0,0 +1,52 @@
++# Description:
++#   OpenCV libraries for video/image processing on Linux
++
++licenses(["notice"])  # BSD license
++
++exports_files(["LICENSE"])
++
++# The following build rule assumes that OpenCV is installed by
++# 'apt-get install libopencv-core-dev libopencv-highgui-dev \'
++# '                libopencv-calib3d-dev libopencv-features2d-dev \'
++# '                libopencv-imgproc-dev libopencv-video-dev'
++# on Debian buster/Ubuntu 18.04.
++# If you install OpenCV separately, please modify the build rule accordingly.
++cc_library(
++    name = "opencv",
++    srcs = glob(
++        [
++            "opencv/build/lib/libopencv_core.so",
++            "opencv/build/lib/libopencv_calib3d.so",
++            "opencv/build/lib/libopencv_features2d.so",
++            "opencv/build/lib/libopencv_highgui.so",
++            "opencv/build/lib/libopencv_imgcodecs.so",
++            "opencv/build/lib/libopencv_imgproc.so",
++            "opencv/build/lib/libopencv_video.so",
++            "opencv/build/lib/libopencv_videoio.so",
++        ],
++    ),
++    hdrs = glob([
++		"opencv/include/**/*.h",
++		"opencv/modules/core/include/**/*.h*",
++		"opencv/modules/highgui/include/**/*.h*",
++		"opencv/modules/imgcodecs/include/**/*.h*",
++		"opencv/modules/imgproc/include/**/*.h*",
++		"opencv/modules/video/include/**/*.h*",
++		"opencv/modules/videoio/include/**/*.h*",
++        "opencv/build/opencv2/**/*.h*",
++        "opencv_contrib/modules/optflow/include/**/*.h*",
++    ]),
++    includes = [
++        "opencv/include",
++        "opencv/modules/core/include",
++        "opencv/modules/highgui/include",
++        "opencv/modules/imgcodecs/include",
++        "opencv/modules/imgproc/include",
++        "opencv/modules/video/include",
++        "opencv/modules/videoio/include",
++        "opencv/build",
++        "opencv_contrib/modules/optflow/include",
++    ],
++    linkstatic = 1,
++    visibility = ["//visibility:public"],
++)

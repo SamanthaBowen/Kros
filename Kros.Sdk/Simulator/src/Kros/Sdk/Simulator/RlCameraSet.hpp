@@ -29,6 +29,7 @@ namespace Kros::Sdk::Simulator
 			static RlCameraSet FromStereo(std::string stereoDevicePath, OpticsConfigType opticsConfigType);
 
 			std::shared_ptr<Aux::Media::SourcePin> &&GetSource() &&;
+			Aux::Media::Video::Optics::FrameOpticalState &GetOptics() &;
 			Aux::Media::Video::Optics::FrameOpticalState &&GetOptics() &&;
 		private:
 			std::shared_ptr<Aux::Media::SourcePin> mSource;
@@ -40,6 +41,11 @@ namespace Kros::Sdk::Simulator
 	inline std::shared_ptr<Aux::Media::SourcePin> &&RlCameraSet::GetSource() &&
 	{
 		return std::move(mSource);
+	}
+
+	inline Aux::Media::Video::Optics::FrameOpticalState &RlCameraSet::GetOptics() &
+	{
+		return mOptics;
 	}
 
 	inline Aux::Media::Video::Optics::FrameOpticalState &&RlCameraSet::GetOptics() &&

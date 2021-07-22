@@ -46,12 +46,21 @@ SimulatorViewer::PrimaryCaretInfo::PrimaryCaretInfo(TextCaret *caret, boost::sig
 {
 }
 
-SimulatorViewer::SimulatorViewer(Earth *earth, optional<RlCameraSet> &&rlCameraSet) :
-	SimulatorViewer("Simulator Viewer", earth, move(rlCameraSet))
+SimulatorViewer::SimulatorViewer
+(
+	Earth *earth, optional<RlCameraSet> &&rlCameraSet,
+	function<unique_ptr<SkeletonController> (SimulatorViewer*)> skeletonControllerFactory
+) :
+	SimulatorViewer("Simulator Viewer", earth, move(rlCameraSet), move(skeletonControllerFactory))
 {
 }
 
-SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth, optional<RlCameraSet> &&rlCameraSet) :
+SimulatorViewer::SimulatorViewer
+(
+	const Utils::Text::utf8 &name,
+	Earth *earth, optional<RlCameraSet> &&rlCameraSet,
+	function<unique_ptr<SkeletonController> (SimulatorViewer*)> skeletonControllerFactory
+) :
 	Viewer(name),
 	mTextInputMethod
 	(
@@ -167,6 +176,9 @@ SimulatorViewer::SimulatorViewer(const Utils::Text::utf8 &name, Earth *earth, op
 	mVrLayerSlot = make_shared<WrapperLayer>();
 	AddLayer(mVrLayerSlot);
 	mVrActivityWindowStubContainer->SetSpecifiedIsPresented(false);
+
+	if (skeletonControllerFactory)
+		mSkeletonController = skeletonControllerFactory(this);
 }
 
 SimulatorViewer::~SimulatorViewer()
@@ -313,12 +325,6 @@ shared_ptr<Measurer> SimulatorViewer::GetGeolocationMeasurer()
 void SimulatorViewer::AddTextInputMethod(shared_ptr<InputMethod> inputMethod)
 {
 	mTextInputMethod->AddInputMethod(move(inputMethod));
-}
-
-unique_ptr<RemoteSkeletonController> SimulatorViewer::CreateSkeletonController(const RemoteSkeletonAuthority &remoteSkeletonAuthority)
-{
-	//return make_unique<LeapMotionV2>();
-	return make_unique<RemoteSkeletonController>(remoteSkeletonAuthority);
 }
 
 shared_ptr<Player> SimulatorViewer::GetPlayer()

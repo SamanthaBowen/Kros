@@ -16,6 +16,7 @@ int PixelImageEncodingInfo::GetOpencvMatType() const
 			break;
 
 		// Red, Green, Blue, and Alpha bytes
+		case PixelImageEncoding::B8G8R8A8:
 		case PixelImageEncoding::R8G8B8A8:
 		case PixelImageEncoding::A8R8G8B8:
 			return CV_8UC4;

@@ -15,6 +15,7 @@ namespace Kros::Aux::Media::Video
 		// TODO: More Packed RGB Formats
 
 		// RGBA Pixel Formats
+		B8G8R8A8,	//!< \brief 1 Pixel = 4 Bytes = B G R A
 		R8G8B8A8,	//!< \brief 1 Pixel = 4 Bytes = R G B A
 		A8R8G8B8,	//!< \brief 1 Pixel = 4 Bytes = A R G B
 		// TODO: BGRA32, ABGR32
@@ -22,6 +23,8 @@ namespace Kros::Aux::Media::Video
 		// YUV Macropixel Formats
 		UYVY,		//!< \brief 2 Pixels = 4 Bytes =  U Y0  V Y1
 		YUYV,		//!< \brief 2 Pixels = 4 Bytes = Y0  U Y1  V
+
+		// TODO: YCbCr Formats
 
 		// Compressed Formats
 		Jpeg,		//!< \brief JPEG

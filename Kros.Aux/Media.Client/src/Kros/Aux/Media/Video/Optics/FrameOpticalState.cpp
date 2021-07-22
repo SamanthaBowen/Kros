@@ -61,6 +61,8 @@ namespace
 
 	ViewOpticalState StereolabsViewOpticalState(const INIReader &configReader, StereoChannel channel, StereolabsResolutionId resolutionId)
 	{
+		constexpr auto mm = 0.001 * si::meters;
+
 		const auto resolution = GetResolution(resolutionId);
 
 		string cameraName;
@@ -90,6 +92,7 @@ namespace
 			(
 				vec<double, 2> { fx, fy },
 				vec<double, 2> { cx - 0.5, -cy + 0.5 },
+				2.8 * mm,									// Stereolabs ZED M focal length according to datasheet.
 				LensDistortion
 				(
 					LensRadialDistortion({ k1, k2, k3 }, {}),
@@ -169,6 +172,20 @@ enum_set<StereoChannel> FrameOpticalState::GetChannels() const
 }
 
 const OpticalView &FrameOpticalState::GetView(StereoChannel channel) const
+{
+	size_t i = 0;
+	for (const auto candidate : mChannels)
+	{
+		if (candidate == channel)
+			return mViews[i];
+
+		++i;
+	}
+
+	throw invalid_argument("No view for specified channel.");
+}
+
+OpticalView &FrameOpticalState::GetView(StereoChannel channel)
 {
 	size_t i = 0;
 	for (const auto candidate : mChannels)

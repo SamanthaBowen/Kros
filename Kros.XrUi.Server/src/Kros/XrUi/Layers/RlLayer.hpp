@@ -32,6 +32,8 @@ namespace Kros::XrUi::Layers
 			//! \brief Get the extrinsic and intrinsic properties of the cameras, without optical distortions.
 			const Aux::Media::Video::Optics::FrameOpticalState &GetCorrectedOptics() const;
 
+			std::shared_ptr<Aux::Media::SourcePin> CreateVideoPin();
+
 			//! \brief Open a copy of the camera set's video stream.
 			std::unique_ptr<Aux::Media::InStream> OpenVideo();
 

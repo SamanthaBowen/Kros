@@ -32,6 +32,36 @@ namespace Kros::Aux::Media::Video::Optics
 			(
 				boost::qvm::vec<double, 2> focalLengthBySensorSize,
 				boost::qvm::vec<double, 2> principalOffsetBySensorSize,
+				std::optional<boost::qvm::vec<Length, 2>> sensorSize
+			);
+
+			static ViewOpticalState GetRectilinearState
+			(
+				boost::qvm::vec<double, 2> focalLengthBySensorSize,
+				boost::qvm::vec<double, 2> principalOffsetBySensorSize,
+				Length focalLength
+			);
+
+			static ViewOpticalState GetRectilinearState
+			(
+				boost::qvm::vec<double, 2> focalLengthBySensorSize,
+				boost::qvm::vec<double, 2> principalOffsetBySensorSize,
+				std::optional<LensDistortion> lensDistortion
+			);
+
+			static ViewOpticalState GetRectilinearState
+			(
+				boost::qvm::vec<double, 2> focalLengthBySensorSize,
+				boost::qvm::vec<double, 2> principalOffsetBySensorSize,
+				std::optional<boost::qvm::vec<Length, 2>> sensorSize,
+				std::optional<LensDistortion> lensDistortion
+			);
+
+			static ViewOpticalState GetRectilinearState
+			(
+				boost::qvm::vec<double, 2> focalLengthBySensorSize,
+				boost::qvm::vec<double, 2> principalOffsetBySensorSize,
+				Length focalLength,
 				std::optional<LensDistortion> lensDistortion
 			);
 
@@ -41,7 +71,8 @@ namespace Kros::Aux::Media::Video::Optics
 			(
 				boost::qvm::vec<double, 2> focalLengthBySensorSize,
 				boost::qvm::vec<double, 2> principalOffsetBySensorSize,
-				Projection projection
+				Projection projection,
+				std::optional<boost::qvm::vec<Length, 2>> sensorSize
 			);
 
 			ViewOpticalState
@@ -49,10 +80,30 @@ namespace Kros::Aux::Media::Video::Optics
 				boost::qvm::vec<double, 2> focalLengthBySensorSize,
 				boost::qvm::vec<double, 2> principalOffsetBySensorSize,
 				Projection projection,
+				std::optional<boost::qvm::vec<Length, 2>> sensorSize,
+				std::optional<LensDistortion> lensDistortion
+			);
+
+			ViewOpticalState
+			(
+				boost::qvm::vec<double, 2> focalLengthBySensorSize,
+				boost::qvm::vec<double, 2> principalOffsetBySensorSize,
+				Projection projection,
+				Length focalLength,
 				std::optional<LensDistortion> lensDistortion
 			);
 
 			ViewOpticalState GetWithoutDistortion() const;
+
+			/*!
+				\brief Get a copy of this state with a set focal length. Focal length must not already be set.
+			*/
+			ViewOpticalState GetWithFocalLength(Length focalLength) const&;
+
+			/*!
+				\brief Get a copy of this state with a set focal length. Focal length must not already be set.
+			*/
+			ViewOpticalState GetWithFocalLength(Length focalLength) &&;
 
 			boost::qvm::vec<double, 2> GetFocalLengthsBySensorSize() const;
 			boost::qvm::vec<double, 2> GetPrincipalOffsetBySensorSize() const;
@@ -61,6 +112,7 @@ namespace Kros::Aux::Media::Video::Optics
 			const std::optional<LensDistortion> &GetLensDistortion() const;
 
 			std::optional<boost::qvm::vec<Length, 2>> GetSensorSize() const;
+			std::optional<Length> GetFocalLength() const;
 
 			/*!
 				\brief Get the ray from the camera to the space points projected at the given image coordinates.
@@ -69,6 +121,14 @@ namespace Kros::Aux::Media::Video::Optics
 				\return The projection ray.
 			*/
 			Utils::Geometry::Ray GetProjectionRay(boost::qvm::vec<double, 2> normalizedImageCoordinates) const;
+
+			/*!
+				\brief Get the space point projected at the given image coordinates and normalized depth.
+
+				\param normalizedImageCoordinates The image coordinates and depth normalized within the range of [-0.5, 0.5].
+				\return The projection point.
+			*/
+			boost::qvm::vec<Length, 3> GetProjectionPoint(boost::qvm::vec<double, 3> normalizedImageCoordinates) const;
 
 			/*!
 				\brief Get the projected image coordinates of the point in space.
@@ -80,23 +140,56 @@ namespace Kros::Aux::Media::Video::Optics
 				boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3> point
 			) const;
 		private:
-			std::optional<boost::qvm::vec<Length, 2>> mSensorSize;
 			boost::qvm::vec<double, 2> mFocalLengthsBySensorSize;
 			boost::qvm::vec<double, 2> mPrincipalOffsetBySensorSize;
 			Projection mProjection;
+
+			std::optional<boost::qvm::vec<Length, 2>> mSensorSize;
+
 			std::optional<LensDistortion> mLensDistortion;
 	};
 
 	inline ViewOpticalState ViewOpticalState::GetWithoutDistortion() const
 	{
-		// TODO: What if mSensorSize is filled?
+		return
+			ViewOpticalState
+			(
+				mFocalLengthsBySensorSize,
+				mPrincipalOffsetBySensorSize,
+				mProjection,
+				mSensorSize
+			);
+	}
+
+	inline ViewOpticalState ViewOpticalState::GetWithFocalLength(Length focalLength) const&
+	{
+		if (GetFocalLength())
+			throw std::logic_error("View Optical State already has a set focal length.");
 
 		return
 			ViewOpticalState
 			(
 				mFocalLengthsBySensorSize,
 				mPrincipalOffsetBySensorSize,
-				mProjection
+				mProjection,
+				focalLength,
+				mLensDistortion
+			);
+	}
+
+	inline ViewOpticalState ViewOpticalState::GetWithFocalLength(Length focalLength) &&
+	{
+		if (GetFocalLength())
+			throw std::logic_error("View Optical State already has a set focal length.");
+
+		return
+			ViewOpticalState
+			(
+				mFocalLengthsBySensorSize,
+				mPrincipalOffsetBySensorSize,
+				mProjection,
+				focalLength,
+				std::move(mLensDistortion)
 			);
 	}
 

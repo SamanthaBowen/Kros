@@ -91,9 +91,13 @@ DesktopViewer::DesktopViewer
 	OIS::InputManager* inputManager,
 	Earth *earth,
 	optional<RlCameraSet> &&rlCameraSet,
-	const optional<Controllers::RemoteSkeletonAuthority> &remoteSkeletonAuthority
+	function<unique_ptr<SkeletonController> (SimulatorViewer*)> skeletonControllerFactory
 ) :
-	SimulatorViewer("Desktop Simulator Viewer", earth, move(rlCameraSet)),
+	SimulatorViewer
+	(
+		"Desktop Simulator Viewer", earth, move(rlCameraSet),
+		move(skeletonControllerFactory)
+	),
 	// TODO: Remove all old-style mArCamera* stuff.
 	//mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
 	mWindow(window),
@@ -151,8 +155,8 @@ DesktopViewer::DesktopViewer
 
 	Ogre::Root::getSingleton().addFrameListener(this);
 
-	if (remoteSkeletonAuthority)
-		mSkeletonController = CreateSkeletonController(*remoteSkeletonAuthority);
+	//if (remoteSkeletonAuthority)
+	//	mSkeletonController = CreateSkeletonController(*remoteSkeletonAuthority);
 
 	if (mSkeletonController)
 	{

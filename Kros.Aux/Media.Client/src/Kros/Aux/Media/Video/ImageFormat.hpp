@@ -56,7 +56,9 @@ namespace Kros::Aux::Media::Video
 			bool operator ==(const ImageFormat &rhs) const;
 			size_t hash_code() const;
 
-			const boost::qvm::vec<uint32_t, 2> &GetResolution() const;
+			boost::qvm::vec<uint32_t, 2> GetResolution() const;
+			uint32_t GetWidth() const;
+			uint32_t GetHeight() const;
 			size_t GetPixelCount() const;
 			// TODO: size_t GetMipmapCount() const; Mipmap count will be 1 in virtually all 3D-rendering contexts.
 			ImageEncoding GetEncoding() const;
@@ -119,9 +121,19 @@ namespace Kros::Aux::Media::Video
 			);
 	}
 
-	inline const boost::qvm::vec<uint32_t, 2> &ImageFormat::GetResolution() const
+	inline boost::qvm::vec<uint32_t, 2> ImageFormat::GetResolution() const
 	{
 		return mResolution;
+	}
+
+	inline uint32_t ImageFormat::GetWidth() const
+	{
+		return X(mResolution);
+	}
+
+	inline uint32_t ImageFormat::GetHeight() const
+	{
+		return Y(mResolution);
 	}
 
 	inline size_t ImageFormat::GetPixelCount() const

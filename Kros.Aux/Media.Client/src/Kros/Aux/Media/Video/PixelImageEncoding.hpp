@@ -11,6 +11,7 @@ namespace Kros::Aux::Media::Video
 	{
 		B8G8R8		= std::underlying_type_t<MacropixelImageEncoding>(MacropixelImageEncoding::B8G8R8),
 		R8G8B8		= std::underlying_type_t<MacropixelImageEncoding>(MacropixelImageEncoding::R8G8B8),
+		B8G8R8A8	= std::underlying_type_t<MacropixelImageEncoding>(MacropixelImageEncoding::B8G8R8A8),
 		R8G8B8A8	= std::underlying_type_t<MacropixelImageEncoding>(MacropixelImageEncoding::R8G8B8A8),
 		A8R8G8B8	= std::underlying_type_t<MacropixelImageEncoding>(MacropixelImageEncoding::A8R8G8B8),
 	};
@@ -40,6 +41,7 @@ namespace Kros::Aux::Media::Video
 		{
 			case ImageEncoding::B8G8R8:
 			case ImageEncoding::R8G8B8:
+			case ImageEncoding::B8G8R8A8:
 			case ImageEncoding::R8G8B8A8:
 			case ImageEncoding::A8R8G8B8:
 				return PixelImageEncodingInfo(PixelImageEncoding(encoding));
@@ -66,6 +68,7 @@ namespace Kros::Aux::Media::Video
 				break;
 
 			// Red, Green, Blue, and Alpha bytes
+			case PixelImageEncoding::B8G8R8A8:
 			case PixelImageEncoding::R8G8B8A8:
 			case PixelImageEncoding::A8R8G8B8:
 				mPixelSize = 4;

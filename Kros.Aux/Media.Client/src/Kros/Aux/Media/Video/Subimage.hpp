@@ -13,11 +13,15 @@ namespace Kros::Aux::Media::Video
 	class Subimage
 	{
 		public:
+			Subimage(Image &wholeImage);
+			Subimage(Image &&wholeImage);
 			constexpr Subimage(Image &wholeImage, const Utils::slice &pixelsSlice);
 			
 			constexpr Image &GetWholeImage() const;
 			constexpr const Utils::slice &GetPixelsSlice() const;
 			constexpr Utils::slice GetPlaneDataSlice(size_t planeIndex) const;
+
+			constexpr bool GetIsWholeImage() const;
 		private:
 			Image *mImageWhole;
 			Utils::slice mSlice;
@@ -28,11 +32,14 @@ namespace Kros::Aux::Media::Video
 	{
 		public:
 			constexpr ConstSubimage(const Subimage &other);
+			ConstSubimage(const Image &wholeImage);
 			constexpr ConstSubimage(const Image &wholeImage, const Utils::slice &pixelsSlice);
 
 			constexpr const Image &GetWholeImage() const;
 			constexpr const Utils::slice &GetPixelsSlice() const;
 			constexpr Utils::slice GetPlaneDataSlice(size_t planeIndex) const;
+
+			constexpr bool GetIsWholeImage() const;
 		private:
 			const Image *mImageWhole;
 			Utils::slice mSlice;
@@ -46,6 +53,29 @@ namespace Kros::Aux::Media::Video
 	inline constexpr ConstSubimage MakeSubimage(const Image &wholeImage, const Utils::slice &pixelsSlice)
 	{
 		return ConstSubimage(wholeImage, pixelsSlice);
+	}
+
+	inline Subimage::Subimage(Image &wholeImage) :
+		Subimage
+		(
+			wholeImage,
+			Utils::slice(0, wholeImage.GetFormat().GetPixelCount())
+		)
+	{
+	}
+
+	inline Subimage::Subimage(Image &&wholeImage) :
+		Subimage(wholeImage)
+	{
+	}
+
+	inline ConstSubimage::ConstSubimage(const Image &wholeImage) :
+		ConstSubimage
+		(
+			wholeImage,
+			Utils::slice(0, wholeImage.GetFormat().GetPixelCount())
+		)
+	{
 	}
 
 	inline constexpr Subimage::Subimage(Image &wholeImage, const Utils::slice &pixelsSlice) :
@@ -99,6 +129,18 @@ namespace Kros::Aux::Media::Video
 
 		const auto pixelDataSize = mImageWhole->GetFormat().GetPlane(planeIndex).PixelDataSize.value();
 		return mSlice * pixelDataSize;
+	}
+
+	inline constexpr bool Subimage::GetIsWholeImage() const
+	{
+		const auto wholeImageResolution = mImageWhole->GetFormat().GetResolution();
+		return mSlice == Utils::slice(0, X(wholeImageResolution)*Y(wholeImageResolution));
+	}
+
+	inline constexpr bool ConstSubimage::GetIsWholeImage() const
+	{
+		const auto wholeImageResolution = mImageWhole->GetFormat().GetResolution();
+		return mSlice == Utils::slice(0, X(wholeImageResolution)*Y(wholeImageResolution));
 	}
 }
 

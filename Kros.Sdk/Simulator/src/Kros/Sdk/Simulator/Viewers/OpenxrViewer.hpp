@@ -34,7 +34,7 @@ namespace Kros::Sdk::Simulator::Viewers
 				Ogre::RenderWindow *monoWindow,
 				XrUi::Geolocation::Earth *earth,
 				std::optional<RlCameraSet> &&rlCameraSet,
-				const std::optional<Controllers::RemoteSkeletonAuthority> &remoteSkeletonAuthority = std::nullopt
+				std::function<std::unique_ptr<Controllers::SkeletonController> (SimulatorViewer*)> skeletonControllerFactory
 			);
 			virtual ~OpenxrViewer() override;
 
@@ -55,7 +55,6 @@ namespace Kros::Sdk::Simulator::Viewers
 			// TODO: Remove old ArCameraSet-related code.
 			std::unique_ptr<ArCameraSet> mArCameraSet;
 
-			std::unique_ptr<Controllers::RemoteSkeletonController> mSkeletonController;
 			std::unique_ptr<detail::HandGestureController> mHandGestures;
 			boost::signals2::scoped_connection mHandLeftPalmMovedConnection;
 			boost::signals2::scoped_connection mHandRightPalmMovedConnection;

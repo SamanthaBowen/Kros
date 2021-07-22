@@ -1,6 +1,9 @@
 #include <iostream>
 #include <optional>
+#include <string>
 
+#include <absl/flags/flag.h>
+#include <absl/flags/declare.h>
 #include <boost/program_options.hpp>
 
 #include <Kros/Aux/Graphics/Colors/IccProfile.hpp>
@@ -21,6 +24,7 @@
 
 #include "Kros/Sdk/Simulator/RlCameraSet.hpp"
 #include "Kros/Sdk/Simulator/VirtualRoom.hpp"
+#include "Kros/Sdk/Simulator/Controllers/MediapipeHandsController.hpp"
 #include "Kros/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
 #include "Kros/Sdk/Simulator/Playgrounds/Playground.hpp"
 #include "Kros/Sdk/Simulator/Viewers/ArCamera.hpp"
@@ -277,8 +281,13 @@ namespace
 	}
 }
 
+// Messing with this flag is required to override MediaPipe's default graph file locations.
+ABSL_DECLARE_FLAG(std::string, resource_root_dir);
+
 int main(int argc, char **argv)
 {
+	absl::SetFlag(&FLAGS_resource_root_dir, "data");
+
 	bp::options_description argVarsDesc("Command Line Options");
 
 	argVarsDesc.add_options()
@@ -436,14 +445,42 @@ int main(int argc, char **argv)
 			if (arCameraSetInfo)
 				arCameraSet = make_unique<ArCameraSet>(make_unique<CameraSetInfo>(*arCameraSetInfo));
 
-			optional<RemoteSkeletonAuthority> remoteSkeletonAuthority;
+			function<unique_ptr<SkeletonController> (SimulatorViewer*)> skeletonControllerFactory;
 
 			if (skeletonType == "none")
 				;
+			else if (skeletonType == "mediapipe")
+			{
+				if (rlCameraSet)
+				{
+					skeletonControllerFactory =
+						[](SimulatorViewer *viewer)
+						{
+							return make_unique<MediapipeHandsController>(viewer->GetRlLayer());
+						};
+
+					// Since MediapipeHandsController requires absolute focal lengths, we need to set fallback values if needed.
+
+					auto &frameOptics = rlCameraSet->GetOptics();
+
+					for (const auto channel : frameOptics.GetChannels())
+					{
+						auto &view = frameOptics.GetView(channel);
+						
+						if (!view.GetIntrinsic().GetFocalLength())
+						{
+							const auto viewCenter = view.GetCenter();
+							auto viewOptics = view.GetIntrinsic().GetWithFocalLength(4*cm);
+							view = Video::Optics::OpticalView(viewCenter, move(viewOptics));
+						}
+					}
+				}
+			}
 			else if (skeletonType == "leap-v2")
 				throw logic_error("Not yet supported.");
 			else if (skeletonType == "remote")
 			{
+				optional<RemoteSkeletonAuthority> remoteSkeletonAuthority;
 				string remoteSkeletonHostV;
 				string remoteSkeletonPassphraseV;
 
@@ -468,6 +505,12 @@ int main(int argc, char **argv)
 					utf8_view(remoteSkeletonHostV),
 					utf8_view(remoteSkeletonPassphraseV)
 				);
+
+				skeletonControllerFactory =
+					[remoteSkeletonAuthority { move(*remoteSkeletonAuthority) }](SimulatorViewer *viewer)
+					{
+						return make_unique<RemoteSkeletonController>(remoteSkeletonAuthority);
+					};
 			}
 
 			if (viewerType == "desktop")
@@ -477,7 +520,7 @@ int main(int argc, char **argv)
 					(
 						session.GetWindow(), session.GetInputManager(), earth,
 						move(rlCameraSet),
-						remoteSkeletonAuthority
+						move(skeletonControllerFactory)
 					);
 				viewerDesktop->SetPosition(0*m, Human::Height::cFemale5p, 0*m);
 				viewer = viewerDesktop;
@@ -491,7 +534,7 @@ int main(int argc, char **argv)
 					(
 						session.GetWindow(), earth,
 						move(rlCameraSet),
-						remoteSkeletonAuthority
+						move(skeletonControllerFactory)
 					);
 
 				viewer->AddLayer(make_shared<UiLayer>(root, Video::PixelImageEncoding::R8G8B8A8));
@@ -506,7 +549,7 @@ int main(int argc, char **argv)
 						(
 							session.GetWindow(), earth,
 							move(arCameraSet),
-							remoteSkeletonAuthority
+							move(skeletonControllerFactory)
 						);
 				#else
 					throw invalid_argument("Kros not built with OpenVR support.");

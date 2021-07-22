@@ -135,6 +135,7 @@ ViewOpticalState ViewOpticalState::FromOpencvCalibrationFile(const path &filePat
 			(
 				vec<double, 2> { focalLengthBySensorSizeX, focalLengthBySensorSizeY },
 				vec<double, 2> { principalOffsetBySensorSizeX, principalOffsetBySensorSizeY },
+				// TODO: Pass fallback through FromOpencvCalibrationFile, or modify result of FromOpencvCalibrationFile?
 				LensDistortion
 				(
 					LensRadialDistortion(move(radialNumerator), move(radialDenominator)),
@@ -157,7 +158,40 @@ ViewOpticalState ViewOpticalState::GetRectilinearState
 		(
 			focalLengthBySensorSize,
 			principalOffsetBySensorSize,
-			Projection::Rectilinear
+			Projection::Rectilinear,
+			nullopt
+		);
+}
+
+ViewOpticalState ViewOpticalState::GetRectilinearState
+(
+	vec<double, 2> focalLengthBySensorSize,
+	vec<double, 2> principalOffsetBySensorSize,
+	optional<vec<Length, 2>> sensorSize
+)
+{
+	return
+		ViewOpticalState
+		(
+			focalLengthBySensorSize,
+			principalOffsetBySensorSize,
+			Projection::Rectilinear,
+			sensorSize
+		);
+}
+
+ViewOpticalState ViewOpticalState::GetRectilinearState
+(
+	vec<double, 2> focalLengthBySensorSize,
+	vec<double, 2> principalOffsetBySensorSize,
+	Length focalLength
+)
+{
+	return
+		GetRectilinearState
+		(
+			focalLengthBySensorSize, principalOffsetBySensorSize,
+			focalLength
 		);
 }
 
@@ -174,6 +208,43 @@ ViewOpticalState ViewOpticalState::GetRectilinearState
 			focalLengthBySensorSize,
 			principalOffsetBySensorSize,
 			Projection::Rectilinear,
+			nullopt,
+			move(lensDistortion)
+		);
+}
+
+ViewOpticalState ViewOpticalState::GetRectilinearState
+(
+	vec<double, 2> focalLengthBySensorSize,
+	vec<double, 2> principalOffsetBySensorSize,
+	optional<vec<Length, 2>> sensorSize,
+	optional<LensDistortion> lensDistortion
+)
+{
+	return
+		ViewOpticalState
+		(
+			focalLengthBySensorSize,
+			principalOffsetBySensorSize,
+			Projection::Rectilinear,
+			sensorSize,
+			move(lensDistortion)
+		);
+}
+
+ViewOpticalState ViewOpticalState::GetRectilinearState
+(
+	vec<double, 2> focalLengthBySensorSize,
+	vec<double, 2> principalOffsetBySensorSize,
+	Length focalLength,
+	optional<LensDistortion> lensDistortion
+)
+{
+	return
+		GetRectilinearState
+		(
+			focalLengthBySensorSize, principalOffsetBySensorSize,
+			focalLength,
 			move(lensDistortion)
 		);
 }
@@ -192,11 +263,13 @@ ViewOpticalState::ViewOpticalState
 (
 	vec<double, 2> focalLengthBySensorSize,
 	vec<double, 2> principalOffsetBySensorSize,
-	Projection projection
+	Projection projection,
+	optional<vec<Length, 2>> sensorSize
 ) :
 	mFocalLengthsBySensorSize(focalLengthBySensorSize),
 	mPrincipalOffsetBySensorSize(principalOffsetBySensorSize),
-	mProjection(projection)
+	mProjection(projection),
+	mSensorSize(sensorSize)
 {
 }
 
@@ -205,11 +278,29 @@ ViewOpticalState::ViewOpticalState
 	vec<double, 2> focalLengthBySensorSize,
 	vec<double, 2> principalOffsetBySensorSize,
 	Projection projection,
+	optional<vec<Length, 2>> sensorSize,
 	optional<LensDistortion> lensDistortion
 ) :
 	mFocalLengthsBySensorSize(focalLengthBySensorSize),
 	mPrincipalOffsetBySensorSize(principalOffsetBySensorSize),
 	mProjection(projection),
+	mSensorSize(sensorSize),
+	mLensDistortion(move(lensDistortion))
+{
+}
+
+ViewOpticalState::ViewOpticalState
+(
+	vec<double, 2> focalLengthBySensorSize,
+	vec<double, 2> principalOffsetBySensorSize,
+	Projection projection,
+	Length focalLength,
+	optional<LensDistortion> lensDistortion
+) :
+	mFocalLengthsBySensorSize(focalLengthBySensorSize),
+	mPrincipalOffsetBySensorSize(principalOffsetBySensorSize),
+	mProjection(projection),
+	mSensorSize(boost::qvm::vec<Length, 2> { focalLength / X(mFocalLengthsBySensorSize), focalLength / Y(mFocalLengthsBySensorSize) }),
 	mLensDistortion(move(lensDistortion))
 {
 }
@@ -264,6 +355,20 @@ Fov ViewOpticalState::GetFov() const
 	throw logic_error("Invalid projection.");
 }
 
+optional<ViewOpticalState::Length> ViewOpticalState::GetFocalLength() const
+{
+	if (mSensorSize)
+	{
+		return
+		(
+			X(*mSensorSize) * X(mFocalLengthsBySensorSize) +
+			Y(*mSensorSize) * Y(mFocalLengthsBySensorSize)
+		) / 2;
+	}
+	else
+		return nullopt;
+}
+
 Ray ViewOpticalState::GetProjectionRay(vec<double, 2> normalizedImageCoordinates) const
 {
 	if (GetLensDistortion())
@@ -292,6 +397,35 @@ Ray ViewOpticalState::GetProjectionRay(vec<double, 2> normalizedImageCoordinates
 		case Projection::Orthographic:
 			// TODO: Is ray direction always (0, 0, -1) for Orthographic?
 			throw logic_error("Internal Kros Error: Projection not yet supported.");
+			break;
+	}
+
+	throw logic_error("Invalid projection.");
+}
+
+vec<ViewOpticalState::Length, 3> ViewOpticalState::GetProjectionPoint(vec<double, 3> normalizedImageCoordinates) const
+{
+	if (GetLensDistortion())
+		throw logic_error("Internal Kros Error: Lens distortion correction not yet supported.");
+
+	switch (GetProjection())
+	{
+		case Projection::Rectilinear:
+		{
+			// r = f * tan(θ)
+			// θ = atan(r/f)
+			vec<double, 4> transformedNormalizedPoint4d = inverse(GetFov().GetIntrinsicCameraMatrix()) * XYZ1(normalizedImageCoordinates);
+			vec<double, 3> transformedNormalizedPoint = XYZ(transformedNormalizedPoint4d);
+			return
+				transformedNormalizedPoint * GetFocalLength().value();
+		}
+			break;
+		case Projection::Equidistance:
+		case Projection::Stereographic:
+		case Projection::Equisolid:
+		case Projection::Orthographic:
+			// TODO: Implement.
+			throw logic_error("Internal Kros Error: Given projection not yet supported.");
 			break;
 	}
 

@@ -23,8 +23,6 @@ namespace Kros::Utils
 		};
 	}
 
-	// TODO: Allow empty constructor (either as default constructor or nullptr arg).
-
 	template <typename T>
 	class poly_any;
 

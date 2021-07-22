@@ -46,6 +46,8 @@ namespace Kros::Aux::Media::Video
 			case ImageEncoding::Mjpeg:
 				return Fourcc::MJPG;
 
+			case ImageEncoding::B8G8R8A8:
+				throw std::logic_error("FourCC code for B8 G8 R8 A8 not known or supported.");
 			// TODO: "RGBA"/"AB24"?
 			case ImageEncoding::R8G8B8A8:
 				throw std::logic_error("FourCC code for R8 G8 B8 A8 not known or supported.");

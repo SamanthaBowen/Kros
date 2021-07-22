@@ -55,7 +55,7 @@ namespace Kros::Sdk::Simulator::Viewers
 				Ogre::RenderWindow *monoWindow,
 				XrUi::Geolocation::Earth *earth,
 				std::unique_ptr<ArCameraSet> arCameraSet,
-				const std::optional<Controllers::RemoteSkeletonAuthority> &remoteSkeletonAuthority = std::nullopt
+				std::function<std::unique_ptr<Controllers::SkeletonController> (SimulatorViewer*)> skeletonControllerFactory
 			);
 			virtual ~OpenvrViewer() override;
 
@@ -67,7 +67,6 @@ namespace Kros::Sdk::Simulator::Viewers
 		private:
 			std::unique_ptr<ArCameraSet> mArCameraSet;
 
-			std::unique_ptr<Controllers::RemoteSkeletonController> mSkeletonController;
 			std::unique_ptr<detail::HandGestureController> mHandGestures;
 
 			vr::IVRSystem *mOpenvrSystem;

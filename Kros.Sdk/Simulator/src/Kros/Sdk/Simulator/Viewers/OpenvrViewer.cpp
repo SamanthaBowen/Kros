@@ -50,6 +50,7 @@ using namespace Kros::XrUi::Widgets;
 using namespace Kros::XrUi::Widgets::Features;
 
 using namespace Kros::Sdk::Simulator;
+using namespace Kros::Sdk::Simulator::Controllers;
 using namespace Kros::Sdk::Simulator::Viewers;
 using namespace Kros::Sdk::Simulator::Viewers::detail;
 using namespace Kros::Sdk::Simulator::Viewers::Openvr;
@@ -115,10 +116,14 @@ OpenvrViewer::OpenvrViewer
 	Ogre::RenderWindow *monoWindow,
 	Earth *earth,
 	unique_ptr<ArCameraSet> arCameraSet,
-	const optional<Controllers::RemoteSkeletonAuthority> &remoteSkeletonAuthority
+	function<unique_ptr<SkeletonController> (SimulatorViewer*)> skeletonControllerFactory
 ) :
 	// TODO: Switch OpenVR Viewer to layer-based rendering and remove mArCamera* stuff.
-	SimulatorViewer("Openvr Simulator Viewer", earth, nullopt),
+	SimulatorViewer
+	(
+		"Openvr Simulator Viewer", earth, nullopt,
+		move(skeletonControllerFactory)
+	),
 	mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
 	mOpenvrTextureLeft(new vr::Texture_t()),
 	mOpenvrTextureRight(new vr::Texture_t()),
@@ -170,8 +175,8 @@ OpenvrViewer::OpenvrViewer
 
 	InitializeOgre();
 
-	if (remoteSkeletonAuthority)
-		mSkeletonController = CreateSkeletonController(*remoteSkeletonAuthority);
+	//if (remoteSkeletonAuthority)
+	//	mSkeletonController = CreateSkeletonController(*remoteSkeletonAuthority);
 
 	if (mSkeletonController)
 	{

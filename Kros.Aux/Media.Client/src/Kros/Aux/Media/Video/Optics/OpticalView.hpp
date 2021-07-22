@@ -2,6 +2,8 @@
 #define Kros_Aux_Media_Video_Optics_OpticalView_hpp
 
 #include <boost/qvm/quat.hpp>
+#include <boost/qvm/vec_operations.hpp>
+
 #include <Kros/Utils/Geometry/Pose.hpp>
 #include <Kros/Utils/Geometry/Ray.hpp>
 
@@ -13,6 +15,8 @@ namespace Kros::Aux::Media::Video::Optics
 	class OpticalView
 	{
 		public:
+			using Length = boost::units::quantity<boost::units::si::length>;
+
 			OpticalView(ViewOpticalState intrinsic);
 			OpticalView(const Utils::Geometry::Pose &center, ViewOpticalState intrinsic);
 
@@ -26,6 +30,14 @@ namespace Kros::Aux::Media::Video::Optics
 				\return The projection ray.
 			*/
 			Utils::Geometry::Ray GetProjectionRay(boost::qvm::vec<double, 2> normalizedImageCoordinates) const;
+
+			/*!
+				\brief Get the space point projected at the given image coordinates and normalized depth.
+
+				\param normalizedImageCoordinates The right-hand image coordinates and depth normalized within the range of [-0.5, 0.5].
+				\return The projection point.
+			*/
+			boost::qvm::vec<Length, 3> GetProjectionPoint(boost::qvm::vec<double, 3> normalizedImageCoordinates) const;
 
 			/*!
 				\brief Get the ray from the camera to the space points projected at the given image coordinates.
@@ -75,6 +87,11 @@ namespace Kros::Aux::Media::Video::Optics
 	inline Utils::Geometry::Ray OpticalView::GetProjectionRay(boost::qvm::vec<double, 2> normalizedImageCoordinates) const
 	{
 		return GetIntrinsic().GetProjectionRay(normalizedImageCoordinates).Transformed(GetCenter());
+	}
+
+	inline boost::qvm::vec<OpticalView::Length, 3> OpticalView::GetProjectionPoint(boost::qvm::vec<double, 3> normalizedImageCoordinates) const
+	{
+		return GetIntrinsic().GetProjectionPoint(normalizedImageCoordinates) + GetCenter().Position;
 	}
 
 	inline Utils::Geometry::Ray OpticalView::GetProjectionRay(double normalizedImageX, double normalizedImageY) const

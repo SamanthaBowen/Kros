@@ -11,6 +11,7 @@ namespace Kros::Sdk::Simulator::Controllers
 	{
 		public:
 			SkeletonController();
+			virtual ~SkeletonController() = default;
 
 			void SetOrigin(XrUi::Geometry::Space space);
 			virtual void Update() = 0;

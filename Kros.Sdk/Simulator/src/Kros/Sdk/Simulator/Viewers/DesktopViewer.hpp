@@ -70,7 +70,7 @@ namespace Kros::Sdk::Simulator::Viewers
 				OIS::InputManager* inputManager,
 				XrUi::Geolocation::Earth *earth,
 				std::optional<RlCameraSet> &&rlCameraSet,
-				const std::optional<Controllers::RemoteSkeletonAuthority> &remoteSkeletonAuthority = std::nullopt
+				std::function<std::unique_ptr<Controllers::SkeletonController> (SimulatorViewer*)> skeletonControllerFactory
 			);
 			virtual ~DesktopViewer() override;
 
@@ -116,8 +116,6 @@ namespace Kros::Sdk::Simulator::Viewers
 			std::shared_ptr<XrUi::Gestures::AbsoluteGrab> mXrGestureGrabSecondary;
 			std::shared_ptr<XrUi::Gestures::AbsolutePush> mXrGesturePush;
 
-			//std::unique_ptr<Controllers::LeapMotionV2> mSkeletonController;
-			std::unique_ptr<Controllers::RemoteSkeletonController> mSkeletonController;
 			std::unique_ptr<detail::HandGestureController> mHandGestures;
 
 			std::shared_ptr<XrUi::TextCaret> mXrCaret;

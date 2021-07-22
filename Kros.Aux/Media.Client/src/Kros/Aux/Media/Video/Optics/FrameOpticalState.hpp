@@ -27,6 +27,7 @@ namespace Kros::Aux::Media::Video::Optics
 
 			Utils::enum_set<StereoChannel> GetChannels() const;
 			const OpticalView &GetView(StereoChannel channel) const;
+			OpticalView &GetView(StereoChannel channel);
 		private:
 			Utils::enum_set<StereoChannel> mChannels;
 			std::vector<OpticalView> mViews;

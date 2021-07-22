@@ -24,6 +24,9 @@ namespace Kros::XrUi::detail
 			//case Ogre::PixelFormat::PF_B8G8R8:
 			case Ogre::PixelFormat::PF_BYTE_BGR:
 				return Aux::Media::Video::PixelImageEncoding::B8G8R8;
+			//case Ogre::PixelFormat::PF_B8G8R8A8:
+			case Ogre::PixelFormat::PF_BYTE_BGRA:
+				return Aux::Media::Video::PixelImageEncoding::B8G8R8A8;
 			//case Ogre::PixelFormat::PF_R8G8B8A8:
 			case Ogre::PixelFormat::PF_BYTE_RGBA:
 				return Aux::Media::Video::PixelImageEncoding::R8G8B8A8;
@@ -49,6 +52,9 @@ namespace Kros::XrUi::detail
 			case Aux::Media::Video::PixelImageEncoding::B8G8R8:
 				//return Ogre::PixelFormat::PF_B8G8R8;
 				return Ogre::PixelFormat::PF_BYTE_BGR;
+			case Aux::Media::Video::PixelImageEncoding::B8G8R8A8:
+				//return Ogre::PixelFormat::PF_B8G8R8A8;
+				return Ogre::PixelFormat::PF_BYTE_BGRA;
 			case Aux::Media::Video::PixelImageEncoding::R8G8B8A8:
 				//return Ogre::PixelFormat::PF_R8G8B8A8;
 				return Ogre::PixelFormat::PF_BYTE_RGBA;

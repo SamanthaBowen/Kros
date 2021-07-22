@@ -10,13 +10,12 @@
 
 namespace Kros::Aux::Media::Video::Codecs
 {
-	//! SimpleConverter to B8G8R8 using OpenCV.
+	//! SimpleConverter between image encodings using OpenCV.
 	class OpencvCodec final :
 		public SimpleConverter<Frame, Frame>
 	{
 		public:
-			// TODO: Constructor that accepts destination ImageEncoding (defaults to BGR though)?
-
+			OpencvCodec(ImageEncoding outputEncoding = ImageEncoding::B8G8R8);
 			virtual ~OpencvCodec() = default;
 
 			virtual Utils::poly_flyweight<StreamFormat> GetConvertedFormat
@@ -32,6 +31,7 @@ namespace Kros::Aux::Media::Video::Codecs
 			virtual void Convert(Frame &&in, Frame &out) override final;
 		private:
 			BufferPool mBufferPool;
+			ImageEncoding mOutputEncoding;
 
 			void Convert(Image &&in, Image &out, int ocvConversionCode);
 			void ConvertMjpeg(Image &&in, Image &out);

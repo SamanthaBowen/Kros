@@ -171,9 +171,14 @@ const FrameOpticalState &RlLayer::GetCorrectedOptics() const
 	return mOpticsCorrected;
 }
 
+shared_ptr<Media::SourcePin> RlLayer::CreateVideoPin()
+{
+	return mVideoTee.CreateSourcePin();
+}
+
 unique_ptr<Media::InStream> RlLayer::OpenVideo()
 {
-	return make_shared<Media::Filters::Queue>(2)->Open(mVideoTee.CreateSourcePin());
+	return make_shared<Media::Filters::Queue>(2)->Open(CreateVideoPin());
 }
 
 Length RlLayer::GetApproximateDepth() const

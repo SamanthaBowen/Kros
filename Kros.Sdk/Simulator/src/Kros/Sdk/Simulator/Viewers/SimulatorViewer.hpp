@@ -51,8 +51,17 @@ namespace Kros::Sdk::Simulator::Viewers
 			using Frequency = boost::units::quantity<boost::units::si::frequency>;
 			using Duration = boost::units::quantity<boost::units::si::time>;
 
-			SimulatorViewer(XrUi::Geolocation::Earth *earth, std::optional<RlCameraSet> &&rlCameraSet);
-			SimulatorViewer(const Utils::Text::utf8 &name, XrUi::Geolocation::Earth *earth, std::optional<RlCameraSet> &&rlCameraSet);
+			SimulatorViewer
+			(
+				XrUi::Geolocation::Earth *earth, std::optional<RlCameraSet> &&rlCameraSet,
+				std::function<std::unique_ptr<Controllers::SkeletonController> (SimulatorViewer*)> skeletonControllerFactory
+			);
+
+			SimulatorViewer
+			(
+				const Utils::Text::utf8 &name, XrUi::Geolocation::Earth *earth, std::optional<RlCameraSet> &&rlCameraSet,
+				std::function<std::unique_ptr<Controllers::SkeletonController> (SimulatorViewer*)> skeletonControllerFactory
+			);
 
 			virtual ~SimulatorViewer();
 
@@ -88,16 +97,12 @@ namespace Kros::Sdk::Simulator::Viewers
 			template <typename Handler>
 			boost::signals2::connection AddPlayerChangedHandler(Handler &&handler);
 		protected:
-			static
-			std::unique_ptr<Controllers::RemoteSkeletonController>
-			CreateSkeletonController
-			(const Controllers::RemoteSkeletonAuthority &remoteSkeletonAuthority);
-
 			using XrUi::Entity::GetSceneNode;
 
 			std::shared_ptr<Aux::Geolocation::Measurer> mGeolocationMeasurer;
 			std::shared_ptr<XrUi::Input::OisKeyboard> mKeyboard;
 			std::shared_ptr<Aux::Input::MultiInputMethod> mTextInputMethod;
+			std::unique_ptr<Controllers::SkeletonController> mSkeletonController;
 
 			void UpdateRlTracking();
 

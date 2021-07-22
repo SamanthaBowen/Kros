@@ -63,6 +63,7 @@ using namespace Kros::XrUi::Layers;
 using namespace Kros::XrUi::Reference;
 
 using namespace Kros::Sdk::Simulator;
+using namespace Kros::Sdk::Simulator::Controllers;
 using namespace Kros::Sdk::Simulator::Mockups;
 using namespace Kros::Sdk::Simulator::Mockups::Orbiting;
 using namespace Kros::Sdk::Simulator::Viewers;
@@ -199,9 +200,13 @@ OpenxrViewer::OpenxrViewer
 	Ogre::RenderWindow *monoWindow,
 	Earth *earth,
 	optional<RlCameraSet> &&rlCameraSet,
-	const optional<Controllers::RemoteSkeletonAuthority> &remoteSkeletonAuthority
+	function<unique_ptr<SkeletonController> (SimulatorViewer*)> skeletonControllerFactory
 ) :
-	SimulatorViewer("OpenXR Simulator Viewer", earth, move(rlCameraSet)),
+	SimulatorViewer
+	(
+		"OpenXR Simulator Viewer", earth, move(rlCameraSet),
+		move(skeletonControllerFactory)
+	),
 	//mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
 	mImpl(make_unique<Impl>()),
 	mCompositor(make_unique<Compositor>()),
@@ -215,8 +220,8 @@ OpenxrViewer::OpenxrViewer
 	InitializeOpenxr(monoWindow);
 	InitializeOgre();
 	
-	if (remoteSkeletonAuthority)
-		mSkeletonController = CreateSkeletonController(*remoteSkeletonAuthority);
+	//if (remoteSkeletonAuthority)
+	//	mSkeletonController = CreateSkeletonController(*remoteSkeletonAuthority);
 
 	if (mSkeletonController)
 	{

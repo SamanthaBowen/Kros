@@ -48,27 +48,37 @@ index 6d08494..61fc150 100644
 +    repo_mapping = {"@linux_opencv" : "@kros_source_opencv"},
  )
 diff --git a/mediapipe-solutions/BUILD.bazel b/mediapipe-solutions/BUILD.bazel
-index 83f1aea..3adf96f 100644
+index 83f1aea..30a30ae 100644
 --- a/mediapipe-solutions/BUILD.bazel
 +++ b/mediapipe-solutions/BUILD.bazel
-@@ -54,6 +54,17 @@ cc_library(
+@@ -35,6 +35,8 @@ cc_library(
+ 		"@com_google_absl//absl/flags:flag",
+ 		"@com_google_absl//absl/types:span"
  	],
++	copts = ["-fPIC"],
++	alwayslink = True,
  )
  
+ cc_library(
+@@ -52,6 +54,18 @@ cc_library(
+ 		"@com_google_mediapipe//mediapipe/modules/palm_detection:palm_detection_cpu",
+ 		"@com_google_mediapipe//mediapipe/modules/hand_landmark:hand_landmark_tracking_cpu",
+ 	],
++	copts = ["-fPIC"],
++	alwayslink = True,
++)
++
 +cc_binary(
-+	name = "shared_library",
-+	srcs = [
-+		"solution_base", "hands"
-+	],
++	name = "mediapipe_solutions",
 +	deps = [
 +		"solution_base", "hands",
 +	],
-+	linkshared=True,
-+)
-+
++	copts = ["-fPIC"],
++	linkshared = True,
++	linkopts = ["-Wl,-soname,libmediapipe_solutions.so"],
+ )
+ 
  cc_binary(
- 	name = "hands-test",
- 	srcs = ["hands/test.cc"],
 diff --git a/third_party/BUILD b/third_party/BUILD
 index 0da9be9..335935e 100644
 --- a/third_party/BUILD

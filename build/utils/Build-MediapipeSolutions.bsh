@@ -1,0 +1,5 @@
+#!/bin/bash
+
+CC=clang CXX=clang "/home/sam/Projects/bazel-4.1.0-dist/output/bazel" build -c opt --define MEDIAPIPE_DISABLE_GPU=1 "mediapipe-solutions:mediapipe_solutions"
+rm -r build
+cp -Lr bazel-bin -T build

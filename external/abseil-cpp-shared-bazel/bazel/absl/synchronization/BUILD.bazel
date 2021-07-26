@@ -1,0 +1,100 @@
+#
+# Copyright 2021 The Abseil Authors.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+	name = "graphcycles_internal",
+	srcs = [
+		"//:lib/libabsl_graphcycles_internal.so.0",
+		#"internal/graphcycles.cc",
+	],
+	hdrs = [
+		"internal/graphcycles.h",
+	],
+	visibility = ["//absl:__subpackages__"],
+	deps = [
+		"//absl/base",
+		"//absl/base:base_internal",
+		"//absl/base:config",
+		"//absl/base:core_headers",
+		"//absl/base:malloc_internal",
+		"//absl/base:raw_logging_internal",
+	],
+)
+
+cc_library(
+    name = "kernel_timeout_internal",
+    hdrs = ["internal/kernel_timeout.h"],
+    visibility = ["//absl/synchronization:__pkg__"],
+    deps = [
+        "//absl/base:core_headers",
+        "//absl/base:raw_logging_internal",
+        "//absl/time",
+    ],
+)
+
+cc_library(
+    name = "synchronization",
+    srcs = [
+		"//:lib/libabsl_synchronization.so.0",
+        #"barrier.cc",
+        #"blocking_counter.cc",
+        #"internal/create_thread_identity.cc",
+        #"internal/per_thread_sem.cc",
+        #"internal/waiter.cc",
+        #"mutex.cc",
+        #"notification.cc",
+    ],
+    hdrs = [
+        "barrier.h",
+        "blocking_counter.h",
+        "internal/create_thread_identity.h",
+        "internal/futex.h",
+        "internal/per_thread_sem.h",
+        "internal/waiter.h",
+        "mutex.h",
+        "notification.h",
+    ],
+    deps = [
+        ":graphcycles_internal",
+        ":kernel_timeout_internal",
+        "//absl/base",
+        "//absl/base:atomic_hook",
+        "//absl/base:base_internal",
+        "//absl/base:config",
+        "//absl/base:core_headers",
+        "//absl/base:dynamic_annotations",
+        "//absl/base:malloc_internal",
+        "//absl/base:raw_logging_internal",
+        "//absl/debugging:stacktrace",
+        "//absl/debugging:symbolize",
+        "//absl/time",
+    ],
+)
+
+cc_library(
+    name = "thread_pool",
+    testonly = 1,
+    hdrs = ["internal/thread_pool.h"],
+    visibility = [
+        "//absl:__subpackages__",
+    ],
+    deps = [
+        ":synchronization",
+        "//absl/base:core_headers",
+    ],
+)

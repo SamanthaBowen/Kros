@@ -1,0 +1,6 @@
+cc_library(
+	name = "utility",
+	visibility = ["//visibility:public"],
+	hdrs = ["utility.h"],
+	deps = ["//absl/base:base_internal"]
+)

@@ -1,0 +1,129 @@
+#
+# Copyright 2021 The Abseil Authors.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+	name = "any",
+	hdrs = ["any.h"],
+	deps = [
+		":bad_any_cast",
+		"//absl/base:config",
+		"//absl/base:core_headers",
+		"//absl/base:fast_type_id",
+		"//absl/meta:type_traits",
+		"//absl/utility",
+	],
+)
+
+cc_library(
+	name = "bad_any_cast",
+	srcs = ["//:lib/libabsl_bad_any_cast.so.0"],
+	hdrs = ["bad_any_cast.h"],
+	deps = [
+		":bad_any_cast_impl",
+		"//absl/base:config",
+	],
+)
+
+cc_library(
+	name = "bad_any_cast_impl",
+	srcs = [
+		"//:lib/libabsl_bad_any_cast_impl.so.0",
+		#"bad_any_cast.cc",
+		"bad_any_cast.h",
+	],
+	visibility = ["//visibility:private"],
+	deps = [
+		"//absl/base:config",
+		"//absl/base:raw_logging_internal",
+	],
+)
+
+cc_library(
+	name = "span",
+	srcs = [
+		"internal/span.h",
+	],
+	hdrs = [
+		"span.h",
+	],
+	deps = [
+		"//absl/algorithm",
+		"//absl/base:core_headers",
+		"//absl/base:throw_delegate",
+		"//absl/meta:type_traits",
+	],
+)
+
+cc_library(
+	name = "optional",
+	srcs = ["internal/optional.h"],
+	hdrs = ["optional.h"],
+	deps = [
+		":bad_optional_access",
+		"//absl/base:base_internal",
+		"//absl/base:config",
+		"//absl/base:core_headers",
+		"//absl/memory",
+		"//absl/meta:type_traits",
+		"//absl/utility",
+	],
+)
+
+cc_library(
+	name = "bad_optional_access",
+	srcs = ["//:lib/libabsl_bad_optional_access.so.0"],
+	#srcs = ["bad_optional_access.cc"],
+	hdrs = ["bad_optional_access.h"],
+	deps = [
+		"//absl/base:config",
+		"//absl/base:raw_logging_internal",
+	],
+)
+
+cc_library(
+	name = "bad_variant_access",
+	srcs = ["//:lib/libabsl_bad_variant_access.so.0"],
+	#srcs = ["bad_variant_access.cc"],
+	hdrs = ["bad_variant_access.h"],
+	deps = [
+		"//absl/base:config",
+		"//absl/base:raw_logging_internal",
+	],
+)
+
+cc_library(
+	name = "variant",
+	srcs = ["internal/variant.h"],
+	hdrs = ["variant.h"],
+	deps = [
+		":bad_variant_access",
+		"//absl/base:base_internal",
+		"//absl/base:config",
+		"//absl/base:core_headers",
+		"//absl/meta:type_traits",
+		"//absl/utility",
+	],
+)
+
+cc_library(
+	name = "compare",
+	hdrs = ["compare.h"],
+	deps = [
+		"//absl/base:core_headers",
+		"//absl/meta:type_traits",
+	],
+)

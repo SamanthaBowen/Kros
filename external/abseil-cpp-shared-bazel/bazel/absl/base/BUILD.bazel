@@ -1,0 +1,266 @@
+#
+# Copyright 2021 The Abseil Authors.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+	name = "atomic_hook",
+	hdrs = ["internal/atomic_hook.h"],
+	visibility = ["//absl:__subpackages__"],
+	deps = [
+		":config",
+		":core_headers",
+	],
+)
+
+cc_library(
+	name = "errno_saver",
+	hdrs = ["internal/errno_saver.h"],
+	visibility = ["//absl:__subpackages__"],
+	deps = [":config"],
+)
+
+cc_library(
+	name = "log_severity",
+	srcs = ["//:lib/libabsl_log_severity.so.0"],
+	#srcs = ["log_severity.cc"],
+	hdrs = ["log_severity.h"],
+	deps = [
+		":config",
+		":core_headers",
+	],
+)
+
+cc_library(
+	name = "raw_logging_internal",
+	srcs = ["//:lib/libabsl_raw_logging_internal.so.0"],
+	#srcs = ["internal/raw_logging.cc"],
+	hdrs = ["internal/raw_logging.h"],
+	visibility = ["//absl:__subpackages__"],
+	deps = [
+		":atomic_hook",
+		":config",
+		":core_headers",
+		":log_severity",
+	],
+)
+
+cc_library(
+	name = "spinlock_wait",
+	srcs = [
+		"//:lib/libabsl_spinlock_wait.so.0",
+		#"internal/spinlock_akaros.inc",
+		#"internal/spinlock_linux.inc",
+		#"internal/spinlock_posix.inc",
+		#"internal/spinlock_wait.cc",
+		#"internal/spinlock_win32.inc",
+	],
+	hdrs = ["internal/spinlock_wait.h"],
+	visibility = ["//absl/base:__pkg__"],
+	deps = [
+		":base_internal",
+		":core_headers",
+		":errno_saver",
+	],
+)
+
+cc_library(
+	name = "config",
+	hdrs = [
+		"config.h",
+		"options.h",
+		"policy_checks.h",
+	],
+)
+
+cc_library(
+	name = "dynamic_annotations",
+	srcs = [
+		"internal/dynamic_annotations.h",
+	],
+	hdrs = [
+		"dynamic_annotations.h",
+	],
+	deps = [
+		":config",
+		":core_headers",
+	],
+)
+
+cc_library(
+	name = "core_headers",
+	srcs = [
+		"internal/thread_annotations.h",
+	],
+	hdrs = [
+		"attributes.h",
+		"const_init.h",
+		"macros.h",
+		"optimization.h",
+		"port.h",
+		"thread_annotations.h",
+	],
+	deps = [
+		":config",
+	],
+)
+
+cc_library(
+	name = "malloc_internal",
+	srcs = [
+		"//:lib/libabsl_malloc_internal.so.0",
+		#"internal/low_level_alloc.cc",
+	],
+	hdrs = [
+		"internal/direct_mmap.h",
+		"internal/low_level_alloc.h",
+	],
+	visibility = ["//visibility:public"],
+	deps = [
+		":base",
+		":base_internal",
+		":config",
+		":core_headers",
+		":dynamic_annotations",
+		":raw_logging_internal",
+	],
+)
+
+cc_library(
+	name = "base_internal",
+	hdrs = [
+		"internal/hide_ptr.h",
+		"internal/identity.h",
+		"internal/inline_variable.h",
+		"internal/invoke.h",
+		"internal/scheduling_mode.h",
+	],
+	visibility = ["//absl:__subpackages__"],
+	deps = [
+		":config",
+		"//absl/meta:type_traits",
+	],
+)
+
+cc_library(
+	name = "base",
+	srcs = [
+		"//:lib/libabsl_base.so.0",
+		#"internal/cycleclock.cc",
+		#"internal/spinlock.cc",
+		#"internal/sysinfo.cc",
+		#"internal/thread_identity.cc",
+		#"internal/unscaledcycleclock.cc",
+	],
+	hdrs = [
+		"call_once.h",
+		"casts.h",
+		"internal/cycleclock.h",
+		"internal/low_level_scheduling.h",
+		"internal/per_thread_tls.h",
+		"internal/spinlock.h",
+		"internal/sysinfo.h",
+		"internal/thread_identity.h",
+		"internal/tsan_mutex_interface.h",
+		"internal/unscaledcycleclock.h",
+	],
+	deps = [
+		":atomic_hook",
+		":base_internal",
+		":config",
+		":core_headers",
+		":dynamic_annotations",
+		":log_severity",
+		":raw_logging_internal",
+		":spinlock_wait",
+		"//absl/meta:type_traits",
+	],
+)
+
+cc_library(
+	name = "throw_delegate",
+	srcs = ["//:lib/libabsl_throw_delegate.so.0"],
+	#srcs = ["internal/throw_delegate.cc"],
+	hdrs = ["internal/throw_delegate.h"],
+	visibility = ["//absl:__subpackages__"],
+	deps = [
+		":config",
+		":raw_logging_internal",
+	],
+)
+
+cc_library(
+	name = "pretty_function",
+	hdrs = ["internal/pretty_function.h"],
+	visibility = ["//absl:__subpackages__"],
+)
+
+cc_library(
+	name = "endian",
+	hdrs = [
+		"internal/endian.h",
+		"internal/unaligned_access.h",
+	],
+	deps = [
+		":base",
+		":config",
+		":core_headers",
+	],
+)
+
+cc_library(
+	name = "exponential_biased",
+	srcs = ["//:lib/libabsl_exponential_biased.so.0"],
+	#srcs = ["internal/exponential_biased.cc"],
+	hdrs = ["internal/exponential_biased.h"],
+	visibility = ["//absl:__subpackages__"],
+	deps = [
+		":config",
+		":core_headers",
+	],
+)
+
+cc_library(
+	name = "periodic_sampler",
+	srcs = ["//:lib/libabsl_periodic_sampler.so.0"],
+	#srcs = ["internal/periodic_sampler.cc"],
+	hdrs = ["internal/periodic_sampler.h"],
+	deps = [
+		":core_headers",
+		":exponential_biased",
+	],
+)
+
+cc_library(
+	name = "strerror",
+	#srcs = ["internal/strerror.cc"],
+	hdrs = ["internal/strerror.h"],
+	visibility = ["//absl:__subpackages__"],
+	deps = [
+		":config",
+		":core_headers",
+		":errno_saver",
+	],
+)
+
+cc_library(
+	name = "fast_type_id",
+	hdrs = ["internal/fast_type_id.h"],
+	visibility = ["//absl:__subpackages__"],
+	deps = [
+		":config",
+	],
+)

@@ -1,0 +1,1 @@
+exports_files(glob(["lib/*.so", "lib/*.so.*"]))

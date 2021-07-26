@@ -1,0 +1,6 @@
+cc_library(
+	name = "memory",
+	visibility = ["//visibility:public"],
+	hdrs = ["memory.h"],
+	deps = ["//absl/meta:type_traits"]
+)

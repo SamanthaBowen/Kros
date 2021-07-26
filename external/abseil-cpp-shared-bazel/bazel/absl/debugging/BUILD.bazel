@@ -1,0 +1,174 @@
+# Copyright 2021 The Abseil Authors.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+package(
+	default_visibility = ["//visibility:public"],
+)
+
+
+cc_library(
+	name = "stacktrace",
+	srcs = [
+		"//:lib/libabsl_stacktrace.so.0",
+		#"internal/stacktrace_aarch64-inl.inc",
+		#"internal/stacktrace_arm-inl.inc",
+		"internal/stacktrace_config.h",
+		#"internal/stacktrace_generic-inl.inc",
+		#"internal/stacktrace_powerpc-inl.inc",
+		#"internal/stacktrace_unimplemented-inl.inc",
+		#"internal/stacktrace_win32-inl.inc",
+		#"internal/stacktrace_x86-inl.inc",
+		#"stacktrace.cc",
+	],
+	hdrs = ["stacktrace.h"],
+	deps = [
+		":debugging_internal",
+		"//absl/base:config",
+		"//absl/base:core_headers",
+	],
+)
+
+cc_library(
+	name = "symbolize",
+	srcs = [
+		"//:lib/libabsl_symbolize.so.0",
+		#"symbolize.cc",
+		"symbolize_darwin.inc",
+		"symbolize_elf.inc",
+		"symbolize_unimplemented.inc",
+		"symbolize_win32.inc",
+	],
+	hdrs = [
+		"internal/symbolize.h",
+		"symbolize.h",
+	],
+	deps = [
+		":debugging_internal",
+		":demangle_internal",
+		"//absl/base",
+		"//absl/base:config",
+		"//absl/base:core_headers",
+		"//absl/base:dynamic_annotations",
+		"//absl/base:malloc_internal",
+		"//absl/base:raw_logging_internal",
+		"//absl/strings",
+	],
+)
+
+cc_library(
+	name = "examine_stack",
+	srcs = [
+		"//:lib/libabsl_examine_stack.so.0",
+		#"internal/examine_stack.cc",
+	],
+	hdrs = [
+		"internal/examine_stack.h",
+	],
+	visibility = ["//visibility:private"],
+	deps = [
+		":stacktrace",
+		":symbolize",
+		"//absl/base:config",
+		"//absl/base:core_headers",
+		"//absl/base:raw_logging_internal",
+	],
+)
+
+cc_library(
+	name = "failure_signal_handler",
+	srcs = ["//:lib/libabsl_failure_signal_handler.so.0"],
+	#srcs = ["failure_signal_handler.cc"],
+	hdrs = ["failure_signal_handler.h"],
+	deps = [
+		":examine_stack",
+		":stacktrace",
+		"//absl/base",
+		"//absl/base:config",
+		"//absl/base:core_headers",
+		"//absl/base:errno_saver",
+		"//absl/base:raw_logging_internal",
+	],
+)
+
+cc_library(
+	name = "debugging_internal",
+	srcs = [
+		"//:lib/libabsl_debugging_internal.so.0",
+		#"internal/address_is_readable.cc",
+		#"internal/elf_mem_image.cc",
+		#"internal/vdso_support.cc",
+	],
+	hdrs = [
+		"internal/address_is_readable.h",
+		"internal/elf_mem_image.h",
+		"internal/vdso_support.h",
+	],
+	deps = [
+		"//absl/base:config",
+		"//absl/base:core_headers",
+		"//absl/base:dynamic_annotations",
+		"//absl/base:errno_saver",
+		"//absl/base:raw_logging_internal",
+	],
+)
+
+cc_library(
+	name = "demangle_internal",
+	srcs = ["//:lib/libabsl_demangle_internal.so.0"],
+	#srcs = ["internal/demangle.cc"],
+	hdrs = ["internal/demangle.h"],
+	deps = [
+		"//absl/base",
+		"//absl/base:config",
+		"//absl/base:core_headers",
+	],
+)
+
+cc_test(
+	name = "demangle_test",
+	#srcs = ["internal/demangle_test.cc"],
+	deps = [
+		":demangle_internal",
+		":stack_consumption",
+		"//absl/base:config",
+		"//absl/base:core_headers",
+		"//absl/base:raw_logging_internal",
+		"//absl/memory",
+		"@com_google_googletest//:gtest_main",
+	],
+)
+
+cc_library(
+	name = "leak_check",
+	srcs = ["//:lib/libabsl_leak_check.so.0"],
+	#srcs = ["leak_check.cc"],
+	hdrs = ["leak_check.h"],
+	deps = [
+		"//absl/base:config",
+		"//absl/base:core_headers",
+	],
+)
+
+# Adding a dependency to leak_check_disable will disable
+# sanitizer leak checking (asan/lsan) in a test without
+# the need to mess around with build features.
+# TODO:
+#cc_library(
+#	name = "leak_check_disable",
+#	#srcs = ["leak_check_disable.cc"],
+#	linkopts = ABSL_DEFAULT_LINKOPTS,
+#	linkstatic = 1,
+#	deps = ["//absl/base:config"],
+#	alwayslink = 1,
+#)

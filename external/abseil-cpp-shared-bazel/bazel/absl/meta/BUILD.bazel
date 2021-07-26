@@ -1,0 +1,5 @@
+cc_import(
+	name = "type_traits",
+	visibility = ["//visibility:public"],
+	hdrs = ["type_traits.h"],
+)

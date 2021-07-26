@@ -1,0 +1,3 @@
+workspace(name = "abseil-cpp-shared")
+
+local_repository("absl_include", "include")

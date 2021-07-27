@@ -188,9 +188,10 @@ ViewOpticalState ViewOpticalState::GetRectilinearState
 )
 {
 	return
-		GetRectilinearState
+		ViewOpticalState
 		(
 			focalLengthBySensorSize, principalOffsetBySensorSize,
+			Projection::Rectilinear,
 			focalLength
 		);
 }
@@ -241,9 +242,10 @@ ViewOpticalState ViewOpticalState::GetRectilinearState
 )
 {
 	return
-		GetRectilinearState
+		ViewOpticalState
 		(
 			focalLengthBySensorSize, principalOffsetBySensorSize,
+			Projection::Rectilinear,
 			focalLength,
 			move(lensDistortion)
 		);
@@ -286,6 +288,20 @@ ViewOpticalState::ViewOpticalState
 	mProjection(projection),
 	mSensorSize(sensorSize),
 	mLensDistortion(move(lensDistortion))
+{
+}
+
+ViewOpticalState::ViewOpticalState
+(
+	vec<double, 2> focalLengthBySensorSize,
+	vec<double, 2> principalOffsetBySensorSize,
+	Projection projection,
+	Length focalLength
+) :
+	mFocalLengthsBySensorSize(focalLengthBySensorSize),
+	mPrincipalOffsetBySensorSize(principalOffsetBySensorSize),
+	mProjection(projection),
+	mSensorSize(boost::qvm::vec<Length, 2> { focalLength / X(mFocalLengthsBySensorSize), focalLength / Y(mFocalLengthsBySensorSize) })
 {
 }
 

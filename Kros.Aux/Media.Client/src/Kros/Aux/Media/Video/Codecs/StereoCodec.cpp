@@ -1,6 +1,7 @@
 #include "StereoCodec.hpp"
 
 #include "Kros/Aux/Media/Video/IntraframeFormat.hpp"
+#include "Kros/Aux/Media/Video/PixelImageEncoding.hpp"
 
 using namespace std;
 using namespace boost::qvm;

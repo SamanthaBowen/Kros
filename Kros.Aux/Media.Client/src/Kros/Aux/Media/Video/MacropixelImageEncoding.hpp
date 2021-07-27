@@ -30,8 +30,11 @@ namespace Kros::Aux::Media::Video
 			constexpr operator MacropixelImageEncoding() const;
 			constexpr operator ImageEncoding() const;
 
+			int GetOpencvMatType() const;
+
 			constexpr size_t GetMacropixelDataSize() const;
-			const boost::qvm::vec<size_t, 2> &GetMacropixelResolution() const;
+			boost::qvm::vec<size_t, 2> GetMacropixelResolution() const;
+			size_t GetMacropixelPixelCount() const;
 
 			//! \brief Get whether the resolution of the macropixel is exactly 1 pixel.
 			bool GetIsMacropixelPixel() const;
@@ -53,6 +56,7 @@ namespace Kros::Aux::Media::Video
 			case ImageEncoding::UYVY:
 			case ImageEncoding::YUYV:
 				return MacropixelImageEncodingInfo(MacropixelImageEncoding(encoding));
+				break;
 			case ImageEncoding::Jpeg:
 			case ImageEncoding::Mjpeg:
 				return std::nullopt;
@@ -76,6 +80,7 @@ namespace Kros::Aux::Media::Video
 			case MacropixelImageEncoding::A8R8G8B8:
 				mMacropixelSize = 4,
 				mMacropixelResolution = { 1, 1 };
+				break;
 
 			// 2x1 Macropixel Image Encodings
 			case MacropixelImageEncoding::UYVY:
@@ -101,16 +106,19 @@ namespace Kros::Aux::Media::Video
 		return mMacropixelSize;
 	}
 
-	inline const boost::qvm::vec<size_t, 2> &MacropixelImageEncodingInfo::GetMacropixelResolution() const
+	inline boost::qvm::vec<size_t, 2> MacropixelImageEncodingInfo::GetMacropixelResolution() const
 	{
 		return mMacropixelResolution;
+	}
+	
+	inline size_t MacropixelImageEncodingInfo::GetMacropixelPixelCount() const
+	{
+		return X(mMacropixelResolution) * Y(mMacropixelResolution);
 	}
 
 	inline bool MacropixelImageEncodingInfo::GetIsMacropixelPixel() const
 	{
-		return
-			X(mMacropixelResolution) == 1 and
-			Y(mMacropixelResolution) == 1;
+		return GetMacropixelPixelCount() == 1;
 	}
 }
 

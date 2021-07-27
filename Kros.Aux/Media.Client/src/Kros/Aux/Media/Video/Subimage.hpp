@@ -19,7 +19,7 @@ namespace Kros::Aux::Media::Video
 			
 			constexpr Image &GetWholeImage() const;
 			constexpr const Utils::slice &GetPixelsSlice() const;
-			constexpr Utils::slice GetPlaneDataSlice(size_t planeIndex) const;
+			Utils::slice GetPlaneDataSlice(size_t planeIndex) const;
 
 			constexpr bool GetIsWholeImage() const;
 		private:
@@ -37,7 +37,7 @@ namespace Kros::Aux::Media::Video
 
 			constexpr const Image &GetWholeImage() const;
 			constexpr const Utils::slice &GetPixelsSlice() const;
-			constexpr Utils::slice GetPlaneDataSlice(size_t planeIndex) const;
+			Utils::slice GetPlaneDataSlice(size_t planeIndex) const;
 
 			constexpr bool GetIsWholeImage() const;
 		private:
@@ -115,20 +115,40 @@ namespace Kros::Aux::Media::Video
 		return mSlice;
 	}
 
-	inline constexpr Utils::slice Subimage::GetPlaneDataSlice(size_t planeIndex) const
+	inline Utils::slice Subimage::GetPlaneDataSlice(size_t planeIndex) const
 	{
-		// TODO: Check slice divisibility to check support for macropixels.
+		const auto &planeFormat = mImageWhole->GetFormat().GetPlane(planeIndex);
+		const auto macropixelResolution = planeFormat.MacropixelResolution.value();
 
-		const auto pixelDataSize = mImageWhole->GetFormat().GetPlane(planeIndex).PixelDataSize.value();
-		return mSlice * pixelDataSize;
+		// TODO: Support macropixels more than 1-pixel tall.
+		if (Y(macropixelResolution) != 1)
+			throw std::logic_error("Internal Kros Error: Macropixels with height > 1 pixel not yet supported.");
+		
+		if (mSlice.is_divisible_by(X(macropixelResolution)))
+		{
+			const auto macropixelDataSize = planeFormat.MacropixelDataSize.value();
+			return mSlice * macropixelDataSize / X(macropixelResolution);
+		}
+		else
+			throw std::logic_error("Slice can not include partial macropixels.");
 	}
 
-	inline constexpr Utils::slice ConstSubimage::GetPlaneDataSlice(size_t planeIndex) const
+	inline Utils::slice ConstSubimage::GetPlaneDataSlice(size_t planeIndex) const
 	{
-		// TODO: Check slice divisibility to check support for macropixels.
+		const auto &planeFormat = mImageWhole->GetFormat().GetPlane(planeIndex);
+		const auto macropixelResolution = planeFormat.MacropixelResolution.value();
 
-		const auto pixelDataSize = mImageWhole->GetFormat().GetPlane(planeIndex).PixelDataSize.value();
-		return mSlice * pixelDataSize;
+		// TODO: Support macropixels more than 1-pixel tall.
+		if (Y(macropixelResolution) != 1)
+			throw std::logic_error("Internal Kros Error: Macropixels with height > 1 pixel not yet supported.");
+		
+		if (mSlice.is_divisible_by(X(macropixelResolution)))
+		{
+			const auto macropixelDataSize = planeFormat.MacropixelDataSize.value();
+			return mSlice * macropixelDataSize / X(macropixelResolution);
+		}
+		else
+			throw std::logic_error("Slice can not include partial macropixels.");
 	}
 
 	inline constexpr bool Subimage::GetIsWholeImage() const

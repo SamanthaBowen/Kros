@@ -7,6 +7,7 @@
 #include "Kros/Aux/Media/BufferPool.hpp"
 #include "Kros/Aux/Media/SimpleConverter.hpp"
 #include "Kros/Aux/Media/Video/Frame.hpp"
+#include "Kros/Aux/Media/Video/MacropixelImageEncoding.hpp"
 
 namespace Kros::Aux::Media::Video::Codecs
 {

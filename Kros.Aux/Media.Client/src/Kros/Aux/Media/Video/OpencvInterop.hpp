@@ -4,7 +4,7 @@
 #include <opencv2/core/mat.hpp>
 
 #include "Subimage.hpp"
-#include "PixelImageEncoding.hpp"
+#include "MacropixelImageEncoding.hpp"
 
 namespace Kros::Aux::Media::Video
 {
@@ -45,7 +45,7 @@ namespace Kros::Aux::Media::Video
 		auto bufferSliced = dataSlice(plane.Buffer.ToArrayProxy());
 		const auto &imageFormat = image.GetFormat();
 		const auto imageResolution = imageFormat.GetResolution();
-		const auto imageEncoding = PixelImageEncodingInfo::TryGet(imageFormat.GetEncoding()).value();
+		const auto imageEncoding = MacropixelImageEncodingInfo::TryGet(imageFormat.GetEncoding()).value();
 
 		const auto step = dataSlice.is_contiguous() ? cv::Mat::AUTO_STEP : dataSlice.segment() + dataSlice.stride();
 
@@ -60,7 +60,7 @@ namespace Kros::Aux::Media::Video
 		auto bufferSliced = dataSlice(plane.Buffer.ToArrayProxy());
 		const auto &imageFormat = image.GetFormat();
 		const auto imageResolution = imageFormat.GetResolution();
-		const auto imageEncoding = PixelImageEncodingInfo::TryGet(imageFormat.GetEncoding()).value();
+		const auto imageEncoding = MacropixelImageEncodingInfo::TryGet(imageFormat.GetEncoding()).value();
 
 		const auto step = dataSlice.is_contiguous() ? cv::Mat::AUTO_STEP : dataSlice.segment() + dataSlice.stride();
 

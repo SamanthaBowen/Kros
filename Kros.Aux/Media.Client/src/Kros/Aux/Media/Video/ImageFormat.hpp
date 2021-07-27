@@ -85,20 +85,6 @@ namespace Kros::Aux::Media::Video
 			std::hash<decltype(RowDataSize)>()(RowDataSize);
 	}
 
-	inline ImageFormat::ImageFormat
-	(
-		boost::qvm::vec<uint32_t, 2> resolution,
-		ImageEncoding encoding,
-		const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace,
-		std::vector<ImageFormat::PlaneFormat> &&planes
-	) :
-		mResolution(resolution),
-		mEncoding(encoding),
-		mColorspace(colorspace),
-		mPlanes(move(planes))
-	{
-	}
-
 	inline bool ImageFormat::operator ==(const ImageFormat &rhs) const
 	{
 		return

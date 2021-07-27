@@ -51,6 +51,7 @@ namespace Kros::Utils
 			constexpr bool operator ==(const slice &rhs) const;
 			constexpr bool operator !=(const slice &rhs) const;
 			constexpr slice operator *(size_t rhs) const;
+			constexpr slice operator /(size_t rhs) const;
 
 			constexpr size_t begin_index() const;	//!< Get the index of the first element of the slice.
 			constexpr size_t end_index() const;		//!< Get the index immediately after the last element of the slice.
@@ -77,6 +78,8 @@ namespace Kros::Utils
 			constexpr bool is_contiguous() const;
 
 			constexpr size_t size() const;			//!< Get the total number of elements in the slice.
+
+			constexpr bool is_divisible_by(size_t rhs) const;
 
 			//! \brief Returns ptr.
 			template <typename T>
@@ -119,7 +122,7 @@ namespace Kros::Utils
 			throw std::invalid_argument("Segment must not be 0.");
 
 		// If the end is not unbounded, then we can make some simplifications to the parameters.
-		if (mEnd != std::numeric_limits<size_t>::max())
+		if (mEnd != UnboundEnd)
 		{
 			// If the end of a slice lands in a stride gap, we can move the end to the end of the last segment.
 			if ((0 < mEnd) and (mEnd % (mSegment + mStride) == 0))
@@ -166,6 +169,23 @@ namespace Kros::Utils
 			return slice(mBegin * rhs, UnboundEnd, mStride * rhs, mSegment * rhs);
 		else
 			return slice(mBegin * rhs, mEnd * rhs, mStride * rhs, mSegment * rhs);
+	}
+
+	inline constexpr bool slice::is_divisible_by(size_t rhs) const
+	{
+		return
+			mBegin % rhs == 0 and
+			(mEnd == UnboundEnd or mEnd % rhs == 0) and
+			mStride % rhs == 0 and
+			(is_contiguous() or mSegment % rhs == 0);
+	}
+
+	inline constexpr slice slice::operator /(size_t rhs) const
+	{
+		if (mEnd == UnboundEnd)
+			return slice(mBegin / rhs, UnboundEnd, mStride / rhs, mSegment * rhs);
+		else
+			return slice(mBegin / rhs, mEnd / rhs, mStride / rhs, is_contiguous() ? 1 : mSegment / rhs);
 	}
 
 	inline constexpr size_t slice::begin_index() const

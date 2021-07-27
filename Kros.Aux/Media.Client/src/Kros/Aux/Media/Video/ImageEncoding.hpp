@@ -31,8 +31,6 @@ namespace Kros::Aux::Media::Video
 		Mjpeg,		//!< \brief Motion JPEG
 	};
 
-	class PixelImageEncodingInfo;
-
 	/*
 	class ImageEncodingInfo
 	{
@@ -51,9 +49,6 @@ namespace Kros::Aux::Media::Video
 	};
 	*/
 }
-
-#include "MacropixelImageEncoding.hpp"
-#include "PixelImageEncoding.hpp"
 
 namespace Kros::Aux::Media::Video
 {

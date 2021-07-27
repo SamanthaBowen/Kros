@@ -89,6 +89,14 @@ namespace Kros::Aux::Media::Video::Optics
 				boost::qvm::vec<double, 2> focalLengthBySensorSize,
 				boost::qvm::vec<double, 2> principalOffsetBySensorSize,
 				Projection projection,
+				Length focalLength
+			);
+
+			ViewOpticalState
+			(
+				boost::qvm::vec<double, 2> focalLengthBySensorSize,
+				boost::qvm::vec<double, 2> principalOffsetBySensorSize,
+				Projection projection,
 				Length focalLength,
 				std::optional<LensDistortion> lensDistortion
 			);

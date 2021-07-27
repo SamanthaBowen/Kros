@@ -6,6 +6,7 @@
 
 #include "Kros/Aux/Media/Video/IntraframeFormat.hpp"
 #include "Kros/Aux/Media/Video/OpencvInterop.hpp"
+#include "Kros/Aux/Media/Video/MacropixelImageEncoding.hpp"
 
 using namespace std;
 using namespace cv;
@@ -191,10 +192,13 @@ void OpencvCodec::Convert(Image &&in, Image &out, int ocvConversionCode)
 	//const auto &inPlane = in.GetPlane(0);
 	//const auto inResolution = in.GetFormat().GetResolution();
 	const auto &outFormat = out.GetFormat();
-	//const auto outResolution = outFormat.GetResolution();
+	const auto outEncoding = MacropixelImageEncodingInfo::TryGet(outFormat.GetEncoding()).value();
+
+	if (outFormat.GetPixelCount() % outEncoding.GetMacropixelPixelCount() != 0)
+		throw std::logic_error("Internal Kros Error: Partial macropixels not supported.");
 
 	const size_t outDataSize =
-		PixelImageEncodingInfo::TryGet(outFormat.GetEncoding()).value().GetPixelDataSize() * outFormat.GetPixelCount();
+		outEncoding.GetMacropixelDataSize() * outFormat.GetPixelCount() / outEncoding.GetMacropixelPixelCount();
 
 	auto &outPlaneBuffer = out.GetPlane(0).Buffer;
 

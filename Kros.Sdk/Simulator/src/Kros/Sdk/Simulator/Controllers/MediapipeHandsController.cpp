@@ -37,7 +37,7 @@ struct MediapipeHandsController::Impl
 {
 	shared_ptr<RlLayer> RlLayer;
 	unique_ptr<InStream> VideoInput;
-	Hands MediapipeSolution;
+	enum_map<StereoChannel, Hands> MediapipeSolutions;
 	mutex Mutex;
 
 	poly_any<Video::Frame> CurrentFrame;
@@ -165,9 +165,21 @@ namespace
 		Clear(skeleton.RightArm);
 	}
 
-	vec<Length, 3> ToAbsolute(mediapipe::NormalizedLandmark landmark, const OpticalView &optics)
+	vec<Length, 3> ToAbsolute
+	(
+		const FrameOpticalState &optics, const enum_map<StereoChannel, mediapipe_solutions::HandNormalizedLandmarkList> &landmarks,
+		HandLandmark handLandmark
+	)
 	{
-		return optics.GetProjectionPoint({ landmark.x(), landmark.y(), landmark.z() });
+		enum_map<StereoChannel, vec<double, 2>> imageCoordinates;
+
+		for (const auto &landmarksByChannel : landmarks)
+		{
+			const auto &landmark = landmarksByChannel.second.landmark(handLandmark);
+			imageCoordinates.emplace(landmarksByChannel.first, vec<double, 2> { landmark.x() - 0.5, landmark.y() - 0.5 });
+		}
+		
+		return optics.TryGetProjectionPoint(imageCoordinates).value();
 	}
 
 	void Translate
@@ -195,9 +207,13 @@ namespace
 		return GetDirectionOrientation(vec<double, 3>(normalized(direction)));
 	}
 
-	Pose MakePose(const OpticalView &optics, Pose parent, const mediapipe::NormalizedLandmark &landmark)
+	Pose MakePose
+	(
+		const FrameOpticalState &optics, const enum_map<StereoChannel, mediapipe_solutions::HandNormalizedLandmarkList> &landmarks,
+		Pose parent, HandLandmark handLandmark
+	)
 	{
-		const auto position = ToAbsolute(landmark, optics);
+		const auto position = ToAbsolute(optics, landmarks, handLandmark);
 
 		return
 			Pose
@@ -209,40 +225,41 @@ namespace
 
 	void Translate
 	(
-		const Space &skeletonSpace, const OpticalView &optics,
-		const HandNormalizedLandmarkList &mp, Arm &kros
+		const Space &skeletonSpace,
+		const FrameOpticalState &optics, const enum_map<StereoChannel, mediapipe_solutions::HandNormalizedLandmarkList> &mp,
+		Arm &kros
 	)
 	{
-		const auto wristPosition = ToAbsolute(mp.landmark(HandLandmark::WRIST), optics);
-		const auto middleMcpPosition = ToAbsolute(mp.landmark(HandLandmark::MIDDLE_FINGER_MCP), optics);
+		const auto wristPosition = ToAbsolute(optics, mp, HandLandmark::WRIST);
+		const auto middleMcpPosition = ToAbsolute(optics, mp, HandLandmark::MIDDLE_FINGER_MCP);
 		const vec<double, 3> handDirection = normalized(middleMcpPosition - wristPosition);
 
 		const auto wristPose = Pose(wristPosition, GetDirectionOrientation(handDirection));
 		
-		const auto thumbCmcPose = MakePose(optics, wristPose, mp.landmark(HandLandmark::THUMB_CMC));
-		const auto thumbMcpPose = MakePose(optics, thumbCmcPose, mp.landmark(HandLandmark::THUMB_MCP));
-		const auto thumbIpPose = MakePose(optics, thumbMcpPose, mp.landmark(HandLandmark::THUMB_IP));
-		const auto thumbTipPose = MakePose(optics, thumbIpPose, mp.landmark(HandLandmark::THUMB_TIP));
+		const auto thumbCmcPose = MakePose(optics, mp, wristPose, HandLandmark::THUMB_CMC);
+		const auto thumbMcpPose = MakePose(optics, mp, thumbCmcPose, HandLandmark::THUMB_MCP);
+		const auto thumbIpPose = MakePose(optics, mp, thumbMcpPose, HandLandmark::THUMB_IP);
+		const auto thumbTipPose = MakePose(optics, mp, thumbIpPose, HandLandmark::THUMB_TIP);
 
-		const auto indexMcpPose = MakePose(optics, wristPose, mp.landmark(HandLandmark::INDEX_FINGER_MCP));
-		const auto indexPipPose = MakePose(optics, indexMcpPose, mp.landmark(HandLandmark::INDEX_FINGER_PIP));
-		const auto indexDipPose = MakePose(optics, indexPipPose, mp.landmark(HandLandmark::INDEX_FINGER_DIP));
-		const auto indexTipPose = MakePose(optics, indexDipPose, mp.landmark(HandLandmark::INDEX_FINGER_TIP));
+		const auto indexMcpPose = MakePose(optics, mp, wristPose, HandLandmark::INDEX_FINGER_MCP);
+		const auto indexPipPose = MakePose(optics, mp, indexMcpPose, HandLandmark::INDEX_FINGER_PIP);
+		const auto indexDipPose = MakePose(optics, mp, indexPipPose, HandLandmark::INDEX_FINGER_DIP);
+		const auto indexTipPose = MakePose(optics, mp, indexDipPose, HandLandmark::INDEX_FINGER_TIP);
 
 		const auto middleMcpPose = Pose(middleMcpPosition, wristPose.Orientation);
-		const auto middlePipPose = MakePose(optics, middleMcpPose, mp.landmark(HandLandmark::MIDDLE_FINGER_PIP));
-		const auto middleDipPose = MakePose(optics, middlePipPose, mp.landmark(HandLandmark::MIDDLE_FINGER_DIP));
-		const auto middleTipPose = MakePose(optics, middleDipPose, mp.landmark(HandLandmark::MIDDLE_FINGER_TIP));
+		const auto middlePipPose = MakePose(optics, mp, middleMcpPose, HandLandmark::MIDDLE_FINGER_PIP);
+		const auto middleDipPose = MakePose(optics, mp, middlePipPose, HandLandmark::MIDDLE_FINGER_DIP);
+		const auto middleTipPose = MakePose(optics, mp, middleDipPose, HandLandmark::MIDDLE_FINGER_TIP);
 
-		const auto ringMcpPose = MakePose(optics, wristPose, mp.landmark(HandLandmark::RING_FINGER_MCP));
-		const auto ringPipPose = MakePose(optics, ringMcpPose, mp.landmark(HandLandmark::RING_FINGER_PIP));
-		const auto ringDipPose = MakePose(optics, ringPipPose, mp.landmark(HandLandmark::RING_FINGER_DIP));
-		const auto ringTipPose = MakePose(optics, ringDipPose, mp.landmark(HandLandmark::RING_FINGER_TIP));
+		const auto ringMcpPose = MakePose(optics, mp, wristPose, HandLandmark::RING_FINGER_MCP);
+		const auto ringPipPose = MakePose(optics, mp, ringMcpPose, HandLandmark::RING_FINGER_PIP);
+		const auto ringDipPose = MakePose(optics, mp, ringPipPose, HandLandmark::RING_FINGER_DIP);
+		const auto ringTipPose = MakePose(optics, mp, ringDipPose, HandLandmark::RING_FINGER_TIP);
 
-		const auto pinkyMcpPose = MakePose(optics, wristPose, mp.landmark(HandLandmark::PINKY_MCP));
-		const auto pinkyPipPose = MakePose(optics, pinkyMcpPose, mp.landmark(HandLandmark::PINKY_PIP));
-		const auto pinkyDipPose = MakePose(optics, pinkyPipPose, mp.landmark(HandLandmark::PINKY_DIP));
-		const auto pinkyTipPose = MakePose(optics, pinkyDipPose, mp.landmark(HandLandmark::PINKY_TIP));
+		const auto pinkyMcpPose = MakePose(optics, mp, wristPose, HandLandmark::PINKY_MCP);
+		const auto pinkyPipPose = MakePose(optics, mp, pinkyMcpPose, HandLandmark::PINKY_PIP);
+		const auto pinkyDipPose = MakePose(optics, mp, pinkyPipPose, HandLandmark::PINKY_DIP);
+		const auto pinkyTipPose = MakePose(optics, mp, pinkyDipPose, HandLandmark::PINKY_TIP);
 
 		Translate(skeletonSpace, wristPose, kros.Wrist);
 
@@ -276,7 +293,11 @@ namespace
 		Translate(skeletonSpace, pinkyTipPose, kros.Hand.ForthFinger.Tip);
 	}
 
-	void Translate(const unordered_map<Handedness, mediapipe_solutions::HandNormalizedLandmarkList> &mp, Skeleton &kros, const OpticalView &optics)
+	void Translate
+	(
+		const unordered_map<Handedness, enum_map<StereoChannel, mediapipe_solutions::HandNormalizedLandmarkList>> &mp,
+		Skeleton &kros, const FrameOpticalState &optics
+	)
 	{
 		const auto &skeletonSpace = kros.GetSpace();
 
@@ -299,31 +320,30 @@ void MediapipeHandsController::Update()
 	if (mImpl->CurrentFrame.has_value())
 	{
 		auto frame = move(mImpl->CurrentFrame);
-		StereoChannel channel;
+		unordered_map<Handedness, enum_map<StereoChannel, mediapipe_solutions::HandNormalizedLandmarkList>> landmarks;
 
-		if (frame->GetStereoChannels().contains(StereoChannel::Center))
-			channel = StereoChannel::Center;
-		else if (frame->GetStereoChannels().contains(StereoChannel::Right))
-			channel = StereoChannel::Right;
-		else if (frame->GetStereoChannels().contains(StereoChannel::Left))
-			channel = StereoChannel::Left;
-		else
-			throw logic_error("Internal Kros Error: Stereo Channel for hand tracking must be Center, Right, or Left.");
+		for (const auto channel : frame->GetStereoChannels())
+		{
+			auto subimage = move(frame->GetSubimage(channel));
 
-		auto subimage = move(frame)->GetSubimage(channel);
+			unique_ptr<mediapipe::ImageFrame> mediapipeImageFrame;
 
-		unique_ptr<mediapipe::ImageFrame> mediapipeImageFrame;
+			if (subimage.GetIsWholeImage())
+				mediapipeImageFrame = ToMediapipe(move(subimage.GetWholeImage()));
+			else
+				throw logic_error("Internal Kros Error: Subimages not yet supported for hand tracking.");
 
-		if (subimage.GetIsWholeImage())
-			mediapipeImageFrame = ToMediapipe(move(subimage.GetWholeImage()));
-		else
-			throw logic_error("Internal Kros Error: Subimages not yet supported for hand tracking.");
+			auto result = mImpl->MediapipeSolutions[channel].Process(move(mediapipeImageFrame));
 
-		const auto result = mImpl->MediapipeSolution.Process(move(mediapipeImageFrame));
-		const auto &optics = mImpl->RlLayer->GetCorrectedOptics().GetView(channel);
+			if (result.count(mediapipe_solutions::Handedness::LEFT))
+				landmarks[mediapipe_solutions::Handedness::LEFT].emplace(channel, move(result.at(mediapipe_solutions::Handedness::LEFT)));
 
-		Translate(result, GetSkeletonImpl(), optics);
+			if (result.count(mediapipe_solutions::Handedness::RIGHT))
+				landmarks[mediapipe_solutions::Handedness::RIGHT].emplace(channel, move(result.at(mediapipe_solutions::Handedness::RIGHT)));
+		}
+
+		const auto &optics = mImpl->RlLayer->GetCorrectedOptics();
+
+		Translate(landmarks, GetSkeletonImpl(), optics);
 	}
-	else
-		Clear(GetSkeletonImpl());
 }

@@ -419,35 +419,6 @@ Ray ViewOpticalState::GetProjectionRay(vec<double, 2> normalizedImageCoordinates
 	throw logic_error("Invalid projection.");
 }
 
-vec<ViewOpticalState::Length, 3> ViewOpticalState::GetProjectionPoint(vec<double, 3> normalizedImageCoordinates) const
-{
-	if (GetLensDistortion())
-		throw logic_error("Internal Kros Error: Lens distortion correction not yet supported.");
-
-	switch (GetProjection())
-	{
-		case Projection::Rectilinear:
-		{
-			// r = f * tan(θ)
-			// θ = atan(r/f)
-			vec<double, 4> transformedNormalizedPoint4d = inverse(GetFov().GetIntrinsicCameraMatrix()) * XYZ1(normalizedImageCoordinates);
-			vec<double, 3> transformedNormalizedPoint = XYZ(transformedNormalizedPoint4d);
-			return
-				transformedNormalizedPoint * GetFocalLength().value();
-		}
-			break;
-		case Projection::Equidistance:
-		case Projection::Stereographic:
-		case Projection::Equisolid:
-		case Projection::Orthographic:
-			// TODO: Implement.
-			throw logic_error("Internal Kros Error: Given projection not yet supported.");
-			break;
-	}
-
-	throw logic_error("Invalid projection.");
-}
-
 vec<double, 2> ViewOpticalState::GetProjectedImageCoordinates(vec<quantity<si::length>, 3> point) const
 {
 	if (GetLensDistortion())
@@ -459,9 +430,9 @@ vec<double, 2> ViewOpticalState::GetProjectedImageCoordinates(vec<quantity<si::l
 			{
 				// r = f * tan(θ)
 				// θ = atan(r/f)
-				const vec<double, 4> pointProjected = XY11(point / -Z(point));
+				const vec<double, 4> pointProjected = XY11(point / Z(point));
 				vec<double, 3> imageCoordinates = XYZ(GetFov().GetIntrinsicCameraMatrix() * pointProjected);
-				return XY(imageCoordinates) / Z(imageCoordinates);
+				return XY(imageCoordinates) / -Z(imageCoordinates);
 			}
 			break;
 		case Projection::Equidistance:

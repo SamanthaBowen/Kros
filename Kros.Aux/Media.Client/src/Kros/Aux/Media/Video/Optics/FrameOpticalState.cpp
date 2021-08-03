@@ -3,6 +3,8 @@
 #include <stdexcept>
 #include <string_view>
 
+#include <Kros/Utils/Geometry/Plane.hpp>
+
 #include <INIReader.h>
 
 using namespace std;
@@ -197,4 +199,68 @@ OpticalView &FrameOpticalState::GetView(StereoChannel channel)
 	}
 
 	throw invalid_argument("No view for specified channel.");
+}
+
+namespace
+{
+	using Length = quantity<si::length>;
+
+	optional<vec<Length, 3>> GetNearestPoint(const Ray &ray0, const Ray &ray1)
+	{
+		const auto &dir0 = ray0.GetDirection();
+		const auto &dir1 = ray1.GetDirection();
+		const vec<double, 3> normal = cross(dir0, dir1);
+
+		const auto plane0 = Plane(ray0.GetStart(), dir0, normal);
+		const auto plane1 = Plane(ray1.GetStart(), dir1, normal);
+
+		if (const auto p0 = plane0.GetIntersectionPoint(ray1))
+		{
+			if (const auto p1 = plane1.GetIntersectionPoint(ray0))
+				return (*p0 + *p1)/2;
+		}
+
+		return nullopt;
+	}
+}
+
+optional<vec<Length, 3>> FrameOpticalState::TryGetProjectionPoint(enum_map<StereoChannel, vec<double, 2>> normalizedImageCoordinates) const
+{
+	enum_map<StereoChannel, Ray> rays;
+
+	for (const auto &imagePointByChannel : normalizedImageCoordinates)
+	{
+		const auto channel = imagePointByChannel.first;
+		const auto &view = GetView(channel);
+
+		rays.emplace(channel, view.GetProjectionRay(imagePointByChannel.second));
+	}
+	
+	vec<Length, 3> point = { 0, 0, 0 };
+	double totalWeight = 0;
+
+	for (auto rayByChannelIter0 = rays.begin(); rayByChannelIter0 != rays.end(); ++rayByChannelIter0)
+	{
+		const auto &ray0 = rayByChannelIter0->second;
+
+		auto rayByChannelIter1 = rayByChannelIter0;
+		for (++rayByChannelIter1; rayByChannelIter1 != rays.end(); ++rayByChannelIter1)
+		{
+			const auto &ray1 = rayByChannelIter1->second;
+			const double weight = abs(dot(ray0.GetDirection(), ray1.GetDirection()));
+
+			if (const auto nearestPoint = GetNearestPoint(ray0, ray1))
+			{
+				point += weight * *nearestPoint;
+				totalWeight += weight;
+			}
+		}
+	}
+
+	if (totalWeight == 0.0)
+		return nullopt;
+	else
+	{
+		return point / totalWeight;
+	}
 }

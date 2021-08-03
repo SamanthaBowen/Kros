@@ -9,6 +9,9 @@
 
 namespace Kros::Utils
 {
+	template <typename Key, typename Value>
+	class enum_map;
+
 	/*!
 		\ingroup Kros_Cpp_Utils
 		\brief A collection type similar to set, but optimized for elements of an enum type.
@@ -34,40 +37,33 @@ namespace Kros::Utils
 			)
 		);
 
+		template <typename Key, typename Value>
+		friend class Utils::enum_map;
+
 		public:
 			using key_type = T;
 			using value_type = T;
+
+			// TODO: Use std::underlying_type_t<T> instead of size_t?
 			using size_type = size_t;
+
 			using difference_type = ptrdiff_t;
 			using reference = T;
 			using pointer = fake_ptr<T>;
 
-			class const_iterator
+			class const_iterator;
+
+		private:
+			// TODO: Use this in more places in enum_set's code.
+			static constexpr size_type index_of(T value)
 			{
-				friend enum_set;
-
-				public:
-					using value_type = T;
-					using difference_type = ptrdiff_t;
-					using reference = T;
-					using pointer = fake_ptr<T>;
-					using iterator_category = std::bidirectional_iterator_tag;
-
-					constexpr bool operator ==(const const_iterator &rhs) const;
-					constexpr bool operator !=(const const_iterator &rhs) const;
-
-					constexpr value_type operator *() const;
-					constexpr pointer operator ->() const;
-					constexpr const_iterator & operator ++();
-					constexpr const_iterator operator ++(int);
-					constexpr const_iterator & operator --();
-					constexpr const_iterator operator --(int);
-				private:
-					const std::bitset<std::underlying_type_t<T>(enum_traits<T>::max()) + 1> *mFlags;
-					size_type mIndex;
-					
-					constexpr const_iterator(const std::bitset<std::underlying_type_t<T>(enum_traits<T>::max()) + 1> *flags, size_type index);
-			};
+				return size_type(value);
+			}
+		public:
+			static constexpr size_type max_size()
+			{
+				return index_of(enum_traits<T>::max()) + 1;
+			}
 
 			constexpr enum_set() = default;
 			constexpr enum_set(std::initializer_list<value_type> init);
@@ -88,7 +84,6 @@ namespace Kros::Utils
 
 			constexpr bool empty() const;
 			constexpr size_type size() const;
-			constexpr size_type max_size() const;
 
 			constexpr void clear();
 			constexpr std::pair<const_iterator, bool> insert(value_type value);
@@ -116,13 +111,41 @@ namespace Kros::Utils
 			*/
 			constexpr bool superset_of(enum_set<T> rhs) const;
 		private:
-			std::bitset<std::underlying_type_t<T>(enum_traits<T>::max()) + 1> mFlags;
+			std::bitset<max_size()> mFlags;
 
-			constexpr enum_set(std::bitset<std::underlying_type_t<T>(enum_traits<T>::max()) + 1> flags);
+			constexpr enum_set(std::bitset<max_size()> flags);
 	};
 
 	template <typename T>
-	inline constexpr enum_set<T>::const_iterator::const_iterator(const std::bitset<std::underlying_type_t<T>(enum_traits<T>::max()) + 1> *flags, size_type index) :
+	class enum_set<T>::const_iterator
+	{
+		friend enum_set;
+
+		public:
+			using value_type = T;
+			using difference_type = ptrdiff_t;
+			using reference = T;
+			using pointer = fake_ptr<T>;
+			using iterator_category = std::bidirectional_iterator_tag;
+
+			constexpr bool operator ==(const const_iterator &rhs) const;
+			constexpr bool operator !=(const const_iterator &rhs) const;
+
+			constexpr value_type operator *() const;
+			constexpr pointer operator ->() const;
+			constexpr const_iterator & operator ++();
+			constexpr const_iterator operator ++(int);
+			constexpr const_iterator & operator --();
+			constexpr const_iterator operator --(int);
+		private:
+			const std::bitset<enum_set<T>::max_size()> *mFlags;
+			size_type mIndex;
+			
+			constexpr const_iterator(const std::bitset<enum_set<T>::max_size()> *flags, size_type index);
+	};
+
+	template <typename T>
+	inline constexpr enum_set<T>::const_iterator::const_iterator(const std::bitset<enum_set::max_size()> *flags, size_type index) :
 		mFlags(flags),
 		mIndex(index)
 	{
@@ -209,7 +232,7 @@ namespace Kros::Utils
 	}
 
 	template <typename T>
-	inline constexpr enum_set<T>::enum_set(std::bitset<std::underlying_type_t<T>(enum_traits<T>::max()) + 1> flags) :
+	inline constexpr enum_set<T>::enum_set(std::bitset<max_size()> flags) :
 		mFlags(flags)
 	{
 	}
@@ -290,12 +313,6 @@ namespace Kros::Utils
 	}
 
 	template <typename T>
-	inline constexpr typename enum_set<T>::size_type enum_set<T>::max_size() const
-	{
-		return mFlags.size();
-	}
-
-	template <typename T>
 	inline constexpr void enum_set<T>::clear()
 	{
 		mFlags.reset();
@@ -312,7 +329,7 @@ namespace Kros::Utils
 
 	template <typename T>
 	template <typename Iter>
-	constexpr void enum_set<T>::insert(Iter &&begin, Iter &&end)
+	inline constexpr void enum_set<T>::insert(Iter &&begin, Iter &&end)
 	{
 		for (auto itr = begin; itr != end; ++itr)
 			mFlags.set(size_type(*itr));

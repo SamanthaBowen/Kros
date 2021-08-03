@@ -131,14 +131,6 @@ namespace Kros::Aux::Media::Video::Optics
 			Utils::Geometry::Ray GetProjectionRay(boost::qvm::vec<double, 2> normalizedImageCoordinates) const;
 
 			/*!
-				\brief Get the space point projected at the given image coordinates and normalized depth.
-
-				\param normalizedImageCoordinates The image coordinates and depth normalized within the range of [-0.5, 0.5].
-				\return The projection point.
-			*/
-			boost::qvm::vec<Length, 3> GetProjectionPoint(boost::qvm::vec<double, 3> normalizedImageCoordinates) const;
-
-			/*!
 				\brief Get the projected image coordinates of the point in space.
 
 				\return The image coordinates normalized within the range of [-0.5, 0.5].

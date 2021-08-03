@@ -32,14 +32,6 @@ namespace Kros::Aux::Media::Video::Optics
 			Utils::Geometry::Ray GetProjectionRay(boost::qvm::vec<double, 2> normalizedImageCoordinates) const;
 
 			/*!
-				\brief Get the space point projected at the given image coordinates and normalized depth.
-
-				\param normalizedImageCoordinates The right-hand image coordinates and depth normalized within the range of [-0.5, 0.5].
-				\return The projection point.
-			*/
-			boost::qvm::vec<Length, 3> GetProjectionPoint(boost::qvm::vec<double, 3> normalizedImageCoordinates) const;
-
-			/*!
 				\brief Get the ray from the camera to the space points projected at the given image coordinates.
 
 				\param normalizedImageX The image X coordinate normalized within the range of [-0.5, 0.5].
@@ -87,11 +79,6 @@ namespace Kros::Aux::Media::Video::Optics
 	inline Utils::Geometry::Ray OpticalView::GetProjectionRay(boost::qvm::vec<double, 2> normalizedImageCoordinates) const
 	{
 		return GetIntrinsic().GetProjectionRay(normalizedImageCoordinates).Transformed(GetCenter());
-	}
-
-	inline boost::qvm::vec<OpticalView::Length, 3> OpticalView::GetProjectionPoint(boost::qvm::vec<double, 3> normalizedImageCoordinates) const
-	{
-		return GetIntrinsic().GetProjectionPoint(normalizedImageCoordinates) + GetCenter().Position;
 	}
 
 	inline Utils::Geometry::Ray OpticalView::GetProjectionRay(double normalizedImageX, double normalizedImageY) const

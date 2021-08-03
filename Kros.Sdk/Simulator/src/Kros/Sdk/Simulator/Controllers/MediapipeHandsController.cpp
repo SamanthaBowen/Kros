@@ -110,6 +110,7 @@ MediapipeHandsController::~MediapipeHandsController()
 
 namespace
 {
+	void Clear(Site &site) { site.GetSpaceOrigin()->UpdateNull(); }
 	void Clear(Joint &joint) { joint.GetSpaceOrigin()->UpdateNull(); }
 	void Clear(EndSite &endSite) { endSite.GetSpaceOrigin()->UpdateNull(); }
 	void Clear(HandSurface &handSurface) { Clear(handSurface.Center); }
@@ -165,7 +166,7 @@ namespace
 		Clear(skeleton.RightArm);
 	}
 
-	vec<Length, 3> ToAbsolute
+	optional<vec<Length, 3>> ToAbsolute
 	(
 		const FrameOpticalState &optics, const enum_map<StereoChannel, mediapipe_solutions::HandNormalizedLandmarkList> &landmarks,
 		HandLandmark handLandmark
@@ -176,26 +177,29 @@ namespace
 		for (const auto &landmarksByChannel : landmarks)
 		{
 			const auto &landmark = landmarksByChannel.second.landmark(handLandmark);
-			imageCoordinates.emplace(landmarksByChannel.first, vec<double, 2> { landmark.x() - 0.5, landmark.y() - 0.5 });
+			imageCoordinates.emplace(landmarksByChannel.first, vec<double, 2> { landmark.x() - 0.5, 0.5 - landmark.y() });
 		}
 		
-		return optics.TryGetProjectionPoint(imageCoordinates).value();
+		return optics.TryGetProjectionPoint(imageCoordinates);
 	}
 
 	void Translate
 	(
 		const Space &skeletonSpace,
-		const Pose &pose, Site &kros
+		const optional<Pose> &pose, Site &kros
 	)
 	{
-		kros.GetSpaceOrigin()->Update(skeletonSpace, SpaceRelation::GetDynamicRelation(pose));
+		if (pose)
+			kros.GetSpaceOrigin()->Update(skeletonSpace, SpaceRelation::GetDynamicRelation(*pose));
+		else
+			Clear(kros);
 	}
 
 	quat<double> GetDirectionOrientation(vec<double, 3> direction)
 	{
 		normalize(direction);
 
-		const auto v0 = vec<double, 3> { 0, 0, -1 };
+		const auto v0 = vec<double, 3> { 0, 1, 0 };
 		const auto axis = cross(v0, direction);
 		const auto angle = acos(dot(v0, direction));
 
@@ -207,20 +211,28 @@ namespace
 		return GetDirectionOrientation(vec<double, 3>(normalized(direction)));
 	}
 
-	Pose MakePose
+	optional<Pose> MakePose
 	(
 		const FrameOpticalState &optics, const enum_map<StereoChannel, mediapipe_solutions::HandNormalizedLandmarkList> &landmarks,
-		Pose parent, HandLandmark handLandmark
+		optional<Pose> parent, HandLandmark handLandmark
 	)
 	{
-		const auto position = ToAbsolute(optics, landmarks, handLandmark);
-
-		return
-			Pose
-			(
-				position,
-				GetDirectionOrientation(inverse(parent.Orientation) * (position - parent.Position)) * parent.Orientation
-			);
+		if (parent)
+		{
+			if (const auto position = ToAbsolute(optics, landmarks, handLandmark))
+			{
+				return
+					Pose
+					(
+						*position,
+						parent->Orientation * GetDirectionOrientation(inverse(parent->Orientation) * (*position - parent->Position))
+					);
+			}
+			else
+				return nullopt;
+		}
+		else
+			return nullopt;
 	}
 
 	void Translate
@@ -232,10 +244,17 @@ namespace
 	{
 		const auto wristPosition = ToAbsolute(optics, mp, HandLandmark::WRIST);
 		const auto middleMcpPosition = ToAbsolute(optics, mp, HandLandmark::MIDDLE_FINGER_MCP);
-		const vec<double, 3> handDirection = normalized(middleMcpPosition - wristPosition);
-
-		const auto wristPose = Pose(wristPosition, GetDirectionOrientation(handDirection));
 		
+		if (!(wristPosition and middleMcpPosition))
+		{
+			Clear(kros);
+			return;
+		}
+		
+		const vec<double, 3> handDirection = normalized(*middleMcpPosition - *wristPosition);
+
+		const auto wristPose = Pose(*wristPosition, GetDirectionOrientation(handDirection));
+
 		const auto thumbCmcPose = MakePose(optics, mp, wristPose, HandLandmark::THUMB_CMC);
 		const auto thumbMcpPose = MakePose(optics, mp, thumbCmcPose, HandLandmark::THUMB_MCP);
 		const auto thumbIpPose = MakePose(optics, mp, thumbMcpPose, HandLandmark::THUMB_IP);
@@ -246,7 +265,7 @@ namespace
 		const auto indexDipPose = MakePose(optics, mp, indexPipPose, HandLandmark::INDEX_FINGER_DIP);
 		const auto indexTipPose = MakePose(optics, mp, indexDipPose, HandLandmark::INDEX_FINGER_TIP);
 
-		const auto middleMcpPose = Pose(middleMcpPosition, wristPose.Orientation);
+		const auto middleMcpPose = Pose(*middleMcpPosition, wristPose.Orientation);
 		const auto middlePipPose = MakePose(optics, mp, middleMcpPose, HandLandmark::MIDDLE_FINGER_PIP);
 		const auto middleDipPose = MakePose(optics, mp, middlePipPose, HandLandmark::MIDDLE_FINGER_DIP);
 		const auto middleTipPose = MakePose(optics, mp, middleDipPose, HandLandmark::MIDDLE_FINGER_TIP);

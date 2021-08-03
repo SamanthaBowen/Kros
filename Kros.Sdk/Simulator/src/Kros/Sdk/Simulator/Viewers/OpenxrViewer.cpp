@@ -232,14 +232,14 @@ OpenxrViewer::OpenxrViewer
 
 		mSkeletonController->SetOrigin
 		(
-			viewerSpace.OffsetBy
+			viewerSpace/*.OffsetBy
 			(
 				Pose
 				(
-					0*cm, -10*cm, -10*cm, // HACK: Visually line up hand with real life hands in Zed+Leap setup.
+					0*cm, -10*cm, -10*cm//, // HACK: Visually line up hand with real life hands in Zed+Leap setup.
 					rotx_quat(-quarter_tau) * roty_quat(half_tau)
 				)
-			)
+			)*/
 		);
 		//mSkeletonController->SetOrigin(viewerSpace.OffsetBy(Pose(zeroLength, zeroLength, zeroLength, rotx_quat(-quarter_tau) * roty_quat(half_tau))));
 		//mSkeletonController->SetOrigin(viewerSpace.OffsetBy(Pose(0.0*m, 0.0*m, -0.5*Human::ThumbTipReach::cRoughAvg, rotx_quat(-quarter_tau) * roty_quat(half_tau))));

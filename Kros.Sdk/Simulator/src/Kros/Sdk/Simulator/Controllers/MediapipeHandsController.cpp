@@ -112,10 +112,24 @@ void MediapipeHandsController::Impl::HandleMessageImpl(poly_any<Frame> frame)
 			auto result = MediapipeSolutions[channel].Process(move(mediapipeImageFrame));
 
 			if (result.count(mediapipe_solutions::Handedness::LEFT))
-				Landmarks[mediapipe_solutions::Handedness::LEFT].emplace(channel, move(result.at(mediapipe_solutions::Handedness::LEFT)));
+			{
+				if (Landmarks[mediapipe_solutions::Handedness::LEFT].count(channel))
+					Landmarks[mediapipe_solutions::Handedness::LEFT].at(channel) = move(result.at(mediapipe_solutions::Handedness::LEFT));
+				else
+					Landmarks[mediapipe_solutions::Handedness::LEFT].emplace(channel, move(result.at(mediapipe_solutions::Handedness::LEFT)));
+			}
+			else
+				Landmarks.erase(mediapipe_solutions::Handedness::LEFT);
 
 			if (result.count(mediapipe_solutions::Handedness::RIGHT))
-				Landmarks[mediapipe_solutions::Handedness::RIGHT].emplace(channel, move(result.at(mediapipe_solutions::Handedness::RIGHT)));
+			{
+				if (Landmarks[mediapipe_solutions::Handedness::RIGHT].count(channel))
+					Landmarks[mediapipe_solutions::Handedness::RIGHT].at(channel) = move(result.at(mediapipe_solutions::Handedness::RIGHT));
+				else
+					Landmarks[mediapipe_solutions::Handedness::RIGHT].emplace(channel, move(result.at(mediapipe_solutions::Handedness::RIGHT)));
+			}
+			else
+				Landmarks.erase(mediapipe_solutions::Handedness::RIGHT);
 		}
 
 		LandmarksUpdated = true;
@@ -281,7 +295,7 @@ namespace
 		const auto depth = Z(pose.Position) - wristDepth;
 		const auto z = mp.z();
 
-		cout << name << " Depth/Z: " << (depth/z).value() << "m" << endl;
+		cout << "\t" << name << " " "Depth/Z: " << (depth/z).value() << "m" << endl;
 	}
 
 	void CompareZ
@@ -396,6 +410,27 @@ namespace
 		Translate(skeletonSpace, pinkyPipPose, kros.Hand.ForthFinger.Pip);
 		Translate(skeletonSpace, pinkyDipPose, kros.Hand.ForthFinger.Dip);
 		Translate(skeletonSpace, pinkyTipPose, kros.Hand.ForthFinger.Tip);
+		
+		for (const auto &mpByChannel : mp)
+		{
+			const auto channel = mpByChannel.first;
+
+			switch (channel)
+			{
+				case StereoChannel::Left:
+					cout << "Left";
+					break;
+				case StereoChannel::Right:
+					cout << "Right";
+					break;
+				default:
+					cout << "Other";
+					break;
+			}
+			
+			cout << endl;
+			CompareZ(skeletonSpace, optics.GetView(channel), mpByChannel.second, kros);
+		}
 	}
 
 	void Translate

@@ -41,6 +41,8 @@ struct MediapipeHandsController::Impl
 	mutex Mutex;
 
 	poly_any<Video::Frame> CurrentFrame;
+	unordered_map<Handedness, enum_map<StereoChannel, mediapipe_solutions::HandNormalizedLandmarkList>> Landmarks;
+	bool LandmarksUpdated;
 
 	Impl(shared_ptr<class RlLayer> rlLayer);
 
@@ -64,7 +66,8 @@ namespace
 
 MediapipeHandsController::Impl::Impl(shared_ptr<class RlLayer> rlLayer) :
 	RlLayer(move(rlLayer)),
-	VideoInput(OpenVideo(RlLayer->CreateVideoPin()))
+	VideoInput(OpenVideo(RlLayer->CreateVideoPin())),
+	LandmarksUpdated(false)
 {
 	VideoInput->SetConsumerForAll(bind(&MediapipeHandsController::Impl::HandleMessage, this, _1));
 }
@@ -90,6 +93,33 @@ void MediapipeHandsController::Impl::HandleMessageImpl(poly_any<Frame> frame)
 	unique_lock lock(Mutex);
 
 	CurrentFrame = move(frame);
+
+	if (CurrentFrame.has_value())
+	{
+		auto frame = move(CurrentFrame);
+
+		for (const auto channel : frame->GetStereoChannels())
+		{
+			auto subimage = move(frame->GetSubimage(channel));
+
+			unique_ptr<mediapipe::ImageFrame> mediapipeImageFrame;
+
+			if (subimage.GetIsWholeImage())
+				mediapipeImageFrame = ToMediapipe(move(subimage.GetWholeImage()));
+			else
+				throw logic_error("Internal Kros Error: Subimages not yet supported for hand tracking.");
+
+			auto result = MediapipeSolutions[channel].Process(move(mediapipeImageFrame));
+
+			if (result.count(mediapipe_solutions::Handedness::LEFT))
+				Landmarks[mediapipe_solutions::Handedness::LEFT].emplace(channel, move(result.at(mediapipe_solutions::Handedness::LEFT)));
+
+			if (result.count(mediapipe_solutions::Handedness::RIGHT))
+				Landmarks[mediapipe_solutions::Handedness::RIGHT].emplace(channel, move(result.at(mediapipe_solutions::Handedness::RIGHT)));
+		}
+
+		LandmarksUpdated = true;
+	}
 }
 
 void MediapipeHandsController::Impl::HandleMessageImpl(poly_any<EndOfStream> endOfStream)
@@ -97,6 +127,8 @@ void MediapipeHandsController::Impl::HandleMessageImpl(poly_any<EndOfStream> end
 	unique_lock lock(Mutex);
 
 	CurrentFrame = poly_any<Frame>();
+	Landmarks.clear();
+	LandmarksUpdated = true;
 }
 
 MediapipeHandsController::MediapipeHandsController(shared_ptr<RlLayer> rlLayer) :
@@ -172,6 +204,7 @@ namespace
 		HandLandmark handLandmark
 	)
 	{
+		// TODO: Landmark Z in range [0, ?) with Wrist.Z = 0 and 1 = ?
 		enum_map<StereoChannel, vec<double, 2>> imageCoordinates;
 
 		for (const auto &landmarksByChannel : landmarks)
@@ -233,6 +266,59 @@ namespace
 		}
 		else
 			return nullopt;
+	}
+
+	void CompareZ
+	(
+		const Space &skeletonSpace,
+		const Pose &opticalViewPose, Pose::Length wristDepth,
+		const mediapipe::NormalizedLandmark &mp,
+		const Site &kros,
+		string_view name
+	)
+	{
+		const auto pose = kros.GetSpace().GetRelationPose(skeletonSpace).value().RelativeTo(opticalViewPose);
+		const auto depth = Z(pose.Position) - wristDepth;
+		const auto z = mp.z();
+
+		cout << name << " Depth/Z: " << (depth/z).value() << "m" << endl;
+	}
+
+	void CompareZ
+	(
+		const Space &skeletonSpace, const OpticalView &optics,
+		const mediapipe_solutions::HandNormalizedLandmarkList &mp,
+		const Arm &kros
+	)
+	{
+		const auto opticalPose = optics.GetCenter();
+		const auto wristPose = kros.Wrist.GetSpace().GetRelationPose(skeletonSpace).value().RelativeTo(opticalPose);
+		const auto wristDepth = Z(wristPose.Position);
+		
+		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::THUMB_CMC), kros.Hand.Thumb.Cmc, "Thumb  CMC");
+		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::THUMB_MCP), kros.Hand.Thumb.Mcp, "Thumb  MCP");
+		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::THUMB_IP), kros.Hand.Thumb.Ip, "Thumb  IP ");
+		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::THUMB_TIP), kros.Hand.Thumb.Tip, "Thumb  Tip");
+
+		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::INDEX_FINGER_MCP), kros.Hand.FirstFinger.Mcp, "Index  MCP");
+		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::INDEX_FINGER_PIP), kros.Hand.FirstFinger.Pip, "Index  PIP");
+		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::INDEX_FINGER_DIP), kros.Hand.FirstFinger.Dip, "Index  DIP");
+		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::INDEX_FINGER_TIP), kros.Hand.FirstFinger.Tip, "Index  Tip");
+
+		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::MIDDLE_FINGER_MCP), kros.Hand.SecondFinger.Mcp, "Middle MCP");
+		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::MIDDLE_FINGER_PIP), kros.Hand.SecondFinger.Pip, "Middle PIP");
+		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::MIDDLE_FINGER_DIP), kros.Hand.SecondFinger.Dip, "Middle DIP");
+		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::MIDDLE_FINGER_TIP), kros.Hand.SecondFinger.Tip, "Middle Tip");
+
+		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::RING_FINGER_MCP), kros.Hand.ThirdFinger.Mcp, "Ring   MCP");
+		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::RING_FINGER_PIP), kros.Hand.ThirdFinger.Pip, "Ring   PIP");
+		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::RING_FINGER_DIP), kros.Hand.ThirdFinger.Dip, "Ring   DIP");
+		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::RING_FINGER_TIP), kros.Hand.ThirdFinger.Tip, "Ring   Tip");
+
+		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::PINKY_MCP), kros.Hand.ForthFinger.Mcp, "Pinky  MCP");
+		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::PINKY_PIP), kros.Hand.ForthFinger.Pip, "Pinky  PIP");
+		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::PINKY_DIP), kros.Hand.ForthFinger.Dip, "Pinky  DIP");
+		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::PINKY_TIP), kros.Hand.ForthFinger.Tip, "Pinky  Tip");
 	}
 
 	void Translate
@@ -336,33 +422,10 @@ void MediapipeHandsController::Update()
 {
 	unique_lock lock { mImpl->Mutex };
 
-	if (mImpl->CurrentFrame.has_value())
+	if (exchange(mImpl->LandmarksUpdated, false))
 	{
-		auto frame = move(mImpl->CurrentFrame);
-		unordered_map<Handedness, enum_map<StereoChannel, mediapipe_solutions::HandNormalizedLandmarkList>> landmarks;
-
-		for (const auto channel : frame->GetStereoChannels())
-		{
-			auto subimage = move(frame->GetSubimage(channel));
-
-			unique_ptr<mediapipe::ImageFrame> mediapipeImageFrame;
-
-			if (subimage.GetIsWholeImage())
-				mediapipeImageFrame = ToMediapipe(move(subimage.GetWholeImage()));
-			else
-				throw logic_error("Internal Kros Error: Subimages not yet supported for hand tracking.");
-
-			auto result = mImpl->MediapipeSolutions[channel].Process(move(mediapipeImageFrame));
-
-			if (result.count(mediapipe_solutions::Handedness::LEFT))
-				landmarks[mediapipe_solutions::Handedness::LEFT].emplace(channel, move(result.at(mediapipe_solutions::Handedness::LEFT)));
-
-			if (result.count(mediapipe_solutions::Handedness::RIGHT))
-				landmarks[mediapipe_solutions::Handedness::RIGHT].emplace(channel, move(result.at(mediapipe_solutions::Handedness::RIGHT)));
-		}
-
 		const auto &optics = mImpl->RlLayer->GetCorrectedOptics();
 
-		Translate(landmarks, GetSkeletonImpl(), optics);
+		Translate(mImpl->Landmarks, GetSkeletonImpl(), optics);
 	}
 }

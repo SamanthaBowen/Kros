@@ -1,5 +1,9 @@
 #include "MediapipeHandsController.hpp"
 
+#include <boost/accumulators/accumulators.hpp>
+#include <boost/accumulators/statistics/mean.hpp>
+#include <boost/accumulators/statistics/variance.hpp>
+
 #include <mediapipe-solutions/hands/hands.h>
 
 #include <Kros/Aux/Media/Filters/Queue.hpp>
@@ -15,7 +19,9 @@
 
 using namespace std;
 using namespace std::placeholders;
+using namespace boost::accumulators;
 using namespace boost::qvm;
+using namespace boost::units;
 using namespace mediapipe_solutions;
 using namespace Kros::Utils;
 using namespace Kros::Utils::Geometry;
@@ -33,6 +39,20 @@ using namespace Kros::XrUi::Layers;
 using namespace Kros::Sdk::Simulator::Controllers;
 using namespace Kros::Sdk::Simulator::Controllers::detail;
 
+namespace
+{
+	using DepthZRatioAccumulatorSet =
+		boost::accumulators::accumulator_set
+		<
+			double,
+			boost::accumulators::features
+			<
+				boost::accumulators::tag::mean,
+				boost::accumulators::tag::variance
+			>
+		>;
+}
+
 struct MediapipeHandsController::Impl
 {
 	shared_ptr<RlLayer> RlLayer;
@@ -43,6 +63,9 @@ struct MediapipeHandsController::Impl
 	poly_any<Video::Frame> CurrentFrame;
 	unordered_map<Handedness, enum_map<StereoChannel, mediapipe_solutions::HandNormalizedLandmarkList>> Landmarks;
 	bool LandmarksUpdated;
+
+	unordered_map<mediapipe_solutions::HandLandmark, DepthZRatioAccumulatorSet>
+	DepthZRatioAccumulatorSets;
 
 	Impl(shared_ptr<class RlLayer> rlLayer);
 
@@ -93,6 +116,9 @@ void MediapipeHandsController::Impl::HandleMessageImpl(poly_any<Frame> frame)
 	unique_lock lock(Mutex);
 
 	CurrentFrame = move(frame);
+
+	if (LandmarksUpdated)
+		return;
 
 	if (CurrentFrame.has_value())
 	{
@@ -282,57 +308,69 @@ namespace
 			return nullopt;
 	}
 
-	void CompareZ
+	void AccumulateZRatios
 	(
+		unordered_map<mediapipe_solutions::HandLandmark, DepthZRatioAccumulatorSet> &accumulatorSets,
 		const Space &skeletonSpace,
 		const Pose &opticalViewPose, Pose::Length wristDepth,
-		const mediapipe::NormalizedLandmark &mp,
+		const mediapipe_solutions::HandNormalizedLandmarkList &mp,
+		mediapipe_solutions::HandLandmark landmark,
 		const Site &kros,
 		string_view name
 	)
 	{
-		const auto pose = kros.GetSpace().GetRelationPose(skeletonSpace).value().RelativeTo(opticalViewPose);
-		const auto depth = Z(pose.Position) - wristDepth;
-		const auto z = mp.z();
+		if (const auto sitePose = kros.GetSpace().GetRelationPose(skeletonSpace))
+		{
+			const auto pose = sitePose->RelativeTo(opticalViewPose);
+			const auto depth = Z(pose.Position) - wristDepth;
+			const auto z = mp.landmark(landmark).z();
 
-		cout << "\t" << name << " " "Depth/Z: " << (depth/z).value() << "m" << endl;
+			accumulatorSets[landmark]((depth/z).value());
+		}
 	}
 
-	void CompareZ
+	void AccumulateZRatios
 	(
+		unordered_map<mediapipe_solutions::HandLandmark, DepthZRatioAccumulatorSet> &accumulatorSets,
 		const Space &skeletonSpace, const OpticalView &optics,
 		const mediapipe_solutions::HandNormalizedLandmarkList &mp,
 		const Arm &kros
 	)
 	{
 		const auto opticalPose = optics.GetCenter();
-		const auto wristPose = kros.Wrist.GetSpace().GetRelationPose(skeletonSpace).value().RelativeTo(opticalPose);
+		
+		const auto wristSitePose = kros.Wrist.GetSpace().GetRelationPose(skeletonSpace);
+		
+		if (!wristSitePose)
+			return;
+		
+		const auto wristPose = wristSitePose->RelativeTo(opticalPose);
 		const auto wristDepth = Z(wristPose.Position);
 		
-		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::THUMB_CMC), kros.Hand.Thumb.Cmc, "Thumb  CMC");
-		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::THUMB_MCP), kros.Hand.Thumb.Mcp, "Thumb  MCP");
-		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::THUMB_IP), kros.Hand.Thumb.Ip, "Thumb  IP ");
-		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::THUMB_TIP), kros.Hand.Thumb.Tip, "Thumb  Tip");
+		AccumulateZRatios(accumulatorSets, skeletonSpace, opticalPose, wristDepth, mp, HandLandmark::THUMB_CMC, kros.Hand.Thumb.Cmc, "Thumb  CMC");
+		AccumulateZRatios(accumulatorSets, skeletonSpace, opticalPose, wristDepth, mp, HandLandmark::THUMB_MCP, kros.Hand.Thumb.Mcp, "Thumb  MCP");
+		AccumulateZRatios(accumulatorSets, skeletonSpace, opticalPose, wristDepth, mp, HandLandmark::THUMB_IP, kros.Hand.Thumb.Ip, "Thumb  IP ");
+		AccumulateZRatios(accumulatorSets, skeletonSpace, opticalPose, wristDepth, mp, HandLandmark::THUMB_TIP, kros.Hand.Thumb.Tip, "Thumb  Tip");
 
-		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::INDEX_FINGER_MCP), kros.Hand.FirstFinger.Mcp, "Index  MCP");
-		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::INDEX_FINGER_PIP), kros.Hand.FirstFinger.Pip, "Index  PIP");
-		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::INDEX_FINGER_DIP), kros.Hand.FirstFinger.Dip, "Index  DIP");
-		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::INDEX_FINGER_TIP), kros.Hand.FirstFinger.Tip, "Index  Tip");
+		AccumulateZRatios(accumulatorSets, skeletonSpace, opticalPose, wristDepth, mp, HandLandmark::INDEX_FINGER_MCP, kros.Hand.FirstFinger.Mcp, "Index  MCP");
+		AccumulateZRatios(accumulatorSets, skeletonSpace, opticalPose, wristDepth, mp, HandLandmark::INDEX_FINGER_PIP, kros.Hand.FirstFinger.Pip, "Index  PIP");
+		AccumulateZRatios(accumulatorSets, skeletonSpace, opticalPose, wristDepth, mp, HandLandmark::INDEX_FINGER_DIP, kros.Hand.FirstFinger.Dip, "Index  DIP");
+		AccumulateZRatios(accumulatorSets, skeletonSpace, opticalPose, wristDepth, mp, HandLandmark::INDEX_FINGER_TIP, kros.Hand.FirstFinger.Tip, "Index  Tip");
 
-		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::MIDDLE_FINGER_MCP), kros.Hand.SecondFinger.Mcp, "Middle MCP");
-		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::MIDDLE_FINGER_PIP), kros.Hand.SecondFinger.Pip, "Middle PIP");
-		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::MIDDLE_FINGER_DIP), kros.Hand.SecondFinger.Dip, "Middle DIP");
-		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::MIDDLE_FINGER_TIP), kros.Hand.SecondFinger.Tip, "Middle Tip");
+		AccumulateZRatios(accumulatorSets, skeletonSpace, opticalPose, wristDepth, mp, HandLandmark::MIDDLE_FINGER_MCP, kros.Hand.SecondFinger.Mcp, "Middle MCP");
+		AccumulateZRatios(accumulatorSets, skeletonSpace, opticalPose, wristDepth, mp, HandLandmark::MIDDLE_FINGER_PIP, kros.Hand.SecondFinger.Pip, "Middle PIP");
+		AccumulateZRatios(accumulatorSets, skeletonSpace, opticalPose, wristDepth, mp, HandLandmark::MIDDLE_FINGER_DIP, kros.Hand.SecondFinger.Dip, "Middle DIP");
+		AccumulateZRatios(accumulatorSets, skeletonSpace, opticalPose, wristDepth, mp, HandLandmark::MIDDLE_FINGER_TIP, kros.Hand.SecondFinger.Tip, "Middle Tip");
 
-		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::RING_FINGER_MCP), kros.Hand.ThirdFinger.Mcp, "Ring   MCP");
-		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::RING_FINGER_PIP), kros.Hand.ThirdFinger.Pip, "Ring   PIP");
-		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::RING_FINGER_DIP), kros.Hand.ThirdFinger.Dip, "Ring   DIP");
-		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::RING_FINGER_TIP), kros.Hand.ThirdFinger.Tip, "Ring   Tip");
+		AccumulateZRatios(accumulatorSets, skeletonSpace, opticalPose, wristDepth, mp, HandLandmark::RING_FINGER_MCP, kros.Hand.ThirdFinger.Mcp, "Ring   MCP");
+		AccumulateZRatios(accumulatorSets, skeletonSpace, opticalPose, wristDepth, mp, HandLandmark::RING_FINGER_PIP, kros.Hand.ThirdFinger.Pip, "Ring   PIP");
+		AccumulateZRatios(accumulatorSets, skeletonSpace, opticalPose, wristDepth, mp, HandLandmark::RING_FINGER_DIP, kros.Hand.ThirdFinger.Dip, "Ring   DIP");
+		AccumulateZRatios(accumulatorSets, skeletonSpace, opticalPose, wristDepth, mp, HandLandmark::RING_FINGER_TIP, kros.Hand.ThirdFinger.Tip, "Ring   Tip");
 
-		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::PINKY_MCP), kros.Hand.ForthFinger.Mcp, "Pinky  MCP");
-		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::PINKY_PIP), kros.Hand.ForthFinger.Pip, "Pinky  PIP");
-		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::PINKY_DIP), kros.Hand.ForthFinger.Dip, "Pinky  DIP");
-		CompareZ(skeletonSpace, opticalPose, wristDepth, mp.landmark(HandLandmark::PINKY_TIP), kros.Hand.ForthFinger.Tip, "Pinky  Tip");
+		AccumulateZRatios(accumulatorSets, skeletonSpace, opticalPose, wristDepth, mp, HandLandmark::PINKY_MCP, kros.Hand.ForthFinger.Mcp, "Pinky  MCP");
+		AccumulateZRatios(accumulatorSets, skeletonSpace, opticalPose, wristDepth, mp, HandLandmark::PINKY_PIP, kros.Hand.ForthFinger.Pip, "Pinky  PIP");
+		AccumulateZRatios(accumulatorSets, skeletonSpace, opticalPose, wristDepth, mp, HandLandmark::PINKY_DIP, kros.Hand.ForthFinger.Dip, "Pinky  DIP");
+		AccumulateZRatios(accumulatorSets, skeletonSpace, opticalPose, wristDepth, mp, HandLandmark::PINKY_TIP, kros.Hand.ForthFinger.Tip, "Pinky  Tip");
 	}
 
 	void Translate
@@ -410,27 +448,6 @@ namespace
 		Translate(skeletonSpace, pinkyPipPose, kros.Hand.ForthFinger.Pip);
 		Translate(skeletonSpace, pinkyDipPose, kros.Hand.ForthFinger.Dip);
 		Translate(skeletonSpace, pinkyTipPose, kros.Hand.ForthFinger.Tip);
-		
-		for (const auto &mpByChannel : mp)
-		{
-			const auto channel = mpByChannel.first;
-
-			switch (channel)
-			{
-				case StereoChannel::Left:
-					cout << "Left";
-					break;
-				case StereoChannel::Right:
-					cout << "Right";
-					break;
-				default:
-					cout << "Other";
-					break;
-			}
-			
-			cout << endl;
-			CompareZ(skeletonSpace, optics.GetView(channel), mpByChannel.second, kros);
-		}
 	}
 
 	void Translate
@@ -460,7 +477,112 @@ void MediapipeHandsController::Update()
 	if (exchange(mImpl->LandmarksUpdated, false))
 	{
 		const auto &optics = mImpl->RlLayer->GetCorrectedOptics();
+		auto &skeleton = GetSkeletonImpl();
 
-		Translate(mImpl->Landmarks, GetSkeletonImpl(), optics);
+		Translate(mImpl->Landmarks, skeleton, optics);
+
+		/*
+		const auto &skeletonSpace = skeleton.GetSpace();
+
+		for (const auto &mpByHand : mImpl->Landmarks)
+		{
+			const Arm *krosArm = nullptr;
+
+			switch (mpByHand.first)
+			{
+				case mediapipe_solutions::Handedness::LEFT:
+					krosArm = &skeleton.LeftArm;
+					break;
+				case mediapipe_solutions::Handedness::RIGHT:
+					krosArm = &skeleton.RightArm;
+					break;
+				default:
+					throw logic_error("Internal Kros Error: Invalid Hand");
+					break;
+			}
+
+			for (const auto &mpByChannel : mpByHand.second)
+			{
+				const auto channel = mpByChannel.first;
+				AccumulateZRatios(mImpl->DepthZRatioAccumulatorSets, skeletonSpace, optics.GetView(channel), mpByChannel.second, *krosArm);
+			}
+		}
+
+		cout << "Depth/Z Ratios" << endl;
+
+		for (const auto &landmark : mImpl->DepthZRatioAccumulatorSets)
+		{
+			cout << "\t";
+
+			switch (landmark.first)
+			{
+				case HandLandmark::THUMB_CMC:
+					cout << "Thumb  CMC";
+					break;
+				case HandLandmark::THUMB_MCP:
+					cout << "Thumb  MCP";
+					break;
+				case HandLandmark::THUMB_IP:
+					cout << "Thumb  IP ";
+					break;
+				case HandLandmark::THUMB_TIP:
+					cout << "Thumb  TIP";
+					break;
+				case HandLandmark::INDEX_FINGER_MCP:
+					cout << "Index  MCP";
+					break;
+				case HandLandmark::INDEX_FINGER_PIP:
+					cout << "Index  PIP";
+					break;
+				case HandLandmark::INDEX_FINGER_DIP:
+					cout << "Index  DIP";
+					break;
+				case HandLandmark::INDEX_FINGER_TIP:
+					cout << "Index  TIP";
+					break;
+				case HandLandmark::MIDDLE_FINGER_MCP:
+					cout << "Middle MCP";
+					break;
+				case HandLandmark::MIDDLE_FINGER_PIP:
+					cout << "Middle PIP";
+					break;
+				case HandLandmark::MIDDLE_FINGER_DIP:
+					cout << "Middle DIP";
+					break;
+				case HandLandmark::MIDDLE_FINGER_TIP:
+					cout << "Middle TIP";
+					break;
+				case HandLandmark::RING_FINGER_MCP:
+					cout << "Ring   MCP";
+					break;
+				case HandLandmark::RING_FINGER_PIP:
+					cout << "Ring   PIP";
+					break;
+				case HandLandmark::RING_FINGER_DIP:
+					cout << "Ring   DIP";
+					break;
+				case HandLandmark::RING_FINGER_TIP:
+					cout << "Ring   TIP";
+					break;
+				case HandLandmark::PINKY_MCP:
+					cout << "Pinky  MCP";
+					break;
+				case HandLandmark::PINKY_PIP:
+					cout << "Pinky  PIP";
+					break;
+				case HandLandmark::PINKY_DIP:
+					cout << "Pinky  DIP";
+					break;
+				case HandLandmark::PINKY_TIP:
+					cout << "Pinky  TIP";
+					break;
+				default:
+					cout << "??????????";
+					break;
+			}
+
+			cout << ": " "μ=" << mean(landmark.second) << "m" ", " "σ=" << sqrt(variance(landmark.second)) << "m" << endl;
+		}
+		*/
 	}
 }

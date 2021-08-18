@@ -62,8 +62,10 @@ If you don't have `git` already, you will need to install that with `sudo apt in
 First, go ahead and install everything you will need to build and run the Simulator. This includes:
 
 * for building
+	* `bazel`
 	* `cmake`
-	* `ninja-build` (may not be necessary, but `make` is untested)
+	* `gn`
+	* `ninja-build`
 	* `clang` (possibly avoidable by editing toolchain file, but `gcc` is untested)
 * for compiling and running
 	* `libatlas-base-dev`

@@ -19,6 +19,7 @@ include("external/icu4c.cmake")
 include("external/ogre.cmake")
 include("external/ois.cmake")
 include("external/opencv.cmake")
+include("external/skia.cmake")
 include("external/mediapipe-solutions-cpp.cmake")
 
 # OpenVR Support

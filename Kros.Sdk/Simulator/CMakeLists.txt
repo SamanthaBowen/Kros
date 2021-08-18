@@ -53,6 +53,8 @@ target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/e
 
 target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/openvr/headers")
 
+target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/skia")
+
 target_link_libraries("Kros.Sdk.Simulator" "Kros.XrUi.Server")
 target_link_libraries("Kros.Sdk.Simulator" "Kros.Aux.Clipboards.Server")
 target_link_libraries("Kros.Sdk.Simulator" "Kros.Aux.Editing.Server")
@@ -89,3 +91,4 @@ target_link_libraries("Kros.Sdk.Simulator" "openxr_loader")
 target_link_libraries("Kros.Sdk.Simulator" "openvr_api")
 target_link_libraries("Kros.Sdk.Simulator" "GLX")
 target_link_libraries("Kros.Sdk.Simulator" "X11")
+target_link_libraries("Kros.Sdk.Simulator" "skia")

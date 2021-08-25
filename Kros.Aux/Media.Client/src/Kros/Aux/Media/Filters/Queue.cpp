@@ -3,6 +3,7 @@
 #include "Queue.hpp"
 
 #include "Kros/Aux/Media/Control/EndOfStream.hpp"
+#include "Kros/Aux/Media/Control/FormatChange.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -49,20 +50,29 @@ void Queue::HandleProducerThread(unique_ptr<InStream> stream)
 		Produce(stream->Read());
 }
 
+namespace
+{
+	// HACK: This feels like a gross way to ensure important Control messages don't get dropped.
+	bool GetIsImportantControlMessage(const poly_any<Message> &newMessage)
+	{
+		if (newMessage.has_value())
+		{
+			if (dynamic_cast<const EndOfStream*>(&*newMessage))
+				return true;
+			else if (dynamic_cast<const FormatChange*>(&*newMessage))
+				return true;
+		}
+
+		return false;
+	}
+}
+
 void Queue::Produce(poly_any<Message> newMessage)
 {
 	size_t slotIndex;
 	bool hasSlot = false;
 
-	// TODO: Important Control Messages in general should probably have special priority anyway.
-	if (auto eos = dynamic_cast<EndOfStream*>(&*newMessage))
-	{
-		// Ensure that we get a slot to put End of Stream in.
-
-		while (!(hasSlot = mSlotIndexInQueue.pop(slotIndex)))
-			;
-	}
-	else if (!(hasSlot = mSlotIndexInQueue.pop(slotIndex)))
+	if (!(hasSlot = mSlotIndexInQueue.pop(slotIndex)))
 	{
 		switch (mFilledBehavior)
 		{
@@ -71,6 +81,13 @@ void Queue::Produce(poly_any<Message> newMessage)
 				break;
 			case QueueFilledBehavior::DropNewest:
 				// Doing nothing will drop the newest message.
+
+				if (GetIsImportantControlMessage(newMessage))
+				{
+					while (!(hasSlot = mSlotIndexInQueue.pop(slotIndex)))
+						;
+				}
+
 				break;
 			case QueueFilledBehavior::DropOldest:
 			{
@@ -87,6 +104,12 @@ void Queue::Produce(poly_any<Message> newMessage)
 
 	if (hasSlot)
 	{
+		if (mSlots[slotIndex])
+		{
+			if (GetIsImportantControlMessage(*mSlots[slotIndex]))
+				throw logic_error("Internal Kros Error: Important Control Message dropped.");
+		}
+
 		mSlots[slotIndex] = move(newMessage);
 		mSlotIndexOutQueue.push(slotIndex);
 	}

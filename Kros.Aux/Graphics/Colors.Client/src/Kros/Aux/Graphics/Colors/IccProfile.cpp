@@ -1,5 +1,6 @@
 #include "IccProfile.hpp"
 
+#include <fstream>
 #include <lcms2.h>
 
 using namespace std;
@@ -72,20 +73,46 @@ shared_ptr<const IccProfile> IccProfile::GetSrgbProfile()
 	return sProfileSrgb;
 }
 
-IccProfile::IccProfile(const utf8 &filepath)
+IccProfile::IccProfile(vector<byte> data) :
+	mData(move(data))
 {
-	mLcmsHandle = cmsOpenProfileFromFile(filepath.c_str(), "r");
+	mLcmsHandle = cmsOpenProfileFromMem(mData.data(), mData.size());
 
 	if (!mLcmsHandle)
 		throw runtime_error("Failed to open ICC Color Profile.");
 }
 
-IccProfile::IccProfile(const array_view<byte> &data)
+IccProfile::IccProfile(const array_view<byte> &data) :
+	IccProfile(vector<byte>(data.begin(), data.end()))
 {
-	mLcmsHandle = cmsOpenProfileFromMem(data.data(), data.size());
+}
 
-	if (!mLcmsHandle)
-		throw runtime_error("Failed to open ICC Color Profile.");
+namespace
+{
+	vector<byte> ReadAllBytes(const filesystem::path &filepath)
+	{
+		ifstream fs(filepath, ios::binary);
+
+		// TODO: This might not fully compliant with C++ Standard.
+		fs.seekg(0, ios_base::end);
+		const size_t size = fs.tellg();
+		fs.seekg(0, ios_base::beg);
+
+		// TODO: The vector constructor used here zeroes out values, which isn't necessary since we're going fill it.
+		vector<byte> data(size);
+
+		fs.read((char *)(data.data()), data.size());
+
+		if (!fs.eof())
+			throw logic_error("Internal Kros Error: Either file changed while reading, or seekg was misused.");
+
+		return data;
+	}
+}
+
+IccProfile::IccProfile(const filesystem::path &filepath) :
+	IccProfile(ReadAllBytes(filepath))
+{
 }
 
 IccProfile::IccProfile(void *lcmsHandle) :

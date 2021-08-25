@@ -42,6 +42,8 @@ namespace Kros::Utils
 			}
 
 			constexpr enum_map() = default;
+			constexpr enum_map(const enum_map &other);
+			constexpr enum_map(enum_map &&other);
 			constexpr enum_map(std::initializer_list<value_type> init);
 
 			template <typename Itr>
@@ -49,6 +51,9 @@ namespace Kros::Utils
 
 			// TODO: Make destructor default and trivial if mapped_type is trivially destructed.
 			~enum_map();
+
+			constexpr enum_map &operator =(const enum_map &other);
+			constexpr enum_map &operator =(enum_map &&other);
 
 			constexpr bool operator ==(const enum_map &rhs) const;
 			constexpr bool operator !=(const enum_map &rhs) const;
@@ -197,6 +202,22 @@ namespace Kros::Utils
 	}
 
 	template <typename Key, typename Value>
+	constexpr enum_map<Key, Value>::enum_map(const enum_map &other) :
+		mKeys(other.mKeys)
+	{
+		for (const auto key : mKeys)
+			new (&unchecked_at(key)) mapped_type(other.unchecked_at(key));
+	}
+
+	template <typename Key, typename Value>
+	constexpr enum_map<Key, Value>::enum_map(enum_map &&other) :
+		mKeys(other.mKeys)
+	{
+		for (const auto key : mKeys)
+			new (&unchecked_at(key)) mapped_type(std::move(other.unchecked_at(key)));
+	}
+
+	template <typename Key, typename Value>
 	inline constexpr enum_map<Key, Value>::enum_map(std::initializer_list<value_type> init) :
 		enum_map(init.begin(), init.end())
 	{
@@ -214,6 +235,32 @@ namespace Kros::Utils
 	{
 		for (const auto key : mKeys)
 			unchecked_at(key).~mapped_type();
+	}
+
+	template <typename Key, typename Value>
+	constexpr enum_map<Key, Value> &enum_map<Key, Value>::operator =(const enum_map &rhs)
+	{
+		clear();
+
+		mKeys = rhs.mKeys;
+
+		for (const auto key : mKeys)
+			new (&unchecked_at(key)) mapped_type(rhs.unchecked_at(key));
+
+		return *this;
+	}
+
+	template <typename Key, typename Value>
+	constexpr enum_map<Key, Value> &enum_map<Key, Value>::operator =(enum_map &&rhs)
+	{
+		clear();
+
+		mKeys = rhs.mKeys;
+
+		for (const auto key : mKeys)
+			new (&unchecked_at(key)) mapped_type(std::move(rhs.unchecked_at(key)));
+
+		return *this;
 	}
 
 	template <typename Key, typename Value>

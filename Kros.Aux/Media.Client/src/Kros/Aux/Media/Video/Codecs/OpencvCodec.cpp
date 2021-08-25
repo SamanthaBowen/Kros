@@ -8,6 +8,8 @@
 #include "Kros/Aux/Media/Video/OpencvInterop.hpp"
 #include "Kros/Aux/Media/Video/MacropixelImageEncoding.hpp"
 
+#include "detail/OpencvConversionCodes.hpp"
+
 using namespace std;
 using namespace cv;
 
@@ -17,6 +19,7 @@ using namespace Kros::Aux::Media;
 using namespace Kros::Aux::Media::Video;
 using namespace Kros::Aux::Media::Video::detail;
 using namespace Kros::Aux::Media::Video::Codecs;
+using namespace Kros::Aux::Media::Video::Codecs::detail;
 
 poly_flyweight<StreamFormat> OpencvCodec::GetConvertedFormat(const poly_flyweight<StreamFormat> &inputFormat) const
 {
@@ -35,10 +38,7 @@ poly_flyweight<Frame::Format> OpencvCodec::GetConvertedFormat(const poly_flyweig
 	if
 	(
 		(
-			inputImageEncoding == Video::ImageEncoding::R8G8B8 or
-			inputImageEncoding == Video::ImageEncoding::B8G8R8 or
-			inputImageEncoding == Video::ImageEncoding::UYVY or
-			inputImageEncoding == Video::ImageEncoding::YUYV or
+			TryGetOpencvConversionCode(inputImageEncoding, mOutputEncoding) or
 			(inputImageEncoding == Video::ImageEncoding::Mjpeg and mOutputEncoding == Video::ImageEncoding::B8G8R8)
 		) and
 		(inputImageFormat.GetPlanes().size() == 1)
@@ -52,7 +52,8 @@ poly_flyweight<Frame::Format> OpencvCodec::GetConvertedFormat(const poly_flyweig
 				(
 					mOutputEncoding,
 					inputImageFormat.GetResolution(),
-					inputImageFormat.GetColorspace()
+					inputImageFormat.GetColorspace(),
+					inputImageFormat.GetAlphaBlending()
 				)
 			);
 	}
@@ -63,94 +64,6 @@ poly_flyweight<Frame::Format> OpencvCodec::GetConvertedFormat(const poly_flyweig
 OpencvCodec::OpencvCodec(ImageEncoding outputEncoding) :
 	mOutputEncoding(outputEncoding)
 {
-}
-
-namespace
-{
-	int GetOpencvConversionCode(ImageEncoding inEncoding, ImageEncoding outEncoding)
-	{
-		switch (inEncoding)
-		{
-			case ImageEncoding::B8G8R8:
-				switch (outEncoding)
-				{
-					case ImageEncoding::B8G8R8:
-						throw logic_error("Internal Kros Error: OpenCV codec implementation does not support no-op conversions.");
-						break;
-					case ImageEncoding::R8G8B8:
-						return COLOR_BGR2RGB;
-						break;
-					case ImageEncoding::UYVY:
-						throw logic_error("Internal Kros Error: OpenCV codec implementation does not support this conversion.");
-						break;
-					case ImageEncoding::YUYV:
-						throw logic_error("Internal Kros Error: OpenCV codec implementation does not support this conversion.");
-						break;
-					default:
-						throw logic_error("Internal Kros Error: OpenCV codec implementation does not support this conversion.");
-				}
-				break;
-			case ImageEncoding::R8G8B8:
-				switch (outEncoding)
-				{
-					case ImageEncoding::B8G8R8:
-						return COLOR_RGB2BGR;
-						break;
-					case ImageEncoding::R8G8B8:
-						throw logic_error("Internal Kros Error: OpenCV codec implementation does not support no-op conversions.");
-						break;
-					case ImageEncoding::UYVY:
-						throw logic_error("Internal Kros Error: OpenCV codec implementation does not support this conversion.");
-						break;
-					case ImageEncoding::YUYV:
-						throw logic_error("Internal Kros Error: OpenCV codec implementation does not support this conversion.");
-						break;
-					default:
-						throw logic_error("Internal Kros Error: OpenCV codec implementation does not support this conversion.");
-				}
-				break;
-			case ImageEncoding::UYVY:
-				switch (outEncoding)
-				{
-					case ImageEncoding::B8G8R8:
-						return COLOR_YUV2BGR_UYVY;
-						break;
-					case ImageEncoding::R8G8B8:
-						return COLOR_YUV2RGB_UYVY;
-						break;
-					case ImageEncoding::UYVY:
-						throw logic_error("Internal Kros Error: OpenCV codec implementation does not support no-op conversions.");
-						break;
-					case ImageEncoding::YUYV:
-						throw logic_error("Internal Kros Error: OpenCV codec implementation does not support this conversion.");
-						break;
-					default:
-						throw logic_error("Internal Kros Error: OpenCV codec implementation does not support this conversion.");
-				}
-				break;
-			case ImageEncoding::YUYV:
-				switch (outEncoding)
-				{
-					case ImageEncoding::B8G8R8:
-						return COLOR_YUV2BGR_YUYV;
-						break;
-					case ImageEncoding::R8G8B8:
-						return COLOR_YUV2RGB_YUYV;
-						break;
-					case ImageEncoding::UYVY:
-						throw logic_error("Internal Kros Error: OpenCV codec implementation does not support this conversion.");
-						break;
-					case ImageEncoding::YUYV:
-						throw logic_error("Internal Kros Error: OpenCV codec implementation does not support no-op conversions.");
-						break;
-					default:
-						throw logic_error("Internal Kros Error: OpenCV codec implementation does not support this conversion.");
-				}
-				break;
-			default:
-				throw logic_error("Internal Kros Error: OpenCV codec implementation does not support this conversion.");
-		}
-	}
 }
 
 void OpencvCodec::Convert(Frame &&in, Frame &out)
@@ -165,15 +78,6 @@ void OpencvCodec::Convert(Frame &&in, Frame &out)
 		
 		switch (inEncoding)
 		{
-			case ImageEncoding::R8G8B8:
-				Convert(move(inImage), outImage, COLOR_RGB2BGR);
-				break;
-			case ImageEncoding::UYVY:
-				Convert(move(inImage), outImage, COLOR_YUV2BGR_UYVY);
-				break;
-			case ImageEncoding::YUYV:
-				Convert(move(inImage), outImage, COLOR_YUV2BGR_YUYV);
-				break;
 			case ImageEncoding::Mjpeg:
 				if (mOutputEncoding == ImageEncoding::B8G8R8)
 					ConvertMjpeg(move(inImage), outImage);
@@ -181,7 +85,17 @@ void OpencvCodec::Convert(Frame &&in, Frame &out)
 					throw invalid_argument("Input image encoding not supported by this codec.");
 				break;
 			default:
-				Convert(move(inImage), outImage, GetOpencvConversionCode(inEncoding, mOutputEncoding));
+			{
+				if (inEncoding == mOutputEncoding)
+					throw logic_error("Internal Kros Error: OpenCV codec implementation does not support no-op conversions.");
+
+				const auto opencvConversionCode = TryGetOpencvConversionCode(inEncoding, mOutputEncoding);
+
+				if (!opencvConversionCode)
+					throw invalid_argument("Input frame format not supported by this codec.");
+
+				Convert(move(inImage), outImage, *opencvConversionCode);
+			}
 				break;
 		}
 	}

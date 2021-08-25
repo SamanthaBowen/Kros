@@ -1,8 +1,8 @@
 #ifndef Kros_Aux_Graphics_Colors_IccProfile_hpp
 #define Kros_Aux_Graphics_Colors_IccProfile_hpp
 
+#include <filesystem>
 #include <functional>
-#include <fstream>
 #include <memory>
 #include <type_traits>
 
@@ -67,11 +67,12 @@ namespace Kros::Aux::Graphics::Colors
 		public:
 			static std::shared_ptr<const IccProfile> GetSrgbProfile();
 
-			// TODO: This should take a std::filesystem::path instead.
-			IccProfile(const Utils::Text::utf8 &filepath);
 			IccProfile(const Utils::array_view<std::byte> &data);
+			IccProfile(std::vector<std::byte> data);
+			IccProfile(const std::filesystem::path &filepath);
 			~IccProfile();
 
+			Utils::array_view<std::byte> GetData() const;
 			Utils::Text::utf8 GetEnglishName() const;
 
 			template <typename Dst>
@@ -82,10 +83,16 @@ namespace Kros::Aux::Graphics::Colors
 		private:
 			static IccProfile sProfileXYZ;
 
+			std::vector<std::byte> mData;
 			void *mLcmsHandle;
 
 			explicit IccProfile(void *lcmsHandle);
 	};
+
+	inline Utils::array_view<std::byte> IccProfile::GetData() const
+	{
+		return Utils::array_view<std::byte>(mData.data(), mData.size());
+	}
 
 	template <typename Dst>
 	IccConverter<IccProfile::ConvertedColor<Dst>, Dst> IccProfile::GetConverterFromColor(RenderingIntent renderingIntent) const

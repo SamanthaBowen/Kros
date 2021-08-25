@@ -1,5 +1,5 @@
-#ifndef Kros_Aux_Media_Video_BufferFormat_hpp
-#define Kros_Aux_Media_Video_BufferFormat_hpp
+#ifndef Kros_Aux_Media_Video_ImageFormat_hpp
+#define Kros_Aux_Media_Video_ImageFormat_hpp
 
 #include <optional>
 #include <unordered_map>
@@ -11,6 +11,7 @@
 #include <Kros/Aux/Graphics/Colors/IccProfile.hpp>
 
 #include "ImageEncoding.hpp"
+#include "AlphaBlending.hpp"
 
 namespace Kros::Aux::Media::Video
 {
@@ -35,6 +36,19 @@ namespace Kros::Aux::Media::Video
 			(
 				ImageEncoding encoding,
 				boost::qvm::vec<uint32_t, 2> resolution,
+				const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace,
+				AlphaBlending alphaBlending
+			);
+
+			static ImageFormat GetUyvyFormat
+			(
+				boost::qvm::vec<uint32_t, 2> resolution,
+				const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace
+			);
+
+			static ImageFormat GetYuyvFormat
+			(
+				boost::qvm::vec<uint32_t, 2> resolution,
 				const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace
 			);
 
@@ -50,6 +64,7 @@ namespace Kros::Aux::Media::Video
 				boost::qvm::vec<uint32_t, 2> resolution,
 				ImageEncoding encoding,
 				const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace,
+				AlphaBlending alphaBlending,
 				std::vector<PlaneFormat> &&planes
 			);
 
@@ -63,6 +78,8 @@ namespace Kros::Aux::Media::Video
 			// TODO: size_t GetMipmapCount() const; Mipmap count will be 1 in virtually all 3D-rendering contexts.
 			ImageEncoding GetEncoding() const;
 			const std::shared_ptr<const Graphics::Colors::IccProfile> &GetColorspace() const;
+			AlphaBlending GetAlphaBlending() const;
+
 			const size_t GetPlanesCount() const;
 			const std::vector<PlaneFormat> &GetPlanes() const;
 			const PlaneFormat &GetPlane(size_t index) const;
@@ -70,6 +87,7 @@ namespace Kros::Aux::Media::Video
 			boost::qvm::vec<uint32_t, 2> mResolution;
 			ImageEncoding mEncoding;
 			std::shared_ptr<const Graphics::Colors::IccProfile> mColorspace;
+			AlphaBlending mAlphaBlending;
 			std::vector<ImageFormat::PlaneFormat> mPlanes;
 	};
 
@@ -91,6 +109,7 @@ namespace Kros::Aux::Media::Video
 			(mResolution == rhs.mResolution) and
 			(mEncoding == rhs.mEncoding) and
 			(mColorspace == rhs.mColorspace) and
+			(mAlphaBlending == rhs.mAlphaBlending) and
 			(mPlanes == rhs.mPlanes);
 	}
 
@@ -103,6 +122,7 @@ namespace Kros::Aux::Media::Video
 				Y(mResolution),
 				mEncoding,
 				mColorspace,
+				mAlphaBlending,
 				mPlanes
 			);
 	}
@@ -135,6 +155,11 @@ namespace Kros::Aux::Media::Video
 	inline const std::shared_ptr<const Graphics::Colors::IccProfile> &ImageFormat::GetColorspace() const
 	{
 		return mColorspace;
+	}
+
+	inline AlphaBlending ImageFormat::GetAlphaBlending() const
+	{
+		return mAlphaBlending;
 	}
 
 	inline const size_t ImageFormat::GetPlanesCount() const

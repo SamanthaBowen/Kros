@@ -148,11 +148,11 @@ RlLayer::RlLayer
 	mOpticsUncorrected(move(optics)),
 	mOpticsCorrector(mOpticsUncorrected),
 	mOpticsCorrected(mOpticsCorrector.GetOutputState()),
-	mVideoInput(mVideoTee.CreateSourcePin()->Open()),
+	mVideoInput(mVideoPostFilter.Open(mVideoTee.CreateSourcePin())),
 	mApproximateDepth(approximateDepth),
 	mCurrentFrame(unique_ptr<Frame>(nullptr))
 {
-	mVideoTee.Connect(mOpticsCorrector.Connect(mPassthroughVideo));
+	mVideoTee.Connect(make_shared<Kros::Aux::Media::Video::Codecs::OpencvCodec>(ImageEncoding::R8G8B8A8)->Connect(mOpticsCorrector.Connect(mPassthroughVideo)));
 
 	mVideoInput->SetConsumerForAll(bind(( void (RlLayer::*)(poly_any<Message>) )&RlLayer::HandleMessage, this, _1));
 }
@@ -179,6 +179,11 @@ shared_ptr<Media::SourcePin> RlLayer::CreateVideoPin()
 unique_ptr<Media::InStream> RlLayer::OpenVideo()
 {
 	return make_shared<Media::Filters::Queue>(2)->Open(CreateVideoPin());
+}
+
+void RlLayer::SetVideoPostFilter(unique_ptr<Media::Filter> filter)
+{
+	mVideoPostFilter.SetFilter(move(filter));
 }
 
 Length RlLayer::GetApproximateDepth() const

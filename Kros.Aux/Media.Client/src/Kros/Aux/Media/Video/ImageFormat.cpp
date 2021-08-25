@@ -12,7 +12,8 @@ ImageFormat ImageFormat::GetFormat
 (
 	ImageEncoding encoding,
 	vec<uint32_t, 2> resolution,
-	const shared_ptr<const IccProfile> &colorspace
+	const shared_ptr<const IccProfile> &colorspace,
+	AlphaBlending alphaBlending
 )
 {
 	// TODO: Get plane count from encoding info.
@@ -27,8 +28,27 @@ ImageFormat ImageFormat::GetFormat
 			resolution,
 			encoding,
 			colorspace,
+			alphaBlending,
 			{ plane }
 		);
+}
+
+ImageFormat ImageFormat::GetUyvyFormat
+(
+	vec<uint32_t, 2> resolution,
+	const shared_ptr<const IccProfile> &colorspace
+)
+{
+	return GetFormat(ImageEncoding::UYVY, resolution, colorspace, AlphaBlending::Unspecified);
+}
+
+ImageFormat ImageFormat::GetYuyvFormat
+(
+	vec<uint32_t, 2> resolution,
+	const shared_ptr<const IccProfile> &colorspace
+)
+{
+	return GetFormat(ImageEncoding::YUYV, resolution, colorspace, AlphaBlending::Unspecified);
 }
 
 ImageFormat ImageFormat::GetMjpegFormat
@@ -37,7 +57,7 @@ ImageFormat ImageFormat::GetMjpegFormat
 	const shared_ptr<const IccProfile> &colorspace
 )
 {
-	return GetFormat(ImageEncoding::Mjpeg, resolution, colorspace);
+	return GetFormat(ImageEncoding::Mjpeg, resolution, colorspace, AlphaBlending::Unspecified);
 }
 
 namespace
@@ -60,16 +80,26 @@ ImageFormat::ImageFormat
 	vec<uint32_t, 2> resolution,
 	ImageEncoding encoding,
 	const shared_ptr<const IccProfile> &colorspace,
+	AlphaBlending alphaBlending,
 	vector<ImageFormat::PlaneFormat> &&planes
 ) :
 	mResolution(resolution),
 	mEncoding(encoding),
 	mColorspace(colorspace),
+	mAlphaBlending(alphaBlending),
 	mPlanes(move(planes))
 {
 	// Populate missing Plane Format information.
 	if (const auto &encodingInfo = MacropixelImageEncodingInfo::TryGet(encoding))
 	{
+		if (encodingInfo->GetHasAlphaChannel())
+		{
+			if (mAlphaBlending == AlphaBlending::Unspecified)
+				mAlphaBlending = AlphaBlending::Straight;
+		}
+		else
+			mAlphaBlending = AlphaBlending::Unspecified;
+
 		if (mPlanes.size() != 1)
 			throw logic_error("Internal Kros Error: No known macropixel image encoding with multiple planes.");
 
@@ -89,5 +119,10 @@ ImageFormat::ImageFormat
 			Fill(plane.RowDataSize, (X(resolution) / X(macropixelRes)) * macropixelSize);
 			Fill(plane.DataSize, Y(resolution) * *plane.RowDataSize);
 		}
+	}
+	else
+	{
+		if (mAlphaBlending != AlphaBlending::Unspecified)
+			throw invalid_argument("Can not specify alpha blending for non-macropixel encodings.");
 	}
 }

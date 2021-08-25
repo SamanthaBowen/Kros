@@ -38,10 +38,13 @@ namespace Kros::Aux::Media::Video
 
 			//! \brief Get whether the resolution of the macropixel is exactly 1 pixel.
 			bool GetIsMacropixelPixel() const;
+
+			bool GetHasAlphaChannel() const;
 		private:
 			MacropixelImageEncoding mEncoding;
 			size_t mMacropixelSize;
 			boost::qvm::vec<size_t, 2> mMacropixelResolution;
+			bool mHasAlphaChannel;
 	};
 
 	inline std::optional<MacropixelImageEncodingInfo> MacropixelImageEncodingInfo::TryGet(ImageEncoding encoding)
@@ -74,12 +77,14 @@ namespace Kros::Aux::Media::Video
 			case MacropixelImageEncoding::R8G8B8:
 				mMacropixelSize = 3;
 				mMacropixelResolution = { 1, 1 };
+				mHasAlphaChannel = false;
 				break;
 			case MacropixelImageEncoding::B8G8R8A8:
 			case MacropixelImageEncoding::R8G8B8A8:
 			case MacropixelImageEncoding::A8R8G8B8:
 				mMacropixelSize = 4,
 				mMacropixelResolution = { 1, 1 };
+				mHasAlphaChannel = true;
 				break;
 
 			// 2x1 Macropixel Image Encodings
@@ -87,6 +92,7 @@ namespace Kros::Aux::Media::Video
 			case MacropixelImageEncoding::YUYV:
 				mMacropixelSize = 4;
 				mMacropixelResolution = { 2, 1 };
+				mHasAlphaChannel = false;
 				break;
 		}
 	}
@@ -119,6 +125,11 @@ namespace Kros::Aux::Media::Video
 	inline bool MacropixelImageEncodingInfo::GetIsMacropixelPixel() const
 	{
 		return GetMacropixelPixelCount() == 1;
+	}
+
+	inline bool MacropixelImageEncodingInfo::GetHasAlphaChannel() const
+	{
+		return mHasAlphaChannel;
 	}
 }
 

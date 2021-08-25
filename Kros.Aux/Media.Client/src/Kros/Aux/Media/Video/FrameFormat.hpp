@@ -23,6 +23,19 @@ namespace Kros::Aux::Media::Video
 			(
 				ImageEncoding encoding,
 				boost::qvm::vec<uint32_t, 2> resolution,
+				const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace,
+				AlphaBlending alphaBlending
+			);
+
+			static FrameFormat GetUyvyFormat
+			(
+				boost::qvm::vec<uint32_t, 2> resolution,
+				const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace
+			);
+
+			static FrameFormat GetYuyvFormat
+			(
+				boost::qvm::vec<uint32_t, 2> resolution,
 				const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace
 			);
 

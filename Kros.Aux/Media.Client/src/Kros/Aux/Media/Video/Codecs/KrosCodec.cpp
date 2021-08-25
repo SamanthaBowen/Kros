@@ -44,7 +44,8 @@ poly_flyweight<Frame::Format> KrosCodec::GetConvertedFormat(const poly_flyweight
 				(
 					ImageEncoding::B8G8R8,
 					inputImageFormat.GetResolution(),
-					inputImageFormat.GetColorspace()
+					inputImageFormat.GetColorspace(),
+					inputImageFormat.GetAlphaBlending()
 				)
 			);
 	}

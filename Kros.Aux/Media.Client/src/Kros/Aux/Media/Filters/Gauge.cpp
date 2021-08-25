@@ -38,11 +38,9 @@ void Gauge::HandleOpen(std::unique_ptr<InStream> input, unique_ptr<OutStream> ou
 
 	mLastVideoFrameTargetTimestamp = steady_clock::now();
 
-	// This involves a silly hack to allow the function object to be copyable.
-	// TODO: Use move_only_function
 	input->SetConsumerForAll
 	(
-		[this, output { shared_ptr<OutStream>(output.release()) }](auto message)
+		[this, output { move(output) }](auto message)
 		{
 			Consume(move(message), *output);
 		}

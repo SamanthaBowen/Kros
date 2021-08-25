@@ -16,6 +16,7 @@
 #include <Kros/XrUi/Input/Skeletons/Skeleton.hpp>
 
 #include "detail/MediapipeInterop.hpp"
+#include "detail/MediapipeHandsDebugFilter.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -58,6 +59,7 @@ struct MediapipeHandsController::Impl
 	shared_ptr<RlLayer> RlLayer;
 	unique_ptr<InStream> VideoInput;
 	enum_map<StereoChannel, Hands> MediapipeSolutions;
+	MediapipeHandsDebugFilter *VideoDebugFilter;
 	mutex Mutex;
 
 	poly_any<Video::Frame> CurrentFrame;
@@ -90,9 +92,17 @@ namespace
 MediapipeHandsController::Impl::Impl(shared_ptr<class RlLayer> rlLayer) :
 	RlLayer(move(rlLayer)),
 	VideoInput(OpenVideo(RlLayer->CreateVideoPin())),
-	LandmarksUpdated(false)
+	LandmarksUpdated(false),
+	VideoDebugFilter(nullptr)
 {
 	VideoInput->SetConsumerForAll(bind(&MediapipeHandsController::Impl::HandleMessage, this, _1));
+
+	{
+		auto videoDebugFilter = make_unique<MediapipeHandsDebugFilter>();
+
+		VideoDebugFilter = videoDebugFilter.get();
+		RlLayer->SetVideoPostFilter(move(videoDebugFilter));
+	}
 }
 
 void MediapipeHandsController::Impl::HandleMessage(poly_any<Message> message)
@@ -481,108 +491,22 @@ void MediapipeHandsController::Update()
 
 		Translate(mImpl->Landmarks, skeleton, optics);
 
-		/*
-		const auto &skeletonSpace = skeleton.GetSpace();
-
-		for (const auto &mpByHand : mImpl->Landmarks)
+		if (mImpl->VideoDebugFilter)
 		{
-			const Arm *krosArm = nullptr;
+			enum_map
+			<
+				StereoChannel,
+				unordered_map<Handedness, HandNormalizedLandmarkList>
+			>
+			landmarks;
 
-			switch (mpByHand.first)
+			for (auto &&hand : mImpl->Landmarks)
 			{
-				case mediapipe_solutions::Handedness::LEFT:
-					krosArm = &skeleton.LeftArm;
-					break;
-				case mediapipe_solutions::Handedness::RIGHT:
-					krosArm = &skeleton.RightArm;
-					break;
-				default:
-					throw logic_error("Internal Kros Error: Invalid Hand");
-					break;
+				for (auto &&view : hand.second)
+					landmarks[view.first].emplace(hand.first, move(view.second));
 			}
 
-			for (const auto &mpByChannel : mpByHand.second)
-			{
-				const auto channel = mpByChannel.first;
-				AccumulateZRatios(mImpl->DepthZRatioAccumulatorSets, skeletonSpace, optics.GetView(channel), mpByChannel.second, *krosArm);
-			}
+			mImpl->VideoDebugFilter->UpdateLandmarks(move(landmarks));
 		}
-
-		cout << "Depth/Z Ratios" << endl;
-
-		for (const auto &landmark : mImpl->DepthZRatioAccumulatorSets)
-		{
-			cout << "\t";
-
-			switch (landmark.first)
-			{
-				case HandLandmark::THUMB_CMC:
-					cout << "Thumb  CMC";
-					break;
-				case HandLandmark::THUMB_MCP:
-					cout << "Thumb  MCP";
-					break;
-				case HandLandmark::THUMB_IP:
-					cout << "Thumb  IP ";
-					break;
-				case HandLandmark::THUMB_TIP:
-					cout << "Thumb  TIP";
-					break;
-				case HandLandmark::INDEX_FINGER_MCP:
-					cout << "Index  MCP";
-					break;
-				case HandLandmark::INDEX_FINGER_PIP:
-					cout << "Index  PIP";
-					break;
-				case HandLandmark::INDEX_FINGER_DIP:
-					cout << "Index  DIP";
-					break;
-				case HandLandmark::INDEX_FINGER_TIP:
-					cout << "Index  TIP";
-					break;
-				case HandLandmark::MIDDLE_FINGER_MCP:
-					cout << "Middle MCP";
-					break;
-				case HandLandmark::MIDDLE_FINGER_PIP:
-					cout << "Middle PIP";
-					break;
-				case HandLandmark::MIDDLE_FINGER_DIP:
-					cout << "Middle DIP";
-					break;
-				case HandLandmark::MIDDLE_FINGER_TIP:
-					cout << "Middle TIP";
-					break;
-				case HandLandmark::RING_FINGER_MCP:
-					cout << "Ring   MCP";
-					break;
-				case HandLandmark::RING_FINGER_PIP:
-					cout << "Ring   PIP";
-					break;
-				case HandLandmark::RING_FINGER_DIP:
-					cout << "Ring   DIP";
-					break;
-				case HandLandmark::RING_FINGER_TIP:
-					cout << "Ring   TIP";
-					break;
-				case HandLandmark::PINKY_MCP:
-					cout << "Pinky  MCP";
-					break;
-				case HandLandmark::PINKY_PIP:
-					cout << "Pinky  PIP";
-					break;
-				case HandLandmark::PINKY_DIP:
-					cout << "Pinky  DIP";
-					break;
-				case HandLandmark::PINKY_TIP:
-					cout << "Pinky  TIP";
-					break;
-				default:
-					cout << "??????????";
-					break;
-			}
-
-			cout << ": " "μ=" << mean(landmark.second) << "m" ", " "σ=" << sqrt(variance(landmark.second)) << "m" << endl;
-		}
-		*/
 	}
 }

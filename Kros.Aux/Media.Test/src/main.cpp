@@ -61,9 +61,9 @@ namespace
 				TrySetFormats
 				(
 					source,
-					Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::YUYV, { width, height }, IccProfile::GetSrgbProfile()), *framerate),
-					Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::UYVY, { width, height }, IccProfile::GetSrgbProfile()), *framerate),
-					Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::Mjpeg, { width, height }, IccProfile::GetSrgbProfile()), *framerate)
+					Video::IntraframeFormat(Video::FrameFormat::GetYuyvFormat({ width, height }, IccProfile::GetSrgbProfile()), *framerate),
+					Video::IntraframeFormat(Video::FrameFormat::GetUyvyFormat({ width, height }, IccProfile::GetSrgbProfile()), *framerate),
+					Video::IntraframeFormat(Video::FrameFormat::GetMjpegFormat({ width, height }, IccProfile::GetSrgbProfile()), *framerate)
 				);
 		}
 		else
@@ -72,9 +72,9 @@ namespace
 				TrySetFormats
 				(
 					source,
-					Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::YUYV, { width, height }, IccProfile::GetSrgbProfile())),
-					Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::UYVY, { width, height }, IccProfile::GetSrgbProfile())),
-					Video::IntraframeFormat(Video::FrameFormat::GetFormat(Video::ImageEncoding::Mjpeg, { width, height }, IccProfile::GetSrgbProfile()))
+					Video::IntraframeFormat(Video::FrameFormat::GetYuyvFormat({ width, height }, IccProfile::GetSrgbProfile())),
+					Video::IntraframeFormat(Video::FrameFormat::GetUyvyFormat({ width, height }, IccProfile::GetSrgbProfile())),
+					Video::IntraframeFormat(Video::FrameFormat::GetMjpegFormat({ width, height }, IccProfile::GetSrgbProfile()))
 				);
 		}
 	}

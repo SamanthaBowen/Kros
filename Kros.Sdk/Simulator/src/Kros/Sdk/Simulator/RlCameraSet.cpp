@@ -49,9 +49,9 @@ namespace
 				TrySetFormats
 				(
 					source,
-					IntraframeFormat(FrameFormat::GetFormat(ImageEncoding::YUYV, { width, height }, IccProfile::GetSrgbProfile()), *framerate),
-					IntraframeFormat(FrameFormat::GetFormat(ImageEncoding::UYVY, { width, height }, IccProfile::GetSrgbProfile()), *framerate),
-					IntraframeFormat(FrameFormat::GetFormat(ImageEncoding::Mjpeg, { width, height }, IccProfile::GetSrgbProfile()), *framerate)
+					IntraframeFormat(FrameFormat::GetYuyvFormat({ width, height }, IccProfile::GetSrgbProfile()), *framerate),
+					IntraframeFormat(FrameFormat::GetUyvyFormat({ width, height }, IccProfile::GetSrgbProfile()), *framerate),
+					IntraframeFormat(FrameFormat::GetMjpegFormat({ width, height }, IccProfile::GetSrgbProfile()), *framerate)
 				);
 		}
 		else
@@ -60,9 +60,9 @@ namespace
 				TrySetFormats
 				(
 					source,
-					IntraframeFormat(FrameFormat::GetFormat(ImageEncoding::YUYV, { width, height }, IccProfile::GetSrgbProfile())),
-					IntraframeFormat(FrameFormat::GetFormat(ImageEncoding::UYVY, { width, height }, IccProfile::GetSrgbProfile())),
-					IntraframeFormat(FrameFormat::GetFormat(ImageEncoding::Mjpeg, { width, height }, IccProfile::GetSrgbProfile()))
+					IntraframeFormat(FrameFormat::GetYuyvFormat({ width, height }, IccProfile::GetSrgbProfile())),
+					IntraframeFormat(FrameFormat::GetUyvyFormat({ width, height }, IccProfile::GetSrgbProfile())),
+					IntraframeFormat(FrameFormat::GetMjpegFormat({ width, height }, IccProfile::GetSrgbProfile()))
 				);
 		}
 	}

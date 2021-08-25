@@ -1,6 +1,7 @@
 #include "FreeImagePicture.hpp"
 
 #include <cstdio>
+#include <fstream>
 #include <FreeImagePlus.h>
 
 #include <Kros/Utils/array_view.hpp>

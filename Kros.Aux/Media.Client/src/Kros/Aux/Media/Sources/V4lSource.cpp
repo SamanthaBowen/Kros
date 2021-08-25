@@ -123,7 +123,7 @@ namespace
 			case V4L2_PIX_FMT_RGB24:
 				return ImageEncoding::R8G8B8;
 			case V4L2_PIX_FMT_BGRA32:
-			return ImageEncoding::B8G8R8A8;
+				return ImageEncoding::B8G8R8A8;
 			case V4L2_PIX_FMT_RGBA32:
 				return ImageEncoding::R8G8B8A8;
 			case V4L2_PIX_FMT_ARGB32:
@@ -136,7 +136,7 @@ namespace
 				return ImageEncoding::Mjpeg;
 		}
 
-		throw logic_error("Not yet implemented.");
+		throw logic_error("Given V4L2 pixel format not yet implemented."s);
 	}
 
 	v4l2_colorspace ToV4l(const shared_ptr<const IccProfile> &colorspace)
@@ -182,6 +182,13 @@ namespace
 				v4lPixFormat.bytesperline = planes[0].RowDataSize.value_or(0);
 				v4lPixFormat.colorspace = ToV4l(imageFormat.GetColorspace());
 				v4lPixFormat.priv = 0;
+
+				v4lPixFormat.flags = 0;
+
+				if (imageFormat.GetAlphaBlending() == AlphaBlending::Premultiplied)
+					v4lPixFormat.flags |= V4L2_PIX_FMT_FLAG_PREMUL_ALPHA;
+
+				// TODO: V4L2_PIX_FMT_FLAG_SET_CSC
 			}
 			else
 				throw logic_error("Not yet implemented.");
@@ -224,7 +231,14 @@ namespace
 				}
 
 				const vec<uint32_t, 2> resolution { v4lF.width, v4lF.height };
-				const auto encoding = FromV4lPixFmt(v4lF.pixelformat);
+				ImageEncoding encoding;
+				AlphaBlending alphaBlending = AlphaBlending::Unspecified;
+				encoding = FromV4lPixFmt(v4lF.pixelformat);
+
+				if (v4lF.flags & V4L2_PIX_FMT_FLAG_PREMUL_ALPHA)
+					alphaBlending = AlphaBlending::Premultiplied;
+
+				// TODO: handle V4L2_PIX_FMT_FLAG_SET_CSC
 
 				// TODO: Use C++20 designated initializers once they are available.
 				ImageFormat::PlaneFormat plane;
@@ -258,6 +272,7 @@ namespace
 								resolution,
 								encoding,
 								FromV4l(v4l2_colorspace(v4lF.colorspace)),
+								alphaBlending,
 								vector<ImageFormat::PlaneFormat> { plane }
 							)
 						),

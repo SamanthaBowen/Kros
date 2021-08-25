@@ -103,7 +103,8 @@ poly_flyweight<Frame::Format> StereoCodec::GetConvertedFormat(const poly_flyweig
 				(
 					inputImageEncodingInfo.value(),
 					outputImageResolution,
-					inputImageFormat.GetColorspace()
+					inputImageFormat.GetColorspace(),
+					inputImageFormat.GetAlphaBlending()
 				)
 			);
 	}

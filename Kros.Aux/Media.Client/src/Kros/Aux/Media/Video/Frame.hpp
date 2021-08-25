@@ -33,6 +33,7 @@ namespace Kros::Aux::Media::Video
 			
 			Utils::array_proxy<Image> GetImages();
 			Utils::array_view<Image> GetImages() const;
+			size_t GetImageCount() const;
 			Image &GetImage(size_t index);
 			const Image &GetImage(size_t index) const;
 
@@ -74,6 +75,11 @@ namespace Kros::Aux::Media::Video
 	inline Utils::array_view<Image> Frame::GetImages() const
 	{
 		return Utils::array_view<Image>(mImages.data(), mImages.size());
+	}
+
+	inline size_t Frame::GetImageCount() const
+	{
+		return mImages.size();
 	}
 
 	inline Image &Frame::GetImage(size_t index)

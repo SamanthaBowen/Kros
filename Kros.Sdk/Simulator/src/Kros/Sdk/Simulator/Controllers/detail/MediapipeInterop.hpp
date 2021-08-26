@@ -1,8 +1,10 @@
 #ifndef Kros_Sdk_Simulator_Controllers_detail_MediapipeInterop_hpp
 #define Kros_Sdk_Simulator_Controllers_detail_MediapipeInterop_hpp
 
+#include <opencv2/core.hpp>
 #include <mediapipe/framework/formats/image.h>
 #include <Kros/Aux/Media/Video/ImageEncoding.hpp>
+#include <Kros/Aux/Media/Video/OpencvInterop.hpp>
 
 namespace Kros::Sdk::Simulator::Controllers::detail
 {
@@ -33,6 +35,13 @@ namespace Kros::Sdk::Simulator::Controllers::detail
 
 			if (const auto encoding = Kros::Aux::Media::Video::PixelImageEncodingInfo::TryGet(format.GetEncoding()))
 			{
+				// Flip because for some reason Mediapipe expects a flipped image. Maybe it's a different coordinate convention?
+				{
+					const auto ocvMat = ToOpencvMat(image, 0);
+
+					cv::flip(ocvMat, ocvMat, 1);
+				}
+
 				Kros::Aux::Media::Buffer *planeBuffer = new Kros::Aux::Media::Buffer(std::move(image.GetPlane(0).Buffer));
 				uint8_t *planePixelData = (uint8_t *)(planeBuffer->data());
 

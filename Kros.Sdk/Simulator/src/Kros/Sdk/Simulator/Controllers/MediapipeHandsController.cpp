@@ -260,7 +260,7 @@ namespace
 		for (const auto &landmarksByChannel : landmarks)
 		{
 			const auto &landmark = landmarksByChannel.second.landmark(handLandmark);
-			imageCoordinates.emplace(landmarksByChannel.first, vec<double, 2> { landmark.x() - 0.5, 0.5 - landmark.y() });
+			imageCoordinates.emplace(landmarksByChannel.first, vec<double, 2> { 0.5 - landmark.x(), 0.5 - landmark.y() });
 		}
 		
 		return optics.TryGetProjectionPoint(imageCoordinates);

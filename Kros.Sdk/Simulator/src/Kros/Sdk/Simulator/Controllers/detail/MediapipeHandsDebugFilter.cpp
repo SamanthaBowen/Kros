@@ -204,6 +204,8 @@ void MediapipeHandsDebugFilter::Convert(Frame &&in, Frame &out)
 			throw logic_error("Internal Kros Error: Must be whole image per stereo channel.");
 
 		auto canvas = MakeSkiaCanvas(&(subimage.GetWholeImage()));
+		const auto width = canvas->imageInfo().width();
+		const auto height = canvas->imageInfo().height();
 
 		for (const auto &hand : view.second)
 		{
@@ -218,14 +220,14 @@ void MediapipeHandsDebugFilter::Convert(Frame &&in, Frame &out)
 
 				constexpr const double depthScale = -16;
 
-				const auto x = landmark.second.x() * canvas->imageInfo().width();
-				const auto y = landmark.second.y() * canvas->imageInfo().height();
+				const auto x = width - landmark.second.x() * width;
+				const auto y = landmark.second.y() * height;
 				const auto radius = 16 + depthScale * landmark.second.z();
 
 				if (const auto parentSite = GetParentSite(landmark.first))
 				{
-					const auto px = hand.second.landmark(*parentSite).x() * canvas->imageInfo().width();
-					const auto py = hand.second.landmark(*parentSite).y() * canvas->imageInfo().height();
+					const auto px = width - hand.second.landmark(*parentSite).x() * width;
+					const auto py = hand.second.landmark(*parentSite).y() * height;
 
 					canvas->drawLine(px, py, x, y, stroke);
 				}

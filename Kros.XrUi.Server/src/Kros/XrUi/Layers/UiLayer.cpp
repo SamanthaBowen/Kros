@@ -83,8 +83,9 @@ namespace
 				RenderTarget->setAutoUpdated(false);
 				RenderTarget->removeAllViewports();
 
-				if (Viewport)
-					delete Viewport;
+				// Ogre seems to delete viewports for us.
+				//if (Viewport)
+				//	delete Viewport;
 
 				Viewport = RenderTarget->addViewport(Camera);
 				Viewport->setClearEveryFrame(true);

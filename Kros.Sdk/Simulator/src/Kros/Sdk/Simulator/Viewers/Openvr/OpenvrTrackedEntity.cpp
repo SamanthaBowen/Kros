@@ -67,7 +67,7 @@ OpenvrTrackedEntity::OpenvrTrackedEntity(const utf8 &name, OpenvrViewer *viewer,
 float OpenvrTrackedEntity::GetBatteryRatio()
 {
 	// TODO: What if device does not provide battery?
-	return GetFloatProperty(mViewer->mOpenvrSystem, mIndex, vr::ETrackedDeviceProperty::Prop_DeviceBatteryPercentage_Float);
+	return GetFloatProperty(mViewer->GetOpenvrSystem(), mIndex, vr::ETrackedDeviceProperty::Prop_DeviceBatteryPercentage_Float);
 }
 
 void OpenvrTrackedEntity::Update()
@@ -97,7 +97,7 @@ shared_ptr<OpenvrRenderModel> OpenvrTrackedEntity::AddRenderModel(const optional
 
 string OpenvrTrackedEntity::GetRenderModelName()
 {
-	return GetStringProperty(mViewer->mOpenvrSystem, mIndex, vr::ETrackedDeviceProperty::Prop_RenderModelName_String);
+	return GetStringProperty(mViewer->GetOpenvrSystem(), mIndex, vr::ETrackedDeviceProperty::Prop_RenderModelName_String);
 }
 
 vector<string> OpenvrTrackedEntity::GetComponentNames()

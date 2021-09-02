@@ -205,6 +205,30 @@ const Skeleton *SimulatorViewer::GetSkeleton() const
 	return nullptr;
 }
 
+SimulatorViewer::Frequency SimulatorViewer::GetRlVideoFramerate()
+{
+	if (mRlLayer)
+		return mRlLayer->GetVideoFramerate();
+	else
+		return Frequency::from_value(0.0);
+}
+
+SimulatorViewer::Frequency SimulatorViewer::GetRlRenderFramerate()
+{
+	if (mRlLayer)
+		return mRlLayer->GetRenderFramerate();
+	else
+		return Frequency::from_value(0.0);
+}
+
+SimulatorViewer::Duration SimulatorViewer::GetRlVideoLatency()
+{
+	if (mRlLayer)
+		return mRlLayer->GetVideoLatency();
+	else
+		return Duration::from_value(numeric_limits<double>::infinity());
+}
+
 bool SimulatorViewer::GetHasFullspaceVrActivity() const
 {
 	return mVrLayerSlot->GetInnerLayer() != nullptr;

@@ -218,7 +218,6 @@ OpenxrViewer::OpenxrViewer
 	AddChild(make_unique<Light>());
 	
 	InitializeOpenxr(monoWindow);
-	InitializeOgre();
 	
 	//if (remoteSkeletonAuthority)
 	//	mSkeletonController = CreateSkeletonController(*remoteSkeletonAuthority);
@@ -508,10 +507,6 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 	mImpl->EnvironmentBlendMode = environmentBlendMode.value();
 }
 
-void OpenxrViewer::InitializeOgre()
-{
-}
-
 void OpenxrViewer::Update()
 {
 	auto &instance = mImpl->Instance;
@@ -685,30 +680,6 @@ OpenxrViewer::Frequency OpenxrViewer::GetAverageFramerate()
 		return mImpl->Views.at(0).RenderTarget->getStatistics().avgFPS / si::seconds;
 	else
 		return 0.0 / si::seconds;
-}
-
-OpenxrViewer::Frequency OpenxrViewer::GetArPossibleFramerate()
-{
-	if (mArCameraSet)
-		return mArCameraSet->GetPossibleFramerate();
-	else
-		return Frequency::from_value(0);
-}
-
-OpenxrViewer::Frequency OpenxrViewer::GetArActualFramerate()
-{
-	if (mArCameraSet)
-		return mArCameraSet->GetActualFramerate();
-	else
-		return Frequency::from_value(0);
-}
-
-OpenxrViewer::Duration OpenxrViewer::GetArLatency()
-{
-	if (mArCameraSet)
-		return mArCameraSet->GetLatency();
-	else
-		return Duration::from_value(numeric_limits<double>::infinity());
 }
 
 const Skeleton *OpenxrViewer::GetSkeleton() const

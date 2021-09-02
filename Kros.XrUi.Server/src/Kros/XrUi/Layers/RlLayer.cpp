@@ -10,8 +10,10 @@
 #include <OgreTextureManager.h>
 
 using namespace std;
+using namespace std::chrono;
 using namespace std::placeholders;
 using namespace boost::qvm;
+using namespace boost::units;
 using namespace Kros::Utils;
 
 using namespace Kros::Aux;
@@ -150,9 +152,16 @@ RlLayer::RlLayer
 	mOpticsCorrected(mOpticsCorrector.GetOutputState()),
 	mVideoInput(mVideoPostFilter.Open(mVideoTee.CreateSourcePin())),
 	mApproximateDepth(approximateDepth),
+	mRenderInterval(quantity<si::time>::from_value(numeric_limits<double>::infinity())),
 	mCurrentFrame(unique_ptr<Frame>(nullptr))
 {
-	mVideoTee.Connect(make_shared<Kros::Aux::Media::Video::Codecs::OpencvCodec>(ImageEncoding::R8G8B8A8)->Connect(mOpticsCorrector.Connect(mPassthroughVideo)));
+	mVideoTee.Connect
+	(
+		mGauge.Connect
+		(
+			make_shared<Kros::Aux::Media::Video::Codecs::OpencvCodec>(ImageEncoding::R8G8B8A8)->Connect(mOpticsCorrector.Connect(mPassthroughVideo))
+		)
+	);
 
 	mVideoInput->SetConsumerForAll(bind(( void (RlLayer::*)(poly_any<Message>) )&RlLayer::HandleMessage, this, _1));
 }
@@ -184,6 +193,21 @@ unique_ptr<Media::InStream> RlLayer::OpenVideo()
 void RlLayer::SetVideoPostFilter(unique_ptr<Media::Filter> filter)
 {
 	mVideoPostFilter.SetFilter(move(filter));
+}
+
+quantity<si::frequency> RlLayer::GetVideoFramerate() const
+{
+	return mGauge.GetVideoFrameRate();
+}
+
+quantity<si::frequency> RlLayer::GetRenderFramerate() const
+{
+	return 1.0/mRenderInterval;
+}
+
+quantity<si::time> RlLayer::GetVideoLatency() const
+{
+	return mGauge.GetVideoLatency();
 }
 
 Length RlLayer::GetApproximateDepth() const
@@ -301,6 +325,12 @@ LayerFrame RlLayer::Render(const Viewer *viewer)
 
 		frame.SetViewImage(view, mViewInfos.at(channel)->Render(viewerPose, mSpace, opticalState.GetView(channel)));
 	}
+
+	// Record render time and interval from last render time.
+	const auto renderTime = steady_clock::now();
+	if (mRenderTimeLast)
+		mRenderInterval = duration_cast<duration<double>>(renderTime - *mRenderTimeLast).count() * si::seconds;
+	mRenderTimeLast = renderTime;
 
 	return frame;
 }

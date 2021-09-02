@@ -31,10 +31,10 @@ FpsSign::FpsSign(SimulatorViewer *viewer) :
 			[viewer]() -> utf8
 			{
 				return
-					"            Framerate: " + std::to_string(viewer->GetCurrentFramerate()/si::hertz) + " fps" "\n"
-					"AR Possible Framerate: " + std::to_string(viewer->GetArPossibleFramerate()/si::hertz) + " fps" "\n"
-					"  AR Actual Framerate: " + std::to_string(viewer->GetArActualFramerate()/si::hertz) + " fps" "\n"
-					"           AR Latency: " + std::to_string(viewer->GetArLatency()/si::seconds) + " s";
+					"          Framerate: " + std::to_string(viewer->GetCurrentFramerate()/si::hertz) + " fps" "\n"
+					" RL Video Framerate: " + std::to_string(viewer->GetRlVideoFramerate()/si::hertz) + " fps" "\n"
+					"RL Render Framerate: " + std::to_string(viewer->GetRlRenderFramerate()/si::hertz) + " fps" "\n"
+					"   RL Video Latency: " + std::to_string(viewer->GetRlVideoLatency()/si::seconds) + " s";
 			},
 			nullptr
 		)

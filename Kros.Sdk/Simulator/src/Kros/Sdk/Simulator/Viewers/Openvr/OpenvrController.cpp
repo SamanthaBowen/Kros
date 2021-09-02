@@ -189,7 +189,7 @@ OpenvrController::OpenvrController(OpenvrViewer *viewer, uint32_t index) :
 
 Handedness OpenvrController::GetHandedness()
 {
-	switch (mViewer->mOpenvrSystem->GetControllerRoleForTrackedDeviceIndex(mIndex))
+	switch (mViewer->GetOpenvrSystem()->GetControllerRoleForTrackedDeviceIndex(mIndex))
 	{
 		case vr::ETrackedControllerRole::TrackedControllerRole_Invalid:
 		case vr::ETrackedControllerRole::TrackedControllerRole_OptOut:
@@ -375,7 +375,7 @@ void OpenvrController::Update()
 
 	vr::VRControllerState_t state;
 
-	if (mViewer->mOpenvrSystem->GetControllerState(mIndex, &state, sizeof(state)))
+	if (mViewer->GetOpenvrSystem()->GetControllerState(mIndex, &state, sizeof(state)))
 	{
 		if (state.ulButtonTouched & vr::ButtonMaskFromId(vr::EVRButtonId(vr::EVRButtonId::k_EButton_Axis0)))
 			CastVariable(Access(gTouchpadTouchTrackPath))->SetValue(vec<double, 2>({ state.rAxis[0].x, state.rAxis[0].y }));
@@ -426,7 +426,7 @@ void OpenvrController::HandleOpenvrEvent(uint32_t eventType, const vr::VREvent_C
 	bool gotState = false;
 	vr::VRControllerState_t state;
 
-	if (mViewer->mOpenvrSystem->GetControllerState(mIndex, &state, sizeof(state)))
+	if (mViewer->GetOpenvrSystem()->GetControllerState(mIndex, &state, sizeof(state)))
 		gotState = true;
 
 	auto button = vr::EVRButtonId(data.button);

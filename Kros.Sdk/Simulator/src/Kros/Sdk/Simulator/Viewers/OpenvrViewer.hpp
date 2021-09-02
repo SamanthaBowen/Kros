@@ -6,7 +6,11 @@
 #include <atomic>
 #include <vector>
 
-#include <Kros/Aux/Media/Video/StereoChannel.hpp>
+#include <OgreWindowEventUtilities.h>
+
+#include <openvr.h>
+
+#include <Kros/XrUi/Compositor.hpp>
 #include <Kros/XrUi/Geolocation/Earth.hpp>
 
 #include "Kros/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
@@ -43,7 +47,8 @@ namespace Kros::Sdk::Simulator::Viewers
 		Although this still works with simple UI elements, this does not currently support any Layers.
 	*/
 	class OpenvrViewer :
-		public SimulatorViewer
+		public SimulatorViewer,
+		private OgreBites::WindowEventListener
 	{
 		friend class Openvr::OpenvrTrackedEntity;
 		friend class Openvr::OpenvrController;
@@ -54,46 +59,37 @@ namespace Kros::Sdk::Simulator::Viewers
 			(
 				Ogre::RenderWindow *monoWindow,
 				XrUi::Geolocation::Earth *earth,
-				std::unique_ptr<ArCameraSet> arCameraSet,
+				std::optional<RlCameraSet> &&rlCameraSet,
 				std::function<std::unique_ptr<Controllers::SkeletonController> (SimulatorViewer*)> skeletonControllerFactory
 			);
 			virtual ~OpenvrViewer() override;
 
 			virtual void Update() override;
 			virtual Frequency GetAverageFramerate() override;
-			virtual Frequency GetArPossibleFramerate() override;
-			virtual Frequency GetArActualFramerate() override;
-			virtual Duration GetArLatency() override;
 		private:
+			class Impl;
+
+			// TODO: Remove old ArCameraSet-related code.
 			std::unique_ptr<ArCameraSet> mArCameraSet;
 
 			std::unique_ptr<detail::HandGestureController> mHandGestures;
-
-			vr::IVRSystem *mOpenvrSystem;
-			vr::IVRCompositor *mOpenvrCompositor;
-			std::unique_ptr<vr::Texture_t> mOpenvrTextureLeft;
-			std::unique_ptr<vr::Texture_t> mOpenvrTextureRight;
-
-			Ogre::TexturePtr mOgreTextureLeft;
-			Ogre::TexturePtr mOgreTextureRight;
-			Ogre::RenderTarget *mRenderTargetMono;
-			Ogre::RenderTarget *mRenderTargetLeft;
-			Ogre::RenderTarget *mRenderTargetRight;
-			Ogre::Camera *mCameraMono;
-			Ogre::Camera *mCameraLeft;
-			Ogre::Camera *mCameraRight;
-			std::unique_ptr<Ogre::Viewport> mViewportMono;
-			Ogre::Viewport *mViewportLeft;
-			Ogre::Viewport *mViewportRight;
+			std::unique_ptr<Impl> mImpl;
+			std::unique_ptr<XrUi::View> mViewDebug;
+			Ogre::RenderWindow *mWindow;
+			std::unique_ptr<XrUi::Compositor> mCompositor;
 
 			std::vector<std::unique_ptr<Openvr::OpenvrTrackedEntity>> mTrackedEntities;
 
-			void InitializeOgre();
+			// TODO: Station
+
+			vr::IVRSystem *GetOpenvrSystem();
+
+			void InitializeOpenvr();
 
 			void AddDevice(uint32_t index);
 			void HandleOpenvrEvent(const vr::VREvent_t &event);
 
-			void Render(Aux::Media::Video::StereoChannel stereoChannel);
+			virtual void windowResized(Ogre::RenderWindow* rw) override;
 	};
 }
 

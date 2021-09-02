@@ -8,7 +8,6 @@
 #include <OgreRenderWindow.h>
 #include <OgreRoot.h>
 #include <OgreSceneNode.h>
-#include <OgreViewport.h>
 #include <OgreTextureManager.h>
 #include <OgreRenderTexture.h>
 #include <OgreGLTextureCommon.h>
@@ -16,6 +15,7 @@
 
 #include <openvr.h>
 
+#include <Kros/Utils/Geometry/Fov.hpp>
 #include <Kros/Utils/Math/Constants.hpp>
 
 #include <Kros/XrUi/Light.hpp>
@@ -36,6 +36,8 @@ using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
 
+using namespace Kros::Utils;
+using namespace Kros::Utils::Geometry;
 using namespace Kros::Utils::Math;
 using namespace Kros::Utils::Text;
 
@@ -54,6 +56,94 @@ using namespace Kros::Sdk::Simulator::Controllers;
 using namespace Kros::Sdk::Simulator::Viewers;
 using namespace Kros::Sdk::Simulator::Viewers::detail;
 using namespace Kros::Sdk::Simulator::Viewers::Openvr;
+
+namespace
+{
+	class ViewDetails
+	{
+		public:
+			vr::EVREye OpenvrEye;
+			std::unique_ptr<vr::Texture_t> OpenvrTexture;
+			std::shared_ptr<Ogre::Texture> OgreTexture;
+			Ogre::RenderTarget *RenderTarget;
+			std::shared_ptr<SpaceOrigin> SpaceOrigin;
+			std::unique_ptr<View> View;
+
+			ViewDetails(vr::Hmd_Eye eye);
+
+			void Update(vr::IVRSystem *system, Space viewerSpace);
+	};
+
+	ViewDetails::ViewDetails(vr::Hmd_Eye eye) :
+		OpenvrEye(eye),
+		OpenvrTexture(new vr::Texture_t()),
+		SpaceOrigin(make_shared<class SpaceOrigin>())
+	{
+	}
+
+	void ViewDetails::Update(vr::IVRSystem *system, Space viewerSpace)
+	{
+		// Update Space
+		SpaceOrigin->Update(move(viewerSpace), SpaceRelation::GetStaticRelation(ToXrPose(system->GetEyeToHeadTransform(OpenvrEye))));
+
+		// Update FOV
+		{
+			float left, right, top, bottom;
+			system->GetProjectionRaw(OpenvrEye, &left, &right, &top, &bottom);
+
+			Fov fov;
+
+			// OpenVR documentation is unclear what it means by "half-angle". If this is wrong, try doubling results of atan.
+			// HACK: We have to negate Top and Bottom because Kros does not handle inverted FOVs yet.
+			fov.Left = atan(left) * si::radians;
+			fov.Right = atan(right) * si::radians;
+			fov.Top = -atan(top) * si::radians;
+			fov.Bottom = -atan(bottom) * si::radians;
+
+			View->SetFov(fov);
+		}
+	}
+}
+
+class OpenvrViewer::Impl
+{
+	public:
+		vr::IVRSystem *OpenvrSystem;
+		vr::IVRCompositor *OpenvrCompositor;
+		ViewDetails ViewLeft;
+		ViewDetails ViewRight;
+
+		Impl();
+		~Impl();
+};
+
+OpenvrViewer::Impl::Impl() :
+	ViewLeft(vr::Hmd_Eye::Eye_Left),
+	ViewRight(vr::Hmd_Eye::Eye_Right)
+{
+	vr::HmdError openvrError = vr::HmdError::VRInitError_None;
+	OpenvrSystem = vr::VR_Init(&openvrError, vr::VRApplication_Scene);
+
+	if (openvrError != vr::VRInitError_None)
+	{
+		cout << "Openvr Init Error: " << string(vr::VR_GetVRInitErrorAsEnglishDescription(openvrError)) << endl;
+		terminate();
+	}
+
+	OpenvrCompositor = vr::VRCompositor();
+
+	if (!OpenvrCompositor)
+	{
+		cout << "Openvr Null Compositor" << endl;
+		terminate();
+	}
+}
+
+OpenvrViewer::Impl::~Impl()
+{
+	vr::VR_Shutdown();
+	OpenvrSystem = nullptr;
+}
 
 namespace
 {
@@ -89,91 +179,29 @@ namespace
 
 		return ogreTexture;
 	}
-
-	constexpr Ogre::Real NearClipDistance = 0.001;
-
-	Ogre::Viewport *InitializeEye(Ogre::SceneNode &cameraNode, Ogre::RenderTarget &renderTarget, Ogre::Camera **camera)
-	{
-		*camera = cameraNode.getCreator()->createCamera("Camera"s + to_string(uint64_t(camera)));
-		cameraNode.attachObject(*camera);
-
-		renderTarget.removeAllViewports();
-
-		Ogre::Viewport *viewport = renderTarget.addViewport(*camera);
-		viewport->setClearEveryFrame(true);
-		viewport->setBackgroundColour(Ogre::ColourValue::Black);
-		viewport->setOverlaysEnabled(false);
-
-		(*camera)->setNearClipDistance(NearClipDistance);
-		(*camera)->setAspectRatio(Ogre::Real(viewport->getActualWidth()) / Ogre::Real(viewport->getActualHeight()));
-
-		return viewport;
-	}
 }
 
 OpenvrViewer::OpenvrViewer
 (
 	Ogre::RenderWindow *monoWindow,
 	Earth *earth,
-	unique_ptr<ArCameraSet> arCameraSet,
+	optional<RlCameraSet> &&rlCameraSet,
 	function<unique_ptr<SkeletonController> (SimulatorViewer*)> skeletonControllerFactory
 ) :
 	// TODO: Switch OpenVR Viewer to layer-based rendering and remove mArCamera* stuff.
 	SimulatorViewer
 	(
-		"Openvr Simulator Viewer", earth, nullopt,
+		"Openvr Simulator Viewer", earth, move(rlCameraSet),
 		move(skeletonControllerFactory)
 	),
-	mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
-	mOpenvrTextureLeft(new vr::Texture_t()),
-	mOpenvrTextureRight(new vr::Texture_t()),
-	mCameraMono(nullptr),
-	mCameraLeft(nullptr),
-	mCameraRight(nullptr),
-	mViewportLeft(nullptr),
-	mViewportRight(nullptr),
+	mImpl(make_unique<Impl>()),
+	mWindow(monoWindow),
+	mCompositor(make_unique<Compositor>()),
 	mTrackedEntities(vr::k_unMaxTrackedDeviceCount)
 {
 	AddChild(make_unique<Light>());
 	
-	vr::HmdError openvrError = vr::HmdError::VRInitError_None;
-	mOpenvrSystem = vr::VR_Init(&openvrError, vr::VRApplication_Scene);
-
-	if (openvrError != vr::VRInitError_None)
-	{
-		cout << "Openvr Init Error: " << string(vr::VR_GetVRInitErrorAsEnglishDescription(openvrError)) << endl;
-		terminate();
-	}
-
-	mOpenvrCompositor = vr::VRCompositor();
-
-	if (!mOpenvrCompositor)
-	{
-		cout << "Openvr Null Compositor" << endl;
-		terminate();
-	}
-
-	uint32_t width, height;
-	mOpenvrSystem->GetRecommendedRenderTargetSize(&width, &height);
-
-	// Lock Ogre.
-	const auto sceneNode = GetSceneNode();
-
-	mOgreTextureLeft = InitializeTexture(mOpenvrTextureLeft.get(), width, height);
-	mOgreTextureRight = InitializeTexture(mOpenvrTextureRight.get(), width, height);
-
-	mRenderTargetMono = monoWindow;
-	mRenderTargetLeft = mOgreTextureLeft->getBuffer()->getRenderTarget();
-	mRenderTargetRight = mOgreTextureRight->getBuffer()->getRenderTarget();
-	mRenderTargetMono->setAutoUpdated(false);
-	mRenderTargetLeft->setAutoUpdated(false);
-	mRenderTargetRight->setAutoUpdated(false);
-
-	// Initialize tracked devices.
-	for (unsigned int deviceIndex = 0; deviceIndex < vr::k_unMaxTrackedDeviceCount; ++deviceIndex)
-		AddDevice(deviceIndex);
-
-	InitializeOgre();
+	InitializeOpenvr();
 
 	//if (remoteSkeletonAuthority)
 	//	mSkeletonController = CreateSkeletonController(*remoteSkeletonAuthority);
@@ -189,52 +217,56 @@ OpenvrViewer::OpenvrViewer
 
 OpenvrViewer::~OpenvrViewer()
 {
-	vr::VR_Shutdown();
-	mOpenvrSystem = nullptr;
 }
 
-void OpenvrViewer::InitializeOgre()
+vr::IVRSystem *OpenvrViewer::GetOpenvrSystem()
 {
-	// TODO: Lock access to Ogre Viewports and Cameras.
+	return mImpl->OpenvrSystem;
+}
 
+void OpenvrViewer::InitializeOpenvr()
+{
+	// Lock Ogre.
 	auto sceneNode = GetSceneNode();
-	auto cameraNode = sceneNode->createChildSceneNode();
-	cameraNode->lookAt(Ogre::Vector3(0, 0, -256), Ogre::Node::TransformSpace::TS_PARENT);
 
-	mViewportMono = unique_ptr<Ogre::Viewport>(InitializeEye(*cameraNode, *mRenderTargetMono, &mCameraMono));
-	mViewportLeft = InitializeEye(*cameraNode, *mRenderTargetLeft, &mCameraLeft);
-	mViewportRight = InitializeEye(*cameraNode, *mRenderTargetRight, &mCameraRight);
+	uint32_t width, height;
+	mImpl->OpenvrSystem->GetRecommendedRenderTargetSize(&width, &height);
 
-	mCameraLeft->enableReflection(Ogre::Plane(Ogre::Vector3(0, 1, 0), 0));
-	mCameraRight->enableReflection(Ogre::Plane(Ogre::Vector3(0, 1, 0), 0));
-}
+	mImpl->ViewLeft.View = AddView(StereoChannel::Left, mImpl->ViewLeft.SpaceOrigin);
+	mImpl->ViewRight.View = AddView(StereoChannel::Right, mImpl->ViewLeft.SpaceOrigin);
 
-void OpenvrViewer::Render(StereoChannel stereoChannel)
-{
-	if (mArCameraSet)
-		mArCameraSet->PrepareForRendering(stereoChannel);
+	mImpl->ViewLeft.View->SetRecommendedImageResolution(width, height);
+	mImpl->ViewRight.View->SetRecommendedImageResolution(width, height);
 
-	switch (stereoChannel)
-	{
-		case StereoChannel::Center:
-			mRenderTargetMono->update(true);
-			break;
-		case StereoChannel::Left:
-			mRenderTargetLeft->update(true);
-			break;
-		case StereoChannel::Right:
-			mRenderTargetRight->update(true);
-			break;
-	}
+	mImpl->ViewLeft.OgreTexture = InitializeTexture(mImpl->ViewLeft.OpenvrTexture.get(), width, height);
+	mImpl->ViewRight.OgreTexture = InitializeTexture(mImpl->ViewRight.OpenvrTexture.get(), width, height);
+
+	mImpl->ViewLeft.RenderTarget = mImpl->ViewLeft.OgreTexture->getBuffer()->getRenderTarget();
+	mImpl->ViewRight.RenderTarget = mImpl->ViewRight.OgreTexture->getBuffer()->getRenderTarget();
+	mImpl->ViewLeft.RenderTarget->setAutoUpdated(false);
+	mImpl->ViewRight.RenderTarget->setAutoUpdated(false);
+
+	mViewDebug = AddView(nullopt, mImpl->ViewRight.View->GetSpace());
+
+	mWindow->setAutoUpdated(false);
+
+	mCompositor->SetViewRenderTarget(mViewDebug.get(), mWindow);
+	mCompositor->SetViewRenderTarget(mImpl->ViewLeft.View.get(), mImpl->ViewLeft.RenderTarget, true);
+	mCompositor->SetViewRenderTarget(mImpl->ViewRight.View.get(), mImpl->ViewRight.RenderTarget, true);
+
+	OgreBites::WindowEventUtilities::addWindowEventListener(mWindow, this);
+	windowResized(mWindow);
+
+	// Initialize tracked devices.
+	for (unsigned int deviceIndex = 0; deviceIndex < vr::k_unMaxTrackedDeviceCount; ++deviceIndex)
+		AddDevice(deviceIndex);
 }
 
 void OpenvrViewer::Update()
 {
 	array<vr::TrackedDevicePose_t, vr::k_unMaxTrackedDeviceCount> trackedDevicePoses;
 
-	mOpenvrCompositor->WaitGetPoses(trackedDevicePoses.data(), trackedDevicePoses.size(), nullptr, 0);
-
-	auto viewMono = Ogre::Affine3::IDENTITY;
+	mImpl->OpenvrCompositor->WaitGetPoses(trackedDevicePoses.data(), trackedDevicePoses.size(), nullptr, 0);
 
 	// Set Poses
 	for (unsigned int deviceIndex = 0; deviceIndex < vr::k_unMaxTrackedDeviceCount; ++deviceIndex)
@@ -243,13 +275,12 @@ void OpenvrViewer::Update()
 
 		if (pose.bPoseIsValid)
 		{
-			switch (mOpenvrSystem->GetTrackedDeviceClass(deviceIndex))
+			switch (mImpl->OpenvrSystem->GetTrackedDeviceClass(deviceIndex))
 			{
 				case vr::TrackedDeviceClass_Invalid:
 					// Not a real device.
 					break;
 				case vr::TrackedDeviceClass_HMD:
-					viewMono = ToOgre(pose.mDeviceToAbsoluteTracking).inverse();
 					SetPose(ToXrPose(pose.mDeviceToAbsoluteTracking));
 					break;
 				case vr::TrackedDeviceClass_Controller:
@@ -264,61 +295,28 @@ void OpenvrViewer::Update()
 		}
 	}
 
-	const auto mirror = Ogre::Affine3::getScale(1, -1, 1);
+	const auto viewerSpace = GetSpace();
 
-	const auto viewLeft = mirror * ToOgre(mOpenvrSystem->GetEyeToHeadTransform(vr::Eye_Left)).inverse() * viewMono;
-	const auto viewRight = mirror * ToOgre(mOpenvrSystem->GetEyeToHeadTransform(vr::Eye_Right)).inverse() * viewMono;
-	mCameraMono->setCustomViewMatrix(true, viewMono);
-	//mCameraMono->setCustomViewMatrix(true, viewRight);
-	mCameraLeft->setCustomViewMatrix(true, viewLeft);
-	mCameraRight->setCustomViewMatrix(true, viewRight);
-
-	// TODO: Use GetProjectionRaw instead of GetProjectionMatrix.
-
-	//auto projectionMono = Ogre::Matrix4::IDENTITY;
-	auto projectionLeft =
-		ToOgre
-		(
-			mOpenvrSystem->GetProjectionMatrix
-			(
-				vr::Eye_Left,
-				mCameraLeft->getNearClipDistance(),
-				mCameraLeft->getFarClipDistance()
-			)
-		);
-	auto projectionRight =
-		ToOgre
-		(
-			mOpenvrSystem->GetProjectionMatrix
-			(
-				vr::Eye_Right,
-				mCameraRight->getNearClipDistance(),
-				mCameraRight->getFarClipDistance()
-			)
-		);
-	//mCameraMono->setCustomProjectionMatrix(true, projectionMono);
-	//mCameraMono->setCustomProjectionMatrix(true, projectionRight);
-	mCameraMono->setFOVy(Ogre::Degree(90));
-	mCameraLeft->setCustomProjectionMatrix(true, projectionLeft);
-	mCameraRight->setCustomProjectionMatrix(true, projectionRight);
-
-	if (mArCameraSet)
-		mArCameraSet->Update();
+	mImpl->ViewLeft.Update(mImpl->OpenvrSystem, viewerSpace);
+	mImpl->ViewRight.Update(mImpl->OpenvrSystem, viewerSpace);
 
 	if (mSkeletonController)
 		mSkeletonController->Update();
 
-	Render(StereoChannel::Center);
-	Render(StereoChannel::Left);
-	Render(StereoChannel::Right);
-	// TODO: Set ArCameraSet Invisible
+	if (mCompositor)
+		mCompositor->Render(Render());
 
-	mOpenvrCompositor->Submit(vr::Eye_Left, mOpenvrTextureLeft.get());
-	mOpenvrCompositor->Submit(vr::Eye_Right, mOpenvrTextureRight.get());
+	// TODO: Is this necessary?
+	mImpl->ViewLeft.RenderTarget->update(true);
+	mImpl->ViewRight.RenderTarget->update(true);
+	mWindow->update(true);
+
+	mImpl->OpenvrCompositor->Submit(vr::Eye_Left, mImpl->ViewLeft.OpenvrTexture.get());
+	mImpl->OpenvrCompositor->Submit(vr::Eye_Right, mImpl->ViewRight.OpenvrTexture.get());
 
 	// Handle Openvr Events
 	vr::VREvent_t openvrEvent;
-	while (mOpenvrSystem->PollNextEvent(&openvrEvent, sizeof(openvrEvent)))
+	while (mImpl->OpenvrSystem->PollNextEvent(&openvrEvent, sizeof(openvrEvent)))
 		HandleOpenvrEvent(openvrEvent);
 
 	optional<vec<Length, 3>> lastControllerPosition = nullopt;
@@ -326,7 +324,7 @@ void OpenvrViewer::Update()
 	// Update Tracked Entities
 	for (unsigned int deviceIndex = 0; deviceIndex < vr::k_unMaxTrackedDeviceCount; ++deviceIndex)
 	{
-		switch (mOpenvrSystem->GetTrackedDeviceClass(deviceIndex))
+		switch (mImpl->OpenvrSystem->GetTrackedDeviceClass(deviceIndex))
 		{
 			case vr::TrackedDeviceClass_Invalid:
 				// Not a real device.
@@ -367,38 +365,14 @@ OpenvrViewer::Frequency OpenvrViewer::GetAverageFramerate()
 	// Lock Ogre
 	const auto sceneNode = GetSceneNode();
 
-	return mRenderTargetRight->getStatistics().avgFPS / si::seconds;
-}
-
-OpenvrViewer::Frequency OpenvrViewer::GetArPossibleFramerate()
-{
-	if (mArCameraSet)
-		return mArCameraSet->GetPossibleFramerate();
-	else
-		return Frequency::from_value(0);
-}
-
-OpenvrViewer::Frequency OpenvrViewer::GetArActualFramerate()
-{
-	if (mArCameraSet)
-		return mArCameraSet->GetActualFramerate();
-	else
-		return Frequency::from_value(0);
-}
-
-OpenvrViewer::Duration OpenvrViewer::GetArLatency()
-{
-	if (mArCameraSet)
-		return mArCameraSet->GetLatency();
-	else
-		return Duration::from_value(numeric_limits<double>::infinity());
+	return mImpl->ViewRight.RenderTarget->getStatistics().avgFPS / si::seconds;
 }
 
 void OpenvrViewer::AddDevice(uint32_t index)
 {
 	if (!mTrackedEntities[index])
 	{
-		switch (mOpenvrSystem->GetTrackedDeviceClass(index))
+		switch (mImpl->OpenvrSystem->GetTrackedDeviceClass(index))
 		{
 			case vr::TrackedDeviceClass_Invalid:
 				break;
@@ -446,6 +420,19 @@ void OpenvrViewer::HandleOpenvrEvent(const vr::VREvent_t &event)
 			break;
 		// TODO: vr::VREvent_HideRenderModels and vr::VREvent_ShowRenderModels
 	}
+}
+
+void OpenvrViewer::windowResized(Ogre::RenderWindow* rw)
+{
+	unsigned int width, height, depth;
+	int left, top;
+	rw->getMetrics(width, height, depth, left, top);
+
+	const double aspectRatio = double(width)/double(height);
+	const quantity<si::plane_angle> fovY(50 * degree::degrees);
+
+	mViewDebug->SetFov(Utils::Geometry::Fov(2 * atan(tan(fovY/2) * aspectRatio), fovY));
+	mViewDebug->SetRecommendedImageResolution(width, height);
 }
 
 #endif // #ifdef KROS_WITH_OPENVR

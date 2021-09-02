@@ -75,9 +75,9 @@ namespace Kros::Sdk::Simulator::Viewers
 			// TODO: Replace with Aux.Input system.
 			virtual const XrUi::Input::Skeletons::Skeleton *GetSkeleton() const;
 
-			virtual Frequency GetArPossibleFramerate() = 0;
-			virtual Frequency GetArActualFramerate() = 0;
-			virtual Duration GetArLatency() = 0;
+			Frequency GetRlVideoFramerate();
+			Frequency GetRlRenderFramerate();
+			Duration GetRlVideoLatency();
 
 			void SetVrFullspaceActivity(Mockups::VrActivity *vrActivity);
 

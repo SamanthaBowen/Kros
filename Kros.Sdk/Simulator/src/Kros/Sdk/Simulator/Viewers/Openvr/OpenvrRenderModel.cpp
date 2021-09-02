@@ -336,7 +336,7 @@ void OpenvrRenderModel::Update()
 		if (auto trackedEntity = mTrackedEntity)
 		{
 			if (auto viewer = trackedEntity->mViewer)
-				viewer->mOpenvrSystem->GetControllerState(trackedEntity->mIndex, &controllerState, sizeof(controllerState));
+				viewer->GetOpenvrSystem()->GetControllerState(trackedEntity->mIndex, &controllerState, sizeof(controllerState));
 		}
 
 		openvrRenderModels->GetComponentState

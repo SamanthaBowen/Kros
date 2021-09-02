@@ -189,30 +189,6 @@ void DesktopViewer::Update()
 	mWindow->update(true);
 }
 
-DesktopViewer::Frequency DesktopViewer::GetArPossibleFramerate()
-{
-	if (mArCameraSet)
-		return mArCameraSet->GetPossibleFramerate();
-	else
-		return Frequency::from_value(0);
-}
-
-DesktopViewer::Frequency DesktopViewer::GetArActualFramerate()
-{
-	if (mArCameraSet)
-		return mArCameraSet->GetActualFramerate();
-	else
-		return Frequency::from_value(0);
-}
-
-DesktopViewer::Duration DesktopViewer::GetArLatency()
-{
-	if (mArCameraSet)
-		return mArCameraSet->GetLatency();
-	else
-		return Duration::from_value(numeric_limits<double>::infinity());
-}
-
 const Skeleton *DesktopViewer::GetSkeleton() const
 {
 	if (mSkeletonController)

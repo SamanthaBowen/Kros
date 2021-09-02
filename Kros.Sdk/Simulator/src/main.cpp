@@ -541,16 +541,16 @@ int main(int argc, char **argv)
 			}
 			else if (viewerType == "openvr")
 			{
-				// TODO: Layer-based Rendering for OpenVR.
-
 				#ifdef KROS_WITH_OPENVR
 					viewer =
 						make_shared<OpenvrViewer>
 						(
 							session.GetWindow(), earth,
-							move(arCameraSet),
+							move(rlCameraSet),
 							move(skeletonControllerFactory)
 						);
+
+					viewer->AddLayer(make_shared<UiLayer>(root, Video::PixelImageEncoding::R8G8B8A8));
 				#else
 					throw invalid_argument("Kros not built with OpenVR support.");
 				#endif

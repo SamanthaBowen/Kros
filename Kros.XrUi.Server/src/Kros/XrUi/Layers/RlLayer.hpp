@@ -5,6 +5,7 @@
 
 #include <Kros/Aux/Media/SourcePin.hpp>
 #include <Kros/Aux/Media/Filters/DynamicFilter.hpp>
+#include <Kros/Aux/Media/Filters/Gauge.hpp>
 #include <Kros/Aux/Media/Nodes/DynamicTee.hpp>
 #include <Kros/Aux/Media/Video/Filters/OpticsCorrector.hpp>
 #include <Kros/Aux/Media/Video/Optics/FrameOpticalState.hpp>
@@ -42,6 +43,10 @@ namespace Kros::XrUi::Layers
 
 			//! \brief Get the approximate depth from the cameras' images' space to the object that each pixel projects.
 			Geometry::Length GetApproximateDepth() const;
+
+			boost::units::quantity<boost::units::si::frequency> GetVideoFramerate() const;
+			boost::units::quantity<boost::units::si::frequency> GetRenderFramerate() const;
+			boost::units::quantity<boost::units::si::time> GetVideoLatency() const;
 		protected:
 			virtual LayerFrame Render(const Viewer *viewer) override;
 		private:
@@ -52,10 +57,14 @@ namespace Kros::XrUi::Layers
 			Aux::Media::Video::Optics::FrameOpticalState mOpticsUncorrected;
 			Aux::Media::Video::Filters::OpticsCorrector mOpticsCorrector;
 			Aux::Media::Video::Optics::FrameOpticalState mOpticsCorrected;
+			Aux::Media::Filters::Gauge mGauge;
 			Aux::Media::Nodes::DynamicTee mVideoTee;
 			Aux::Media::Filters::DynamicFilter mVideoPostFilter;
 			std::unique_ptr<Aux::Media::InStream> mVideoInput;
 			Geometry::Length mApproximateDepth;
+
+			std::optional<std::chrono::steady_clock::time_point> mRenderTimeLast;
+			boost::units::quantity<boost::units::si::time> mRenderInterval;
 
 			std::mutex mMutex;
 			Utils::poly_any<Aux::Media::Video::Frame> mCurrentFrame;

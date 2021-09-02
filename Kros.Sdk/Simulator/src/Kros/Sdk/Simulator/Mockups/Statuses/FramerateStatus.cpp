@@ -34,12 +34,12 @@ FramerateStatus::FramerateStatus(SimulatorViewer *viewer) :
 		auto currentFramerateSource =
 			make_shared<FramePolledPropertySource<double>>([viewer]() { return viewer->GetCurrentFramerate() / si::hertz; });
 		/*
-		auto arPossibleFramerateSource =
-			make_shared<FramePolledPropertySource<utf8>>([viewer]() { return std::to_string(viewer->GetArPossibleFramerate()/si::hertz) + " fps"; });
-		auto arActualFramerateSource =
-			make_shared<FramePolledPropertySource<utf8>>([viewer]() { return std::to_string(viewer->GetArActualFramerate()/si::hertz) + " fps"; });
-		auto arLatencySource =
-			make_shared<FramePolledPropertySource<utf8>>([viewer]() { return std::to_string(viewer->GetArLatency()/si::seconds) + " s"; });
+		auto rlVideoFramerateSource =
+			make_shared<FramePolledPropertySource<double>>([viewer]() { return viewer->GetRlVideoFramerate() / si::hertz; });
+		auto rlRenderFramerateSource =
+			make_shared<FramePolledPropertySource<double>>([viewer]() { return viewer->GetRlRenderFramerate() / si::hertz; });
+		auto rlVideoLatencySource =
+			make_shared<FramePolledPropertySource<double>>([viewer]() { return viewer->GetRlVideoLatency() / si::seconds; });
 		*/
 
 		// TODO: Have GridContainers use Styling::Gravity/GravitySpec instead of Layout::Alignment.
@@ -47,12 +47,15 @@ FramerateStatus::FramerateStatus(SimulatorViewer *viewer) :
 		mGrid->AddWidget(make_unique<ScalarField>(move(currentFramerateSource), 1.), { 1, 0 }, Layout::Alignment::TextEndCenter);
 		mGrid->AddWidget(make_unique<Label>(" fps"), { 2, 0 }, Layout::Alignment::TextStartCenter);
 		/*
-		mGrid->AddWidget(make_unique<Label>("AR Possible Framerate: "), { 0, 1 }, Layout::Alignment::TextStartCenter);
-		mGrid->AddWidget(make_unique<Label>(move(arPossibleFramerateSource)), { 1, 1 }, Layout::Alignment::TextEndCenter);
-		mGrid->AddWidget(make_unique<Label>("AR Actual Framerate: "), { 0, 2 }, Layout::Alignment::TextStartCenter);
-		mGrid->AddWidget(make_unique<Label>(move(arActualFramerateSource)), { 1, 2 }, Layout::Alignment::TextEndCenter);
-		mGrid->AddWidget(make_unique<Label>("AR Latency: "), { 0, 3 }, Layout::Alignment::TextStartCenter);
-		mGrid->AddWidget(make_unique<Label>(move(arLatencySource)), { 1, 3 }, Layout::Alignment::TextEndCenter);
+		mGrid->AddWidget(make_unique<Label>("RL Video Framerate: "), { 0, 1 }, Layout::Alignment::TextStartCenter);
+		mGrid->AddWidget(make_unique<ScalarField>(move(rlVideoFramerateSource)), { 1, 1 }, Layout::Alignment::TextEndCenter);
+		mGrid->AddWidget(make_unique<Label>(" fps"), { 2, 1 }, Layout::Alignment::TextStartCenter);
+		mGrid->AddWidget(make_unique<Label>("RL Render Framerate: "), { 0, 2 }, Layout::Alignment::TextStartCenter);
+		mGrid->AddWidget(make_unique<ScalarField>(move(rlRenderFramerateSource)), { 1, 2 }, Layout::Alignment::TextEndCenter);
+		mGrid->AddWidget(make_unique<Label>(" fps"), { 2, 2 }, Layout::Alignment::TextStartCenter);
+		mGrid->AddWidget(make_unique<Label>("RL Video Latency: "), { 0, 3 }, Layout::Alignment::TextStartCenter);
+		mGrid->AddWidget(make_unique<ScalarField>(move(rlVideoLatencySource)), { 1, 3 }, Layout::Alignment::TextEndCenter);
+		mGrid->AddWidget(make_unique<Label>(" s"), { 2, 3 }, Layout::Alignment::TextStartCenter);
 		*/
 	}
 

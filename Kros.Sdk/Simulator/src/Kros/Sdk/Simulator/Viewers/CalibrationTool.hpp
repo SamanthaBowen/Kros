@@ -9,10 +9,10 @@
 
 #include <Kros/XrUi/Viewer.hpp>
 
-#include "ArCameraSet.hpp"
-
 namespace Kros::Sdk::Simulator::Viewers
 {
+	// TODO: Turn this code into a demo app instead of a separate viewer.
+	/*
 	//! \brief Pseudo-Viewer designed to calibrate AR cameras.
 	class CalibrationTool :
 		public XrUi::Viewer, private OIS::KeyListener
@@ -95,6 +95,7 @@ namespace Kros::Sdk::Simulator::Viewers
 	{
 		return CalibrationTool::State(uint8_t(lhs) & uint8_t(rhs));
 	}
+	*/
 }
 
 #endif

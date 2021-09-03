@@ -49,9 +49,6 @@ namespace Kros::Sdk::Simulator::Viewers
 		private:
 			struct Impl;
 
-			// TODO: Remove old ArCameraSet-related code.
-			std::unique_ptr<ArCameraSet> mArCameraSet;
-
 			std::unique_ptr<detail::HandGestureController> mHandGestures;
 			boost::signals2::scoped_connection mHandLeftPalmMovedConnection;
 			boost::signals2::scoped_connection mHandRightPalmMovedConnection;

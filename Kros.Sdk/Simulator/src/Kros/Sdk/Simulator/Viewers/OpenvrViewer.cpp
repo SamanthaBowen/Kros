@@ -29,7 +29,6 @@
 #include "Openvr/OpenvrController.hpp"
 #include "Openvr/OpenvrTrackingReference.hpp"
 
-#include "Kros/Sdk/Simulator/Viewers/ArCamera.hpp"
 #include "Kros/Sdk/Simulator/Viewers/detail/HandGestureController.hpp"
 
 using namespace std;

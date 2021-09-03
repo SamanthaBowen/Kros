@@ -24,7 +24,6 @@
 #include "Kros/Sdk/Simulator/Controllers/LeapMotionV2.hpp"
 #include "Kros/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
 #include "SimulatorViewer.hpp"
-#include "ArCameraSet.hpp"
 
 namespace Ogre
 {
@@ -93,8 +92,6 @@ namespace Kros::Sdk::Simulator::Viewers
 				Freelook = 0,
 				Cursor = 1,
 			};
-
-			std::unique_ptr<ArCameraSet> mArCameraSet;
 
 			Ogre::RenderWindow *mWindow;
 			std::unique_ptr<XrUi::View> mViewMono;

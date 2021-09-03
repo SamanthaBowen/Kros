@@ -15,7 +15,6 @@
 
 #include "Kros/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
 #include "SimulatorViewer.hpp"
-#include "ArCameraSet.hpp"
 
 namespace vr
 {
@@ -68,9 +67,6 @@ namespace Kros::Sdk::Simulator::Viewers
 			virtual Frequency GetAverageFramerate() override;
 		private:
 			class Impl;
-
-			// TODO: Remove old ArCameraSet-related code.
-			std::unique_ptr<ArCameraSet> mArCameraSet;
 
 			std::unique_ptr<detail::HandGestureController> mHandGestures;
 			std::unique_ptr<Impl> mImpl;

@@ -1,3 +1,5 @@
+// TODO: Turn this code into a demo app instead of a separate viewer.
+/*
 #define BOOST_BIND_NO_PLACEHOLDERS
 
 #include "CalibrationTool.hpp"
@@ -490,3 +492,4 @@ bool CalibrationTool::keyReleased(const OIS::KeyEvent &arg)
 {
 	return true;
 }
+*/

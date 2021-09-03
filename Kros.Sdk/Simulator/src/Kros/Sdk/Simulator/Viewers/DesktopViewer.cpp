@@ -40,7 +40,6 @@
 
 #include "Kros/Sdk/Simulator/Cursor.hpp"
 #include "Kros/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
-#include "Kros/Sdk/Simulator/Viewers/ArCamera.hpp"
 #include "Kros/Sdk/Simulator/Viewers/detail/HandGestureController.hpp"
 
 using namespace std;
@@ -98,8 +97,6 @@ DesktopViewer::DesktopViewer
 		"Desktop Simulator Viewer", earth, move(rlCameraSet),
 		move(skeletonControllerFactory)
 	),
-	// TODO: Remove all old-style mArCamera* stuff.
-	//mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
 	mWindow(window),
 	mInputManager(inputManager),
 	mXrCursor(AddChildUnowned(make_unique<Cursor>())),
@@ -178,9 +175,6 @@ DesktopViewer::~DesktopViewer()
 void DesktopViewer::Update()
 {
 	UpdateRlTracking();
-
-	if (mArCameraSet)
-		mArCameraSet->PrepareForRendering(Video::StereoChannel::Center);
 
 	if (mSkeletonController)
 		mSkeletonController->Update();
@@ -378,9 +372,6 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 		if (mHandGestures)
 			mHandGestures->InjectInto(root);
 	}
-
-	if (mArCameraSet)
-		mArCameraSet->Update();
 
 	return true;
 }

@@ -27,11 +27,9 @@
 #include "Kros/Sdk/Simulator/Controllers/MediapipeHandsController.hpp"
 #include "Kros/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
 #include "Kros/Sdk/Simulator/Playgrounds/Playground.hpp"
-#include "Kros/Sdk/Simulator/Viewers/ArCamera.hpp"
 #include "Kros/Sdk/Simulator/Viewers/DesktopViewer.hpp"
 #include "Kros/Sdk/Simulator/Viewers/OpenvrViewer.hpp"
 #include "Kros/Sdk/Simulator/Viewers/OpenxrViewer.hpp"
-#include "Kros/Sdk/Simulator/Viewers/CalibrationTool.hpp"
 
 using namespace std;
 using namespace std::filesystem;
@@ -58,98 +56,12 @@ using namespace Kros::XrUi::Layers;
 using namespace Kros::XrUi::Reference;
 
 using namespace Kros::Sdk::Simulator;
-using namespace Kros::Sdk::Simulator::detail;
 using namespace Kros::Sdk::Simulator::Controllers;
 using namespace Kros::Sdk::Simulator::Playgrounds;
 using namespace Kros::Sdk::Simulator::Viewers;
 
 namespace
 {
-	bool TrySetFormats(V4lSource &source)
-	{
-		return false;
-	}
-
-	template <typename T0, typename... TR>
-	bool TrySetFormats(V4lSource &source, const T0& format0, const TR&... formatsR)
-	{
-		if (source.TrySetFormat(format0))
-			return true;
-		else
-			return TrySetFormats(source, formatsR...);
-	}
-
-	constexpr Video::IntraframeFormat::Frequency Fps(int32_t fps)
-	{
-		return Video::IntraframeFormat::Frequency::from_value(fps);
-	}
-
-	bool TrySetSupportedFormats(V4lSource &source, uint32_t width, uint32_t height, optional<Video::IntraframeFormat::Frequency> framerate)
-	{
-		if (framerate)
-		{
-			return
-				TrySetFormats
-				(
-					source,
-					Video::IntraframeFormat(Video::FrameFormat::GetYuyvFormat({ width, height }, IccProfile::GetSrgbProfile()), *framerate),
-					Video::IntraframeFormat(Video::FrameFormat::GetUyvyFormat({ width, height }, IccProfile::GetSrgbProfile()), *framerate),
-					Video::IntraframeFormat(Video::FrameFormat::GetMjpegFormat({ width, height }, IccProfile::GetSrgbProfile()), *framerate)
-				);
-		}
-		else
-		{
-			return
-				TrySetFormats
-				(
-					source,
-					Video::IntraframeFormat(Video::FrameFormat::GetYuyvFormat({ width, height }, IccProfile::GetSrgbProfile())),
-					Video::IntraframeFormat(Video::FrameFormat::GetUyvyFormat({ width, height }, IccProfile::GetSrgbProfile())),
-					Video::IntraframeFormat(Video::FrameFormat::GetMjpegFormat({ width, height }, IccProfile::GetSrgbProfile()))
-				);
-		}
-	}
-
-	bool TrySetSupportedFormats(V4lSource &source, optional<Video::IntraframeFormat::Frequency> framerate)
-	{
-		return
-			TrySetSupportedFormats(source, 2560, 720, *framerate) or
-			TrySetSupportedFormats(source, 1920, 1080, *framerate) or
-			TrySetSupportedFormats(source, 1280, 720, *framerate) or
-			TrySetSupportedFormats(source, 612, 460, *framerate);
-	}
-
-	bool TrySetSupportedFormats(V4lSource &source)
-	{
-		return
-			TrySetSupportedFormats(source, Fps(60)) or
-			TrySetSupportedFormats(source, Fps(30)) or
-			TrySetSupportedFormats(source, nullopt);
-	}
-
-	shared_ptr<SourcePin> CreateSourcePin(const path &devicePath)
-	{
-		const auto videoSourceV4l = make_shared<V4lSource>(path(string(devicePath)));
-
-		if (!TrySetSupportedFormats(*videoSourceV4l))
-			throw runtime_error("Could not use any supported video format.");
-
-		auto autoExposureControl = videoSourceV4l->GetAutoExposureControl();
-		auto exposureControl = videoSourceV4l->GetExposureControl();
-		auto gainControl = videoSourceV4l->GetGainControl();
-
-		if (autoExposureControl and exposureControl and gainControl)
-		{
-			autoExposureControl->SetValue(false);
-			exposureControl->SetValue((1/60.0) * si::seconds);
-			gainControl->SetValue(1);
-		}
-		else if (!autoExposureControl and !exposureControl and gainControl)
-			gainControl->SetValue(4);
-
-		return make_shared<OpencvCodec>()->Connect(videoSourceV4l);
-	}
-
 	template <typename T>
 	optional<T> try_get_as(const bp::variables_map &varMap, const string &name)
 	{
@@ -157,127 +69,6 @@ namespace
 			return varMap[name].as<T>();
 		else
 			return nullopt;
-	}
-
-	unique_ptr<CameraSetInfo> MakeCameraSetInfo
-	(
-		unique_ptr<CameraInfo> &&monoInfo,
-		unique_ptr<CameraInfo> &&leftInfo,
-		unique_ptr<CameraInfo> &&rightInfo,
-		bool useSetCalibrationFile
-	)
-	{
-		if (useSetCalibrationFile)
-		{
-			return
-				make_unique<CameraSetInfo>
-				(
-					path("config/ArCameraSet.xml"),
-					move(monoInfo),
-					move(leftInfo),
-					move(rightInfo)
-				);
-		}
-		else
-		{
-			return
-				make_unique<CameraSetInfo>
-				(
-					monoInfo ? make_unique<CameraPlacement>(move(monoInfo), Pose( 0*cm, 0*m, 0*m)) : nullptr,
-					leftInfo ? make_unique<CameraPlacement>(move(leftInfo), Pose(-4*cm, 0*m, 0*m)) : nullptr,
-					rightInfo ? make_unique<CameraPlacement>(move(rightInfo), Pose( 4*cm, 0*m, 0*m)) : nullptr
-				);
-		}
-	}
-
-	unique_ptr<CameraInfo> MakeCameraInfo(const optional<utf8> &devicePath, int angle, const optional<string_view> &profilePath)
-	{
-		if (devicePath)
-		{
-			CameraOrientation orientation;
-
-			switch (angle)
-			{
-				case 0:
-					orientation = CameraOrientation::Identity;
-					break;
-				case 90:
-					orientation = CameraOrientation::_90DegreesCc;
-					break;
-				case 180:
-					orientation = CameraOrientation::_180DegreesCc;
-					break;
-				case 270:
-					orientation = CameraOrientation::_270DegreesCc;
-					break;
-				default:
-					throw invalid_argument("Angle must be 0, 90, 180, or 270.");
-					break;
-			}
-
-			return make_unique<CameraInfo>(CreateSourcePin(path(string(*devicePath))), orientation, profilePath ? CameraProfile(path(*profilePath)) : CameraProfile());
-		}
-		else
-			return nullptr;
-	}
-
-	unique_ptr<CameraSetInfo> MakeStereoCameraSetInfo
-	(
-		const utf8 &stereoDevicePath,
-		const optional<string_view> &leftProfilePath,
-		const optional<string_view> &rightProfilePath,
-		bool useSetCalibrationFile
-	)
-	{
-		auto sourcePins =
-			make_shared<StereoSplitter>(StereoChannelSet::Stereo)->Connect
-			(
-				make_shared<StereoCodec>(StereoEncoding::GetSeparateImageEncoding(StereoChannelSet::Stereo))->Connect
-				(
-					make_shared<StereoLabeler>(ImageStereoEncoding::SideBySideLeftRight)->Connect
-					(
-						CreateSourcePin(path(string(stereoDevicePath)))
-					)
-				)
-			);
-
-		const auto &leftSourcePin = sourcePins.at(StereoChannel::Left);
-		const auto &rightSourcePin = sourcePins.at(StereoChannel::Right);
-		//const auto tee = make_shared<Tee>(2);
-		//const auto &teeSources = tee->Connect(rightSourcePin);
-
-		//const auto nullSink = make_shared<NullSink>();
-		//nullSink->Connect(leftSourcePin);
-		//nullSink->Connect(rightSourcePin);
-
-		if (useSetCalibrationFile)
-		{
-			return
-				make_unique<CameraSetInfo>(CameraSetInfo::CreateFromZedConfig("config/Ar-Zed.conf", leftSourcePin, rightSourcePin));
-		}
-		else
-		{
-			return
-				MakeCameraSetInfo
-				(
-					nullptr,
-					make_unique<CameraInfo>
-					(
-						leftSourcePin,
-						CameraOrientation::Identity,
-						leftProfilePath ? CameraProfile(path(*leftProfilePath)) : CameraProfile()
-					),
-					make_unique<CameraInfo>
-					(
-						rightSourcePin,
-						CameraOrientation::Identity,
-						rightProfilePath ? CameraProfile(path(*rightProfilePath)) : CameraProfile()
-					),
-					//nullptr,
-					//nullptr,
-					useSetCalibrationFile
-				);
-		}
 	}
 }
 
@@ -292,19 +83,11 @@ int main(int argc, char **argv)
 
 	argVarsDesc.add_options()
 		("help,?", "Print Help Message")
-		("viewer,v", bp::value<string>()->default_value("desktop"), "Which viewer type to use (\"desktop\", \"openxr\", \"openvr\", or \"tool\").")
+		("viewer,v", bp::value<string>()->default_value("desktop"), "Which viewer type to use (\"desktop\", \"openxr\", or \"openvr\").")
 		("room,r", "Have a virtual room.")
 		("rl-optics", bp::value<string>()->default_value("fallback"), "Which type of optics configuration to use (\"opencv\", \"stereolabs\", \"fallback\").")
 		("rl-stereo", bp::value<string>(), "Device path to Stereo (side-by-side) RL (real life) camera.")
 		("rl-mono", bp::value<string>(), "Device path to Mono RL (real life) camera.")
-		("ar-defaultprofiles,adp", "Use default camera and camera set profiles for AR Cameras.")
-		("ar-mono,arm", bp::value<string>(), "Path to Mono AR Camera device.")
-		("ar-left,arl", bp::value<string>(), "Path to Left AR Camera device.")
-		("ar-right,arr", bp::value<string>(), "Path to Right AR Camera device.")
-		("ar-stereo,ars", bp::value<string>(), "Path to Stereo (side-by-side) AR Camera device.")
-		("ar-mono-angle", bp::value<int>()->default_value(0), "Mono AR Camera orientation (0, 90, 180, or 270).")
-		("ar-left-angle", bp::value<int>()->default_value(0), "Left AR Camera orientation (0, 90, 180, or 270).")
-		("ar-right-angle", bp::value<int>()->default_value(0), "Right AR Camera orientation (0, 90, 180, or 270).")
 		("skeleton,s", bp::value<string>()->default_value("none"), "Which skeleton controller type to use (\"none\", \"leap-v2\", or \"remote\").")
 		("rs-host,rsh", bp::value<string>(), "If using Remote Skeleton Controller, the server's IP address.")
 		("rs-passphrase,rsp", bp::value<string>(), "If using Remote Skeleton Controller, the passphrase.");
@@ -345,14 +128,6 @@ int main(int argc, char **argv)
 	optional<string> rlCameraStereo = try_get_as<string>(argVars, "rl-stereo");
 	optional<string> rlCameraCenter = try_get_as<string>(argVars, "rl-mono");
 
-	optional<utf8> arCameraMonoPath = try_get_as<string>(argVars, "ar-mono");
-	optional<utf8> arCameraLeftPath = try_get_as<string>(argVars, "ar-left");
-	optional<utf8> arCameraRightPath = try_get_as<string>(argVars, "ar-right");
-	optional<utf8> arCameraStereoPath = try_get_as<string>(argVars, "ar-stereo");
-	int arCameraMonoAngle = argVars["ar-mono-angle"].as<int>();
-	int arCameraLeftAngle = argVars["ar-left-angle"].as<int>();
-	int arCameraRightAngle = argVars["ar-right-angle"].as<int>();
-
 	utf8 skeletonType = argVars["skeleton"].as<string>();
 	optional<utf8> remoteSkeletonHost = try_get_as<string>(argVars, "rs-host");
 	optional<utf8> remoteSkeletonPassphrase = try_get_as<string>(argVars, "rs-passphrase");
@@ -373,51 +148,6 @@ int main(int argc, char **argv)
 	else if (rlCameraCenter)
 		rlCameraSet = RlCameraSet::FromMono(*rlCameraCenter, rlCameraOpticsType);
 
-	const auto isTool = (viewerType == "tool");
-	bool arUseDefaultProfiles = argVars.count("ar-defaultprofiles") or (isTool and !(arCameraLeftPath and arCameraRightPath));
-
-	unique_ptr<CameraSetInfo> arCameraSetInfo;
-	
-	if (arCameraStereoPath)
-	{
-		if (arUseDefaultProfiles)
-			arCameraSetInfo = MakeStereoCameraSetInfo(*arCameraStereoPath, nullopt, nullopt, !arUseDefaultProfiles);
-		else
-			arCameraSetInfo = MakeStereoCameraSetInfo(*arCameraStereoPath, "config/ArCamera-Left.xml", "config/ArCamera-Right.xml", !arUseDefaultProfiles);
-	}
-	else
-	{
-		unique_ptr<CameraInfo> arMonoInfo;
-		unique_ptr<CameraInfo> arLeftInfo;
-		unique_ptr<CameraInfo> arRightInfo;
-
-		if (arUseDefaultProfiles)
-		{
-			arMonoInfo = MakeCameraInfo(arCameraMonoPath, arCameraMonoAngle, nullopt);
-			arLeftInfo = MakeCameraInfo(arCameraLeftPath, arCameraLeftAngle, nullopt);
-			arRightInfo = MakeCameraInfo(arCameraRightPath, arCameraRightAngle, nullopt);
-		}
-		else
-		{
-			arMonoInfo = MakeCameraInfo(arCameraMonoPath, arCameraMonoAngle, "config/ArCamera-Mono.xml");
-			arLeftInfo = MakeCameraInfo(arCameraLeftPath, arCameraLeftAngle, "config/ArCamera-Left.xml");
-			arRightInfo = MakeCameraInfo(arCameraRightPath, arCameraRightAngle, "config/ArCamera-Right.xml");
-		}
-
-		// Only bother reading a config file and creating a camera set if there are any cameras.
-		if (arMonoInfo or arLeftInfo or arRightInfo)
-		{
-			arCameraSetInfo =
-				MakeCameraSetInfo
-				(
-					move(arMonoInfo),
-					move(arLeftInfo),
-					move(arRightInfo),
-					!arUseDefaultProfiles
-				);
-		}
-	}
-
 	XrUiSession session;
 
 	session.BeginInvokeOnUiThread
@@ -427,11 +157,9 @@ int main(int argc, char **argv)
 			viewerType { move(viewerType) },
 			hasVirtualRoom,
 			rlCameraSet { move(rlCameraSet) },
-			arCameraSetInfo { move(arCameraSetInfo) },
 			skeletonType,
 			remoteSkeletonHost,
-			remoteSkeletonPassphrase,
-			arUseDefaultProfiles
+			remoteSkeletonPassphrase
 		]
 		() mutable -> void
 		{
@@ -439,11 +167,6 @@ int main(int argc, char **argv)
 			const auto &earth = session.GetEarth();
 
 			shared_ptr<Viewer> viewer;
-
-			unique_ptr<ArCameraSet> arCameraSet;
-
-			if (arCameraSetInfo)
-				arCameraSet = make_unique<ArCameraSet>(make_unique<CameraSetInfo>(*arCameraSetInfo));
 
 			function<unique_ptr<SkeletonController> (SimulatorViewer*)> skeletonControllerFactory;
 
@@ -554,17 +277,6 @@ int main(int argc, char **argv)
 				#else
 					throw invalid_argument("Kros not built with OpenVR support.");
 				#endif
-			}
-			else if (viewerType == "tool")
-			{
-				// TODO: Layer-based Rendering for Calibration Tool... or deprecate it in favor of a Calibration App.
-
-				viewer =
-					make_shared<CalibrationTool>
-					(
-						session.GetWindow(), session.GetInputManager(),
-						move(arCameraSet)
-					);
 			}
 			else
 			{

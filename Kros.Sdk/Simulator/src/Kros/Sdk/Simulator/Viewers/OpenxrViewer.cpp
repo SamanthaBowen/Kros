@@ -35,7 +35,6 @@
 
 #include "Kros/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
 
-#include "ArCameraSet.hpp"
 #include "detail/HandGestureController.hpp"
 #include "detail/OgreConvert.hpp"
 #include "detail/Xr/ApiLayer.hpp"
@@ -207,7 +206,6 @@ OpenxrViewer::OpenxrViewer
 		"OpenXR Simulator Viewer", earth, move(rlCameraSet),
 		move(skeletonControllerFactory)
 	),
-	//mArCameraSet(arCameraSet ? AddChildUnowned(move(arCameraSet)) : nullptr),
 	mImpl(make_unique<Impl>()),
 	mCompositor(make_unique<Compositor>()),
 	mWindow(monoWindow),
@@ -608,9 +606,6 @@ void OpenxrViewer::Update()
 
 			UpdateRlTracking();
 
-			if (mArCameraSet)
-				mArCameraSet->Update();
-			
 			if (mSkeletonController)
 				mSkeletonController->Update();
 			

@@ -13,6 +13,7 @@
 #include <Kros/Aux/Input/Components/Generic.hpp>
 
 #include <Kros/XrUi/Root.hpp>
+#include <Kros/XrUi/detail/Theme.hpp>
 #include <Kros/XrUi/detail/Parts/Cube.hpp>
 #include <Kros/XrUi/Gestures/Pointing.hpp>
 #include <Kros/XrUi/Gestures/Touch.hpp>

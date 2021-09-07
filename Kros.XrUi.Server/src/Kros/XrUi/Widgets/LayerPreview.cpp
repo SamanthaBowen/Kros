@@ -6,8 +6,9 @@
 
 #include "Kros/XrUi/Compositor.hpp"
 #include "Kros/XrUi/Root.hpp"
+#include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/detail/OgreMediaConvert.hpp"
-#include "Kros/XrUi/Styling/SolidColorMaterial.hpp"
+#include "Kros/XrUi/Scenes/Materials/SolidColorMaterial.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -22,7 +23,7 @@ using namespace Kros::XrUi;
 using namespace Kros::XrUi::detail;
 using namespace Kros::XrUi::detail::Parts;
 using namespace Kros::XrUi::Geometry;
-using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Scenes;
 using namespace Kros::XrUi::Widgets;
 
 class LayerPreview::ViewerInfo

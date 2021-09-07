@@ -80,7 +80,7 @@ namespace Kros::XrUi::Styling
 		return
 			BoxingStyle
 			{
-				(const Material &)(FrameMaterial)
+				(const Scenes::Material &)(FrameMaterial)
 			};
 	}
 
@@ -143,7 +143,12 @@ namespace Kros::XrUi::Styling
 		return
 			BoxingStyle
 			{
-				FrameMaterial.Compute(colors, model, parent ? (const Material &)(parent->get().FrameMaterial) : std::optional<std::reference_wrapper<const Material>>(std::nullopt))
+				FrameMaterial.Compute
+				(
+					colors, model,
+					parent
+						? (const Scenes::Material &)(parent->get().FrameMaterial)
+						: std::optional<std::reference_wrapper<const Scenes::Material>>(std::nullopt))
 			};
 	}
 }

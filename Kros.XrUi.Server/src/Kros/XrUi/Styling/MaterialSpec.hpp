@@ -3,7 +3,7 @@
 
 #include <Kros/Utils/Poly/poly_any.hpp>
 
-#include "Material.hpp"
+#include "Kros/XrUi/Scenes/Material.hpp"
 #include "SolidColorMaterialSpec.hpp"
 #include "PhongMaterialSpec.hpp"
 #include "Groups/ColorStyleSpec.hpp"
@@ -34,10 +34,10 @@ namespace Kros::XrUi::Styling
 			constexpr MaterialSpec(MaterialSpecOption other);
 			constexpr MaterialSpec(const SolidColorMaterialSpec &other);
 			constexpr MaterialSpec(const PhongMaterialSpec &other);
-			MaterialSpec(const Material &other);
-			MaterialSpec(const Utils::poly_any<Material> &other);
+			MaterialSpec(const Scenes::Material &other);
+			MaterialSpec(Utils::poly_any<Scenes::Material> other);
 			
-			explicit operator const Material &() const;
+			explicit operator const Scenes::Material &() const;
 			
 			bool operator ==(const MaterialSpec &rhs) const;
 			bool operator !=(const MaterialSpec &rhs) const;
@@ -47,11 +47,11 @@ namespace Kros::XrUi::Styling
 			bool GetIsFullySpecified(const ColorStyleSpec &colors, const ModelStyleSpec &model) const;
 			MaterialSpec GetCascaded(const MaterialSpec &upper) const;
 			void Cascade(const MaterialSpec &upper);
-			Utils::poly_any<Material> Compute
+			Utils::poly_any<Scenes::Material> Compute
 			(
 				const ColorStyle &colorStyle,
 				std::optional<std::reference_wrapper<const ModelStyle>> modelStyle,
-				std::optional<std::reference_wrapper<const Material>> parent
+				std::optional<std::reference_wrapper<const Scenes::Material>> parent
 			) const;
 		private:
 			std::variant
@@ -59,7 +59,7 @@ namespace Kros::XrUi::Styling
 				MaterialSpecOption,
 				SolidColorMaterialSpec,
 				PhongMaterialSpec,
-				Utils::poly_any<Material>
+				Utils::poly_any<Scenes::Material>
 			>
 			mValue;
 	};
@@ -78,7 +78,7 @@ namespace Kros::XrUi::Styling
 		mValue(Unspecified)
 	{
 		if (other.GetIsFullySpecified())
-			mValue.emplace<Utils::poly_any<Material>>(std::in_place_type<SolidColorMaterial>, other);
+			mValue.emplace<Utils::poly_any<Scenes::Material>>(std::in_place_type<Scenes::SolidColorMaterial>, other);
 		else
 			mValue = other;
 	}
@@ -87,24 +87,24 @@ namespace Kros::XrUi::Styling
 		mValue(Unspecified)
 	{
 		if (other.GetIsFullySpecified())
-			mValue.emplace<Utils::poly_any<Material>>(std::in_place_type<PhongMaterial>, other);
+			mValue.emplace<Utils::poly_any<Scenes::Material>>(std::in_place_type<Scenes::PhongMaterial>, other);
 		else
 			mValue = other;
 	}
 	
-	inline MaterialSpec::MaterialSpec(const Material &other) :
-		mValue(Utils::poly_any<Material>(other))
+	inline MaterialSpec::MaterialSpec(const Scenes::Material &other) :
+		mValue(Utils::poly_any<Scenes::Material>(other))
 	{
 	}
 	
-	inline MaterialSpec::MaterialSpec(const Utils::poly_any<Material> &other) :
-		mValue(other)
+	inline MaterialSpec::MaterialSpec(Utils::poly_any<Scenes::Material> other) :
+		mValue(std::move(other))
 	{
 	}
 	
-	inline MaterialSpec::operator const Material &() const
+	inline MaterialSpec::operator const Scenes::Material &() const
 	{
-		return (const Material &)(std::get<Utils::poly_any<Material>>(mValue));
+		return (const Scenes::Material &)(std::get<Utils::poly_any<Scenes::Material>>(mValue));
 	}
 	
 	inline bool MaterialSpec::operator ==(const MaterialSpec &rhs) const
@@ -119,7 +119,7 @@ namespace Kros::XrUi::Styling
 	
 	inline constexpr bool MaterialSpec::GetIsFullySpecified() const
 	{
-		if (std::get_if<Utils::poly_any<Material>>(&mValue))
+		if (std::get_if<Utils::poly_any<Scenes::Material>>(&mValue))
 			return true;
 		else if (const auto solidColorMaterialSpec = std::get_if<SolidColorMaterialSpec>(&mValue))
 			return solidColorMaterialSpec->GetIsFullySpecified();
@@ -133,7 +133,7 @@ namespace Kros::XrUi::Styling
 	{
 		// HACK: It should be smarter about this, but let's just assume that it's fully specified if the Color Style is fully specified.
 		
-		if (std::get_if<Utils::poly_any<Material>>(&mValue))
+		if (std::get_if<Utils::poly_any<Scenes::Material>>(&mValue))
 			return true;
 		else if (const auto solidColorMaterialSpec = std::get_if<SolidColorMaterialSpec>(&mValue))
 			return solidColorMaterialSpec->GetIsFullySpecified() or colors.GetIsFullySpecified();

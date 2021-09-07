@@ -4,6 +4,7 @@
 
 using namespace std;
 using namespace Kros::Utils;
+using namespace Kros::XrUi::Scenes;
 using namespace Kros::XrUi::Styling;
 
 bool MaterialSpec::GetIsFullySpecified(const ColorStyleSpec &colors, const ModelStyleSpec &model) const

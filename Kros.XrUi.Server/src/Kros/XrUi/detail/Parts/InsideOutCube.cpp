@@ -7,6 +7,7 @@
 
 #include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/Reference/Metric.hpp"
+#include "Kros/XrUi/Scenes/Materials/FallbackMaterial.hpp"
 
 using namespace std;
 
@@ -19,7 +20,7 @@ using namespace Kros::XrUi;
 using namespace Kros::XrUi::detail::Parts;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Reference;
-using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Scenes;
 
 InsideOutCube::InsideOutCube(bool hasFront) :
 	InsideOutCube({ 1.0*m, 1.0*m, 1.0*m }, hasFront)
@@ -30,15 +31,16 @@ InsideOutCube::InsideOutCube(const vec<Length, 3> &size, bool hasFront) :
 	MovableEntity("Inside Out Cube"),
 	mSize(size),
 	mHasFront(hasFront),
-	mProxy(AddChildUnowned(make_unique<Proxy>()))
+	mMaterial(FallbackMaterial())
 {
-	mProxy->SetScale(mSize / si::meters);
 }
 
 void InsideOutCube::SetSize(const vec<Length, 3> &size)
 {
 	mSize = size;
-	mProxy->SetScale(mSize / si::meters);
+
+	if (mMeshInstance)
+		mMeshInstance->SetScale(mSize);
 }
 
 bool InsideOutCube::GetHasFront() const
@@ -50,23 +52,35 @@ void InsideOutCube::SetHasFront(bool hasFront)
 {
 	mHasFront = hasFront;
 	
-	if (mHasFront)
-		mProxy->SetMesh(GetTheme()->GetInsideOutCubeMesh());
-	else
-		mProxy->SetMesh(GetTheme()->GetFrontlessInsideOutCubeMesh());
+	auto theme = GetTheme();
+	auto mesh = mHasFront ? theme->GetInsideOutCubeMesh() : theme->GetFrontlessInsideOutCubeMesh();
+
+	if (mesh)
+	{
+		mMeshInstance = AddChildUnowned(make_unique<MeshInstance>(move(mesh)));
+		mMeshInstance->SetScale(mSize);
+		mMeshInstance->SetMaterial(mMaterial);
+	}
 }
 
-void InsideOutCube::SetMaterial(const Styling::Material &material)
+void InsideOutCube::SetMaterial(const Scenes::Material &material)
 {
-	mProxy->SetMaterial(material.GetOgreMaterial());
+	mMaterial = material;
+
+	if (mMeshInstance)
+		mMeshInstance->SetMaterial(material);
 }
 
 void InsideOutCube::HandleThemeChanged()
 {
 	auto theme = GetTheme();
 
-	if (mHasFront)
-		mProxy->SetMesh(theme->GetInsideOutCubeMesh());
-	else
-		mProxy->SetMesh(theme->GetFrontlessInsideOutCubeMesh());
+	auto mesh = mHasFront ? theme->GetInsideOutCubeMesh() : theme->GetFrontlessInsideOutCubeMesh();
+
+	if (mesh)
+	{
+		mMeshInstance = AddChildUnowned(make_unique<MeshInstance>(move(mesh)));
+		mMeshInstance->SetScale(mSize);
+		mMeshInstance->SetMaterial(mMaterial);
+	}
 }

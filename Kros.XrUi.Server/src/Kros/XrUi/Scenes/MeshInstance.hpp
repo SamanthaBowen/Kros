@@ -1,0 +1,66 @@
+#ifndef Kros_XrUi_Scenes_MeshInstance_hpp
+#define Kros_XrUi_Scenes_MeshInstance_hpp
+
+#include <boost/qvm/vec.hpp>
+
+#include "Kros/XrUi/MovableEntity.hpp"
+#include "Kros/XrUi/Geometry/Quantities.hpp"
+
+namespace Ogre
+{
+	class Entity;
+	class SubEntity;
+	class Material;
+	class Mesh;
+	class SceneNode;
+}
+
+namespace Kros::XrUi::Scenes
+{
+	class SubmeshInstance;
+
+	class MeshInstance :
+		public MovableEntity
+	{
+		public:
+			MeshInstance(std::shared_ptr<Ogre::Mesh> mesh);
+
+			boost::qvm::vec<Geometry::Length, 3> GetScale() const;
+			void SetScale(boost::qvm::vec<Geometry::Length, 3> scale);
+			void SetScale(Geometry::Length x, Geometry::Length y, Geometry::Length z);
+			void SetMaterial(Utils::poly_any<Material> material);
+
+			const SubmeshInstance &GetSubmeshInstance(size_t index) const;
+			SubmeshInstance &GetSubmeshInstance(size_t index);
+		private:
+			std::shared_ptr<Ogre::Mesh> mMesh;
+			boost::qvm::vec<Geometry::Length, 3> mScale;
+			Ogre::Entity *mOgre;
+			std::vector<SubmeshInstance> mSubs;
+
+			boost::signals2::scoped_connection mIsPresentedEffectiveChangedConnection;
+
+			void InitializeOgre();
+			void UpdateScale();
+			void HandleEffectiveIsPresentedChanged(bool oldIsPresented, bool newIsPresented);
+	};
+
+	class SubmeshInstance
+	{
+		friend MeshInstance;
+
+		public:
+			void SetMaterial(Utils::poly_any<Material> material);
+		private:
+			Ogre::SubEntity *mOgre;
+
+			SubmeshInstance(Ogre::SubEntity *ogre);
+	};
+
+	inline void MeshInstance::SetScale(Geometry::Length x, Geometry::Length y, Geometry::Length z)
+	{
+		return SetScale({ x, y, z });
+	}
+}
+
+#endif

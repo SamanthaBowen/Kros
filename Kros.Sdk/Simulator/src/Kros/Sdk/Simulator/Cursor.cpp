@@ -1,5 +1,6 @@
 #include "Cursor.hpp"
 
+#include <Kros/XrUi/detail/Theme.hpp>
 #include <Kros/XrUi/detail/Parts/Cube.hpp>
 #include <Kros/XrUi/Reference/Metric.hpp>
 

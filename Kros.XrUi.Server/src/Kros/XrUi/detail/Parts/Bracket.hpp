@@ -23,7 +23,7 @@ namespace Kros::XrUi::detail::Parts
 			void SetThickness(Length thickness);
 			void SetDepth(Length depth);
 			
-			void SetMaterial(const Styling::Material &material);
+			void SetMaterial(const Scenes::Material &material);
 		private:
 			Length mWidth;
 			Length mHeight;

@@ -4,9 +4,10 @@
 #include <optional>
 #include <Kros/Utils/Hash/hash.hpp>
 
+#include "Kros/XrUi/Scenes/Materials/PhongMaterial.hpp"
+
 #include "../BoxThicknessSpec.hpp"
 #include "../MaterialSpec.hpp"
-#include "../PhongMaterial.hpp"
 
 namespace Kros::XrUi::Styling
 {
@@ -18,10 +19,10 @@ namespace Kros::XrUi::Styling
 	struct BoxingStyle
 	{
 		// TODO: Rename Frame to Border
-		Utils::poly_any<Material> FrameMaterial;
+		Utils::poly_any<Scenes::Material> FrameMaterial;
 
 		BoxingStyle();
-		BoxingStyle(Utils::poly_any<Material> frameMaterial);
+		BoxingStyle(Utils::poly_any<Scenes::Material> frameMaterial);
 
 		bool operator ==(const BoxingStyle &rhs) const;
 		bool operator !=(const BoxingStyle &rhs) const;
@@ -30,11 +31,11 @@ namespace Kros::XrUi::Styling
 	};
 
 	inline BoxingStyle::BoxingStyle() :
-		FrameMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }))
+		FrameMaterial(Scenes::PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }))
 	{
 	}
 
-	inline BoxingStyle::BoxingStyle(Utils::poly_any<Material> frameMaterial) :
+	inline BoxingStyle::BoxingStyle(Utils::poly_any<Scenes::Material> frameMaterial) :
 		FrameMaterial(std::move(frameMaterial))
 	{
 	}

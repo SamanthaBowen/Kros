@@ -3,15 +3,15 @@
 
 #include <OgreMaterial.h>
 
-#include <Kros/XrUi/Styling/SolidColorMaterial.hpp>
-#include <Kros/XrUi/Styling/PhongMaterial.hpp>
+#include <Kros/XrUi/Scenes/Materials/SolidColorMaterial.hpp>
+#include <Kros/XrUi/Scenes/Materials/PhongMaterial.hpp>
 
 namespace Kros::Sdk::Simulator::detail
 {
 	namespace MaterialConverter
 	{
-		std::shared_ptr<Ogre::Material> GetMaterial(const XrUi::Styling::SolidColorMaterial &material);
-		std::shared_ptr<Ogre::Material> GetMaterial(const XrUi::Styling::PhongMaterial &material);
+		std::shared_ptr<Ogre::Material> GetMaterial(const XrUi::Scenes::SolidColorMaterial &material);
+		std::shared_ptr<Ogre::Material> GetMaterial(const XrUi::Scenes::PhongMaterial &material);
 	}
 }
 

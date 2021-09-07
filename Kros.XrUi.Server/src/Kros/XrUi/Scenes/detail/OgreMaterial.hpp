@@ -1,11 +1,11 @@
-#ifndef Kros_XrUi_Styling_detail_OgreMaterial_hpp
-#define Kros_XrUi_Styling_detail_OgreMaterial_hpp
+#ifndef Kros_XrUi_Scenes_detail_OgreMaterial_hpp
+#define Kros_XrUi_Scenes_detail_OgreMaterial_hpp
 
 #include <memory>
 
 #include "../Material.hpp"
 
-namespace Kros::XrUi::Styling::detail
+namespace Kros::XrUi::Scenes::detail
 {
 	class OgreMaterial final :
 		public Material

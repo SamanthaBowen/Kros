@@ -5,8 +5,8 @@
 
 #include <Kros/XrUi/Reference/Metric.hpp>
 
-#include <Kros/XrUi/Styling/SolidColorMaterial.hpp>
-#include <Kros/XrUi/Styling/PhongMaterial.hpp>
+#include <Kros/XrUi/Scenes/Materials/SolidColorMaterial.hpp>
+#include <Kros/XrUi/Scenes/Materials/PhongMaterial.hpp>
 
 using namespace std;
 using namespace boost::qvm;
@@ -20,7 +20,7 @@ using namespace Kros::XrUi::Gestures;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Reference;
 using namespace Kros::XrUi::Sources;
-using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Scenes;
 
 using namespace Kros::Sdk::Simulator::detail;
 using namespace Kros::Sdk::Simulator::Mockups::VoxelCanvas;

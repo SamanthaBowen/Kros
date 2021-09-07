@@ -3,9 +3,9 @@
 
 #include <filesystem>
 
-#include "Kros/XrUi/detail/Parts/Proxy.hpp"
 #include "Kros/XrUi/Graphics/Picture.hpp"
 #include "Kros/XrUi/Layout/Alignment.hpp"
+#include "Kros/XrUi/Scenes/MeshInstance.hpp"
 
 #include "Feature.hpp"
 
@@ -61,9 +61,9 @@ namespace Kros::XrUi::Widgets::Features
 			Density GetPixelDensity() const;
 			void SetPixelDensity(Density pixelDensity);
 		private:
-			// TODO: Don't directly use Ogre?
+			// TODO: Don't directly use Ogre.
 
-			std::unique_ptr<XrUi::detail::Parts::Proxy> mCanvas;
+			std::unique_ptr<Scenes::MeshInstance> mCanvas;
 			std::shared_ptr<Graphics::RasterPicture> mRasterized;
 			std::shared_ptr<Ogre::Texture> mOgreTexture;
 			std::shared_ptr<Ogre::Material> mOgreMaterial;

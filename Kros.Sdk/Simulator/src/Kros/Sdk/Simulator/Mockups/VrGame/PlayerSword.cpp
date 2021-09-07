@@ -4,7 +4,7 @@
 
 using namespace std;
 using namespace Kros::Aux::Graphics::Colors;
-using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Scenes;
 using namespace Kros::Sdk::Simulator::detail;
 using namespace Kros::Sdk::Simulator::Mockups::VrGame;
 

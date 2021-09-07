@@ -1,8 +1,8 @@
 #ifndef Kros_XrUi_Styling_PhongMaterialSpec_hpp
 #define Kros_XrUi_Styling_PhongMaterialSpec_hpp
 
+#include "Kros/XrUi/Scenes/Materials/PhongMaterial.hpp"
 #include "ColoraSpec.hpp"
-#include "PhongMaterial.hpp"
 
 namespace Kros::XrUi::Styling
 {
@@ -83,7 +83,7 @@ namespace Kros::XrUi::Styling
 				SpecularShininessSpec specularShininess
 			);
 			
-			explicit operator PhongMaterial() const;
+			explicit operator Scenes::PhongMaterial() const;
 			
 			constexpr bool operator ==(const PhongMaterialSpec &rhs) const;
 			constexpr bool operator !=(const PhongMaterialSpec &rhs) const;
@@ -95,7 +95,7 @@ namespace Kros::XrUi::Styling
 			constexpr double GetSpecularShininess() const;
 			
 			constexpr bool GetIsFullySpecified() const;
-			PhongMaterial Compute(const ColorStyle &colorStyle) const;
+			Scenes::PhongMaterial Compute(const ColorStyle &colorStyle) const;
 		private:
 			ColoraSpec mEmissiveColor;
 			ColoraSpec mAmbientColor;
@@ -124,10 +124,10 @@ namespace Kros::XrUi::Styling
 	{
 	}
 	
-	inline PhongMaterialSpec::operator PhongMaterial() const
+	inline PhongMaterialSpec::operator Scenes::PhongMaterial() const
 	{
 		return
-			PhongMaterial
+			Scenes::PhongMaterial
 			(
 				Aux::Graphics::Colors::Colora(mEmissiveColor),
 				Aux::Graphics::Colors::Colora(mAmbientColor),
@@ -167,10 +167,10 @@ namespace Kros::XrUi::Styling
 			mSpecularShininess.GetIsFullySpecified();
 	}
 	
-	inline PhongMaterial PhongMaterialSpec::Compute(const ColorStyle &colorStyle) const
+	inline Scenes::PhongMaterial PhongMaterialSpec::Compute(const ColorStyle &colorStyle) const
 	{
 		return
-			PhongMaterial
+			Scenes::PhongMaterial
 			(
 				mEmissiveColor.Compute(colorStyle, std::nullopt),
 				mAmbientColor.Compute(colorStyle, std::nullopt),

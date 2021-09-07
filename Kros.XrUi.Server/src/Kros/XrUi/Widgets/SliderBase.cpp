@@ -4,6 +4,8 @@
 
 #include <limits>
 
+#include "Kros/XrUi/detail/Theme.hpp"
+
 using namespace std;
 using namespace std::placeholders;
 using namespace boost::qvm;

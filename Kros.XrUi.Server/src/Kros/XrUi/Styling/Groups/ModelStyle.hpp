@@ -12,12 +12,18 @@ namespace Kros::XrUi::Styling
 
 	struct ModelStyle
 	{
-		Utils::poly_any<class Material> Material;			//!< Foreground Material
-		Utils::poly_any<class Material> BackgroundMaterial;	//!< Background Material
-		Utils::poly_any<class Material> AccentMaterial;		//!< Accent Material
+		Utils::poly_any<Scenes::Material> Material;			//!< Foreground Material
+		Utils::poly_any<Scenes::Material> BackgroundMaterial;	//!< Background Material
+		Utils::poly_any<Scenes::Material> AccentMaterial;		//!< Accent Material
 		
 		ModelStyle();
-		ModelStyle(Utils::poly_any<class Material> material, Utils::poly_any<class Material> backgroundMaterial, Utils::poly_any<class Material> accentMaterial);
+
+		ModelStyle
+		(
+			Utils::poly_any<Scenes::Material> material,
+			Utils::poly_any<Scenes::Material> backgroundMaterial,
+			Utils::poly_any<Scenes::Material> accentMaterial
+		);
 
 		bool operator ==(const ModelStyle &rhs) const;
 		bool operator !=(const ModelStyle &rhs) const;
@@ -26,17 +32,17 @@ namespace Kros::XrUi::Styling
 	};
 
 	inline ModelStyle::ModelStyle() :
-		Material(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 })),
-		BackgroundMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 })),
-		AccentMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }))
+		Material(Scenes::PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 })),
+		BackgroundMaterial(Scenes::PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 })),
+		AccentMaterial(Scenes::PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }))
 	{
 	}
 
 	inline ModelStyle::ModelStyle
 	(
-		Utils::poly_any<class Material> material,
-		Utils::poly_any<class Material> backgroundMaterial,
-		Utils::poly_any<class Material> accentMaterial
+		Utils::poly_any<Scenes::Material> material,
+		Utils::poly_any<Scenes::Material> backgroundMaterial,
+		Utils::poly_any<Scenes::Material> accentMaterial
 	) :
 		Material(std::move(material)),
 		BackgroundMaterial(std::move(backgroundMaterial)),
@@ -100,9 +106,9 @@ namespace Kros::XrUi::Styling
 		return
 			ModelStyle
 			{
-				(const class Material &)(Material),
-				(const class Material &)(BackgroundMaterial),
-				(const class Material &)(AccentMaterial)
+				(const Scenes::Material &)(Material),
+				(const Scenes::Material &)(BackgroundMaterial),
+				(const Scenes::Material &)(AccentMaterial)
 			};
 	}
 
@@ -204,19 +210,25 @@ namespace Kros::XrUi::Styling
 				(
 					colors,
 					parent,
-					parent ? (const class Material &)(parent->get().Material) : std::optional<std::reference_wrapper<const class Material>>(std::nullopt)
+					parent
+						? (const Scenes::Material &)(parent->get().Material)
+						: std::optional<std::reference_wrapper<const Scenes::Material>>(std::nullopt)
 				),
 				BackgroundMaterial.Compute
 				(
 					colors,
 					parent,
-					parent ? (const class Material &)(parent->get().BackgroundMaterial) : std::optional<std::reference_wrapper<const class Material>>(std::nullopt)
+					parent
+						? (const Scenes::Material &)(parent->get().BackgroundMaterial)
+						: std::optional<std::reference_wrapper<const Scenes::Material>>(std::nullopt)
 				),
 				AccentMaterial.Compute
 				(
 					colors,
 					parent,
-					parent ? (const class Material &)(parent->get().AccentMaterial) : std::optional<std::reference_wrapper<const class Material>>(std::nullopt)
+					parent
+						? (const Scenes::Material &)(parent->get().AccentMaterial)
+						: std::optional<std::reference_wrapper<const Scenes::Material>>(std::nullopt)
 				)
 			};
 	}

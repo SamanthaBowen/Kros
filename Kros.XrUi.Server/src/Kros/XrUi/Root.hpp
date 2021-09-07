@@ -2,7 +2,6 @@
 #define Kros_XrUi_Root_hpp
 
 #include "StylableEntity.hpp"
-#include "detail/Theme.hpp"
 
 namespace Ogre
 {
@@ -11,6 +10,11 @@ namespace Ogre
 
 namespace Kros::XrUi
 {
+	namespace detail
+	{
+		class Theme;
+	}
+
 	namespace Layers
 	{
 		class UiLayer;
@@ -33,6 +37,7 @@ namespace Kros::XrUi
 
 		public:
 			Root();
+			virtual ~Root();
 
 			// Let child system be public for Root.
 			using Entity::GetChildren;
@@ -58,7 +63,7 @@ namespace Kros::XrUi
 
 		private:
 			std::shared_ptr<Styling::Stylesheet> mStylesheetSpecified;
-			detail::Theme mTheme;
+			std::unique_ptr<detail::Theme> mTheme;
 
 			std::unordered_set<Widgets::LayerPreview *> mLayerPreviews;
 			boost::signals2::signal<void (Widgets::LayerPreview *)> mLayerPreviewAdded;

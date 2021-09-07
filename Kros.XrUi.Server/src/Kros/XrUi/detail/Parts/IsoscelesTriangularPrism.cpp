@@ -7,6 +7,7 @@
 
 #include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/Reference/Metric.hpp"
+#include "Kros/XrUi/Scenes/Materials/FallbackMaterial.hpp"
 
 using namespace std;
 
@@ -19,7 +20,7 @@ using namespace Kros::XrUi;
 using namespace Kros::XrUi::detail::Parts;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Reference;
-using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Scenes;
 
 IsoscelesTriangularPrism::IsoscelesTriangularPrism() :
 	IsoscelesTriangularPrism({ 1.0*m, 1.0*m, 1.0*m })
@@ -29,15 +30,16 @@ IsoscelesTriangularPrism::IsoscelesTriangularPrism() :
 IsoscelesTriangularPrism::IsoscelesTriangularPrism(const vec<Length, 3> &size) :
 	MovableEntity("Isosceles Triangular Prism"),
 	mSize(size),
-	mProxy(AddChildUnowned(make_unique<Proxy>()))
+	mMaterial(FallbackMaterial())
 {
-	mProxy->SetScale(mSize / si::meters);
 }
 
 void IsoscelesTriangularPrism::SetSize(const vec<Length, 3> &size)
 {
 	mSize = size;
-	mProxy->SetScale(mSize / si::meters);
+
+	if (mMeshInstance)
+		mMeshInstance->SetScale(mSize);
 }
 
 void IsoscelesTriangularPrism::SetWidth(Length width)
@@ -55,12 +57,18 @@ void IsoscelesTriangularPrism::SetThickness(Length thickness)
 	SetSize({ X(mSize), Y(mSize), thickness });
 }
 
-void IsoscelesTriangularPrism::SetMaterial(const Styling::Material &material)
+void IsoscelesTriangularPrism::SetMaterial(const Scenes::Material &material)
 {
-	mProxy->SetMaterial(material.GetOgreMaterial());
+	mMaterial = material;
+
+	if (mMeshInstance)
+		mMeshInstance->SetMaterial(mMaterial);
 }
 
 void IsoscelesTriangularPrism::HandleThemeChanged()
 {
-	mProxy->SetMesh(GetTheme()->GetIsoscelesTriangularPrismMesh());
+	auto mesh = GetTheme()->GetIsoscelesTriangularPrismMesh();
+
+	if (mesh)
+		mMeshInstance = AddChildUnowned(make_unique<MeshInstance>(move(mesh)));
 }

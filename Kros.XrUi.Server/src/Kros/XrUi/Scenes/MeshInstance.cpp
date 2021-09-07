@@ -1,0 +1,92 @@
+#include "MeshInstance.hpp"
+
+#include <OgreEntity.h>
+#include <OgreSubEntity.h>
+#include <OgreSceneManager.h>
+#include <OgreSceneNode.h>
+
+using namespace std;
+using namespace std::placeholders;
+using namespace boost::qvm;
+using namespace boost::units;
+using namespace Kros::Utils;
+using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Scenes;
+
+MeshInstance::MeshInstance(shared_ptr<Ogre::Mesh> mesh) :
+	mMesh(move(mesh)),
+	mScale({ 1*si::meter, 1*si::meter, 1*si::meter })
+{
+	InitializeOgre();
+
+	const auto subCount = mOgre->getNumSubEntities();
+	mSubs.reserve(subCount);
+
+	for (size_t i = 0; i < subCount; ++i)
+		mSubs.push_back(SubmeshInstance(mOgre->getSubEntity(i)));
+}
+
+void MeshInstance::InitializeOgre()
+{
+	UpdateScale();
+
+	const auto sceneNode = GetSceneNode();
+	mOgre = sceneNode->getCreator()->createEntity(mMesh);
+	sceneNode->attachObject(mOgre);
+
+	mIsPresentedEffectiveChangedConnection =
+		AddEffectiveIsPresentedChangedHandler(bind(&MeshInstance::HandleEffectiveIsPresentedChanged, this, _1, _2));
+
+	mOgre->setVisible(GetEffectiveIsPresented());
+}
+
+vec<Length, 3> MeshInstance::GetScale() const
+{
+	return mScale;
+}
+
+void MeshInstance::SetScale(vec<Length, 3> scale)
+{
+	mScale = scale;
+	UpdateScale();
+}
+
+void MeshInstance::UpdateScale()
+{
+	GetSceneNode()->setScale
+	(
+		Ogre::Real(X(mScale).value()),
+		Ogre::Real(Y(mScale).value()),
+		Ogre::Real(Z(mScale).value())
+	);
+}
+
+void MeshInstance::SetMaterial(poly_any<Material> material)
+{
+	mOgre->setMaterial(material->GetOgreMaterial());
+}
+
+const SubmeshInstance &MeshInstance::GetSubmeshInstance(size_t index) const
+{
+	return mSubs.at(index);
+}
+
+SubmeshInstance &MeshInstance::GetSubmeshInstance(size_t index)
+{
+	return mSubs.at(index);
+}
+
+void MeshInstance::HandleEffectiveIsPresentedChanged(bool oldIsPresented, bool newIsPresented)
+{
+	mOgre->setVisible(newIsPresented);
+}
+
+SubmeshInstance::SubmeshInstance(Ogre::SubEntity *ogre) :
+	mOgre(ogre)
+{
+}
+
+void SubmeshInstance::SetMaterial(poly_any<Material> material)
+{
+	mOgre->setMaterial(material->GetOgreMaterial());
+}

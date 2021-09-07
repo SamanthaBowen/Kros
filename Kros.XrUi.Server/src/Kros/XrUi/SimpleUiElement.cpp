@@ -9,7 +9,7 @@ using namespace Kros::Utils::Text;
 using namespace Kros::XrUi;
 using namespace Kros::XrUi::detail::Parts;
 using namespace Kros::XrUi::Geometry;
-using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Scenes;
 
 SimpleUiElement::SimpleUiElement() :
 	SimpleUiElement("Unnamed Simple UI Element")
@@ -49,7 +49,7 @@ void SimpleUiElement::SetSize(vec<Length, 3> size)
 	OnSizeChanged(oldSize, mSize);
 }
 
-void SimpleUiElement::OnSizeChanged(boost::qvm::vec<Geometry::Length, 3> oldSize, boost::qvm::vec<Geometry::Length, 3> newSize)
+void SimpleUiElement::OnSizeChanged(vec<Length, 3> oldSize, vec<Length, 3> newSize)
 {
 	HandleSizeChanged(oldSize, mSize);
 	mSizeChanged(oldSize, newSize);

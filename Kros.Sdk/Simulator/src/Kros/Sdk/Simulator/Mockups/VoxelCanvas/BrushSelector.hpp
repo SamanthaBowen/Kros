@@ -15,7 +15,7 @@ namespace Kros::Sdk::Simulator::Mockups::VoxelCanvas
 		public XrUi::Widgets::WrapperWidget<XrUi::Widgets::Containers::LinearContainer>
 	{
 		public:
-			BrushSelector(const std::vector<Utils::poly_any<XrUi::Styling::Material>> &materials);
+			BrushSelector(const std::vector<Utils::poly_any<XrUi::Scenes::Material>> &materials);
 
 			std::shared_ptr<XrUi::Sources::Source<size_t>> GetMaterialIndexSource();
 		private:
@@ -24,7 +24,7 @@ namespace Kros::Sdk::Simulator::Mockups::VoxelCanvas
 			// TODO: Switch back to FlowContainer once size option issues are worked out.
 			std::unique_ptr<XrUi::Widgets::Containers::Grid2dContainer> mMaterialsContainer;
 
-			std::vector<Utils::poly_any<XrUi::Styling::Material>> mMaterials;
+			std::vector<Utils::poly_any<XrUi::Scenes::Material>> mMaterials;
 			std::shared_ptr<XrUi::Sources::Source<size_t>> mMaterialIndexSource;
 
 			void AddMaterialButton(size_t materialIndex);

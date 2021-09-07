@@ -4,6 +4,7 @@
 #include "Kros/XrUi/Gestures/Grab.hpp"
 #include "Kros/XrUi/Reference/Metric.hpp"
 
+#include "Kros/XrUi/detail/Theme.hpp"
 #include "TestWidget.hpp"
 
 using namespace std;

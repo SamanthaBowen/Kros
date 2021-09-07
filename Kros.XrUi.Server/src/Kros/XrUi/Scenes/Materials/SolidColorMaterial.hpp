@@ -1,12 +1,12 @@
-#ifndef Kros_XrUi_Styling_SolidColorMaterial_hpp
-#define Kros_XrUi_Styling_SolidColorMaterial_hpp
+#ifndef Kros_XrUi_Scenes_Materials_SolidColorMaterial_hpp
+#define Kros_XrUi_Scenes_Materials_SolidColorMaterial_hpp
 
 #include <Kros/Utils/Hash/hash.hpp>
 #include <Kros/Aux/Graphics/Colors/Color.hpp>
 
-#include "Material.hpp"
+#include "Kros/XrUi/Scenes/Material.hpp"
 
-namespace Kros::XrUi::Styling
+namespace Kros::XrUi::Scenes
 {
 	//! \brief A Material that is a solid color and not affected by lighting.
 	class SolidColorMaterial final :
@@ -108,9 +108,9 @@ namespace Kros::XrUi::Styling
 namespace std
 {
 	template <>
-	struct hash<Kros::XrUi::Styling::SolidColorMaterial>
+	struct hash<Kros::XrUi::Scenes::SolidColorMaterial>
 	{
-		size_t operator ()(const Kros::XrUi::Styling::SolidColorMaterial &obj) const
+		size_t operator ()(const Kros::XrUi::Scenes::SolidColorMaterial &obj) const
 		{
 			return obj.hash_code();
 		}

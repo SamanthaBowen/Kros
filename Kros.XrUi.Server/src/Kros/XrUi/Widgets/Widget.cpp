@@ -25,6 +25,7 @@ using namespace Kros::XrUi::detail::Parts;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Gestures;
 using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Scenes;
 using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Widgets;
 using namespace Kros::XrUi::Widgets::Containers;

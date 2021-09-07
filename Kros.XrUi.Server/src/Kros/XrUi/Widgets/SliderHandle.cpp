@@ -1,5 +1,6 @@
 #define BOOST_BIND_NO_PLACEHOLDERS
 
+#include "Kros/XrUi/detail/Theme.hpp"
 #include "SliderHandle.hpp"
 
 using namespace std;

@@ -9,6 +9,7 @@ using namespace std;
 using namespace Kros::Utils;
 using namespace Kros::Aux::Graphics::Colors;
 using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Scenes;
 using namespace Kros::XrUi::Sources;
 using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Widgets;
@@ -89,11 +90,11 @@ void BrushSelector::AddMaterialButton(size_t materialIndex)
 
 void BrushSelector::SetMaterial(size_t materialIndex)
 {
-	constexpr auto Clear = SolidColorMaterialSpec(Colora(0, 0, 0, 0));
+	constexpr auto Clear = Colora(0, 0, 0, 0);
 
 	mMaterialIndexSource->SetValue(materialIndex);
 
-	MaterialSpec material;
+	poly_any<Material> material;
 
 	if (materialIndex == 0)
 		material = SolidColorMaterial(Clear);

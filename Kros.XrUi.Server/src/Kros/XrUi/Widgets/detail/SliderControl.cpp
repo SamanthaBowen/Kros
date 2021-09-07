@@ -20,6 +20,7 @@ using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Gestures;
 using namespace Kros::XrUi::Reference;
 using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Scenes;
 using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Widgets::detail;
 
@@ -86,7 +87,7 @@ void SliderControl::SetMaxPa(Length maxPa)
 	mMaxPa = maxPa;
 }
 
-void SliderControl::SetMaterial(const Styling::Material &material)
+void SliderControl::SetMaterial(const Material &material)
 {
 	mCube->SetMaterial(material);
 }

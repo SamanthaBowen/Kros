@@ -4,6 +4,7 @@
 #include <OgreSceneNode.h>
 
 #include "XrUiSession.hpp"
+#include "detail/Theme.hpp"
 #include "Gestures/Gesture.hpp"
 
 using namespace std;
@@ -19,7 +20,7 @@ Root::Root() :
 	StylableEntity("Root"),
 	mStylesheetSpecified(Stylesheet::CreateDefaultStylesheet()),
 	// TODO: Can we get away with bypassing the lock for Theme?
-	mTheme(XrUiSession::GetInstance().GetOgreSceneManager().get())
+	mTheme(new Theme(XrUiSession::GetInstance().GetOgreSceneManager().get()))
 {
 	mRoot = this;
 	XrUiSession::GetInstance().GetOgreSceneManager()->getRootSceneNode()->addChild(mSceneNode);
@@ -37,6 +38,10 @@ Root::Root() :
 				throw logic_error("Root can not have a parent.");
 		}
 	);
+}
+
+Root::~Root()
+{
 }
 
 shared_ptr<Stylesheet> Root::GetSpecifiedStylesheet() const
@@ -62,7 +67,7 @@ Style Root::GetEffectiveStyle() const
 
 const Theme &Root::GetTheme() const
 {
-	return mTheme;
+	return *mTheme;
 }
 
 void Root::InjectGesture(shared_ptr<Gesture> gesture)

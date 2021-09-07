@@ -1,5 +1,7 @@
 #include "Plane.hpp"
 
+#include <boost/qvm/swizzle.hpp>
+
 #include <OgreEntity.h>
 #include <OgreMesh.h>
 #include <OgreSceneManager.h>
@@ -7,6 +9,7 @@
 
 #include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/Reference/Metric.hpp"
+#include "Kros/XrUi/Scenes/Materials/FallbackMaterial.hpp"
 
 using namespace std;
 
@@ -19,7 +22,7 @@ using namespace Kros::XrUi;
 using namespace Kros::XrUi::detail::Parts;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Reference;
-using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Scenes;
 
 Plane::Plane(bool isDoubleSided) :
 	Plane({ 1*m, 1*m }, isDoubleSided)
@@ -28,17 +31,18 @@ Plane::Plane(bool isDoubleSided) :
 
 Plane::Plane(boost::qvm::vec<Length, 2> size, bool isDoubleSided) :
 	MovableEntity("Plane"),
-	mSize(size),
 	mIsDoubleSided(isDoubleSided),
-	mProxy(AddChildUnowned(make_unique<Proxy>()))
+	mSize(size),
+	mMaterial(FallbackMaterial())
 {
-	mProxy->SetScale(X(mSize) / si::meters, Y(mSize) / si::meters, 1.0);
 }
 
 void Plane::SetSize(const vec<Length, 2> &size)
 {
 	mSize = size;
-	mProxy->SetScale(X(mSize) / si::meters, Y(mSize) / si::meters, 1.0);
+	
+	if (mMeshInstance)
+		mMeshInstance->SetScale(XY0(mSize));
 }
 
 void Plane::SetIsDoubleSided(bool isDoubleSided)
@@ -46,24 +50,33 @@ void Plane::SetIsDoubleSided(bool isDoubleSided)
 	mIsDoubleSided = isDoubleSided;
 
 	auto theme = GetTheme();
+	auto mesh = mIsDoubleSided ? theme->GetPlaneMesh() : theme->GetOneSidedPlaneMesh();
 
-	if (mIsDoubleSided)
-		mProxy->SetMesh(theme->GetPlaneMesh());
-	else
-		mProxy->SetMesh(theme->GetOneSidedPlaneMesh());
+	if (mesh)
+	{
+		mMeshInstance = AddChildUnowned(make_unique<MeshInstance>(move(mesh)));
+		mMeshInstance->SetScale(XY0(mSize));
+		mMeshInstance->SetMaterial(mMaterial);
+	}
 }
 
-void Plane::SetMaterial(const Styling::Material &material)
+void Plane::SetMaterial(const Scenes::Material &material)
 {
-	mProxy->SetMaterial(material.GetOgreMaterial());
+	mMaterial = material;
+
+	if (mMeshInstance)
+		mMeshInstance->SetMaterial(mMaterial);
 }
 
 void Plane::HandleThemeChanged()
 {
 	auto theme = GetTheme();
+	auto mesh = mIsDoubleSided ? theme->GetPlaneMesh() : theme->GetOneSidedPlaneMesh();
 
-	if (mIsDoubleSided)
-		mProxy->SetMesh(theme->GetPlaneMesh());
-	else
-		mProxy->SetMesh(theme->GetOneSidedPlaneMesh());
+	if (mesh)
+	{
+		mMeshInstance = AddChildUnowned(make_unique<MeshInstance>(move(mesh)));
+		mMeshInstance->SetScale(XY0(mSize));
+		mMeshInstance->SetMaterial(mMaterial);
+	}
 }

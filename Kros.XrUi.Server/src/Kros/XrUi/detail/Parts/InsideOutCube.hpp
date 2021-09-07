@@ -4,9 +4,8 @@
 #include <boost/qvm/vec.hpp>
 
 #include "Kros/XrUi/MovableEntity.hpp"
-#include "Kros/XrUi/Styling/Material.hpp"
-
-#include "Proxy.hpp"
+#include "Kros/XrUi/Scenes/Material.hpp"
+#include "Kros/XrUi/Scenes/MeshInstance.hpp"
 
 namespace Kros::XrUi::detail::Parts
 {
@@ -22,14 +21,14 @@ namespace Kros::XrUi::detail::Parts
 			void SetSize(Geometry::Length width, Geometry::Length height, Geometry::Length depth);
 			bool GetHasFront() const;
 			void SetHasFront(bool hasFront);
-			void SetMaterial(const Styling::Material &material);
+			void SetMaterial(const Scenes::Material &material);
 		protected:
 			virtual void HandleThemeChanged() override;
 		private:
 			Geometry::Size mSize;
 			bool mHasFront;
-
-			std::unique_ptr<Proxy> mProxy;
+			Utils::poly_any<Scenes::Material> mMaterial;
+			std::unique_ptr<Scenes::MeshInstance> mMeshInstance;
 	};
 
 	inline const Geometry::Size &InsideOutCube::GetSize() const

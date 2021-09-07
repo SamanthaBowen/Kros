@@ -5,7 +5,7 @@
 #include <Kros/XrUi/Gestures/Grab.hpp>
 #include <Kros/XrUi/Gestures/Push.hpp>
 #include <Kros/XrUi/Reference/Metric.hpp>
-#include <Kros/XrUi/Styling/SolidColorMaterial.hpp>
+#include <Kros/XrUi/Scenes/Materials/SolidColorMaterial.hpp>
 
 using namespace std;
 using namespace boost::qvm;
@@ -19,7 +19,7 @@ using namespace Kros::XrUi::Gestures;
 using namespace Kros::XrUi::Input::Skeletons;
 using namespace Kros::XrUi::Reference;
 using namespace Kros::XrUi::Reference;
-using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Scenes;
 
 using namespace Kros::Sdk::Simulator::Viewers::detail;
 

@@ -2,6 +2,8 @@
 
 #include <Kros/Utils/Math/Constants.hpp>
 
+#include "Kros/XrUi/detail/Theme.hpp"
+
 using namespace std;
 using namespace boost::qvm;
 

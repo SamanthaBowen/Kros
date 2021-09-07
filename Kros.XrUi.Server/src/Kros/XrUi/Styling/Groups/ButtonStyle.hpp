@@ -6,8 +6,8 @@
 #include <Kros/Utils/Poly/poly_any.hpp>
 
 #include "Kros/XrUi/Geometry/Quantities.hpp"
-#include "../Material.hpp"
-#include "../PhongMaterial.hpp"
+#include "Kros/XrUi/Scenes/Material.hpp"
+#include "Kros/XrUi/Scenes/Materials/PhongMaterial.hpp"
 
 namespace Kros::XrUi::Styling
 {
@@ -32,7 +32,7 @@ namespace Kros::XrUi::Styling
 		Geometry::Length BlockDepth;						//!< The depth of the pushed block.
 		Geometry::Length SlotDepth;							//!< The depth of the slot that holds a fully pushed-in block.
 		boost::qvm::vec<Geometry::Length, 2> SlotPadding;	//!< The padding between the inside of the slot and the outside of the block.
-		Utils::poly_any<class Material> SlotMaterial;
+		Utils::poly_any<Scenes::Material> SlotMaterial;
 
 		ButtonStyle();
 
@@ -43,7 +43,7 @@ namespace Kros::XrUi::Styling
 			Geometry::Length blockDepth,
 			Geometry::Length slotDepth,
 			boost::qvm::vec<Geometry::Length, 2> slotPadding,
-			Utils::poly_any<class Material> slotMaterial
+			Utils::poly_any<Scenes::Material> slotMaterial
 		);
 
 		bool operator ==(const ButtonStyle &rhs) const;
@@ -58,7 +58,7 @@ namespace Kros::XrUi::Styling
 		BlockDepth(0.01*boost::units::si::meters),
 		SlotDepth(0.01*boost::units::si::meters),
 		SlotPadding({ 0.00125*boost::units::si::meters, 0.00125*boost::units::si::meters }),
-		SlotMaterial(PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }))
+		SlotMaterial(Scenes::PhongMaterial({ 0.5, 0.5, 0.5, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }, { 0.25, 0.25, 0.25, 1.0 }))
 	{
 	}
 
@@ -69,7 +69,7 @@ namespace Kros::XrUi::Styling
 		Geometry::Length blockDepth,
 		Geometry::Length slotDepth,
 		boost::qvm::vec<Geometry::Length, 2> slotPadding,
-		Utils::poly_any<class Material> slotMaterial
+		Utils::poly_any<Scenes::Material> slotMaterial
 	) :
 		Travel(travel),
 		MaxTravel(maxTravel),

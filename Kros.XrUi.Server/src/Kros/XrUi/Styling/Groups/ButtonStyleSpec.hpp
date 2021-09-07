@@ -89,7 +89,7 @@ namespace Kros::XrUi::Styling
 				Geometry::Length(BlockDepth),
 				Geometry::Length(SlotDepth),
 				boost::qvm::vec<Geometry::Length, 2>(SlotPadding),
-				(const class Material &)(SlotMaterial)
+				(const Scenes::Material &)(SlotMaterial)
 			};
 	}
 
@@ -206,7 +206,9 @@ namespace Kros::XrUi::Styling
 				(
 					colors,
 					std::nullopt,
-					parent ? (const class Material &)(parent->get().SlotMaterial) : std::optional<std::reference_wrapper<const class Material>>(std::nullopt)
+					parent
+						? (const Scenes::Material &)(parent->get().SlotMaterial)
+						: std::optional<std::reference_wrapper<const Scenes::Material>>(std::nullopt)
 				)
 			};
 	}

@@ -2,6 +2,7 @@
 
 #include <stdexcept>
 
+#include "Kros/XrUi/detail/Theme.hpp"
 #include "Widgets/Features/TextFeature.hpp"
 
 using namespace std;

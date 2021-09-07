@@ -14,6 +14,7 @@ using namespace Kros::Utils;
 using namespace Kros::Utils::Text;
 using namespace Kros::Aux::Graphics::Colors;
 using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Scenes;
 using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Widgets;
 using namespace Kros::XrUi::Widgets::Containers;

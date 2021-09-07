@@ -7,8 +7,8 @@
 
 #include <Kros/Utils/Math/Constants.hpp>
 #include <Kros/XrUi/Reference/Metric.hpp>
-#include <Kros/XrUi/Styling/SolidColorMaterial.hpp>
-#include <Kros/XrUi/Styling/PhongMaterial.hpp>
+#include <Kros/XrUi/Scenes/Materials/SolidColorMaterial.hpp>
+#include <Kros/XrUi/Scenes/Materials/PhongMaterial.hpp>
 
 #include "Kros/Sdk/Simulator/detail/MaterialConverter.hpp"
 
@@ -22,7 +22,7 @@ using namespace Kros::Utils::Geometry;
 using namespace Kros::Utils::Math;
 using namespace Kros::Aux::Graphics::Colors;
 using namespace Kros::XrUi::Reference;
-using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Scenes;
 using namespace Kros::Sdk::Simulator::detail;
 using namespace Kros::Sdk::Simulator::Mockups::VrGame;
 

@@ -1,5 +1,6 @@
 #include "ScrollableContainer.hpp"
 
+#include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/Sources/PropertySource.hpp"
 
 using namespace std;

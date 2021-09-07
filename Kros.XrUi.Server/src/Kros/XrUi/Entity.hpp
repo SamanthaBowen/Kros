@@ -13,7 +13,6 @@
 #include <Kros/Utils/Text/utf.hpp>
 
 #include "Pose.hpp"
-#include "detail/Theme.hpp"
 #include "Geometry/Box.hpp"
 #include "Geometry/SpaceOrigin.hpp"
 
@@ -59,7 +58,6 @@ namespace Kros::XrUi
 
 		namespace Parts
 		{
-			class Proxy;
 			class WireCube;
 		}
 	}
@@ -69,10 +67,15 @@ namespace Kros::XrUi
 		class Gesture;
 	}
 
-	// TODO: Human Dummy should use OgreProxy instead of directly accessing scene node.
+	// TODO: Human Dummy should use MeshInstance instead of directly accessing scene node.
 	namespace Reference
 	{
 		class HumanDummy;
+	}
+
+	namespace Scenes
+	{
+		class MeshInstance;
 	}
 
 	namespace Sources
@@ -122,12 +125,12 @@ namespace Kros::XrUi
 		friend XrUiSession;
 
 		friend Gestures::Gesture;
+		friend Scenes::MeshInstance;
 		friend Styling::StyleSpec;
 
 		template <typename T>
 		friend class Sources::ThemeDefaultSource;
 		
-		friend detail::Parts::Proxy;
 		friend Reference::HumanDummy;
 		friend Widgets::Widget;
 		friend Widgets::Containers::Container;

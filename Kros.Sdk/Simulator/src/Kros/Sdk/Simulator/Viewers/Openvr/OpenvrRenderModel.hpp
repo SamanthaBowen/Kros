@@ -5,6 +5,7 @@
 
 #include <optional>
 
+#include <OgreEntity.h>
 #include <Kros/XrUi/Entity.hpp>
 
 namespace Kros::Sdk::Simulator::Viewers::Openvr

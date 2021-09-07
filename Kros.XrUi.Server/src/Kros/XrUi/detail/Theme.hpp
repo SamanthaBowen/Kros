@@ -8,7 +8,7 @@
 
 #include "Kros/XrUi/Geometry/Quantities.hpp"
 #include "Kros/XrUi/Layout/BoxThicknessSpec.hpp"
-#include "Kros/XrUi/Styling/Material.hpp"
+#include "Kros/XrUi/Scenes/Material.hpp"
 
 #include "Material.hpp"
 // TODO: #include "Fonts/FontRasterization.hpp"
@@ -26,7 +26,6 @@ namespace Kros::XrUi
 	{
 		namespace Parts
 		{
-			class Proxy;
 			class Cube;
 			class InsideOutCube;
 			class IsoscelesTriangularPrism;
@@ -37,14 +36,13 @@ namespace Kros::XrUi
 		//! \brief The precursor to Styling::Style that needs to be made obsolete.
 		class Theme
 		{
-			friend class XrUi::Root;
-			friend class Parts::Proxy;
-			friend class Parts::Cube;
-			friend class Parts::InsideOutCube;
-			friend class Parts::IsoscelesTriangularPrism;
-			friend class Parts::Plane;
-			friend class Parts::WireCube;
-			friend class Widgets::Features::PictureView;
+			friend XrUi::Root;
+			friend Parts::Cube;
+			friend Parts::InsideOutCube;
+			friend Parts::IsoscelesTriangularPrism;
+			friend Parts::Plane;
+			friend Parts::WireCube;
+			friend Widgets::Features::PictureView;
 
 			public:
 				static const std::string ResourceGroupName;
@@ -79,10 +77,10 @@ namespace Kros::XrUi
 				Geometry::Length GetSliderTrackTickHeight() const;
 				Geometry::Length GetSliderTrackFillingThickness() const;
 
-				Utils::poly_any<Styling::Material> GetTestMaterial() const;
-				Utils::poly_any<Styling::Material> GetSkyMaterial() const;
-				Utils::poly_any<Styling::Material> GetFloorMaterial() const;
-				Utils::poly_any<Styling::Material> GetMaterial(detail::Material material) const;
+				Utils::poly_any<Scenes::Material> GetTestMaterial() const;
+				Utils::poly_any<Scenes::Material> GetSkyMaterial() const;
+				Utils::poly_any<Scenes::Material> GetFloorMaterial() const;
+				Utils::poly_any<Scenes::Material> GetMaterial(detail::Material material) const;
 
 				// HACK: This has been made public so Sdk.Simulator.Viewers.Camera can use it.
 				const Ogre::MeshPtr &GetPlaneCanvasMesh() const;

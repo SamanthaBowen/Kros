@@ -14,7 +14,7 @@ using namespace Kros::XrUi;
 using namespace Kros::XrUi::detail::Parts;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Reference;
-using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Scenes;
 
 namespace
 {
@@ -87,7 +87,7 @@ void Bracket::SetDepth(Length depth)
 	mCubeY->SetDepth(depth);
 }
 
-void Bracket::SetMaterial(const Styling::Material &material)
+void Bracket::SetMaterial(const Scenes::Material &material)
 {
 	mCube0->SetMaterial(material);
 	mCubeX->SetMaterial(material);

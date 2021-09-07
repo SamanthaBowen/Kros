@@ -4,9 +4,8 @@
 #include <boost/qvm/vec.hpp>
 
 #include "Kros/XrUi/MovableEntity.hpp"
-#include "Kros/XrUi/Styling/Material.hpp"
-
-#include "Proxy.hpp"
+#include "Kros/XrUi/Scenes/Material.hpp"
+#include "Kros/XrUi/Scenes/MeshInstance.hpp"
 
 namespace Kros::XrUi::detail::Parts
 {
@@ -22,13 +21,13 @@ namespace Kros::XrUi::detail::Parts
 			void SetHeight(Geometry::Length height);
 			void SetWidth(Geometry::Length width);
 			void SetThickness(Geometry::Length thickness);
-			void SetMaterial(const Styling::Material &material);
+			void SetMaterial(const Scenes::Material &material);
 		protected:
 			virtual void HandleThemeChanged() override;
 		private:
 			Geometry::Size mSize;
-
-			std::unique_ptr<Proxy> mProxy;
+			Utils::poly_any<Scenes::Material> mMaterial;
+			std::unique_ptr<Scenes::MeshInstance> mMeshInstance;
 	};
 
 	inline const Geometry::Size &IsoscelesTriangularPrism::GetSize() const

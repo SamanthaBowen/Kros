@@ -9,7 +9,7 @@
 
 using namespace std;
 using namespace Kros::Aux::Graphics::Colors;
-using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Scenes;
 
 namespace
 {

@@ -14,8 +14,8 @@
 #include <OgrePass.h>
 
 #include "Kros/XrUi/Reference/Metric.hpp"
-#include "Kros/XrUi/Styling/Material.hpp"
-#include "Kros/XrUi/Styling/detail/OgreMaterial.hpp"
+#include "Kros/XrUi/Scenes/Material.hpp"
+#include "Kros/XrUi/Scenes/detail/OgreMaterial.hpp"
 
 #include "Fonts/FontFaceCollection.hpp"
 
@@ -1225,30 +1225,30 @@ Length Theme::GetSliderTrackFillingThickness() const
 	return 0.75*cm;
 }
 
-poly_any<Styling::Material> Theme::GetTestMaterial() const
+poly_any<Scenes::Material> Theme::GetTestMaterial() const
 {
-	return poly_any<Styling::Material>(make_unique<Styling::detail::OgreMaterial>(mMaterialTest));
+	return poly_any<Scenes::Material>(make_unique<Scenes::detail::OgreMaterial>(mMaterialTest));
 }
 
-poly_any<Styling::Material> Theme::GetSkyMaterial() const
+poly_any<Scenes::Material> Theme::GetSkyMaterial() const
 {
-	return poly_any<Styling::Material>(make_unique<Styling::detail::OgreMaterial>(mMaterialSky));
+	return poly_any<Scenes::Material>(make_unique<Scenes::detail::OgreMaterial>(mMaterialSky));
 }
 
-poly_any<Styling::Material> Theme::GetFloorMaterial() const
+poly_any<Scenes::Material> Theme::GetFloorMaterial() const
 {
-	return poly_any<Styling::Material>(make_unique<Styling::detail::OgreMaterial>(mMaterialFloor));
+	return poly_any<Scenes::Material>(make_unique<Scenes::detail::OgreMaterial>(mMaterialFloor));
 }
 
-poly_any<Styling::Material> Theme::GetMaterial(detail::Material material) const
+poly_any<Scenes::Material> Theme::GetMaterial(detail::Material material) const
 {
 	switch (material)
 	{
 		default:
 			return
-				poly_any<Styling::Material>
+				poly_any<Scenes::Material>
 				(
-					make_unique<Styling::detail::OgreMaterial>(GetOgreMaterial(material))
+					make_unique<Scenes::detail::OgreMaterial>(GetOgreMaterial(material))
 				);
 	}
 }

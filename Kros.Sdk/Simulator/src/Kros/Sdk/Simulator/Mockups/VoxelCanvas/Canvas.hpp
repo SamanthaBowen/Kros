@@ -6,8 +6,8 @@
 #include <Kros/Utils/Poly/poly_any.hpp>
 #include <Kros/Utils/Geometry/grid3d.hpp>
 
+#include <Kros/XrUi/Scenes/Material.hpp>
 #include <Kros/XrUi/Sources/Source.hpp>
-#include <Kros/XrUi/Styling/Material.hpp>
 #include <Kros/XrUi/Widgets/Widget.hpp>
 
 #include "Kros/Sdk/Simulator/detail/VoxelGrid.hpp"
@@ -19,18 +19,18 @@ namespace Kros::Sdk::Simulator::Mockups::VoxelCanvas
 		public XrUi::Widgets::Widget
 	{
 		public:
-			Canvas(std::shared_ptr<XrUi::Sources::Source<size_t>> materialIndexSource, const std::vector<Utils::poly_any<XrUi::Styling::Material>> &materials);
+			Canvas(std::shared_ptr<XrUi::Sources::Source<size_t>> materialIndexSource, const std::vector<Utils::poly_any<XrUi::Scenes::Material>> &materials);
 
 			Canvas
 			(
 				std::shared_ptr<XrUi::Sources::Source<size_t>> materialIndexSource,
 				boost::qvm::vec<size_t, 3> gridSize,
-				const std::vector<Utils::poly_any<XrUi::Styling::Material>> &materials
+				const std::vector<Utils::poly_any<XrUi::Scenes::Material>> &materials
 			);
 
 			virtual ~Canvas();
 
-			size_t AddMaterial(Utils::poly_any<XrUi::Styling::Material> material);
+			size_t AddMaterial(Utils::poly_any<XrUi::Scenes::Material> material);
 		private:
 			struct GrabInfo
 			{
@@ -42,7 +42,7 @@ namespace Kros::Sdk::Simulator::Mockups::VoxelCanvas
 			std::shared_ptr<XrUi::Sources::Source<size_t>> mMaterialIndexSource;
 
 			std::shared_ptr<Utils::Geometry::grid3d<size_t>> mGrid;
-			std::vector<Utils::poly_any<XrUi::Styling::Material>> mPalleteMaterials;
+			std::vector<Utils::poly_any<XrUi::Scenes::Material>> mPalleteMaterials;
 			Ogre::SceneNode *mGridsNode;
 			std::vector<detail::VoxelGrid *> mGrids;
 

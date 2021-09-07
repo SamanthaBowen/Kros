@@ -1,7 +1,7 @@
 #include "TurnArrow.hpp"
 
 #include <Kros/XrUi/Reference/Metric.hpp>
-#include <Kros/XrUi/Styling/SolidColorMaterial.hpp>
+#include <Kros/XrUi/Scenes/Materials/SolidColorMaterial.hpp>
 
 using namespace std;
 
@@ -19,7 +19,7 @@ using namespace Kros::XrUi::Gestures;
 using namespace Kros::XrUi::Reference;
 using namespace Kros::XrUi::Widgets;
 using namespace Kros::XrUi::Widgets::Features;
-using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Scenes;
 
 using namespace Kros::Sdk::Simulator::Mockups::Navigator;
 

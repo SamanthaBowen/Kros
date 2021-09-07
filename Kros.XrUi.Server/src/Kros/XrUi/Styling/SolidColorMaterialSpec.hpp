@@ -1,8 +1,8 @@
 #ifndef Kros_XrUi_Styling_SolidColorMaterialSpec_hpp
 #define Kros_XrUi_Styling_SolidColorMaterialSpec_hpp
 
+#include "Kros/XrUi/Scenes/Materials/SolidColorMaterial.hpp"
 #include "ColoraSpec.hpp"
-#include "SolidColorMaterial.hpp"
 
 namespace Kros::XrUi::Styling
 {
@@ -14,7 +14,7 @@ namespace Kros::XrUi::Styling
 			
 			constexpr SolidColorMaterialSpec(const ColoraSpec &color);
 			
-			explicit operator SolidColorMaterial() const;
+			explicit operator Scenes::SolidColorMaterial() const;
 			
 			constexpr bool operator ==(const SolidColorMaterialSpec &rhs) const;
 			constexpr bool operator !=(const SolidColorMaterialSpec &rhs) const;
@@ -22,7 +22,7 @@ namespace Kros::XrUi::Styling
 			constexpr ColoraSpec GetColor() const;
 			
 			constexpr bool GetIsFullySpecified() const;
-			SolidColorMaterial Compute(const ColorStyle &colorStyle) const;
+			Scenes::SolidColorMaterial Compute(const ColorStyle &colorStyle) const;
 		private:
 			ColoraSpec mColor;
 	};
@@ -36,10 +36,10 @@ namespace Kros::XrUi::Styling
 	{
 	}
 	
-	inline SolidColorMaterialSpec::operator SolidColorMaterial() const
+	inline SolidColorMaterialSpec::operator Scenes::SolidColorMaterial() const
 	{
 		return
-			SolidColorMaterial(Aux::Graphics::Colors::Colora(mColor));
+			Scenes::SolidColorMaterial(Aux::Graphics::Colors::Colora(mColor));
 	}
 	
 	inline constexpr bool SolidColorMaterialSpec::operator ==(const SolidColorMaterialSpec &rhs) const
@@ -60,9 +60,9 @@ namespace Kros::XrUi::Styling
 			mColor.GetIsFullySpecified();
 	}
 	
-	inline SolidColorMaterial SolidColorMaterialSpec::Compute(const ColorStyle &colorStyle) const
+	inline Scenes::SolidColorMaterial SolidColorMaterialSpec::Compute(const ColorStyle &colorStyle) const
 	{
-		return SolidColorMaterial(mColor.Compute(colorStyle, std::nullopt));
+		return Scenes::SolidColorMaterial(mColor.Compute(colorStyle, std::nullopt));
 	}
 }
 

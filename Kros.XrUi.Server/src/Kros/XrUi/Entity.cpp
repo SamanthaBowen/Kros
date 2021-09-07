@@ -19,7 +19,7 @@
 #include "detail/OgreConvert.hpp"
 #include "detail/Theme.hpp"
 #include "detail/Parts/WireCube.hpp"
-#include "Styling/SolidColorMaterial.hpp"
+#include "Scenes/Materials/SolidColorMaterial.hpp"
 #include "Gestures/Gesture.hpp"
 
 using namespace std;
@@ -37,6 +37,7 @@ using namespace Kros::XrUi::detail;
 using namespace Kros::XrUi::detail::Parts;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Scenes;
 using namespace Kros::XrUi::Styling;
 
 Entity::Entity() :

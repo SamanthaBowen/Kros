@@ -1,12 +1,12 @@
-#ifndef Kros_XrUi_Styling_PhongMaterial_hpp
-#define Kros_XrUi_Styling_PhongMaterial_hpp
+#ifndef Kros_XrUi_Scenes_Materials_PhongMaterial_hpp
+#define Kros_XrUi_Scenes_Materials_PhongMaterial_hpp
 
 #include <Kros/Utils/Hash/hash.hpp>
 #include <Kros/Aux/Graphics/Colors/Color.hpp>
 
-#include "Material.hpp"
+#include "Kros/XrUi/Scenes/Material.hpp"
 
-namespace Kros::XrUi::Styling
+namespace Kros::XrUi::Scenes
 {
 	//! \brief A Material that uses the Phong lighting model.
 	class PhongMaterial final :
@@ -180,9 +180,9 @@ namespace Kros::XrUi::Styling
 namespace std
 {
 	template <>
-	struct hash<Kros::XrUi::Styling::PhongMaterial>
+	struct hash<Kros::XrUi::Scenes::PhongMaterial>
 	{
-		size_t operator ()(const Kros::XrUi::Styling::PhongMaterial &obj) const
+		size_t operator ()(const Kros::XrUi::Scenes::PhongMaterial &obj) const
 		{
 			return obj.hash_code();
 		}

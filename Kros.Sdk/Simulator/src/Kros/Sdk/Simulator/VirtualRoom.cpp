@@ -3,6 +3,7 @@
 #include <boost/qvm/quat_operations.hpp>
 #include <Kros/Utils/Math/Constants.hpp>
 
+#include <Kros/XrUi/detail/Theme.hpp>
 #include <Kros/XrUi/detail/Parts/InsideOutCube.hpp>
 #include <Kros/XrUi/detail/Parts/Plane.hpp>
 #include <Kros/XrUi/Reference/Metric.hpp>

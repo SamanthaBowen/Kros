@@ -1,5 +1,5 @@
-#ifndef Kros_XrUi_Styling_Material_hpp
-#define Kros_XrUi_Styling_Material_hpp
+#ifndef Kros_XrUi_Scenes_Material_hpp
+#define Kros_XrUi_Scenes_Material_hpp
 
 #include <memory>
 #include <Kros/Utils/cloneable.hpp>
@@ -14,18 +14,9 @@ namespace Ogre
 namespace Kros::XrUi
 {
 	class XrUiSession;
-	
-	namespace detail::Parts
-	{
-		class Cube;
-		class InsideOutCube;
-		class IsoscelesTriangularPrism;
-		class Plane;
-		class WireCube;
-	}
 }
 
-namespace Kros::XrUi::Styling
+namespace Kros::XrUi::Scenes
 {
 	//! \brief Base class of all materials used for rendering.
 	class Material :
@@ -33,11 +24,6 @@ namespace Kros::XrUi::Styling
 		public Utils::cloneable<Material>
 	{
 		friend XrUi::XrUiSession;
-		friend XrUi::detail::Parts::Cube;
-		friend XrUi::detail::Parts::InsideOutCube;
-		friend XrUi::detail::Parts::IsoscelesTriangularPrism;
-		friend XrUi::detail::Parts::Plane;
-		friend XrUi::detail::Parts::WireCube;
 		
 		public:
 			virtual ~Material() = default;
@@ -53,9 +39,9 @@ namespace Kros::XrUi::Styling
 namespace std
 {
 	template<>
-	struct hash<Kros::XrUi::Styling::Material>
+	struct hash<Kros::XrUi::Scenes::Material>
 	{
-		std::size_t operator()(const Kros::XrUi::Styling::Material &obj) const
+		std::size_t operator()(const Kros::XrUi::Scenes::Material &obj) const
 		{
 			return obj.hash_code();
 		}

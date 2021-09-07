@@ -2,6 +2,7 @@
 
 #include <boost/signals2/shared_connection_block.hpp>
 
+#include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/Reference/Metric.hpp"
 #include "Kros/XrUi/Sources/StorageSource.hpp"
 

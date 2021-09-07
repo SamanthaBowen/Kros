@@ -14,8 +14,10 @@
 #include <Kros/Aux/Graphics/Colors/Color.hpp>
 #include <Kros/Aux/Graphics/Colors/Rgb.hpp>
 
+#include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/Graphics/detail/FreeImagePicture.hpp"
 #include "Kros/XrUi/Reference/Metric.hpp"
+#include "Kros/XrUi/Scenes/detail/OgreMaterial.hpp"
 
 using namespace std;
 using namespace std::filesystem;
@@ -33,6 +35,8 @@ using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Graphics;
 using namespace Kros::XrUi::Graphics::detail;
 using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Scenes;
+using namespace Kros::XrUi::Scenes::detail;
 using namespace Kros::XrUi::Sources;
 using namespace Kros::XrUi::Widgets::Features;
 
@@ -74,7 +78,6 @@ PictureView::PictureView(const utf8 &name, const PicturePtr &value) :
 
 PictureView::PictureView(const utf8 &name, const shared_ptr<Source<PicturePtr>> &source) :
 	Feature(name, source),
-	mCanvas(AddChildUnowned(make_unique<Proxy>())),
 	mRasterized(nullptr),
 	mOgreTexture(nullptr),
 	mOgreMaterial(nullptr),
@@ -133,6 +136,7 @@ PictureView::PictureView(const utf8 &name, const shared_ptr<Source<PicturePtr>> 
 
 PictureView::~PictureView()
 {
+	mCanvas = nullptr;
 	ClearOgre();
 }
 
@@ -183,7 +187,14 @@ void PictureView::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 
 void PictureView::HandleThemeChanged()
 {
-	mCanvas->SetMesh(GetTheme()->GetPlaneCanvasMesh());
+	auto mesh = GetTheme()->GetPlaneCanvasMesh();
+
+	if (mesh)
+	{
+		mCanvas = AddChildUnowned(make_unique<MeshInstance>(move(mesh)));
+		UpdateRasterization();
+		UpdateAlignmentAndScaleMode();
+	}
 }
 
 void PictureView::HandleValueChanged(const optional<PicturePtr> &oldValue, const optional<PicturePtr> &newValue)
@@ -228,6 +239,9 @@ void PictureView::UpdatePicture()
 void PictureView::UpdateRasterization()
 {
 	ClearOgre();
+
+	if (!mCanvas)
+		return;
 
 	if (auto value = GetValue())
 	{
@@ -290,7 +304,7 @@ void PictureView::UpdateRasterization()
 
 		mOgreTus->setTexture(mOgreTexture);
 
-		mCanvas->SetMaterial(mOgreMaterial);
+		mCanvas->SetMaterial(OgreMaterial(mOgreMaterial));
 		mCanvas->SetSpecifiedIsPresented(true);
 	}
 	else
@@ -349,6 +363,9 @@ namespace
 
 void PictureView::UpdateAlignmentAndScaleMode()
 {
+	if (!mCanvas)
+		return;
+
 	if (mRasterized)
 	{
 		auto featureSize = GetSize();
@@ -357,12 +374,12 @@ void PictureView::UpdateAlignmentAndScaleMode()
 
 		mCanvas->SetScale
 		(
-			min(X(targetSize), X(featureSize)) / si::meters,
-			min(Y(targetSize), Y(featureSize)) / si::meters,
-			1
+			min(X(targetSize), X(featureSize)),
+			min(Y(targetSize), Y(featureSize)),
+			1 * si::meters
 		);
 
-		auto canvasSize = vec<double, 2>(XY(mCanvas->GetScale())) * si::meters;
+		vec<Length, 2> canvasSize = XY(mCanvas->GetScale());
 		auto alignmentHalf = GetAlignment().GetXYZ(GetEffectiveFlow())/2;
 
 		// Crop

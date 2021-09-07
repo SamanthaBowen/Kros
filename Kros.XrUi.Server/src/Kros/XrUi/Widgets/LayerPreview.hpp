@@ -6,7 +6,7 @@
 
 #include "Kros/XrUi/Layer.hpp"
 #include "Kros/XrUi/detail/Parts/Cube.hpp"
-#include "Kros/XrUi/Styling/detail/OgreMaterial.hpp"
+#include "Kros/XrUi/Scenes/detail/OgreMaterial.hpp"
 #include "Widget.hpp"
 
 namespace Kros::XrUi::Layers
@@ -36,7 +36,7 @@ namespace Kros::XrUi::Widgets
 			std::shared_ptr<Layer> mLayer;
 			Utils::registry<Viewer *> mViewers;
 			std::unordered_map<const Viewer *, std::unique_ptr<ViewerInfo>> mViewerInfos;
-			Styling::detail::OgreMaterial mPreviewMaterial;
+			Scenes::detail::OgreMaterial mPreviewMaterial;
 			Ogre::TextureUnitState *mPreviewTextureUnitState;
 
 			Utils::registration<Viewer *> RegisterViewer(Viewer *viewer);

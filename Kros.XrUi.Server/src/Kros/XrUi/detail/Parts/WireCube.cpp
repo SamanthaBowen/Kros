@@ -7,6 +7,7 @@
 
 #include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/Reference/Metric.hpp"
+#include "Kros/XrUi/Scenes/Materials/FallbackMaterial.hpp"
 
 using namespace std;
 
@@ -19,7 +20,7 @@ using namespace Kros::XrUi;
 using namespace Kros::XrUi::detail::Parts;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Reference;
-using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Scenes;
 
 WireCube::WireCube() :
 	WireCube({ 1.0*m, 1.0*m, 1.0*m })
@@ -29,23 +30,34 @@ WireCube::WireCube() :
 WireCube::WireCube(const Size &size) :
 	MovableEntity("Wire Cube"),
 	mSize(size),
-	mProxy(AddChildUnowned(make_unique<Proxy>()))
+	mMaterial(FallbackMaterial())
 {
-	mProxy->SetScale(mSize / si::meters);
 }
 
 void WireCube::SetSize(const Size &size)
 {
 	mSize = size;
-	mProxy->SetScale(mSize / si::meters);
+
+	if (mMeshInstance)
+		mMeshInstance->SetScale(mSize);
 }
 
-void WireCube::SetMaterial(const Styling::Material &material)
+void WireCube::SetMaterial(const Scenes::Material &material)
 {
-	mProxy->SetMaterial(material.GetOgreMaterial());
+	mMaterial = material;
+
+	if (mMeshInstance)
+		mMeshInstance->SetMaterial(mMaterial);
 }
 
 void WireCube::HandleThemeChanged()
 {
-	mProxy->SetMesh(GetTheme()->GetWireCubeMesh());
+	auto mesh = GetTheme()->GetWireCubeMesh();
+
+	if (mesh)
+	{
+		mMeshInstance = AddChildUnowned(make_unique<MeshInstance>(move(mesh)));
+		mMeshInstance->SetScale(mSize);
+		mMeshInstance->SetMaterial(mMaterial);
+	}
 }

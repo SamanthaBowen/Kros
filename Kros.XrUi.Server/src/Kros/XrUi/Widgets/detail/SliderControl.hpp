@@ -6,8 +6,8 @@
 #include "Kros/XrUi/SimpleUiElement.hpp"
 #include "Kros/XrUi/detail/Parts/Cube.hpp"
 #include "Kros/XrUi/Gestures/Grab.hpp"
+#include "Kros/XrUi/Scenes/Material.hpp"
 #include "Kros/XrUi/Styling/Axis.hpp"
-#include "Kros/XrUi/Styling/Material.hpp"
 #include "Kros/XrUi/Styling/StylePseudoTag.hpp"
 #include "Kros/XrUi/Widgets/Features/Feature.hpp"
 
@@ -47,7 +47,7 @@ namespace Kros::XrUi::Widgets
 				void SetMinPa(Geometry::Length minPa);
 				void SetMaxPa(Geometry::Length maxPa);
 				
-				void SetMaterial(const Styling::Material &material);
+				void SetMaterial(const Scenes::Material &material);
 			private:
 				boost::signals2::signal<void ()> mGrabDetached;
 

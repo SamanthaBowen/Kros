@@ -9,7 +9,7 @@
 #include <Kros/XrUi/Graphics/detail/FreeImagePicture.hpp>
 #include <Kros/XrUi/Graphics/detail/OpencvPicture.hpp>
 #include <Kros/XrUi/Reference/Metric.hpp>
-#include <Kros/XrUi/Styling/SolidColorMaterial.hpp>
+#include <Kros/XrUi/Scenes/Materials/SolidColorMaterial.hpp>
 
 #include "MiniPathSegment.hpp"
 
@@ -32,6 +32,7 @@ using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Gestures;
 using namespace Kros::XrUi::Graphics;
 using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Scenes;
 using namespace Kros::XrUi::Sources;
 using namespace Kros::XrUi::Widgets;
 using namespace Kros::XrUi::Widgets::Features;

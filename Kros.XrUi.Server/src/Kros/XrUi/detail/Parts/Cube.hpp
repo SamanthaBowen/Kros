@@ -4,9 +4,8 @@
 #include <boost/qvm/vec.hpp>
 
 #include "Kros/XrUi/MovableEntity.hpp"
-#include "Kros/XrUi/Styling/Material.hpp"
-
-#include "Proxy.hpp"
+#include "Kros/XrUi/Scenes/Material.hpp"
+#include "Kros/XrUi/Scenes/MeshInstance.hpp"
 
 namespace Kros::XrUi::detail::Parts
 {
@@ -15,8 +14,9 @@ namespace Kros::XrUi::detail::Parts
 	{
 		public:
 			explicit Cube(bool hasFront = true);
-			explicit Cube(const Geometry::Size &size, bool hasFront = true);
-			explicit Cube(const Geometry::Size &size, const Styling::Material &material);
+			explicit Cube(Geometry::Size size, bool hasFront = true);
+			explicit Cube(Geometry::Size size, const Scenes::Material &material);
+			explicit Cube(bool hasFront, const Geometry::Size &size, const Scenes::Material &material);
 			
 			explicit Cube
 			(
@@ -34,14 +34,14 @@ namespace Kros::XrUi::detail::Parts
 			bool GetHasFront() const;
 			void SetHasFront(bool hasFront);
 			
-			void SetMaterial(const Styling::Material &material);
+			void SetMaterial(const Scenes::Material &material);
 		protected:
 			virtual void HandleThemeChanged() override;
 		private:
-			Geometry::Size mSize;
 			bool mHasFront;
-
-			std::unique_ptr<Proxy> mProxy;
+			Geometry::Size mSize;
+			Utils::poly_any<Scenes::Material> mMaterial;
+			std::unique_ptr<Scenes::MeshInstance> mMeshInstance;
 	};
 
 	inline Cube::Cube(Geometry::Length width, Geometry::Length height, Geometry::Length depth, bool hasFront) :

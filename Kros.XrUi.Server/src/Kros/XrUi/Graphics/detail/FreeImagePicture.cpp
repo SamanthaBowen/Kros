@@ -109,7 +109,7 @@ struct FreeImagePicture::FreeImageImpl
 				static_cast<ios*>(Stream.get())
 			)
 		)
-			throw std::exception(); // TODO: Exception Message, perhaps we can get an error code from loadFromHandle?
+			throw std::runtime_error("Failed to load picture file.");
 	}
 
 	template <typename... Args>

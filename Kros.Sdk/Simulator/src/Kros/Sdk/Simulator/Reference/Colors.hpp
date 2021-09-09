@@ -25,6 +25,7 @@ namespace Kros::Sdk::Simulator::Reference
 	}
 
 	constexpr auto Black			= detail::FromR8G8B8(0x00, 0x00, 0x00);	//!< \brief Same as standard HTML color Black.
+	constexpr auto DarkCyan			= detail::FromR8G8B8(0x00, 0x8B, 0x8B);	//!< \brief Same as standard HTML color Dark Cyan.
 	constexpr auto DodgerBlue		= detail::FromR8G8B8(0x1E, 0x90, 0xFF);	//!< \brief Same as standard HTML color Dodger Blue.
 	constexpr auto MediumSeaGreen	= detail::FromR8G8B8(0x3C, 0xB3, 0x71);	//!< \brief Same as standard HTML color Medium Sea Green.
 	constexpr auto LimeGreen		= detail::FromR8G8B8(0x32, 0xCD, 0x32);	//!< \brief Same as standard HTML color Lime Green.

@@ -20,6 +20,7 @@
 #include "Activities/EmailActivity.hpp"
 #include "Activities/LaunchMenuActivity.hpp"
 #include "Activities/MediaPlayerActivity.hpp"
+#include "Activities/PictureViewerActivity.hpp"
 #include "Activities/VoxelDrawingActivity.hpp"
 #include "Activities/VrGameActivity.hpp"
 #include "Activities/WelcomeActivity.hpp"
@@ -203,6 +204,8 @@ unique_ptr<Activity> Station::AcquireActivity(ActivityIntent intent)
 		return make_unique<VrGameActivity>(move(intent));
 	else if (PathMatches(path, "Demo Playlist"))
 		return make_unique<MediaPlayerActivity>(move(intent));
+	else if (PathMatches(path, "Demo Picture"))
+		return make_unique<PictureViewerActivity>(move(intent));
 	else if (PathMatches(path, "Test"))
 		return make_unique<TestActivity>(move(intent), make_unique<Label>("l", "Test"));
 	else

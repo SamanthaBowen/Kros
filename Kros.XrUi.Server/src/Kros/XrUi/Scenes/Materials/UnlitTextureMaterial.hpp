@@ -1,0 +1,92 @@
+#ifndef Kros_XrUi_Scenes_Materials_UnlitTextureMaterial_hpp
+#define Kros_XrUi_Scenes_Materials_UnlitTextureMaterial_hpp
+
+#include <Kros/Utils/Hash/hash.hpp>
+
+#include "Kros/XrUi/Scenes/Material.hpp"
+#include "Kros/XrUi/Scenes/CompositionState.hpp"
+#include "Kros/XrUi/Scenes/TextureUnit.hpp"
+
+namespace Kros::XrUi::Scenes
+{
+	class UnlitTextureMaterial final :
+		public Material
+	{
+		public:
+			UnlitTextureMaterial(const UnlitTextureMaterial &other) = default;
+			UnlitTextureMaterial(UnlitTextureMaterial &&other) = default;
+
+			UnlitTextureMaterial(CompositionState compositionState);
+			UnlitTextureMaterial(std::shared_ptr<TextureUnit> textureUnit, CompositionState compositionState);
+			
+			virtual ~UnlitTextureMaterial() = default;
+			
+			constexpr bool operator ==(const UnlitTextureMaterial &rhs) const;
+			constexpr bool operator !=(const UnlitTextureMaterial &rhs) const;
+			
+			virtual bool equals(const Material &rhs) const override final;
+			
+			virtual Material *clone() const& override final;
+			virtual Material *clone() && override final;
+			
+			virtual size_t hash_code() const override final;
+			
+			std::shared_ptr<TextureUnit> GetTextureUnit() const;
+			CompositionState GetCompositionState() const;
+		private:
+			std::shared_ptr<TextureUnit> mTextureUnit;
+			CompositionState mCompositionState;
+			// TODO: Add blending and depth write settings to key. struct Key;
+			
+			virtual std::shared_ptr<Ogre::Material> GetOgreMaterial() const override;
+	};
+	
+	inline constexpr bool UnlitTextureMaterial::operator ==(const UnlitTextureMaterial &rhs) const
+	{
+		return
+			(mTextureUnit == rhs.mTextureUnit);
+	}
+	
+	inline constexpr bool UnlitTextureMaterial::operator !=(const UnlitTextureMaterial &rhs) const
+	{
+		return
+			(mTextureUnit != rhs.mTextureUnit);
+	}
+	
+	inline bool UnlitTextureMaterial::equals(const Material &rhs) const
+	{
+		if (const auto rhsUt = dynamic_cast<const UnlitTextureMaterial *>(&rhs))
+			return *this == *rhsUt;
+		else
+			return false;
+	}
+
+	inline Material *UnlitTextureMaterial::clone() const&
+	{
+		return new UnlitTextureMaterial(*this);
+	}
+	
+	inline Material *UnlitTextureMaterial::clone() &&
+	{
+		return new UnlitTextureMaterial(std::move(*this));
+	}
+	
+	inline size_t UnlitTextureMaterial::hash_code() const
+	{
+		return Utils::combined_hash(mTextureUnit.get());
+	}
+}
+
+namespace std
+{
+	template <>
+	struct hash<Kros::XrUi::Scenes::UnlitTextureMaterial>
+	{
+		size_t operator ()(const Kros::XrUi::Scenes::UnlitTextureMaterial &obj) const
+		{
+			return obj.hash_code();
+		}
+	};
+}
+
+#endif

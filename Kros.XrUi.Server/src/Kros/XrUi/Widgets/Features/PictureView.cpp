@@ -17,7 +17,7 @@
 #include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/Graphics/detail/FreeImagePicture.hpp"
 #include "Kros/XrUi/Reference/Metric.hpp"
-#include "Kros/XrUi/Scenes/detail/OgreMaterial.hpp"
+#include "Kros/XrUi/Scenes/Materials/UnlitTextureMaterial.hpp"
 
 using namespace std;
 using namespace std::filesystem;
@@ -36,7 +36,6 @@ using namespace Kros::XrUi::Graphics;
 using namespace Kros::XrUi::Graphics::detail;
 using namespace Kros::XrUi::Reference;
 using namespace Kros::XrUi::Scenes;
-using namespace Kros::XrUi::Scenes::detail;
 using namespace Kros::XrUi::Sources;
 using namespace Kros::XrUi::Widgets::Features;
 
@@ -80,8 +79,7 @@ PictureView::PictureView(const utf8 &name, const shared_ptr<Source<PicturePtr>> 
 	Feature(name, source),
 	mRasterized(nullptr),
 	mOgreTexture(nullptr),
-	mOgreMaterial(nullptr),
-	mOgreTus(nullptr),
+	mTextureUnit(make_shared<TextureUnit>()),
 	mAlignmentSource
 	(
 		Layout::Alignment
@@ -209,13 +207,6 @@ void PictureView::ClearOgre()
 		Ogre::TextureManager::getSingleton().remove(mOgreTexture);
 		mOgreTexture = nullptr;
 	}
-
-	if (mOgreMaterial)
-	{
-		Ogre::MaterialManager::getSingleton().remove(mOgreMaterial);
-		mOgreMaterial = nullptr;
-		mOgreTus = nullptr;
-	}
 }
 
 void PictureView::UpdatePicture()
@@ -284,27 +275,15 @@ void PictureView::UpdateRasterization()
 		}
 		pixelBuffer->unlock();
 
-		if (!mOgreMaterial)
-		{
-			mOgreMaterial =
-				ogreMaterialMan.create
-				(
-					"Kros_XrUi_Mat_" + std::to_string(uint64_t(&mOgreMaterial)),
-					//Theme::ResourceGroupName,
-					Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME
-				);
-			auto p0 = mOgreMaterial->getTechnique(0)->getPass(0);
-			mOgreTus = p0->createTextureUnitState();
-			mOgreTus->setTextureFiltering(Ogre::TFO_NONE);
-			p0->setSceneBlending(Ogre::SBT_TRANSPARENT_ALPHA);
-			p0->setDepthWriteEnabled(false);
-			p0->setVertexProgram("Textured_v");
-			p0->setFragmentProgram("Textured_f");
-		}
+		mSampler = make_shared<Ogre::Sampler>();
+		*mSampler = Sampler {};
 
-		mOgreTus->setTexture(mOgreTexture);
+		auto tus = mTextureUnit->GetState();
+		tus.Texture = mOgreTexture;
+		tus.Sampler = mSampler;
+		mTextureUnit->SetState(tus);
 
-		mCanvas->SetMaterial(OgreMaterial(mOgreMaterial));
+		mCanvas->SetMaterial(UnlitTextureMaterial(mTextureUnit, CompositionState::Transparent));
 		mCanvas->SetSpecifiedIsPresented(true);
 	}
 	else
@@ -383,14 +362,17 @@ void PictureView::UpdateAlignmentAndScaleMode()
 		auto alignmentHalf = GetAlignment().GetXYZ(GetEffectiveFlow())/2;
 
 		// Crop
-		if (mOgreTus)
-		{
-			auto cropX = X(targetSize)/X(canvasSize);
-			auto cropY = Y(targetSize)/Y(canvasSize);
-
-			mOgreTus->setTextureScroll(X(alignmentHalf)*(1 - 1/cropX), Y(alignmentHalf)*(1 - 1/cropY));
-			mOgreTus->setTextureScale(cropX, cropY);
-		}
+		const auto cropX = X(targetSize)/X(canvasSize);
+		const auto cropY = Y(targetSize)/Y(canvasSize);
+		const vec<double, 2> cropVector = { cropX, cropY };
+		auto tus = mTextureUnit->GetState();
+		tus.Transform =
+			TextureTransform::FromCoordinateTransform
+			(
+				translation_mat(XY0(vec<double, 2>{ X(alignmentHalf)*(1 - 1/cropX), Y(alignmentHalf)*(1 - 1/cropY) })) *
+				diag_mat(XY11(cropVector))
+			);
+		mTextureUnit->SetState(tus);
 
 		const auto offX = X(alignmentHalf)*(X(featureSize) - X(canvasSize));
 		const auto offY = Y(alignmentHalf)*(Y(featureSize) - Y(canvasSize));

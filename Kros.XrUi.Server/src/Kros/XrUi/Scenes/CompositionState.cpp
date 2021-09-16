@@ -8,13 +8,15 @@ using namespace Kros::XrUi::Scenes;
 const CompositionState CompositionState::Opaque
 {
 	DepthState { DepthTest::LessOrEqual, true },
-	BlendState::Replace
+	BlendState::Replace,
+	TransparancySorting::Off
 };
 
 const CompositionState CompositionState::Transparent
 {
 	DepthState { DepthTest::LessOrEqual, false },
-	BlendState::AlphaBlending
+	BlendState::AlphaBlending,
+	TransparancySorting::Automatic
 };
 
 namespace
@@ -125,4 +127,19 @@ void CompositionState::WriteToOgre(Ogre::Pass* pass) const
 			ToOgre(Blend.Alpha.SourceFactor), ToOgre(Blend.Alpha.DestinationFactor)
 		);
 	}
+
+	bool isTransparancySortingEnabled = false;
+
+	switch (TransparancySorting)
+	{
+		case TransparancySorting::Off:
+			isTransparancySortingEnabled = false;
+			break;
+		case TransparancySorting::Automatic:
+			// TODO: Something fancier.
+			isTransparancySortingEnabled = (Blend != BlendState::Replace);
+			break;
+	}
+
+	pass->setTransparentSortingEnabled(isTransparancySortingEnabled);
 }

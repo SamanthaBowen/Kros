@@ -18,25 +18,25 @@ namespace
 {
 	struct Key
 	{
-		TextureUnit* TextureUnit;
+		TextureUnitView* TextureUnitView;
 		CompositionState CompositionState;
 
 		constexpr bool operator ==(const Key &rhs) const
 		{
 			return
-				(TextureUnit == rhs.TextureUnit) and
+				(TextureUnitView == rhs.TextureUnitView) and
 				(CompositionState == rhs.CompositionState);
 		}
 
 		constexpr size_t hash_code() const
 		{
-			return combined_hash(TextureUnit, CompositionState);
+			return combined_hash(TextureUnitView, CompositionState);
 		}
 	};
 
 	size_t gMaterialIndexNext = 0;
 	unordered_map<Key, shared_ptr<Ogre::Material>, Kros::Utils::hasher<Key>> gMaterials;
-	unordered_map<TextureUnit*, weak_ptr<TextureUnit>> gTextureUnitsWeak;
+	unordered_map<TextureUnitView*, weak_ptr<TextureUnitView>> gTextureUnitViewsWeak;
 	
 	void Clean()
 	{
@@ -46,17 +46,17 @@ namespace
 		{
 			const auto &key = keyMat.first;
 
-			if (gTextureUnitsWeak.at(key.TextureUnit).expired())
+			if (gTextureUnitViewsWeak.at(key.TextureUnitView).expired())
 				expiredKeys.push_back(key);
 
-			gTextureUnitsWeak.erase(key.TextureUnit);
+			gTextureUnitViewsWeak.erase(key.TextureUnitView);
 		}
 
 		for (const auto key : expiredKeys)
 			gMaterials.erase(key);
 
 		gMaterials.reserve(gMaterials.size());
-		gTextureUnitsWeak.reserve(gMaterials.size());
+		gTextureUnitViewsWeak.reserve(gMaterials.size());
 	}
 
 	bool GetIfRehashWouldOccur()
@@ -72,7 +72,7 @@ namespace
 
 	shared_ptr<Ogre::Material> GenerateMaterial(const UnlitTextureMaterial &material)
 	{
-		const Key key = { material.GetTextureUnit().get(), material.GetCompositionState() };
+		const Key key = { material.GetTextureUnitView().get(), material.GetCompositionState() };
 
 		Reserve();
 
@@ -82,7 +82,7 @@ namespace
 		auto mat = Ogre::MaterialManager::getSingleton().create(move(materialName), Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);
 
 		auto p0 = mat->getTechnique(0)->getPass(0);
-		key.TextureUnit->AddOgre(mat, 0, 0);
+		key.TextureUnitView->AddOgre(mat, 0, 0);
 		key.CompositionState.WriteToOgre(p0);
 		p0->setVertexProgram("Textured_v");
 		p0->setFragmentProgram("Textured_f");
@@ -93,14 +93,14 @@ namespace
 
 	shared_ptr<Ogre::Material> GetMaterial(const UnlitTextureMaterial &material)
 	{
-		const Key key = { material.GetTextureUnit().get(), material.GetCompositionState() };
+		const Key key = { material.GetTextureUnitView().get(), material.GetCompositionState() };
 
-		if (gTextureUnitsWeak.count(key.TextureUnit))
+		if (gTextureUnitViewsWeak.count(key.TextureUnitView))
 		{
-			if (gTextureUnitsWeak.at(key.TextureUnit).expired())
+			if (gTextureUnitViewsWeak.at(key.TextureUnitView).expired())
 			{
 				gMaterials.erase(key);
-				gTextureUnitsWeak.erase(key.TextureUnit);
+				gTextureUnitViewsWeak.erase(key.TextureUnitView);
 			}
 			else
 				return gMaterials.at(key);
@@ -111,19 +111,19 @@ namespace
 }
 
 UnlitTextureMaterial::UnlitTextureMaterial(CompositionState compositionState) :
-	UnlitTextureMaterial(make_shared<TextureUnit>(), compositionState)
+	UnlitTextureMaterial(make_shared<TextureUnitView>(), compositionState)
 {
 }
 
-UnlitTextureMaterial::UnlitTextureMaterial(std::shared_ptr<TextureUnit> textureUnit, CompositionState compositionState) :
-	mTextureUnit(move(textureUnit)),
+UnlitTextureMaterial::UnlitTextureMaterial(std::shared_ptr<TextureUnitView> textureUnitView, CompositionState compositionState) :
+	mTextureUnitView(move(textureUnitView)),
 	mCompositionState(compositionState)
 {
 }
 
-shared_ptr<TextureUnit> UnlitTextureMaterial::GetTextureUnit() const
+shared_ptr<TextureUnitView> UnlitTextureMaterial::GetTextureUnitView() const
 {
-	return mTextureUnit;
+	return mTextureUnitView;
 }
 
 CompositionState UnlitTextureMaterial::GetCompositionState() const

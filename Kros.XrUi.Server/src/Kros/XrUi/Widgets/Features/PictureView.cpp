@@ -78,8 +78,7 @@ PictureView::PictureView(const utf8 &name, const PicturePtr &value) :
 PictureView::PictureView(const utf8 &name, const shared_ptr<Source<PicturePtr>> &source) :
 	Feature(name, source),
 	mRasterized(nullptr),
-	mOgreTexture(nullptr),
-	mTextureUnit(make_shared<TextureUnit>()),
+	mTextureUnitView(make_shared<TextureUnitView>()),
 	mAlignmentSource
 	(
 		Layout::Alignment
@@ -202,10 +201,10 @@ void PictureView::HandleValueChanged(const optional<PicturePtr> &oldValue, const
 
 void PictureView::ClearOgre()
 {
-	if (mOgreTexture)
+	if (mTexture)
 	{
-		Ogre::TextureManager::getSingleton().remove(mOgreTexture);
-		mOgreTexture = nullptr;
+		Ogre::TextureManager::getSingleton().remove(mTexture.GetOgreTexture());
+		mTexture = nullptr;
 	}
 }
 
@@ -245,45 +244,46 @@ void PictureView::UpdateRasterization()
 
 		// TODO: Use display ICC Profile?
 
-		mOgreTexture =
-			ogreTextureMan.createManual
+		mTexture =
+			DynamicImageHandle
 			(
-				"Kros_XrUi_Tex_" + std::to_string(uint64_t(&mOgreTexture)),
-				//Theme::ResourceGroupName,
-				Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
-				Ogre::TEX_TYPE_2D,
-				X(pixelSize), Y(pixelSize),
-				0, // TODO: Ogre::MIP_DEFAULT,
-				Ogre::PF_FLOAT32_RGBA,
-				Ogre::TU_DYNAMIC_WRITE_ONLY_DISCARDABLE // TODO: Maybe these aren't the best settings.
+				ogreTextureMan.createManual
+				(
+					"Kros_XrUi_Tex_" + std::to_string(uint64_t(&mTexture)),
+					//Theme::ResourceGroupName,
+					Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
+					Ogre::TEX_TYPE_2D,
+					X(pixelSize), Y(pixelSize),
+					0, // TODO: Ogre::MIP_DEFAULT,
+					Ogre::PF_FLOAT32_RGBA,
+					Ogre::TU_DYNAMIC_WRITE_ONLY_DISCARDABLE // TODO: Maybe these aren't the best settings.
+				)
 			);
 
-		static_assert(sizeof(Colora) == sizeof(Rgba<float>));
-		auto pixelBuffer = mOgreTexture->getBuffer();
-		pixelBuffer->lock(Ogre::HardwareBuffer::HBL_DISCARD);
-		const auto &pixelBox = pixelBuffer->getCurrentLock();
-		if (!pixelBox.isConsecutive())
-			throw logic_error("Pixel box not consecutive.");
-		mRasterized->FillBuffer(*(Colora(*)[])(pixelBox.data));
+		Image image(mTexture.GetFormat());
+		auto view = image.GetPixelBuffer().GetView<Colora>();
+		mRasterized->FillBuffer(*(Colora(*)[])(view.data()));
+
 		for (size_t i = 0; i < pixelCount; ++i)
 		{
-			Colora &pixel = ((Colora*)(pixelBox.data))[i];
+			Colora &pixel = view[i];
 			pixel.Red = clamp(pixel.Red, 0.0f, 1.0f);
 			pixel.Green = clamp(pixel.Green, 0.0f, 1.0f);
 			pixel.Blue = clamp(pixel.Blue, 0.0f, 1.0f);
 			pixel.Alpha = clamp(pixel.Alpha, 0.0f, 1.0f);
 		}
-		pixelBuffer->unlock();
+
+		mTexture.Set(move(image));
 
 		mSampler = make_shared<Ogre::Sampler>();
 		*mSampler = Sampler {};
 
-		auto tus = mTextureUnit->GetState();
-		tus.Texture = mOgreTexture;
-		tus.Sampler = mSampler;
-		mTextureUnit->SetState(tus);
+		auto tus = mTextureUnitView->GetState();
+		tus.TextureUnit.Texture = mTexture;
+		tus.TextureUnit.Sampler = mSampler;
+		mTextureUnitView->SetState(tus);
 
-		mCanvas->SetMaterial(UnlitTextureMaterial(mTextureUnit, CompositionState::Transparent));
+		mCanvas->SetMaterial(UnlitTextureMaterial(mTextureUnitView, CompositionState::Transparent));
 		mCanvas->SetSpecifiedIsPresented(true);
 	}
 	else
@@ -365,14 +365,14 @@ void PictureView::UpdateAlignmentAndScaleMode()
 		const auto cropX = X(targetSize)/X(canvasSize);
 		const auto cropY = Y(targetSize)/Y(canvasSize);
 		const vec<double, 2> cropVector = { cropX, cropY };
-		auto tus = mTextureUnit->GetState();
+		auto tus = mTextureUnitView->GetState();
 		tus.Transform =
 			TextureTransform::FromCoordinateTransform
 			(
 				translation_mat(XY0(vec<double, 2>{ X(alignmentHalf)*(1 - 1/cropX), Y(alignmentHalf)*(1 - 1/cropY) })) *
 				diag_mat(XY11(cropVector))
 			);
-		mTextureUnit->SetState(tus);
+		mTextureUnitView->SetState(tus);
 
 		const auto offX = X(alignmentHalf)*(X(featureSize) - X(canvasSize));
 		const auto offY = Y(alignmentHalf)*(Y(featureSize) - Y(canvasSize));

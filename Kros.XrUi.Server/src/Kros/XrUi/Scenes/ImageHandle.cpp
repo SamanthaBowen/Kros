@@ -1,16 +1,58 @@
 #include "ImageHandle.hpp"
 
+#include <OgreTexture.h>
+#include <OgreHardwarePixelBuffer.h>
+
+#include "detail/OgreInterop.hpp"
+
 using namespace std;
+using namespace boost::qvm;
 using namespace Kros::XrUi::Scenes;
+using namespace Kros::XrUi::Scenes::detail;
 
 ImageHandle::ImageHandle(shared_ptr<Ogre::Texture> ogre) :
 	mOgre(move(ogre))
 {
 }
 
+namespace
+{
+	shared_ptr<Ogre::Texture>&& CheckedForDynamicUsage(shared_ptr<Ogre::Texture>&& ogre)
+	{
+		if (ogre->getUsage() & Ogre::TextureUsage::TU_DYNAMIC)
+			return move(ogre);
+		else
+			throw invalid_argument("Dyanmic Texture Handle can't hold a non-dynamic texture.");
+	}
+}
+
+DynamicImageHandle::DynamicImageHandle(shared_ptr<Ogre::Texture> ogre) :
+	ImageHandle(CheckedForDynamicUsage(move(ogre)))
+{
+}
+
+ImageHandle::operator bool() const
+{
+	return bool(mOgre);
+}
+
+void ImageHandle::assign(std::nullptr_t rhs)
+{
+	mOgre = rhs;
+}
+
 size_t ImageHandle::hash_code() const
 {
 	return std::hash<const Ogre::Texture *>()(mOgre.get());
+}
+
+ImageFormat ImageHandle::GetFormat() const
+{
+	return
+		{
+			vec<size_t, 2> { mOgre->getWidth(), mOgre->getHeight() },
+			ToKros(mOgre->getFormat())
+		};
 }
 
 shared_ptr<Ogre::Texture> ImageHandle::GetOgreTexture() const &
@@ -21,4 +63,23 @@ shared_ptr<Ogre::Texture> ImageHandle::GetOgreTexture() const &
 shared_ptr<Ogre::Texture> ImageHandle::GetOgreTexture() &&
 {
 	return std::move(mOgre);
+}
+
+void DynamicImageHandle::Set(Image value)
+{
+	if (GetFormat() == value.GetFormat())
+	{
+		auto ogreBuffer = mOgre->getBuffer();
+		ogreBuffer->lock(Ogre::HardwareBuffer::HBL_DISCARD);
+		const auto &pixelBox = ogreBuffer->getCurrentLock();
+		if (!pixelBox.isConsecutive())
+			throw logic_error("Pixel box not consecutive.");
+		
+		const auto &valueBuffer = value.GetPixelBuffer();
+		memcpy(pixelBox.data, valueBuffer.GetData(), valueBuffer.GetSize());
+
+		ogreBuffer->unlock();
+	}
+	else
+		throw invalid_argument("Formats don't match.");
 }

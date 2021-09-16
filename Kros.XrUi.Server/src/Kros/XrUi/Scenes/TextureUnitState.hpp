@@ -3,7 +3,6 @@
 
 #include "ImageHandle.hpp"
 #include "SamplerHandle.hpp"
-#include "TextureTransform.hpp"
 
 namespace Kros::XrUi::Scenes
 {
@@ -11,7 +10,6 @@ namespace Kros::XrUi::Scenes
 	{
 		ImageHandle Texture;
 		SamplerHandle Sampler;
-		TextureTransform Transform;
 
 		TextureUnitState();
 	};

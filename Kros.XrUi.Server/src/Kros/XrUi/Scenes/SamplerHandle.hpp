@@ -13,12 +13,12 @@ namespace Ogre
 namespace Kros::XrUi::Scenes
 {
 	class SamplerAccess;
-	class TextureUnit;
+	class TextureUnitView;
 
 	class SamplerHandle
 	{
 		friend SamplerAccess;
-		friend TextureUnit;
+		friend TextureUnitView;
 
 		public:
 			SamplerHandle();

@@ -7,7 +7,7 @@
 #include "Kros/XrUi/Layout/Alignment.hpp"
 #include "Kros/XrUi/Scenes/MeshInstance.hpp"
 #include "Kros/XrUi/Scenes/SamplerHandle.hpp"
-#include "Kros/XrUi/Scenes/TextureUnit.hpp"
+#include "Kros/XrUi/Scenes/TextureUnitView.hpp"
 
 #include "Feature.hpp"
 
@@ -67,9 +67,9 @@ namespace Kros::XrUi::Widgets::Features
 
 			std::unique_ptr<Scenes::MeshInstance> mCanvas;
 			std::shared_ptr<Graphics::RasterPicture> mRasterized;
-			std::shared_ptr<Ogre::Texture> mOgreTexture;
+			Scenes::DynamicImageHandle mTexture;
 			Scenes::SamplerHandle mSampler;
-			std::shared_ptr<Scenes::TextureUnit> mTextureUnit;
+			std::shared_ptr<Scenes::TextureUnitView> mTextureUnitView;
 
 			// TODO: mBackgroundPictureSource;
 			Sources::WrapperSource<Layout::Alignment> mAlignmentSource;

@@ -1,0 +1,34 @@
+#ifndef Kros_Utils_offset_of_hpp
+#define Kros_Utils_offset_of_hpp
+
+#include <type_traits>
+
+namespace Kros::Utils
+{
+	namespace detail
+	{
+		template <typename T, typename Enabled = void>
+		struct offset_of_impl;
+
+		// TODO: If the C++ standard allows for taking the address of a member of a dereference null, we do not need is_trivial.
+		template <typename T>
+		struct offset_of_impl<T, std::enable_if_t<std::is_standard_layout_v<T> and std::is_trivially_destructible_v<T>>>
+		{
+			template <typename U>
+			inline static constexpr uintptr_t offset_of(U (T::*member_ptr))
+			{
+				T obj;
+
+				return (const char *)(&(obj.*member_ptr)) - (const char *)(&obj);
+			}
+		};
+	}
+
+	template <typename T, typename U>
+	inline constexpr uintptr_t offset_of(U (T::*member_ptr))
+	{
+		return detail::offset_of_impl<T>::offset_of(member_ptr);
+	}
+}
+
+#endif

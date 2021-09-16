@@ -13,6 +13,12 @@ namespace Ogre
 
 namespace Kros::XrUi::Scenes
 {
+	enum class TransparancySorting
+	{
+		Off,
+		Automatic
+	};
+
 	struct CompositionState
 	{
 		public:
@@ -21,8 +27,9 @@ namespace Kros::XrUi::Scenes
 
 			DepthState Depth;
 			BlendState Blend;
+			TransparancySorting TransparancySorting;
 
-			constexpr CompositionState(DepthState depth, BlendState blend);
+			constexpr CompositionState(DepthState depth, BlendState blend, enum TransparancySorting transparancySorting);
 
 			constexpr bool operator ==(CompositionState rhs) const;
 			constexpr size_t hash_code() const;
@@ -30,9 +37,10 @@ namespace Kros::XrUi::Scenes
 			void WriteToOgre(Ogre::Pass* pass) const;
 	};
 
-	inline constexpr CompositionState::CompositionState(DepthState depth, BlendState blend) :
+	inline constexpr CompositionState::CompositionState(DepthState depth, BlendState blend, enum TransparancySorting transparancySorting) :
 		Depth(depth),
-		Blend(blend)
+		Blend(blend),
+		TransparancySorting(transparancySorting)
 	{
 	}
 
@@ -40,12 +48,13 @@ namespace Kros::XrUi::Scenes
 	{
 		return
 			(Depth == rhs.Depth) and
-			(Blend == rhs.Blend);
+			(Blend == rhs.Blend) and
+			(TransparancySorting == rhs.TransparancySorting);
 	}
 
 	inline constexpr size_t CompositionState::hash_code() const
 	{
-		return Utils::combined_hash(Depth, Blend);
+		return Utils::combined_hash(Depth, Blend, TransparancySorting);
 	}
 }
 

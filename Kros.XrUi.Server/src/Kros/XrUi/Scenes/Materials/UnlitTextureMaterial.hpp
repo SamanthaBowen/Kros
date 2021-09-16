@@ -5,7 +5,7 @@
 
 #include "Kros/XrUi/Scenes/Material.hpp"
 #include "Kros/XrUi/Scenes/CompositionState.hpp"
-#include "Kros/XrUi/Scenes/TextureUnit.hpp"
+#include "Kros/XrUi/Scenes/TextureUnitView.hpp"
 
 namespace Kros::XrUi::Scenes
 {
@@ -17,7 +17,7 @@ namespace Kros::XrUi::Scenes
 			UnlitTextureMaterial(UnlitTextureMaterial &&other) = default;
 
 			UnlitTextureMaterial(CompositionState compositionState);
-			UnlitTextureMaterial(std::shared_ptr<TextureUnit> textureUnit, CompositionState compositionState);
+			UnlitTextureMaterial(std::shared_ptr<TextureUnitView> textureUnitView, CompositionState compositionState);
 			
 			virtual ~UnlitTextureMaterial() = default;
 			
@@ -31,10 +31,10 @@ namespace Kros::XrUi::Scenes
 			
 			virtual size_t hash_code() const override final;
 			
-			std::shared_ptr<TextureUnit> GetTextureUnit() const;
+			std::shared_ptr<TextureUnitView> GetTextureUnitView() const;
 			CompositionState GetCompositionState() const;
 		private:
-			std::shared_ptr<TextureUnit> mTextureUnit;
+			std::shared_ptr<TextureUnitView> mTextureUnitView;
 			CompositionState mCompositionState;
 			// TODO: Add blending and depth write settings to key. struct Key;
 			
@@ -44,13 +44,13 @@ namespace Kros::XrUi::Scenes
 	inline constexpr bool UnlitTextureMaterial::operator ==(const UnlitTextureMaterial &rhs) const
 	{
 		return
-			(mTextureUnit == rhs.mTextureUnit);
+			(mTextureUnitView == rhs.mTextureUnitView) and
+			(mCompositionState == rhs.mCompositionState);
 	}
 	
 	inline constexpr bool UnlitTextureMaterial::operator !=(const UnlitTextureMaterial &rhs) const
 	{
-		return
-			(mTextureUnit != rhs.mTextureUnit);
+		return !(*this == rhs);
 	}
 	
 	inline bool UnlitTextureMaterial::equals(const Material &rhs) const
@@ -73,7 +73,7 @@ namespace Kros::XrUi::Scenes
 	
 	inline size_t UnlitTextureMaterial::hash_code() const
 	{
-		return Utils::combined_hash(mTextureUnit.get());
+		return Utils::combined_hash(mTextureUnitView.get(), mCompositionState);
 	}
 }
 

@@ -1,4 +1,4 @@
-#include "TextureUnit.hpp"
+#include "TextureUnitView.hpp"
 
 #include <OgreMaterial.h>
 #include <OgreTechnique.h>
@@ -11,16 +11,16 @@ using namespace std;
 using namespace Kros::XrUi::detail;
 using namespace Kros::XrUi::Scenes;
 
-TextureUnit::TextureUnit()
+TextureUnitView::TextureUnitView()
 {
 }
 
-TextureUnitState TextureUnit::GetState() const
+TextureUnitViewState TextureUnitView::GetState() const
 {
 	return mState;
 }
 
-void TextureUnit::SetState(const TextureUnitState &state)
+void TextureUnitView::SetState(const TextureUnitViewState &state)
 {
 	mState = state;
 
@@ -28,7 +28,7 @@ void TextureUnit::SetState(const TextureUnitState &state)
 		UpdateOgre(ogre.get());
 }
 
-Ogre::TextureUnitState* TextureUnit::AddOgre(std::shared_ptr<Ogre::Material> material, size_t technique, size_t pass)
+Ogre::TextureUnitState* TextureUnitView::AddOgre(std::shared_ptr<Ogre::Material> material, size_t technique, size_t pass)
 {
 	auto* ogre = material->getTechnique(technique)->getPass(pass)->createTextureUnitState();
 	mOgres.push_back(shared_ptr<Ogre::TextureUnitState>(material, ogre));
@@ -37,9 +37,9 @@ Ogre::TextureUnitState* TextureUnit::AddOgre(std::shared_ptr<Ogre::Material> mat
 	return ogre;
 }
 
-void TextureUnit::UpdateOgre(Ogre::TextureUnitState* ogre)
+void TextureUnitView::UpdateOgre(Ogre::TextureUnitState* ogre)
 {
-	ogre->setTexture(mState.Texture.GetOgreTexture());
-	ogre->setSampler(mState.Sampler.GetOgre());
+	ogre->setTexture(mState.TextureUnit.Texture.GetOgreTexture());
+	ogre->setSampler(mState.TextureUnit.Sampler.GetOgre());
 	ogre->setTextureTransform(ToOgre(mState.Transform.GetCoordinateTransform()));
 }

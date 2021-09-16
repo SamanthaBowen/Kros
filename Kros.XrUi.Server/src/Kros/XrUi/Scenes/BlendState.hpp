@@ -76,6 +76,7 @@ namespace Kros::XrUi::Scenes
 		AlphaBlendState Alpha;
 
 		constexpr bool operator ==(BlendState rhs) const;
+		constexpr bool operator !=(BlendState rhs) const;
 		constexpr size_t hash_code() const;
 
 		constexpr bool GetIsColorAndAlphaEquivalent() const;
@@ -141,6 +142,11 @@ namespace Kros::XrUi::Scenes
 		return
 			(Color == rhs.Color) and
 			(Alpha == rhs.Alpha);
+	}
+
+	inline constexpr bool BlendState::operator !=(BlendState rhs) const
+	{
+		return !(*this == rhs);
 	}
 
 	inline constexpr size_t ColorBlendState::hash_code() const

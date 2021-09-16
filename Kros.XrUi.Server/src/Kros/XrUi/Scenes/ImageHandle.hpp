@@ -2,6 +2,7 @@
 #define Kros_XrUi_Scenes_ImageHandle_hpp
 
 #include <memory>
+#include "Image.hpp"
 
 namespace Ogre
 {
@@ -10,19 +11,54 @@ namespace Ogre
 
 namespace Kros::XrUi::Scenes
 {
+	class DynamicImageHandle;
+
 	class ImageHandle
 	{
+		friend DynamicImageHandle;
+
 		public:
 			ImageHandle() = default;
 			ImageHandle(std::shared_ptr<Ogre::Texture> ogre);
 
+			explicit operator bool() const;
+			ImageHandle& operator =(std::nullptr_t rhs);
+
 			size_t hash_code() const;
+
+			ImageFormat GetFormat() const;
 
 			std::shared_ptr<Ogre::Texture> GetOgreTexture() const &;
 			std::shared_ptr<Ogre::Texture> GetOgreTexture() &&;
+		protected:
+			void assign(std::nullptr_t rhs);
 		private:
 			std::shared_ptr<Ogre::Texture> mOgre;
 	};
+
+	class DynamicImageHandle :
+		public ImageHandle
+	{
+		public:
+			DynamicImageHandle() = default;
+			explicit DynamicImageHandle(std::shared_ptr<Ogre::Texture> ogre);
+
+			DynamicImageHandle& operator =(std::nullptr_t rhs);
+
+			void Set(Image value);
+	};
+
+	inline ImageHandle& ImageHandle::operator =(std::nullptr_t rhs)
+	{
+		assign(rhs);
+		return *this;
+	}
+
+	inline DynamicImageHandle& DynamicImageHandle::operator =(std::nullptr_t rhs)
+	{
+		assign(rhs);
+		return *this;
+	}
 }
 
 namespace std

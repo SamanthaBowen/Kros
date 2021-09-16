@@ -1,9 +1,9 @@
-#ifndef Kros_XrUi_Scenes_TextureUnit_hpp
-#define Kros_XrUi_Scenes_TextureUnit_hpp
+#ifndef Kros_XrUi_Scenes_TextureUnitView_hpp
+#define Kros_XrUi_Scenes_TextureUnitView_hpp
 
 #include <vector>
 
-#include "TextureUnitState.hpp"
+#include "TextureUnitViewState.hpp"
 
 namespace Ogre
 {
@@ -13,16 +13,16 @@ namespace Ogre
 
 namespace Kros::XrUi::Scenes
 {
-	class TextureUnit
+	class TextureUnitView
 	{
 		public:
-			TextureUnit();
+			TextureUnitView();
 
-			TextureUnitState GetState() const;
-			void SetState(const TextureUnitState &state);
+			TextureUnitViewState GetState() const;
+			void SetState(const TextureUnitViewState &state);
 			Ogre::TextureUnitState* AddOgre(std::shared_ptr<Ogre::Material> material, size_t technique, size_t pass);
 		private:
-			TextureUnitState mState;
+			TextureUnitViewState mState;
 			std::vector<std::shared_ptr<Ogre::TextureUnitState>> mOgres;
 
 			void UpdateOgre(Ogre::TextureUnitState* ogre);

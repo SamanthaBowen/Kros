@@ -35,6 +35,8 @@ CXXFLAGS ?= -O3 -fPIC -fexceptions -fvisibility=hidden -Wno-ctor-dtor-privacy
 # LibJXR
 CXXFLAGS += -D__ANSI__
 CXXFLAGS += $(INCLUDE)
+# LibPNG
+CFLAGS += -DPNG_ARM_NEON_OPT=0
 
 CFLAGS += -fPIC
 CXXFLAGS += -fPIC

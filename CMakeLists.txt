@@ -8,9 +8,9 @@ include("${CMAKE_ROOT}/Modules/ExternalProject.cmake")
 project("Kros" CXX)
 
 option(KROS_WITH_OPENVR "Enable Valve's OpenVR/SteamVR API" ON)
+option(KROS_WITH_MEDIAPIPE "Enable MediaPipe" ON)
 
 include("external/abseil-cpp.cmake")
-include("external/abseil-cpp-shared-bazel.cmake")
 include("external/boost.cmake")
 include("external/bullet3.cmake")
 include("external/freeimage.cmake")
@@ -19,8 +19,15 @@ include("external/icu4c.cmake")
 include("external/ogre.cmake")
 include("external/ois.cmake")
 include("external/opencv.cmake")
-include("external/skia.cmake")
-include("external/mediapipe-solutions-cpp.cmake")
+
+# MediaPipe Support
+if(KROS_WITH_MEDIAPIPE)
+	include("external/skia.cmake")
+	include("external/abseil-cpp-shared-bazel.cmake")
+	include("external/mediapipe-solutions-cpp.cmake")
+	
+	add_compile_definitions(KROS_WITH_MEDIAPIPE=1)
+endif()
 
 # OpenVR Support
 if(KROS_WITH_OPENVR)

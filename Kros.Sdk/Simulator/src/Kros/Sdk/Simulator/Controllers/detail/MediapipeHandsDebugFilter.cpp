@@ -1,3 +1,5 @@
+#ifdef KROS_WITH_MEDIAPIPE
+
 #include "MediapipeHandsDebugFilter.hpp"
 
 #include <Kros/Aux/Media/Video/IntraframeFormat.hpp>
@@ -238,3 +240,5 @@ void MediapipeHandsDebugFilter::Convert(Frame &&in, Frame &out)
 		}
 	}
 }
+
+#endif

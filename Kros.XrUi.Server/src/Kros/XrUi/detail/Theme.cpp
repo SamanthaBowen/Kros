@@ -14,8 +14,8 @@
 #include <OgrePass.h>
 
 #include "Kros/XrUi/Reference/Metric.hpp"
-#include "Kros/XrUi/Scenes/Material.hpp"
-#include "Kros/XrUi/Scenes/detail/OgreMaterial.hpp"
+#include "Kros/XrUi/Scenes/Materials/Material.hpp"
+#include "Kros/XrUi/Scenes/Materials/detail/OgreMaterial.hpp"
 
 #include "Fonts/FontFaceCollection.hpp"
 

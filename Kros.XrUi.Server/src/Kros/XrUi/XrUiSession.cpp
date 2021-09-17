@@ -38,6 +38,8 @@
 #include "Geometry/Plane.hpp"
 #include "Reference/HumanScale.hpp"
 #include "Reference/Metric.hpp"
+#include "Scenes/Renderers/Renderer.hpp"
+#include "Scenes/Renderers/OgreClassicRenderer.hpp"
 
 using namespace std;
 
@@ -53,6 +55,7 @@ using namespace Kros::XrUi::detail;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Gestures;
 using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Scenes;
 
 XrUiSession *XrUiSession::sInstance;
 
@@ -162,6 +165,8 @@ bool XrUiSession::SetupOgreAndOis()
 	mOgreRoot->addFrameListener(this);
 	mSceneManager->addRenderObjectListener(this);
 
+	Renderer::SetInstance(make_unique<OgreClassicRenderer>());
+
 	return true;
 }
 
@@ -177,7 +182,7 @@ bool XrUiSession::SetupOpencv()
 	if (!cv::ocl::haveOpenCL())
 		return false;
 
-	cv::ogl::ocl::initializeContextFromGL();
+	//cv::ogl::ocl::initializeContextFromGL();
 
 	cv::ocl::setUseOpenCL(true);
 
@@ -408,7 +413,7 @@ namespace
 
 	constexpr string_view ClipPlanesMaxCountSetStr = "KROS_CLIPPLANES_MAX_COUNT=";
 
-	bool TryGetClipPlaneMaxCount(const Ogre::HighLevelGpuProgramPtr &program, uint32_t &out)
+	bool TryGetClipPlaneMaxCount(const shared_ptr<Ogre::HighLevelGpuProgram> &program, uint32_t &out)
 	{
 		string defines = program->getPreprocessorDefines();
 		size_t valueOffset = defines.find(ClipPlanesMaxCountSetStr);
@@ -465,8 +470,6 @@ namespace
 	{
 		auto glslDelegate = static_pointer_cast<Ogre::GLSLShaderCommon>(program->_getDelegate());
 
-		program->setPreprocessorDefines(preprocessorDefines);
-		// Gosh darn it, it doesn't copy the defines over to the delgate? So we have to do it?
 		glslDelegate->setPreprocessorDefines(preprocessorDefines);
 
 		for (const auto &attachedShaderName : Split(glslDelegate->getAttachedShaderNames()))

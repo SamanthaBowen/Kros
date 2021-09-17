@@ -6,7 +6,7 @@
 #include <Kros/Utils/Poly/poly_any.hpp>
 
 #include "Kros/XrUi/Geometry/Quantities.hpp"
-#include "Kros/XrUi/Scenes/Material.hpp"
+#include "Kros/XrUi/Scenes/Materials/Material.hpp"
 #include "Kros/XrUi/Scenes/Materials/PhongMaterial.hpp"
 
 namespace Kros::XrUi::Styling

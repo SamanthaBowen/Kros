@@ -3,7 +3,7 @@
 
 #include <Kros/Utils/Hash/hash.hpp>
 
-#include "Kros/XrUi/Scenes/Material.hpp"
+#include "Material.hpp"
 
 namespace Kros::XrUi::Scenes
 {

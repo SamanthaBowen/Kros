@@ -4,7 +4,7 @@
 #include <Kros/Utils/Hash/hash.hpp>
 #include <Kros/Aux/Graphics/Colors/Color.hpp>
 
-#include "Kros/XrUi/Scenes/Material.hpp"
+#include "Kros/XrUi/Scenes/Materials/Material.hpp"
 
 namespace Kros::XrUi::Scenes
 {

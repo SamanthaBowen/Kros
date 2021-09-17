@@ -1,0 +1,26 @@
+#ifndef Kros_XrUi_Scenes_OgreClassicRenderer_hpp
+#define Kros_XrUi_Scenes_OgreClassicRenderer_hpp
+
+#include "Renderer.hpp"
+
+namespace Kros::XrUi::Scenes
+{
+	class OgreClassicRenderer :
+		public Renderer
+	{
+		public:
+			OgreClassicRenderer();
+			~OgreClassicRenderer();
+
+			virtual ImageHandle MakeImage(Image image) override final;
+			virtual DynamicImageHandle MakeDynamicImage(ImageFormat format, bool writeOnly) override final;
+
+			virtual SamplerHandle MakeSampler() override final;
+		private:
+			struct Impl;
+
+			std::unique_ptr<Impl> mImpl;
+	};
+}
+
+#endif

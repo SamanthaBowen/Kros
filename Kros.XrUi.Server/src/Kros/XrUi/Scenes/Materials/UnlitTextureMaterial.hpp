@@ -3,9 +3,9 @@
 
 #include <Kros/Utils/Hash/hash.hpp>
 
-#include "Kros/XrUi/Scenes/Material.hpp"
 #include "Kros/XrUi/Scenes/CompositionState.hpp"
 #include "Kros/XrUi/Scenes/TextureUnitView.hpp"
+#include "Material.hpp"
 
 namespace Kros::XrUi::Scenes
 {

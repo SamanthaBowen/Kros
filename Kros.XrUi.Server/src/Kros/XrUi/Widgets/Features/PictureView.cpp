@@ -3,14 +3,6 @@
 #include <algorithm>
 #include <boost/qvm/swizzle.hpp>
 
-#include <OgreHardwarePixelBuffer.h>
-#include <OgreMaterial.h>
-#include <OgreMaterialManager.h>
-#include <OgreTexture.h>
-#include <OgreTextureManager.h>
-#include <OgreTechnique.h>
-#include <OgrePass.h>
-
 #include <Kros/Aux/Graphics/Colors/Color.hpp>
 #include <Kros/Aux/Graphics/Colors/Rgb.hpp>
 
@@ -18,6 +10,7 @@
 #include "Kros/XrUi/Graphics/detail/FreeImagePicture.hpp"
 #include "Kros/XrUi/Reference/Metric.hpp"
 #include "Kros/XrUi/Scenes/Materials/UnlitTextureMaterial.hpp"
+#include "Kros/XrUi/Scenes/Renderers/Renderer.hpp"
 
 using namespace std;
 using namespace std::filesystem;
@@ -134,7 +127,6 @@ PictureView::PictureView(const utf8 &name, const shared_ptr<Source<PicturePtr>> 
 PictureView::~PictureView()
 {
 	mCanvas = nullptr;
-	ClearOgre();
 }
 
 Layout::Alignment PictureView::GetAlignment() const
@@ -199,15 +191,6 @@ void PictureView::HandleValueChanged(const optional<PicturePtr> &oldValue, const
 	UpdatePicture();
 }
 
-void PictureView::ClearOgre()
-{
-	if (mTexture)
-	{
-		Ogre::TextureManager::getSingleton().remove(mTexture.GetOgreTexture());
-		mTexture = nullptr;
-	}
-}
-
 void PictureView::UpdatePicture()
 {
 	constexpr double inf = numeric_limits<double>::infinity();
@@ -228,16 +211,13 @@ void PictureView::UpdatePicture()
 
 void PictureView::UpdateRasterization()
 {
-	ClearOgre();
+	mTexture = nullptr;
 
 	if (!mCanvas)
 		return;
 
 	if (auto value = GetValue())
 	{
-		auto &ogreTextureMan = Ogre::TextureManager::getSingleton();
-		auto &ogreMaterialMan = Ogre::MaterialManager::getSingleton();
-
 		mRasterized = value->Rasterize(GetPixelDensity());
 		auto pixelSize = mRasterized->GetResolution();
 		auto pixelCount = mRasterized->GetPixelCount();
@@ -245,19 +225,11 @@ void PictureView::UpdateRasterization()
 		// TODO: Use display ICC Profile?
 
 		mTexture =
-			DynamicImageHandle
+			Renderer::GetInstance()->MakeDynamicImage
 			(
-				ogreTextureMan.createManual
-				(
-					"Kros_XrUi_Tex_" + std::to_string(uint64_t(&mTexture)),
-					//Theme::ResourceGroupName,
-					Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
-					Ogre::TEX_TYPE_2D,
-					X(pixelSize), Y(pixelSize),
-					0, // TODO: Ogre::MIP_DEFAULT,
-					Ogre::PF_FLOAT32_RGBA,
-					Ogre::TU_DYNAMIC_WRITE_ONLY_DISCARDABLE // TODO: Maybe these aren't the best settings.
-				)
+				X(pixelSize), Y(pixelSize),
+				ElementTraits<Colora>::Format,
+				true
 			);
 
 		Image image(mTexture.GetFormat());
@@ -275,7 +247,7 @@ void PictureView::UpdateRasterization()
 
 		mTexture.Set(move(image));
 
-		mSampler = make_shared<Ogre::Sampler>();
+		mSampler = Renderer::GetInstance()->MakeSampler();
 		*mSampler = Sampler {};
 
 		auto tus = mTextureUnitView->GetState();

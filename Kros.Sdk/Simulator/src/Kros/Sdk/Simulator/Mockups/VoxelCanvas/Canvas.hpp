@@ -6,7 +6,7 @@
 #include <Kros/Utils/Poly/poly_any.hpp>
 #include <Kros/Utils/Geometry/grid3d.hpp>
 
-#include <Kros/XrUi/Scenes/Material.hpp>
+#include <Kros/XrUi/Scenes/Materials/Material.hpp>
 #include <Kros/XrUi/Sources/Source.hpp>
 #include <Kros/XrUi/Widgets/Widget.hpp>
 

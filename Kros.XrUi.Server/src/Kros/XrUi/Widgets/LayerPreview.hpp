@@ -6,7 +6,7 @@
 
 #include "Kros/XrUi/Layer.hpp"
 #include "Kros/XrUi/detail/Parts/Cube.hpp"
-#include "Kros/XrUi/Scenes/detail/OgreMaterial.hpp"
+#include "Kros/XrUi/Scenes/Materials/detail/OgreMaterial.hpp"
 #include "Widget.hpp"
 
 namespace Kros::XrUi::Layers

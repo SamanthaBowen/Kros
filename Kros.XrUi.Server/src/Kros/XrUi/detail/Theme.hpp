@@ -8,7 +8,7 @@
 
 #include "Kros/XrUi/Geometry/Quantities.hpp"
 #include "Kros/XrUi/Layout/BoxThicknessSpec.hpp"
-#include "Kros/XrUi/Scenes/Material.hpp"
+#include "Kros/XrUi/Scenes/Materials/Material.hpp"
 
 #include "Material.hpp"
 // TODO: #include "Fonts/FontRasterization.hpp"

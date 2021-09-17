@@ -1,7 +1,7 @@
 #ifndef Kros_XrUi_Scenes_ImageFormat_hpp
 #define Kros_XrUi_Scenes_ImageFormat_hpp
 
-#include "Elements/ElementFormat.hpp"
+#include "../Elements/ElementFormat.hpp"
 
 namespace Kros::XrUi::Scenes
 {
@@ -12,6 +12,9 @@ namespace Kros::XrUi::Scenes
 
 		bool operator ==(ImageFormat rhs) const;
 		bool operator !=(ImageFormat rhs) const;
+
+		size_t GetWidth() const;
+		size_t GetHeight() const;
 	};
 
 	inline bool ImageFormat::operator ==(ImageFormat rhs) const
@@ -25,6 +28,16 @@ namespace Kros::XrUi::Scenes
 	inline bool ImageFormat::operator !=(ImageFormat rhs) const
 	{
 		return !(*this == rhs);
+	}
+
+	inline size_t ImageFormat::GetWidth() const
+	{
+		return X(Resolution);
+	}
+
+	inline size_t ImageFormat::GetHeight() const
+	{
+		return Y(Resolution);
 	}
 }
 

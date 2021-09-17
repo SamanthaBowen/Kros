@@ -4,7 +4,7 @@
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 #include "ImageFormat.hpp"
-#include "Elements/ElementBuffer.hpp"
+#include "../Elements/ElementBuffer.hpp"
 
 namespace Kros::XrUi::Scenes
 {

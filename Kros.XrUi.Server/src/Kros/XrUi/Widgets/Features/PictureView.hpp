@@ -11,12 +11,6 @@
 
 #include "Feature.hpp"
 
-namespace Ogre
-{
-	class Texture;
-	class TextureUnitState;
-}
-
 namespace Kros::XrUi::Widgets::Features
 {
 	//! \brief A Feature that binds to a Picture.
@@ -86,7 +80,6 @@ namespace Kros::XrUi::Widgets::Features
 				const std::optional<std::shared_ptr<const Graphics::Picture>> &newValue
 			) override;
 
-			void ClearOgre();
 			void UpdatePicture();
 			void UpdateRasterization();
 			void UpdateAlignmentAndScaleMode();

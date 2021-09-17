@@ -1,12 +1,12 @@
-#ifndef Kros_XrUi_Scenes_detail_OgreInterop_hpp
-#define Kros_XrUi_Scenes_detail_OgreInterop_hpp
+#ifndef Kros_XrUi_Scenes_Images_detail_OgreInterop_hpp
+#define Kros_XrUi_Scenes_Images_detail_OgreInterop_hpp
 
 #include <iostream>
 
 #include <OgrePixelFormat.h>
-#include "../Elements/ElementFormat.hpp"
-#include "../Elements/ScalarEncoding.hpp"
-#include "../Elements/Pixel.hpp"
+#include "../../Elements/ElementFormat.hpp"
+#include "../../Elements/ScalarEncoding.hpp"
+#include "../../Elements/Pixel.hpp"
 
 namespace Kros::XrUi::Scenes::detail
 {
@@ -50,6 +50,20 @@ namespace Kros::XrUi::Scenes::detail
 		}
 
 		throw std::logic_error("Not yet fully implemented.");
+	}
+
+	inline Ogre::PixelFormat ToOgre(ElementFormat kros)
+	{
+		if (kros == ToKros(Ogre::PixelFormat::PF_FLOAT32_RGB))
+			return Ogre::PixelFormat::PF_FLOAT32_RGB;
+		else if (kros == ToKros(Ogre::PixelFormat::PF_FLOAT32_RGBA))
+			return Ogre::PixelFormat::PF_FLOAT32_RGBA;
+		else if (kros == ToKros(Ogre::PixelFormat::PF_FLOAT32_R))
+			return Ogre::PixelFormat::PF_FLOAT32_R;
+		else if (kros == ToKros(Ogre::PixelFormat::PF_FLOAT32_GR))
+			return Ogre::PixelFormat::PF_FLOAT32_GR;
+		else
+			throw std::logic_error("Not yet fully implemented.");
 	}
 }
 

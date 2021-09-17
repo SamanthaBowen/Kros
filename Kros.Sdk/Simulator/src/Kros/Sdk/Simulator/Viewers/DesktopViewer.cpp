@@ -386,9 +386,9 @@ bool DesktopViewer::frameRenderingQueued(const Ogre::FrameEvent& evt)
 
 void DesktopViewer::windowResized(Ogre::RenderWindow* rw)
 {
-	unsigned int width, height, depth;
+	unsigned int width, height;
 	int left, top;
-	rw->getMetrics(width, height, depth, left, top);
+	rw->getMetrics(width, height, left, top);
 
 	const double aspectRatio = double(width)/double(height);
 	const quantity<si::plane_angle> fovY(45 * degree::degrees);

@@ -19,7 +19,7 @@ namespace Kros::XrUi::detail
 	
 	inline Ogre::Quaternion ToOgre(boost::qvm::quat<double> q)
 	{
-		return { Ogre::Real(S(q)), Ogre::Real(X(q)), Ogre::Real(Y(q)), Ogre::Real(Z(q)) };
+		return Ogre::Quaternion(Ogre::Real(S(q)), Ogre::Real(X(q)), Ogre::Real(Y(q)), Ogre::Real(Z(q)));
 	}
 	
 	inline Ogre::Affine3 ToOgreAffine(const XrUi::Pose &pose)

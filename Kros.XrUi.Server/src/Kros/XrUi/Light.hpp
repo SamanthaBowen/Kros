@@ -23,7 +23,6 @@ namespace Kros::XrUi
 			virtual ~Light() = default;
 		private:
 			Ogre::Light *mLight;
-			bool mIsLightAttached;
 
 			boost::signals2::scoped_connection mIsPresentedEffectiveChangedConnection;
 

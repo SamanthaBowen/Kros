@@ -16,8 +16,7 @@ Light::Light() :
 }
 
 Light::Light(utf8 name) :
-	MovableEntity(move(name)),
-	mIsLightAttached(false)
+	MovableEntity(move(name))
 {
 	InitializeOgre();
 
@@ -30,6 +29,8 @@ void Light::InitializeOgre()
 	const auto sceneNode = GetSceneNode();
 	
 	mLight = sceneNode->getCreator()->createLight();
+	sceneNode->attachObject(mLight);
+	mLight->setVisible(false);
 	
 	// TODO: Allow Configuration.
 	mLight->setType(Ogre::Light::LT_POINT);
@@ -42,20 +43,5 @@ void Light::HandleEffectiveIsPresentedChanged(bool oldIsPresented, bool newIsPre
 {
 	const auto sceneNode = GetSceneNode();
 	
-	if (newIsPresented)
-	{
-		if (!mIsLightAttached)
-		{
-			sceneNode->attachObject(mLight);
-			mIsLightAttached = true;
-		}
-	}
-	else
-	{
-		if (mIsLightAttached)
-		{
-			sceneNode->detachObject(mLight);
-			mIsLightAttached = false;
-		}
-	}
+	mLight->setVisible(newIsPresented);
 }

@@ -25,7 +25,12 @@ Glyph GlyphSet::GetGlyph(uint32_t glyphIndex) const
 
 	glyph.Index = glyphIndex;
 	glyph.Size = { GetCharacterWidth(mFont, char32_t(glyphIndex), mCharacterHeight), mCharacterHeight };
-	glyph.TextureCoordinates = mFont->getGlyphTexCoords(char32_t(glyphIndex));
+
+	// HACK: OGRE does not like space glyph.
+	if (glyphIndex != uint32_t(U' '))
+		glyph.TextureCoordinates = mFont->getGlyphTexCoords(char32_t(glyphIndex));
+	else
+		glyph.TextureCoordinates = Ogre::FloatRect(0, 0, 0, 0);
 
 	return glyph;
 }

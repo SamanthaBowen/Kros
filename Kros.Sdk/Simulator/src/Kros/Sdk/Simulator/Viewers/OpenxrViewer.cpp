@@ -227,19 +227,7 @@ OpenxrViewer::OpenxrViewer
 		const auto &skeleton = mSkeletonController->GetSkeleton();
 		const auto viewerSpace = GetSpace();
 
-		mSkeletonController->SetOrigin
-		(
-			viewerSpace/*.OffsetBy
-			(
-				Pose
-				(
-					0*cm, -10*cm, -10*cm//, // HACK: Visually line up hand with real life hands in Zed+Leap setup.
-					rotx_quat(-quarter_tau) * roty_quat(half_tau)
-				)
-			)*/
-		);
-		//mSkeletonController->SetOrigin(viewerSpace.OffsetBy(Pose(zeroLength, zeroLength, zeroLength, rotx_quat(-quarter_tau) * roty_quat(half_tau))));
-		//mSkeletonController->SetOrigin(viewerSpace.OffsetBy(Pose(0.0*m, 0.0*m, -0.5*Human::ThumbTipReach::cRoughAvg, rotx_quat(-quarter_tau) * roty_quat(half_tau))));
+		mSkeletonController->SetOrigin(viewerSpace);
 		AddChild(make_unique<SkeletonOverlay>(&skeleton));
 		mHandGestures = make_unique<HandGestureController>(this, &skeleton);
 

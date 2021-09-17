@@ -4,7 +4,9 @@
 #include <future>
 #include <boost/asio.hpp>
 #include <boost/asio/ssl.hpp>
+#include <Kros/Utils/Math/Constants.hpp>
 #include <Kros/InternalTools/RemoteSkeleton/Frame.hpp>
+#include <Kros/XrUi/Reference/Metric.hpp>
 
 #include <iostream>
 
@@ -31,12 +33,14 @@ using namespace std;
 using namespace std::chrono;
 using namespace boost::asio;
 using namespace boost::qvm;
+using namespace Kros::Utils::Math;
 using namespace Kros::Utils::Text;
 
 using namespace Kros::XrUi;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Input;
 using namespace Kros::XrUi::Input::Skeletons;
+using namespace Kros::XrUi::Reference;
 
 using namespace Kros::Sdk::Simulator::Controllers;
 using namespace Kros::Sdk::Simulator::Controllers::detail;
@@ -213,15 +217,15 @@ namespace
 		Clear(arm.Hand);
 	}
 
-	void Translate(const Remote::Frame &remote, Skeleton &kros)
+	void Translate(Space skeletonSpace, const Remote::Frame &remote, Skeleton &kros)
 	{
 		if (remote.LeftArm.IsValid)
-			Translate(kros.GetSpace(), remote.LeftArm, kros.LeftArm);
+			Translate(skeletonSpace, remote.LeftArm, kros.LeftArm);
 		else
 			Clear(kros.LeftArm);
 
 		if (remote.RightArm.IsValid)
-			Translate(kros.GetSpace(), remote.RightArm, kros.RightArm);
+			Translate(skeletonSpace, remote.RightArm, kros.RightArm);
 		else
 			Clear(kros.RightArm);
 	}
@@ -247,6 +251,19 @@ void RemoteSkeletonController::Update()
 	{
 		mImpl->ReadResult.get();
 		
-		Translate(mImpl->ReadFrame, GetSkeletonImpl());
+		auto &skeleton = GetSkeletonImpl();
+
+		// HACK: Visually line up hand with real life hands in Zed+Leap setup.
+		auto space =
+			skeleton.GetSpace().OffsetBy
+			(
+				Pose
+				(
+					0*cm, -10*cm, -10*cm,
+					rotx_quat(-quarter_tau) * roty_quat(half_tau)
+				)
+			);
+
+		Translate(move(space), mImpl->ReadFrame, GetSkeletonImpl());
 	}
 }

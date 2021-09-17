@@ -1,3 +1,5 @@
+#ifdef KROS_WITH_OPENVR
+
 #include "OpenvrController.hpp"
 
 #include <optional>
@@ -491,3 +493,5 @@ void OpenvrController::HandleThemeChanged()
 {
 	mCube->SetMaterial(GetTheme()->GetMaterial(XrUi::detail::Material::Danger));
 }
+
+#endif

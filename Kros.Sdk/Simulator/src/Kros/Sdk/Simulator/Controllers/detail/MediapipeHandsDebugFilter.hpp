@@ -1,6 +1,8 @@
 #ifndef Kros_Sdk_Simulator_Controllers_detail_MediapipeHandsDebugFilter_hpp
 #define Kros_Sdk_Simulator_Controllers_detail_MediapipeHandsDebugFilter_hpp
 
+#ifdef KROS_WITH_MEDIAPIPE
+
 #include <mutex>
 
 #include <Kros/Utils/enum_map.hpp>
@@ -45,5 +47,7 @@ namespace Kros::Sdk::Simulator::Controllers::detail
 			std::mutex mMutex;
 	};
 }
+
+#endif
 
 #endif

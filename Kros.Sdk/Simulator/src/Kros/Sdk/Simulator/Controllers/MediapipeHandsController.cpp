@@ -1,3 +1,5 @@
+#ifdef KROS_WITH_MEDIAPIPE
+
 #include "MediapipeHandsController.hpp"
 
 #include <boost/accumulators/accumulators.hpp>
@@ -510,3 +512,5 @@ void MediapipeHandsController::Update()
 		}
 	}
 }
+
+#endif

@@ -1,6 +1,8 @@
 #ifndef Kros_Sdk_Simulator_Controllers_MediapipeHandsController_hpp
 #define Kros_Sdk_Simulator_Controllers_MediapipeHandsController_hpp
 
+#ifdef KROS_WITH_MEDIAPIPE
+
 #include <atomic>
 #include <string_view>
 #include <Kros/XrUi/Layers/RlLayer.hpp>
@@ -25,5 +27,7 @@ namespace Kros::Sdk::Simulator::Controllers
 			std::unique_ptr<Impl> mImpl;
 	};
 }
+
+#endif
 
 #endif

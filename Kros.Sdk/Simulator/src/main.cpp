@@ -72,12 +72,16 @@ namespace
 	}
 }
 
-// Messing with this flag is required to override MediaPipe's default graph file locations.
-ABSL_DECLARE_FLAG(std::string, resource_root_dir);
+#ifdef KROS_WITH_MEDIAPIPE
+	// Messing with this flag is required to override MediaPipe's default graph file locations.
+	ABSL_DECLARE_FLAG(std::string, resource_root_dir);
+#endif
 
 int main(int argc, char **argv)
 {
-	absl::SetFlag(&FLAGS_resource_root_dir, "data");
+	#ifdef KROS_WITH_MEDIAPIPE
+		absl::SetFlag(&FLAGS_resource_root_dir, "data");
+	#endif
 
 	bp::options_description argVarsDesc("Command Line Options");
 
@@ -174,30 +178,34 @@ int main(int argc, char **argv)
 				;
 			else if (skeletonType == "mediapipe")
 			{
-				if (rlCameraSet)
-				{
-					skeletonControllerFactory =
-						[](SimulatorViewer *viewer)
-						{
-							return make_unique<MediapipeHandsController>(viewer->GetRlLayer());
-						};
-
-					// Since MediapipeHandsController requires absolute focal lengths, we need to set fallback values if needed.
-
-					auto &frameOptics = rlCameraSet->GetOptics();
-
-					for (const auto channel : frameOptics.GetChannels())
+				#ifdef KROS_WITH_MEDIAPIPE
+					if (rlCameraSet)
 					{
-						auto &view = frameOptics.GetView(channel);
-						
-						if (!view.GetIntrinsic().GetFocalLength())
+						skeletonControllerFactory =
+							[](SimulatorViewer *viewer)
+							{
+								return make_unique<MediapipeHandsController>(viewer->GetRlLayer());
+							};
+
+						// Since MediapipeHandsController requires absolute focal lengths, we need to set fallback values if needed.
+
+						auto &frameOptics = rlCameraSet->GetOptics();
+
+						for (const auto channel : frameOptics.GetChannels())
 						{
-							const auto viewCenter = view.GetCenter();
-							auto viewOptics = view.GetIntrinsic().GetWithFocalLength(4*cm);
-							view = Video::Optics::OpticalView(viewCenter, move(viewOptics));
+							auto &view = frameOptics.GetView(channel);
+							
+							if (!view.GetIntrinsic().GetFocalLength())
+							{
+								const auto viewCenter = view.GetCenter();
+								auto viewOptics = view.GetIntrinsic().GetWithFocalLength(4*cm);
+								view = Video::Optics::OpticalView(viewCenter, move(viewOptics));
+							}
 						}
 					}
-				}
+				#else
+					throw invalid_argument("Kros not built with MediaPipe support.");
+				#endif
 			}
 			else if (skeletonType == "leap-v2")
 				throw logic_error("Not yet supported.");

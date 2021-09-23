@@ -5,7 +5,6 @@
 #include <Kros/Utils/array_proxy.hpp>
 
 #include "ElementFormat.hpp"
-#include "ElementTraits.hpp"
 
 namespace Kros::XrUi::Scenes
 {
@@ -86,7 +85,7 @@ namespace Kros::XrUi::Scenes
 	inline ElementBufferView<T>::ElementBufferView(ElementBuffer &buffer) :
 		mBuffer(&buffer)
 	{
-		if (ElementTraits<T>::Format != mBuffer->GetElementFormat())
+		if (ElementFieldTraits<T>::Format != mBuffer->GetElementFormat())
 			throw std::logic_error("Element format mismatch.");
 	}
 
@@ -94,7 +93,7 @@ namespace Kros::XrUi::Scenes
 	inline ElementBufferView<const T>::ElementBufferView(const ElementBuffer &buffer) :
 		mBuffer(&buffer)
 	{
-		if (ElementTraits<T>::Format != mBuffer->GetElementFormat())
+		if (ElementFieldTraits<T>::Format != mBuffer->GetElementFormat())
 			throw std::logic_error("Element format mismatch.");
 	}
 

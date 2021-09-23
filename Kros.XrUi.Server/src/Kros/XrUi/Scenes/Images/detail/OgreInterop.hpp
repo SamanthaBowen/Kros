@@ -5,32 +5,31 @@
 
 #include <OgrePixelFormat.h>
 #include "../../Elements/ElementFormat.hpp"
-#include "../../Elements/ScalarEncoding.hpp"
+#include "../../Elements/ScalarFormat.hpp"
 #include "../../Elements/Pixel.hpp"
 
 namespace Kros::XrUi::Scenes::detail
 {
 	template <typename T>
-	inline ElementFormat MakeKrosElementFormat(std::initializer_list<Attribute> attributes)
+	inline ElementFormat MakeKrosPixelFormat(std::initializer_list<Attribute> attributes)
 	{
-		ElementFormat result;
+		std::vector<ElementFormatField> fields;
 
 		size_t next = 0;
 
 		for (const auto& attribute : attributes)
 		{
-			result.Fields.emplace_back(8 * next / sizeof(uint8_t), ScalarTraits<T>::Encoding, attribute);
+			fields.emplace_back(8 * next / sizeof(uint8_t), attribute, ElementFieldTraits<T>::Format);
 			next += sizeof(T);
 		}
 
-		result.Size = next;
-		return result;
+		return ElementFormat(next, std::move(fields));
 	}
 
 	template <typename T, typename... Attributes>
-	inline ElementFormat MakeKrosElementFormat(Attributes... attributes)
+	inline ElementFormat MakeKrosPixelFormat(Attributes... attributes)
 	{
-		return MakeKrosElementFormat<T>({ attributes... });
+		return MakeKrosPixelFormat<T>({ attributes... });
 	}
 
 	inline ElementFormat ToKros(Ogre::PixelFormat ogre)
@@ -40,13 +39,13 @@ namespace Kros::XrUi::Scenes::detail
 			case Ogre::PixelFormat::PF_UNKNOWN:
 				throw std::invalid_argument("Unknown pixel format.");
 			case Ogre::PixelFormat::PF_FLOAT32_RGB:
-				return MakeKrosElementFormat<float>(Red, Green, Blue);
+				return MakeKrosPixelFormat<float>(Attribute::Red, Attribute::Green, Attribute::Blue);
 			case Ogre::PixelFormat::PF_FLOAT32_RGBA:
-				return MakeKrosElementFormat<float>(Red, Green, Blue, Alpha);
+				return MakeKrosPixelFormat<float>(Attribute::Red, Attribute::Green, Attribute::Blue, Attribute::Alpha);
 			case Ogre::PixelFormat::PF_FLOAT32_R:
-				return MakeKrosElementFormat<float>(Red);
+				return MakeKrosPixelFormat<float>(Attribute::Red);
 			case Ogre::PixelFormat::PF_FLOAT32_GR:
-				return MakeKrosElementFormat<float>(Green, Red);
+				return MakeKrosPixelFormat<float>(Attribute::Green, Attribute::Red);
 		}
 
 		throw std::logic_error("Not yet fully implemented.");

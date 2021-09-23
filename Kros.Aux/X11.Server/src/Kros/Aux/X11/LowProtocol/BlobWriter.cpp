@@ -133,7 +133,7 @@ void BlobWriter::Write(const Host &out)
 	Write(uint8_t(out.Family));
 	Write(addressLength);
 	Write(out.Address.data(), out.Address.size());
-	Write(pad.data(), 4*divide_round_away(addressLength, 4) - addressLength);
+	Write(pad.data(), 4*divide_round_away_from_zero(addressLength, 4) - addressLength);
 }
 
 void BlobWriter::Write(Pixel out)

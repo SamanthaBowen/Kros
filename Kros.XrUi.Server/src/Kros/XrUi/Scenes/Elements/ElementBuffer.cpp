@@ -7,7 +7,7 @@ using namespace Kros::XrUi::Scenes;
 ElementBuffer::ElementBuffer(ElementFormat elementFormat, size_t elementCount) :
 	mElementFormat(move(elementFormat)),
 	mElementCount(elementCount),
-	mData(make_unique<byte[]>(mElementFormat.Size * mElementCount))
+	mData(make_unique<byte[]>(mElementFormat.GetSize() * mElementCount))
 {
 }
 
@@ -18,7 +18,7 @@ ElementFormat ElementBuffer::GetElementFormat() const
 
 size_t ElementBuffer::GetSize() const
 {
-	return mElementFormat.Size * mElementCount;
+	return mElementFormat.GetSize() * mElementCount;
 }
 
 std::byte* ElementBuffer::GetData()
@@ -38,10 +38,10 @@ size_t ElementBuffer::GetElementCount() const
 
 byte* ElementBuffer::GetElementPointer(size_t i)
 {
-	return &mData[i * mElementFormat.Size];
+	return &mData[i * mElementFormat.GetSize()];
 }
 
 const byte* ElementBuffer::GetElementPointer(size_t i) const
 {
-	return &mData[i * mElementFormat.Size];
+	return &mData[i * mElementFormat.GetSize()];
 }

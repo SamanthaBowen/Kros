@@ -1,6 +1,7 @@
 #ifndef Kros_Utils_offset_of_hpp
 #define Kros_Utils_offset_of_hpp
 
+#include <cstdint>
 #include <type_traits>
 
 namespace Kros::Utils

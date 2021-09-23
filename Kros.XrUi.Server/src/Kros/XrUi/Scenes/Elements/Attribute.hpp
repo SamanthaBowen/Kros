@@ -1,29 +1,97 @@
 #ifndef Kros_XrUi_Scenes_Elements_Attribute_hpp
 #define Kros_XrUi_Scenes_Elements_Attribute_hpp
 
+#include <variant>
+
 namespace Kros::XrUi::Scenes
 {
-	struct AttributeDefinition
+	enum class BuiltinAttribute :
+		uint8_t
+	{
+		// Spatial
+		Position			= 0x01,
+		Normal				= 0x02,
+		X					= 0x03,
+		Y					= 0x04,
+		Z					= 0x05,
+		W					= 0x06,
+		// Color
+		Color				= 0x07,
+		Red					= 0x08,
+		Green				= 0x09,
+		Blue				= 0x0A,
+		Alpha				= 0x0B,
+		// Misc Pixel
+		Depth				= 0x0C,
+		Stencil				= 0x0D,
+		// Lighting
+		Ambient				= 0x0E,
+		Diffuse				= 0x0F,
+		SpecularColor		= 0x10,
+		SpecularShininess	= 0x11,
+		Emissive			= 0x12,
+		// Texturing
+		TexturePoints		= 0x13,
+	};
+
+	struct CustomAttributeDefinition
 	{
 		const char* Name;
 	};
 
-	struct Attribute
+	class Attribute
 	{
-		const AttributeDefinition* Definition;
+		public:
+			// Spatial
+			inline static constexpr BuiltinAttribute Position	= BuiltinAttribute::Position;
+			inline static constexpr BuiltinAttribute Normal		= BuiltinAttribute::Normal;
+			inline static constexpr BuiltinAttribute X			= BuiltinAttribute::X;
+			inline static constexpr BuiltinAttribute Y			= BuiltinAttribute::Y;
+			inline static constexpr BuiltinAttribute Z			= BuiltinAttribute::Z;
+			inline static constexpr BuiltinAttribute W			= BuiltinAttribute::W;
+			// Color and Misc Pixel
+			inline static constexpr BuiltinAttribute Color		= BuiltinAttribute::Color;
+			inline static constexpr BuiltinAttribute Red		= BuiltinAttribute::Red;
+			inline static constexpr BuiltinAttribute Green		= BuiltinAttribute::Green;
+			inline static constexpr BuiltinAttribute Blue		= BuiltinAttribute::Blue;
+			inline static constexpr BuiltinAttribute Alpha		= BuiltinAttribute::Alpha;
+			inline static constexpr BuiltinAttribute Depth		= BuiltinAttribute::Depth;
+			inline static constexpr BuiltinAttribute Stencil	= BuiltinAttribute::Stencil;
 
-		constexpr bool operator ==(Attribute rhs) const;
-		constexpr bool operator !=(Attribute rhs) const;
+			constexpr Attribute(BuiltinAttribute value);
+			constexpr Attribute(const CustomAttributeDefinition* value);
+
+			constexpr const BuiltinAttribute* TryGetBuiltin() const;
+
+			constexpr bool operator ==(Attribute rhs) const;
+			constexpr bool operator !=(Attribute rhs) const;
+		private:
+			std::variant<BuiltinAttribute, const CustomAttributeDefinition*> mValue;
 	};
+
+	inline constexpr Attribute::Attribute(BuiltinAttribute value) :
+		mValue(value)
+	{
+	}
+
+	inline constexpr Attribute::Attribute(const CustomAttributeDefinition* value) :
+		mValue(value)
+	{
+	}
 
 	inline constexpr bool Attribute::operator ==(Attribute rhs) const
 	{
-		return Definition == rhs.Definition;
+		return mValue == rhs.mValue;
 	}
 
 	inline constexpr bool Attribute::operator !=(Attribute rhs) const
 	{
-		return Definition != rhs.Definition;
+		return mValue != rhs.mValue;
+	}
+
+	inline constexpr const BuiltinAttribute* Attribute::TryGetBuiltin() const
+	{
+		return std::get_if<BuiltinAttribute>(&mValue);
 	}
 }
 

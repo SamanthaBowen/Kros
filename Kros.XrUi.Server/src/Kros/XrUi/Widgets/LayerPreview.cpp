@@ -8,6 +8,7 @@
 #include "Kros/XrUi/Root.hpp"
 #include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/detail/OgreMediaConvert.hpp"
+#include "Kros/XrUi/Scenes/Renderers/Renderer.hpp"
 #include "Kros/XrUi/Scenes/Materials/SolidColorMaterial.hpp"
 
 using namespace std;
@@ -114,42 +115,15 @@ void LayerPreview::ViewerInfo::HandleViewAdded(const View *view)
 	UpdateView(view);
 }
 
-namespace
-{
-	shared_ptr<Ogre::Material> CreateMaterial(const void *this_)
-	{
-		auto material =
-			Ogre::MaterialManager::getSingleton().create("Kros_Material_" + to_string(uintptr_t(this_)), Theme::ResourceGroupName);
-
-		Ogre::Technique *t0 = material->getTechnique(0);
-		Ogre::Pass *p0 = t0->getPass(0);
-
-		p0->setIlluminationStage(Ogre::IS_AMBIENT);
-		p0->setVertexProgram("LayerPreview_v");
-		p0->setFragmentProgram("LayerPreview_f");
-		p0->setSceneBlending(Ogre::SBT_TRANSPARENT_ALPHA);
-		p0->setDepthWriteEnabled(false);
-
-		return material;
-	}
-
-	Ogre::TextureUnitState *CreateTextureUnitState(const shared_ptr<Ogre::Material> &material)
-	{
-		Ogre::TextureUnitState *tus =
-			material->getTechnique(0)->getPass(0)->createTextureUnitState();
-
-		tus->setTextureFiltering(Ogre::TextureFilterOptions::TFO_NONE);
-
-		return tus;
-	}
-}
-
 LayerPreview::LayerPreview(Video::PixelImageEncoding imageEncoding) :
 	mImageEncoding(imageEncoding),
 	mCube(AddChildUnowned(make_unique<Cube>(GetSize(), SolidColorMaterial(Color(0, 0, 0))))),
-	mPreviewMaterial(CreateMaterial(this)),
-	mPreviewTextureUnitState(CreateTextureUnitState(mPreviewMaterial.GetOgreMaterial()))
+	mPreviewTextureUnitView(mPreviewMaterial.GetTextureUnitView()),
+	mPreviewSampler(Renderer::GetInstance()->MakeSampler())
 {
+	*mPreviewSampler = Sampler {};
+	mPreviewTextureUnitView->SetSampler(mPreviewSampler);
+
 	mViewers.connect_added
 	(
 		[this](auto viewer)
@@ -232,7 +206,7 @@ void LayerPreview::Prerender(const View *view)
 {
 	if (mLayer and view)
 	{
-		mPreviewTextureUnitState->setTexture(mViewerInfos.at(view->GetViewer())->GetTexture(view));
+		mPreviewTextureUnitView->SetTexture(mViewerInfos.at(view->GetViewer())->GetTexture(view));
 		mCube->SetMaterial(mPreviewMaterial);
 	}
 	else

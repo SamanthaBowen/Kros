@@ -209,7 +209,7 @@ void TrueServer::HandleThread()
 							writer.Write((*replyRaw)->Type);
 							writer.Write((*replyRaw)->Data0);
 							writer.Write((*replyRaw)->SequenceNumberPart);
-							writer.Write(uint32_t(divide_round_away(max<ssize_t>(0, (*replyRaw)->Data1.size() - 24), 4)));
+							writer.Write(uint32_t(divide_round_away_from_zero(max<ssize_t>(0, (*replyRaw)->Data1.size() - 24), 4)));
 							writer.Write((*replyRaw)->Data1);
 
 							const auto blob = writer.Build();
@@ -372,7 +372,7 @@ void TrueServer::SendRequest(const Request &request)
 	if ((requestRaw->Data1.size() % 4) != 0)
 		throw logic_error("Unaligned Request Data");
 
-	writer.Write(uint16_t(divide_round_away(4 + requestRaw->Data1.size(), 4)));
+	writer.Write(uint16_t(divide_round_away_from_zero(4 + requestRaw->Data1.size(), 4)));
 	writer.Write(requestRaw->Data1);
 
 	auto blob = writer.Build();

@@ -5,56 +5,53 @@
 #include <Kros/Aux/Graphics/Colors/Rgb.hpp>
 
 #include "Attribute.hpp"
-#include "ElementTraits.hpp"
+#include "ElementFormat.hpp"
 
 namespace Kros::XrUi::Scenes
 {
-	extern Attribute Red, Green, Blue, Alpha;
-	extern Attribute Depth, Stencil;
-
 	template <>
-	struct ElementFieldsTraits<Aux::Graphics::Colors::Color>
+	struct ElementTraits<Aux::Graphics::Colors::Color>
 	{
-		inline static std::array<ElementFormatField, 3> Fields
+		inline static const std::array<ElementFormatField, 3> Fields
 		{
-			ElementFormatField { &Aux::Graphics::Colors::Color::Red, Red },
-			ElementFormatField { &Aux::Graphics::Colors::Color::Green, Green },
-			ElementFormatField { &Aux::Graphics::Colors::Color::Blue, Blue }
+			ElementFormatField { Attribute::Red, &Aux::Graphics::Colors::Color::Red },
+			ElementFormatField { Attribute::Green, &Aux::Graphics::Colors::Color::Green },
+			ElementFormatField { Attribute::Blue, &Aux::Graphics::Colors::Color::Blue }
 		};
 	};
 
 	template <>
-	struct ElementFieldsTraits<Aux::Graphics::Colors::Colora>
+	struct ElementTraits<Aux::Graphics::Colors::Colora>
 	{
-		inline static std::array<ElementFormatField, 4> Fields
+		inline static const std::array<ElementFormatField, 4> Fields
 		{
-			ElementFormatField { &Aux::Graphics::Colors::Colora::Red, Red },
-			ElementFormatField { &Aux::Graphics::Colors::Colora::Green, Green },
-			ElementFormatField { &Aux::Graphics::Colors::Colora::Blue, Blue },
-			ElementFormatField { &Aux::Graphics::Colors::Colora::Alpha, Alpha }
+			ElementFormatField { Attribute::Red, &Aux::Graphics::Colors::Colora::Red },
+			ElementFormatField { Attribute::Green, &Aux::Graphics::Colors::Colora::Green },
+			ElementFormatField { Attribute::Blue, &Aux::Graphics::Colors::Colora::Blue },
+			ElementFormatField { Attribute::Alpha, &Aux::Graphics::Colors::Colora::Alpha }
 		};
 	};
 
 	template <typename T>
-	struct ElementFieldsTraits<Aux::Graphics::Colors::Rgb<T>>
+	struct ElementTraits<Aux::Graphics::Colors::Rgb<T>>
 	{
-		inline static std::array<ElementFormatField, 3> Fields
+		inline static const std::array<ElementFormatField, 3> Fields
 		{
-			ElementFormatField { &Aux::Graphics::Colors::Rgb<T>::R, Red },
-			ElementFormatField { &Aux::Graphics::Colors::Rgb<T>::G, Green },
-			ElementFormatField { &Aux::Graphics::Colors::Rgb<T>::B, Blue }
+			ElementFormatField { Attribute::Red, &Aux::Graphics::Colors::Rgb<T>::R },
+			ElementFormatField { Attribute::Green, &Aux::Graphics::Colors::Rgb<T>::G },
+			ElementFormatField { Attribute::Blue, &Aux::Graphics::Colors::Rgb<T>::B }
 		};
 	};
 
 	template <typename T>
-	struct ElementFieldsTraits<Aux::Graphics::Colors::Rgba<T>>
+	struct ElementTraits<Aux::Graphics::Colors::Rgba<T>>
 	{
-		inline static std::array<ElementFormatField, 4> Fields
+		inline static const std::array<ElementFormatField, 4> Fields
 		{
-			ElementFormatField { &Aux::Graphics::Colors::Rgba<T>::R, Red },
-			ElementFormatField { &Aux::Graphics::Colors::Rgba<T>::G, Green },
-			ElementFormatField { &Aux::Graphics::Colors::Rgba<T>::B, Blue },
-			ElementFormatField { &Aux::Graphics::Colors::Rgba<T>::A, Alpha }
+			ElementFormatField { Attribute::Red, &Aux::Graphics::Colors::Rgba<T>::R },
+			ElementFormatField { Attribute::Green, &Aux::Graphics::Colors::Rgba<T>::G },
+			ElementFormatField { Attribute::Blue, &Aux::Graphics::Colors::Rgba<T>::B },
+			ElementFormatField { Attribute::Alpha, &Aux::Graphics::Colors::Rgba<T>::A }
 		};
 	};
 }

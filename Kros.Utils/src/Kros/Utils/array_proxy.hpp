@@ -77,6 +77,9 @@ namespace Kros::Utils
 
 			constexpr operator array_view<T>() const;
 
+			constexpr array_proxy<T> subspan(size_t offset) const;
+			constexpr array_proxy<T> subspan(size_t offset, size_t size) const;
+
 			// TODO: fill
 	};
 
@@ -96,6 +99,9 @@ namespace Kros::Utils
 
 			template <typename U>
 			constexpr array_proxy(const array_proxy<U> &obj);
+
+			constexpr array_proxy<const T> subspan(size_t offset) const;
+			constexpr array_proxy<const T> subspan(size_t offset, size_t size) const;
 	};
 
 	template <typename T>
@@ -270,6 +276,30 @@ namespace Kros::Utils
 	inline constexpr array_proxy<T>::operator array_view<T>() const
 	{
 		return array_view<T>(detail::array_proxy_impl<T>::data(), detail::array_proxy_impl<T>::size());
+	}
+
+	template <typename T>
+	constexpr array_proxy<T> array_proxy<T>::subspan(size_t offset) const
+	{
+		return subspan(offset, detail::array_proxy_impl<T>::size() - offset);
+	}
+
+	template <typename T>
+	constexpr array_proxy<const T> array_proxy<const T>::subspan(size_t offset) const
+	{
+		return subspan(offset, detail::array_proxy_impl<const T>::size() - offset);
+	}
+
+	template <typename T>
+	constexpr array_proxy<T> array_proxy<T>::subspan(size_t offset, size_t count) const
+	{
+		return array_proxy<T>(detail::array_proxy_impl<T>::data() + offset, count);
+	}
+
+	template <typename T>
+	constexpr array_proxy<const T> array_proxy<const T>::subspan(size_t offset, size_t count) const
+	{
+		return array_proxy<T>(detail::array_proxy_impl<const T>::data() + offset, count);
 	}
 }
 

@@ -1,0 +1,26 @@
+#ifndef Kros_Utils_size_of_hpp
+#define Kros_Utils_size_of_hpp
+
+#include <cstdint>
+#include <type_traits>
+
+namespace Kros::Utils
+{
+	namespace detail
+	{
+		template <typename T>
+		struct size_of_info
+		{
+			inline static constexpr size_t size			= sizeof(T);
+			inline static constexpr size_t size_in_bits	= 8*size/sizeof(uint8_t);
+		};
+	}
+
+	template <typename T>
+	inline constexpr size_t size_of = detail::size_of_info<T>::size;
+
+	template <typename T>
+	inline constexpr size_t size_of_in_bits = detail::size_of_info<T>::size_in_bits;
+}
+
+#endif

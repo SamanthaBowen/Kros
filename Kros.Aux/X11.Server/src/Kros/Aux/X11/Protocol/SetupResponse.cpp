@@ -78,7 +78,7 @@ void SetupResponse::ReadSuccessData(Server &server, LowProtocol::BlobReader &rea
 
 	mSuccessData->Vendor.resize(vendorLen);
 	reader.Read(mSuccessData->Vendor.data(), vendorLen);
-	reader.Read(mSuccessData->Pad1.data(), 4*divide_round_away(vendorLen, 4) - vendorLen);
+	reader.Read(mSuccessData->Pad1.data(), 4*divide_round_away_from_zero(vendorLen, 4) - vendorLen);
 
 	mSuccessData->PixmapFormats.resize(pixmapFormatsCount);
 	for (uint8_t i = 0; i < pixmapFormatsCount; ++i)
@@ -140,7 +140,7 @@ void SetupResponse::WriteSuccessData(LowProtocol::BlobWriter &writer) const
 	writer.Write(mSuccessData->Pad0);
 
 	writer.Write(mSuccessData->Vendor.data(), mSuccessData->Vendor.size());
-	writer.Write(mSuccessData->Pad1.data(), 4*divide_round_away(vendorLen, 4) - vendorLen);
+	writer.Write(mSuccessData->Pad1.data(), 4*divide_round_away_from_zero(vendorLen, 4) - vendorLen);
 
 	for (auto &&pixmapFormat : mSuccessData->PixmapFormats)
 		PixmapFormat::Write(writer, pixmapFormat);

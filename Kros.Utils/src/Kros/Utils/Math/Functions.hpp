@@ -36,7 +36,7 @@ namespace Kros::Utils::Math
 		\return The quotient, rounded up away from zero.
 	*/
 	template <typename T, typename U>
-	constexpr auto divide_round_away(T num, U den) ->
+	constexpr auto divide_round_away_from_zero(T num, U den) ->
 		decltype((num/den) + sign(num % den))
 	{
 		return (num/den) + sign(num % den);

@@ -20,6 +20,9 @@ namespace Kros::XrUi::Scenes
 
 			TextureUnitViewState GetState() const;
 			void SetState(const TextureUnitViewState &state);
+			void SetTexture(ImageHandle texture);
+			void SetSampler(SamplerHandle sampler);
+
 			Ogre::TextureUnitState* AddOgre(std::shared_ptr<Ogre::Material> material, size_t technique, size_t pass);
 		private:
 			TextureUnitViewState mState;
@@ -27,6 +30,20 @@ namespace Kros::XrUi::Scenes
 
 			void UpdateOgre(Ogre::TextureUnitState* ogre);
 	};
+
+	inline void TextureUnitView::SetTexture(ImageHandle texture)
+	{
+		auto state = GetState();
+		state.TextureUnit.Texture = std::move(texture);
+		SetState(state);
+	}
+
+	inline void TextureUnitView::SetSampler(SamplerHandle sampler)
+	{
+		auto state = GetState();
+		state.TextureUnit.Sampler = std::move(sampler);
+		SetState(state);
+	}
 }
 
 #endif

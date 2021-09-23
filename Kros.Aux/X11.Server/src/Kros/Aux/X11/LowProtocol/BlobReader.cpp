@@ -129,7 +129,7 @@ void BlobReader::Read(Host &in)
 
 	in.Address.resize(addressLength);
 	Read(in.Address.data(), in.Address.size());
-	Read(pad.data(), 4*divide_round_away(addressLength, 4) - addressLength);
+	Read(pad.data(), 4*divide_round_away_from_zero(addressLength, 4) - addressLength);
 }
 
 void BlobReader::Read(Pixel &in)

@@ -237,7 +237,7 @@ unique_ptr<SetupRequest> Client::ReceiveSetupRequest()
 	headerReader.Read(authDataLen);
 	headerReader.Read(setupRequest->mData.Pad1);
 
-	const auto additionalSize = divide_round_away(authProtocolLen + authDataLen, 4)*4;
+	const auto additionalSize = divide_round_away_from_zero(authProtocolLen + authDataLen, 4)*4;
 
 	{
 		auto additionalReader = BlobReader(mChannel->Receive(additionalSize), mEndian);
@@ -345,7 +345,7 @@ void Client::SendResponse(const Response &response)
 		writer.Write(rawReply->SequenceNumberPart);
 
 		const auto data1Size = rawReply->Data1.size();
-		const uint32_t additionalWordCount = divide_round_away(max<ssize_t>(0, data1Size - 24), 4);
+		const uint32_t additionalWordCount = divide_round_away_from_zero(max<ssize_t>(0, data1Size - 24), 4);
 
 		writer.Write(additionalWordCount);
 		writer.Write(rawReply->Data1);

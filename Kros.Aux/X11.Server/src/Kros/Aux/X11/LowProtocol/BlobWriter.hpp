@@ -177,7 +177,7 @@ namespace Kros::Aux::X11::LowProtocol
 
 	inline void BlobWriter::Align(size_t size)
 	{
-		mData.resize(size*Utils::Math::divide_round_away(mData.size(), size));
+		mData.resize(size*Utils::Math::divide_round_away_from_zero(mData.size(), size));
 	}
 }
 

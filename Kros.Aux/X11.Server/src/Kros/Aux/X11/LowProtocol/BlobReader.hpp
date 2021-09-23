@@ -213,7 +213,7 @@ namespace Kros::Aux::X11::LowProtocol
 
 	inline void BlobReader::Align(size_t size)
 	{
-		ReadPad(size*Utils::Math::divide_round_away(mIndex, size) - mIndex);
+		ReadPad(size*Utils::Math::divide_round_away_from_zero(mIndex, size) - mIndex);
 	}
 }
 

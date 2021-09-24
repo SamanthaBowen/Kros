@@ -76,6 +76,7 @@ namespace Kros::XrUi
 	namespace Scenes
 	{
 		class MeshInstance;
+		class PointLight;
 	}
 
 	namespace Sources
@@ -126,6 +127,7 @@ namespace Kros::XrUi
 
 		friend Gestures::Gesture;
 		friend Scenes::MeshInstance;
+		friend Scenes::PointLight;
 		friend Styling::StyleSpec;
 
 		template <typename T>

@@ -7,7 +7,7 @@
 
 #include <Kros/Utils/Math/Constants.hpp>
 
-#include <Kros/XrUi/Light.hpp>
+#include <Kros/XrUi/Scenes/Lighting/PointLight.hpp>
 #include <Kros/XrUi/Input/SkeletonOverlays/SkeletonOverlay.hpp>
 #include <Kros/XrUi/Reference/Metric.hpp>
 
@@ -60,6 +60,7 @@ using namespace Kros::XrUi::Input::Skeletons;
 using namespace Kros::XrUi::Input::SkeletonOverlays;
 using namespace Kros::XrUi::Layers;
 using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Scenes;
 
 using namespace Kros::Sdk::Simulator;
 using namespace Kros::Sdk::Simulator::Controllers;
@@ -213,7 +214,7 @@ OpenxrViewer::OpenxrViewer
 	mStationOrbit(nullptr),
 	mStation(nullptr)
 {
-	AddChild(make_unique<Light>());
+	AddChild(make_unique<PointLight>());
 	
 	InitializeOpenxr(monoWindow);
 	

@@ -18,7 +18,7 @@
 #include <Kros/Utils/Geometry/Fov.hpp>
 #include <Kros/Utils/Math/Constants.hpp>
 
-#include <Kros/XrUi/Light.hpp>
+#include <Kros/XrUi/Scenes/Lighting/PointLight.hpp>
 #include <Kros/XrUi/TextCaret.hpp>
 #include <Kros/XrUi/Input/SkeletonOverlays/SkeletonOverlay.hpp>
 #include <Kros/XrUi/Reference/HumanScale.hpp>
@@ -47,6 +47,7 @@ using namespace Kros::XrUi::Geolocation;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Input::SkeletonOverlays;
 using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Scenes;
 using namespace Kros::XrUi::Widgets;
 using namespace Kros::XrUi::Widgets::Features;
 
@@ -198,7 +199,7 @@ OpenvrViewer::OpenvrViewer
 	mCompositor(make_unique<Compositor>()),
 	mTrackedEntities(vr::k_unMaxTrackedDeviceCount)
 {
-	AddChild(make_unique<Light>());
+	AddChild(make_unique<PointLight>());
 	
 	InitializeOpenvr();
 

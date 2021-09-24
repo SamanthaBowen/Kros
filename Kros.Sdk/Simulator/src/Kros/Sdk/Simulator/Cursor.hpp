@@ -2,7 +2,7 @@
 #define Kros_Sdk_Simulator_Cursor_hpp
 
 #include <Kros/XrUi/MovableEntity.hpp>
-#include <Kros/XrUi/Light.hpp>
+#include <Kros/XrUi/Scenes/Lighting/PointLight.hpp>
 
 namespace Kros::XrUi::detail::Parts
 {
@@ -31,7 +31,7 @@ namespace Kros::Sdk::Simulator
 		private:
 			Mode mMode;
 			std::unique_ptr<XrUi::detail::Parts::Cube> mCube;
-			std::unique_ptr<XrUi::Light> mLight;
+			std::unique_ptr<XrUi::Scenes::PointLight> mLight;
 
 			void UpdateMaterial();
 	};

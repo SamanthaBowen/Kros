@@ -11,7 +11,7 @@ ExternalProject_Add(
 	# Configure
 	SOURCE_DIR "${CMAKE_SOURCE_DIR}/external/skia"
 	# TODO: Use arguments based on Toolchain settings.
-	CONFIGURE_COMMAND gn gen out/${CMAKE_BUILD_TYPE} "--args=is_official_build=true is_component_build=true cc=\"clang\" cxx=\"clang++\""
+	CONFIGURE_COMMAND gn gen out/${CMAKE_BUILD_TYPE} "--args=is_official_build=true is_component_build=true skia_pdf_subset_harfbuzz=false cc=\"clang\" cxx=\"clang++\""
 	
 	# Build
 	BINARY_DIR "${CMAKE_SOURCE_DIR}/external/skia"

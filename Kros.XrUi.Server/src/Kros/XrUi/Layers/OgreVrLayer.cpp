@@ -5,6 +5,7 @@
 #include <OgreSceneNode.h>
 #include <OgreTextureManager.h>
 #include <OgreViewport.h>
+#include <OgreGL3PlusTexture.h>
 
 #include <Kros/Utils/Memory/object_pool.hpp>
 
@@ -21,6 +22,7 @@ using namespace Kros::XrUi;
 using namespace Kros::XrUi::detail;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Layers;
+using namespace Kros::XrUi::Scenes;
 
 namespace
 {
@@ -228,7 +230,7 @@ LayerViewImage OgreVrLayer::ViewInfo::Render()
 	else
 		viewport->clear();
 
-	return LayerViewImage(fov, resolution, move(texture));
+	return LayerViewImage(fov, resolution, ImageHandle(shared_ptr<Ogre::GL3PlusTexture>(move(texture))));
 }
 
 OgreVrLayer::OgreVrLayer(SpaceSpec specifiedSpace, Ogre::SceneManager *scene, Colora backgroundColor) :

@@ -3,41 +3,50 @@
 
 #include "../Elements/ElementFormat.hpp"
 
+#include "ImageShape.hpp"
+#include "Image2dFormat.hpp"
+
 namespace Kros::XrUi::Scenes
 {
 	struct ImageFormat
 	{
-		boost::qvm::vec<size_t, 2> Resolution;
 		ElementFormat PixelFormat;
+		ImageShape Shape;
+		size_t MipmapCount;
+
+		ImageFormat(ElementFormat pixelFormat, ImageShape shape, size_t mipmapCount);
+
+		ImageFormat(const Image2dFormat& other);
 
 		bool operator ==(ImageFormat rhs) const;
 		bool operator !=(ImageFormat rhs) const;
-
-		size_t GetWidth() const;
-		size_t GetHeight() const;
 	};
+
+	inline ImageFormat::ImageFormat(ElementFormat pixelFormat, ImageShape shape, size_t mipmapCount) :
+		PixelFormat(pixelFormat),
+		Shape(shape),
+		MipmapCount(mipmapCount)
+	{
+	}
+
+	inline ImageFormat::ImageFormat(const Image2dFormat& other) :
+		PixelFormat(other.PixelFormat),
+		Shape(other.GetShape()),
+		MipmapCount(other.MipmapCount)
+	{
+	}
 
 	inline bool ImageFormat::operator ==(ImageFormat rhs) const
 	{
 		return
-			(X(Resolution) == X(rhs.Resolution)) and
-			(Y(Resolution) == Y(rhs.Resolution)) and
-			(PixelFormat == rhs.PixelFormat);
+			(PixelFormat == rhs.PixelFormat) and
+			(Shape == rhs.Shape) and
+			(MipmapCount == rhs.MipmapCount);
 	}
 
 	inline bool ImageFormat::operator !=(ImageFormat rhs) const
 	{
 		return !(*this == rhs);
-	}
-
-	inline size_t ImageFormat::GetWidth() const
-	{
-		return X(Resolution);
-	}
-
-	inline size_t ImageFormat::GetHeight() const
-	{
-		return Y(Resolution);
 	}
 }
 

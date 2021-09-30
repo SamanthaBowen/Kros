@@ -1,6 +1,7 @@
 #include "PictureView.hpp"
 
 #include <algorithm>
+#include <fstream>
 #include <boost/qvm/swizzle.hpp>
 
 #include <Kros/Aux/Graphics/Colors/Color.hpp>
@@ -225,7 +226,7 @@ void PictureView::UpdateRasterization()
 		// TODO: Use display ICC Profile?
 
 		mTexture =
-			Renderer::GetInstance()->MakeDynamicImage
+			Renderer::GetInstance()->MakeDynamicImage2d
 			(
 				X(pixelSize), Y(pixelSize),
 				ElementFieldTraits<Colora>::Format,

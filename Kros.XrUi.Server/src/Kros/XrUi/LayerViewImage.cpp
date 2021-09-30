@@ -11,10 +11,11 @@ using namespace Kros::Aux::Media;
 
 using namespace Kros::XrUi;
 using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::Scenes;
 
 struct LayerViewImage::Impl
 {
-	shared_ptr<Ogre::GL3PlusTexture> Texture;
+	ImageHandle Image;
 	XrUi::Pose Pose;
 	Fov Fov;
 	quantity<si::length> ApproximateDepth;
@@ -22,10 +23,10 @@ struct LayerViewImage::Impl
 
 	Impl
 	(
-		shared_ptr<Ogre::GL3PlusTexture> texture,
+		ImageHandle image,
 		XrUi::Pose pose, const struct Fov &fov, quantity<si::length> approximateDepth, vec<size_t, 2> resolution
 	) :
-		Texture(move(texture)),
+		Image(move(image)),
 		Pose(pose),
 		Fov(fov),
 		ApproximateDepth(approximateDepth),
@@ -33,12 +34,12 @@ struct LayerViewImage::Impl
 	{
 	}
 
-	Impl(shared_ptr<Ogre::GL3PlusTexture> texture, XrUi::Pose pose, const struct Fov &fov, quantity<si::length> approximateDepth) :
-		Texture(move(texture)),
+	Impl(ImageHandle image, XrUi::Pose pose, const struct Fov &fov, quantity<si::length> approximateDepth) :
+		Image(move(image)),
 		Pose(pose),
 		Fov(fov),
 		ApproximateDepth(approximateDepth),
-		Resolution({ Texture->getWidth(), Texture->getHeight() })
+		Resolution(XY(Image.GetFormat().Shape.Resolution))
 	{
 	}
 };
@@ -60,29 +61,29 @@ LayerViewImage::LayerViewImage(LayerViewImage &&other) :
 
 LayerViewImage::LayerViewImage
 (
-	const Pose &pose, const Fov &fov, quantity<si::length> approximateDepth, vec<size_t, 2> resolution, shared_ptr<Ogre::GL3PlusTexture> texture
+	const Pose &pose, const Fov &fov, quantity<si::length> approximateDepth, vec<size_t, 2> resolution, ImageHandle image
 ) :
-	mImpl(make_unique<Impl>(move(texture), pose, fov, approximateDepth, resolution))
+	mImpl(make_unique<Impl>(move(image), pose, fov, approximateDepth, resolution))
 {
 }
 
-LayerViewImage::LayerViewImage(const Pose &pose, const Fov &fov, quantity<si::length> approximateDepth, shared_ptr<Ogre::GL3PlusTexture> texture) :
-	mImpl(make_unique<Impl>(move(texture), pose, fov, approximateDepth))
+LayerViewImage::LayerViewImage(const Pose &pose, const Fov &fov, quantity<si::length> approximateDepth, ImageHandle image) :
+	mImpl(make_unique<Impl>(move(image), pose, fov, approximateDepth))
 {
 }
 
-LayerViewImage::LayerViewImage(const Pose &pose, const Fov &fov, vec<size_t, 2> resolution, shared_ptr<Ogre::GL3PlusTexture> texture) :
-	LayerViewImage(pose, fov, InfiniteLength, resolution, move(texture))
+LayerViewImage::LayerViewImage(const Pose &pose, const Fov &fov, vec<size_t, 2> resolution, ImageHandle image) :
+	LayerViewImage(pose, fov, InfiniteLength, resolution, move(image))
 {
 }
 
-LayerViewImage::LayerViewImage(const Pose &pose, const Fov &fov, shared_ptr<Ogre::GL3PlusTexture> texture) :
-	LayerViewImage(pose, fov, InfiniteLength, move(texture))
+LayerViewImage::LayerViewImage(const Pose &pose, const Fov &fov, ImageHandle image) :
+	LayerViewImage(pose, fov, InfiniteLength, move(image))
 {
 }
 
-LayerViewImage::LayerViewImage(const Fov &fov, vec<size_t, 2> resolution, shared_ptr<Ogre::GL3PlusTexture> texture) :
-	LayerViewImage(Pose(), fov, resolution, move(texture))
+LayerViewImage::LayerViewImage(const Fov &fov, vec<size_t, 2> resolution, ImageHandle image) :
+	LayerViewImage(Pose(), fov, resolution, move(image))
 {
 }
 
@@ -119,10 +120,10 @@ vec<size_t, 2> LayerViewImage::GetResolution() const
 
 Video::PixelImageEncoding LayerViewImage::GetEncoding() const
 {
-	return ToKros(mImpl->Texture->getFormat());
+	return Video::PixelImageEncoding(mImpl->Image.GetFormat().PixelFormat);
 }
 
-std::shared_ptr<Ogre::GL3PlusTexture> LayerViewImage::GetTexture() const
+ImageHandle LayerViewImage::GetImage() const
 {
-	return mImpl->Texture;
+	return mImpl->Image;
 }

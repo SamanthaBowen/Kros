@@ -10,6 +10,7 @@
 #include <OgreSceneManager.h>
 #include <OgreTextureManager.h>
 #include <OgreViewport.h>
+#include <OgreGL3PlusTexture.h>
 
 #include "../detail/OgreConvert.hpp"
 #include "../detail/OgreMediaConvert.hpp"
@@ -23,6 +24,7 @@ using namespace Kros::Aux::Media;
 using namespace Kros::XrUi;
 using namespace Kros::XrUi::detail;
 using namespace Kros::XrUi::Layers;
+using namespace Kros::XrUi::Scenes;
 
 namespace
 {
@@ -172,51 +174,9 @@ struct UiLayer::ViewInfo
 		else
 			viewport->clear();
 
-		/*
-		auto texBuf = imageInfo.Texture->getBuffer();
-		texBuf->lock(Ogre::HardwareBuffer::HBL_DISCARD);
-		const auto &pixelBox = texBuf->getCurrentLock();
+		auto texture = managed_unique_ptr<Ogre::GL3PlusTexture>(move(imageInfoPtr), imageInfo.Texture.get());
 
-		uint8_t *data = static_cast<uint8_t*>(pixelBox.data);
-		size_t delta = Ogre::PixelUtil::getNumElemBytes(imageInfo.Texture->getFormat());
-
-		for (int y = 0; y < Y(Resolution); ++y)
-		{
-			for (int x = 0; x < X(Resolution); ++x)
-			{
-				auto colour = Ogre::ColourValue(double(x)/X(Resolution), double(y)/Y(Resolution), 0.0, 1.0);
-
-				if ((x <= 1) or (y <= 1) or (X(Resolution) - 2 <= x) or (Y(Resolution) - 2 <= y))
-					colour = Ogre::ColourValue::Blue;
-
-				Ogre::PixelUtil::packColour(colour, imageInfo.Texture->getFormat(), data);
-				data += delta;
-			}
-
-			for (int x = X(Resolution); x < imageInfo.Texture->getWidth(); ++x)
-			{
-				Ogre::PixelUtil::packColour(Ogre::ColourValue::White, imageInfo.Texture->getFormat(), data);
-				data += delta;
-			}
-
-			data += pixelBox.getRowSkip() * delta;
-		}
-
-		for (int y = Y(Resolution); y < imageInfo.Texture->getHeight(); ++y)
-		{
-			for (int x = 0; x < imageInfo.Texture->getWidth(); ++x)
-			{
-				Ogre::PixelUtil::packColour(Ogre::ColourValue::White, imageInfo.Texture->getFormat(), data);
-				data += delta;
-			}
-
-			data += pixelBox.getRowSkip() * delta;
-		}
-
-		texBuf->unlock();
-		*/
-
-		return LayerViewImage(fov, Resolution, managed_unique_ptr<Ogre::GL3PlusTexture>(move(imageInfoPtr), imageInfo.Texture.get()));
+		return LayerViewImage(fov, Resolution, ImageHandle(shared_ptr<Ogre::GL3PlusTexture>(move(texture))));
 	}
 };
 

@@ -5,6 +5,7 @@
 #include <OgreRectangle2D.h>
 
 #include "View.hpp"
+#include "Scenes/RenderTargetHandle.hpp"
 
 namespace Kros::XrUi
 {
@@ -22,7 +23,7 @@ namespace Kros::XrUi
 				\brief Set the render target for the given View.
 				\param mirrorsY Whether the Y coordinate should be the opposite of what is conventional for OGRE.
 			*/
-			void SetViewRenderTarget(const View *view, Ogre::RenderTarget *renderTarget, bool mirrorsY = false);
+			void SetViewRenderTarget(const View *view, Scenes::RenderTargetHandle renderTarget, bool mirrorsY = false);
 
 			//! \brief Render composite of the given LayerFrames.
 			void Render(const std::vector<LayerFrame> &layerFrames);

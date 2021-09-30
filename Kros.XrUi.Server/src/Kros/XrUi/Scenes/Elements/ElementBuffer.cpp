@@ -11,6 +11,11 @@ ElementBuffer::ElementBuffer(ElementFormat elementFormat, size_t elementCount) :
 {
 }
 
+ElementReference ElementBuffer::at(size_t i)
+{
+	return ElementReference(GetElementPointer(i), GetElementFormat());
+}
+
 ElementFormat ElementBuffer::GetElementFormat() const
 {
 	return mElementFormat;

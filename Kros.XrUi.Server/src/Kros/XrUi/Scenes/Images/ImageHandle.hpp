@@ -19,6 +19,7 @@ namespace Kros::XrUi::Scenes
 
 		public:
 			ImageHandle() = default;
+			ImageHandle(std::nullptr_t other);
 			ImageHandle(std::shared_ptr<Ogre::Texture> ogre);
 
 			explicit operator bool() const;
@@ -41,12 +42,23 @@ namespace Kros::XrUi::Scenes
 	{
 		public:
 			DynamicImageHandle() = default;
+			DynamicImageHandle(std::nullptr_t other);
 			explicit DynamicImageHandle(std::shared_ptr<Ogre::Texture> ogre);
 
 			DynamicImageHandle& operator =(std::nullptr_t rhs);
 
 			void Set(Image value);
 	};
+
+	inline ImageHandle::ImageHandle(std::nullptr_t other) :
+		ImageHandle()
+	{
+	}
+
+	inline DynamicImageHandle::DynamicImageHandle(std::nullptr_t other) :
+		DynamicImageHandle()
+	{
+	}
 
 	inline ImageHandle& ImageHandle::operator =(std::nullptr_t rhs)
 	{

@@ -5,6 +5,7 @@
 #include <Kros/Utils/array_proxy.hpp>
 
 #include "ElementFormat.hpp"
+#include "ElementReference.hpp"
 
 namespace Kros::XrUi::Scenes
 {
@@ -15,6 +16,8 @@ namespace Kros::XrUi::Scenes
 	{
 		public:
 			ElementBuffer(ElementFormat elementFormat, size_t elementCount);
+
+			ElementReference at(size_t i);
 
 			ElementFormat GetElementFormat() const;
 			size_t GetSize() const;

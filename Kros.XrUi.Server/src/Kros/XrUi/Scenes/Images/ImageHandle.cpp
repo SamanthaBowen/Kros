@@ -46,12 +46,36 @@ size_t ImageHandle::hash_code() const
 	return std::hash<const Ogre::Texture *>()(mOgre.get());
 }
 
+namespace
+{
+	ImageType ToKros(Ogre::TextureType ogre)
+	{
+		switch (ogre)
+		{
+			case Ogre::TextureType::TEX_TYPE_1D:
+				return ImageType::_1d;
+			case Ogre::TextureType::TEX_TYPE_2D:
+				return ImageType::_2d;
+			case Ogre::TextureType::TEX_TYPE_3D:
+				return ImageType::_3d;
+		}
+
+		throw logic_error("Internal Kros Error: Not yet supported.");
+	}
+}
+
 ImageFormat ImageHandle::GetFormat() const
 {
 	return
 		{
-			vec<size_t, 2> { mOgre->getWidth(), mOgre->getHeight() },
-			ToKros(mOgre->getFormat())
+			ToKros(mOgre->getFormat()),
+			ImageShape
+			{
+				ToKros(mOgre->getTextureType()),
+				vec<size_t, 3> { mOgre->getWidth(), mOgre->getHeight(), mOgre->getDepth() },
+				mOgre->getNumFaces()
+			},
+			mOgre->getNumMipmaps()
 		};
 }
 

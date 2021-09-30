@@ -7,9 +7,10 @@
 
 #include <Kros/Utils/Math/Constants.hpp>
 
-#include <Kros/XrUi/Scenes/Lighting/PointLight.hpp>
 #include <Kros/XrUi/Input/SkeletonOverlays/SkeletonOverlay.hpp>
 #include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Scenes/Lighting/PointLight.hpp>
+#include <Kros/XrUi/Scenes/Renderers/Renderer.hpp>
 
 #include <GL/glcorearb.h>
 #include <GL/glx.h>
@@ -77,7 +78,7 @@ namespace
 			Xr::Swapchain Swapchain;
 			vec<uint32_t, 2> ImageSize;
 			shared_ptr<Ogre::GL3PlusTexture> Texture;
-			Ogre::RenderTarget *RenderTarget;
+			RenderTargetHandle RenderTarget;
 			vector<Xr::OpenglImage> Images;
 			
 			ViewDetails
@@ -155,10 +156,8 @@ namespace
 			// TODO: else if GL compatibility.
 		}
 		
-		RenderTarget = Texture->getBuffer()->getRenderTarget();
+		RenderTarget = Renderer::GetInstance()->MakeRenderTarget(DynamicImageHandle(Texture));
 		//RenderTarget = ogreWindow;
-		RenderTarget->setAutoUpdated(false);
-		RenderTarget->removeAllViewports();
 	}
 
 	inline const View *ViewDetails::GetViewerView() const
@@ -470,7 +469,9 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 	}
 	
 	mViewDebug = AddView(nullopt, mImpl->Views.at(1).GetViewerView()->GetSpace());
-	mCompositor->SetViewRenderTarget(mViewDebug.get(), monoWindow);
+
+	// HACK: Pretend memory managing mWindow is unnecessary.
+	mCompositor->SetViewRenderTarget(mViewDebug.get(), shared_ptr<Ogre::RenderTarget>(monoWindow, [](auto ptr) {}));
 	
 	OgreBites::WindowEventUtilities::addWindowEventListener(monoWindow, this);
 	windowResized(monoWindow);
@@ -608,8 +609,6 @@ void OpenxrViewer::Update()
 			{
 				auto &view = views[v];
 
-				view.RenderTarget->update(true);
-
 				const auto &texture = view.Texture;
 
 				for (decltype(texture->getNumMipmaps()) i = 0; i < texture->getNumMipmaps(); ++i)
@@ -624,8 +623,6 @@ void OpenxrViewer::Update()
 					);
 				}
 			}
-
-			mWindow->update(true);
 
 			for (auto &view : views)
 				view.Swapchain.ReleaseImage();
@@ -661,7 +658,7 @@ OpenxrViewer::Frequency OpenxrViewer::GetAverageFramerate()
 	const auto sceneNode = GetSceneNode();
 
 	if (mImpl->Views.size() > 0)
-		return mImpl->Views.at(0).RenderTarget->getStatistics().avgFPS / si::seconds;
+		return mImpl->Views.at(0).RenderTarget.GetOgre()->getStatistics().avgFPS / si::seconds;
 	else
 		return 0.0 / si::seconds;
 }

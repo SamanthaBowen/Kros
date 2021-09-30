@@ -65,6 +65,8 @@ namespace Kros::XrUi::Scenes
 
 			constexpr bool operator ==(Attribute rhs) const;
 			constexpr bool operator !=(Attribute rhs) const;
+
+			constexpr size_t hash_code() const;
 		private:
 			std::variant<BuiltinAttribute, const CustomAttributeDefinition*> mValue;
 	};
@@ -93,6 +95,23 @@ namespace Kros::XrUi::Scenes
 	{
 		return std::get_if<BuiltinAttribute>(&mValue);
 	}
+
+	inline constexpr size_t Attribute::hash_code() const
+	{
+		return std::hash<std::variant<BuiltinAttribute, const CustomAttributeDefinition*>>()(mValue);
+	}
+}
+
+namespace std
+{
+	template <>
+	struct hash<Kros::XrUi::Scenes::Attribute>
+	{
+		inline constexpr size_t operator ()(Kros::XrUi::Scenes::Attribute obj) const
+		{
+			return obj.hash_code();
+		}
+	};
 }
 
 #endif

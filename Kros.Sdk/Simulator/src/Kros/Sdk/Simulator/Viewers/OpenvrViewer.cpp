@@ -18,11 +18,12 @@
 #include <Kros/Utils/Geometry/Fov.hpp>
 #include <Kros/Utils/Math/Constants.hpp>
 
-#include <Kros/XrUi/Scenes/Lighting/PointLight.hpp>
 #include <Kros/XrUi/TextCaret.hpp>
 #include <Kros/XrUi/Input/SkeletonOverlays/SkeletonOverlay.hpp>
 #include <Kros/XrUi/Reference/HumanScale.hpp>
 #include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Scenes/Lighting/PointLight.hpp>
+#include <Kros/XrUi/Scenes/Renderers/Renderer.hpp>
 
 #include "Openvr/Convert.hpp"
 #include "Openvr/OpenvrTrackedEntity.hpp"
@@ -65,7 +66,7 @@ namespace
 			vr::EVREye OpenvrEye;
 			std::unique_ptr<vr::Texture_t> OpenvrTexture;
 			std::shared_ptr<Ogre::Texture> OgreTexture;
-			Ogre::RenderTarget *RenderTarget;
+			RenderTargetHandle RenderTarget;
 			std::shared_ptr<SpaceOrigin> SpaceOrigin;
 			std::unique_ptr<View> View;
 
@@ -241,16 +242,17 @@ void OpenvrViewer::InitializeOpenvr()
 	mImpl->ViewLeft.OgreTexture = InitializeTexture(mImpl->ViewLeft.OpenvrTexture.get(), width, height);
 	mImpl->ViewRight.OgreTexture = InitializeTexture(mImpl->ViewRight.OpenvrTexture.get(), width, height);
 
-	mImpl->ViewLeft.RenderTarget = mImpl->ViewLeft.OgreTexture->getBuffer()->getRenderTarget();
-	mImpl->ViewRight.RenderTarget = mImpl->ViewRight.OgreTexture->getBuffer()->getRenderTarget();
-	mImpl->ViewLeft.RenderTarget->setAutoUpdated(false);
-	mImpl->ViewRight.RenderTarget->setAutoUpdated(false);
+	const auto renderer = Renderer::GetInstance();
+
+	mImpl->ViewLeft.RenderTarget = renderer->MakeRenderTarget(DynamicImageHandle(mImpl->ViewLeft.OgreTexture));
+	mImpl->ViewRight.RenderTarget = renderer->MakeRenderTarget(DynamicImageHandle(mImpl->ViewRight.OgreTexture));
 
 	mViewDebug = AddView(nullopt, mImpl->ViewRight.View->GetSpace());
 
 	mWindow->setAutoUpdated(false);
 
-	mCompositor->SetViewRenderTarget(mViewDebug.get(), mWindow);
+	// HACK: Pretend memory managing mWindow is unnecessary.
+	mCompositor->SetViewRenderTarget(mViewDebug.get(), shared_ptr<Ogre::RenderTarget>(mWindow, [](auto ptr) {}));
 	mCompositor->SetViewRenderTarget(mImpl->ViewLeft.View.get(), mImpl->ViewLeft.RenderTarget, true);
 	mCompositor->SetViewRenderTarget(mImpl->ViewRight.View.get(), mImpl->ViewRight.RenderTarget, true);
 
@@ -306,11 +308,6 @@ void OpenvrViewer::Update()
 	if (mCompositor)
 		mCompositor->Render(Render());
 
-	// TODO: Is this necessary?
-	mImpl->ViewLeft.RenderTarget->update(true);
-	mImpl->ViewRight.RenderTarget->update(true);
-	mWindow->update(true);
-
 	mImpl->OpenvrCompositor->Submit(vr::Eye_Left, mImpl->ViewLeft.OpenvrTexture.get());
 	mImpl->OpenvrCompositor->Submit(vr::Eye_Right, mImpl->ViewRight.OpenvrTexture.get());
 
@@ -365,7 +362,7 @@ OpenvrViewer::Frequency OpenvrViewer::GetAverageFramerate()
 	// Lock Ogre
 	const auto sceneNode = GetSceneNode();
 
-	return mImpl->ViewRight.RenderTarget->getStatistics().avgFPS / si::seconds;
+	return mImpl->ViewRight.RenderTarget.GetOgre()->getStatistics().avgFPS / si::seconds;
 }
 
 void OpenvrViewer::AddDevice(uint32_t index)

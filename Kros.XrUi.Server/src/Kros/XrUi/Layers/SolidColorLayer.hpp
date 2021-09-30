@@ -19,7 +19,7 @@ namespace Kros::XrUi::Layers
 		protected:
 			virtual LayerFrame Render(const Viewer *viewer) override;
 		private:
-			std::shared_ptr<Ogre::GL3PlusTexture> mTexture;
+			Scenes::ImageHandle mTexture;
 
 			LayerViewImage Render(const View *view);
 	};

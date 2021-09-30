@@ -8,6 +8,7 @@
 #include <Kros/Aux/Media/Video/IntraframeFormat.hpp>
 #include <Kros/Aux/Media/Video/Codecs/OpencvCodec.hpp>
 #include <OgreTextureManager.h>
+#include <OgreGL3PlusTexture.h>
 
 using namespace std;
 using namespace std::chrono;
@@ -26,6 +27,7 @@ using namespace Kros::XrUi;
 using namespace Kros::XrUi::detail;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Layers;
+using namespace Kros::XrUi::Scenes;
 
 #include "../detail/OgreMediaConvert.hpp"
 
@@ -135,7 +137,7 @@ LayerViewImage RlLayer::ViewInfo::Render(const Space &viewerSpace, const Space &
 			rlLayerSpace.OffsetBy(opticalView.GetCenter()).GetRelationPose(viewerSpace).value(),
 			opticalView.GetIntrinsic().GetFov(),
 			mApproximateDepth,
-			mTextureRendered
+			ImageHandle(mTextureRendered)
 		);
 }
 

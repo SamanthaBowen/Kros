@@ -1,8 +1,7 @@
 #include "SolidColorLayer.hpp"
 
-#include <OgreTextureManager.h>
-
-#include "../detail/OgreMediaConvert.hpp"
+#include "Kros/XrUi/Scenes/Images/Image2d.hpp"
+#include "Kros/XrUi/Scenes/Renderers/Renderer.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -14,29 +13,14 @@ using namespace Kros::Aux::Media::Video;
 using namespace Kros::XrUi;
 using namespace Kros::XrUi::detail;
 using namespace Kros::XrUi::Layers;
+using namespace Kros::XrUi::Scenes;
 
 SolidColorLayer::SolidColorLayer(Colora color, PixelImageEncoding imageEncoding)
 {
-	mTexture =
-		checked_dynamic_pointer_cast<Ogre::GL3PlusTexture>
-		(
-			Ogre::TextureManager::getSingleton().createManual
-			(
-				"Texture_" + to_string(uintptr_t(this)),
-				Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
-				Ogre::TextureType::TEX_TYPE_2D,
-				1, 1,
-				1, ToOgre(imageEncoding)
-			)
-		);
+	Image2d image(imageEncoding, 1, 1);
+	image.GetPixelBuffer().at(0) = color;
 
-	Ogre::HardwarePixelBufferSharedPtr texBuf = mTexture->getBuffer();
-
-	texBuf->lock(Ogre::HardwareBuffer::HBL_DISCARD);
-	const auto &pixelBox = texBuf->getCurrentLock();
-	Ogre::PixelUtil::packColour(Ogre::ColourValue(color.Red, color.Green, color.Blue, color.Alpha), mTexture->getFormat(), pixelBox.data);
-	
-	texBuf->unlock();
+	mTexture = Renderer::GetInstance()->MakeImage(move(image));
 }
 
 SolidColorLayer::~SolidColorLayer()

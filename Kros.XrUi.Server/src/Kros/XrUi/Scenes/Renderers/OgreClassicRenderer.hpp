@@ -13,8 +13,14 @@ namespace Kros::XrUi::Scenes
 			~OgreClassicRenderer();
 
 			virtual ImageHandle MakeImage(Image image) override final;
-			virtual DynamicImageHandle MakeDynamicImage(ImageFormat format, bool writeOnly) override final;
 
+			virtual DynamicImageHandle MakeDynamicImage
+			(
+				ImageFormat format,
+				bool writeOnly, bool isAttachable
+			) override final;
+
+			virtual RenderTargetHandle MakeRenderTarget(RenderTarget renderTarget) override final;
 			virtual SamplerHandle MakeSampler() override final;
 		private:
 			struct Impl;

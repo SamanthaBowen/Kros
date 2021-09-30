@@ -6,61 +6,70 @@
 #include "ImageFormat.hpp"
 #include "../Elements/ElementBuffer.hpp"
 
+#include "Image2d.hpp"
+
 namespace Kros::XrUi::Scenes
 {
 	class Image
 	{
 		public:
 			Image(ImageFormat format);
-			Image(ElementFormat pixelFormat, boost::qvm::vec<size_t, 2> resolution);
+			Image(ElementFormat pixelFormat, ImageShape shape);
+
+			Image(Image2d&& other);
 
 			ImageFormat GetFormat() const;
-			boost::qvm::vec<size_t, 2> GetResolution() const;
-			size_t GetWidth() const;
-			size_t GetHeight() const;
 			ElementFormat GetPixelFormat() const;
+			const ImageShape& GetShape() const;
+			size_t GetMipmapCount() const;
 
 			ElementBuffer &GetPixelBuffer();
 			const ElementBuffer &GetPixelBuffer() const;
 		private:
-			size_t mWidth;
 			ElementBuffer mPixelBuffer;
+			ImageShape mShape;
+			size_t mMipmapCount;
 	};
 
 	inline Image::Image(ImageFormat format) :
-		mWidth(X(format.Resolution)),
-		mPixelBuffer(format.PixelFormat, X(format.Resolution) * Y(format.Resolution))
+		mPixelBuffer(format.PixelFormat, format.Shape.GetPixelCount()),
+		mShape(format.Shape),
+		mMipmapCount(format.MipmapCount)
+	{
+		if (mMipmapCount > 1)
+			throw std::logic_error("Internal Kros Error: Mipmaps not yet supported for CPU-side images.");
+	}
+
+	inline Image::Image(ElementFormat pixelFormat, ImageShape shape) :
+		Image(ImageFormat { pixelFormat, shape, 1 })
 	{
 	}
 
-	inline Image::Image(ElementFormat pixelFormat, boost::qvm::vec<size_t, 2> resolution) :
-		Image(ImageFormat { resolution, pixelFormat })
+	inline Image::Image(Image2d&& other) :
+		mPixelBuffer(std::move(other.GetPixelBuffer())),
+		mShape(other.GetShape()),
+		mMipmapCount(other.GetMipmapCount())
 	{
 	}
 
 	inline ImageFormat Image::GetFormat() const
 	{
-		return { GetResolution(), GetPixelFormat() };
-	}
-
-	inline boost::qvm::vec<size_t, 2> Image::GetResolution() const
-	{
-		return { mWidth, GetHeight() };
-	}
-
-	inline size_t Image::GetWidth() const
-	{
-		return mWidth;
-	}
-
-	inline size_t Image::GetHeight() const
-	{
-		return GetPixelBuffer().GetElementCount()/mWidth;
+		return { GetPixelFormat(), GetShape(), GetMipmapCount() };
 	}
 
 	inline ElementFormat Image::GetPixelFormat() const
 	{
 		return GetPixelBuffer().GetElementFormat();
+	}
+
+	inline const ImageShape& Image::GetShape() const
+	{
+		return mShape;
+	}
+
+	inline size_t Image::GetMipmapCount() const
+	{
+		return mMipmapCount;
 	}
 
 	inline ElementBuffer &Image::GetPixelBuffer()

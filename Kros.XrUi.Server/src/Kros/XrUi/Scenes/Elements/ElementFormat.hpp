@@ -5,6 +5,7 @@
 #include <vector>
 #include <boost/flyweight/flyweight.hpp>
 #include <Kros/Utils/offset_of.hpp>
+#include <Kros/Aux/Media/Video/PixelImageEncoding.hpp>
 
 #include "Attribute.hpp"
 #include "ElementFieldTraits.hpp"
@@ -20,13 +21,16 @@ namespace Kros::XrUi::Scenes
 			ElementFormat(size_t size, std::vector<ElementFormatField> fields);
 			ElementFormat(std::vector<ElementFormatField> fields);
 
+			ElementFormat(Aux::Media::Video::PixelImageEncoding encoding);
+
 			template <size_t N>
 			ElementFormat(size_t size, const std::array<ElementFormatField, N>& fields);
+
+			explicit operator Aux::Media::Video::PixelImageEncoding() const;
 
 			constexpr bool operator ==(const ElementFormat &rhs) const;
 			constexpr bool operator !=(const ElementFormat &rhs) const;
 
-			constexpr Attribute GetAttribute() const;
 			constexpr size_t GetSize() const;
 			constexpr size_t GetSizeInBits() const;
 			constexpr const std::vector<ElementFormatField> &GetFields() const;
@@ -39,7 +43,6 @@ namespace Kros::XrUi::Scenes
 	{
 		Attribute Attribute;
 		size_t OffsetInBits;
-		//std::variant<ScalarFormatInfo, boost::flyweights::flyweight<ElementFormat>> Format;
 		std::variant<ScalarFormatInfo, ElementFormat> Format;
 
 		constexpr ElementFormatField(size_t offsetInBits, struct Attribute attribute, ScalarFormat format);

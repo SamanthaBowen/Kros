@@ -10,8 +10,7 @@
 
 namespace Kros::XrUi::Scenes::detail
 {
-	template <typename T>
-	inline ElementFormat MakeKrosPixelFormat(std::initializer_list<Attribute> attributes)
+	inline ElementFormat MakeKrosPixelFormat(ScalarFormatInfo fieldFormat, std::initializer_list<Attribute> attributes)
 	{
 		std::vector<ElementFormatField> fields;
 
@@ -19,11 +18,23 @@ namespace Kros::XrUi::Scenes::detail
 
 		for (const auto& attribute : attributes)
 		{
-			fields.emplace_back(8 * next / sizeof(uint8_t), attribute, ElementFieldTraits<T>::Format);
-			next += sizeof(T);
+			fields.emplace_back(8 * next / sizeof(uint8_t), attribute, fieldFormat);
+			next += fieldFormat.GetSize();
 		}
 
 		return ElementFormat(next, std::move(fields));
+	}
+
+	template <typename T>
+	inline ElementFormat MakeKrosPixelFormat(std::initializer_list<Attribute> attributes)
+	{
+		return MakeKrosPixelFormat(ElementFieldTraits<T>::Format, attributes);
+	}
+
+	template <typename... Attributes>
+	inline ElementFormat MakeKrosPixelFormat(ScalarFormatInfo fieldFormat, Attributes... attributes)
+	{
+		return MakeKrosPixelFormat(fieldFormat, { attributes... });
 	}
 
 	template <typename T, typename... Attributes>
@@ -46,6 +57,10 @@ namespace Kros::XrUi::Scenes::detail
 				return MakeKrosPixelFormat<float>(Attribute::Red);
 			case Ogre::PixelFormat::PF_FLOAT32_GR:
 				return MakeKrosPixelFormat<float>(Attribute::Green, Attribute::Red);
+			case Ogre::PixelFormat::PF_BYTE_RGB:
+				return MakeKrosPixelFormat(ScalarFormat::NormalizedUInt8, Attribute::Red, Attribute::Green, Attribute::Blue);
+			case Ogre::PixelFormat::PF_BYTE_RGBA:
+				return MakeKrosPixelFormat(ScalarFormat::NormalizedUInt8, Attribute::Red, Attribute::Green, Attribute::Blue, Attribute::Alpha);
 		}
 
 		throw std::logic_error("Not yet fully implemented.");
@@ -61,6 +76,10 @@ namespace Kros::XrUi::Scenes::detail
 			return Ogre::PixelFormat::PF_FLOAT32_R;
 		else if (kros == ToKros(Ogre::PixelFormat::PF_FLOAT32_GR))
 			return Ogre::PixelFormat::PF_FLOAT32_GR;
+		else if (kros == ToKros(Ogre::PixelFormat::PF_BYTE_RGB))
+			return Ogre::PixelFormat::PF_BYTE_RGB;
+		else if (kros == ToKros(Ogre::PixelFormat::PF_BYTE_RGBA))
+			return Ogre::PixelFormat::PF_BYTE_RGBA;
 		else
 			throw std::logic_error("Not yet fully implemented.");
 	}

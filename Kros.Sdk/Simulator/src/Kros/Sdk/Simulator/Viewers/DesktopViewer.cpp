@@ -142,7 +142,9 @@ DesktopViewer::DesktopViewer
 	mMouse->setEventCallback(this);
 
 	mViewMono = AddView(Video::StereoChannel::Center, GetSpace());
-	mCompositor.SetViewRenderTarget(mViewMono.get(), mWindow);
+
+	// HACK: Pretend memory managing mWindow is unnecessary.
+	mCompositor.SetViewRenderTarget(mViewMono.get(), shared_ptr<Ogre::RenderTarget>(mWindow, [](auto ptr) {}));
 
 	// Lock Ogre.
 	const auto sceneNode = GetSceneNode();
@@ -180,7 +182,6 @@ void DesktopViewer::Update()
 		mSkeletonController->Update();
 
 	mCompositor.Render(Render());
-	mWindow->update(true);
 }
 
 const Skeleton *DesktopViewer::GetSkeleton() const

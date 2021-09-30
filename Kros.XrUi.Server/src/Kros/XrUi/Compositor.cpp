@@ -9,6 +9,7 @@
 #include <OgreTechnique.h>
 #include <OgreTextureManager.h>
 #include <OgreViewport.h>
+#include <OgreHardwarePixelBuffer.h>
 
 #include "XrUiSession.hpp"
 #include "detail/OgreConvert.hpp"
@@ -21,6 +22,7 @@ using namespace Kros::Utils::Math;
 using namespace Kros::XrUi;
 using namespace Kros::XrUi::detail;
 using namespace Kros::XrUi::Geometry;
+using namespace Kros::XrUi::Scenes;
 
 namespace
 {
@@ -64,19 +66,19 @@ struct Compositor::ViewCompositor
 
 	const class View *View;
 	Ogre::Camera *Camera;
-	Ogre::RenderTarget *RenderTarget;
+	RenderTargetHandle RenderTarget;
 	Ogre::Viewport *Viewport;
 	std::shared_ptr<Ogre::Material> Material;
 	std::vector<std::unique_ptr<CompositorLayer>> Layers;
 	bool MirrorsY;
 
-	ViewCompositor(const class View *view, Ogre::Camera *camera, Ogre::RenderTarget *renderTarget, bool mirrorsY) :
+	ViewCompositor(const class View *view, Ogre::Camera *camera, RenderTargetHandle renderTarget, bool mirrorsY) :
 		View(view),
 		Camera(camera),
 		Viewport(nullptr),
 		MirrorsY(mirrorsY)
 	{
-		SetRenderTarget(renderTarget);
+		SetRenderTarget(move(renderTarget));
 
 		auto &materialManager = Ogre::MaterialManager::getSingleton();
 
@@ -84,7 +86,7 @@ struct Compositor::ViewCompositor
 		Material->getTechnique(0)->removeAllPasses();
 	}
 
-	void SetRenderTarget(Ogre::RenderTarget *renderTarget);
+	void SetRenderTarget(RenderTargetHandle renderTarget);
 	void Render(Ogre::Rectangle2D *rectangle, Ogre::Camera *camera, const std::vector<LayerFrame> &layerFrames);
 };
 
@@ -121,13 +123,14 @@ struct Compositor::ViewCompositor::CompositorLayer
 	void Update(const Space &frameSpace, const LayerViewImage &image);
 };
 
-void Compositor::ViewCompositor::SetRenderTarget(Ogre::RenderTarget *renderTarget)
+void Compositor::ViewCompositor::SetRenderTarget(RenderTargetHandle renderTarget)
 {
-	if (Viewport)
-		delete Viewport;
+	// TODO: Better memory management of Viewports.
+	//if (Viewport)
+	//	delete Viewport;
 
-	RenderTarget = renderTarget;
-	Viewport = RenderTarget->addViewport(Camera);
+	RenderTarget = move(renderTarget);
+	Viewport = RenderTarget.GetOgre()->addViewport(Camera);
 	Viewport->setClearEveryFrame(true);
 	Viewport->setBackgroundColour(Ogre::ColourValue::Black);
 	Viewport->setOverlaysEnabled(false);
@@ -170,6 +173,9 @@ void Compositor::ViewCompositor::Render(Ogre::Rectangle2D *rectangle, Ogre::Came
 	}
 
 	Viewport->update();
+
+	// TODO: Is this necessary?
+	RenderTarget.GetOgre()->update();
 }
 
 namespace
@@ -369,7 +375,7 @@ namespace
 
 void Compositor::ViewCompositor::CompositorLayer::Update(const Space &frameSpace, const LayerViewImage &image)
 {
-	shared_ptr<Ogre::Texture> texture = image.GetTexture();
+	auto texture = image.GetImage().GetOgreTexture();
 	const auto imageResolution = image.GetResolution();
 
 	if (!texture)
@@ -430,12 +436,12 @@ void Compositor::ClearViews()
 	mViewCompositors.clear();
 }
 
-void Compositor::SetViewRenderTarget(const View *view, Ogre::RenderTarget *renderTarget, bool mirrorsY)
+void Compositor::SetViewRenderTarget(const View *view, RenderTargetHandle renderTarget, bool mirrorsY)
 {
 	if (mViewCompositors.count(view))
-		mViewCompositors.at(view)->SetRenderTarget(renderTarget);
+		mViewCompositors.at(view)->SetRenderTarget(move(renderTarget));
 	else
-		mViewCompositors.emplace(view, make_unique<ViewCompositor>(view, mCamera, renderTarget, mirrorsY));
+		mViewCompositors.emplace(view, make_unique<ViewCompositor>(view, mCamera, move(renderTarget), mirrorsY));
 }
 
 void Compositor::Render(const vector<LayerFrame> &layerFrames)

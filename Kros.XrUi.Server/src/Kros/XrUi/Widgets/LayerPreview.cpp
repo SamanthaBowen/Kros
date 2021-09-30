@@ -1,13 +1,8 @@
 #include "LayerPreview.hpp"
 
-#include <OgreMaterialManager.h>
-#include <OgreTechnique.h>
-#include <OgreTextureManager.h>
-
 #include "Kros/XrUi/Compositor.hpp"
 #include "Kros/XrUi/Root.hpp"
 #include "Kros/XrUi/detail/Theme.hpp"
-#include "Kros/XrUi/detail/OgreMediaConvert.hpp"
 #include "Kros/XrUi/Scenes/Renderers/Renderer.hpp"
 #include "Kros/XrUi/Scenes/Materials/SolidColorMaterial.hpp"
 
@@ -27,6 +22,15 @@ using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Scenes;
 using namespace Kros::XrUi::Widgets;
 
+namespace
+{
+	struct ViewInfo
+	{
+		DynamicImageHandle Texture;
+		RenderTargetHandle RenderTarget;
+	};
+}
+
 class LayerPreview::ViewerInfo
 {
 	public:
@@ -35,13 +39,13 @@ class LayerPreview::ViewerInfo
 		ViewerInfo(Viewer *viewer, Video::PixelImageEncoding imageEncoding);
 
 		Compositor &GetCompositor();
-		const shared_ptr<Ogre::Texture> &GetTexture(const View *view);
+		const ImageHandle& GetTexture(const View *view);
 		void UpdateViews();
 	private:
 		Viewer *mViewer;
 		Video::PixelImageEncoding mImageEncoding;
 		scoped_connection mViewAddedConnection;
-		unordered_map<const View *, shared_ptr<Ogre::Texture>> mViewTextures;
+		unordered_map<const View *, ViewInfo> mViews;
 		Compositor mCompositor;
 
 		void UpdateView(const View *view);
@@ -62,9 +66,9 @@ Compositor &LayerPreview::ViewerInfo::GetCompositor()
 	return mCompositor;
 }
 
-const shared_ptr<Ogre::Texture> &LayerPreview::ViewerInfo::GetTexture(const View *view)
+const ImageHandle& LayerPreview::ViewerInfo::GetTexture(const View *view)
 {
-	return mViewTextures.at(view);
+	return mViews.at(view).Texture;
 }
 
 void LayerPreview::ViewerInfo::UpdateViews()
@@ -75,43 +79,38 @@ void LayerPreview::ViewerInfo::UpdateViews()
 
 void LayerPreview::ViewerInfo::UpdateView(const View *view)
 {
-	auto &viewTexture = mViewTextures.at(view);
+	auto& viewTexture = mViews.at(view).Texture;
+	auto& viewRenderTarget = mViews.at(view).RenderTarget;
 
-	const auto resolution = view->GetRecommendedImageResolution();
-	const auto depth = view->GetImageArraySize();
-	const auto mipmapCount = view->GetImageMipmapCount();
+	const ImageFormat format
+	{
+		mImageEncoding,
+		ImageShape
+		{
+			ImageType::_2d,
+			XY1(view->GetRecommendedImageResolution()),
+			view->GetImageArraySize()
+		},
+		view->GetImageMipmapCount()
+	};
 
 	if 
 	(
 		!viewTexture or
-		viewTexture->getWidth() != X(resolution) or
-		viewTexture->getHeight() != Y(resolution) or
-		viewTexture->getDepth() != depth or
-		viewTexture->getNumMipmaps() != mipmapCount
+		viewTexture.GetFormat() != format
 	)
 	{
-		viewTexture = nullptr;
+		viewRenderTarget = nullptr;
+		viewTexture = Renderer::GetInstance()->MakeDynamicImage(format, true, true);
+		viewRenderTarget = Renderer::GetInstance()->MakeRenderTarget(viewTexture);
 
-		// TODO: Come up with a unified and less ridiculous way to generate unique Ogre names.
-		viewTexture =
-			Ogre::TextureManager::getSingleton()
-				.createManual
-				(
-					"Texture_" + to_string(uintptr_t(this)) + "_" + to_string(uintptr_t(view)),
-					Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
-					Ogre::TEX_TYPE_2D,
-					X(resolution), Y(resolution), depth, mipmapCount,
-					ToOgre(mImageEncoding),
-					Ogre::TU_RENDERTARGET
-				);
-
-		mCompositor.SetViewRenderTarget(view, viewTexture->getBuffer()->getRenderTarget());
+		mCompositor.SetViewRenderTarget(view, viewRenderTarget);
 	}
 }
 
 void LayerPreview::ViewerInfo::HandleViewAdded(const View *view)
 {
-	mViewTextures.emplace(view, nullptr);
+	mViews.emplace(piecewise_construct, make_tuple(view), make_tuple());
 	UpdateView(view);
 }
 

@@ -101,7 +101,7 @@ ImageHandle OgreClassicRenderer::MakeImage(Image image)
 			ResourceGroupName,
 			ogreImage,
 			ToOgre(shape.Type),
-			0 // TODO: from ImageFormat
+			format.MipmapCount - 1
 			// TODO: gamma, preferredFormat, hwGammaCorrection
 		);
 
@@ -126,20 +126,16 @@ DynamicImageHandle OgreClassicRenderer::MakeDynamicImage(ImageFormat format, boo
 			ResourceGroupName,
 			ToOgre(shape.Type),
 			shape.GetWidth(), shape.GetHeight(), shape.GetDepth(),
-			0, // TODO: from ImageFormat
+			format.MipmapCount - 1,
 			ToOgre(format.PixelFormat),
 			textureUsage
 		);
-
-	cout << "ogrePtr->getNumMipmaps() == " << ogrePtr->getNumMipmaps() << endl;
 
 	return DynamicImageHandle(Manage(move(ogrePtr)));
 }
 
 RenderTargetHandle OgreClassicRenderer::MakeRenderTarget(RenderTarget renderTarget)
 {
-	auto& attachments = renderTarget.Attachments;
-
 	auto ogrePtr =
 		Ogre::Root::getSingleton().getRenderSystem()->createMultiRenderTarget
 		(
@@ -148,8 +144,10 @@ RenderTargetHandle OgreClassicRenderer::MakeRenderTarget(RenderTarget renderTarg
 
 	ogrePtr->setAutoUpdated(false);
 
-	for (size_t i = 0; i < attachments.size(); ++i)
-		ogrePtr->bindSurface(i, move(attachments.at(i)).GetOgreTexture()->getBuffer()->getRenderTarget());
+	ogrePtr->bindSurface(0, move(renderTarget.ColorAttachment).GetOgre()->getBuffer()->getRenderTarget());
+
+	//for (size_t i = 0; i < attachments.size(); ++i)
+	//	ogrePtr->bindSurface(i, move(attachments.at(i)).GetOgre()->getBuffer()->getRenderTarget());
 
 	return Manage(move(ogrePtr));
 }

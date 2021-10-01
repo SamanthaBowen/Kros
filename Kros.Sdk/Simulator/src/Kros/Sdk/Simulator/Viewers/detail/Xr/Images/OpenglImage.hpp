@@ -1,5 +1,5 @@
-#ifndef Xr_OpenglImage_hpp
-#define Xr_OpenglImage_hpp
+#ifndef Xr_Images_OpenglImage_hpp
+#define Xr_Images_OpenglImage_hpp
 
 #include <openxr/openxr.h>
 

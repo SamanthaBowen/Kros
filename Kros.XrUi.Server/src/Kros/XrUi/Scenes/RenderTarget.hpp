@@ -9,7 +9,7 @@ namespace Kros::XrUi::Scenes
 {
 	struct RenderTarget
 	{
-		std::vector<DynamicImageHandle> Attachments;
+		DynamicImageHandle ColorAttachment;
 	};
 }
 

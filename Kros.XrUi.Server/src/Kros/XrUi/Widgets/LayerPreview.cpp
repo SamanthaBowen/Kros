@@ -94,11 +94,7 @@ void LayerPreview::ViewerInfo::UpdateView(const View *view)
 		view->GetImageMipmapCount()
 	};
 
-	if 
-	(
-		!viewTexture or
-		viewTexture.GetFormat() != format
-	)
+	if (!viewTexture or (viewTexture.GetFormat() != format))
 	{
 		viewRenderTarget = nullptr;
 		viewTexture = Renderer::GetInstance()->MakeDynamicImage(format, true, true);

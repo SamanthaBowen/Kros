@@ -14,7 +14,7 @@ namespace Kros::XrUi::Scenes
 		ImageShape Shape;
 		size_t MipmapCount;
 
-		ImageFormat(ElementFormat pixelFormat, ImageShape shape, size_t mipmapCount);
+		ImageFormat(ElementFormat pixelFormat, ImageShape shape, size_t mipmapCount = 1);
 
 		ImageFormat(const Image2dFormat& other);
 

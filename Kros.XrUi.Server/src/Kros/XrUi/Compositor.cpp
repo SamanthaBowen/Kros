@@ -375,7 +375,7 @@ namespace
 
 void Compositor::ViewCompositor::CompositorLayer::Update(const Space &frameSpace, const LayerViewImage &image)
 {
-	auto texture = image.GetImage().GetOgreTexture();
+	auto texture = image.GetImage().GetOgre();
 	const auto imageResolution = image.GetResolution();
 
 	if (!texture)

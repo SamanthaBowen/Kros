@@ -41,7 +41,7 @@ namespace Kros::XrUi::Scenes
 	}
 
 	inline Image::Image(ElementFormat pixelFormat, ImageShape shape) :
-		Image(ImageFormat { pixelFormat, shape, 1 })
+		Image(ImageFormat { pixelFormat, shape })
 	{
 	}
 

@@ -40,7 +40,7 @@
 #include "detail/OgreConvert.hpp"
 #include "detail/Xr/ApiLayer.hpp"
 #include "detail/Xr/Instance.hpp"
-#include "detail/Xr/OpenglImage.hpp"
+#include "detail/Xr/Images/OpenglImage.hpp"
 #include "detail/Xr/CompositionLayers/ProjectionCompositionLayer.hpp"
 #include "detail/Xr/Events/EventsLostEvent.hpp"
 #include "detail/Xr/Events/SessionStateChangedEvent.hpp"

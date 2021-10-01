@@ -29,8 +29,8 @@ namespace Kros::XrUi::Scenes
 
 			ImageFormat GetFormat() const;
 
-			std::shared_ptr<Ogre::Texture> GetOgreTexture() const &;
-			std::shared_ptr<Ogre::Texture> GetOgreTexture() &&;
+			std::shared_ptr<Ogre::Texture> GetOgre() const &;
+			std::shared_ptr<Ogre::Texture> GetOgre() &&;
 		protected:
 			void assign(std::nullptr_t rhs);
 		private:

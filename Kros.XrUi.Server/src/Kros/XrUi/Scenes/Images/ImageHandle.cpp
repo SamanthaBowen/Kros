@@ -79,12 +79,12 @@ ImageFormat ImageHandle::GetFormat() const
 		};
 }
 
-shared_ptr<Ogre::Texture> ImageHandle::GetOgreTexture() const &
+shared_ptr<Ogre::Texture> ImageHandle::GetOgre() const &
 {
 	return mOgre;
 }
 
-shared_ptr<Ogre::Texture> ImageHandle::GetOgreTexture() &&
+shared_ptr<Ogre::Texture> ImageHandle::GetOgre() &&
 {
 	return std::move(mOgre);
 }

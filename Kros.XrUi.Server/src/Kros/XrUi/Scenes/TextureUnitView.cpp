@@ -39,7 +39,7 @@ Ogre::TextureUnitState* TextureUnitView::AddOgre(std::shared_ptr<Ogre::Material>
 
 void TextureUnitView::UpdateOgre(Ogre::TextureUnitState* ogre)
 {
-	ogre->setTexture(mState.TextureUnit.Texture.GetOgreTexture());
+	ogre->setTexture(mState.TextureUnit.Texture.GetOgre());
 	ogre->setSampler(mState.TextureUnit.Sampler.GetOgre());
 	ogre->setTextureTransform(ToOgre(mState.Transform.GetCoordinateTransform()));
 }

@@ -8,13 +8,16 @@
 #include <OgreHardwarePixelBuffer.h>
 #include <OgreRenderTexture.h>
 #include <OgreSceneManager.h>
+#include <OgreTexture.h>
 #include <OgreTextureManager.h>
 #include <OgreViewport.h>
-#include <OgreGL3PlusTexture.h>
+
+#include "Kros/XrUi/Scenes/Images/ImageHandle.hpp"
+#include "Kros/XrUi/Scenes/Renderers/Renderer.hpp"
+#include "Kros/XrUi/Widgets/LayerPreview.hpp"
 
 #include "../detail/OgreConvert.hpp"
 #include "../detail/OgreMediaConvert.hpp"
-#include "Kros/XrUi/Widgets/LayerPreview.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -34,7 +37,7 @@ namespace
 		Ogre::Camera *Camera;
 		Video::PixelImageEncoding ImageEncoding;
 		vec<size_t, 2> TextureResolution;
-		shared_ptr<Ogre::GL3PlusTexture> Texture;
+		DynamicImageHandle Texture;
 		Ogre::RenderTarget *RenderTarget;
 		Ogre::Viewport *Viewport;
 
@@ -58,30 +61,23 @@ namespace
 			const auto depth = View->GetImageArraySize();
 			const auto mipmapCount = View->GetImageMipmapCount();
 
-			if (!Texture or Texture->getWidth() < X(TextureResolution) or Texture->getHeight() < Y(TextureResolution))
+			const ImageFormat format
 			{
-				// HACK: This should also be done in ~ViewImageInfo.
-				if (Texture)
-					Ogre::TextureManager::getSingleton().remove(Texture);
+				ImageEncoding,
+				ImageShape
+				{
+					ImageType::_2d,
+					XY1(View->GetRecommendedImageResolution()),
+					View->GetImageArraySize()
+				},
+				View->GetImageMipmapCount()
+			};
 
-				Texture = nullptr;
+			if (!Texture or (Texture.GetFormat() != format))
+			{
+				Texture = Renderer::GetInstance()->MakeDynamicImage(format, true, true);
 
-				Texture =
-					checked_dynamic_pointer_cast<Ogre::GL3PlusTexture>
-					(
-						Ogre::TextureManager::getSingleton()
-							.createManual
-							(
-								"Texture_" + to_string(uintptr_t(this)) + "_" + to_string(0),
-								Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
-								Ogre::TEX_TYPE_2D,
-								X(TextureResolution), Y(TextureResolution), depth, mipmapCount,
-								ToOgre(ImageEncoding),
-								Ogre::TU_RENDERTARGET
-							)
-					);
-
-				RenderTarget = Texture->getBuffer()->getRenderTarget();
+				RenderTarget = Texture.GetOgre()->getBuffer()->getRenderTarget();
 				RenderTarget->setAutoUpdated(false);
 				RenderTarget->removeAllViewports();
 
@@ -174,9 +170,7 @@ struct UiLayer::ViewInfo
 		else
 			viewport->clear();
 
-		auto texture = managed_unique_ptr<Ogre::GL3PlusTexture>(move(imageInfoPtr), imageInfo.Texture.get());
-
-		return LayerViewImage(fov, Resolution, ImageHandle(shared_ptr<Ogre::GL3PlusTexture>(move(texture))));
+		return LayerViewImage(fov, Resolution, imageInfo.Texture);
 	}
 };
 

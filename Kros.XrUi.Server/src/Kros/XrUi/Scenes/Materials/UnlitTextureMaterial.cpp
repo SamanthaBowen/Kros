@@ -47,9 +47,10 @@ namespace
 			const auto &key = keyMat.first;
 
 			if (gTextureUnitViewsWeak.at(key.TextureUnitView).expired())
+			{
 				expiredKeys.push_back(key);
-
-			gTextureUnitViewsWeak.erase(key.TextureUnitView);
+				gTextureUnitViewsWeak.erase(key.TextureUnitView);
+			}
 		}
 
 		for (const auto key : expiredKeys)
@@ -87,6 +88,7 @@ namespace
 		p0->setVertexProgram("Textured_v");
 		p0->setFragmentProgram("Textured_f");
 
+		gTextureUnitViewsWeak.emplace(key.TextureUnitView, material.GetTextureUnitView());
 		gMaterials.emplace(move(key), mat);
 		return mat;
 	}

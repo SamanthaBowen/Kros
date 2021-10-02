@@ -10,7 +10,6 @@
 #include "detail/SourceTextIterator.hpp"
 #include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/Reference/Metric.hpp"
-#include "Kros/XrUi/Sources/ThemeDefaultSource.hpp"
 
 using namespace std;
 

@@ -3,7 +3,6 @@
 #include "Container.hpp"
 
 #include "Kros/XrUi/Sources/StorageSource.hpp"
-#include "Kros/XrUi/Sources/ThemeDefaultSource.hpp"
 
 using namespace std;
 using namespace std::placeholders;

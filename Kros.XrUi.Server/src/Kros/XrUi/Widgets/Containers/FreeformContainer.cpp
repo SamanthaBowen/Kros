@@ -3,7 +3,6 @@
 #include <boost/algorithm/clamp.hpp>
 
 #include "Kros/XrUi/Reference/Metric.hpp"
-#include "Kros/XrUi/Sources/ThemeDefaultSource.hpp"
 
 using namespace std;
 

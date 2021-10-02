@@ -1,7 +1,5 @@
 #include "CheckBoxButton.hpp"
 
-#include "Kros/XrUi/Sources/ThemeDefaultSource.hpp"
-
 using namespace std;
 using namespace boost::qvm;
 

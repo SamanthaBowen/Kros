@@ -475,9 +475,6 @@ namespace Kros::XrUi
 			//! \param handler A function object with the signiture `void ()`.
 			template <typename Handler>
 			boost::signals2::connection AddThemeChangedHandler(Handler &&handler) { return mThemeChanged.connect(handler); }
-
-			template <typename Func>
-			void RemoveThemeChangedHandler(Func &&func) { mThemeChanged.disconnect(func); }
 		private:
 			Root *mRoot;
 			Entity *mParent;

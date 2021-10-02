@@ -55,11 +55,6 @@ namespace Kros::XrUi
 	{
 		class ClipNode;
 		class Theme;
-
-		namespace Parts
-		{
-			class WireCube;
-		}
 	}
 	
 	namespace Gestures
@@ -319,21 +314,12 @@ namespace Kros::XrUi
 			virtual std::shared_ptr<Styling::Stylesheet> GetSpecifiedStylesheet() const;
 
 			//! \brief Get the local bounding box within which Gestures must intersect in order to propogate within this Entity.
-			Geometry::Box GetGestureBoundingBox() const;
-
-			//! \param handler A function object with the signiture `void (const Geometry::Box &, const Geometry::Box &)`.
-			template <typename Handler>
-			boost::signals2::connection AddGestureBoundingBoxChangedHandler(Handler &&handler) { return mBoundingBoxGestureChanged.connect(handler); }
-			template <typename Handler>
-			void RemoveGestureBoundingBoxChangedHandler(Handler &&handler) { mBoundingBoxGestureChanged.disconnect(handler); }
+			virtual Geometry::Box GetGestureBoundingBox() const;
 
 			bool GetPointingTargetable() const;	//!< Get if this can be targeted by a Pointing gesture.
 			bool GetTouchTargetable() const;	//!< Get if this can be targeted by a Touch gesture.
 			bool GetGrabTargetable() const;		//!< Get if this can be targeted by a Grab gesture.
 			bool GetPushTargetable() const;		//!< Get if this can be targeted by a Push gesture.
-			
-			//! \brief Set the visibility of a wireframe indicating the Gesture Bounding Box for the purpose of debugging.
-			void SetIsDebugGestureBoxVisible(bool isDebugGestureBoxVisible);
 		protected:
 			/*!
 				\brief Add a child Entity to this entity, such that this becomes that Entity's parent.
@@ -465,11 +451,6 @@ namespace Kros::XrUi
 			//! \brief Called when the parent has changed.
 			virtual void HandleParentChanged(Entity *oldParent, Entity *newParent) {}
 
-			//! \brief Set the local bounding box within which Gestures must intersect in order to propogate within this Entity.
-			void SetGestureBoundingBox(const Geometry::Box &box);
-
-			void SetGestureBoundingBox(const Pose &pose, const boost::qvm::vec<Geometry::Length, 3> &size);
-
 			//! \brief Get if this can be targeted by a Pointing gesture.
 			virtual bool GetPointingTargetableImpl() const { return false; }
 
@@ -518,7 +499,6 @@ namespace Kros::XrUi
 			boost::signals2::signal<void (bool, bool)> mIsPresentedEffectiveChanged;
 
 			boost::signals2::signal<void (bool, bool)> mIsClippedChanged;
-			boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mBoundingBoxGestureChanged;
 			boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mBoundingBoxClipChanged;
 
 			/*
@@ -536,7 +516,6 @@ namespace Kros::XrUi
 			bool mIsPresentedSpecified;
 			bool mIsPresentedEffective;
 			bool mIsClipped;
-			Geometry::Box mBoundingBoxGesture;
 			Geometry::Box mBoundingBoxClip;
 			detail::ClipNode *mClipNode;
 			boost::signals2::scoped_connection mClipAbsolutePoseChangedConnection;
@@ -544,8 +523,6 @@ namespace Kros::XrUi
 			boost::signals2::signal<void ()> mThemeChanged;
 
 			Ogre::SceneNode *mSceneNode;
-
-			std::unique_ptr<XrUi::detail::Parts::WireCube> mDebugGestureBox;
 
 			void AddProtrudingChild(Entity *child);
 			void AddChildImpl(Entity *child);
@@ -728,11 +705,6 @@ namespace Kros::XrUi
 	inline boost::signals2::connection Entity::AddChildRemovedHandler(Handler &&handler)
 	{
 		return mChildRemoved.connect(std::forward<Handler>(handler));
-	}
-
-	inline void Entity::SetGestureBoundingBox(const Pose &pose, const boost::qvm::vec<Geometry::Length, 3> &size)
-	{
-		SetGestureBoundingBox(Geometry::Box(pose, size));
 	}
 }
 

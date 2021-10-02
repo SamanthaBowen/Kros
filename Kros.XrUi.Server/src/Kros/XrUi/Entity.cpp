@@ -18,8 +18,6 @@
 #include "detail/ClipNode.hpp"
 #include "detail/OgreConvert.hpp"
 #include "detail/Theme.hpp"
-#include "detail/Parts/WireCube.hpp"
-#include "Scenes/Materials/SolidColorMaterial.hpp"
 #include "Gestures/Gesture.hpp"
 
 using namespace std;
@@ -30,14 +28,11 @@ using namespace boost::signals2;
 
 using namespace Kros::Utils;
 using namespace Kros::Utils::Text;
-using namespace Kros::Aux::Graphics::Colors;
 
 using namespace Kros::XrUi;
 using namespace Kros::XrUi::detail;
-using namespace Kros::XrUi::detail::Parts;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Gestures;
-using namespace Kros::XrUi::Scenes;
 using namespace Kros::XrUi::Styling;
 
 Entity::Entity() :
@@ -63,11 +58,6 @@ Entity::Entity(utf8 &&name) :
 	mIsPresentedSpecified(true),
 	mIsPresentedEffective(false),
 	mIsClipped(false),
-	mBoundingBoxGesture
-	(
-		Pose(),
-		infLength, infLength, infLength
-	),
 	mBoundingBoxClip
 	(
 		Pose(),
@@ -786,20 +776,12 @@ void Entity::SetIsClipped(bool isClipped)
 
 Box Entity::GetGestureBoundingBox() const
 {
-	return mBoundingBoxGesture;
-}
-
-void Entity::SetGestureBoundingBox(const Box &box)
-{
-	Box oldBox = exchange(mBoundingBoxGesture, box);
-
-	if (mDebugGestureBox)
-	{
-		mDebugGestureBox->SetPose(mBoundingBoxGesture.Pose);
-		mDebugGestureBox->SetSize(mBoundingBoxGesture.Size);
-	}
-
-	mBoundingBoxGestureChanged(oldBox, mBoundingBoxGesture);
+	return
+		Box
+		(
+			Pose(),
+			infLength, infLength, infLength
+		);
 }
 
 Box Entity::GetClipBoundingBox() const
@@ -835,32 +817,6 @@ bool Entity::GetGrabTargetable() const
 bool Entity::GetPushTargetable() const
 {
 	return GetPushTargetableImpl();
-}
-
-void Entity::SetIsDebugGestureBoxVisible(bool isDebugGestureBoxVisible)
-{
-	if (isDebugGestureBoxVisible)
-	{
-		if (!mDebugGestureBox)
-		{
-			mDebugGestureBox = make_unique<WireCube>();
-			mDebugGestureBox->SetPose(mBoundingBoxGesture.Pose);
-			mDebugGestureBox->SetSize(mBoundingBoxGesture.Size);
-			
-			// TODO: Style debug-gesturebox-material?
-			mDebugGestureBox->SetMaterial(SolidColorMaterial(Color(1.0, 0.0, 0.0)));
-
-			AddChildUnowned(mDebugGestureBox);
-		}
-	}
-	else
-	{
-		if (mDebugGestureBox)
-		{
-			RemoveChild(mDebugGestureBox);
-			mDebugGestureBox = nullptr;
-		}
-	}
 }
 
 void Entity::OnTargetedByGesture(shared_ptr<Gesture> gesture)

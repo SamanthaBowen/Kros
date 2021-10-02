@@ -2,15 +2,27 @@
 
 #include <boost/dynamic_bitset.hpp>
 
+#include "detail/Parts/WireCube.hpp"
 #include "Gestures/Pointing.hpp"
+#include "Scenes/Materials/SolidColorMaterial.hpp"
 
 using namespace std;
 using boost::dynamic_bitset;
 using namespace Kros::Utils;
 using namespace Kros::Utils::Text;
+using namespace Kros::Aux::Graphics::Colors;
+
 using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail::Parts;
+using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Gestures;
+using namespace Kros::XrUi::Scenes;
 using namespace Kros::XrUi::Styling;
+
+namespace
+{
+	constexpr auto infLength = Length::from_value(numeric_limits<double>::infinity());
+}
 
 UiElement::UiElement() :
 	UiElement("Unnamed UI Element")
@@ -24,10 +36,63 @@ UiElement::UiElement(const utf8 &name) :
 
 UiElement::UiElement(utf8 &&name) :
 	StylableEntity(move(name)),
+	mBoundingBoxGesture
+	(
+		Pose(),
+		infLength, infLength, infLength
+	),
 	mPointingCount(0),
 	mTouchCount(0),
 	mGrabCount(0)
 {
+}
+
+UiElement::~UiElement()
+{
+}
+
+Box UiElement::GetGestureBoundingBox() const
+{
+	return mBoundingBoxGesture;
+}
+
+void UiElement::SetGestureBoundingBox(const Box &box)
+{
+	Box oldBox = exchange(mBoundingBoxGesture, box);
+
+	if (mDebugGestureBox)
+	{
+		mDebugGestureBox->SetPose(mBoundingBoxGesture.Pose);
+		mDebugGestureBox->SetSize(mBoundingBoxGesture.Size);
+	}
+
+	//mBoundingBoxGestureChanged(oldBox, mBoundingBoxGesture);
+}
+
+void UiElement::SetIsDebugGestureBoxVisible(bool isDebugGestureBoxVisible)
+{
+	if (isDebugGestureBoxVisible)
+	{
+		if (!mDebugGestureBox)
+		{
+			mDebugGestureBox = make_unique<WireCube>();
+			mDebugGestureBox->SetPose(mBoundingBoxGesture.Pose);
+			mDebugGestureBox->SetSize(mBoundingBoxGesture.Size);
+			
+			// TODO: Style debug-gesturebox-material?
+			mDebugGestureBox->SetMaterial(SolidColorMaterial(Color(1.0, 0.0, 0.0)));
+
+			AddChildUnowned(mDebugGestureBox);
+		}
+	}
+	else
+	{
+		if (mDebugGestureBox)
+		{
+			RemoveChild(mDebugGestureBox);
+			mDebugGestureBox = nullptr;
+		}
+	}
 }
 
 bool UiElement::GetIsBeingPointedAt() const

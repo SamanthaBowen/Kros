@@ -39,7 +39,7 @@ namespace Kros::XrUi
 				const boost::qvm::vec<Geometry::Length, 3> &newSize
 			) {}
 		private:
-			using Entity::SetGestureBoundingBox;
+			using UiElement::SetGestureBoundingBox;
 
 			boost::qvm::vec<Geometry::Length, 3> mSize;
 			std::unique_ptr<XrUi::detail::Parts::WireCube> mDebugSizeBox;

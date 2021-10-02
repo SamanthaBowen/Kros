@@ -41,7 +41,7 @@ void SimpleUiElement::SetSize(vec<Length, 3> size)
 {
 	const auto oldSize = exchange(mSize, size);
 
-	Entity::SetGestureBoundingBox(Box(Pose(), mSize));
+	UiElement::SetGestureBoundingBox(Box(Pose(), mSize));
 
 	if (mDebugSizeBox)
 		mDebugSizeBox->SetSize(mSize);
@@ -60,7 +60,7 @@ void SimpleUiElement::SetGestureBoundingBox(const Box &gestureBoundingBox)
 	if (!Box(Pose(), mSize).Contains(gestureBoundingBox))
 		throw invalid_argument("Custom Gesture Bounding Box must not exceed Widget size box.");
 	
-	Entity::SetGestureBoundingBox(gestureBoundingBox);
+	UiElement::SetGestureBoundingBox(gestureBoundingBox);
 }
 
 void SimpleUiElement::SetDebugSizeBoxIsVisible(bool isVisible)

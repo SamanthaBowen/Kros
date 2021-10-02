@@ -227,7 +227,7 @@ namespace Kros::XrUi
 
 				Compartment mCompartment;
 
-				using Entity::SetGestureBoundingBox;
+				using UiElement::SetGestureBoundingBox;
 
 				void SetArrangementBoxInternal(const Geometry::Box &box);
 				void SetArrangementBoxInternal(const Pose &pose, const boost::qvm::vec<Geometry::Length, 3> &size);

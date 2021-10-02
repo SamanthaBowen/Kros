@@ -5,6 +5,14 @@
 
 namespace Kros::XrUi
 {
+	namespace detail
+	{
+		namespace Parts
+		{
+			class WireCube;
+		}
+	}
+
 	namespace Gestures
 	{
 		class Touch;
@@ -22,7 +30,7 @@ namespace Kros::XrUi
 			UiElement(const Utils::Text::utf8 &name);
 			UiElement(Utils::Text::utf8 &&name);
 
-			virtual ~UiElement() = default;
+			virtual ~UiElement();
 
 			//! \param handler A function object with signiture `void (std::shared_ptr<Gestures::Gesture>)`.
 			template <typename Func>
@@ -32,9 +40,18 @@ namespace Kros::XrUi
 			template <typename Func>
 			boost::signals2::connection AddUntargetedByGestureHandler(Func &&handler) { return mUntargetedByGesture.connect(handler); }
 
+			//! \brief Set the visibility of a wireframe indicating the Gesture Bounding Box for the purpose of debugging.
+			void SetIsDebugGestureBoxVisible(bool isDebugGestureBoxVisible);
+
+			virtual Geometry::Box GetGestureBoundingBox() const override final;
 			virtual bool GetHasStylePseudoTag(Styling::StylePseudoTag tag) const override final;
 			virtual std::pair<const Styling::StylePseudoTag *, const Styling::StylePseudoTag *> GetStylePseudoTags() const override final;
 		protected:
+			//! \brief Set the local bounding box within which Gestures must intersect in order to propogate within this Entity.
+			void SetGestureBoundingBox(const Geometry::Box &box);
+
+			void SetGestureBoundingBox(const Pose &pose, const boost::qvm::vec<Geometry::Length, 3> &size);
+
 			bool GetIsBeingPointedAt() const;
 			bool GetIsBeingTouched() const;
 			bool GetIsBeingGrabbed() const;
@@ -53,6 +70,9 @@ namespace Kros::XrUi
 			template <typename... Tags>
 			Styling::StylePseudoTagSwitch<sizeof...(Tags)> CreateStylePseudoTagSwitch(Tags &&... tags);
 		private:
+			Geometry::Box mBoundingBoxGesture;
+			std::unique_ptr<XrUi::detail::Parts::WireCube> mDebugGestureBox;
+
 			std::unordered_set<std::shared_ptr<const Gestures::Gesture>> mTargetingGestures;
 			int mPointingCount;
 			int mTouchCount;
@@ -79,6 +99,11 @@ namespace Kros::XrUi
 			
 			void SetHasStylePseudoTags(Utils::array_view<const Styling::StylePseudoTag> tags, unsigned long flags);
 	};
+
+	inline void UiElement::SetGestureBoundingBox(const Pose &pose, const boost::qvm::vec<Geometry::Length, 3> &size)
+	{
+		SetGestureBoundingBox(Geometry::Box(pose, size));
+	}
 
 	template <typename... Tags>
 	inline Styling::StylePseudoTagSwitch<sizeof...(Tags)> UiElement::CreateStylePseudoTagSwitch(Tags &&... tags)

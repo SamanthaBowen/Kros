@@ -58,7 +58,7 @@ Widget::Widget(utf8 &&name) :
 {
 	AddProtrudingChild(&mCompartment);
 
-	Entity::SetGestureBoundingBox(Box(Pose(), mSize));
+	UiElement::SetGestureBoundingBox(Box(Pose(), mSize));
 
 	mIsPresentedEffectiveChangedConnection =
 		AddEffectiveIsPresentedChangedHandler
@@ -193,7 +193,7 @@ void Widget::OnSizeChanged(vec<Length, 3> oldSize, vec<Length, 3> newSize)
 {
 	if (oldSize != newSize)
 	{
-		Entity::SetGestureBoundingBox(Box(Pose(), mSize));
+		UiElement::SetGestureBoundingBox(Box(Pose(), mSize));
 
 		if (mDebugSizeBox)
 			mDebugSizeBox->SetSize(mSize);
@@ -471,7 +471,7 @@ void Widget::SetGestureBoundingBox(const Box &gestureBoundingBox)
 	if (!Box(Pose(), mSize).Contains(gestureBoundingBox))
 		throw invalid_argument("Custom Gesture Bounding Box must not exceed Widget size box.");
 	
-	Entity::SetGestureBoundingBox(gestureBoundingBox);
+	UiElement::SetGestureBoundingBox(gestureBoundingBox);
 }
 
 shared_ptr<Stylesheet> Widget::GetSpecifiedStylesheet() const

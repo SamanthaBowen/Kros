@@ -9,6 +9,7 @@ using namespace Kros::XrUi;
 using namespace Kros::XrUi::Geometry;
 
 SpatialAnchor::SpatialAnchor(Space position, Space pitch, Space yaw, Space roll) :
+	Entity("Spatial Anchor"),
 	mInnerEntity(nullptr),
 	mPositionAnchor(move(position)),
 	mPitchAnchor(move(pitch)),

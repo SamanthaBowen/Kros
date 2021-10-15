@@ -4,7 +4,7 @@
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 #include "ImageFormat.hpp"
-#include "../Elements/ElementBuffer.hpp"
+#include "../Elements/StructBuffer.hpp"
 
 #include "Image2d.hpp"
 
@@ -14,19 +14,19 @@ namespace Kros::XrUi::Scenes
 	{
 		public:
 			Image(ImageFormat format);
-			Image(ElementFormat pixelFormat, ImageShape shape);
+			Image(StructFormat pixelFormat, ImageShape shape);
 
 			Image(Image2d&& other);
 
 			ImageFormat GetFormat() const;
-			ElementFormat GetPixelFormat() const;
+			StructFormat GetPixelFormat() const;
 			const ImageShape& GetShape() const;
 			size_t GetMipmapCount() const;
 
-			ElementBuffer &GetPixelBuffer();
-			const ElementBuffer &GetPixelBuffer() const;
+			StructBuffer &GetPixelBuffer();
+			const StructBuffer &GetPixelBuffer() const;
 		private:
-			ElementBuffer mPixelBuffer;
+			StructBuffer mPixelBuffer;
 			ImageShape mShape;
 			size_t mMipmapCount;
 	};
@@ -40,7 +40,7 @@ namespace Kros::XrUi::Scenes
 			throw std::logic_error("Internal Kros Error: Mipmaps not yet supported for CPU-side images.");
 	}
 
-	inline Image::Image(ElementFormat pixelFormat, ImageShape shape) :
+	inline Image::Image(StructFormat pixelFormat, ImageShape shape) :
 		Image(ImageFormat { pixelFormat, shape })
 	{
 	}
@@ -57,7 +57,7 @@ namespace Kros::XrUi::Scenes
 		return { GetPixelFormat(), GetShape(), GetMipmapCount() };
 	}
 
-	inline ElementFormat Image::GetPixelFormat() const
+	inline StructFormat Image::GetPixelFormat() const
 	{
 		return GetPixelBuffer().GetElementFormat();
 	}
@@ -72,12 +72,12 @@ namespace Kros::XrUi::Scenes
 		return mMipmapCount;
 	}
 
-	inline ElementBuffer &Image::GetPixelBuffer()
+	inline StructBuffer &Image::GetPixelBuffer()
 	{
 		return mPixelBuffer;
 	}
 
-	inline const ElementBuffer &Image::GetPixelBuffer() const
+	inline const StructBuffer &Image::GetPixelBuffer() const
 	{
 		return mPixelBuffer;
 	}

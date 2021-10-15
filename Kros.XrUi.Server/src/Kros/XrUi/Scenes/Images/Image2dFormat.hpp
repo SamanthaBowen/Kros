@@ -11,11 +11,11 @@ namespace Kros::XrUi::Scenes
 {
 	struct Image2dFormat
 	{
-		ElementFormat PixelFormat;
+		StructFormat PixelFormat;
 		boost::qvm::vec<size_t, 2> Resolution;
 		size_t MipmapCount;
 
-		Image2dFormat(ElementFormat pixelFormat, boost::qvm::vec<size_t, 2> resolution, size_t mipmapCount = 1);
+		Image2dFormat(StructFormat pixelFormat, boost::qvm::vec<size_t, 2> resolution, size_t mipmapCount = 1);
 
 		bool operator ==(Image2dFormat rhs) const;
 		bool operator !=(Image2dFormat rhs) const;
@@ -23,7 +23,7 @@ namespace Kros::XrUi::Scenes
 		ImageShape GetShape() const;
 	};
 
-	inline Image2dFormat::Image2dFormat(ElementFormat pixelFormat, boost::qvm::vec<size_t, 2> resolution, size_t mipmapCount) :
+	inline Image2dFormat::Image2dFormat(StructFormat pixelFormat, boost::qvm::vec<size_t, 2> resolution, size_t mipmapCount) :
 		PixelFormat(pixelFormat),
 		Resolution(resolution),
 		MipmapCount(mipmapCount)

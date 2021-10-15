@@ -1,17 +1,18 @@
-#ifndef Kros_XrUi_Scenes_MeshInstance_hpp
-#define Kros_XrUi_Scenes_MeshInstance_hpp
+#ifndef Kros_XrUi_Scenes_Meshes_MeshInstance_hpp
+#define Kros_XrUi_Scenes_Meshes_MeshInstance_hpp
 
 #include <boost/qvm/vec.hpp>
 
 #include "Kros/XrUi/MovableEntity.hpp"
 #include "Kros/XrUi/Geometry/Quantities.hpp"
 
+#include "MeshHandle.hpp"
+
 namespace Ogre
 {
 	class Entity;
 	class SubEntity;
 	class Material;
-	class Mesh;
 	class SceneNode;
 }
 
@@ -23,7 +24,8 @@ namespace Kros::XrUi::Scenes
 		public MovableEntity
 	{
 		public:
-			MeshInstance(std::shared_ptr<Ogre::Mesh> mesh);
+			MeshInstance(MeshHandle mesh);
+			MeshInstance(MeshHandle mesh, Utils::poly_any<Material> material);
 
 			boost::qvm::vec<Geometry::Length, 3> GetScale() const;
 			void SetScale(boost::qvm::vec<Geometry::Length, 3> scale);
@@ -33,7 +35,7 @@ namespace Kros::XrUi::Scenes
 			const SubmeshInstance &GetSubmeshInstance(size_t index) const;
 			SubmeshInstance &GetSubmeshInstance(size_t index);
 		private:
-			std::shared_ptr<Ogre::Mesh> mMesh;
+			MeshHandle mMesh;
 			boost::qvm::vec<Geometry::Length, 3> mScale;
 			Ogre::Entity *mOgre;
 			std::vector<SubmeshInstance> mSubs;

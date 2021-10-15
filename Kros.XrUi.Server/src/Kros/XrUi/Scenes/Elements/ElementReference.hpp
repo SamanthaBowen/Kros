@@ -5,13 +5,49 @@
 
 namespace Kros::XrUi::Scenes
 {
+	class ConstElementReference
+	{
+		public:
+			ConstElementReference(const void* address, ElementFormat format);
+
+			template <typename T>
+			explicit operator T() const;
+
+			ConstElementReference Get(Attribute attribute) const;
+
+			template <typename T>
+			T Get() const;
+
+			template <typename T>
+			T Get(ElementFormat format) const;
+		private:
+			const void* mPtr;
+			ElementFormat mFormat;
+
+			void GetIndirect(void* valuePtr, ElementFormat format) const;
+	};
+
 	class ElementReference
 	{
 		public:
 			ElementReference(void* address, ElementFormat format);
 
 			template <typename T>
+			explicit operator T() const;
+
+			template <typename T>
 			const ElementReference& operator =(T value) const;
+
+			ElementReference Get(Attribute attribute) const;
+
+			template <typename T>
+			T Get() const;
+
+			template <typename T>
+			T Get(Attribute attribute) const;
+
+			template <typename T>
+			T Get(ElementFormat format) const;
 
 			template <typename T>
 			void Set(T value) const;
@@ -22,13 +58,32 @@ namespace Kros::XrUi::Scenes
 			void* mPtr;
 			ElementFormat mFormat;
 
+			void GetIndirect(void* valuePtr, ElementFormat format) const;
 			void SetIndirect(const void* valuePtr, ElementFormat format) const;
 	};
+
+	inline ConstElementReference::ConstElementReference(const void* address, ElementFormat format) :
+		mPtr(address),
+		mFormat(format)
+	{
+	}
 
 	inline ElementReference::ElementReference(void* address, ElementFormat format) :
 		mPtr(address),
 		mFormat(format)
 	{
+	}
+
+	template <typename T>
+	inline ConstElementReference::operator T() const
+	{
+		return Get<T>();
+	}
+
+	template <typename T>
+	inline ElementReference::operator T() const
+	{
+		return Get<T>();
 	}
 
 	template <typename T>
@@ -39,9 +94,43 @@ namespace Kros::XrUi::Scenes
 	}
 
 	template <typename T>
+	inline T ConstElementReference::Get() const
+	{
+		return Get<T>(ElementTraits<T>::GetFormat());
+	}
+
+	template <typename T>
+	inline T ElementReference::Get() const
+	{
+		return Get<T>(ElementTraits<T>::GetFormat());
+	}
+
+	template <typename T>
+	T ConstElementReference::Get(ElementFormat format) const
+	{
+		static_assert(std::is_trivial_v<T>);
+
+		T value;
+		GetIndirect(&value, format);
+
+		return value;
+	}
+
+	template <typename T>
+	T ElementReference::Get(ElementFormat format) const
+	{
+		static_assert(std::is_trivial_v<T>);
+
+		T value;
+		GetIndirect(&value, format);
+
+		return value;
+	}
+
+	template <typename T>
 	inline void ElementReference::Set(T value) const
 	{
-		Set(value, ElementFieldTraits<T>::Format);
+		Set(value, ElementTraits<T>::GetFormat());
 	}
 
 	template <typename T>

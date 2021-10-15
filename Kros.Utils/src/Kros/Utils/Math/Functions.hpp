@@ -1,6 +1,9 @@
 #ifndef Kros_Utils_Math_Functions_hpp
 #define Kros_Utils_Math_Functions_hpp
 
+#include <optional>
+#include <stdexcept>
+
 namespace Kros::Utils::Math
 {
 	/*!
@@ -40,6 +43,26 @@ namespace Kros::Utils::Math
 		decltype((num/den) + sign(num % den))
 	{
 		return (num/den) + sign(num % den);
+	}
+
+	template <typename T, typename U>
+	constexpr auto try_divide_evenly(T num, U den) ->
+		std::optional<decltype(num/den)>
+	{
+		if ((num % den) == 0)
+			return num/den;
+		else
+			return std::nullopt;
+	}
+
+	template <typename T, typename U>
+	constexpr auto divide_evenly(T num, U den) ->
+		decltype(num/den)
+	{
+		if ((num % den) == 0)
+			return num/den;
+		else
+			throw std::logic_error("Divisor does not evenly divide the dividend.");
 	}
 
 	//! \brief Round away from zero.

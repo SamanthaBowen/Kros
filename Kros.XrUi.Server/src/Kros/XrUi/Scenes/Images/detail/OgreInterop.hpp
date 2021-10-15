@@ -5,14 +5,12 @@
 
 #include <OgrePixelFormat.h>
 #include "../../Elements/ElementFormat.hpp"
-#include "../../Elements/ScalarFormat.hpp"
-#include "../../Elements/Pixel.hpp"
 
 namespace Kros::XrUi::Scenes::detail
 {
-	inline ElementFormat MakeKrosPixelFormat(ScalarFormatInfo fieldFormat, std::initializer_list<Attribute> attributes)
+	inline StructFormat MakeKrosPixelFormat(ScalarFormatInfo fieldFormat, std::initializer_list<Attribute> attributes)
 	{
-		std::vector<ElementFormatField> fields;
+		std::vector<StructFormatField> fields;
 
 		size_t next = 0;
 
@@ -22,28 +20,28 @@ namespace Kros::XrUi::Scenes::detail
 			next += fieldFormat.GetSize();
 		}
 
-		return ElementFormat(next, std::move(fields));
+		return StructFormat(next, std::move(fields));
 	}
 
 	template <typename T>
-	inline ElementFormat MakeKrosPixelFormat(std::initializer_list<Attribute> attributes)
+	inline StructFormat MakeKrosPixelFormat(std::initializer_list<Attribute> attributes)
 	{
-		return MakeKrosPixelFormat(ElementFieldTraits<T>::Format, attributes);
+		return MakeKrosPixelFormat(ElementTraits<T>::GetFormat(), attributes);
 	}
 
 	template <typename... Attributes>
-	inline ElementFormat MakeKrosPixelFormat(ScalarFormatInfo fieldFormat, Attributes... attributes)
+	inline StructFormat MakeKrosPixelFormat(ScalarFormatInfo fieldFormat, Attributes... attributes)
 	{
 		return MakeKrosPixelFormat(fieldFormat, { attributes... });
 	}
 
 	template <typename T, typename... Attributes>
-	inline ElementFormat MakeKrosPixelFormat(Attributes... attributes)
+	inline StructFormat MakeKrosPixelFormat(Attributes... attributes)
 	{
 		return MakeKrosPixelFormat<T>({ attributes... });
 	}
 
-	inline ElementFormat ToKros(Ogre::PixelFormat ogre)
+	inline StructFormat ToKros(Ogre::PixelFormat ogre)
 	{
 		switch (ogre)
 		{
@@ -66,7 +64,7 @@ namespace Kros::XrUi::Scenes::detail
 		throw std::logic_error("Not yet fully implemented.");
 	}
 
-	inline Ogre::PixelFormat ToOgre(ElementFormat kros)
+	inline Ogre::PixelFormat ToOgre(StructFormat kros)
 	{
 		if (kros == ToKros(Ogre::PixelFormat::PF_FLOAT32_RGB))
 			return Ogre::PixelFormat::PF_FLOAT32_RGB;

@@ -1,162 +1,149 @@
+// HACK: Avoid include problems.
+#include "StructFormat.hpp"
+
 #ifndef Kros_XrUi_Scenes_Elements_ElementFormat_hpp
 #define Kros_XrUi_Scenes_Elements_ElementFormat_hpp
 
+#include <type_traits>
 #include <variant>
-#include <vector>
-#include <boost/flyweight/flyweight.hpp>
-#include <Kros/Utils/offset_of.hpp>
+#include <Kros/Utils/Math/Functions.hpp>
 #include <Kros/Aux/Media/Video/PixelImageEncoding.hpp>
 
-#include "Attribute.hpp"
-#include "ElementFieldTraits.hpp"
 #include "ScalarFormat.hpp"
 
 namespace Kros::XrUi::Scenes
 {
-	struct ElementFormatField;	
+	class ElementFormat;
 
-	struct ElementFormat
+	template <typename T>
+	const T* get_if(const ElementFormat* obj);
+
+	template <typename T>
+	T* get_if(ElementFormat* obj);
+
+	template <typename T>
+	const T& get(const ElementFormat& obj);
+
+	template <typename T>
+	T& get(ElementFormat& obj);
+
+	class ElementFormat
 	{
+		template <typename T>
+		friend const T* Scenes::get_if(const ElementFormat* obj);
+
+		template <typename T>
+		friend T* Scenes::get_if(ElementFormat* obj);
+
+		template <typename T>
+		friend const T& Scenes::get(const ElementFormat& obj);
+
+		template <typename T>
+		friend T& Scenes::get(ElementFormat& obj);
+
 		public:
-			ElementFormat(size_t size, std::vector<ElementFormatField> fields);
-			ElementFormat(std::vector<ElementFormatField> fields);
+			ElementFormat(ScalarFormat value);
+			ElementFormat(ScalarFormatInfo value);
+			ElementFormat(const StructFormat &value);
+			ElementFormat(StructFormat &&value);
 
 			ElementFormat(Aux::Media::Video::PixelImageEncoding encoding);
 
-			template <size_t N>
-			ElementFormat(size_t size, const std::array<ElementFormatField, N>& fields);
-
 			explicit operator Aux::Media::Video::PixelImageEncoding() const;
 
-			constexpr bool operator ==(const ElementFormat &rhs) const;
-			constexpr bool operator !=(const ElementFormat &rhs) const;
+			bool operator ==(const ElementFormat& rhs) const;
+			bool operator !=(const ElementFormat& rhs) const;
 
-			constexpr size_t GetSize() const;
-			constexpr size_t GetSizeInBits() const;
-			constexpr const std::vector<ElementFormatField> &GetFields() const;
+			size_t GetSizeInBits() const;
+			std::optional<size_t> TryGetSizeInBytes() const;
 		private:
-			size_t mSize;
-			std::vector<ElementFormatField> mFields;
-	};
-
-	struct ElementFormatField
-	{
-		Attribute Attribute;
-		size_t OffsetInBits;
-		std::variant<ScalarFormatInfo, ElementFormat> Format;
-
-		constexpr ElementFormatField(size_t offsetInBits, struct Attribute attribute, ScalarFormat format);
-		ElementFormatField(size_t offsetInBits, struct Attribute attribute, const ElementFormat& format);
-
-		constexpr bool operator ==(const ElementFormatField &rhs) const;
-		constexpr bool operator !=(const ElementFormatField &rhs) const;
-
-		template <typename T, typename U>
-		constexpr ElementFormatField(struct Attribute attribute, U (T::*field));
-
-		size_t GetSizeInBits() const;
+			std::variant<ScalarFormat, StructFormat> mValue;
 	};
 
 	template <typename T>
-	struct ElementTraits;
+	const T* get_if(const ElementFormat* obj)
+	{
+		return get_if<T>(&obj->mValue);
+	}
 
 	template <typename T>
-	struct ElementFieldTraits
+	T* get_if(ElementFormat* obj)
 	{
-		inline static ElementFormat Format =
-			ElementFormat
-			{
-				sizeof(T),
-				ElementTraits<T>::Fields
-			};
-	};
+		return get_if<T>(&obj->mValue);
+	}
 
-	inline constexpr ElementFormatField::ElementFormatField(size_t offsetInBits, struct Attribute attribute, ScalarFormat format) :
-		Attribute(std::move(attribute)),
-		OffsetInBits(offsetInBits),
-		Format(std::move(format))
+	template <typename T>
+	const T& get(const ElementFormat& obj)
+	{
+		return get<T>(obj.mValue);
+	}
+
+	template <typename T>
+	T& get(ElementFormat& obj)
+	{
+		return get<T>(obj.mValue);
+	}
+
+	inline ElementFormat::ElementFormat(ScalarFormat value) :
+		mValue(value)
 	{
 	}
 
-	inline ElementFormatField::ElementFormatField(size_t offsetInBits, struct Attribute attribute, const ElementFormat& format) :
-		Attribute(std::move(attribute)),
-		OffsetInBits(offsetInBits),
-		Format(std::move(format))
+	inline ElementFormat::ElementFormat(ScalarFormatInfo value) :
+		ElementFormat(ScalarFormat(value))
 	{
 	}
 
-	template <typename T, typename U>
-	inline constexpr ElementFormatField::ElementFormatField(struct Attribute attribute, U (T::*field)) :
-		Attribute(std::move(attribute)),
-		OffsetInBits(8 * Utils::offset_of(field) / sizeof(uint8_t)),
-		Format(ElementFieldTraits<U>::Format)
+	inline ElementFormat::ElementFormat(const StructFormat &value) :
+		mValue(value)
 	{
 	}
 
-	inline constexpr bool ElementFormatField::operator ==(const ElementFormatField &rhs) const
+	inline ElementFormat::ElementFormat(StructFormat &&value) :
+		mValue(std::move(value))
 	{
-		return
-			(Attribute == rhs.Attribute) and
-			(OffsetInBits == rhs.OffsetInBits) and
-			(Format == rhs.Format);
 	}
 
-	inline constexpr bool ElementFormatField::operator !=(const ElementFormatField &rhs) const
+	inline ElementFormat::ElementFormat(Aux::Media::Video::PixelImageEncoding encoding) :
+		ElementFormat(StructFormat(encoding))
 	{
-		return !(*this == rhs);
 	}
 
-	inline size_t ElementFormatField::GetSizeInBits() const
+	inline ElementFormat::operator Aux::Media::Video::PixelImageEncoding() const
+	{
+		return Aux::Media::Video::PixelImageEncoding(std::get<StructFormat>(mValue));
+	}
+
+	inline bool ElementFormat::operator ==(const ElementFormat& rhs) const
+	{
+		return mValue == rhs.mValue;
+	}
+
+	inline bool ElementFormat::operator !=(const ElementFormat& rhs) const
+	{
+		return mValue != rhs.mValue;
+	}
+
+	inline size_t ElementFormat::GetSizeInBits() const
 	{
 		return
 			std::visit
 			(
-				[](auto&& f) -> size_t
+				[](const auto& v) -> size_t
 				{
-					if constexpr (std::is_same_v<std::decay_t<decltype(f)>, boost::flyweights::flyweight<ElementFormat>>)
-						return f.get().GetSizeInBits();
+					if constexpr (std::is_same_v<std::decay_t<decltype(v)>, ScalarFormat>)
+						return ScalarFormatInfo(v).GetSizeInBits();
 					else
-						return f.GetSizeInBits();
+						return v.GetSizeInBits();
 				},
-				Format
+				mValue
 			);
 	}
 
-	template <size_t N>
-	inline ElementFormat::ElementFormat(size_t size, const std::array<ElementFormatField, N> &fields) :
-		ElementFormat(size, std::vector<ElementFormatField>(fields.begin(), fields.end()))
+	inline std::optional<size_t> ElementFormat::TryGetSizeInBytes() const
 	{
-	}
-
-	inline constexpr bool ElementFormat::operator ==(const ElementFormat &rhs) const
-	{
-		return
-			(mSize == rhs.mSize) and
-			(mFields == rhs.mFields);
-	}
-
-	inline constexpr bool ElementFormat::operator !=(const ElementFormat &rhs) const
-	{
-		return !(*this == rhs);
-	}
-
-	inline constexpr size_t ElementFormat::GetSize() const
-	{
-		return mSize;
-	}
-
-	inline constexpr size_t ElementFormat::GetSizeInBits() const
-	{
-		return 8 * mSize / sizeof(uint8_t);
-	}
-
-	inline constexpr const std::vector<ElementFormatField> &ElementFormat::GetFields() const
-	{
-		return mFields;
+		return Utils::Math::try_divide_evenly(GetSizeInBits(), 8);
 	}
 }
-
-#include "Pixel.hpp"
-#include "Spatial.hpp"
 
 #endif

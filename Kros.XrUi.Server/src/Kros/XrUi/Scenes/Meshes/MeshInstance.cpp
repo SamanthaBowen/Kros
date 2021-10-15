@@ -13,7 +13,7 @@ using namespace Kros::Utils;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Scenes;
 
-MeshInstance::MeshInstance(shared_ptr<Ogre::Mesh> mesh) :
+MeshInstance::MeshInstance(MeshHandle mesh) :
 	mMesh(move(mesh)),
 	mScale({ 1*si::meter, 1*si::meter, 1*si::meter })
 {
@@ -26,12 +26,18 @@ MeshInstance::MeshInstance(shared_ptr<Ogre::Mesh> mesh) :
 		mSubs.push_back(SubmeshInstance(mOgre->getSubEntity(i)));
 }
 
+MeshInstance::MeshInstance(MeshHandle mesh, poly_any<Material> material) :
+	MeshInstance(move(mesh))
+{
+	SetMaterial(move(material));
+}
+
 void MeshInstance::InitializeOgre()
 {
 	UpdateScale();
 
 	const auto sceneNode = GetSceneNode();
-	mOgre = sceneNode->getCreator()->createEntity(mMesh);
+	mOgre = sceneNode->getCreator()->createEntity(mMesh.GetOgre());
 	sceneNode->attachObject(mOgre);
 
 	mIsPresentedEffectiveChangedConnection =

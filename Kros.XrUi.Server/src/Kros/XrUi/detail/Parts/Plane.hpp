@@ -4,8 +4,8 @@
 #include <boost/qvm/vec.hpp>
 
 #include "Kros/XrUi/MovableEntity.hpp"
-#include "Kros/XrUi/Scenes/MeshInstance.hpp"
 #include "Kros/XrUi/Scenes/Materials/Material.hpp"
+#include "Kros/XrUi/Scenes/Meshes/MeshInstance.hpp"
 
 namespace Kros::XrUi::detail::Parts
 {

@@ -17,6 +17,7 @@ namespace Kros::XrUi::Scenes
 	{
 		public:
 			TextureUnitView();
+			TextureUnitView(ImageHandle texture);
 
 			TextureUnitViewState GetState() const;
 			void SetState(const TextureUnitViewState &state);
@@ -30,6 +31,12 @@ namespace Kros::XrUi::Scenes
 
 			void UpdateOgre(Ogre::TextureUnitState* ogre);
 	};
+
+	inline TextureUnitView::TextureUnitView(ImageHandle texture) :
+		TextureUnitView()
+	{
+		SetTexture(std::move(texture));
+	}
 
 	inline void TextureUnitView::SetTexture(ImageHandle texture)
 	{

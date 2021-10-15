@@ -2,14 +2,23 @@
 
 #include <OgreRoot.h>
 #include <OgreImage.h>
+#include <OgreMesh.h>
+#include <OgreMeshManager.h>
+#include <OgreSubMesh.h>
 #include <OgreRenderTexture.h>
 #include <OgreTexture.h>
 #include <OgreTextureManager.h>
+#include <OgreHardwareBufferManager.h>
 #include <OgreHardwarePixelBuffer.h>
 
 #include "../RenderTarget.hpp"
 #include "../Images/Image.hpp"
 #include "../Images/detail/OgreInterop.hpp"
+#include "../Meshes/Mesh.hpp"
+#include "../Meshes/Topology.hpp"
+
+#include "detail/OgreClassicTopologyImpl.hpp"
+#include "detail/OgreClassicVertexBufferImpl.hpp"
 
 using namespace std;
 using namespace Kros::XrUi::Scenes;
@@ -19,9 +28,19 @@ namespace
 {
 	const auto ResourceGroupName = "Kros XR UI - Ogre Classic Renderer Managed";
 
+	void RemoveMesh(Ogre::Mesh* mesh)
+	{
+		Ogre::MeshManager::getSingleton().remove(mesh->getHandle());
+	}
+
 	void RemoveTexture(Ogre::Texture* texture)
 	{
 		Ogre::TextureManager::getSingleton().remove(texture->getHandle());
+	}
+
+	shared_ptr<Ogre::Mesh> Manage(shared_ptr<Ogre::Mesh>&& ogre)
+	{
+		return shared_ptr<Ogre::Mesh>(ogre.get(), RemoveMesh);
 	}
 
 	shared_ptr<Ogre::Texture> Manage(shared_ptr<Ogre::Texture>&& ogre)
@@ -44,8 +63,10 @@ namespace
 struct OgreClassicRenderer::Impl
 {
 	uint64_t TextureCount = 0;
-	uint64_t SamplerCount = 0;
+	uint64_t MeshCount = 0;
 	uint64_t RenderTargetCount = 0;
+
+	Ogre::AxisAlignedBox AddSubmesh(OgreClassicRenderer* renderer, Ogre::Mesh* ogreMesh, Submesh&& submesh);
 };
 
 OgreClassicRenderer::OgreClassicRenderer() :
@@ -134,6 +155,84 @@ DynamicImageHandle OgreClassicRenderer::MakeDynamicImage(ImageFormat format, boo
 	return DynamicImageHandle(Manage(move(ogrePtr)));
 }
 
+Ogre::AxisAlignedBox OgreClassicRenderer::Impl::AddSubmesh(OgreClassicRenderer* renderer, Ogre::Mesh* ogreMesh, Submesh&& submesh)
+{
+	auto ogre = ogreMesh->createSubMesh();
+	auto topologyImpl = renderer->GetImpl<OgreClassicTopologyImpl>(move(submesh.GetTopology()));
+	auto vertexBuffers = submesh.GetVertexBuffers();
+
+	// TODO: MaterialHandle?
+	if (auto material = move(submesh.GetMaterial()))
+		ogre->setMaterial(move(material)->GetOgreMaterial());
+	else
+		ogre->setMaterial(nullptr);
+
+	ogre->useSharedVertices = false;
+
+	vector<const OgreClassicVertexBufferImpl*> vertexBufferImpls;
+
+	// OGRE seems to take ownership, so we don't need to delete the vertex data ourselves later.
+	ogre->vertexData = new Ogre::VertexData();
+
+	auto& ogreVertexDeclaration = ogre->vertexData->vertexDeclaration;
+
+	if (auto topologyIndexes = dynamic_pointer_cast<OgreClassicIndexTopologyImpl>(topologyImpl))
+	{
+		ogre->indexData->indexBuffer = move(topologyIndexes->Buffer);
+		ogre->indexData->indexCount = ogre->indexData->indexBuffer->getNumIndexes();
+		ogre->indexData->indexStart = 0;
+
+		for (auto& vertexBuffer : vertexBuffers)
+			vertexBufferImpls.push_back(renderer->GetImpl<OgreClassicVertexBufferImpl>(move(vertexBuffer)).get());
+	}
+	else if (auto topologyVertexes = dynamic_pointer_cast<OgreClassicVertexTopologyImpl>(topologyImpl))
+	{
+		if (vertexBuffers.size() > 0)
+			throw logic_error("Combined vertex topology and vertex buffers not supported.");
+
+		vertexBufferImpls.push_back(&(topologyVertexes->VertexBuffer));
+	}
+	else
+		throw logic_error("Invalid Topology");
+
+	optional<Ogre::AxisAlignedBox> bounds;
+
+	for (size_t i = 0; i < vertexBuffers.size(); ++i)
+	{
+		for (const auto& e : vertexBufferImpls[i]->Elements)
+			ogreVertexDeclaration->addElement(i, e.Offset, e.Type, e.Semantic);
+
+		ogre->vertexData->vertexBufferBinding->setBinding(i, vertexBufferImpls[i]->Buffer);
+
+		if (vertexBufferImpls[i]->Bounds)
+			bounds = vertexBufferImpls[i]->Bounds;
+	}
+
+	if (bounds)
+		return *bounds;
+	else
+		return Ogre::AxisAlignedBox(Ogre::AxisAlignedBox::Extent::EXTENT_INFINITE);
+}
+
+MeshHandle OgreClassicRenderer::MakeMesh(Mesh mesh)
+{
+	auto ogrePtr =
+		Ogre::MeshManager::getSingleton().createManual
+		(
+			"mes" + std::to_string(mImpl->MeshCount++),
+			ResourceGroupName
+		);
+
+	Ogre::AxisAlignedBox bounds(Ogre::AxisAlignedBox::Extent::EXTENT_NULL);
+
+	for (auto& submesh : mesh.Submeshes)
+		bounds.merge(mImpl->AddSubmesh(this, ogrePtr.get(), move(submesh)));
+
+	ogrePtr->_setBounds(bounds);
+
+	return Manage(move(ogrePtr));
+}
+
 RenderTargetHandle OgreClassicRenderer::MakeRenderTarget(RenderTarget renderTarget)
 {
 	auto ogrePtr =
@@ -154,11 +253,36 @@ RenderTargetHandle OgreClassicRenderer::MakeRenderTarget(RenderTarget renderTarg
 
 SamplerHandle OgreClassicRenderer::MakeSampler()
 {
-	auto ogrePtr =
-		Ogre::TextureManager::getSingleton().createSampler
-		(
-			"sam" + std::to_string(mImpl->SamplerCount++)
-		);
+	auto ogrePtr = Ogre::TextureManager::getSingleton().createSampler();
 
-	return SamplerHandle(ogrePtr);
+	return SamplerHandle(move(ogrePtr));
+}
+
+TopologyHandle OgreClassicRenderer::MakeTopology(Topology topology)
+{
+	if (TriangleList* topologyTl = get_if<TriangleList>(&topology))
+	{
+		shared_ptr<OgreClassicTopologyImpl> impl;
+
+		switch (Topology::GetIndexing(topologyTl->GetPointFormat()))
+		{
+			case Topology::Indexing::Unindexed:
+				impl = make_shared<OgreClassicVertexTopologyImpl>(move(*topologyTl));
+				break;
+			case Topology::Indexing::Hybrid:
+				throw logic_error("This renderer does not support hybrid index-vertex buffers.");
+			case Topology::Indexing::PurelyIndexed:
+				impl = make_shared<OgreClassicIndexTopologyImpl>(move(*topologyTl));
+				break;
+		}
+
+		return MakeTopologyImpl(move(impl));
+	}
+	else
+		throw logic_error("This renderer only supports triangle list topologies.");
+}
+
+VertexBufferHandle OgreClassicRenderer::MakeVertexBuffer(StructBuffer vertexBuffer)
+{
+	return MakeVertexBufferImpl(make_shared<OgreClassicVertexBufferImpl>(move(vertexBuffer)));
 }

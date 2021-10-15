@@ -5,7 +5,7 @@
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 #include "Image2dFormat.hpp"
-#include "../Elements/ElementBuffer.hpp"
+#include "../Elements/StructBuffer.hpp"
 
 namespace Kros::XrUi::Scenes
 {
@@ -13,22 +13,25 @@ namespace Kros::XrUi::Scenes
 	{
 		public:
 			Image2d(Image2dFormat format);
-			Image2d(ElementFormat pixelFormat, boost::qvm::vec<size_t, 2> resolution);
-			Image2d(ElementFormat pixelFormat, size_t width, size_t height);
+			Image2d(StructFormat pixelFormat, boost::qvm::vec<size_t, 2> resolution);
+			Image2d(StructFormat pixelFormat, size_t width, size_t height);
+
+			ConstElementReference at(size_t x, size_t y) const;
+			ElementReference at(size_t x, size_t y);
 
 			Image2dFormat GetFormat() const;
-			ElementFormat GetPixelFormat() const;
+			StructFormat GetPixelFormat() const;
 			ImageShape GetShape() const;
 			boost::qvm::vec<size_t, 2> GetResolution() const;
 			size_t GetWidth() const;
 			size_t GetHeight() const;
 			size_t GetMipmapCount() const;
 
-			ElementBuffer &GetPixelBuffer();
-			const ElementBuffer &GetPixelBuffer() const;
+			StructBuffer &GetPixelBuffer();
+			const StructBuffer &GetPixelBuffer() const;
 		private:
 			size_t mWidth;
-			ElementBuffer mPixelBuffer;
+			StructBuffer mPixelBuffer;
 			size_t mMipmapCount;
 	};
 
@@ -41,14 +44,24 @@ namespace Kros::XrUi::Scenes
 			throw std::logic_error("Internal Kros Error: Mipmaps not yet supported for CPU-side images.");
 	}
 
-	inline Image2d::Image2d(ElementFormat pixelFormat, boost::qvm::vec<size_t, 2> resolution) :
+	inline Image2d::Image2d(StructFormat pixelFormat, boost::qvm::vec<size_t, 2> resolution) :
 		Image2d(Image2dFormat { pixelFormat, resolution, 1 })
 	{
 	}
 
-	inline Image2d::Image2d(ElementFormat pixelFormat, size_t width, size_t height) :
+	inline Image2d::Image2d(StructFormat pixelFormat, size_t width, size_t height) :
 		Image2d(pixelFormat, { width, height })
 	{
+	}
+
+	inline ConstElementReference Image2d::at(size_t x, size_t y) const
+	{
+		return GetPixelBuffer().at(x + y * GetWidth());
+	}
+
+	inline ElementReference Image2d::at(size_t x, size_t y)
+	{
+		return GetPixelBuffer().at(x + y * GetWidth());
 	}
 
 	inline Image2dFormat Image2d::GetFormat() const
@@ -56,7 +69,7 @@ namespace Kros::XrUi::Scenes
 		return { GetPixelFormat(), GetResolution(), GetMipmapCount() };
 	}
 
-	inline ElementFormat Image2d::GetPixelFormat() const
+	inline StructFormat Image2d::GetPixelFormat() const
 	{
 		return GetPixelBuffer().GetElementFormat();
 	}
@@ -86,12 +99,12 @@ namespace Kros::XrUi::Scenes
 		return mMipmapCount;
 	}
 
-	inline ElementBuffer &Image2d::GetPixelBuffer()
+	inline StructBuffer &Image2d::GetPixelBuffer()
 	{
 		return mPixelBuffer;
 	}
 
-	inline const ElementBuffer &Image2d::GetPixelBuffer() const
+	inline const StructBuffer &Image2d::GetPixelBuffer() const
 	{
 		return mPixelBuffer;
 	}

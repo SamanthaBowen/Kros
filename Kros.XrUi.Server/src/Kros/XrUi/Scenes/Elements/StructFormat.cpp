@@ -1,4 +1,4 @@
-#include "ElementFormat.hpp"
+#include "StructFormat.hpp"
 
 #include <Kros/Utils/size_of.hpp>
 #include <Kros/Utils/Math/Functions.hpp>
@@ -9,39 +9,39 @@ using namespace Kros::Utils::Math;
 using namespace Kros::Aux::Media::Video;
 using namespace Kros::XrUi::Scenes;
 
-ElementFormat::ElementFormat(size_t size, vector<ElementFormatField> fields) :
+StructFormat::StructFormat(size_t size, vector<StructFormatField> fields) :
 	mSize(size),
 	mFields(move(fields))
 {
 	size_t endInBits = 0;
 
 	for (const auto &field : mFields)
-		endInBits = max(endInBits, field.OffsetInBits + field.GetSizeInBits());
+		endInBits = max(endInBits, field.OffsetInBits + field.Format.GetSizeInBits());
 	
 	if ((8 * mSize / sizeof(uint8_t)) < endInBits)
 		throw invalid_argument("Fields do not all fit in element.");
 }
 
-ElementFormat::ElementFormat(vector<ElementFormatField> fields) :
+StructFormat::StructFormat(vector<StructFormatField> fields) :
 	mFields(move(fields))
 {
 	size_t endInBits = 0;
 
 	for (const auto &field : mFields)
-		endInBits = max(endInBits, field.OffsetInBits + field.GetSizeInBits());
+		endInBits = max(endInBits, field.OffsetInBits + field.Format.GetSizeInBits());
 
 	mSize = divide_round_away_from_zero(endInBits * sizeof(uint8_t), 8);
 }
 
 namespace
 {
-	ElementFormat ToElementFormat(PixelImageEncoding encoding)
+	StructFormat ToStructFormat(PixelImageEncoding encoding)
 	{
 		switch (encoding)
 		{
 			case PixelImageEncoding::B8G8R8:
 				return
-					ElementFormat
+					StructFormat
 					{
 						3*sizeof(uint8_t),
 						{
@@ -52,7 +52,7 @@ namespace
 					};
 			case PixelImageEncoding::R8G8B8:
 				return
-					ElementFormat
+					StructFormat
 					{
 						3*sizeof(uint8_t),
 						{
@@ -63,7 +63,7 @@ namespace
 					};
 			case PixelImageEncoding::B8G8R8A8:
 				return
-					ElementFormat
+					StructFormat
 					{
 						4*sizeof(uint8_t),
 						{
@@ -75,7 +75,7 @@ namespace
 					};
 			case PixelImageEncoding::R8G8B8A8:
 				return
-					ElementFormat
+					StructFormat
 					{
 						4*sizeof(uint8_t),
 						{
@@ -87,7 +87,7 @@ namespace
 					};
 			case PixelImageEncoding::A8R8G8B8:
 				return
-					ElementFormat
+					StructFormat
 					{
 						4*sizeof(uint8_t),
 						{
@@ -101,12 +101,12 @@ namespace
 	}
 }
 
-ElementFormat::ElementFormat(PixelImageEncoding encoding) :
-	ElementFormat(ToElementFormat(encoding))
+StructFormat::StructFormat(PixelImageEncoding encoding) :
+	StructFormat(ToStructFormat(encoding))
 {
 }
 
-ElementFormat::operator PixelImageEncoding() const
+StructFormat::operator PixelImageEncoding() const
 {
 	if (*this == PixelImageEncoding::B8G8R8)
 		return PixelImageEncoding::B8G8R8;

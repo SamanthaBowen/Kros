@@ -8,6 +8,7 @@ namespace Kros::XrUi::Scenes
 	enum class BuiltinAttribute :
 		uint8_t
 	{
+		Null				= 0x00,
 		// Spatial
 		Position			= 0x01,
 		Normal				= 0x02,
@@ -31,7 +32,9 @@ namespace Kros::XrUi::Scenes
 		SpecularShininess	= 0x11,
 		Emissive			= 0x12,
 		// Texturing
-		TexturePoints		= 0x13,
+		TexturePoint		= 0x13,
+		// Topology
+		VertexIndex			= 0x14,
 	};
 
 	struct CustomAttributeDefinition
@@ -42,21 +45,32 @@ namespace Kros::XrUi::Scenes
 	class Attribute
 	{
 		public:
+			inline static constexpr BuiltinAttribute Null				= BuiltinAttribute::Null;
 			// Spatial
-			inline static constexpr BuiltinAttribute Position	= BuiltinAttribute::Position;
-			inline static constexpr BuiltinAttribute Normal		= BuiltinAttribute::Normal;
-			inline static constexpr BuiltinAttribute X			= BuiltinAttribute::X;
-			inline static constexpr BuiltinAttribute Y			= BuiltinAttribute::Y;
-			inline static constexpr BuiltinAttribute Z			= BuiltinAttribute::Z;
-			inline static constexpr BuiltinAttribute W			= BuiltinAttribute::W;
+			inline static constexpr BuiltinAttribute Position			= BuiltinAttribute::Position;
+			inline static constexpr BuiltinAttribute Normal				= BuiltinAttribute::Normal;
+			inline static constexpr BuiltinAttribute X					= BuiltinAttribute::X;
+			inline static constexpr BuiltinAttribute Y					= BuiltinAttribute::Y;
+			inline static constexpr BuiltinAttribute Z					= BuiltinAttribute::Z;
+			inline static constexpr BuiltinAttribute W					= BuiltinAttribute::W;
 			// Color and Misc Pixel
-			inline static constexpr BuiltinAttribute Color		= BuiltinAttribute::Color;
-			inline static constexpr BuiltinAttribute Red		= BuiltinAttribute::Red;
-			inline static constexpr BuiltinAttribute Green		= BuiltinAttribute::Green;
-			inline static constexpr BuiltinAttribute Blue		= BuiltinAttribute::Blue;
-			inline static constexpr BuiltinAttribute Alpha		= BuiltinAttribute::Alpha;
-			inline static constexpr BuiltinAttribute Depth		= BuiltinAttribute::Depth;
-			inline static constexpr BuiltinAttribute Stencil	= BuiltinAttribute::Stencil;
+			inline static constexpr BuiltinAttribute Color				= BuiltinAttribute::Color;
+			inline static constexpr BuiltinAttribute Red				= BuiltinAttribute::Red;
+			inline static constexpr BuiltinAttribute Green				= BuiltinAttribute::Green;
+			inline static constexpr BuiltinAttribute Blue				= BuiltinAttribute::Blue;
+			inline static constexpr BuiltinAttribute Alpha				= BuiltinAttribute::Alpha;
+			inline static constexpr BuiltinAttribute Depth				= BuiltinAttribute::Depth;
+			inline static constexpr BuiltinAttribute Stencil			= BuiltinAttribute::Stencil;
+			// Lighting
+			inline static constexpr BuiltinAttribute Ambient			= BuiltinAttribute::Ambient;
+			inline static constexpr BuiltinAttribute Diffuse			= BuiltinAttribute::Diffuse;
+			inline static constexpr BuiltinAttribute SpecularColor		= BuiltinAttribute::SpecularColor;
+			inline static constexpr BuiltinAttribute SpecularShininess	= BuiltinAttribute::SpecularShininess;
+			inline static constexpr BuiltinAttribute Emissive			= BuiltinAttribute::Emissive;
+			// Texturing
+			inline static constexpr BuiltinAttribute TexturePoint		= BuiltinAttribute::TexturePoint;
+			// Topology
+			inline static constexpr BuiltinAttribute VertexIndex	= BuiltinAttribute::VertexIndex;
 
 			constexpr Attribute(BuiltinAttribute value);
 			constexpr Attribute(const CustomAttributeDefinition* value);

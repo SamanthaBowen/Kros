@@ -1,0 +1,68 @@
+#ifndef Kros_XrUi_Scenes_Elements_ElementTraits_hpp
+#define Kros_XrUi_Scenes_Elements_ElementTraits_hpp
+
+#include <type_traits>
+
+#include "ScalarFormat.hpp"
+#include "StructFormat.hpp"
+
+namespace Kros::XrUi::Scenes
+{
+	template <typename T>
+	struct ScalarTraits;
+
+	template <typename T>
+	struct StructTraits;
+
+	namespace detail
+	{
+		template <typename T, typename Enable = void>
+		struct HasScalarFormat : std::false_type {};
+
+		template <typename T>
+		struct HasScalarFormat<T, std::void_t<decltype(ScalarTraits<T>::Format)>> : std::true_type {};
+
+		template <typename T, typename Enable = void>
+		struct HasStructFields : std::false_type {};
+
+		template <typename T>
+		struct HasStructFields<T, std::void_t<decltype(StructTraits<T>::Fields)>> : std::true_type {};
+	}
+
+	template <typename T, typename Enable>
+	struct ElementTraits;
+
+	template <typename T>
+	struct ElementTraits<T, std::enable_if_t<detail::HasScalarFormat<T>::value and !detail::HasStructFields<T>::value>>
+	{
+		static inline constexpr ScalarFormat GetFormat()
+		{
+			return ScalarTraits<T>::Format;
+		};
+	};
+
+	template <typename T>
+	struct ElementTraits<T, std::enable_if_t<detail::HasStructFields<T>::value and !detail::HasScalarFormat<T>::value>>
+	{
+		static inline StructFormat GetFormat()
+		{
+			return
+				StructFormat
+				{
+					sizeof(T),
+					StructTraits<T>::Fields
+				};
+		};
+	};
+
+	template <> struct ScalarTraits<float> { static inline constexpr const ScalarFormat Format = ScalarFormat::Float32; };
+	template <> struct ScalarTraits<double> { static inline constexpr const ScalarFormat Format = ScalarFormat::Float64; };
+	template <> struct ScalarTraits<Utils::normalized_uint8> { static inline constexpr const ScalarFormat Format = ScalarFormat::NormalizedUInt8; };
+	template <> struct ScalarTraits<uint16_t> { static inline constexpr const ScalarFormat Format = ScalarFormat::UInt16; };
+	template <> struct ScalarTraits<uint32_t> { static inline constexpr const ScalarFormat Format = ScalarFormat::UInt32; };
+}
+
+#include "ElementTraitses/Pixel.hpp"
+#include "ElementTraitses/Spatial.hpp"
+
+#endif

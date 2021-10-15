@@ -9,6 +9,7 @@
 #include "Kros/XrUi/Geometry/Quantities.hpp"
 #include "Kros/XrUi/Layout/BoxThicknessSpec.hpp"
 #include "Kros/XrUi/Scenes/Materials/Material.hpp"
+#include "Kros/XrUi/Scenes/Meshes/MeshHandle.hpp"
 
 #include "Material.hpp"
 // TODO: #include "Fonts/FontRasterization.hpp"
@@ -100,8 +101,8 @@ namespace Kros::XrUi
 				Ogre::MaterialPtr mMaterialSky;
 				Ogre::MaterialPtr mMaterialFloor;
 
-				Ogre::MeshPtr mMeshCube;
-				Ogre::MeshPtr mMeshCubeFrontless;
+				Scenes::MeshHandle mMeshCube;
+				Scenes::MeshHandle mMeshCubeFrontless;
 				Ogre::MeshPtr mMeshIsoscelesTriangularPrism;
 				Ogre::MeshPtr mMeshPlane;
 				Ogre::MeshPtr mMeshPlaneOneSided;
@@ -118,8 +119,8 @@ namespace Kros::XrUi
 				const Ogre::MaterialPtr &GetOgreMaterial(detail::Material material) const;
 				const Ogre::MaterialPtr &GetTestOgreMaterial() const;
 
-				const Ogre::MeshPtr &GetCubeMesh() const;
-				const Ogre::MeshPtr &GetFrontlessCubeMesh() const;
+				Scenes::MeshHandle GetCubeMesh() const;
+				Scenes::MeshHandle GetFrontlessCubeMesh() const;
 				const Ogre::MeshPtr &GetIsoscelesTriangularPrismMesh() const;
 				const Ogre::MeshPtr &GetPlaneMesh() const;
 				const Ogre::MeshPtr &GetOneSidedPlaneMesh() const;

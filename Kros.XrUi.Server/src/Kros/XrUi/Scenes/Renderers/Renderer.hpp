@@ -7,9 +7,14 @@
 #include "../RenderTargetHandle.hpp"
 #include "../SamplerHandle.hpp"
 #include "../Images/ImageHandle.hpp"
+#include "../Meshes/MeshHandle.hpp"
+#include "../Meshes/Topology.hpp"
+#include "../Meshes/TopologyHandle.hpp"
+#include "../Meshes/VertexBufferHandle.hpp"
 
 namespace Kros::XrUi::Scenes
 {
+	struct Mesh;
 	struct RenderTarget;
 
 	class Renderer
@@ -30,21 +35,49 @@ namespace Kros::XrUi::Scenes
 
 			DynamicImageHandle MakeDynamicImage2d
 			(
-				size_t width, size_t height, ElementFormat pixelFormat,
+				size_t width, size_t height, StructFormat pixelFormat,
 				bool writeOnly = false, bool isAttachable = false
 			);
+
+			virtual TopologyHandle MakeTopology(Topology topology) = 0;
+			virtual VertexBufferHandle MakeVertexBuffer(StructBuffer vertexBuffer) = 0;
+			virtual MeshHandle MakeMesh(Mesh mesh) = 0;
 
 			virtual RenderTargetHandle MakeRenderTarget(RenderTarget renderTarget) = 0;
 			RenderTargetHandle MakeRenderTarget(DynamicImageHandle image);
 
 			virtual SamplerHandle MakeSampler() = 0;
+		protected:
+			template <typename T = void>
+			std::shared_ptr<T> GetImpl(TopologyHandle handle);
+
+			template <typename T = void>
+			std::shared_ptr<T> GetImpl(VertexBufferHandle handle);
+
+			TopologyHandle MakeTopologyImpl(std::shared_ptr<void> impl);
+			VertexBufferHandle MakeVertexBufferImpl(std::shared_ptr<void> impl);
 		private:
 			static std::unique_ptr<Renderer> sInstance;
+
+			std::shared_ptr<void> GetImplVoid(TopologyHandle handle);
+			std::shared_ptr<void> GetImplVoid(VertexBufferHandle handle);
 	};
+
+	template <typename T>
+	inline std::shared_ptr<T> Renderer::GetImpl(TopologyHandle handle)
+	{
+		return std::static_pointer_cast<T>(GetImplVoid(std::move(handle)));
+	}
+
+	template <typename T>
+	inline std::shared_ptr<T> Renderer::GetImpl(VertexBufferHandle handle)
+	{
+		return std::static_pointer_cast<T>(GetImplVoid(std::move(handle)));
+	}
 
 	inline DynamicImageHandle Renderer::MakeDynamicImage2d
 	(
-		size_t width, size_t height, ElementFormat pixelFormat,
+		size_t width, size_t height, StructFormat pixelFormat,
 		bool writeOnly, bool isAttachable
 	)
 	{

@@ -112,6 +112,8 @@ namespace Kros::Utils
 			template <typename U, typename... Args>
 			poly_any(std::in_place_type_t<U> tag, Args &&... args);
 
+			constexpr explicit operator bool() const;
+
 			operator const T &() const&;	//!< Implicit Cast
 			explicit operator const T &() &;
 			explicit operator const T &() &&;
@@ -126,6 +128,12 @@ namespace Kros::Utils
 
 			void swap(poly_any<T> &other);					//!< Swap polymorphic values.
 	};
+
+	template <typename T>
+	inline constexpr poly_any<T>::operator bool() const
+	{
+		return detail::poly_any_impl<T>::has_value();
+	}
 
 	template <typename T>
 	inline size_t hash_value(const poly_any<T> &obj)

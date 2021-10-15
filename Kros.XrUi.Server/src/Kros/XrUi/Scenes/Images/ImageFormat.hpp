@@ -10,11 +10,11 @@ namespace Kros::XrUi::Scenes
 {
 	struct ImageFormat
 	{
-		ElementFormat PixelFormat;
+		StructFormat PixelFormat;
 		ImageShape Shape;
 		size_t MipmapCount;
 
-		ImageFormat(ElementFormat pixelFormat, ImageShape shape, size_t mipmapCount = 1);
+		ImageFormat(StructFormat pixelFormat, ImageShape shape, size_t mipmapCount = 1);
 
 		ImageFormat(const Image2dFormat& other);
 
@@ -22,7 +22,7 @@ namespace Kros::XrUi::Scenes
 		bool operator !=(ImageFormat rhs) const;
 	};
 
-	inline ImageFormat::ImageFormat(ElementFormat pixelFormat, ImageShape shape, size_t mipmapCount) :
+	inline ImageFormat::ImageFormat(StructFormat pixelFormat, ImageShape shape, size_t mipmapCount) :
 		PixelFormat(pixelFormat),
 		Shape(shape),
 		MipmapCount(mipmapCount)

@@ -229,7 +229,7 @@ void PictureView::UpdateRasterization()
 			Renderer::GetInstance()->MakeDynamicImage2d
 			(
 				X(pixelSize), Y(pixelSize),
-				ElementFieldTraits<Colora>::Format,
+				ElementTraits<Colora>::GetFormat(),
 				true
 			);
 

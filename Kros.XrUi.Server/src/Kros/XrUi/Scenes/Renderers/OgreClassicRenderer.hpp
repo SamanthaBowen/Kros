@@ -5,6 +5,8 @@
 
 namespace Kros::XrUi::Scenes
 {
+	class TriangleList;
+
 	class OgreClassicRenderer :
 		public Renderer
 	{
@@ -20,8 +22,11 @@ namespace Kros::XrUi::Scenes
 				bool writeOnly, bool isAttachable
 			) override final;
 
+			virtual MeshHandle MakeMesh(Mesh mesh) override final;
 			virtual RenderTargetHandle MakeRenderTarget(RenderTarget renderTarget) override final;
 			virtual SamplerHandle MakeSampler() override final;
+			virtual TopologyHandle MakeTopology(Topology topology) override final;
+			virtual VertexBufferHandle MakeVertexBuffer(StructBuffer vertexBuffer) override final;
 		private:
 			struct Impl;
 

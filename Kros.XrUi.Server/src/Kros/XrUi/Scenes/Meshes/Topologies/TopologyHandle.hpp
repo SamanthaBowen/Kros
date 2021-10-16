@@ -1,5 +1,5 @@
-#ifndef Kros_XrUi_Scenes_TopologyHandle_hpp
-#define Kros_XrUi_Scenes_TopologyHandle_hpp
+#ifndef Kros_XrUi_Scenes_Topologies_TopologyHandle_hpp
+#define Kros_XrUi_Scenes_Topologies_TopologyHandle_hpp
 
 #include <memory>
 

@@ -5,7 +5,6 @@
 
 #include <OgreFontManager.h>
 #include <OgreHardwarePixelBuffer.h>
-#include <OgreManualObject.h>
 #include <OgreMaterial.h>
 #include <OgreMaterialManager.h>
 #include <OgreTechnique.h>
@@ -19,7 +18,15 @@
 #include "Kros/XrUi/Scenes/Materials/Material.hpp"
 #include "Kros/XrUi/Scenes/Materials/detail/OgreMaterial.hpp"
 #include "Kros/XrUi/Scenes/Meshes/Mesh.hpp"
+
 #include "Kros/XrUi/Scenes/Prefabs/Cube.hpp"
+#include "Kros/XrUi/Scenes/Prefabs/InsideOutCube.hpp"
+#include "Kros/XrUi/Scenes/Prefabs/FrontlessInsideOutCube.hpp"
+#include "Kros/XrUi/Scenes/Prefabs/WireCube.hpp"
+#include "Kros/XrUi/Scenes/Prefabs/Plane.hpp"
+#include "Kros/XrUi/Scenes/Prefabs/OneSidedPlane.hpp"
+#include "Kros/XrUi/Scenes/Prefabs/IsoscelesTriangularPrism.hpp"
+
 #include "Kros/XrUi/Scenes/Renderers/Renderer.hpp"
 
 #include "Fonts/FontFaceCollection.hpp"
@@ -539,607 +546,191 @@ namespace
 			TexturePoint { GetUv(CubeFace::Z1, false, true) },
 		};
 
+	array<TexturePoint, 20> frontlessCubeTexturePoints =
+		{
+			// X- Face
+			TexturePoint { GetUv(CubeFace::X0, false, false) },
+			TexturePoint { GetUv(CubeFace::X0, true, false) },
+			TexturePoint { GetUv(CubeFace::X0, true, true) },
+			TexturePoint { GetUv(CubeFace::X0, false, true) },
+			// X+ Face
+			TexturePoint { GetUv(CubeFace::X1, true, false) },
+			TexturePoint { GetUv(CubeFace::X1, true, true) },
+			TexturePoint { GetUv(CubeFace::X1, false, true) },
+			TexturePoint { GetUv(CubeFace::X1, false, false) },
+			// Y- Face
+			TexturePoint { GetUv(CubeFace::Y0, false, false) },
+			TexturePoint { GetUv(CubeFace::Y0, false, true) },
+			TexturePoint { GetUv(CubeFace::Y0, true, true) },
+			TexturePoint { GetUv(CubeFace::Y0, true, false) },
+			// Y+ Face
+			TexturePoint { GetUv(CubeFace::Y1, false, true) },
+			TexturePoint { GetUv(CubeFace::Y1, false, false) },
+			TexturePoint { GetUv(CubeFace::Y1, true, false) },
+			TexturePoint { GetUv(CubeFace::Y1, true, true) },
+			// Z- Face
+			TexturePoint { GetUv(CubeFace::Z0, true, false) },
+			TexturePoint { GetUv(CubeFace::Z0, true, true) },
+			TexturePoint { GetUv(CubeFace::Z0, false, true) },
+			TexturePoint { GetUv(CubeFace::Z0, false, false) },
+		};
+	
+	array<TexturePoint, 8> planeTexturePoints =
+		{
+			// Z- Face
+			TexturePoint { 0, 0 },
+			TexturePoint { 0, 1 },
+			TexturePoint { 1, 1 },
+			TexturePoint { 1, 0 },
+			// Z+ Face
+			TexturePoint { 0, 0 },
+			TexturePoint { 1, 0 },
+			TexturePoint { 1, 1 },
+			TexturePoint { 0, 1 },
+		};
+
+	array<TexturePoint, 4> oneSidedPlaneTexturePoints =
+		{
+			// Z+ Face
+			TexturePoint { 0, 0 },
+			TexturePoint { 1, 0 },
+			TexturePoint { 1, 1 },
+			TexturePoint { 0, 1 },
+		};
+
+	array<TexturePoint, 18> isoscelesTriangularPrismTexturePoints =
+		{
+			// X- Face
+			TexturePoint { GetUv(CubeFace::X0, false, true) },
+			TexturePoint { GetUv(CubeFace::X0, false, false) },
+			TexturePoint { GetUv(CubeFace::X0, true, false) },
+			TexturePoint { GetUv(CubeFace::X0, true, true) },
+			// X+ Face
+			TexturePoint { GetUv(CubeFace::X1, true, false) },
+			TexturePoint { GetUv(CubeFace::X1, true, true) },
+			TexturePoint { GetUv(CubeFace::X1, false, true) },
+			TexturePoint { GetUv(CubeFace::X1, false, false) },
+			// Y- Face
+			TexturePoint { GetUv(CubeFace::Y0, false, false) },
+			TexturePoint { GetUv(CubeFace::Y0, true, false) },
+			TexturePoint { GetUv(CubeFace::Y0, true, true) },
+			TexturePoint { GetUv(CubeFace::Y0, false, true) },
+			// Z- Face
+			TexturePoint { GetUv(CubeFace::Z0, false, false) },
+			TexturePoint { GetUv(CubeFace::Z0, true, false) },
+			TexturePoint { GetUv(CubeFace::Z0, false, true) },
+			// Z+ Face
+			TexturePoint { GetUv(CubeFace::Z1, false, false) },
+			TexturePoint { GetUv(CubeFace::Z1, true, false) },
+			TexturePoint { GetUv(CubeFace::Z1, true, true) },
+		};
+
 	Vector2 ToOgre(vec<double, 2> v)
 	{
 		return Vector2(X(v), Y(v));
 	}
 
-	Scenes::MeshHandle GenerateCubeMesh(string name, bool hasFront, MaterialPtr mat)
+	Scenes::MeshHandle GenerateCubeMesh()
 	{
+		Scenes::Mesh mesh;
+
+		mesh.Submeshes.emplace_back
+		(
+			Kros::Utils::poly_any<Scenes::Material>(),
+			Scenes::Renderer::GetInstance()->MakeTopology(Scenes::Prefabs::Cube::Topology),
+			Scenes::Renderer::GetInstance()->MakeVertexBuffer(Scenes::Prefabs::Cube::VertexesWithNormal),
+			Scenes::Renderer::GetInstance()->MakeVertexBuffer(cubeTexturePoints)
+		);
+
+		return Scenes::Renderer::GetInstance()->MakeMesh(move(mesh));
+	}
+
+	Scenes::MeshHandle GenerateIsoscelesTriangularPrismMesh()
+	{
+		Scenes::Mesh mesh;
+
+		mesh.Submeshes.emplace_back
+		(
+			Kros::Utils::poly_any<Scenes::Material>(),
+			Scenes::Renderer::GetInstance()->MakeTopology(Scenes::Prefabs::IsoscelesTriangularPrism::Topology),
+			Scenes::Renderer::GetInstance()->MakeVertexBuffer(Scenes::Prefabs::IsoscelesTriangularPrism::VertexesWithNormal),
+			Scenes::Renderer::GetInstance()->MakeVertexBuffer(isoscelesTriangularPrismTexturePoints)
+		);
+
+		return Scenes::Renderer::GetInstance()->MakeMesh(move(mesh));
+	}
+
+	Scenes::MeshHandle GenerateInsideOutCubeMesh(bool hasFront)
+	{
+		Scenes::Mesh mesh;
+
 		if (hasFront)
 		{
-			Scenes::Mesh mesh;
-
 			mesh.Submeshes.emplace_back
 			(
 				Kros::Utils::poly_any<Scenes::Material>(),
-				Scenes::Renderer::GetInstance()->MakeTopology(Scenes::Prefabs::Cube::Topology),
-				Scenes::Renderer::GetInstance()->MakeVertexBuffer(Scenes::Prefabs::Cube::VertexesWithNormal),
+				Scenes::Renderer::GetInstance()->MakeTopology(Scenes::Prefabs::InsideOutCube::Topology),
+				Scenes::Renderer::GetInstance()->MakeVertexBuffer(Scenes::Prefabs::InsideOutCube::VertexesWithNormal),
 				Scenes::Renderer::GetInstance()->MakeVertexBuffer(cubeTexturePoints)
 			);
-
-			return Scenes::Renderer::GetInstance()->MakeMesh(move(mesh));
 		}
-
-		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Kros_XrUi_Mo_" + name));
-
-		mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, Theme::ResourceGroupName);
+		else
 		{
-			constexpr float width = 1;
-			constexpr float r = width / 2;
-
-			// X- Face
-			mo->position(-r, -r, -r);
-			mo->normal(-1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X0, false, false)));
-			mo->position(-r, r, -r);
-			mo->normal(-1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X0, false, true)));
-			mo->position(-r, r, r);
-			mo->normal(-1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X0, true, true)));
-			mo->position(-r, -r, r);
-			mo->normal(-1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X0, true, false)));
-			mo->quad(3, 2, 1, 0);
-
-			// X+ Face
-			mo->position(r, -r, r);
-			mo->normal(1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X1, false, false)));
-			mo->position(r, r, r);
-			mo->normal(1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X1, false, true)));
-			mo->position(r, r, -r);
-			mo->normal(1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X1, true, true)));
-			mo->position(r, -r, -r);
-			mo->normal(1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X1, true, false)));
-			mo->quad(7, 6, 5, 4);
-
-			// Y- Face
-			mo->position(-r, -r, -r);
-			mo->normal(0, -1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y0, false, false)));
-			mo->position(-r, -r, r);
-			mo->normal(0, -1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y0, false, true)));
-			mo->position(r, -r, r);
-			mo->normal(0, -1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y0, true, true)));
-			mo->position(r, -r, -r);
-			mo->normal(0, -1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y0, true, false)));
-			mo->quad(11, 10, 9, 8);
-
-			// Y+ Face
-			mo->position(-r, r, r);
-			mo->normal(0, 1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y1, false, false)));
-			mo->position(-r, r, -r);
-			mo->normal(0, 1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y1, false, true)));
-			mo->position(r, r, -r);
-			mo->normal(0, 1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y1, true, true)));
-			mo->position(r, r, r);
-			mo->normal(0, 1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y1, true, false)));
-			mo->quad(15, 14, 13, 12);
-
-			// Z- Face
-			mo->position(r, -r, -r);
-			mo->normal(0, 0, -1);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Z0, false, false)));
-			mo->position(r, r, -r);
-			mo->normal(0, 0, -1);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Z0, false, true)));
-			mo->position(-r, r, -r);
-			mo->normal(0, 0, -1);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Z0, true, true)));
-			mo->position(-r, -r, -r);
-			mo->normal(0, 0, -1);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Z0, true, false)));
-			mo->quad(19, 18, 17, 16);
-
-			// Z+ Face
-			if (hasFront)
-			{
-				mo->position(-r, -r, r);
-				mo->normal(0, 0, 1);
-				mo->textureCoord(ToOgre(GetUv(CubeFace::Z1, false, false)));
-				mo->position(-r, r, r);
-				mo->normal(0, 0, 1);
-				mo->textureCoord(ToOgre(GetUv(CubeFace::Z1, false, true)));
-				mo->position(r, r, r);
-				mo->normal(0, 0, 1);
-				mo->textureCoord(ToOgre(GetUv(CubeFace::Z1, true, true)));
-				mo->position(r, -r, r);
-				mo->normal(0, 0, 1);
-				mo->textureCoord(ToOgre(GetUv(CubeFace::Z1, true, false)));
-				mo->quad(23, 22, 21, 20);
-			}
+			mesh.Submeshes.emplace_back
+			(
+				Kros::Utils::poly_any<Scenes::Material>(),
+				Scenes::Renderer::GetInstance()->MakeTopology(Scenes::Prefabs::FrontlessInsideOutCube::Topology),
+				Scenes::Renderer::GetInstance()->MakeVertexBuffer(Scenes::Prefabs::FrontlessInsideOutCube::VertexesWithNormal),
+				Scenes::Renderer::GetInstance()->MakeVertexBuffer(frontlessCubeTexturePoints)
+			);
 		}
-		mo->end();
 
-		return mo->convertToMesh("Kros_XrUi_" + name, Theme::ResourceGroupName);
+		return Scenes::Renderer::GetInstance()->MakeMesh(move(mesh));
 	}
 
-	MeshPtr GenerateIsoscelesTriangularPrismMesh(MaterialPtr mat)
+	Scenes::MeshHandle GenerateWireCubeMesh()
 	{
-		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Kros_XrUi_Mo_IsoscelesTriangularPrism"));
+		Scenes::Mesh mesh;
 
-		mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, Theme::ResourceGroupName);
-		{
-			constexpr float width = 1;
-			constexpr float r = width / 2;
+		mesh.Submeshes.emplace_back
+		(
+			Kros::Utils::poly_any<Scenes::Material>(),
+			Scenes::Renderer::GetInstance()->MakeTopology(Scenes::Prefabs::WireCube::Topology),
+			Scenes::Renderer::GetInstance()->MakeVertexBuffer(Scenes::Prefabs::WireCube::VertexesWithNormal),
+			Scenes::Renderer::GetInstance()->MakeVertexBuffer(cubeTexturePoints)
+		);
 
-			// TODO: Do these off-axis normals need to be... err... normalized?
-
-			// X- Face
-			mo->position(-r, -r, -r);
-			mo->normal(-2, 1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X0, false, false)));
-			mo->position(0, r, -r);
-			mo->normal(-2, 1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X0, false, true)));
-			mo->position(0, r, r);
-			mo->normal(-2, 1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X0, true, true)));
-			mo->position(-r, -r, r);
-			mo->normal(-2, 1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X0, true, false)));
-			mo->quad(3, 2, 1, 0);
-
-			// X+ Face
-			mo->position(r, -r, r);
-			mo->normal(2, 1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X1, false, false)));
-			mo->position(0, r, r);
-			mo->normal(2, 1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X1, false, true)));
-			mo->position(0, r, -r);
-			mo->normal(2, 1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X1, true, true)));
-			mo->position(r, -r, -r);
-			mo->normal(2, 1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X1, true, false)));
-			mo->quad(7, 6, 5, 4);
-
-			// Y- Face
-			mo->position(-r, -r, -r);
-			mo->normal(0, -1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y0, false, false)));
-			mo->position(-r, -r, r);
-			mo->normal(0, -1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y0, false, true)));
-			mo->position(r, -r, r);
-			mo->normal(0, -1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y0, true, true)));
-			mo->position(r, -r, -r);
-			mo->normal(0, -1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y0, true, false)));
-			mo->quad(11, 10, 9, 8);
-
-			// Y+ Face
-			// None
-
-			// Z- Face
-			mo->position(r, -r, -r);
-			mo->normal(0, 0, -1);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Z0, false, false)));
-			mo->position(0, r, -r);
-			mo->normal(0, 0, -1);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Z0, false, true)));
-			mo->position(-r, -r, -r);
-			mo->normal(0, 0, -1);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Z0, true, false)));
-			mo->triangle(14, 13, 12);
-
-			// Z+ Face
-			mo->position(-r, -r, r);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Z1, false, false)));
-			mo->position(0, r, r);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Z1, true, true)));
-			mo->position(r, -r, r);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Z1, true, false)));
-			mo->triangle(17, 16, 15);
-		}
-		mo->end();
-
-		return mo->convertToMesh("Kros_XrUi_IsoscelesTriangularPrism", Theme::ResourceGroupName);
+		return Scenes::Renderer::GetInstance()->MakeMesh(move(mesh));
 	}
 
-	MeshPtr GenerateInsideOutCubeMesh(string name, bool hasFront, MaterialPtr mat)
+	Scenes::MeshHandle GeneratePlaneMesh()
 	{
-		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Kros_XrUi_Mo_" + name));
+		Scenes::Mesh mesh;
 
-		mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, Theme::ResourceGroupName);
-		{
-			const float width = 1;
-			const float r = width / 2;
+		mesh.Submeshes.emplace_back
+		(
+			Kros::Utils::poly_any<Scenes::Material>(),
+			Scenes::Renderer::GetInstance()->MakeTopology(Scenes::Prefabs::Plane::Topology),
+			Scenes::Renderer::GetInstance()->MakeVertexBuffer(Scenes::Prefabs::Plane::VertexesWithNormal),
+			Scenes::Renderer::GetInstance()->MakeVertexBuffer(planeTexturePoints)
+		);
 
-			// X- Face
-			mo->position(-r, -r, -r);
-			mo->normal(1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X0, false, false)));
-			mo->position(-r, r, -r);
-			mo->normal(1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X0, false, true)));
-			mo->position(-r, r, r);
-			mo->normal(1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X0, true, true)));
-			mo->position(-r, -r, r);
-			mo->normal(1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X0, true, false)));
-			mo->quad(0, 1, 2, 3);
-
-			// X+ Face
-			mo->position(r, -r, r);
-			mo->normal(-1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X1, false, false)));
-			mo->position(r, r, r);
-			mo->normal(-1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X1, false, true)));
-			mo->position(r, r, -r);
-			mo->normal(-1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X1, true, true)));
-			mo->position(r, -r, -r);
-			mo->normal(-1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X1, true, false)));
-			mo->quad(4, 5, 6, 7);
-
-			// Y- Face
-			mo->position(-r, -r, -r);
-			mo->normal(0, 1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y0, false, false)));
-			mo->position(-r, -r, r);
-			mo->normal(0, 1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y0, false, true)));
-			mo->position(r, -r, r);
-			mo->normal(0, 1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y0, true, true)));
-			mo->position(r, -r, -r);
-			mo->normal(0, 1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y0, true, false)));
-			mo->quad(8, 9, 10, 11);
-
-			// Y+ Face
-			mo->position(-r, r, r);
-			mo->normal(0, -1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y1, false, false)));
-			mo->position(-r, r, -r);
-			mo->normal(0, -1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y1, false, true)));
-			mo->position(r, r, -r);
-			mo->normal(0, -1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y1, true, true)));
-			mo->position(r, r, r);
-			mo->normal(0, -1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y1, true, false)));
-			mo->quad(12, 13, 14, 15);
-
-			// Z- Face
-			mo->position(r, -r, -r);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Z0, false, false)));
-			mo->position(r, r, -r);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Z0, false, true)));
-			mo->position(-r, r, -r);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Z0, true, true)));
-			mo->position(-r, -r, -r);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Z0, true, false)));
-			mo->quad(16, 17, 18, 19);
-
-			// Z+ Face
-			if (hasFront)
-			{
-				mo->position(-r, -r, r);
-				mo->normal(0, 0, -1);
-				mo->textureCoord(ToOgre(GetUv(CubeFace::Z1, false, false)));
-				mo->position(-r, r, r);
-				mo->normal(0, 0, -1);
-				mo->textureCoord(ToOgre(GetUv(CubeFace::Z1, false, true)));
-				mo->position(r, r, r);
-				mo->normal(0, 0, -1);
-				mo->textureCoord(ToOgre(GetUv(CubeFace::Z1, true, true)));
-				mo->position(r, -r, r);
-				mo->normal(0, 0, -1);
-				mo->textureCoord(ToOgre(GetUv(CubeFace::Z1, true, false)));
-				mo->quad(20, 21, 22, 23);
-			}
-		}
-		mo->end();
-
-		return mo->convertToMesh("Kros_XrUi_" + name, Theme::ResourceGroupName);
+		return Scenes::Renderer::GetInstance()->MakeMesh(move(mesh));
 	}
 
-	MeshPtr GenerateWireCubeMesh(MaterialPtr mat)
+	Scenes::MeshHandle GenerateOneSidedPlaneMesh()
 	{
-		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Kros_XrUi_Mo_WireCube"));
+		Scenes::Mesh mesh;
 
-		mo->begin(mat->getName(), Ogre::RenderOperation::OT_LINE_LIST, Theme::ResourceGroupName);
-		{
-			const float width = 1;
-			const float r = width / 2;
+		mesh.Submeshes.emplace_back
+		(
+			Kros::Utils::poly_any<Scenes::Material>(),
+			Scenes::Renderer::GetInstance()->MakeTopology(Scenes::Prefabs::OneSidedPlane::Topology),
+			Scenes::Renderer::GetInstance()->MakeVertexBuffer(Scenes::Prefabs::OneSidedPlane::VertexesWithNormal),
+			Scenes::Renderer::GetInstance()->MakeVertexBuffer(oneSidedPlaneTexturePoints)
+		);
 
-			// X- Face
-			mo->position(-r, -r, -r);
-			mo->normal(-1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X0, false, false)));
-			mo->position(-r, r, -r);
-			mo->normal(-1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X0, false, true)));
-			mo->position(-r, r, r);
-			mo->normal(-1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X0, true, true)));
-			mo->position(-r, -r, r);
-			mo->normal(-1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X0, true, false)));
-			mo->index(3);
-			mo->index(2);
-			mo->index(2);
-			mo->index(1);
-			mo->index(1);
-			mo->index(0);
-			mo->index(0);
-			mo->index(3);
-
-			// X+ Face
-			mo->position(r, -r, r);
-			mo->normal(1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X1, false, false)));
-			mo->position(r, r, r);
-			mo->normal(1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X1, false, true)));
-			mo->position(r, r, -r);
-			mo->normal(1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X1, true, true)));
-			mo->position(r, -r, -r);
-			mo->normal(1, 0, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::X1, true, false)));
-			mo->index(7);
-			mo->index(6);
-			mo->index(6);
-			mo->index(5);
-			mo->index(5);
-			mo->index(4);
-			mo->index(4);
-			mo->index(7);
-
-			// Y- Face
-			mo->position(-r, -r, -r);
-			mo->normal(0, -1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y0, false, false)));
-			mo->position(-r, -r, r);
-			mo->normal(0, -1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y0, false, true)));
-			mo->position(r, -r, r);
-			mo->normal(0, -1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y0, true, true)));
-			mo->position(r, -r, -r);
-			mo->normal(0, -1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y0, true, false)));
-			mo->index(11);
-			mo->index(10);
-			mo->index(10);
-			mo->index(9);
-			mo->index(9);
-			mo->index(8);
-			mo->index(8);
-			mo->index(11);
-
-			// Y+ Face
-			mo->position(-r, r, r);
-			mo->normal(0, 1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y1, false, false)));
-			mo->position(-r, r, -r);
-			mo->normal(0, 1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y1, false, true)));
-			mo->position(r, r, -r);
-			mo->normal(0, 1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y1, true, true)));
-			mo->position(r, r, r);
-			mo->normal(0, 1, 0);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Y1, true, false)));
-			mo->index(15);
-			mo->index(14);
-			mo->index(14);
-			mo->index(13);
-			mo->index(13);
-			mo->index(12);
-			mo->index(12);
-			mo->index(15);
-
-			// Z- Face
-			mo->position(r, -r, -r);
-			mo->normal(0, 0, -1);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Z0, false, false)));
-			mo->position(r, r, -r);
-			mo->normal(0, 0, -1);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Z0, false, true)));
-			mo->position(-r, r, -r);
-			mo->normal(0, 0, -1);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Z0, true, true)));
-			mo->position(-r, -r, -r);
-			mo->normal(0, 0, -1);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Z0, true, false)));
-			mo->index(19);
-			mo->index(18);
-			mo->index(18);
-			mo->index(17);
-			mo->index(17);
-			mo->index(16);
-			mo->index(16);
-			mo->index(19);
-
-			// Z+ Face
-			mo->position(-r, -r, r);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Z1, false, false)));
-			mo->position(-r, r, r);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Z1, false, true)));
-			mo->position(r, r, r);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Z1, true, true)));
-			mo->position(r, -r, r);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(ToOgre(GetUv(CubeFace::Z1, true, false)));
-			mo->index(23);
-			mo->index(22);
-			mo->index(22);
-			mo->index(21);
-			mo->index(21);
-			mo->index(20);
-			mo->index(20);
-			mo->index(23);
-		}
-		mo->end();
-
-		return mo->convertToMesh("Kros_XrUi_WireCube", Theme::ResourceGroupName);
-	}
-
-	MeshPtr GeneratePlaneMesh(MaterialPtr mat)
-	{
-		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Kros_XrUi_Mo_Plane"));
-		mo->setDynamic(false);
-
-		mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, Theme::ResourceGroupName);
-		{
-			const float width = 1;
-			const float r = width / 2;
-
-			// Front
-			mo->position(-r, -r, 0);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(0, 0);
-			//mo->textureCoord(GetUv(CubeFace::Z0, false, false));
-			mo->position(r, -r, 0);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(1, 0);
-			//mo->textureCoord(GetUv(CubeFace::Z0, true, false));
-			mo->position(r, r, 0);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(1, 1);
-			//mo->textureCoord(GetUv(CubeFace::Z0, true, true));
-			mo->normal(0, 0, 1);
-			mo->position(-r, r, 0);
-			mo->textureCoord(0, 1);
-			//mo->textureCoord(GetUv(CubeFace::Z0, false, true));
-			mo->quad(0, 1, 2, 3);
-			
-			// Back
-			mo->position(-r, -r, 0);
-			mo->normal(0, 0, -1);
-			mo->textureCoord(0, 0);
-			//mo->textureCoord(GetUv(CubeFace::Z0, false, false));
-			mo->position(r, -r, 0);
-			mo->normal(0, 0, -1);
-			mo->textureCoord(1, 0);
-			//mo->textureCoord(GetUv(CubeFace::Z0, true, false));
-			mo->position(r, r, 0);
-			mo->normal(0, 0, -1);
-			mo->textureCoord(1, 1);
-			//mo->textureCoord(GetUv(CubeFace::Z0, true, true));
-			mo->normal(0, 0, -1);
-			mo->position(-r, r, 0);
-			mo->textureCoord(0, 1);
-			//mo->textureCoord(GetUv(CubeFace::Z0, false, true));
-			mo->quad(7, 6, 5, 4);
-		}
-		mo->end();
-
-		return mo->convertToMesh("Kros_XrUi_Plane", Theme::ResourceGroupName);
-	}
-
-	MeshPtr GenerateOneSidedPlaneMesh(MaterialPtr mat)
-	{
-		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Kros_XrUi_Mo_PlaneOneSided"));
-		mo->setDynamic(false);
-
-		mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, Theme::ResourceGroupName);
-		{
-			const float width = 1;
-			const float r = width / 2;
-
-			// Right Upper Front = 0
-			mo->position(r, r, 0);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(1, 1);
-			//mo->textureCoord(GetUv(CubeFace::Z0, true, true));
-
-			// Right Lower Front = 1
-			mo->position(r, -r, 0);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(1, 0);
-			//mo->textureCoord(GetUv(CubeFace::Z0, true, false));
-
-			// Left Upper Front = 2
-			mo->position(-r, r, 0);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(0, 1);
-			//mo->textureCoord(GetUv(CubeFace::Z0, false, true));
-
-			// Left Lower Front = 3
-			mo->position(-r, -r, 0);
-			mo->normal(0, 0, 1);
-			mo->textureCoord(0, 0);
-			//mo->textureCoord(GetUv(CubeFace::Z0, false, false));
-
-			// Front
-			mo->triangle(2, 1, 0);
-			mo->triangle(3, 1, 2);
-		}
-		mo->end();
-
-		return mo->convertToMesh("Kros_XrUi_PlaneOneSided", Theme::ResourceGroupName);
-	}
-
-	MeshPtr GeneratePlaneCanvasMesh(MaterialPtr mat)
-	{
-		shared_ptr<Ogre::ManualObject> mo(new Ogre::ManualObject("Kros_XrUi_Mo_PlaneCanvas"));
-		mo->setDynamic(false);
-
-		mo->begin(mat->getName(), Ogre::RenderOperation::OT_TRIANGLE_LIST, Theme::ResourceGroupName);
-		{
-			const float width = 1;
-			const float r = width / 2;
-
-			// Right Upper Front = 0
-			mo->position(r, r, 0);
-			mo->textureCoord(1.0, 1.0);
-
-			// Right Lower Front = 1
-			mo->position(r, -r, 0);
-			mo->textureCoord(1.0, 0.0);
-
-			// Left Upper Front = 2
-			mo->position(-r, r, 0);
-			mo->textureCoord(0.0, 1.0);
-
-			// Left Lower Front = 3
-			mo->position(-r, -r, 0);
-			mo->textureCoord(0.0, 0.0);
-
-			// Front
-			mo->triangle(2, 1, 0);
-			mo->triangle(3, 1, 2);
-
-			// Back
-			mo->triangle(0, 1, 2);
-			mo->triangle(2, 1, 3);
-		}
-		mo->end();
-
-		return mo->convertToMesh("Kros_XrUi_PlaneCanvas", Theme::ResourceGroupName);
+		return Scenes::Renderer::GetInstance()->MakeMesh(move(mesh));
 	}
 }
 
@@ -1186,15 +777,13 @@ Theme::Theme(SceneManager *sceneManager)
 	mMaterialSky = GenerateSkyMaterial();
 	mMaterialFloor = GenerateFloorMaterial();
 
-	mMeshCube = GenerateCubeMesh("Cube", true, mMaterialRegular);
-	mMeshCubeFrontless = GenerateCubeMesh("Cube_Frontless", false, mMaterialRegular);
-	mMeshIsoscelesTriangularPrism = GenerateIsoscelesTriangularPrismMesh(mMaterialRegular);
-	mMeshPlane = GeneratePlaneMesh(mMaterialRegular);
-	mMeshPlaneOneSided = GenerateOneSidedPlaneMesh(mMaterialRegular);
-	mMeshInsideOutCube = GenerateInsideOutCubeMesh("Cube_InsideOut", true, mMaterialRegular);
-	mMeshInsideOutCubeFrontless = GenerateInsideOutCubeMesh("Cube_InsideOut_Frontless", false, mMaterialRegular);
-	mMeshPlaneCanvas = GeneratePlaneCanvasMesh(mMaterialTest);
-	mMeshWireCube = GenerateWireCubeMesh(mMaterialTest);
+	mMeshCube = GenerateCubeMesh();
+	mMeshIsoscelesTriangularPrism = GenerateIsoscelesTriangularPrismMesh();
+	mMeshPlane = GeneratePlaneMesh();
+	mMeshPlaneOneSided = GenerateOneSidedPlaneMesh();
+	mMeshInsideOutCube = GenerateInsideOutCubeMesh(true);
+	mMeshInsideOutCubeFrontless = GenerateInsideOutCubeMesh(false);
+	mMeshWireCube = GenerateWireCubeMesh();
 }
 
 // TODO: Uncomment when it's time to switch from OGRE font system.
@@ -1355,42 +944,32 @@ Scenes::MeshHandle Theme::GetCubeMesh() const
 	return mMeshCube;
 }
 
-Scenes::MeshHandle Theme::GetFrontlessCubeMesh() const
-{
-	return mMeshCubeFrontless;
-}
-
-const MeshPtr &Theme::GetIsoscelesTriangularPrismMesh() const
+Scenes::MeshHandle Theme::GetIsoscelesTriangularPrismMesh() const
 {
 	return mMeshIsoscelesTriangularPrism;
 }
 
-const MeshPtr &Theme::GetPlaneMesh() const
+Scenes::MeshHandle Theme::GetPlaneMesh() const
 {
 	return mMeshPlane;
 }
 
-const MeshPtr &Theme::GetOneSidedPlaneMesh() const
+Scenes::MeshHandle Theme::GetOneSidedPlaneMesh() const
 {
 	return mMeshPlaneOneSided;
 }
 
-const MeshPtr &Theme::GetInsideOutCubeMesh() const
+Scenes::MeshHandle Theme::GetInsideOutCubeMesh() const
 {
 	return mMeshInsideOutCube;
 }
 
-const MeshPtr &Theme::GetFrontlessInsideOutCubeMesh() const
+Scenes::MeshHandle Theme::GetFrontlessInsideOutCubeMesh() const
 {
 	return mMeshInsideOutCubeFrontless;
 }
 
-const MeshPtr &Theme::GetPlaneCanvasMesh() const
-{
-	return mMeshPlaneCanvas;
-}
-
-const MeshPtr &Theme::GetWireCubeMesh() const
+Scenes::MeshHandle Theme::GetWireCubeMesh() const
 {
 	return mMeshWireCube;
 }

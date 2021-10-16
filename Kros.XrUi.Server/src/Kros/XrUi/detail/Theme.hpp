@@ -82,9 +82,6 @@ namespace Kros::XrUi
 				Utils::poly_any<Scenes::Material> GetSkyMaterial() const;
 				Utils::poly_any<Scenes::Material> GetFloorMaterial() const;
 				Utils::poly_any<Scenes::Material> GetMaterial(detail::Material material) const;
-
-				// HACK: This has been made public so Sdk.Simulator.Viewers.Camera can use it.
-				const Ogre::MeshPtr &GetPlaneCanvasMesh() const;
 			private:
 				static Theme *const gThemeFallback;
 
@@ -102,14 +99,12 @@ namespace Kros::XrUi
 				Ogre::MaterialPtr mMaterialFloor;
 
 				Scenes::MeshHandle mMeshCube;
-				Scenes::MeshHandle mMeshCubeFrontless;
-				Ogre::MeshPtr mMeshIsoscelesTriangularPrism;
-				Ogre::MeshPtr mMeshPlane;
-				Ogre::MeshPtr mMeshPlaneOneSided;
-				Ogre::MeshPtr mMeshInsideOutCube;
-				Ogre::MeshPtr mMeshInsideOutCubeFrontless;
-				Ogre::MeshPtr mMeshPlaneCanvas;
-				Ogre::MeshPtr mMeshWireCube;
+				Scenes::MeshHandle mMeshIsoscelesTriangularPrism;
+				Scenes::MeshHandle mMeshPlane;
+				Scenes::MeshHandle mMeshPlaneOneSided;
+				Scenes::MeshHandle mMeshInsideOutCube;
+				Scenes::MeshHandle mMeshInsideOutCubeFrontless;
+				Scenes::MeshHandle mMeshWireCube;
 
 				Theme();
 
@@ -120,13 +115,12 @@ namespace Kros::XrUi
 				const Ogre::MaterialPtr &GetTestOgreMaterial() const;
 
 				Scenes::MeshHandle GetCubeMesh() const;
-				Scenes::MeshHandle GetFrontlessCubeMesh() const;
-				const Ogre::MeshPtr &GetIsoscelesTriangularPrismMesh() const;
-				const Ogre::MeshPtr &GetPlaneMesh() const;
-				const Ogre::MeshPtr &GetOneSidedPlaneMesh() const;
-				const Ogre::MeshPtr &GetInsideOutCubeMesh() const;
-				const Ogre::MeshPtr &GetFrontlessInsideOutCubeMesh() const;
-				const Ogre::MeshPtr &GetWireCubeMesh() const;
+				Scenes::MeshHandle GetIsoscelesTriangularPrismMesh() const;
+				Scenes::MeshHandle GetPlaneMesh() const;
+				Scenes::MeshHandle GetOneSidedPlaneMesh() const;
+				Scenes::MeshHandle GetInsideOutCubeMesh() const;
+				Scenes::MeshHandle GetFrontlessInsideOutCubeMesh() const;
+				Scenes::MeshHandle GetWireCubeMesh() const;
 		};
 	}
 }

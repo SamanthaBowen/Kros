@@ -25,6 +25,10 @@ Cursor::Cursor() :
 	// TODO: Configure Light
 }
 
+Cursor::~Cursor()
+{
+}
+
 Cursor::Mode Cursor::GetMode() const
 {
 	return mMode;

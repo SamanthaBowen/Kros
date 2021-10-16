@@ -23,6 +23,7 @@ namespace Kros::Sdk::Simulator
 			};
 
 			Cursor();
+			~Cursor();
 
 			Mode GetMode() const;
 			void SetMode(Mode mode);

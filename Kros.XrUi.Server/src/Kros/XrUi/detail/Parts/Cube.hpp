@@ -13,15 +13,13 @@ namespace Kros::XrUi::detail::Parts
 		public MovableEntity
 	{
 		public:
-			explicit Cube(bool hasFront = true);
-			explicit Cube(Geometry::Size size, bool hasFront = true);
+			explicit Cube();
+			explicit Cube(Geometry::Size size);
 			explicit Cube(Geometry::Size size, const Scenes::Material &material);
-			explicit Cube(bool hasFront, const Geometry::Size &size, const Scenes::Material &material);
 			
 			explicit Cube
 			(
-				Geometry::Length width, Geometry::Length height, Geometry::Length depth,
-				bool hasFront = true
+				Geometry::Length width, Geometry::Length height, Geometry::Length depth
 			);
 
 			const Geometry::Size &GetSize() const;
@@ -30,22 +28,18 @@ namespace Kros::XrUi::detail::Parts
 			void SetWidth(Geometry::Length width);
 			void SetHeight(Geometry::Length height);
 			void SetDepth(Geometry::Length depth);
-			
-			bool GetHasFront() const;
-			void SetHasFront(bool hasFront);
-			
+
 			void SetMaterial(const Scenes::Material &material);
 		protected:
 			virtual void HandleThemeChanged() override;
 		private:
-			bool mHasFront;
 			Geometry::Size mSize;
 			Utils::poly_any<Scenes::Material> mMaterial;
 			std::unique_ptr<Scenes::MeshInstance> mMeshInstance;
 	};
 
-	inline Cube::Cube(Geometry::Length width, Geometry::Length height, Geometry::Length depth, bool hasFront) :
-		Cube({ width, height, depth }, hasFront)
+	inline Cube::Cube(Geometry::Length width, Geometry::Length height, Geometry::Length depth) :
+		Cube({ width, height, depth })
 	{
 	}
 	

@@ -21,7 +21,7 @@ Face::Face(Axis axis, bool position) :
 	//mPlane(AddChildUnowned(make_unique<Plane>(false)))
 	mInner(AddChildUnowned(make_unique<InsideOutCube>(false))),
 	//mOuter(AddChildUnowned(make_unique<Cube>(false)))
-	mOuter(AddChildUnowned(make_unique<Cube>(true)))
+	mOuter(AddChildUnowned(make_unique<Cube>()))
 {
 }
 

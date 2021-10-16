@@ -1,5 +1,5 @@
-#ifndef Kros_XrUi_Scenes_Meshes_TriangleList_hpp
-#define Kros_XrUi_Scenes_Meshes_TriangleList_hpp
+#ifndef Kros_XrUi_Scenes_Meshes_Topologies_TriangleList_hpp
+#define Kros_XrUi_Scenes_Meshes_Topologies_TriangleList_hpp
 
 #include "Kros/XrUi/Scenes/Elements/StructBuffer.hpp"
 

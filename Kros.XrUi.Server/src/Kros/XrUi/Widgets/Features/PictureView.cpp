@@ -177,7 +177,7 @@ void PictureView::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 
 void PictureView::HandleThemeChanged()
 {
-	auto mesh = GetTheme()->GetPlaneCanvasMesh();
+	auto mesh = GetTheme()->GetPlaneMesh();
 
 	if (mesh)
 	{

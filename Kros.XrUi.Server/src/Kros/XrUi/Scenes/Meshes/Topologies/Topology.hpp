@@ -1,9 +1,10 @@
-#ifndef Kros_XrUi_Scenes_Meshes_Topology_hpp
-#define Kros_XrUi_Scenes_Meshes_Topology_hpp
+#ifndef Kros_XrUi_Scenes_Meshes_Topologies_Topology_hpp
+#define Kros_XrUi_Scenes_Meshes_Topologies_Topology_hpp
 
 #include <variant>
 
 #include "TopologyType.hpp"
+#include "LineList.hpp"
 #include "TriangleList.hpp"
 
 namespace Kros::XrUi::Scenes
@@ -47,7 +48,11 @@ namespace Kros::XrUi::Scenes
 
 			static Indexing GetIndexing(const StructFormat& pointFormat);
 
+			Topology(LineList value);
 			Topology(TriangleList value);
+
+			template <typename T, size_t L>
+			Topology(const std::array<Line<T>, L>& lines);
 
 			template <typename T, size_t L>
 			Topology(const std::array<Triangle<T>, L>& triangles);
@@ -60,6 +65,7 @@ namespace Kros::XrUi::Scenes
 		private:
 			std::variant
 			<
+				LineList,
 				TriangleList
 			> mValue;
 	};
@@ -88,8 +94,19 @@ namespace Kros::XrUi::Scenes
 		return std::get_if<T>(&obj->mValue);
 	}
 
+	inline Topology::Topology(LineList value) :
+		mValue(std::move(value))
+	{
+	}
+
 	inline Topology::Topology(TriangleList value) :
 		mValue(std::move(value))
+	{
+	}
+
+	template <typename T, size_t L>
+	inline Topology::Topology(const std::array<Line<T>, L>& lines) :
+		Topology(LineList(lines))
 	{
 	}
 

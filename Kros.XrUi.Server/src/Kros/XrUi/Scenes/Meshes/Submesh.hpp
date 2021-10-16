@@ -5,8 +5,8 @@
 
 #include "Kros/XrUi/Scenes/Materials/Material.hpp"
 
-#include "TopologyHandle.hpp"
 #include "VertexBufferHandle.hpp"
+#include "Topologies/TopologyHandle.hpp"
 
 namespace Kros::XrUi::Scenes
 {

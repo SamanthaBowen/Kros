@@ -2,8 +2,8 @@
 #define Kros_XrUi_Scenes_Prefabs_Cube_hpp
 
 #include "../Elements/StructBuffer.hpp"
-#include "../Meshes/Topology.hpp"
-#include "../Meshes/VertexIndex.hpp"
+#include "../Meshes/Topologies/Topology.hpp"
+#include "../Meshes/Topologies/VertexIndex.hpp"
 
 #include "VertexWithNormal.hpp"
 

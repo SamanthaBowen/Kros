@@ -70,5 +70,9 @@ void IsoscelesTriangularPrism::HandleThemeChanged()
 	auto mesh = GetTheme()->GetIsoscelesTriangularPrismMesh();
 
 	if (mesh)
+	{
 		mMeshInstance = AddChildUnowned(make_unique<MeshInstance>(move(mesh)));
+		mMeshInstance->SetScale(mSize);
+		mMeshInstance->SetMaterial(mMaterial);
+	}
 }

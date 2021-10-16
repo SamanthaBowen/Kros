@@ -3,8 +3,9 @@
 
 #include <variant>
 #include <OgreHardwareIndexBuffer.h>
+#include <OgreRenderOperation.h>
 
-#include "Kros/XrUi/Scenes/Meshes/Topology.hpp"
+#include "Kros/XrUi/Scenes/Meshes/Topologies/Topology.hpp"
 
 #include "OgreClassicVertexBufferImpl.hpp"
 
@@ -12,6 +13,10 @@ namespace Kros::XrUi::Scenes::detail
 {
 	struct OgreClassicTopologyImpl
 	{
+		Ogre::RenderOperation::OperationType Type;
+
+		OgreClassicTopologyImpl(TopologyType type);
+
 		virtual ~OgreClassicTopologyImpl() = default;
 	};
 

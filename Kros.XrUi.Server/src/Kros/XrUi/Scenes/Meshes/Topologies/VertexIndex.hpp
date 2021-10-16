@@ -1,9 +1,9 @@
-#ifndef Kros_XrUi_Scenes_Meshes_VertexIndex_hpp
-#define Kros_XrUi_Scenes_Meshes_VertexIndex_hpp
+#ifndef Kros_XrUi_Scenes_Meshes_Topologies_VertexIndex_hpp
+#define Kros_XrUi_Scenes_Meshes_Topologies_VertexIndex_hpp
 
 #include <array>
 
-#include "../Elements/StructFormat.hpp"
+#include "../../Elements/StructFormat.hpp"
 
 namespace Kros::XrUi::Scenes
 {

@@ -2,10 +2,19 @@
 
 #include <OgreHardwareBufferManager.h>
 
+#include "OgreClassicInterop.hpp"
+
 using namespace std;
+using namespace Kros::XrUi::Scenes;
 using namespace Kros::XrUi::Scenes::detail;
 
-OgreClassicIndexTopologyImpl::OgreClassicIndexTopologyImpl(Topology topology)
+OgreClassicTopologyImpl::OgreClassicTopologyImpl(TopologyType type) :
+	Type(ToOgre(type))
+{
+}
+
+OgreClassicIndexTopologyImpl::OgreClassicIndexTopologyImpl(Topology topology) :
+	OgreClassicTopologyImpl(topology.GetType())
 {
 	auto&& pointBuffer = move(topology).GetPointBuffer();
 	const ScalarFormat indexFormat = get<ScalarFormat>(get<StructFormat>(pointBuffer.GetElementFormat()).GetFields().at(0).Format);
@@ -36,6 +45,7 @@ OgreClassicIndexTopologyImpl::OgreClassicIndexTopologyImpl(Topology topology)
 }
 
 OgreClassicVertexTopologyImpl::OgreClassicVertexTopologyImpl(Topology topology) :
+	OgreClassicTopologyImpl(topology.GetType()),
 	VertexBuffer(move(topology).GetPointBuffer())
 {
 }

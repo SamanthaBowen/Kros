@@ -8,9 +8,9 @@
 #include "../SamplerHandle.hpp"
 #include "../Images/ImageHandle.hpp"
 #include "../Meshes/MeshHandle.hpp"
-#include "../Meshes/Topology.hpp"
-#include "../Meshes/TopologyHandle.hpp"
 #include "../Meshes/VertexBufferHandle.hpp"
+#include "../Meshes/Topologies/Topology.hpp"
+#include "../Meshes/Topologies/TopologyHandle.hpp"
 
 namespace Kros::XrUi::Scenes
 {

@@ -15,7 +15,7 @@
 #include "../Images/Image.hpp"
 #include "../Images/detail/OgreInterop.hpp"
 #include "../Meshes/Mesh.hpp"
-#include "../Meshes/Topology.hpp"
+#include "../Meshes/Topologies/Topology.hpp"
 
 #include "detail/OgreClassicTopologyImpl.hpp"
 #include "detail/OgreClassicVertexBufferImpl.hpp"
@@ -168,6 +168,7 @@ Ogre::AxisAlignedBox OgreClassicRenderer::Impl::AddSubmesh(OgreClassicRenderer* 
 		ogre->setMaterial(nullptr);
 
 	ogre->useSharedVertices = false;
+	ogre->operationType = topologyImpl->Type;
 
 	vector<const OgreClassicVertexBufferImpl*> vertexBufferImpls;
 
@@ -260,26 +261,21 @@ SamplerHandle OgreClassicRenderer::MakeSampler()
 
 TopologyHandle OgreClassicRenderer::MakeTopology(Topology topology)
 {
-	if (TriangleList* topologyTl = get_if<TriangleList>(&topology))
+	shared_ptr<OgreClassicTopologyImpl> impl;
+
+	switch (topology.GetIndexing())
 	{
-		shared_ptr<OgreClassicTopologyImpl> impl;
-
-		switch (Topology::GetIndexing(topologyTl->GetPointFormat()))
-		{
-			case Topology::Indexing::Unindexed:
-				impl = make_shared<OgreClassicVertexTopologyImpl>(move(*topologyTl));
-				break;
-			case Topology::Indexing::Hybrid:
-				throw logic_error("This renderer does not support hybrid index-vertex buffers.");
-			case Topology::Indexing::PurelyIndexed:
-				impl = make_shared<OgreClassicIndexTopologyImpl>(move(*topologyTl));
-				break;
-		}
-
-		return MakeTopologyImpl(move(impl));
+		case Topology::Indexing::Unindexed:
+			impl = make_shared<OgreClassicVertexTopologyImpl>(move(topology));
+			break;
+		case Topology::Indexing::Hybrid:
+			throw logic_error("This renderer does not support hybrid index-vertex buffers.");
+		case Topology::Indexing::PurelyIndexed:
+			impl = make_shared<OgreClassicIndexTopologyImpl>(move(topology));
+			break;
 	}
-	else
-		throw logic_error("This renderer only supports triangle list topologies.");
+
+	return MakeTopologyImpl(move(impl));
 }
 
 VertexBufferHandle OgreClassicRenderer::MakeVertexBuffer(StructBuffer vertexBuffer)

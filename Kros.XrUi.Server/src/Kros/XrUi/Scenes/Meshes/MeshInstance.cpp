@@ -59,11 +59,14 @@ void MeshInstance::SetScale(vec<Length, 3> scale)
 
 void MeshInstance::UpdateScale()
 {
+	// HACK: Lighting is broken when scale is 0.
+	const auto epsilon = numeric_limits<Ogre::Real>::epsilon();
+
 	GetSceneNode()->setScale
 	(
-		Ogre::Real(X(mScale).value()),
-		Ogre::Real(Y(mScale).value()),
-		Ogre::Real(Z(mScale).value())
+		max(epsilon, Ogre::Real(X(mScale).value())),
+		max(epsilon, Ogre::Real(Y(mScale).value())),
+		max(epsilon, Ogre::Real(Z(mScale).value()))
 	);
 }
 

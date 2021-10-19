@@ -48,6 +48,9 @@ namespace Kros::Aux::Graphics::Colors
 		
 		constexpr bool operator ==(const Color &rhs) const;
 		constexpr bool operator !=(const Color &rhs) const;
+
+		constexpr Color operator *(float rhs) const;
+		constexpr Color operator /(float rhs) const;
 		
 		size_t hash_code() const;
 	};
@@ -130,6 +133,26 @@ namespace Kros::Aux::Graphics::Colors
 			(Blue != rhs.Blue);
 	}
 	
+	inline constexpr Color Color::operator *(float rhs) const
+	{
+		return
+			{
+				Red * rhs,
+				Green * rhs,
+				Blue * rhs
+			};
+	}
+
+	inline constexpr Color Color::operator /(float rhs) const
+	{
+		return
+			{
+				Red / rhs,
+				Green / rhs,
+				Blue / rhs
+			};
+	}
+
 	inline size_t Color::hash_code() const
 	{
 		return Utils::combined_hash(Red, Green, Blue);

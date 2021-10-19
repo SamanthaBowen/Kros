@@ -4,6 +4,8 @@
 #include <Kros/XrUi/detail/Parts/Cube.hpp>
 #include <Kros/XrUi/Reference/Metric.hpp>
 
+#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
+
 using namespace std;
 using namespace boost::qvm;
 
@@ -13,11 +15,13 @@ using namespace Kros::XrUi::detail::Parts;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Reference;
 using namespace Kros::XrUi::Scenes;
+using namespace Kros::XrUi::Styling;
 
 using namespace Kros::Sdk::Simulator;
+using namespace Kros::Sdk::Simulator::Reference;
 
 Cursor::Cursor() :
-	MovableEntity("Cursor"),
+	StylableEntity("Cursor"),
 	mMode(Mode::Normal),
 	mCube(AddChildUnowned(make_unique<Cube>(vec<Length, 3>{ 0.01*m, 0.01*m, 0.01*m }))),
 	mLight(AddChildUnowned(make_unique<PointLight>()))
@@ -38,24 +42,42 @@ void Cursor::SetMode(Cursor::Mode mode)
 {
 	mMode = mode;
 
-	UpdateMaterial();
-}
-
-void Cursor::HandleThemeChanged()
-{
-	UpdateMaterial();
-}
-
-void Cursor::UpdateMaterial()
-{
 	switch (mMode)
 	{
 		case Mode::Normal:
 		default:
-			mCube->SetMaterial(GetTheme()->GetTestMaterial());
+			SetSpecifiedStyle
+			(
+				StyleBlock
+				{
+					ColorStyleSpec
+					{
+						ColoraSpec::Unspecified,
+						ColoraSpec::Unspecified,
+						DodgerBlue
+					}
+				}
+			);
 			break;
 		case Mode::Push:
-			mCube->SetMaterial(GetTheme()->GetMaterial(XrUi::detail::Material::Danger));
+			SetSpecifiedStyle
+			(
+				StyleBlock
+				{
+					ColorStyleSpec
+					{
+						ColoraSpec::Unspecified,
+						ColoraSpec::Unspecified,
+						Tomato
+					}
+				}
+			);
 			break;
 	}
+}
+
+void Cursor::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
+{
+	// TODO: Use Style Material instead and use Type Selector with PseudoTag.
+	mCube->SetMaterial(GetEffectiveStyle().Model.AccentMaterial);
 }

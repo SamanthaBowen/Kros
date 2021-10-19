@@ -16,6 +16,7 @@
 
 #include "Kros/XrUi/Reference/Metric.hpp"
 #include "Kros/XrUi/Scenes/Materials/Material.hpp"
+#include "Kros/XrUi/Scenes/Materials/PhongMaterial.hpp"
 #include "Kros/XrUi/Scenes/Materials/detail/OgreMaterial.hpp"
 #include "Kros/XrUi/Scenes/Meshes/Mesh.hpp"
 
@@ -36,6 +37,8 @@ using namespace boost::qvm;
 using namespace Ogre;
 using namespace Kros::Utils;
 
+using namespace Kros::Aux::Graphics::Colors;
+
 using namespace Kros::XrUi;
 using namespace Kros::XrUi::detail;
 using namespace Kros::XrUi::detail::Fonts;
@@ -49,28 +52,23 @@ static const double cTranslucentAlpha = 0.25;
 
 namespace
 {
-	ColourValue cColorRegular = ColourValue(0.9, 0.9, 0.9);
-	ColourValue cColorAccent = ColourValue(0.25, 0.25, 1.0);
+	Color cColorRegular = Color(0.9, 0.9, 0.9);
+	Color cColorAccent = Color(0.25, 0.25, 1.0);
 	
-	ColourValue cHighlightEmissive = ColourValue(0.25, 0.25, 0.25);
+	Color cHighlightEmissive = Color(0.25, 0.25, 0.25);
 	
-	ColourValue GetShade(ColourValue base, int shade, double alpha)
+	Colora GetShade(Color base, int shade, double alpha)
 	{
 		constexpr double shadeDelta = 0.125;
 		
 		return
-			ColourValue
+			Colora
 			(
-				clamp(base.r + shadeDelta * (shade - 0.5), 0.0, 1.0),
-				clamp(base.g + shadeDelta * (shade - 0.5), 0.0, 1.0),
-				clamp(base.b + shadeDelta * (shade - 0.5), 0.0, 1.0),
+				clamp(base.Red + shadeDelta * (shade - 0.5), 0.0, 1.0),
+				clamp(base.Green + shadeDelta * (shade - 0.5), 0.0, 1.0),
+				clamp(base.Blue + shadeDelta * (shade - 0.5), 0.0, 1.0),
 				alpha
 			);
-	}
-	
-	ColourValue GetShade(ColourValue base, double alpha)
-	{
-		return ColourValue(base.r, base.g, base.b, alpha);
 	}
 }
 
@@ -218,8 +216,14 @@ namespace
 		);
 	}
 
-	MaterialPtr GenerateRegularMaterial(string_view name, ColourValue baseColor, ColourValue emissive = ColourValue(0.0, 0.0, 0.0, 0.0))
+	ColourValue ToOgre(Colora colora)
 	{
+		return ColourValue(colora.Red, colora.Green, colora.Blue, colora.Alpha);
+	}
+
+	poly_any<Scenes::Material> GenerateRegularMaterial(string_view name, Colora baseColor, Colora emissive)
+	{
+		/*
 		string materialName = "Kros_XrUi_Mat_";
 		materialName += name;
 		
@@ -230,13 +234,13 @@ namespace
 		
 		Pass *p0 = t0->getPass(0);
 		p0->setIlluminationStage(Ogre::IS_AMBIENT);
-		p0->setAmbient(baseColor);
-		p0->setEmissive(emissive);
+		p0->setAmbient(ToOgre(baseColor));
+		p0->setEmissive(ToOgre(emissive));
 		p0->setVertexProgram("PrePhong_v");
 		p0->setFragmentProgram("PrePhong_f");
 		
 		// TODO: Threshold
-		if (baseColor.a + emissive.a < 0.9375)
+		if (baseColor.Alpha + emissive.Alpha < 0.9375)
 		{
 			p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
 			p0->setDepthWriteEnabled(false);
@@ -246,13 +250,29 @@ namespace
 		p1->setIlluminationStage(Ogre::IS_PER_LIGHT);
 		p1->setIteratePerLight(true);
 		p1->setSceneBlending(Ogre::SBT_ADD);
-		p1->setDiffuse(baseColor/2);
+		p1->setDiffuse(ToOgre(Colora(Color(baseColor)/2, baseColor.Alpha)));
 		p1->setSpecular(ColourValue(1.0, 1.0, 1.0));
 		p1->setShininess(64.0);
 		p1->setVertexProgram("Phong_v");
 		p1->setFragmentProgram("Phong_f");
+		*/
 
-		return mat;
+		return
+			Scenes::PhongMaterial
+			{
+				emissive,
+				baseColor,
+				Colora(Color(baseColor)/2, baseColor.Alpha),
+				Color(1, 1, 1),
+				64
+			};
+
+		//return poly_any<Scenes::Material>(make_unique<Scenes::detail::OgreMaterial>(mat));
+	}
+
+	poly_any<Scenes::Material> GenerateRegularMaterial(string_view name, Colora baseColor)
+	{
+		return GenerateRegularMaterial(name, baseColor, Colora(0.0, 0.0, 0.0, baseColor.Alpha));
 	}
 
 	MaterialPtr GenerateTestMaterial()
@@ -743,9 +763,13 @@ Theme &Theme::GetFallbackTheme()
 
 Theme::Theme()
 {
+	mMaterialRegular = GenerateRegularMaterial("Regular", Colora(cColorRegular, cRegluarAlpha));
+	mMaterialHighlighted = GenerateRegularMaterial("Highlighted", Colora(cColorRegular, cRegluarAlpha), cHighlightEmissive);
+	mMaterialTranslucent = GenerateRegularMaterial("Translucent", Colora(cColorRegular, cTranslucentAlpha));
 }
 
-Theme::Theme(SceneManager *sceneManager)
+Theme::Theme(SceneManager *sceneManager) :
+	Theme()
 {
 	CreateResourceGroup();
 
@@ -768,9 +792,6 @@ Theme::Theme(SceneManager *sceneManager)
 	mFont = GenerateFont();
 	mFontMaterial = GenerateFontMaterial(mFont);
 
-	mMaterialRegular = GenerateRegularMaterial("Regular", GetShade(cColorRegular, cRegluarAlpha));
-	mMaterialHighlighted = GenerateRegularMaterial("Highlighted", GetShade(cColorRegular, cRegluarAlpha), cHighlightEmissive);
-	mMaterialTranslucent = GenerateRegularMaterial("Translucent", GetShade(cColorRegular, cTranslucentAlpha));
 	mMaterialTest = GenerateTestMaterial();
 	mMaterialDanger = GenerateDangerMaterial();
 
@@ -910,6 +931,12 @@ poly_any<Scenes::Material> Theme::GetMaterial(detail::Material material) const
 {
 	switch (material)
 	{
+		case detail::Material::Regular:
+			return mMaterialRegular;
+		case detail::Material::Highlighted:
+			return mMaterialHighlighted;
+		case detail::Material::Translucent:
+			return mMaterialTranslucent;
 		default:
 			return
 				poly_any<Scenes::Material>
@@ -919,18 +946,14 @@ poly_any<Scenes::Material> Theme::GetMaterial(detail::Material material) const
 	}
 }
 
-const Ogre::MaterialPtr &Theme::GetOgreMaterial(detail::Material material) const
+Ogre::MaterialPtr Theme::GetOgreMaterial(detail::Material material) const
 {
 	switch (material)
 	{
-		case detail::Material::Regular:
-			return mMaterialRegular;
-		case detail::Material::Highlighted:
-			return mMaterialHighlighted;
-		case detail::Material::Translucent:
-			return mMaterialTranslucent;
 		case detail::Material::Danger:
 			return mMaterialDanger;
+		default:
+			return GetMaterial(material)->GetOgreMaterial();
 	}
 }
 

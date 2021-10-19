@@ -89,9 +89,9 @@ namespace Kros::XrUi
 				Ogre::FontPtr mFont;
 				Ogre::MaterialPtr mFontMaterial;
 
-				Ogre::MaterialPtr mMaterialRegular;
-				Ogre::MaterialPtr mMaterialHighlighted;
-				Ogre::MaterialPtr mMaterialTranslucent;
+				Utils::poly_any<Scenes::Material> mMaterialRegular;
+				Utils::poly_any<Scenes::Material> mMaterialHighlighted;
+				Utils::poly_any<Scenes::Material> mMaterialTranslucent;
 				Ogre::MaterialPtr mMaterialTest;
 				Ogre::MaterialPtr mMaterialDanger;
 
@@ -111,7 +111,7 @@ namespace Kros::XrUi
 				// TODO: Don't take in the SceneManager as a parameter.
 				Theme(Ogre::SceneManager *sceneManager);
 
-				const Ogre::MaterialPtr &GetOgreMaterial(detail::Material material) const;
+				Ogre::MaterialPtr GetOgreMaterial(detail::Material material) const;
 				const Ogre::MaterialPtr &GetTestOgreMaterial() const;
 
 				Scenes::MeshHandle GetCubeMesh() const;

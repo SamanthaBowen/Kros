@@ -65,10 +65,10 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, shared_ptr<Source<utf8>> so
 	InitializeOgre();
 
 	mOgreText->SetCharacterHeight(GetEffectiveStyle().Texts.FontSize / si::meters);
-	
-	const auto foregroundColor = GetEffectiveStyle().Colors.Color;
-	mOgreText->SetColour(Ogre::ColourValue(foregroundColor.Red, foregroundColor.Green, foregroundColor.Blue, foregroundColor.Alpha));
-	
+
+	const auto textColor = GetEffectiveStyle().Colors.TextColor;
+	mOgreText->SetColour(Ogre::ColourValue(textColor.Red, textColor.Green, textColor.Blue, textColor.Alpha));
+
 	mOgreText->SetLineHeightRatio(1);
 	mOgreText->SetText(optional<utf32>(TryGetValue()).value_or(U"<unreadable source>"));
 
@@ -332,8 +332,8 @@ void BasicTextFeature::HandleSizeChanged(const Size &oldSize, const Size &newSiz
 
 void BasicTextFeature::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
-	const auto foregroundColor = newStyle.Colors.Color;
-	mOgreText->SetColour(Ogre::ColourValue(foregroundColor.Red, foregroundColor.Green, foregroundColor.Blue, foregroundColor.Alpha));
+	const auto textColor = newStyle.Colors.TextColor;
+	mOgreText->SetColour(Ogre::ColourValue(textColor.Red, textColor.Green, textColor.Blue, textColor.Alpha));
 	
 	const auto specifiedTextFlow = GetSpecifiedTextFlow();
 	OnEffectiveTextFlowChanged(specifiedTextFlow.Compute(oldStyle.Flows), specifiedTextFlow.Compute(newStyle.Flows));

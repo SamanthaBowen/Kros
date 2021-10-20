@@ -291,6 +291,11 @@ pair<double, double> SliderBase::SnapValueToNearestTick(pair<double, double> val
 
 void SliderBase::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
+	const auto& backgroundMaterial = newStyle.Model.BackgroundMaterial;
+	
+	mTrackStart->SetMaterial(backgroundMaterial);
+	mTrackEnd->SetMaterial(backgroundMaterial);
+
 	UpdateEffectiveDirection();
 }
 
@@ -304,11 +309,6 @@ void SliderBase::HandleThemeChanged()
 	UpdateSizeConstraints();
 	UpdateThicknesses();
 	UpdateTrackArrangement();
-	
-	const auto translucentMaterial = GetTheme()->GetMaterial(XrUi::detail::Material::Translucent);
-	
-	mTrackStart->SetMaterial(translucentMaterial);
-	mTrackEnd->SetMaterial(translucentMaterial);
 }
 
 void SliderBase::HandleHandleValueChanged(SliderHandle *handle, optional<double> oldValue, optional<double> newValue)

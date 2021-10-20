@@ -22,6 +22,17 @@ SliderTrackSegment::SliderTrackSegment(Axis axis) :
 	mEdge0(AddChildUnowned(make_unique<Plane>(true))),
 	mEdge1(AddChildUnowned(make_unique<Plane>(true)))
 {
+	SetSpecifiedStyle
+	(
+		StyleBlock
+		{
+			ModelStyleSpec
+			{
+				MaterialSpec::Unspecified,	// Foreground
+				MaterialSpec::Inherit,		// Background
+			}
+		}
+	);
 }
 
 /* TODO:
@@ -53,17 +64,13 @@ void SliderTrackSegment::SetLength(Geometry::Length length)
 	UpdateParts();
 }
 
-void SliderTrackSegment::HandleThemeChanged()
-{
-	const auto translucentMaterial = GetTheme()->GetMaterial(XrUi::detail::Material::Translucent);
-	
-	mBack->SetMaterial(translucentMaterial);
-	mEdge0->SetMaterial(translucentMaterial);
-	mEdge1->SetMaterial(translucentMaterial);
-}
-
 void SliderTrackSegment::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
+	const auto& backgroundMaterial = newStyle.Model.BackgroundMaterial;
+	mBack->SetMaterial(backgroundMaterial);
+	mEdge0->SetMaterial(backgroundMaterial);
+	mEdge1->SetMaterial(backgroundMaterial);
+
 	// Z-Axis Segments Depend on Flow
 	UpdateParts();
 }

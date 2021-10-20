@@ -12,6 +12,7 @@
 #include "Kros/XrUi/Widgets/Popup.hpp"
 #include "Kros/XrUi/Widgets/PopupButton.hpp"
 #include "Kros/XrUi/Widgets/Section.hpp"
+#include "Kros/XrUi/Widgets/SliderBase.hpp"
 #include "Kros/XrUi/Widgets/SliderHandle.hpp"
 #include "Kros/XrUi/Widgets/SliderFilling.hpp"
 #include "Kros/XrUi/Widgets/Widget.hpp"
@@ -24,8 +25,6 @@
 #include "Kros/XrUi/Widgets/Containers/ScrollableContainer.hpp"
 
 #include "Kros/XrUi/Widgets/Features/CheckBoxButton.hpp"
-#include "Kros/XrUi/Widgets/Features/Label.hpp"
-#include "Kros/XrUi/Widgets/Features/ScalarField.hpp"
 #include "Kros/XrUi/Widgets/Features/TextField.hpp"
 #include "Kros/XrUi/Widgets/Features/ToggleButton.hpp"
 
@@ -252,7 +251,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						},
 						BoxingStyleSpec
 						{
-							MaterialSpec::Background,	// Frame Material
+							BackgroundPhongMaterial,	// Frame Material
 						},
 						TextStyleSpec
 						{
@@ -268,17 +267,6 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 							//BackgroundTranslucentPhongMaterial	// Slot Material
 							HighlightedBackgroundPhongMaterial		// Slot Material
 						}
-					}
-				)
-				.AddBlock
-				(
-					StylePseudoTag::BeingDragged,
-					StyleBlock
-					{
-						BoxingStyleSpec
-						{
-							HighlightedBackgroundPhongMaterial,	// Frame Material
-						},
 					}
 				)
 				.AddBlock
@@ -461,38 +449,15 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 				)
 				.AddBlock
 				(
-					StyleSelector::GetTypeSelector<Label>(),
-					StyleBlock
-					{
-						ColorStyleSpec
-						{
-							//Colora(FromRgb(JetBlack)),	// Foreground
-							ColoraSpecReference::Text	// Foreground
-						}
-					}
-				)
-				// TODO: When ScalarField acts more like TextField, this will need to be fixed.
-				.AddBlock
-				(
-					StyleSelector::GetTypeSelector<ScalarField>(),
-					StyleBlock
-					{
-						ColorStyleSpec
-						{
-							//Colora(FromRgb(JetBlack)),	// Foreground
-							ColoraSpecReference::Text	// Foreground
-						}
-					}
-				)
-				.AddBlock
-				(
 					StyleSelector::GetTypeSelector<TextField>(),
 					StyleBlock
 					{
 						ColorStyleSpec
 						{
-							Colora(0.0, 0.0, 0.0, 1.0),	// Foreground
-							Colora(1.0, 1.0, 1.0, 1.0)	// Background
+							ColoraSpec::Unspecified,	// Foreground
+							Colora(1.0, 1.0, 1.0, 1.0),	// Background
+							ColoraSpec::Unspecified,	// Accent
+							Colora(0.0, 0.0, 0.0, 1.0),	// Text
 						},
 						ModelStyleSpec
 						{
@@ -515,6 +480,15 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					ModelStyleSpec
 					{
 						AccentTranslucentSolidMaterial,	// Foreground Material
+					}
+				)
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<SliderBase>(),
+					ModelStyleSpec
+					{
+						MaterialSpec::Unspecified,	// Foreground
+						BackgroundPhongMaterial,	// Background
 					}
 				)
 				.AddBlock
@@ -718,6 +692,17 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 							ColoraSpec::Unspecified,		// Accent Material
 							Colora(FromRgb(White))			// Text Color
 						}
+					}
+				)
+				.AddBlock
+				(
+					StylePseudoTag::BeingDragged,
+					StyleBlock
+					{
+						BoxingStyleSpec
+						{
+							HighlightedBackgroundPhongMaterial,	// Frame Material
+						},
 					}
 				)
 		);

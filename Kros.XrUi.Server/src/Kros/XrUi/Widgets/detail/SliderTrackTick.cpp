@@ -31,6 +31,17 @@ SliderTrackTick::SliderTrackTick(Axis axis) :
 	mBottomRight(AddChildUnowned(make_unique<Plane>(true))),
 	mBottom(AddChildUnowned(make_unique<Plane>(true)))
 {
+	SetSpecifiedStyle
+	(
+		StyleBlock
+		{
+			ModelStyleSpec
+			{
+				MaterialSpec::Unspecified,	// Foreground
+				MaterialSpec::Inherit,		// Background
+			}
+		}
+	);
 }
 
 /* TODO:
@@ -62,21 +73,17 @@ void SliderTrackTick::SetWidth(Length width)
 	UpdateParts();
 }
 
-void SliderTrackTick::HandleThemeChanged()
-{
-	const auto translucentMaterial = GetTheme()->GetMaterial(XrUi::detail::Material::Translucent);
-	
-	mTop->SetMaterial(translucentMaterial);
-	mTopLeft->SetMaterial(translucentMaterial);
-	mTopRight->SetMaterial(translucentMaterial);
-	mBack->SetMaterial(translucentMaterial);
-	mBottomLeft->SetMaterial(translucentMaterial);
-	mBottomRight->SetMaterial(translucentMaterial);
-	mBottom->SetMaterial(translucentMaterial);
-}
-
 void SliderTrackTick::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
+	const auto& backgroundMaterial = newStyle.Model.BackgroundMaterial;
+	mTop->SetMaterial(backgroundMaterial);
+	mTopLeft->SetMaterial(backgroundMaterial);
+	mTopRight->SetMaterial(backgroundMaterial);
+	mBack->SetMaterial(backgroundMaterial);
+	mBottomLeft->SetMaterial(backgroundMaterial);
+	mBottomRight->SetMaterial(backgroundMaterial);
+	mBottom->SetMaterial(backgroundMaterial);
+
 	// Z-Axis Segments Depend on Flow
 	UpdateParts();
 }

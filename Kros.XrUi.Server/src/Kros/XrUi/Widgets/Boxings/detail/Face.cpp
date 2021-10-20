@@ -10,14 +10,13 @@ using namespace boost::qvm;
 using namespace Kros::XrUi::detail::Parts;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Styling;
-using namespace Kros::XrUi::Widgets::detail::Framing;
+using namespace Kros::XrUi::Widgets::detail;
 
 Face::Face(Axis axis, bool position) :
 	FramePiece("Frame Face"),
 	mPosition({ axis, position }),
 	mSize({ 0, 0 }),
 	mMode(Mode::Solid),
-	mIsHighlightedSpecified(false),
 	//mPlane(AddChildUnowned(make_unique<Plane>(false)))
 	mInner(AddChildUnowned(make_unique<InsideOutCube>(false))),
 	//mOuter(AddChildUnowned(make_unique<Cube>(false)))
@@ -34,12 +33,6 @@ void Face::SetMode(Mode mode)
 {
 	mMode = mode;
 	UpdateModel();
-}
-
-void Face::SetIsHighlighted(bool isHighlighted)
-{
-	mIsHighlightedSpecified = isHighlighted;
-	UpdateMaterial();
 }
 
 vec<Length, 2> Face::GetWidthAndHeight() const
@@ -66,6 +59,8 @@ Length Face::GetOuterThickness() const
 		case Axis::Z:
 			return mPosition.Position ? faces.GetThickness().Front : faces.GetThickness().Back;
 	}
+
+	throw logic_error("Invalid Axis Value");
 }
 
 void Face::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
@@ -143,29 +138,22 @@ void Face::UpdateParts()
 void Face::UpdateMaterial()
 {
 	const auto &style = GetEffectiveStyle();
+	const auto material = style.Boxing.FrameMaterial;
 
-	// TODO: Use Pseudotags instead.
-
-	if (mIsHighlightedSpecified or (mMode == Mode::Solid and GetIsBeingGrabbed()))
+	if (mMode == Mode::Solid and GetIsBeingGrabbed())
 	{
-		const auto material = GetTheme()->GetMaterial(XrUi::detail::Material::Highlighted);
-
 		//mPlane->SetMaterial(material);
 		mInner->SetMaterial(material);
 		mOuter->SetMaterial(material);
 	}
 	else if (mMode == Mode::Solid)
 	{
-		const auto material = style.Boxing.FrameMaterial;
-
 		//mPlane->SetMaterial(material);
 		mInner->SetMaterial(material);
 		mOuter->SetMaterial(material);
 	}
 	else
 	{
-		const auto material = GetTheme()->GetMaterial(XrUi::detail::Material::Translucent);
-
 		//mPlane->SetMaterial(material);
 		mInner->SetMaterial(material);
 	}

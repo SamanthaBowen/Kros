@@ -1,6 +1,6 @@
 #define BOOST_BIND_NO_PLACEHOLDERS
 
-#include "Compartment.hpp"
+#include "Boxing.hpp"
 
 #include <cmath>
 #include <boost/qvm/quat_access.hpp>
@@ -10,9 +10,9 @@
 
 #include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/Sources/WrapperDefaultSource.hpp"
+#include "Kros/XrUi/Widgets/Widget.hpp"
 
-#include "Widget.hpp"
-#include "detail/Framing/Frame.hpp"
+#include "BoxingFrame.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -26,18 +26,16 @@ using namespace Kros::XrUi::Gestures;
 using namespace Kros::XrUi::Sources;
 using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Widgets;
-using namespace Kros::XrUi::Widgets::detail::Framing;
 
-Compartment::GrabInfo::GrabInfo(boost::signals2::connection &&rootPoseChangedConnection) :
+Boxing::GrabInfo::GrabInfo(boost::signals2::connection &&rootPoseChangedConnection) :
 	RootPoseChangedConnection(move(rootPoseChangedConnection))
 {
 }
 
-Compartment::Compartment(Widget *inner) :
-	//Widget("Compartment for \"" + inner->GetName() << "\""),	// TODO: This is a compile error, but importantly it crashes Clang. Report bug to LLVM Project.
-	SimpleUiElement("Compartment for \"" + inner->GetName() + "\""),
+Boxing::Boxing(Widget *inner) :
+	SimpleUiElement("\"" + inner->GetName() + "\"'s Boxing"),
 	mInner(inner),
-	mFrame(AddChildUnowned(make_unique<Frame>())),
+	mFrame(AddChildUnowned(make_unique<BoxingFrame>())),
 	mAllowUserMovement(false),
 	mResizability({ false, false, false })
 {
@@ -62,8 +60,8 @@ Compartment::Compartment(Widget *inner) :
 	);
 
 	mInnerStyleEffectiveIsPresentedChangedConnection =
-		mInner->AddEffectiveIsPresentedChangedHandler(bind(&Compartment::HandleInnerEffectiveIsPresentedChanged, this, _2));
-	mInnerStyleEffectiveChangedConnection = mInner->AddEffectiveStyleChangedHandler(bind(&Compartment::HandleInnerEffectiveStyleChanged, this, _1, _2));
+		mInner->AddEffectiveIsPresentedChangedHandler(bind(&Boxing::HandleInnerEffectiveIsPresentedChanged, this, _2));
+	mInnerStyleEffectiveChangedConnection = mInner->AddEffectiveStyleChangedHandler(bind(&Boxing::HandleInnerEffectiveStyleChanged, this, _1, _2));
 
 	UpdateBoxing();
 
@@ -77,26 +75,18 @@ Compartment::Compartment(Widget *inner) :
 				HandleGrabEndedImpl(g);
 		}
 	);
-
-	mFrame->AddFenceIsBeingTouchedChangedHandler
-	(
-		[this](auto o, auto n)
-		{
-			//mFrame->SetIsHighlighted(n);
-		}
-	);
 }
 
-Compartment::~Compartment()
+Boxing::~Boxing()
 {
 }
 
-bool Compartment::GetTouchTargetableImpl() const
+bool Boxing::GetTouchTargetableImpl() const
 {
 	return true;
 }
 
-bool Compartment::GetGrabTargetableImpl() const
+bool Boxing::GetGrabTargetableImpl() const
 {
 	return false;
 	/*
@@ -108,58 +98,58 @@ bool Compartment::GetGrabTargetableImpl() const
 	*/
 }
 
-Widget *Compartment::GetInnerWidget() const
+Widget *Boxing::GetInnerWidget() const
 {
 	return mInner;
 }
 
-bool Compartment::GetAllowUserMovement() const
+bool Boxing::GetAllowUserMovement() const
 {
 	return mAllowUserMovement;
 }
 
-void Compartment::SetAllowUserMovement(bool allowUserMovement)
+void Boxing::SetAllowUserMovement(bool allowUserMovement)
 {
 	mAllowUserMovement = allowUserMovement;
 }
 
-bool Compartment::GetGrabbed() const
+bool Boxing::GetGrabbed() const
 {
 	return mGrabs.size() > 0;
 }
 
-vec<Length, 3> Compartment::GetInnerPositionDelta() const
+vec<Length, 3> Boxing::GetInnerPositionDelta() const
 {
 	return mInnerPositionDelta;
 }
 
-vec<Length, 3> Compartment::GetSizeDelta() const
+vec<Length, 3> Boxing::GetSizeDelta() const
 {
 	return mSizeDelta;
 }
 
-void Compartment::HandleTouchStarted(const shared_ptr<Touch> &touch)
+void Boxing::HandleTouchStarted(const shared_ptr<Touch> &touch)
 {
 	//mFrame->SetHighlighted(GetIsBeingTouched());
 }
 
-void Compartment::HandleTouchEnded(const shared_ptr<Touch> &touch)
+void Boxing::HandleTouchEnded(const shared_ptr<Touch> &touch)
 {
 	//mFrame->SetHighlighted(GetIsBeingTouched());
 }
 
-void Compartment::HandleGrabStarted(const shared_ptr<Grab> &grab)
+void Boxing::HandleGrabStarted(const shared_ptr<Grab> &grab)
 {
 	// We're disabling grabbing by any means other than the fencing.
 	//HandleGrabStartedImpl(grab);
 }
 
-void Compartment::HandleGrabEnded(const shared_ptr<Grab> &grab)
+void Boxing::HandleGrabEnded(const shared_ptr<Grab> &grab)
 {
 	HandleGrabEndedImpl(grab);
 }
 
-void Compartment::HandleGrabStartedImpl(const shared_ptr<Grab> &grab)
+void Boxing::HandleGrabStartedImpl(const shared_ptr<Grab> &grab)
 {
 	// TODO: If margins are ever implemented again, check if grab is inside arrangement size or inside fence piece.
 
@@ -190,36 +180,36 @@ void Compartment::HandleGrabStartedImpl(const shared_ptr<Grab> &grab)
 		mGrabbedChanged(true);
 }
 
-void Compartment::HandleGrabEndedImpl(const shared_ptr<Grab> &grab)
+void Boxing::HandleGrabEndedImpl(const shared_ptr<Grab> &grab)
 {
 	if (mGrabs.erase(grab) and (mGrabs.size() <= 0))
 		mGrabbedChanged(false);
 }
 
-void Compartment::HandleSizeChanged(const Size &oldSize, const Size &newSize)
+void Boxing::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	const auto innerSize = GetSize() - mSizeDelta;
 
 	mFrame->SetInnerSize(innerSize);
 }
 
-void Compartment::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
+void Boxing::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	UpdateBoxing();
 }
 
-void Compartment::HandleInnerEffectiveIsPresentedChanged(bool newEffectiveIsPresented)
+void Boxing::HandleInnerEffectiveIsPresentedChanged(bool newEffectiveIsPresented)
 {
 	SetSpecifiedIsPresented(newEffectiveIsPresented);
 }
 
-void Compartment::HandleInnerEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
+void Boxing::HandleInnerEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	UpdateBoxing();
 	mResizability = newStyle.Layout.Resizability;
 }
 
-void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &grabOldRootPose, const Pose &grabNewRootPose)
+void Boxing::HandleGrabMove(shared_ptr<Grab> grab, const Pose &grabOldRootPose, const Pose &grabNewRootPose)
 {
 	const Pose oldAbsolutePose = mInner->GetArrangementAbsolutePose();
 
@@ -443,7 +433,7 @@ void Compartment::HandleGrabMove(shared_ptr<Grab> grab, const Pose &grabOldRootP
 	}
 }
 
-void Compartment::UpdateBoxing()
+void Boxing::UpdateBoxing()
 {
 	{
 		const auto &innerStyle = mInner->GetEffectiveStyle();

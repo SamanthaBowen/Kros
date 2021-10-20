@@ -19,7 +19,6 @@ using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Sources;
 using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Widgets;
-using namespace Kros::XrUi::Widgets::detail::Framing;
 using namespace Kros::XrUi::Widgets::Containers;
 
 Container::WidgetInfo::WidgetInfo
@@ -85,7 +84,7 @@ void Container::SetAllowUserArrangement(bool allowUserArrangement)
 	mAllowUserArrangement = allowUserArrangement;
 
 	for (auto &&pair : mWidgetInfos)
-		UpdateCompartment(pair.first);
+		UpdateBoxing(pair.first);
 }
 
 Box Container::GetArrangementBox(Widget *widget) const
@@ -134,7 +133,7 @@ void Container::AddWidgetInternal(Widget *widget)
 		// TODO: It is unclear whether freezing and thawing layout improves performance here.
 		FreezeLayout();
 		AddChild(widget);
-		UpdateCompartment(widget);
+		UpdateBoxing(widget);
 
 		mWidgetAdded(widget);
 		ThawLayout();
@@ -152,7 +151,7 @@ void Container::RemoveWidgetInternal(Widget *widget)
 	if (mWidgetInfos.count(widget))
 	{
 		mWidgetInfos.erase(widget);
-		UpdateCompartment(widget);
+		UpdateBoxing(widget);
 		RemoveChild(widget);
 
 		// TODO: widget may have been deleted. If so, we should not be spreading around a pointer to it.
@@ -199,10 +198,10 @@ void Container::SetWidgetUserMovable(Widget *widget, bool userMovable)
 	widgetInfo.UserMovable = userMovable;
 
 	if (mAllowUserArrangement)
-		widget->mCompartment.SetAllowUserMovement(widgetInfo.UserMovable);
+		widget->mBoxing.SetAllowUserMovement(widgetInfo.UserMovable);
 }
 
-void Container::UpdateCompartment(Widget *widget)
+void Container::UpdateBoxing(Widget *widget)
 {
 	if (mWidgetInfos.count(widget))
 	{
@@ -211,16 +210,16 @@ void Container::UpdateCompartment(Widget *widget)
 		if (mAllowUserArrangement)
 		{
 			widgetInfo.StyleUserArrangeableSwitch.Set(true);
-			widget->mCompartment.SetAllowUserMovement(widgetInfo.UserMovable);
+			widget->mBoxing.SetAllowUserMovement(widgetInfo.UserMovable);
 		}
 		else
 		{
 			widgetInfo.StyleUserArrangeableSwitch.Set(false);
-			widget->mCompartment.SetAllowUserMovement(false);
+			widget->mBoxing.SetAllowUserMovement(false);
 		}
 	}
 	else
-		widget->mCompartment.SetAllowUserMovement(false);
+		widget->mBoxing.SetAllowUserMovement(false);
 }
 
 void Container::OnWidgetArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldSizeConstraints, const SizeConstraints &newSizeConstraints)

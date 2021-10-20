@@ -5,6 +5,7 @@
 
 #include "Groups/ColorStyle.hpp"
 #include "Groups/ModelStyle.hpp"
+#include "Groups/FlowStyle.hpp"
 #include "Groups/BoxingStyle.hpp"
 #include "Groups/LayoutStyle.hpp"
 #include "Groups/TextStyle.hpp"

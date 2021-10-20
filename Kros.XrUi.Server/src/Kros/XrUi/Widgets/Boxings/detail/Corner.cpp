@@ -9,13 +9,12 @@ using namespace Kros::XrUi::detail::Parts;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Gestures;
 using namespace Kros::XrUi::Styling;
-using namespace Kros::XrUi::Widgets::detail::Framing;
+using namespace Kros::XrUi::Widgets::detail;
 
 Corner::Corner(vec<bool, 3> position) :
 	FramePiece("Frame Corner"),
 	mPosition(position),
 	mMode(Mode::Solid),
-	mIsHighlightedSpecified(false),
 	mCube(AddChildUnowned(make_unique<Cube>()))
 {
 }
@@ -31,21 +30,9 @@ void Corner::SetMode(Mode mode)
 	UpdateModel();
 }
 
-void Corner::SetIsHighlighted(bool isHighlighted)
-{
-	mIsHighlightedSpecified = isHighlighted;
-	UpdateMaterial();
-}
-
 void Corner::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	UpdateModel();
-}
-
-void Corner::HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched)
-{
-	FramePiece::HandleIsBeingTouchedChanged(oldIsTouched, newIsTouched);
-	UpdateMaterial();
 }
 
 void Corner::UpdateModel()
@@ -105,10 +92,5 @@ void Corner::UpdateMaterial()
 {
 	const auto &style = GetEffectiveStyle();
 	
-	// TODO: Use Pseudotags instead.
-	
-	if (mIsHighlightedSpecified or (mMode == Mode::Solid and GetIsBeingTouched()))
-		mCube->SetMaterial(GetTheme()->GetMaterial(XrUi::detail::Material::Highlighted));
-	else
-		mCube->SetMaterial(style.Boxing.FrameMaterial);
+	mCube->SetMaterial(style.Boxing.FrameMaterial);
 }

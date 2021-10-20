@@ -1,7 +1,5 @@
 #include "FilledContainer.hpp"
 
-#include "Kros/XrUi/Widgets/Compartment.hpp"
-
 using namespace std;
 using namespace boost::qvm;
 

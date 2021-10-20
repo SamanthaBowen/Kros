@@ -1,15 +1,15 @@
-#ifndef Kros_XrUi_Widgets_detail_Framing_Face_hpp
-#define Kros_XrUi_Widgets_detail_Framing_Face_hpp
+#ifndef Kros_XrUi_Widgets_Boxings_detail_Face_hpp
+#define Kros_XrUi_Widgets_Boxings_detail_Face_hpp
 
 #include <memory>
 
 #include "Kros/XrUi/detail/Parts/InsideOutCube.hpp"
 #include "Kros/XrUi/detail/Parts/Cube.hpp"
+#include "Kros/XrUi/Styling/Axis.hpp"
 
-#include "Axis.hpp"
 #include "FramePiece.hpp"
 
-namespace Kros::XrUi::Widgets::detail::Framing
+namespace Kros::XrUi::Widgets::detail
 {
 	class Corner;
 	class Edge;
@@ -18,11 +18,10 @@ namespace Kros::XrUi::Widgets::detail::Framing
 		public FramePiece
 	{
 		public:
-			Face(Axis axis, bool position);
+			Face(Styling::Axis axis, bool position);
 
 			virtual Mode GetMode() const override;
 			virtual void SetMode(Mode mode) override;
-			void SetIsHighlighted(bool isHighlighted);
 
 			boost::qvm::vec<Geometry::Length, 2> GetWidthAndHeight() const;
 			void SetWidthAndHeight(const boost::qvm::vec<Geometry::Length, 2> &widthAndHeight);
@@ -32,14 +31,13 @@ namespace Kros::XrUi::Widgets::detail::Framing
 		private:
 			struct
 			{
-				Axis Axis;
+				Styling::Axis Axis;
 				bool Position;
 			}
 			mPosition;
 			
 			boost::qvm::vec<Geometry::Length, 2> mSize;
 			Mode mMode;
-			bool mIsHighlightedSpecified;
 			std::unique_ptr<XrUi::detail::Parts::InsideOutCube> mInner;
 			std::unique_ptr<XrUi::detail::Parts::Cube> mOuter;
 

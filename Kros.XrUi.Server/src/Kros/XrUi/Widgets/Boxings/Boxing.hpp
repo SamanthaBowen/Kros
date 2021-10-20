@@ -1,5 +1,5 @@
-#ifndef Kros_XrUi_Widgets_Compartment_hpp
-#define Kros_XrUi_Widgets_Compartment_hpp
+#ifndef Kros_XrUi_Widgets_Boxings_Boxing_hpp
+#define Kros_XrUi_Widgets_Boxings_Boxing_hpp
 
 #include <memory>
 #include <unordered_map>
@@ -15,10 +15,7 @@
 
 namespace Kros::XrUi::Widgets
 {
-	namespace detail::Framing
-	{
-		class Frame;
-	}
+	class BoxingFrame;
 
 	namespace Containers
 	{
@@ -26,14 +23,14 @@ namespace Kros::XrUi::Widgets
 	}
 
 	//! \brief Visual cell of Widget.
-	class Compartment :
+	class Boxing :
 		public SimpleUiElement
 	{
 		friend Widget;
 		friend Containers::Container;
 
 		public:
-			virtual ~Compartment();
+			virtual ~Boxing();
 
 			Widget *GetInnerWidget() const;
 
@@ -62,7 +59,7 @@ namespace Kros::XrUi::Widgets
 			boost::signals2::scoped_connection mInnerStyleEffectiveIsPresentedChangedConnection;
 			boost::signals2::scoped_connection mInnerStyleEffectiveChangedConnection;
 
-			std::unique_ptr<detail::Framing::Frame> mFrame;
+			std::unique_ptr<BoxingFrame> mFrame;
 			bool mAllowUserMovement;
 			boost::qvm::vec<bool, 3> mResizability;
 
@@ -72,7 +69,7 @@ namespace Kros::XrUi::Widgets
 			boost::qvm::vec<Geometry::Length, 3> mInnerPositionDelta;
 			boost::qvm::vec<Geometry::Length, 3> mSizeDelta;
 
-			Compartment(Widget *inner);
+			Boxing(Widget *inner);
 
 			boost::qvm::vec<Geometry::Length, 3> GetInnerPositionDelta() const;
 			boost::qvm::vec<Geometry::Length, 3> GetSizeDelta() const;
@@ -97,12 +94,10 @@ namespace Kros::XrUi::Widgets
 	};
 
 	template <typename Handler>
-	inline boost::signals2::connection Compartment::AddGrabbedChangedHandler(Handler &&handler)
+	inline boost::signals2::connection Boxing::AddGrabbedChangedHandler(Handler &&handler)
 	{
 		return mGrabbedChanged.connect(std::forward<Handler>(handler));
 	}
 }
-
-#include "detail/Framing/Frame.hpp"
 
 #endif

@@ -21,14 +21,15 @@ namespace Kros::XrUi::Styling
 	{
 		// Containment
 		UserArrangeable,
-		
+		BeingDragged,
+
 		// Gestures
 		Grabbed,
-		
+
 		// Widgets with Direction
 		DirectionHorizontal,
 		DirectionVertical,
-		
+
 		// Buttons
 		Pressed,
 		Untoggled,
@@ -41,6 +42,8 @@ namespace Kros::XrUi::Styling
 		{
 			case StylePseudoTag::UserArrangeable:
 				return "userarrangeable";
+			case StylePseudoTag::BeingDragged:
+				return "beingdragged";
 			
 			case StylePseudoTag::Grabbed:
 				return "grabbed";

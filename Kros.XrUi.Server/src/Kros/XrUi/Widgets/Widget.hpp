@@ -16,7 +16,7 @@
 #include "Kros/XrUi/detail/Parts/WireCube.hpp"
 #include "Kros/XrUi/Styling/StylePseudoTag.hpp"
 
-#include "Compartment.hpp"
+#include "Boxings/Boxing.hpp"
 
 namespace Kros::XrUi
 {
@@ -29,8 +29,6 @@ namespace Kros::XrUi
 
 	namespace Widgets
 	{
-		class Compartment;
-
 		namespace Containers
 		{
 			class Container;
@@ -40,7 +38,7 @@ namespace Kros::XrUi
 		class Widget :
 			public UiElement
 		{
-			friend Compartment;
+			friend Boxing;
 			friend Containers::Container;
 
 			public:
@@ -225,7 +223,9 @@ namespace Kros::XrUi
 				std::unique_ptr<XrUi::detail::Parts::WireCube> mDebugSizeMinimumBox;
 				std::unique_ptr<XrUi::detail::Parts::WireCube> mDebugArrangementBox;
 
-				Compartment mCompartment;
+				Styling::StylePseudoTagSwitch<1> mStyleBeingDraggedSwitch;
+				Boxing mBoxing;
+				boost::signals2::scoped_connection mBoxingGrabbedConnection;
 
 				using UiElement::SetGestureBoundingBox;
 
@@ -424,7 +424,7 @@ namespace Kros::XrUi
 		template <typename Handler>
 		inline boost::signals2::connection Widget::AddIsBeingDraggedChangedHandler(Handler &&handler)
 		{
-			return mCompartment.AddGrabbedChangedHandler(std::forward<Handler>(handler));
+			return mBoxing.AddGrabbedChangedHandler(std::forward<Handler>(handler));
 		}
 	}
 }

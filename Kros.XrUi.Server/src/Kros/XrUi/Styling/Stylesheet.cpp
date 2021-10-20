@@ -8,18 +8,21 @@
 #include "Kros/XrUi/TextSelectionSpan.hpp"
 #include "Kros/XrUi/Input/detail/KeyButton.hpp"
 #include "Kros/XrUi/Reference/Metric.hpp"
+
 #include "Kros/XrUi/Widgets/Popup.hpp"
 #include "Kros/XrUi/Widgets/PopupButton.hpp"
 #include "Kros/XrUi/Widgets/Section.hpp"
 #include "Kros/XrUi/Widgets/SliderHandle.hpp"
 #include "Kros/XrUi/Widgets/SliderFilling.hpp"
 #include "Kros/XrUi/Widgets/Widget.hpp"
+
 #include "Kros/XrUi/Widgets/Containers/FreeformContainer.hpp"
 #include "Kros/XrUi/Widgets/Containers/LinearContainer.hpp"
 #include "Kros/XrUi/Widgets/Containers/Grid2dContainer.hpp"
 #include "Kros/XrUi/Widgets/Containers/Grid3dContainer.hpp"
 #include "Kros/XrUi/Widgets/Containers/BookContainer.hpp"
 #include "Kros/XrUi/Widgets/Containers/ScrollableContainer.hpp"
+
 #include "Kros/XrUi/Widgets/Features/CheckBoxButton.hpp"
 #include "Kros/XrUi/Widgets/Features/Label.hpp"
 #include "Kros/XrUi/Widgets/Features/ScalarField.hpp"
@@ -265,6 +268,17 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 							//BackgroundTranslucentPhongMaterial	// Slot Material
 							HighlightedBackgroundPhongMaterial		// Slot Material
 						}
+					}
+				)
+				.AddBlock
+				(
+					StylePseudoTag::BeingDragged,
+					StyleBlock
+					{
+						BoxingStyleSpec
+						{
+							HighlightedBackgroundPhongMaterial,	// Frame Material
+						},
 					}
 				)
 				.AddBlock

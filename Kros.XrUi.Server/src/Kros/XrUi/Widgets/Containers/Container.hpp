@@ -124,7 +124,7 @@ namespace Kros::XrUi::Widgets
 
 				bool GetWidgetProgrammerMovable(Widget *widget) const;
 				bool GetWidgetUserMovable(Widget *widget) const;
-				void UpdateCompartment(Widget *widget);
+				void UpdateBoxing(Widget *widget);
 
 				virtual void HandleArrangementBoxChanged(Widget *widget, const Geometry::Box &oldBox, const Geometry::Box &newBox) {}
 				virtual void HandleArrangementSizeConstraintsChanged(Widget *widget, const SizeConstraints &oldArrangementSizeConstraints, const SizeConstraints &newArrangmentSizeConstraints) {}
@@ -156,7 +156,5 @@ namespace Kros::XrUi::Widgets
 		}
 	}
 }
-
-#include "Kros/XrUi/Widgets/Compartment.hpp"
 
 #endif

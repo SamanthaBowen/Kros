@@ -1,14 +1,14 @@
 #define BOOST_BIND_NO_PLACEHOLDERS
 
-#include "Frame.hpp"
+#include "BoxingFrame.hpp"
 
 #include <cmath>
 #include <boost/qvm/vec_access.hpp>
 #include "Kros/XrUi/detail/Theme.hpp"
 
-#include "Corner.hpp"
-#include "Edge.hpp"
-#include "Face.hpp"
+#include "detail/Corner.hpp"
+#include "detail/Edge.hpp"
+#include "detail/Face.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -17,10 +17,10 @@ using namespace boost::qvm;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Widgets;
-using namespace Kros::XrUi::Widgets::detail::Framing;
+using namespace Kros::XrUi::Widgets::detail;
 
-Frame::Frame() :
-	StylableEntity("Frame"),
+BoxingFrame::BoxingFrame() :
+	StylableEntity("Boxing Frame"),
 	mCornerX0Y0Z0(AddCornerUnowned({ false, false, false })),
 	mCornerX0Y0Z1(AddCornerUnowned({ false, false, true })),
 	mCornerX0Y1Z0(AddCornerUnowned({ false, true, false })),
@@ -110,43 +110,16 @@ Frame::Frame() :
 	mFaceZ1->SetSpecifiedStyle(pieceStyle);
 
 	mStyleEffectiveChangedConnection =
-		AddEffectiveStyleChangedHandler(bind(&Frame::HandleEffectiveStyleChanged, this, _1, _2));
+		AddEffectiveStyleChangedHandler(bind(&BoxingFrame::HandleEffectiveStyleChanged, this, _1, _2));
 }
 
-void Frame::SetInnerSize(vec<Length, 3> innerSize)
+void BoxingFrame::SetInnerSize(vec<Length, 3> innerSize)
 {
 	mInnerSize = innerSize;
 	UpdateFence();
 }
 
-void Frame::SetIsHighlighted(bool isHighlighted)
-{
-	mCornerX0Y0Z0->SetIsHighlighted(isHighlighted);
-	mCornerX0Y0Z1->SetIsHighlighted(isHighlighted);
-	mCornerX0Y1Z0->SetIsHighlighted(isHighlighted);
-	mCornerX0Y1Z1->SetIsHighlighted(isHighlighted);
-	mCornerX1Y0Z0->SetIsHighlighted(isHighlighted);
-	mCornerX1Y0Z1->SetIsHighlighted(isHighlighted);
-	mCornerX1Y1Z0->SetIsHighlighted(isHighlighted);
-	mCornerX1Y1Z1->SetIsHighlighted(isHighlighted);
-
-	mEdgeXaY0Z0->SetIsHighlighted(isHighlighted);
-	mEdgeXaY0Z1->SetIsHighlighted(isHighlighted);
-	mEdgeXaY1Z0->SetIsHighlighted(isHighlighted);
-	mEdgeXaY1Z1->SetIsHighlighted(isHighlighted);
-
-	mEdgeYaZ0X0->SetIsHighlighted(isHighlighted);
-	mEdgeYaZ0X1->SetIsHighlighted(isHighlighted);
-	mEdgeYaZ1X0->SetIsHighlighted(isHighlighted);
-	mEdgeYaZ1X1->SetIsHighlighted(isHighlighted);
-
-	mEdgeZaX0Y0->SetIsHighlighted(isHighlighted);
-	mEdgeZaX0Y1->SetIsHighlighted(isHighlighted);
-	mEdgeZaX1Y0->SetIsHighlighted(isHighlighted);
-	mEdgeZaX1Y1->SetIsHighlighted(isHighlighted);
-}
-
-optional<vec<bool, 3>> Frame::GetCornerInfo(Entity *corner) const
+optional<vec<bool, 3>> BoxingFrame::GetCornerInfo(Entity *corner) const
 {
 	if (corner == mCornerX0Y0Z0.get())
 		return vec<bool, 3>{ 0, 0, 0 };
@@ -168,12 +141,12 @@ optional<vec<bool, 3>> Frame::GetCornerInfo(Entity *corner) const
 	return nullopt;
 }
 
-bool Frame::GetFenceIsBeingTouched()
+bool BoxingFrame::GetFenceIsBeingTouched()
 {
 	return mFenceTouchCount;
 }
 
-void Frame::HandleEffectiveStyleChanged(const Style &oldEffectiveStyle, const Style &newEffectiveStyle)
+void BoxingFrame::HandleEffectiveStyleChanged(const Style &oldEffectiveStyle, const Style &newEffectiveStyle)
 {
 	const auto &framingFaces = newEffectiveStyle.Layout.Framing.Faces;
 
@@ -187,12 +160,12 @@ void Frame::HandleEffectiveStyleChanged(const Style &oldEffectiveStyle, const St
 	UpdateFence();
 }
 
-void Frame::HandleThemeChanged()
+void BoxingFrame::HandleThemeChanged()
 {
 	UpdateFence();
 }
 
-void Frame::HandlePieceIsTouchedChanged(bool oldPieceIsTouched, bool newPieceIsTouched)
+void BoxingFrame::HandlePieceIsTouchedChanged(bool oldPieceIsTouched, bool newPieceIsTouched)
 {
 	if (!oldPieceIsTouched and newPieceIsTouched)
 	{
@@ -206,7 +179,7 @@ void Frame::HandlePieceIsTouchedChanged(bool oldPieceIsTouched, bool newPieceIsT
 	}
 }
 
-void Frame::UpdateFence()
+void BoxingFrame::UpdateFence()
 {
 	auto &&theme = GetTheme();
 	const auto innerSizeHalf = mInnerSize / 2;
@@ -289,29 +262,29 @@ void Frame::UpdateFence()
 	mFaceZ1->SetWidthAndHeight(X(frameSize), Y(frameSize));
 }
 
-unique_ptr<Corner> Frame::AddCornerUnowned(vec<bool, 3> position)
+unique_ptr<Corner> BoxingFrame::AddCornerUnowned(vec<bool, 3> position)
 {
 	auto piece = AddChildUnowned(make_unique<Corner>(position));
 	piece->AddGrabChangedHandler([this](auto &&g, auto &&b) { mPieceGrabChanged(g, b); });
-	piece->AddIsBeingTouchedChangedHandler(bind(&Frame::HandlePieceIsTouchedChanged, this, _1, _2));
+	piece->AddIsBeingTouchedChangedHandler(bind(&BoxingFrame::HandlePieceIsTouchedChanged, this, _1, _2));
 
 	return piece;
 }
 
-unique_ptr<Edge> Frame::AddEdgeUnowned(Axis axis, vec<bool, 2> position)
+unique_ptr<Edge> BoxingFrame::AddEdgeUnowned(Axis axis, vec<bool, 2> position)
 {
 	auto piece = AddChildUnowned(make_unique<Edge>(axis, position));
 	piece->AddGrabChangedHandler([this](auto &&g, auto &&b) { mPieceGrabChanged(g, b); });
-	piece->AddIsBeingTouchedChangedHandler(bind(&Frame::HandlePieceIsTouchedChanged, this, _1, _2));
+	piece->AddIsBeingTouchedChangedHandler(bind(&BoxingFrame::HandlePieceIsTouchedChanged, this, _1, _2));
 
 	return piece;
 }
 
-unique_ptr<Face> Frame::AddFaceUnowned(Axis axis, bool position)
+unique_ptr<Face> BoxingFrame::AddFaceUnowned(Axis axis, bool position)
 {
 	auto piece = AddChildUnowned(make_unique<Face>(axis, position));
 	piece->AddGrabChangedHandler([this](auto &&g, auto &&b) { mPieceGrabChanged(g, b); });
-	piece->AddIsBeingTouchedChangedHandler(bind(&Frame::HandlePieceIsTouchedChanged, this, _1, _2));
+	piece->AddIsBeingTouchedChangedHandler(bind(&BoxingFrame::HandlePieceIsTouchedChanged, this, _1, _2));
 
 	return piece;
 }

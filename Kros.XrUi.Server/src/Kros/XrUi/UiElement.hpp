@@ -59,7 +59,7 @@ namespace Kros::XrUi
 			virtual void HandlePointingStarted() {}
 			virtual void HandlePointingEnded() {}
 			virtual void HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched) {}
-			virtual void HandleIsBeingGrabbedChanged(bool oldIsTouched, bool newIsTouched) {}
+			virtual void HandleIsBeingGrabbedChanged(bool oldIsGrabbed, bool newIsGrabbed) {}
 			virtual void HandleTouchStarted(const std::shared_ptr<Gestures::Touch> &touch) {}
 			virtual void HandleTouchEnded(const std::shared_ptr<Gestures::Touch> &touch) {}
 			virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) {}
@@ -85,8 +85,12 @@ namespace Kros::XrUi
 			std::vector<Styling::StylePseudoTag> mStylePseudoTagsActive;
 			boost::signals2::signal<void (Styling::StylePseudoTag tag, bool hasTag)> mStylePseudoTagHasTagChanged;
 
+			Styling::StylePseudoTagSwitch<1> mStyleGrabbedSwitch;
+
 			virtual void OnTargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture) override final;
 			virtual void OnUntargetedByGesture(std::shared_ptr<Gestures::Gesture> gesture) override final;
+
+			void OnIsBeingGrabbedChanged(bool oldIsGrabbed, bool newIsGrabbed);
 
 			void SetHasStylePseudoTag(Styling::StylePseudoTag tag, bool hasTag);
 			void GrabStylePseudoTagSwitch(Styling::StylePseudoTag tag);

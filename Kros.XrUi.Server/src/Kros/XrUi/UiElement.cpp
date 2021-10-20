@@ -43,7 +43,8 @@ UiElement::UiElement(utf8 &&name) :
 	),
 	mPointingCount(0),
 	mTouchCount(0),
-	mGrabCount(0)
+	mGrabCount(0),
+	mStyleGrabbedSwitch(CreateStylePseudoTagSwitch(StylePseudoTag::Grabbed))
 {
 }
 
@@ -132,7 +133,7 @@ void UiElement::OnTargetedByGesture(shared_ptr<Gesture> gesture)
 		else if (const auto &grab = dynamic_pointer_cast<Grab>(gesture))
 		{
 			if (++mGrabCount == 1)
-				HandleIsBeingGrabbedChanged(false, true);
+				OnIsBeingGrabbedChanged(false, true);
 			
 			HandleGrabStarted(grab);
 		}
@@ -163,13 +164,19 @@ void UiElement::OnUntargetedByGesture(shared_ptr<Gesture> gesture)
 		else if (const auto &grab = dynamic_pointer_cast<Grab>(gesture))
 		{
 			if (--mGrabCount == 0)
-				HandleIsBeingGrabbedChanged(true, false);
+				OnIsBeingGrabbedChanged(true, false);
 			
 			HandleGrabEnded(grab);
 		}
 		else if (const auto &push = dynamic_pointer_cast<Push>(gesture))
 			HandlePushEnded(push);
 	}
+}
+
+void UiElement::OnIsBeingGrabbedChanged(bool oldIsGrabbed, bool newIsGrabbed)
+{
+	HandleIsBeingGrabbedChanged(oldIsGrabbed, newIsGrabbed);
+	mStyleGrabbedSwitch.Set(newIsGrabbed);
 }
 
 pair<const StylePseudoTag *, const StylePseudoTag *> UiElement::GetStylePseudoTags() const

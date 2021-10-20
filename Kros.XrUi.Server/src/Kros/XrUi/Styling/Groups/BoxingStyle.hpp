@@ -18,7 +18,6 @@ namespace Kros::XrUi::Styling
 
 	struct BoxingStyle
 	{
-		// TODO: Rename Frame to Border
 		Utils::poly_any<Scenes::Material> FrameMaterial;
 
 		BoxingStyle();

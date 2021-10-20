@@ -15,8 +15,8 @@ namespace Kros::XrUi::Styling
 		constexpr explicit operator FlowStyle() const;
 		
 		/* TODO: 
-		bool operator ==(const BoxingStyleSpec &rhs) const;
-		bool operator !=(const BoxingStyleSpec &rhs) const;
+		bool operator ==(const FlowStyleSpec &rhs) const;
+		bool operator !=(const FlowStyleSpec &rhs) const;
 		*/
 		
 		bool GetIsDefault() const;

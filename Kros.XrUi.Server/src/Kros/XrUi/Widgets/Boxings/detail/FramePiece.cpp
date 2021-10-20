@@ -6,7 +6,7 @@ using namespace Kros::Utils::Text;
 
 using namespace Kros::XrUi::Gestures;
 using namespace Kros::XrUi::Widgets;
-using namespace Kros::XrUi::Widgets::detail::Framing;
+using namespace Kros::XrUi::Widgets::detail;
 
 FramePiece::FramePiece(utf8 name) :
 	UiElement(move(name))

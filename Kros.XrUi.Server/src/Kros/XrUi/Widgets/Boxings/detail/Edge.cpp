@@ -10,14 +10,13 @@ using namespace Kros::XrUi::detail::Parts;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Gestures;
 using namespace Kros::XrUi::Styling;
-using namespace Kros::XrUi::Widgets::detail::Framing;
+using namespace Kros::XrUi::Widgets::detail;
 
 Edge::Edge(Axis axis, vec<bool, 2> position) :
 	FramePiece("Frame Edge"),
 	mPosition({ axis, position }),
 	mLength(Geometry::Length(0)),
 	mMode(Mode::Solid),
-	mIsHighlightedSpecified(false),
 	mCube(AddChildUnowned(make_unique<Cube>()))
 {
 }
@@ -31,12 +30,6 @@ void Edge::SetMode(Mode mode)
 {
 	mMode = mode;
 	UpdateModel();
-}
-
-void Edge::SetIsHighlighted(bool isHighlighted)
-{
-	mIsHighlightedSpecified = isHighlighted;
-	UpdateMaterial();
 }
 
 Length Edge::GetLength() const
@@ -133,10 +126,5 @@ void Edge::UpdateMaterial()
 {
 	const auto &style = GetEffectiveStyle();
 	
-	// TODO: Use Pseudotags instead.
-	
-	if (mIsHighlightedSpecified or (mMode == Mode::Solid and GetIsBeingTouched()))
-		mCube->SetMaterial(GetTheme()->GetMaterial(XrUi::detail::Material::Highlighted));
-	else
-		mCube->SetMaterial(style.Boxing.FrameMaterial);
+	mCube->SetMaterial(style.Boxing.FrameMaterial);
 }

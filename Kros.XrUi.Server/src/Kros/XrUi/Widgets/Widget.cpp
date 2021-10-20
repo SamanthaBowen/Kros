@@ -54,9 +54,10 @@ Widget::Widget(utf8 &&name) :
 		{ 4*cm, 4*cm, 4*cm },
 		{ inf*m, inf*m, inf*m }
 	),
-	mCompartment(this)
+	mStyleBeingDraggedSwitch(CreateStylePseudoTagSwitch(StylePseudoTag::BeingDragged)),
+	mBoxing(this)
 {
-	AddProtrudingChild(&mCompartment);
+	AddProtrudingChild(&mBoxing);
 
 	UiElement::SetGestureBoundingBox(Box(Pose(), mSize));
 
@@ -93,7 +94,7 @@ Widget::Widget(utf8 &&name) :
 
 				const auto &arrangementThickness = GetEffectiveStyle().Layout.GetArrangementBoxThickness();
 				
-				mCompartment.SetPose(-arrangementThickness.GetCenterDelta());
+				mBoxing.SetPose(-arrangementThickness.GetCenterDelta());
 
 				if (mDebugArrangementBox)
 					mDebugArrangementBox->SetPose(-arrangementThickness.GetCenterDelta());
@@ -124,6 +125,15 @@ Widget::Widget(utf8 &&name) :
 					sizeConstraints + o.Layout.GetArrangementSizeDelta(),
 					sizeConstraints + n.Layout.GetArrangementSizeDelta()
 				);
+			}
+		);
+
+	mBoxingGrabbedConnection =
+		mBoxing.AddGrabbedChangedHandler
+		(
+			[this](const auto n)
+			{
+				mStyleBeingDraggedSwitch.Set(n);
 			}
 		);
 }
@@ -310,7 +320,7 @@ void Widget::OnArrangementBoxChanged(const Box &oldBox, const Box &newBox)
 	if (mDebugArrangementBox)
 		mDebugArrangementBox->SetSize(newBox.Size);
 
-	mCompartment.SetSize(newBox.Size);
+	mBoxing.SetSize(newBox.Size);
 	mArrangementBoxChanged(oldBox, newBox);
 }
 
@@ -519,7 +529,7 @@ Flow Widget::GetEffectiveFlow() const
 
 bool Widget::GetIsBeingDragged() const
 {
-	return mCompartment.GetGrabbed();
+	return mBoxing.GetGrabbed();
 }
 
 void Widget::SetDebugSizeBoxIsVisible(bool isVisible)

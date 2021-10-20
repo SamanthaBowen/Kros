@@ -1,42 +1,49 @@
-#ifndef Kros_XrUi_Widgets_detail_Framing_Corner_hpp
-#define Kros_XrUi_Widgets_detail_Framing_Corner_hpp
+#ifndef Kros_XrUi_Widgets_Boxings_detail_Edge_hpp
+#define Kros_XrUi_Widgets_Boxings_detail_Edge_hpp
 
 #include <memory>
 
 #include "Kros/XrUi/detail/Parts/Cube.hpp"
+#include "Kros/XrUi/Styling/Axis.hpp"
 
 #include "FramePiece.hpp"
 
-namespace Kros::XrUi::Widgets::detail::Framing
+namespace Kros::XrUi::Widgets::detail
 {
-	class Edge;
+	class Corner;
 	class Face;
 
-	class Corner :
+	class Edge :
 		public FramePiece
 	{
 		public:
-			Corner(boost::qvm::vec<bool, 3> position);
+			Edge(Styling::Axis axis, boost::qvm::vec<bool, 2> position);
 
 			virtual Mode GetMode() const override;
 			virtual void SetMode(Mode mode) override;
-			void SetIsHighlighted(bool isHighlighted);
+
+			Geometry::Length GetLength() const;
+			void SetLength(Geometry::Length length);
 		protected:
 			virtual void HandleIsBeingTouchedChanged(bool oldIsTouched, bool newIsTouched) override;
 		private:
-			boost::qvm::vec<bool, 3> mPosition;
+			struct
+			{
+				Styling::Axis Axis;
+				boost::qvm::vec<bool, 2> Position;
+			}
+			mPosition;
+			
+			Geometry::Length mLength;
 			Mode mMode;
-			bool mIsHighlightedSpecified;
 			std::unique_ptr<XrUi::detail::Parts::Cube> mCube;
 
 			/*
-			std::weak_ptr<Edge> mEdgeX;
-			std::weak_ptr<Edge> mEdgeY;
-			std::weak_ptr<Edge> mEdgeZ;
+			Corner *mCornerX0;
+			Corner *mCornerX1;
 
-			std::weak_ptr<Face> mFaceXY;
-			std::weak_ptr<Face> mFaceYZ;
-			std::weak_ptr<Face> mFaceZX;
+			Face *mFaceY0;
+			Face *mFaceY1;
 			*/
 
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
@@ -47,7 +54,7 @@ namespace Kros::XrUi::Widgets::detail::Framing
 	};
 }
 
-#include "Edge.hpp"
+#include "Corner.hpp"
 #include "Face.hpp"
 
 #endif

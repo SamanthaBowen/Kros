@@ -1,16 +1,19 @@
+#ifndef Kros_XrUi_Widgets_Boxings_detail_FramePiece_hpp
+#define Kros_XrUi_Widgets_Boxings_detail_FramePiece_hpp
+
 #include "Kros/XrUi/UiElement.hpp"
 
-#ifndef Kros_XrUi_Widgets_detail_Framing_FramePiece_hpp
-#define Kros_XrUi_Widgets_detail_Framing_FramePiece_hpp
-
-namespace Kros::XrUi::Widgets::detail::Framing
+namespace Kros::XrUi::Widgets
 {
-	class Frame;
+	class BoxingFrame;
+}
 
+namespace Kros::XrUi::Widgets::detail
+{
 	class FramePiece :
 		public UiElement
 	{
-		friend Frame;
+		friend BoxingFrame;
 
 		public:
 			enum class Mode

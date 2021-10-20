@@ -26,7 +26,6 @@ using namespace Kros::XrUi::Widgets::detail;
 
 SliderControl::SliderControl(shared_ptr<Source<pair<double, double>>> boundsSource) :
 	mCube(AddChildUnowned(make_unique<Cube>())),
-	mStyleGrabbedSwitch(CreateStylePseudoTagSwitch(StylePseudoTag::Grabbed)),
 	mIsEnabled(true),
 	mAxis(Axis::X),
 	mMinPa(),
@@ -113,9 +112,6 @@ void SliderControl::AttachGrab(const shared_ptr<Grab> &grab)
 
 		mGrabMoveConnection =
 			mGrab->AddPoseChangedHandler(bind(&SliderControl::OnGrabMoved, this, _1, _2));
-
-		// TODO: This is probably incorrect if there are two grabs and one of the grabs releases.
-		mStyleGrabbedSwitch.Set(true);
 	}
 }
 
@@ -124,9 +120,6 @@ void SliderControl::DetachGrab()
 	mGrabUnmadeConnection.disconnect();
 	mGrabMoveConnection.disconnect();
 	mGrab = nullptr;
-	
-	// TODO: This is probably incorrect if there are two grabs and one of the grabs releases.
-	mStyleGrabbedSwitch.Set(false);
 	
 	mGrabMoveExcess = 0;
 

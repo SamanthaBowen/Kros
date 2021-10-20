@@ -52,7 +52,6 @@ namespace Kros::XrUi::Widgets
 				boost::signals2::signal<void ()> mGrabDetached;
 
 				std::unique_ptr<XrUi::detail::Parts::Cube> mCube;
-				Styling::StylePseudoTagSwitch<1> mStyleGrabbedSwitch;
 				
 				bool mIsEnabled;
 				Styling::Axis mAxis;

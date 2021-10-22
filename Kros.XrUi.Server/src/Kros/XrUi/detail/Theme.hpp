@@ -11,7 +11,6 @@
 #include "Kros/XrUi/Scenes/Materials/Material.hpp"
 #include "Kros/XrUi/Scenes/Meshes/MeshHandle.hpp"
 
-#include "Material.hpp"
 // TODO: #include "Fonts/FontRasterization.hpp"
 
 namespace Kros::XrUi
@@ -81,7 +80,7 @@ namespace Kros::XrUi
 				Utils::poly_any<Scenes::Material> GetTestMaterial() const;
 				Utils::poly_any<Scenes::Material> GetSkyMaterial() const;
 				Utils::poly_any<Scenes::Material> GetFloorMaterial() const;
-				Utils::poly_any<Scenes::Material> GetMaterial(detail::Material material) const;
+				//Utils::poly_any<Scenes::Material> GetMaterial(detail::Material material) const;
 			private:
 				static Theme *const gThemeFallback;
 
@@ -89,14 +88,10 @@ namespace Kros::XrUi
 				Ogre::FontPtr mFont;
 				Ogre::MaterialPtr mFontMaterial;
 
-				Utils::poly_any<Scenes::Material> mMaterialRegular;
-				Utils::poly_any<Scenes::Material> mMaterialHighlighted;
-				Utils::poly_any<Scenes::Material> mMaterialTranslucent;
 				Ogre::MaterialPtr mMaterialTest;
-				Ogre::MaterialPtr mMaterialDanger;
 
-				Ogre::MaterialPtr mMaterialSky;
-				Ogre::MaterialPtr mMaterialFloor;
+				Utils::poly_any<Scenes::Material> mMaterialSky;
+				Utils::poly_any<Scenes::Material> mMaterialFloor;
 
 				Scenes::MeshHandle mMeshCube;
 				Scenes::MeshHandle mMeshIsoscelesTriangularPrism;
@@ -110,9 +105,6 @@ namespace Kros::XrUi
 
 				// TODO: Don't take in the SceneManager as a parameter.
 				Theme(Ogre::SceneManager *sceneManager);
-
-				Ogre::MaterialPtr GetOgreMaterial(detail::Material material) const;
-				const Ogre::MaterialPtr &GetTestOgreMaterial() const;
 
 				Scenes::MeshHandle GetCubeMesh() const;
 				Scenes::MeshHandle GetIsoscelesTriangularPrismMesh() const;

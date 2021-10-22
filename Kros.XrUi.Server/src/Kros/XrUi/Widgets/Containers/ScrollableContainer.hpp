@@ -105,8 +105,6 @@ namespace Kros::XrUi
 
 				boost::qvm::vec<bool, 3> GetScrollableDimensions() const;
 				void SetScrollableDimensions(boost::qvm::vec<bool, 3> resizableDimensions);
-			protected:
-				virtual void HandleThemeChanged() override;
 			private:
 				struct GrabInfo
 				{
@@ -201,6 +199,8 @@ namespace Kros::XrUi
 
 				void UpdateWidgetPose();
 				void UpdateScrollWindowAndScrollBars();
+
+				void UpdateWidgetClipBox();
 		};
 
 		inline Widget *ScrollableContainer::GetWidget()

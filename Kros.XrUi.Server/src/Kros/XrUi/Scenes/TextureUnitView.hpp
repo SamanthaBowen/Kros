@@ -18,6 +18,9 @@ namespace Kros::XrUi::Scenes
 		public:
 			TextureUnitView();
 			TextureUnitView(ImageHandle texture);
+			TextureUnitView(ImageHandle texture, SamplerHandle sampler);
+			TextureUnitView(TextureUnitViewState state);
+			TextureUnitView(TextureUnitState unitState, TextureTransform transform);
 
 			TextureUnitViewState GetState() const;
 			void SetState(const TextureUnitViewState &state);
@@ -31,6 +34,13 @@ namespace Kros::XrUi::Scenes
 
 			void UpdateOgre(Ogre::TextureUnitState* ogre);
 	};
+
+	inline TextureUnitView::TextureUnitView(ImageHandle texture, SamplerHandle sampler) :
+		TextureUnitView()
+	{
+		SetTexture(std::move(texture));
+		SetSampler(std::move(sampler));
+	}
 
 	inline TextureUnitView::TextureUnitView(ImageHandle texture) :
 		TextureUnitView()

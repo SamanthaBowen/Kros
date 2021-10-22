@@ -73,3 +73,12 @@ array_view<const byte> StructBuffer::GetBytes() const
 {
 	return array_view<const byte>(GetData(), GetSize());
 }
+
+StructBuffer&& StructBuffer::Reinterpret(StructFormat elementFormat) &&
+{
+	if (mElementFormat.GetSize() != elementFormat.GetSize())
+		throw invalid_argument("Reinterpreted format must be the same size as original.");
+
+	mElementFormat = move(elementFormat);
+	return move(*this);
+}

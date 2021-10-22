@@ -44,6 +44,8 @@ namespace Kros::XrUi::Scenes
 
 			template <typename T>
 			StructBufferView<const T> GetView() const;
+
+			StructBuffer&& Reinterpret(StructFormat elementFormat) &&;
 		private:
 			StructFormat mElementFormat;
 			size_t mElementCount;

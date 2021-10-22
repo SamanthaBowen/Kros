@@ -16,6 +16,7 @@ using namespace Kros::XrUi::detail;
 using namespace Kros::XrUi::detail::Parts;
 using namespace Kros::XrUi::Gestures;
 using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Widgets;
 
 TestWidget::TestWidget() :
@@ -28,12 +29,9 @@ TestWidget::TestWidget() :
 	SetPreferredSize(0.1*m, 0.1*m, 0.1*m);
 }
 
-void TestWidget::HandleThemeChanged()
+void TestWidget::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
-	if (mIsHighlighted)
-		mCube->SetMaterial(GetTheme()->GetMaterial(Material::Highlighted));
-	else
-		mCube->SetMaterial(GetTheme()->GetMaterial(Material::Regular));
+	UpdateMaterial();
 }
 
 bool TestWidget::GetPointingTargetableImpl() const
@@ -49,23 +47,34 @@ bool TestWidget::GetGrabTargetableImpl() const
 void TestWidget::HandlePointingStarted()
 {
 	mIsHighlighted = true;
-	mCube->SetMaterial(GetTheme()->GetMaterial(Material::Highlighted));
+	UpdateMaterial();
 }
 
 void TestWidget::HandlePointingEnded()
 {
+	// TODO: Fix pointing gesture ending not working?
 	mIsHighlighted = false;
-	mCube->SetMaterial(GetTheme()->GetMaterial(Material::Regular));
+	UpdateMaterial();
 }
 
 void TestWidget::HandleGrabStarted(const shared_ptr<Grab> &grab)
 {
 	// mHighlighted = true;
-	//mCube->SetMaterial(Material::Highlighted);
+	//UpdateMaterial();
 }
 
 void TestWidget::HandleGrabEnded(const shared_ptr<Grab> &grab)
 {
 	// mHighlighed = false;
-	//mCube->SetMaterial(Material::Regular);
+	//UpdateMaterial();
+}
+
+void TestWidget::UpdateMaterial()
+{
+	// TODO: Use pseudo tags to highlight instead of accent.
+
+	if (mIsHighlighted)
+		mCube->SetMaterial(GetEffectiveStyle().Model.Material);
+	else
+		mCube->SetMaterial(GetEffectiveStyle().Model.AccentMaterial);
 }

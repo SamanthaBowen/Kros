@@ -15,6 +15,16 @@ TextureUnitView::TextureUnitView()
 {
 }
 
+TextureUnitView::TextureUnitView(TextureUnitViewState state) :
+	mState(move(state))
+{
+}
+
+TextureUnitView::TextureUnitView(TextureUnitState unitState, TextureTransform transform) :
+	TextureUnitView(TextureUnitViewState { move(unitState), move(transform) })
+{
+}
+
 TextureUnitViewState TextureUnitView::GetState() const
 {
 	return mState;

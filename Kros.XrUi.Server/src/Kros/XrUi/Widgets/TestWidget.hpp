@@ -14,7 +14,7 @@ namespace Kros::XrUi::Widgets
 		public:
 			TestWidget();
 		protected:
-			virtual void HandleThemeChanged() override;
+			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 		private:
 			std::unique_ptr<XrUi::detail::Parts::Cube> mCube;
 			bool mIsHighlighted;
@@ -25,6 +25,8 @@ namespace Kros::XrUi::Widgets
 			virtual void HandlePointingEnded() override;
 			virtual void HandleGrabStarted(const std::shared_ptr<Gestures::Grab> &grab) override;
 			virtual void HandleGrabEnded(const std::shared_ptr<Gestures::Grab> &grab) override;
+
+			void UpdateMaterial();
 	};
 }
 

@@ -15,13 +15,17 @@
 #include <Kros/Aux/Input/Components/Generic.hpp>
 
 #include <Kros/XrUi/Root.hpp>
+
 #include <Kros/XrUi/detail/Theme.hpp>
 #include <Kros/XrUi/detail/Parts/Cube.hpp>
+
 #include <Kros/XrUi/Gestures/Pointing.hpp>
 #include <Kros/XrUi/Gestures/Touch.hpp>
 #include <Kros/XrUi/Gestures/Push.hpp>
 #include <Kros/XrUi/Gestures/Grab.hpp>
+
 #include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Scenes/Materials/SolidColorMaterial.hpp>
 #include <Kros/XrUi/Sources/StorageSource.hpp>
 #include <Kros/XrUi/Widgets/RulerEnd.hpp>
 
@@ -38,6 +42,7 @@ using namespace Kros::Utils;
 using namespace Kros::Utils::Math;
 using namespace Kros::Utils::Text;
 
+using namespace Kros::Aux::Graphics::Colors;
 using namespace Kros::Aux::Input;
 using namespace Kros::Aux::Input::Variables;
 
@@ -46,6 +51,7 @@ using namespace Kros::XrUi::detail::Parts;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Gestures;
 using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Scenes;
 using namespace Kros::XrUi::Sources;
 using namespace Kros::XrUi::Widgets;
 using namespace Kros::XrUi::Widgets::Features;
@@ -107,6 +113,8 @@ OpenvrController::OpenvrController(OpenvrViewer *viewer, uint32_t index) :
 	mXrGestureTouch(make_shared<Gestures::AbsoluteTouch>(viewer, GetSpace())),
 	mXrGesturePush(make_shared<Gestures::AbsolutePush>(viewer, GetSpace()))
 {
+	mCube->SetMaterial(SolidColorMaterial(Color(1, 0, 0)));
+
 	// Add grip handler.
 	Access(gGripClickPath)->AddValueChangedHandler
 	(
@@ -487,11 +495,6 @@ void OpenvrController::HandleOpenvrEvent(uint32_t eventType, const vr::VREvent_C
 		default:
 			break;
 	}
-}
-
-void OpenvrController::HandleThemeChanged()
-{
-	mCube->SetMaterial(GetTheme()->GetMaterial(XrUi::detail::Material::Danger));
 }
 
 #endif

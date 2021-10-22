@@ -11,6 +11,7 @@ namespace Kros::XrUi::Scenes
 	{
 		Nearest,
 		Linear,
+		Anisotropic
 	};
 
 	enum class MipsFilter :
@@ -38,6 +39,7 @@ namespace Kros::XrUi::Scenes
 		boost::qvm::vec<TextureEdge, 3> Edges;
 
 		Sampler();
+		Sampler(Filter filter, enum MipsFilter mipsFilter);
 	};
 }
 

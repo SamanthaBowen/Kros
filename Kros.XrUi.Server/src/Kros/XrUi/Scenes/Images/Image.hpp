@@ -13,10 +13,11 @@ namespace Kros::XrUi::Scenes
 	class Image
 	{
 		public:
+			Image(Image2d&& other);
+
 			Image(ImageFormat format);
 			Image(StructFormat pixelFormat, ImageShape shape);
-
-			Image(Image2d&& other);
+			Image(StructBuffer pixelBuffer, ImageShape shape);
 
 			ImageFormat GetFormat() const;
 			StructFormat GetPixelFormat() const;
@@ -31,6 +32,13 @@ namespace Kros::XrUi::Scenes
 			size_t mMipmapCount;
 	};
 
+	inline Image::Image(Image2d&& other) :
+		mPixelBuffer(std::move(other.GetPixelBuffer())),
+		mShape(other.GetShape()),
+		mMipmapCount(other.GetMipmapCount())
+	{
+	}
+
 	inline Image::Image(ImageFormat format) :
 		mPixelBuffer(format.PixelFormat, format.Shape.GetPixelCount()),
 		mShape(format.Shape),
@@ -40,15 +48,17 @@ namespace Kros::XrUi::Scenes
 			throw std::logic_error("Internal Kros Error: Mipmaps not yet supported for CPU-side images.");
 	}
 
-	inline Image::Image(StructFormat pixelFormat, ImageShape shape) :
-		Image(ImageFormat { pixelFormat, shape })
+	inline Image::Image(StructBuffer pixelBuffer, ImageShape shape) :
+		mPixelBuffer(std::move(pixelBuffer)),
+		mShape(shape),
+		mMipmapCount(1)
 	{
+		if (mPixelBuffer.GetElementCount() != shape.GetPixelCount())
+			throw std::logic_error("Pixel buffer and image shape have different pixel counts.");
 	}
 
-	inline Image::Image(Image2d&& other) :
-		mPixelBuffer(std::move(other.GetPixelBuffer())),
-		mShape(other.GetShape()),
-		mMipmapCount(other.GetMipmapCount())
+	inline Image::Image(StructFormat pixelFormat, ImageShape shape) :
+		Image(ImageFormat { pixelFormat, shape })
 	{
 	}
 

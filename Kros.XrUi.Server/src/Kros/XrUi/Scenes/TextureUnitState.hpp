@@ -12,6 +12,7 @@ namespace Kros::XrUi::Scenes
 		SamplerHandle Sampler;
 
 		TextureUnitState();
+		TextureUnitState(ImageHandle texture, SamplerHandle sampler);
 	};
 }
 

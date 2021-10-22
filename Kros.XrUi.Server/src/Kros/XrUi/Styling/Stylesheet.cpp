@@ -166,6 +166,16 @@ namespace
 			Colora(1, 1, 1, 0.0),							// Specular Color
 			64.0											// Specular Shininess
 		);
+
+	constexpr auto HighlightedBackgroundTranslucentPhongMaterial =
+		PhongMaterialSpec
+		(
+			Colora(0, 0, 0, TranslucentAlpha).Blend(HighlightColor),	// Emmissive Color
+			Multiply(BackgroundTranslucentColorRef, 0.75),	// Ambient Color
+			Multiply(BackgroundTranslucentColorRef, 0.25),	// Diffuse Color
+			Colora(1, 1, 1, 0.0),								// Specular Color
+			64.0												// Specular Shininess
+		);
 	
 	constexpr auto BackgroundSolidMaterial =
 		SolidColorMaterialSpec(ColoraSpecReference::Background);
@@ -480,6 +490,15 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					ModelStyleSpec
 					{
 						AccentTranslucentSolidMaterial,	// Foreground Material
+					}
+				)
+				.AddBlock
+				(
+					StyleSelector::GetTypeSelector<ScrollableContainer>(),
+					ModelStyleSpec
+					{
+						MaterialSpec::Unspecified,	// Foreground
+						HighlightedBackgroundTranslucentPhongMaterial,	// Background
 					}
 				)
 				.AddBlock

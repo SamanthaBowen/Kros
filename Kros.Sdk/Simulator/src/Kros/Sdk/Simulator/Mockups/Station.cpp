@@ -11,6 +11,7 @@
 #include <Kros/Aux/Graphics/Colors/Rgb.hpp>
 #include <Kros/XrUi/Input/BasicTextInputMethod.hpp>
 #include <Kros/XrUi/Input/TestKeyboardBehavior.hpp>
+#include <Kros/XrUi/Widgets/TestWidget.hpp>
 #include <Kros/XrUi/Widgets/Features/Label.hpp>
 #include <Kros/XrUi/Widgets/Containers/ScrollableContainer.hpp>
 
@@ -35,6 +36,7 @@ using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Input;
 using namespace Kros::XrUi::Reference;
 using namespace Kros::XrUi::Styling;
+using namespace Kros::XrUi::Widgets;
 using namespace Kros::XrUi::Widgets::Containers;
 
 using namespace Kros::Sdk::Simulator::Mockups;
@@ -188,6 +190,43 @@ namespace
 	}
 }
 
+namespace
+{
+	unique_ptr<Widget> CreateTestScrollableContainer()
+	{
+		unique_ptr<ScrollableContainer> container = make_unique<ScrollableContainer>();
+
+		{
+			unique_ptr<Label> label = make_unique<Label>();
+
+			utf8 text =
+				"  0123456789ABCDEF    0123456789ABCDEF" "\n"
+				"" "\n"
+				"0 0123456789ABCDEF 0  0123456789ABCDEF" "\n"
+				"1 GHIJKLMNOPQRSTUV 1  GHIJKLMNOPQRSTUV" "\n"
+				"2 WXYZ      abcdef 2  WXYZ .,?!\"abcdef" "\n"
+				"3 ghijklmnopqrstuv 3  ghijklmnopqrstuv" "\n"
+				"4 wxyz      Á   É  4  " "\n"
+				"5   Í     Ó     ÚÜ 5  " "\n"
+				"6           á   é  6  " "\n"
+				"7              D F 7  " "\n"
+				"8 GH               8  " "\n"
+				"9                  9  " "\n"
+				"A                  A  " "\n";
+
+			label->SetValue(move(text));
+			container->SetWidget(move(label));
+		}
+
+		return container;
+	}
+
+	unique_ptr<Widget> CreateTestWidget()
+	{
+		return make_unique<TestWidget>();
+	}
+}
+
 unique_ptr<Activity> Station::AcquireActivity(ActivityIntent intent)
 {
 	const auto &path = intent.GetResource().GetPathSegments();
@@ -206,8 +245,8 @@ unique_ptr<Activity> Station::AcquireActivity(ActivityIntent intent)
 		return make_unique<MediaPlayerActivity>(move(intent));
 	else if (PathMatches(path, "Demo Picture"))
 		return make_unique<PictureViewerActivity>(move(intent));
-	else if (PathMatches(path, "Test"))
-		return make_unique<TestActivity>(move(intent), make_unique<Label>("l", "Test"));
+	else if (PathMatches(path, "Test", "Scrollable Container"))
+		return make_unique<TestActivity>(move(intent), CreateTestWidget());
 	else
 		return make_unique<DefaultActivity>(move(intent));
 }

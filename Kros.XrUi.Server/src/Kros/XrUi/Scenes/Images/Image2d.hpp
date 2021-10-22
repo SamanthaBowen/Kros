@@ -15,6 +15,7 @@ namespace Kros::XrUi::Scenes
 			Image2d(Image2dFormat format);
 			Image2d(StructFormat pixelFormat, boost::qvm::vec<size_t, 2> resolution);
 			Image2d(StructFormat pixelFormat, size_t width, size_t height);
+			Image2d(StructBuffer pixelBuffer, boost::qvm::vec<size_t, 2> resolution);
 
 			ConstElementReference at(size_t x, size_t y) const;
 			ElementReference at(size_t x, size_t y);
@@ -42,6 +43,15 @@ namespace Kros::XrUi::Scenes
 	{
 		if (mMipmapCount > 1)
 			throw std::logic_error("Internal Kros Error: Mipmaps not yet supported for CPU-side images.");
+	}
+
+	inline Image2d::Image2d(StructBuffer pixelBuffer, boost::qvm::vec<size_t, 2> resolution) :
+		mWidth(X(resolution)),
+		mPixelBuffer(std::move(pixelBuffer)),
+		mMipmapCount(1)
+	{
+		if (mPixelBuffer.GetElementCount() != mWidth * Y(resolution))
+			throw std::logic_error("Pixel buffer and image shape have different pixel counts.");
 	}
 
 	inline Image2d::Image2d(StructFormat pixelFormat, boost::qvm::vec<size_t, 2> resolution) :

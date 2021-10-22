@@ -109,7 +109,7 @@ struct FreeImagePicture::FreeImageImpl
 				static_cast<ios*>(Stream.get())
 			)
 		)
-			throw std::runtime_error("Failed to load picture file.");
+			throw runtime_error("Failed to load picture file.");
 	}
 
 	template <typename... Args>
@@ -125,8 +125,8 @@ FreeImagePicture::FreeImagePicture(unique_ptr<istream> &&stream)
 	mImpl = new FreeImageImpl(move(stream));
 }
 
-FreeImagePicture::FreeImagePicture(const utf8 &uri) :
-	FreeImagePicture(make_unique<ifstream>(uri))
+FreeImagePicture::FreeImagePicture(filesystem::path filePath) :
+	FreeImagePicture(make_unique<ifstream>(move(filePath)))
 {
 }
 

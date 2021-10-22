@@ -1,6 +1,7 @@
 #ifndef Kros_XrUi_Graphics_detail_FreeImagePicture_hpp
 #define Kros_XrUi_Graphics_detail_FreeImagePicture_hpp
 
+#include <filesystem>
 #include <iostream>
 #include <memory>
 
@@ -15,7 +16,7 @@ namespace Kros::XrUi::Graphics::detail
 	{
 		public:
 			FreeImagePicture(std::unique_ptr<std::istream> &&stream);
-			FreeImagePicture(const Utils::Text::utf8 &uri);
+			FreeImagePicture(std::filesystem::path filePath);
 			virtual ~FreeImagePicture();
 
 			virtual std::shared_ptr<RasterPicture> Rasterize(Density minimumPixelDensity) const override final;

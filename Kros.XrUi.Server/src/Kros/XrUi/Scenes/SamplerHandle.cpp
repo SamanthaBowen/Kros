@@ -37,6 +37,8 @@ namespace
 				return Ogre::FilterOptions::FO_POINT;
 			case Filter::Linear:
 				return Ogre::FilterOptions::FO_LINEAR;
+			case Filter::Anisotropic:
+				return Ogre::FilterOptions::FO_ANISOTROPIC;
 		}
 	}
 

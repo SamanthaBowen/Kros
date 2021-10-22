@@ -227,8 +227,9 @@ void ScrollableContainer::SetWidgetImpl(Widget *widget)
 		SetScrollPosition({zeroLength, zeroLength, zeroLength});
 		mScrollContentSizeChanged(oldScrollContentSize, GetArrangementSize(mWidget));
 
-		mWidget->SetClipBoundingBox(Box(Pose(), GetScrollWindowSize()));
-		mWidget->SetIsClipped(true);
+		UpdateWidgetClipBox();
+		// TODO: Fix Clipping
+		//mWidget->SetIsClipped(true);
 	}
 	else
 		mScrollContentSizeChanged(oldScrollContentSize, {zeroLength, zeroLength, zeroLength});
@@ -355,28 +356,24 @@ vec<Length, 3> ScrollableContainer::GetScrollContentSize() const
 		return zero_vec<Length, 3>();
 }
 
-void ScrollableContainer::HandleThemeChanged()
-{
-	mScrollWindowBox->SetMaterial(GetTheme()->GetMaterial(XrUi::detail::Material::Translucent));
-}
-
 void ScrollableContainer::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
+	mScrollWindowBox->SetMaterial(newStyle.Model.BackgroundMaterial);
 	UpdateScrollWindowAndScrollBars();
 }
 
 void ScrollableContainer::HandleSizeChanged(const Size &oldSize, const Size &newSize)
 {
 	UpdateScrollWindowAndScrollBars();
+	UpdateWidgetArrangementSize();
 }
 
 void ScrollableContainer::HandleArrangementBoxChanged(Widget *widget, const Box &oldArragementBox, const Box &newArrangementBox)
 {
 	if (oldArragementBox.Pose != newArrangementBox.Pose)
 	{
-		// TODO: Refactor to UpdateWidgetClipBox.
 		if (mWidget)
-			mWidget->SetClipBoundingBox(Box(Pose(mScrollPosition), GetScrollWindowSize()));
+			UpdateWidgetClipBox();
 	}
 
 	if (oldArragementBox.Size != newArrangementBox.Size)
@@ -421,6 +418,7 @@ void ScrollableContainer::HandleGrabStarted(const shared_ptr<Grab> &grab)
 
 void ScrollableContainer::HandleGrabEnded(const shared_ptr<Grab> &grab)
 {
+	// TODO: Fix bug where scroll position seems to reset when grab is released.
 	mGrabs.erase(grab);
 }
 
@@ -632,7 +630,7 @@ void ScrollableContainer::UpdateScrollWindowAndScrollBars()
 	const auto oldScrollWindowSize = exchange(mScrollWindowSize, newScrollWindowSize);
 
 	if (mWidget)
-		mWidget->SetClipBoundingBox(Box(Pose(mScrollPosition), GetScrollWindowSize()));
+		UpdateWidgetClipBox();
 
 	// HACK: This hack makes sure the credit for the sky texture in Simulator is always visible on startup. Ideally there's would be some proper alignment like anchoring going on.
 
@@ -658,4 +656,9 @@ void ScrollableContainer::UpdateScrollWindowAndScrollBars()
 
 	mScrollWindowBox->SetPosition(mScrollWindowOffset);
 	mScrollWindowBox->SetSize(GetScrollWindowSize());
+}
+
+void ScrollableContainer::UpdateWidgetClipBox()
+{
+	mWidget->SetClipBoundingBox(Box(Pose(mScrollPosition), GetScrollWindowSize()));
 }

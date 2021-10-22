@@ -9,3 +9,9 @@ TextureUnitState::TextureUnitState() :
 	Sampler(Ogre::TextureManager::getSingleton().getDefaultSampler())
 {
 }
+
+TextureUnitState::TextureUnitState(ImageHandle texture, SamplerHandle sampler) :
+	Texture(move(texture)),
+	Sampler(move(sampler))
+{
+}

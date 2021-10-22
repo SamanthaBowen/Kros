@@ -3,6 +3,8 @@
 #include <array>
 #include <cmath>
 
+#include <boost/qvm/map_vec_mat.hpp>
+
 #include <OgreFontManager.h>
 #include <OgreHardwarePixelBuffer.h>
 #include <OgreMaterial.h>
@@ -15,9 +17,17 @@
 #include <Kros/XrUi/Scenes/Elements/ElementTraits.hpp>
 
 #include "Kros/XrUi/Reference/Metric.hpp"
+
+#include "Kros/XrUi/Graphics/detail/FreeImagePicture.hpp"
+
+#include "Kros/XrUi/Scenes/Images/Image.hpp"
+
 #include "Kros/XrUi/Scenes/Materials/Material.hpp"
 #include "Kros/XrUi/Scenes/Materials/PhongMaterial.hpp"
+#include "Kros/XrUi/Scenes/Materials/PhongTexturesMaterial.hpp"
+#include "Kros/XrUi/Scenes/Materials/UnlitTextureMaterial.hpp"
 #include "Kros/XrUi/Scenes/Materials/detail/OgreMaterial.hpp"
+
 #include "Kros/XrUi/Scenes/Meshes/Mesh.hpp"
 
 #include "Kros/XrUi/Scenes/Prefabs/Cube.hpp"
@@ -122,6 +132,8 @@ namespace
 		p0->setVertexProgram("Text_v");
 		p0->setFragmentProgram("Text_f");
 
+		material->setDepthWriteEnabled(true);
+
 		/*
 		material->setDepthCheckEnabled(true);
 		material->setDepthBias(1.0,1.0);
@@ -221,60 +233,6 @@ namespace
 		return ColourValue(colora.Red, colora.Green, colora.Blue, colora.Alpha);
 	}
 
-	poly_any<Scenes::Material> GenerateRegularMaterial(string_view name, Colora baseColor, Colora emissive)
-	{
-		/*
-		string materialName = "Kros_XrUi_Mat_";
-		materialName += name;
-		
-		MaterialManager &matMan = MaterialManager::getSingleton();
-		MaterialPtr mat = matMan.create(move(materialName), Theme::ResourceGroupName);
-
-		Technique *t0 = mat->getTechnique(0);
-		
-		Pass *p0 = t0->getPass(0);
-		p0->setIlluminationStage(Ogre::IS_AMBIENT);
-		p0->setAmbient(ToOgre(baseColor));
-		p0->setEmissive(ToOgre(emissive));
-		p0->setVertexProgram("PrePhong_v");
-		p0->setFragmentProgram("PrePhong_f");
-		
-		// TODO: Threshold
-		if (baseColor.Alpha + emissive.Alpha < 0.9375)
-		{
-			p0->setSceneBlending(SBT_TRANSPARENT_ALPHA);
-			p0->setDepthWriteEnabled(false);
-		}
-		
-		Pass *p1 = t0->createPass();
-		p1->setIlluminationStage(Ogre::IS_PER_LIGHT);
-		p1->setIteratePerLight(true);
-		p1->setSceneBlending(Ogre::SBT_ADD);
-		p1->setDiffuse(ToOgre(Colora(Color(baseColor)/2, baseColor.Alpha)));
-		p1->setSpecular(ColourValue(1.0, 1.0, 1.0));
-		p1->setShininess(64.0);
-		p1->setVertexProgram("Phong_v");
-		p1->setFragmentProgram("Phong_f");
-		*/
-
-		return
-			Scenes::PhongMaterial
-			{
-				emissive,
-				baseColor,
-				Colora(Color(baseColor)/2, baseColor.Alpha),
-				Color(1, 1, 1),
-				64
-			};
-
-		//return poly_any<Scenes::Material>(make_unique<Scenes::detail::OgreMaterial>(mat));
-	}
-
-	poly_any<Scenes::Material> GenerateRegularMaterial(string_view name, Colora baseColor)
-	{
-		return GenerateRegularMaterial(name, baseColor, Colora(0.0, 0.0, 0.0, baseColor.Alpha));
-	}
-
 	MaterialPtr GenerateTestMaterial()
 	{
 		auto texture =
@@ -311,8 +269,23 @@ namespace
 		return mat;
 	}
 
-	MaterialPtr GenerateSkyMaterial()
+	Scenes::Image2d LoadImage2d(filesystem::path filePath, Scenes::StructFormat pixelFormat)
 	{
+		Graphics::detail::FreeImagePicture picture(filePath);
+		Scenes::StructBuffer buffer(Scenes::ElementTraits<Colora>::GetFormat(), picture.GetPixelCount());
+		picture.FillBuffer(reinterpret_cast<Colora(&)[]>(*buffer.GetView<Colora>().data()));
+
+		return Scenes::Image2d(move(buffer).Reinterpret(pixelFormat), picture.GetResolution());
+	}
+
+	Scenes::Image2d LoadImage2d(filesystem::path filePath)
+	{
+		return LoadImage2d(move(filePath), Scenes::ElementTraits<Colora>::GetFormat());
+	}
+
+	poly_any<Scenes::Material> GenerateSkyMaterial()
+	{
+		/**/
 		auto texture =
 			TextureManager::getSingleton().load
 			(
@@ -320,25 +293,15 @@ namespace
 				Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
 				Ogre::TextureType::TEX_TYPE_2D, 1
 			);
+		/**/
 
-		MaterialManager &matMan = MaterialManager::getSingleton();
-		MaterialPtr mat = matMan.create("Kros_XrUi_Mat_Sky", Theme::ResourceGroupName);
+		//const auto texture = Scenes::Renderer::GetInstance()->MakeImage(LoadImage2d("data/textures/Eso-SBrunier-MilkyWay.png"));
+		const auto sampler = Scenes::Renderer::GetInstance()->MakeSampler(Scenes::Sampler(Scenes::Filter::Anisotropic, Scenes::MipsFilter::Linear));
 
-		Technique *t0 = mat->getTechnique(0);
-		Pass *p0 = t0->getPass(0);
-
-		p0->setIlluminationStage(Ogre::IS_AMBIENT);
-		p0->setVertexProgram("Textured_v");
-		p0->setFragmentProgram("Textured_f");
-
-		auto texUnitState0 = p0->createTextureUnitState();
-		texUnitState0->setTexture(texture);
-		texUnitState0->setTextureFiltering(TextureFilterOptions::TFO_ANISOTROPIC);
-
-		return mat;
+		return Scenes::UnlitTextureMaterial(make_shared<Scenes::TextureUnitView>(texture, sampler), Scenes::CompositionState::Opaque);
 	}
 	
-	MaterialPtr GenerateFloorMaterial()
+	poly_any<Scenes::Material> GenerateFloorMaterial()
 	{
 		auto textureEmissive =
 			TextureManager::getSingleton().load
@@ -361,116 +324,35 @@ namespace
 				"Floor-DiffuseAndSpecularColor.png", Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME
 			);
 
-		MaterialManager &matMan = MaterialManager::getSingleton();
-		MaterialPtr mat = matMan.create("Kros_XrUi_Mat_Floor", Theme::ResourceGroupName);
+		const vec<double, 4> textureTransformScale = XY11(vec<double, 2> { 512.0 + 1.0, -(512.0 + 1.0) });
+		const auto textureTransform =
+			Scenes::TextureTransform::FromCoordinateTransform(diag_mat(textureTransformScale));
 
-		Technique *t0 = mat->getTechnique(0);
-		Pass *prephong = t0->getPass(0);
+		// TODO: Rename Scenes::Filter to TextureFiltering
+		const auto sampler = Scenes::Renderer::GetInstance()->MakeSampler(Scenes::Sampler(Scenes::Filter::Anisotropic, Scenes::MipsFilter::Linear));
 
-		prephong->setIlluminationStage(Ogre::IS_AMBIENT);
-		prephong->setVertexProgram("PrephongTex_v");
-		prephong->setFragmentProgram("PrephongTex_f");
+		auto textureViewNormal =
+			make_shared<Scenes::TextureUnitView>(Scenes::TextureUnitState { textureNormal, sampler }, textureTransform);
 
-		const auto textureTransform = Ogre::Affine3::getScale(512.0 + 1.0, -(512.0 + 1.0), 1.0);
+		auto textureViewEmissive =
+			make_shared<Scenes::TextureUnitView>(Scenes::TextureUnitState { textureEmissive, sampler }, textureTransform);
 
-		auto emissiveTus = prephong->createTextureUnitState();
-		emissiveTus->setTexture(textureEmissive);
-		emissiveTus->setTextureFiltering(TextureFilterOptions::TFO_ANISOTROPIC);
-		emissiveTus->setTextureTransform(textureTransform);
-		
-		auto ambientTus = prephong->createTextureUnitState();
-		ambientTus->setTexture(textureAmbient);
-		ambientTus->setTextureFiltering(TextureFilterOptions::TFO_ANISOTROPIC);
-		ambientTus->setTextureTransform(textureTransform);
+		auto textureViewAmbient =
+			make_shared<Scenes::TextureUnitView>(Scenes::TextureUnitState { textureAmbient, sampler }, textureTransform);
 
-		Pass *phong = t0->createPass();
-		phong->setIlluminationStage(Ogre::IS_PER_LIGHT);
-		phong->setIteratePerLight(true);
-		phong->setSceneBlending(Ogre::SBT_ADD);
-		phong->setVertexProgram("PhongTex_v");
-		phong->setFragmentProgram("PhongTex_f");
-		phong->setShininess(1.0);
+		auto textureViewDiffuseAndSpecular =
+			make_shared<Scenes::TextureUnitView>(Scenes::TextureUnitState { textureDiffuseAndSpecular, sampler }, textureTransform);
 
-		auto normalTus = phong->createTextureUnitState();
-		normalTus->setTexture(textureNormal);
-		normalTus->setTextureFiltering(TextureFilterOptions::TFO_ANISOTROPIC);
-		normalTus->setTextureTransform(textureTransform);
-
-		auto diffuseTus = phong->createTextureUnitState();
-		diffuseTus->setTexture(textureAmbient);
-		diffuseTus->setTextureFiltering(TextureFilterOptions::TFO_ANISOTROPIC);
-		diffuseTus->setTextureTransform(textureTransform);
-
-		auto specularTus = phong->createTextureUnitState();
-		specularTus->setTexture(textureEmissive);
-		specularTus->setTextureFiltering(TextureFilterOptions::TFO_ANISOTROPIC);
-		specularTus->setTextureTransform(textureTransform);
-
-		return mat;
-	}
-
-	MaterialPtr GenerateDangerMaterial()
-	{
-		auto texture = GenerateCubeTexture
-		(
-			"Kros_XrUi_Tex_Danger",
-			array<ColourValue, 8>
-			{
-				ColourValue(0.0, 0.0, 0.0, 1.0),
-				ColourValue(0.5, 0.0, 0.0, 1.0),
-				ColourValue(0.5, 0.0, 0.0, 1.0),
-				ColourValue(1.0, 0.0, 0.0, 1.0),
-				ColourValue(0.5, 0.0, 0.0, 1.0),
-				ColourValue(1.0, 0.0, 0.0, 1.0),
-				ColourValue(1.0, 0.0, 0.0, 1.0),
-				ColourValue(1.0, 0.5, 0.5, 1.0),
-			}
-		);
-
-		MaterialManager &matMan = MaterialManager::getSingleton();
-		MaterialPtr mat = matMan.create("Kros_XrUi_Mat_Danger", Theme::ResourceGroupName);
-
-		Technique *t0 = mat->getTechnique(0);
-		Pass *p0 = t0->getPass(0);
-
-		p0->setIlluminationStage(Ogre::IS_AMBIENT);
-		p0->setVertexProgram("Textured_v");
-		p0->setFragmentProgram("Textured_f");
-
-		auto texState = p0->createTextureUnitState("Kros_XrUi_Tex_Danger");
-		texState->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
-
-		return mat;
-	}
-
-	MaterialPtr GenerateSolidColorMaterial(string name, ColourValue color)
-	{
-		// TODO: Solid Color Material using single Pass.
-		
-		GenerateCubeTexture
-		(
-			"Kros_XrUi_Tex_" + name,
-			array<ColourValue, 8>
-			{
-				color, color, color, color,
-				color, color, color, color
-			}
-		);
-
-		MaterialManager &matMan = MaterialManager::getSingleton();
-		MaterialPtr mat = matMan.create("Kros_XrUi_Mat_" + name, Theme::ResourceGroupName);
-
-		Technique *t0 = mat->getTechnique(0);
-		Pass *p0 = t0->getPass(0);
-
-		p0->setIlluminationStage(Ogre::IS_AMBIENT);
-		p0->setVertexProgram("Textured_v");
-		p0->setFragmentProgram("Textured_f");
-
-		auto texUnitState0 = p0->createTextureUnitState("Kros_XrUi_Tex_" + name);
-		texUnitState0->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
-
-		return mat;
+		return
+			Scenes::PhongTexturesMaterial
+			(
+				textureViewNormal,
+				textureViewEmissive,
+				textureViewAmbient,
+				textureViewDiffuseAndSpecular,
+				textureViewDiffuseAndSpecular,
+				1.0
+			);
 	}
 
 	enum class CubeFace
@@ -763,9 +645,6 @@ Theme &Theme::GetFallbackTheme()
 
 Theme::Theme()
 {
-	mMaterialRegular = GenerateRegularMaterial("Regular", Colora(cColorRegular, cRegluarAlpha));
-	mMaterialHighlighted = GenerateRegularMaterial("Highlighted", Colora(cColorRegular, cRegluarAlpha), cHighlightEmissive);
-	mMaterialTranslucent = GenerateRegularMaterial("Translucent", Colora(cColorRegular, cTranslucentAlpha));
 }
 
 Theme::Theme(SceneManager *sceneManager) :
@@ -793,7 +672,6 @@ Theme::Theme(SceneManager *sceneManager) :
 	mFontMaterial = GenerateFontMaterial(mFont);
 
 	mMaterialTest = GenerateTestMaterial();
-	mMaterialDanger = GenerateDangerMaterial();
 
 	mMaterialSky = GenerateSkyMaterial();
 	mMaterialFloor = GenerateFloorMaterial();
@@ -919,47 +797,12 @@ poly_any<Scenes::Material> Theme::GetTestMaterial() const
 
 poly_any<Scenes::Material> Theme::GetSkyMaterial() const
 {
-	return poly_any<Scenes::Material>(make_unique<Scenes::detail::OgreMaterial>(mMaterialSky));
+	return mMaterialSky;
 }
 
 poly_any<Scenes::Material> Theme::GetFloorMaterial() const
 {
-	return poly_any<Scenes::Material>(make_unique<Scenes::detail::OgreMaterial>(mMaterialFloor));
-}
-
-poly_any<Scenes::Material> Theme::GetMaterial(detail::Material material) const
-{
-	switch (material)
-	{
-		case detail::Material::Regular:
-			return mMaterialRegular;
-		case detail::Material::Highlighted:
-			return mMaterialHighlighted;
-		case detail::Material::Translucent:
-			return mMaterialTranslucent;
-		default:
-			return
-				poly_any<Scenes::Material>
-				(
-					make_unique<Scenes::detail::OgreMaterial>(GetOgreMaterial(material))
-				);
-	}
-}
-
-Ogre::MaterialPtr Theme::GetOgreMaterial(detail::Material material) const
-{
-	switch (material)
-	{
-		case detail::Material::Danger:
-			return mMaterialDanger;
-		default:
-			return GetMaterial(material)->GetOgreMaterial();
-	}
-}
-
-const Ogre::MaterialPtr &Theme::GetTestOgreMaterial() const
-{
-	return mMaterialTest;
+	return mMaterialFloor;
 }
 
 Scenes::MeshHandle Theme::GetCubeMesh() const

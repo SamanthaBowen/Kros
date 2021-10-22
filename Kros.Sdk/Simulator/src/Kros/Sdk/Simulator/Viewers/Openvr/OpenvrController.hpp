@@ -58,8 +58,6 @@ namespace Kros::Sdk::Simulator::Viewers::Openvr
 			XrUi::Widgets::Features::Label *GetDebugLabel();
 		protected:
 			OpenvrController(OpenvrViewer *viewer, uint32_t index);
-			
-			virtual void HandleThemeChanged() override;
 		private:
 			std::unique_ptr<XrUi::detail::Parts::Cube> mCube;
 			std::unique_ptr<XrUi::Widgets::Features::Label> mDebugLabel;

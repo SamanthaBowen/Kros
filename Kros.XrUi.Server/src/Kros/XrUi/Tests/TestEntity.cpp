@@ -9,7 +9,6 @@
 #include <OgreSceneManager.h>
 #include <OgreSceneNode.h>
 
-#include "Kros/XrUi/detail/Material.hpp"
 #include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/detail/Parts/Cube.hpp"
 

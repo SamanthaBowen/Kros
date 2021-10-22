@@ -47,6 +47,7 @@ namespace Kros::XrUi::Scenes
 			RenderTargetHandle MakeRenderTarget(DynamicImageHandle image);
 
 			virtual SamplerHandle MakeSampler() = 0;
+			SamplerHandle MakeSampler(Sampler sampler);
 		protected:
 			template <typename T = void>
 			std::shared_ptr<T> GetImpl(TopologyHandle handle);
@@ -87,6 +88,14 @@ namespace Kros::XrUi::Scenes
 	inline RenderTargetHandle Renderer::MakeRenderTarget(DynamicImageHandle image)
 	{
 		return MakeRenderTarget(RenderTarget{ { image } });
+	}
+
+	inline SamplerHandle Renderer::MakeSampler(Sampler sampler)
+	{
+		auto handle = MakeSampler();
+		*handle = std::move(sampler);
+
+		return handle;
 	}
 }
 

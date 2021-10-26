@@ -98,7 +98,7 @@ namespace
 	}
 }
 
-ImageHandle OgreClassicRenderer::MakeImage(Image image)
+ImageHandle OgreClassicRenderer::MakeImage(Image image, size_t targetMipmapCount)
 {
 	const auto& format = image.GetFormat();
 	const auto& shape = format.Shape;
@@ -122,7 +122,7 @@ ImageHandle OgreClassicRenderer::MakeImage(Image image)
 			ResourceGroupName,
 			ogreImage,
 			ToOgre(shape.Type),
-			format.MipmapCount - 1
+			targetMipmapCount - 1
 			// TODO: gamma, preferredFormat, hwGammaCorrection
 		);
 

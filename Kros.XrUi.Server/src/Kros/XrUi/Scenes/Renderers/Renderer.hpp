@@ -25,7 +25,7 @@ namespace Kros::XrUi::Scenes
 
 			virtual ~Renderer() = default;
 
-			virtual ImageHandle MakeImage(Image image) = 0;
+			virtual ImageHandle MakeImage(Image image, size_t targetMipmapCount = 1) = 0;
 
 			virtual DynamicImageHandle MakeDynamicImage
 			(

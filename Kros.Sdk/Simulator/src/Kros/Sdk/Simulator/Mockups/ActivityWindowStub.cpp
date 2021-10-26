@@ -4,11 +4,10 @@
 
 #include <Kros/Aux/Graphics/Colors/Hsv.hpp>
 
+#include <Kros/XrUi/Reference/Colors.hpp>
 #include <Kros/XrUi/Sources/AdapterSource.hpp>
 #include <Kros/XrUi/Sources/SubpropertySource.hpp>
 #include <Kros/XrUi/Sources/StorageSource.hpp>
-
-#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 
 #include "ActivityWindow.hpp"
 #include "Station.hpp"
@@ -27,7 +26,6 @@ using namespace Kros::XrUi::Widgets::Containers;
 using namespace Kros::XrUi::Widgets::Features;
 
 using namespace Kros::Sdk::Simulator::Mockups;
-using namespace Kros::Sdk::Simulator::Reference;
 
 ActivityWindowStub::ActivityWindowStub(ActivityWindow *value) :
 	WrapperFeature("Activity Window Stub", make_shared<StorageSource<ActivityWindow *const>>(value)),

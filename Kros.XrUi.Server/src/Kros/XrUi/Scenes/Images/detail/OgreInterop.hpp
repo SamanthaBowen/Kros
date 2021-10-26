@@ -68,7 +68,11 @@ namespace Kros::XrUi::Scenes::detail
 	{
 		if (kros == ToKros(Ogre::PixelFormat::PF_FLOAT32_RGB))
 			return Ogre::PixelFormat::PF_FLOAT32_RGB;
-		else if (kros == ToKros(Ogre::PixelFormat::PF_FLOAT32_RGBA))
+		else if
+		(
+			(kros ==  ElementTraits<Aux::Graphics::Colors::Rgba<float>>::GetFormat()) or
+			(kros ==  ElementTraits<boost::qvm::vec<float, 4>>::GetFormat())
+		)
 			return Ogre::PixelFormat::PF_FLOAT32_RGBA;
 		else if (kros == ToKros(Ogre::PixelFormat::PF_FLOAT32_R))
 			return Ogre::PixelFormat::PF_FLOAT32_R;

@@ -136,10 +136,13 @@ bool XrUiSession::SetupOgreAndOis()
 		*/
 	}
 
-	mWindow = mOgreRoot->initialise(true, "Kros XR UI Server Simulator");
+	map<string, string> windowMiscParams = { { "gamma", "true" } };
+
+	//mWindow = mOgreRoot->initialise(true, "Kros XR UI Server Simulator");
+	mOgreRoot->initialise(false);
+	mWindow = mOgreRoot->createRenderWindow("Kros XR UI Server Simulator", 1280, 720, false, &windowMiscParams);
+
 	OgreBites::WindowEventUtilities::_addRenderWindow(mWindow);
-	//mOgreRoot->initialise(false);
-	//mWindow = mOgreRoot->getRenderSystem()->_createRenderWindow("Kros XR UI Server Simulator", 800, 600, false);
 
 	mSceneManager = mOgreRoot->createSceneManager();
 

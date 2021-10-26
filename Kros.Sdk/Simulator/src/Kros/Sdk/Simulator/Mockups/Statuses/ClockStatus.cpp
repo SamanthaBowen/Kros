@@ -1,9 +1,8 @@
 #include "ClockStatus.hpp"
 
 #include <sstream>
+#include <Kros/XrUi/Reference/Colors.hpp>
 #include <Kros/XrUi/Sources/FramePolledPropertySource.hpp>
-
-#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 
 using namespace std;
 using namespace std::chrono;
@@ -20,7 +19,6 @@ using namespace Kros::XrUi::Widgets::Features;
 
 using namespace Kros::Sdk::Simulator::Mockups;
 using namespace Kros::Sdk::Simulator::Mockups::Statuses;
-using namespace Kros::Sdk::Simulator::Reference;
 
 ClockStatus::ClockStatus() :
 	StatusSection("Clock Status", DodgerBlue),

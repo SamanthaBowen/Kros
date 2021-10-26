@@ -1,6 +1,7 @@
 #include "StatusWindow.hpp"
 
-#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
+#include <Kros/XrUi/Reference/Colors.hpp>
+
 #include "Kros/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
 
 #include "Statuses/GeolocationStatus.hpp"
@@ -8,11 +9,11 @@
 
 using namespace std;
 using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::XrUi::Reference;
 using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Widgets::Containers;
 using namespace Kros::Sdk::Simulator::Mockups;
 using namespace Kros::Sdk::Simulator::Mockups::Statuses;
-using namespace Kros::Sdk::Simulator::Reference;
 using namespace Kros::Sdk::Simulator::Viewers;
 
 StatusWindow::StatusWindow(SimulatorViewer *viewer) :

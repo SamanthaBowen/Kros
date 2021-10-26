@@ -1,16 +1,16 @@
 #include "MediaPlayerActivity.hpp"
 
-#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
+#include <Kros/XrUi/Reference/Colors.hpp>
 
 #include "../MediaPlayer/PlayerPanel.hpp"
 
 using namespace std;
 using namespace std::chrono_literals;
+using namespace Kros::XrUi::Reference;
 using namespace Kros::Sdk::Simulator::Mockups;
 using namespace Kros::Sdk::Simulator::Mockups::Activities;
 using namespace Kros::Sdk::Simulator::Mockups::MediaControl;
 using namespace Kros::Sdk::Simulator::Mockups::MediaPlayer;
-using namespace Kros::Sdk::Simulator::Reference;
 
 namespace
 {

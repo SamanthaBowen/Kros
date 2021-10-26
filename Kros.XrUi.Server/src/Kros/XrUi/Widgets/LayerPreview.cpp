@@ -114,9 +114,8 @@ LayerPreview::LayerPreview(Video::PixelImageEncoding imageEncoding) :
 	mImageEncoding(imageEncoding),
 	mCube(AddChildUnowned(make_unique<Cube>(GetSize(), SolidColorMaterial(Color(0, 0, 0))))),
 	mPreviewTextureUnitView(mPreviewMaterial.GetTextureUnitView()),
-	mPreviewSampler(Renderer::GetInstance()->MakeSampler())
+	mPreviewSampler(Renderer::GetInstance()->MakeSampler(Sampler {}))
 {
-	*mPreviewSampler = Sampler {};
 	mPreviewTextureUnitView->SetSampler(mPreviewSampler);
 
 	mViewers.connect_added

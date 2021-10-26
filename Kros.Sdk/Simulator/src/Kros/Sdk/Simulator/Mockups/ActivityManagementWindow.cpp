@@ -1,6 +1,6 @@
 #include "ActivityManagementWindow.hpp"
 
-#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
+#include <Kros/XrUi/Reference/Colors.hpp>
 
 #include "ActivityWindowStub.hpp"
 #include "Station.hpp"
@@ -9,12 +9,12 @@ using namespace std;
 using namespace std::chrono;
 using namespace Kros::Utils::Text;
 using namespace Kros::Aux::Graphics::Colors;
+using namespace Kros::XrUi::Reference;
 using namespace Kros::XrUi::Sources;
 using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Widgets::Containers;
 using namespace Kros::XrUi::Widgets::Features;
 using namespace Kros::Sdk::Simulator::Mockups;
-using namespace Kros::Sdk::Simulator::Reference;
 
 ActivityManagementWindow::ActivityManagementWindow(Station *station) :
 	MinimalWindow("Activities", Grey),

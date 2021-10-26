@@ -16,6 +16,7 @@
 #include <Kros/XrUi/Graphics/detail/FreeImagePicture.hpp>
 #include <Kros/XrUi/Graphics/detail/OpencvPicture.hpp>
 
+#include <Kros/XrUi/Reference/Colors.hpp>
 #include <Kros/XrUi/Reference/HumanScale.hpp>
 #include <Kros/XrUi/Reference/HumanDummy.hpp>
 #include <Kros/XrUi/Reference/Metric.hpp>
@@ -48,8 +49,6 @@
 #include <Kros/XrUi/Widgets/Features/ToggleButton.hpp>
 
 #include <Kros/XrUi/Tests/TestEntity.hpp>
-
-#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 
 #include "Kros/Sdk/Simulator/Viewers/DesktopViewer.hpp"
 #include "Kros/Sdk/Simulator/Viewers/OpenvrViewer.hpp"
@@ -104,7 +103,6 @@ using namespace Kros::XrUi::Tests;
 using namespace Kros::Sdk::Simulator;
 using namespace Kros::Sdk::Simulator::Mockups;
 using namespace Kros::Sdk::Simulator::Playgrounds;
-using namespace Kros::Sdk::Simulator::Reference;
 using namespace Kros::Sdk::Simulator::Viewers;
 
 namespace

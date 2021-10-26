@@ -1,11 +1,11 @@
 #include "RlPointTrackingStatus.hpp"
 
+#include <Kros/XrUi/Reference/Colors.hpp>
 #include <Kros/XrUi/Sources/PropertySource.hpp>
 #include <Kros/XrUi/Widgets/Containers/LinearContainer.hpp>
 #include <Kros/XrUi/Widgets/Features/CheckBoxButton.hpp>
 #include <Kros/XrUi/Widgets/Features/Label.hpp>
 
-#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 #include "Kros/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
 
 using namespace std;
@@ -13,6 +13,7 @@ using namespace std::placeholders;
 using namespace Kros::Utils::Text;
 
 using namespace Kros::XrUi;
+using namespace Kros::XrUi::Reference;
 using namespace Kros::XrUi::Sources;
 using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Widgets;
@@ -21,7 +22,6 @@ using namespace Kros::XrUi::Widgets::Features;
 
 using namespace Kros::Sdk::Simulator::Mockups;
 using namespace Kros::Sdk::Simulator::Mockups::Statuses;
-using namespace Kros::Sdk::Simulator::Reference;
 using namespace Kros::Sdk::Simulator::Viewers;
 
 RlPointTrackingStatus::RlPointTrackingStatus(SimulatorViewer *viewer) :

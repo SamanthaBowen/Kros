@@ -2,6 +2,7 @@
 
 #include <filesystem>
 
+#include <Kros/XrUi/Reference/Colors.hpp>
 #include <Kros/XrUi/Reference/Metric.hpp>
 #include <Kros/XrUi/Graphics/detail/FreeImagePicture.hpp>
 #include <Kros/XrUi/Graphics/detail/OpencvPicture.hpp>
@@ -11,7 +12,6 @@
 #include <Kros/XrUi/Widgets/Features/ProcedureButton.hpp>
 
 #include "Kros/Sdk/Simulator/Mockups/ActivityIntent.hpp"
-#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 
 using namespace std;
 using namespace std::filesystem;
@@ -25,7 +25,6 @@ using namespace Kros::XrUi::Widgets::Containers;
 using namespace Kros::XrUi::Widgets::Features;
 using namespace Kros::Sdk::Simulator::Mockups;
 using namespace Kros::Sdk::Simulator::Mockups::Activities;
-using namespace Kros::Sdk::Simulator::Reference;
 
 class LaunchMenuActivity::LaunchMenuItem :
 	public ProcedureButton

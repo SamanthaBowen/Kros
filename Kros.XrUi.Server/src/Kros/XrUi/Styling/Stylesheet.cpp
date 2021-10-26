@@ -1,12 +1,12 @@
 #include "Stylesheet.hpp"
 
-#include <Kros/Aux/Graphics/Colors/IccProfile.hpp>
-#include <Kros/Aux/Graphics/Colors/Rgb.hpp>
+#include <Kros/Aux/Graphics/Colors/Color.hpp>
 
 #include "Kros/XrUi/Root.hpp"
 #include "Kros/XrUi/TextCaret.hpp"
 #include "Kros/XrUi/TextSelectionSpan.hpp"
 #include "Kros/XrUi/Input/detail/KeyButton.hpp"
+#include "Kros/XrUi/Reference/Colors.hpp"
 #include "Kros/XrUi/Reference/Metric.hpp"
 
 #include "Kros/XrUi/Widgets/Popup.hpp"
@@ -56,32 +56,6 @@ void Stylesheet::Builder::AddBlockImpl(StyleSelector selector, const StyleBlock 
 
 namespace
 {
-	constexpr auto DodgerBlue		= Rgb<uint8_t>(0x1E, 0x90, 0xFF);
-	constexpr auto MediumSeaGreen	= Rgb<uint8_t>(0x3C, 0xB3, 0x71);
-	constexpr auto Tomato			= Rgb<uint8_t>(0xFF, 0x63, 0x47);
-	constexpr auto WebOrange		= Rgb<uint8_t>(0xFF, 0xA5, 0x00);
-	constexpr auto WebViolet		= Rgb<uint8_t>(0xEE, 0x82, 0xEE);
-	constexpr auto LightGray		= Rgb<uint8_t>(0xD3, 0xD3, 0xD3);
-	constexpr auto White			= Rgb<uint8_t>(0xFF, 0xFF, 0xFF);
-	constexpr auto WhiteSmoke		= Rgb<uint8_t>(0xF5, 0xF5, 0xF5);
-	constexpr auto JetBlack			= Rgb<uint8_t>(0x34, 0x34, 0x34);
-	
-	template <typename T>
-	Color FromSrgb(T relative)
-	{
-		return IccProfile::GetSrgbProfile()->GetConverterToColor<T>()(relative);
-	}
-	
-	constexpr Color FromRgb(Rgb<float> relative)
-	{
-		return
-			{
-				relative.R,
-				relative.G,
-				relative.B
-			};
-	}
-	
 	constexpr Colora Multiply(Colora color, float multiplier)
 	{
 		return
@@ -286,10 +260,10 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					{
 						ColorStyleSpec
 						{
-							Colora(FromRgb(WhiteSmoke)),	// Foreground Color
-							Colora(FromRgb(LightGray)),		// Background Color
-							Colora(FromRgb(DodgerBlue)),	// Accent Color
-							Colora(FromRgb(JetBlack))		// Text Color
+							WhiteSmoke,	// Foreground Color
+							LightGrey,	// Background Color
+							DodgerBlue,	// Accent Color
+							Grey20		// Text Color
 						},
 						TextStyleSpec
 						{
@@ -304,10 +278,10 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					{
 						ColorStyleSpec
 						{
-							Colora(FromRgb(WhiteSmoke)),	// Foreground Color
-							Colora(FromRgb(LightGray)),		// Background Color
-							ColoraSpec::Inherit,			// Accent Color
-							Colora(FromRgb(JetBlack))		// Text Color
+							WhiteSmoke,				// Foreground Color
+							LightGrey,				// Background Color
+							ColoraSpec::Inherit,	// Accent Color
+							Grey20					// Text Color
 						},
 						TextStyleSpec
 						{
@@ -709,7 +683,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 							ColoraSpecReference::Accent,	// Foreground Color
 							ColoraSpecReference::Accent,	// Background Color
 							ColoraSpec::Unspecified,		// Accent Material
-							Colora(FromRgb(White))			// Text Color
+							White							// Text Color
 						}
 					}
 				)

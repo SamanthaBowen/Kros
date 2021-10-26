@@ -2,8 +2,8 @@
 
 #include <limits>
 
-#include "Kros/XrUi/Reference/Metric.hpp"
-#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
+#include <Kros/XrUi/Reference/Colors.hpp>
+#include <Kros/XrUi/Reference/Metric.hpp>
 
 #include "Station.hpp"
 
@@ -15,7 +15,6 @@ using namespace Kros::Utils::Geometry;
 using namespace Kros::XrUi::Reference;
 using namespace Kros::Sdk::Simulator;
 using namespace Kros::Sdk::Simulator::Mockups;
-using namespace Kros::Sdk::Simulator::Reference;
 
 RlMarker::RlMarker(Station *station, shared_ptr<const RlPoint> point) :
 	MinimalWindow("RL Marker", Black),

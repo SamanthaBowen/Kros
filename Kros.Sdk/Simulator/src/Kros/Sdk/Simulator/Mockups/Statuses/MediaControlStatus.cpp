@@ -2,6 +2,8 @@
 
 #include "MediaControlStatus.hpp"
 
+#include <Kros/XrUi/Reference/Colors.hpp>
+
 #include <Kros/XrUi/Sources/FallbackedSource.hpp>
 #include <Kros/XrUi/Sources/PropertySource.hpp>
 #include <Kros/XrUi/Sources/SubpropertySource.hpp>
@@ -12,7 +14,6 @@
 
 #include "Kros/Sdk/Simulator/Mockups/MediaControl/PlayerControl.hpp"
 #include "Kros/Sdk/Simulator/Mockups/MediaControl/TrackSource.hpp"
-#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 #include "Kros/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
 
 using namespace std;
@@ -30,7 +31,6 @@ using namespace Kros::XrUi::Widgets::Features;
 using namespace Kros::Sdk::Simulator::Mockups;
 using namespace Kros::Sdk::Simulator::Mockups::MediaControl;
 using namespace Kros::Sdk::Simulator::Mockups::Statuses;
-using namespace Kros::Sdk::Simulator::Reference;
 using namespace Kros::Sdk::Simulator::Viewers;
 
 namespace

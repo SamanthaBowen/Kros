@@ -14,7 +14,7 @@ namespace Kros::XrUi::Scenes
 			OgreClassicRenderer();
 			~OgreClassicRenderer();
 
-			virtual ImageHandle MakeImage(Image image) override final;
+			virtual ImageHandle MakeImage(Image image, size_t targetMipmapCount) override final;
 
 			virtual DynamicImageHandle MakeDynamicImage
 			(

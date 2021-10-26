@@ -74,5 +74,9 @@ void SamplerAccess::Set(Sampler value)
 	auto *ogre = mHandle.GetOgre().get();
 
 	ogre->setFiltering(ToOgre(value.MinificationFilter), ToOgre(value.MagnificationFilter), ToOgre(value.MipsFilter));
+
+	// TODO: Custom Anisotropy Values
+	ogre->setAnisotropy(2);
+
 	ogre->setAddressingMode(ToOgre(X(value.Edges)), ToOgre(Y(value.Edges)), ToOgre(Z(value.Edges)));
 }

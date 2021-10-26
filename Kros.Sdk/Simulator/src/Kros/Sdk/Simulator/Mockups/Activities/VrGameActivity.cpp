@@ -1,8 +1,8 @@
 #include "VrGameActivity.hpp"
 
 #include <Kros/Utils/Math/Constants.hpp>
+#include <Kros/XrUi/Reference/Colors.hpp>
 
-#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 #include "Kros/Sdk/Simulator/Mockups/VrGame/VrGameLayer.hpp"
 
 using namespace std;
@@ -11,12 +11,12 @@ using namespace boost::qvm;
 using namespace boost::units;
 using namespace Kros::Utils::Math;
 using namespace Kros::Utils::Geometry;
+using namespace Kros::XrUi::Reference;
 using namespace Kros::XrUi::Geometry;
 
 using namespace Kros::Sdk::Simulator::Mockups;
 using namespace Kros::Sdk::Simulator::Mockups::Activities;
 using namespace Kros::Sdk::Simulator::Mockups::VrGame;
-using namespace Kros::Sdk::Simulator::Reference;
 
 VrGameActivity::VrGameActivity(ActivityIntent intent) :
 	VrGameActivity(intent, make_shared<World>())

@@ -9,7 +9,7 @@ material Castle
 			// Color
 			texture_unit
 			{
-				texture wildtextures_big-stone-wall-4k.jpg
+				texture wildtextures_big-stone-wall-4k.jpg gamma
 				scale 2 2
 			}
 

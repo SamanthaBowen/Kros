@@ -2,13 +2,12 @@
 
 #include "GeolocationStatus.hpp"
 
+#include <Kros/XrUi/Reference/Colors.hpp>
 #include <Kros/XrUi/Sources/AdapterSource.hpp>
 #include <Kros/XrUi/Sources/PropertySource.hpp>
 #include <Kros/XrUi/Sources/SubpropertySource.hpp>
 #include <Kros/XrUi/Widgets/Features/Label.hpp>
 #include <Kros/XrUi/Widgets/Features/ScalarField.hpp>
-
-#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -17,6 +16,7 @@ using namespace Kros::Utils::Text;
 using namespace Kros::Aux::Geolocation;
 
 using namespace Kros::XrUi;
+using namespace Kros::XrUi::Reference;
 using namespace Kros::XrUi::Sources;
 using namespace Kros::XrUi::Widgets;
 using namespace Kros::XrUi::Widgets::Containers;
@@ -24,7 +24,6 @@ using namespace Kros::XrUi::Widgets::Features;
 
 using namespace Kros::Sdk::Simulator::Mockups;
 using namespace Kros::Sdk::Simulator::Mockups::Statuses;
-using namespace Kros::Sdk::Simulator::Reference;
 
 
 // TODO: Move to printing utilities.

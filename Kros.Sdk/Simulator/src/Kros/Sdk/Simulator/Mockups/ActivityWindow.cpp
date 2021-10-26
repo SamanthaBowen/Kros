@@ -3,11 +3,10 @@
 #include "ActivityWindow.hpp"
 
 #include <Kros/XrUi/Graphics/detail/FreeImagePicture.hpp>
+#include <Kros/XrUi/Reference/Colors.hpp>
 #include <Kros/XrUi/Reference/Metric.hpp>
 #include <Kros/XrUi/Sources/PropertySource.hpp>
 #include <Kros/XrUi/Widgets/Features/PictureView.hpp>
-
-#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 
 #include "Station.hpp"
 #include "VrActivity.hpp"
@@ -26,7 +25,6 @@ using namespace Kros::XrUi::Widgets::Containers;
 using namespace Kros::XrUi::Widgets::Features;
 
 using namespace Kros::Sdk::Simulator::Mockups;
-using namespace Kros::Sdk::Simulator::Reference;
 
 ActivityWindow::ActivityWindow(Station *station) :
 	Window("Activity Window", Grey, nullptr),

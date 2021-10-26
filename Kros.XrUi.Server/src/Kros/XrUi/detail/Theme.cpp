@@ -283,17 +283,21 @@ namespace
 		return LoadImage2d(move(filePath), Scenes::ElementTraits<Colora>::GetFormat());
 	}
 
+	Scenes::Image2d LoadNormalMap2d(filesystem::path filePath)
+	{
+		return LoadImage2d(move(filePath), Scenes::ElementTraits<vec<float, 4>>::GetFormat());
+	}
+
 	poly_any<Scenes::Material> GenerateSkyMaterial()
 	{
-		/**/
 		auto texture =
 			TextureManager::getSingleton().load
 			(
 				"Eso-SBrunier-MilkyWay.png",
 				Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
-				Ogre::TextureType::TEX_TYPE_2D, 1
+				Ogre::TextureType::TEX_TYPE_2D, 1,
+				1.0, false, Ogre::PF_UNKNOWN, true
 			);
-		/**/
 
 		//const auto texture = Scenes::Renderer::GetInstance()->MakeImage(LoadImage2d("data/textures/Eso-SBrunier-MilkyWay.png"));
 		const auto sampler = Scenes::Renderer::GetInstance()->MakeSampler(Scenes::Sampler(Scenes::Filter::Anisotropic, Scenes::MipsFilter::Linear));
@@ -303,6 +307,12 @@ namespace
 	
 	poly_any<Scenes::Material> GenerateFloorMaterial()
 	{
+		const auto textureEmissive = Scenes::Renderer::GetInstance()->MakeImage(LoadImage2d("data/textures/Floor-Emissive.png"), 8);
+		const auto textureAmbient = Scenes::Renderer::GetInstance()->MakeImage(LoadImage2d("data/textures/Floor-Ambient.png"), 8);
+		const auto textureNormal = Scenes::Renderer::GetInstance()->MakeImage(LoadNormalMap2d("data/textures/Floor-Normal.png"), 8);
+		const auto textureDiffuseAndSpecular = Scenes::Renderer::GetInstance()->MakeImage(LoadImage2d("data/textures/Floor-DiffuseAndSpecularColor.png"), 8);
+
+		/*
 		auto textureEmissive =
 			TextureManager::getSingleton().load
 			(
@@ -323,6 +333,7 @@ namespace
 			(
 				"Floor-DiffuseAndSpecularColor.png", Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME
 			);
+		*/
 
 		const vec<double, 4> textureTransformScale = XY11(vec<double, 2> { 512.0 + 1.0, -(512.0 + 1.0) });
 		const auto textureTransform =

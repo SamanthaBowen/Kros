@@ -2,9 +2,8 @@
 
 #include <Kros/XrUi/detail/Theme.hpp>
 #include <Kros/XrUi/detail/Parts/Cube.hpp>
+#include <Kros/XrUi/Reference/Colors.hpp>
 #include <Kros/XrUi/Reference/Metric.hpp>
-
-#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -18,7 +17,6 @@ using namespace Kros::XrUi::Scenes;
 using namespace Kros::XrUi::Styling;
 
 using namespace Kros::Sdk::Simulator;
-using namespace Kros::Sdk::Simulator::Reference;
 
 Cursor::Cursor() :
 	StylableEntity("Cursor"),

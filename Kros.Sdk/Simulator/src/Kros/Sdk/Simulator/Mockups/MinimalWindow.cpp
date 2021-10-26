@@ -1,8 +1,7 @@
 #include "MinimalWindow.hpp"
 
+#include <Kros/XrUi/Reference/Colors.hpp>
 #include <Kros/XrUi/Reference/Metric.hpp>
-
-#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 
 using namespace std;
 using namespace Kros::Utils::Text;
@@ -13,7 +12,6 @@ using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Widgets::Features;
 
 using namespace Kros::Sdk::Simulator::Mockups;
-using namespace Kros::Sdk::Simulator::Reference;
 
 namespace
 {

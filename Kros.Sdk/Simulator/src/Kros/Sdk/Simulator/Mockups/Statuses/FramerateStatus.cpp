@@ -2,10 +2,10 @@
 
 #include <boost/units/systems/si/frequency.hpp>
 #include <boost/units/systems/si/time.hpp>
+#include <Kros/XrUi/Reference/Colors.hpp>
 #include <Kros/XrUi/Sources/FramePolledPropertySource.hpp>
 #include <Kros/XrUi/Widgets/Features/ScalarField.hpp>
 
-#include "Kros/Sdk/Simulator/Reference/Colors.hpp"
 #include "Kros/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
 
 using namespace std;
@@ -13,6 +13,7 @@ using namespace boost::units;
 using namespace Kros::Utils::Text;
 
 using namespace Kros::XrUi;
+using namespace Kros::XrUi::Reference;
 using namespace Kros::XrUi::Sources;
 using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Widgets;
@@ -21,7 +22,6 @@ using namespace Kros::XrUi::Widgets::Features;
 
 using namespace Kros::Sdk::Simulator::Mockups;
 using namespace Kros::Sdk::Simulator::Mockups::Statuses;
-using namespace Kros::Sdk::Simulator::Reference;
 using namespace Kros::Sdk::Simulator::Viewers;
 
 FramerateStatus::FramerateStatus(SimulatorViewer *viewer) :

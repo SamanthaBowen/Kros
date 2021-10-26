@@ -248,8 +248,7 @@ void PictureView::UpdateRasterization()
 
 		mTexture.Set(move(image));
 
-		mSampler = Renderer::GetInstance()->MakeSampler();
-		*mSampler = Sampler {};
+		mSampler = Renderer::GetInstance()->MakeSampler(Sampler {});
 
 		auto tus = mTextureUnitView->GetState();
 		tus.TextureUnit.Texture = mTexture;

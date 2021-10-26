@@ -7,13 +7,13 @@ material CC0TexturesPlanks014
 			// Ambient Occlusion
 			texture_unit
 			{
-				texture Planks014_2K_AmbientOcclusion.png
+				texture Planks014_2K_AmbientOcclusion.png gamma
 			}
 
 			// Color
 			texture_unit
 			{
-				texture Planks014_2K_Color.png
+				texture Planks014_2K_Color.png gamma
 			}
 
 			vertex_program_ref FakePbrAmbient_v

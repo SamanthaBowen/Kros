@@ -1,10 +1,5 @@
 #include "WireCube.hpp"
 
-#include <OgreEntity.h>
-#include <OgreMesh.h>
-#include <OgreSceneManager.h>
-#include <OgreSceneNode.h>
-
 #include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/Reference/Metric.hpp"
 #include "Kros/XrUi/Scenes/Materials/FallbackMaterial.hpp"

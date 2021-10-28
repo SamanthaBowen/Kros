@@ -1,6 +1,7 @@
 #include "Compositor.hpp"
 
 #include <boost/qvm/map_mat_mat.hpp>
+#include <boost/qvm/swizzle.hpp>
 #include <boost/units/systems/angle/degrees.hpp>
 #include <Kros/Utils/Math/euler_angle.hpp>
 
@@ -11,12 +12,16 @@
 #include <OgreViewport.h>
 #include <OgreHardwarePixelBuffer.h>
 
+#include "Kros/XrUi/Scenes/Renderers/Renderer.hpp"
+#include "Kros/XrUi/Scenes/Images/Image2d.hpp"
+
 #include "XrUiSession.hpp"
 #include "detail/OgreConvert.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
+using namespace Kros::Aux::Graphics::Colors;
 using namespace Kros::Utils::Geometry;
 using namespace Kros::Utils::Math;
 using namespace Kros::XrUi;
@@ -26,33 +31,15 @@ using namespace Kros::XrUi::Scenes;
 
 namespace
 {
-	shared_ptr<Ogre::Texture> GeneratePlaceholderTexture()
+	ImageHandle GeneratePlaceholderTexture()
 	{
-		auto instance =
-			Ogre::TextureManager::getSingleton()
-				.createManual
-				(
-					"Texture_" + to_string(uintptr_t(&GeneratePlaceholderTexture)),
-					Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
-					Ogre::TEX_TYPE_2D,
-					1, 1, 1, 0,
-					Ogre::PixelFormat::PF_R8G8B8A8,
-					Ogre::TextureUsage::TU_STATIC_WRITE_ONLY
-				);
+		Image2d image(ElementTraits<Colora>::GetFormat(), 1, 1);
 
-		Ogre::HardwarePixelBufferSharedPtr buffer = instance->getBuffer();
-
-		buffer->lock(Ogre::HardwareBuffer::HBL_WRITE_ONLY);
-		const auto &pixelBox = buffer->getCurrentLock();
-
-		Ogre::PixelUtil::packColour(Ogre::ColourValue(0, 0, 0, 0), instance->getFormat(), pixelBox.data);
-
-		buffer->unlock();
-
-		return instance;
+		image.GetPixelBuffer().GetView<Colora>()[0] = Colora(0, 0, 0, 0);
+		return Renderer::GetInstance()->MakeImage(move(image));
 	}
 
-	shared_ptr<Ogre::Texture> GetPlaceholderTexture()
+	ImageHandle GetPlaceholderTexture()
 	{
 		static auto instance = GeneratePlaceholderTexture();
 
@@ -375,7 +362,7 @@ namespace
 
 void Compositor::ViewCompositor::CompositorLayer::Update(const Space &frameSpace, const LayerViewImage &image)
 {
-	auto texture = image.GetImage().GetOgre();
+	auto texture = image.GetImage();
 	const auto imageResolution = image.GetResolution();
 
 	if (!texture)
@@ -386,9 +373,9 @@ void Compositor::ViewCompositor::CompositorLayer::Update(const Space &frameSpace
 		texture = GetPlaceholderTexture();
 	}
 
-	TextureUnitState->setTexture(texture);
+	TextureUnitState->setTexture(texture.GetOgre());
 
-	const auto textureResolution = vec<size_t, 2> { texture->getWidth(), texture->getHeight() };
+	const vec<size_t, 2> textureResolution = XY(texture.GetFormat().Shape.Resolution);
 	
 	/*
 	const auto transform =

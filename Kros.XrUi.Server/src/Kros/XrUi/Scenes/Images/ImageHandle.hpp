@@ -9,13 +9,24 @@ namespace Ogre
 	class Texture;
 }
 
+namespace Kros::XrUi
+{
+	class Compositor;
+}
+
 namespace Kros::XrUi::Scenes
 {
 	class DynamicImageHandle;
+	class TextureUnitView;
+	class Renderer;
 
 	class ImageHandle
 	{
 		friend DynamicImageHandle;
+		friend TextureUnitView;
+		friend Renderer;
+
+		friend Compositor;
 
 		public:
 			ImageHandle() = default;
@@ -28,13 +39,13 @@ namespace Kros::XrUi::Scenes
 			size_t hash_code() const;
 
 			ImageFormat GetFormat() const;
-
-			std::shared_ptr<Ogre::Texture> GetOgre() const &;
-			std::shared_ptr<Ogre::Texture> GetOgre() &&;
 		protected:
 			void assign(std::nullptr_t rhs);
 		private:
 			std::shared_ptr<Ogre::Texture> mOgre;
+
+			std::shared_ptr<Ogre::Texture> GetOgre() const &;
+			std::shared_ptr<Ogre::Texture> GetOgre() &&;
 	};
 
 	class DynamicImageHandle :

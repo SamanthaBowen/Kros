@@ -6,12 +6,8 @@
 #include <boost/qvm/map_vec_mat.hpp>
 
 #include <OgreFontManager.h>
-#include <OgreHardwarePixelBuffer.h>
 #include <OgreMaterial.h>
-#include <OgreMaterialManager.h>
 #include <OgreTechnique.h>
-#include <OgreTexture.h>
-#include <OgreTextureManager.h>
 #include <OgrePass.h>
 
 #include <Kros/XrUi/Scenes/Elements/ElementTraits.hpp>
@@ -26,7 +22,6 @@
 #include "Kros/XrUi/Scenes/Materials/PhongMaterial.hpp"
 #include "Kros/XrUi/Scenes/Materials/PhongTexturesMaterial.hpp"
 #include "Kros/XrUi/Scenes/Materials/UnlitTextureMaterial.hpp"
-#include "Kros/XrUi/Scenes/Materials/detail/OgreMaterial.hpp"
 
 #include "Kros/XrUi/Scenes/Meshes/Mesh.hpp"
 
@@ -143,132 +138,6 @@ namespace
 		return material;
 	}
 
-	TexturePtr GenerateCubeTexture(const string &name, const array<ColourValue, 24> &cornerColours)
-	{
-		auto pixelFormat = PixelFormat::PF_A8R8G8B8;
-
-		TexturePtr texture =
-			TextureManager::getSingleton().createManual
-			(
-				name, Theme::ResourceGroupName,
-				TextureType::TEX_TYPE_2D,
-				6, 4,
-				1, pixelFormat
-			);
-
-		HardwarePixelBufferSharedPtr texBuf = texture->getBuffer();
-
-		texBuf->lock(HardwareBuffer::HBL_DISCARD);
-		const auto &pixelBox = texBuf->getCurrentLock();
-
-		uint8_t *data = static_cast<uint8_t*>(pixelBox.data);
-		size_t delta = PixelUtil::getNumElemBytes(pixelFormat);
-
-		for (int s = 0; s < 2; ++s)
-		{
-			for (int vr = 0; vr < 2; ++vr)
-			{
-				for (int d = 0; d < 3; ++d)
-				{
-					for (int ur = 0; ur < 2; ++ur)
-					{
-						ColourValue colour =
-							cornerColours.at((d << 3) + (s << 2) + (!vr << 1) + ur);
-
-						PixelUtil::packColour(colour, pixelFormat, data);
-						data += delta;
-					}
-				}
-
-				data += pixelBox.getRowSkip() * delta;
-			}
-		}
-
-		texBuf->unlock();
-		return texture;
-	}
-
-	TexturePtr GenerateCubeTexture(const string &name, const array<ColourValue, 8> &cornerColours)
-	{
-		return GenerateCubeTexture
-		(
-			name,
-			array<ColourValue, 24>
-			{
-				cornerColours[0],
-				cornerColours[4],
-				cornerColours[2],
-				cornerColours[6],
-
-				cornerColours[5],
-				cornerColours[1],
-				cornerColours[7],
-				cornerColours[3],
-
-				cornerColours[0],
-				cornerColours[1],
-				cornerColours[4],
-				cornerColours[5],
-
-				cornerColours[6],
-				cornerColours[7],
-				cornerColours[2],
-				cornerColours[3],
-
-				cornerColours[1],
-				cornerColours[0],
-				cornerColours[3],
-				cornerColours[2],
-
-				cornerColours[4],
-				cornerColours[5],
-				cornerColours[6],
-				cornerColours[7]
-			}
-		);
-	}
-
-	ColourValue ToOgre(Colora colora)
-	{
-		return ColourValue(colora.Red, colora.Green, colora.Blue, colora.Alpha);
-	}
-
-	MaterialPtr GenerateTestMaterial()
-	{
-		auto texture =
-			GenerateCubeTexture
-			(
-				"Kros_XrUi_Tex_Test",
-				array<ColourValue, 8>
-				{
-					ColourValue(0.0, 0.0, 0.0, 1.0),
-					ColourValue(1.0, 0.0, 0.0, 1.0),
-					ColourValue(0.0, 1.0, 0.0, 1.0),
-					ColourValue(1.0, 1.0, 0.0, 1.0),
-					ColourValue(0.0, 0.0, 1.0, 1.0),
-					ColourValue(1.0, 0.0, 1.0, 1.0),
-					ColourValue(0.0, 1.0, 1.0, 1.0),
-					ColourValue(1.0, 1.0, 1.0, 1.0),
-				}
-			);
-
-		MaterialManager &matMan = MaterialManager::getSingleton();
-		MaterialPtr mat = matMan.create("Kros_XrUi_Mat_Test", Theme::ResourceGroupName);
-
-		Technique *t0 = mat->getTechnique(0);
-		Pass *p0 = t0->getPass(0);
-
-		p0->setIlluminationStage(Ogre::IS_AMBIENT);
-		p0->setVertexProgram("Textured_v");
-		p0->setFragmentProgram("Textured_f");
-
-		auto texUnitState0 = p0->createTextureUnitState();
-		texUnitState0->setTexture(texture);
-		texUnitState0->setTextureFiltering(TextureFilterOptions::TFO_BILINEAR);
-
-		return mat;
-	}
-
 	Scenes::Image2d LoadImage2d(filesystem::path filePath, Scenes::StructFormat pixelFormat)
 	{
 		Graphics::detail::FreeImagePicture picture(filePath);
@@ -285,24 +154,19 @@ namespace
 
 	Scenes::Image2d LoadNormalMap2d(filesystem::path filePath)
 	{
+		// TODO: This should not be doing any color space conversion because there is no color space for normals.
 		return LoadImage2d(move(filePath), Scenes::ElementTraits<vec<float, 4>>::GetFormat());
 	}
 
 	poly_any<Scenes::Material> GenerateSkyMaterial()
 	{
-		auto texture =
-			TextureManager::getSingleton().load
-			(
-				"Eso-SBrunier-MilkyWay.png",
-				Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
-				Ogre::TextureType::TEX_TYPE_2D, 1,
-				1.0, false, Ogre::PF_UNKNOWN, true
-			);
-
-		//const auto texture = Scenes::Renderer::GetInstance()->MakeImage(LoadImage2d("data/textures/Eso-SBrunier-MilkyWay.png"));
+		const auto texture = Scenes::Renderer::GetInstance()->MakeImage(LoadImage2d("data/textures/Eso-SBrunier-MilkyWay.png"));
 		const auto sampler = Scenes::Renderer::GetInstance()->MakeSampler(Scenes::Sampler(Scenes::Filter::Anisotropic, Scenes::MipsFilter::Linear));
 
-		return Scenes::UnlitTextureMaterial(make_shared<Scenes::TextureUnitView>(texture, sampler), Scenes::CompositionState::Opaque);
+		const auto textureTransform =
+			Scenes::TextureTransform::FromCoordinateTransform(diag_mat(XY11(vec<double, 2> { 1, -1 })));
+
+		return Scenes::UnlitTextureMaterial(make_shared<Scenes::TextureUnitView>(texture, sampler, textureTransform), Scenes::CompositionState::Opaque);
 	}
 	
 	poly_any<Scenes::Material> GenerateFloorMaterial()
@@ -312,29 +176,6 @@ namespace
 		const auto textureNormal = Scenes::Renderer::GetInstance()->MakeImage(LoadNormalMap2d("data/textures/Floor-Normal.png"), 8);
 		const auto textureDiffuseAndSpecular = Scenes::Renderer::GetInstance()->MakeImage(LoadImage2d("data/textures/Floor-DiffuseAndSpecularColor.png"), 8);
 
-		/*
-		auto textureEmissive =
-			TextureManager::getSingleton().load
-			(
-				"Floor-Emissive.png", Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME
-			);
-		auto textureAmbient =
-			TextureManager::getSingleton().load
-			(
-				"Floor-Ambient.png", Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME
-			);
-		auto textureNormal =
-			TextureManager::getSingleton().load
-			(
-				"Floor-Normal.png", Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME
-			);
-		auto textureDiffuseAndSpecular =
-			TextureManager::getSingleton().load
-			(
-				"Floor-DiffuseAndSpecularColor.png", Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME
-			);
-		*/
-
 		const vec<double, 4> textureTransformScale = XY11(vec<double, 2> { 512.0 + 1.0, -(512.0 + 1.0) });
 		const auto textureTransform =
 			Scenes::TextureTransform::FromCoordinateTransform(diag_mat(textureTransformScale));
@@ -343,16 +184,16 @@ namespace
 		const auto sampler = Scenes::Renderer::GetInstance()->MakeSampler(Scenes::Sampler(Scenes::Filter::Anisotropic, Scenes::MipsFilter::Linear));
 
 		auto textureViewNormal =
-			make_shared<Scenes::TextureUnitView>(Scenes::TextureUnitState { textureNormal, sampler }, textureTransform);
+			make_shared<Scenes::TextureUnitView>(textureNormal, sampler, textureTransform);
 
 		auto textureViewEmissive =
-			make_shared<Scenes::TextureUnitView>(Scenes::TextureUnitState { textureEmissive, sampler }, textureTransform);
+			make_shared<Scenes::TextureUnitView>(textureEmissive, sampler, textureTransform);
 
 		auto textureViewAmbient =
-			make_shared<Scenes::TextureUnitView>(Scenes::TextureUnitState { textureAmbient, sampler }, textureTransform);
+			make_shared<Scenes::TextureUnitView>(textureAmbient, sampler, textureTransform);
 
 		auto textureViewDiffuseAndSpecular =
-			make_shared<Scenes::TextureUnitView>(Scenes::TextureUnitState { textureDiffuseAndSpecular, sampler }, textureTransform);
+			make_shared<Scenes::TextureUnitView>(textureDiffuseAndSpecular, sampler, textureTransform);
 
 		return
 			Scenes::PhongTexturesMaterial
@@ -538,11 +379,6 @@ namespace
 			TexturePoint { GetUv(CubeFace::Z1, true, true) },
 		};
 
-	Vector2 ToOgre(vec<double, 2> v)
-	{
-		return Vector2(X(v), Y(v));
-	}
-
 	Scenes::MeshHandle GenerateCubeMesh()
 	{
 		Scenes::Mesh mesh;
@@ -682,8 +518,6 @@ Theme::Theme(SceneManager *sceneManager) :
 	mFont = GenerateFont();
 	mFontMaterial = GenerateFontMaterial(mFont);
 
-	mMaterialTest = GenerateTestMaterial();
-
 	mMaterialSky = GenerateSkyMaterial();
 	mMaterialFloor = GenerateFloorMaterial();
 
@@ -799,11 +633,6 @@ Length Theme::GetSliderTrackTickHeight() const
 Length Theme::GetSliderTrackFillingThickness() const
 {
 	return 0.75*cm;
-}
-
-poly_any<Scenes::Material> Theme::GetTestMaterial() const
-{
-	return poly_any<Scenes::Material>(make_unique<Scenes::detail::OgreMaterial>(mMaterialTest));
 }
 
 poly_any<Scenes::Material> Theme::GetSkyMaterial() const

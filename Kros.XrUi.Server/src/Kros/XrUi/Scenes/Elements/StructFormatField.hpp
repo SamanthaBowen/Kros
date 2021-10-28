@@ -23,6 +23,9 @@ namespace Kros::XrUi::Scenes
 		template <typename T, typename U>
 		constexpr StructFormatField(struct Attribute attribute, U (T::*field));
 
+		template <typename T, typename U, size_t L>
+		constexpr StructFormatField(struct Attribute attribute, U (T::*field) [L]);
+
 		constexpr bool operator ==(const StructFormatField &rhs) const;
 		constexpr bool operator !=(const StructFormatField &rhs) const;
 
@@ -41,6 +44,14 @@ namespace Kros::XrUi::Scenes
 		Attribute(std::move(attribute)),
 		OffsetInBits(8 * Utils::offset_of(field) / sizeof(uint8_t)),
 		Format(ElementTraits<U>::GetFormat())
+	{
+	}
+
+	template <typename T, typename U, size_t L>
+	inline constexpr StructFormatField::StructFormatField(struct Attribute attribute, U (T::*field) [L]) :
+		Attribute(std::move(attribute)),
+		OffsetInBits(8 * Utils::offset_of(field) / sizeof(uint8_t)),
+		Format(ElementTraits<U>::GetVectorFormat(L))
 	{
 	}
 

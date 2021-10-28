@@ -39,6 +39,27 @@ namespace Kros::XrUi::Scenes
 		{
 			return ScalarTraits<T>::Format;
 		};
+
+		static inline StructFormat GetVectorFormat(size_t dimensions)
+		{
+			const ScalarFormatInfo elementFormat = GetFormat();
+			std::vector<StructFormatField> vectorFields;
+			size_t offset = 0;
+			BuiltinAttribute attr = BuiltinAttribute::X;
+
+			for (size_t d = 0; d < dimensions; ++d)
+			{
+				vectorFields.emplace_back(offset, attr, elementFormat);
+				offset += elementFormat.GetSizeInBits();
+
+				if (attr == Attribute::X) attr = Attribute::Y;
+				else if (attr == Attribute::Y) attr = Attribute::Z;
+				else if (attr == Attribute::Z) attr = Attribute::W;
+				else if (attr == Attribute::W) attr = Attribute::Null;
+			}
+
+			return StructFormat(std::move(vectorFields));
+		}
 	};
 
 	template <typename T>
@@ -53,6 +74,27 @@ namespace Kros::XrUi::Scenes
 					StructTraits<T>::Fields
 				};
 		};
+
+		static inline StructFormat GetVectorFormat(size_t dimensions)
+		{
+			const auto elementFormat = GetFormat();
+			std::vector<StructFormatField> vectorFields;
+			size_t offset = 0;
+			BuiltinAttribute attr = BuiltinAttribute::X;
+
+			for (size_t d = 0; d < dimensions; ++d)
+			{
+				vectorFields.emplace_back(offset, attr, elementFormat);
+				offset += elementFormat.GetSizeInBits();
+
+				if (attr == Attribute::X) attr = Attribute::Y;
+				else if (attr == Attribute::Y) attr = Attribute::Z;
+				else if (attr == Attribute::Z) attr = Attribute::W;
+				else if (attr == Attribute::W) attr = Attribute::Null;
+			}
+
+			return StructFormat(std::move(vectorFields));
+		}
 	};
 
 	template <> struct ScalarTraits<float> { static inline constexpr const ScalarFormat Format = ScalarFormat::Float32; };

@@ -16,8 +16,6 @@ namespace Kros::XrUi::Tests
 		public:
 			TestEntity(int extra = 0);
 			~TestEntity();
-		protected:
-			virtual void HandleThemeChanged() override;
 		private:
 			std::unique_ptr<detail::Parts::Cube> mCube;
 	};

@@ -10,9 +10,6 @@
 
 namespace Kros::XrUi::Scenes
 {
-	template <typename T>
-	class StructBufferView;
-
 	class StructBuffer
 	{
 		public:
@@ -40,10 +37,10 @@ namespace Kros::XrUi::Scenes
 			Utils::array_view<const std::byte> GetBytes() const;
 
 			template <typename T>
-			StructBufferView<T> GetView();
+			Utils::array_proxy<T> GetView();
 
 			template <typename T>
-			StructBufferView<const T> GetView() const;
+			Utils::array_proxy<const T> GetView() const;
 
 			StructBuffer&& Reinterpret(StructFormat elementFormat) &&;
 		private:
@@ -69,40 +66,6 @@ namespace Kros::XrUi::Scenes
 			size_t mIndex;
 
 			const_iterator(const StructBuffer* buffer, size_t index);
-	};
-
-	template <typename T>
-	class StructBufferView
-	{
-		public:
-			StructBufferView(StructBuffer &buffer);
-
-			T& operator [](size_t i);
-			const T& operator [](size_t i) const;
-
-			T& at(size_t i);
-			const T& at(size_t i) const;
-
-			T* data();
-			const T* data() const;
-
-			size_t size() const;
-		private:
-			StructBuffer* mBuffer;
-	};
-
-	template <typename T>
-	class StructBufferView<const T>
-	{
-		public:
-			StructBufferView(const StructBuffer &buffer);
-
-			const T& operator [](size_t i) const;
-			const T& at(size_t i) const;
-			const T* data() const;
-			size_t size() const;
-		private:
-			const StructBuffer *mBuffer;
 	};
 
 	template <typename T, size_t L>
@@ -150,106 +113,15 @@ namespace Kros::XrUi::Scenes
 	}
 
 	template <typename T>
-	inline StructBufferView<T> StructBuffer::GetView()
+	inline Utils::array_proxy<T> StructBuffer::GetView()
 	{
-		return StructBufferView<T>(*this);
+		return Utils::array_proxy<T>(reinterpret_cast<T*>(mData.get()), mElementCount);
 	}
 
 	template <typename T>
-	inline StructBufferView<const T> StructBuffer::GetView() const
+	inline Utils::array_proxy<const T> StructBuffer::GetView() const
 	{
-		return StructBufferView<const T>(*this);
-	}
-
-	template <typename T>
-	inline StructBufferView<T>::StructBufferView(StructBuffer &buffer) :
-		mBuffer(&buffer)
-	{
-		if (ElementTraits<T>::GetFormat() != mBuffer->GetElementFormat())
-			throw std::logic_error("Element format mismatch.");
-	}
-
-	template <typename T>
-	inline StructBufferView<const T>::StructBufferView(const StructBuffer &buffer) :
-		mBuffer(&buffer)
-	{
-		if (ElementTraits<T>::GetFormat() != mBuffer->GetElementFormat())
-			throw std::logic_error("Element format mismatch.");
-	}
-
-	template <typename T>
-	inline T& StructBufferView<T>::operator [](size_t i)
-	{
-		return *reinterpret_cast<T*>(mBuffer->GetElementPointer(i));
-	}
-
-	template <typename T>
-	inline const T& StructBufferView<T>::operator [](size_t i) const
-	{
-		return *reinterpret_cast<T*>(mBuffer->GetElementPointer(i));
-	}
-
-	template <typename T>
-	inline const T& StructBufferView<const T>::operator [](size_t i) const
-	{
-		return *reinterpret_cast<T*>(mBuffer->GetElementPointer(i));
-	}
-
-	template <typename T>
-	inline T& StructBufferView<T>::at(size_t i)
-	{
-		if (i < size())
-			return (*this)[i];
-		else
-			throw std::out_of_range("Out of range.");
-	}
-
-	template <typename T>
-	inline const T& StructBufferView<T>::at(size_t i) const
-	{
-		if (i < size())
-			return (*this)[i];
-		else
-			throw std::out_of_range("Out of range.");
-	}
-
-	template <typename T>
-	inline const T& StructBufferView<const T>::at(size_t i) const
-	{
-		if (i < size())
-			return (*this)[i];
-		else
-			throw std::out_of_range("Out of range.");
-	}
-
-	template <typename T>
-	inline T* StructBufferView<T>::data()
-	{
-		return reinterpret_cast<T*>(mBuffer->GetData());
-	}
-
-	template <typename T>
-	inline const T* StructBufferView<T>::data() const
-	{
-		return reinterpret_cast<const T*>(mBuffer->GetData());
-	}
-
-	template <typename T>
-	inline const T* StructBufferView<const T>::data() const
-	{
-		return reinterpret_cast<const T*>(mBuffer->GetData());
-	}
-
-	template <typename T>
-	inline size_t StructBufferView<T>::size() const
-	{
-		return mBuffer->GetElementCount();
-	}
-
-	template <typename T>
-	inline size_t StructBufferView<const T>::size() const
-	{
-		return mBuffer->GetElementCount();
+		return Utils::array_proxy<const T>(reinterpret_cast<const T*>(mData.get()), mElementCount);
 	}
 }
 

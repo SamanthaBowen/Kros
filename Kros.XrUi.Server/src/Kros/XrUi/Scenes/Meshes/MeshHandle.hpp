@@ -10,8 +10,12 @@ namespace Ogre
 
 namespace Kros::XrUi::Scenes
 {
+	class MeshInstance;
+
 	class MeshHandle
 	{
+		friend MeshInstance;
+
 		public:
 			MeshHandle() = default;
 			MeshHandle(std::nullptr_t other);
@@ -21,13 +25,13 @@ namespace Kros::XrUi::Scenes
 			MeshHandle& operator =(std::nullptr_t rhs);
 
 			size_t hash_code() const;
-
-			std::shared_ptr<Ogre::Mesh> GetOgre() const &;
-			std::shared_ptr<Ogre::Mesh> GetOgre() &&;
 		private:
 			std::shared_ptr<Ogre::Mesh> mOgre;
 
 			void assign(std::nullptr_t rhs);
+
+			std::shared_ptr<Ogre::Mesh> GetOgre() const &;
+			std::shared_ptr<Ogre::Mesh> GetOgre() &&;
 	};
 
 	inline MeshHandle::MeshHandle(std::nullptr_t other) :

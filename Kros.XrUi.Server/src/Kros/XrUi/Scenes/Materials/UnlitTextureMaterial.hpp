@@ -18,6 +18,7 @@ namespace Kros::XrUi::Scenes
 
 			UnlitTextureMaterial(CompositionState compositionState);
 			UnlitTextureMaterial(std::shared_ptr<TextureUnitView> textureUnitView, CompositionState compositionState);
+			UnlitTextureMaterial(ImageHandle texture, CompositionState compositionState);
 			
 			virtual ~UnlitTextureMaterial() = default;
 			
@@ -37,7 +38,7 @@ namespace Kros::XrUi::Scenes
 			std::shared_ptr<TextureUnitView> mTextureUnitView;
 			CompositionState mCompositionState;
 			// TODO: Add blending and depth write settings to key. struct Key;
-			
+
 			virtual std::shared_ptr<Ogre::Material> GetOgreMaterial() const override;
 	};
 	

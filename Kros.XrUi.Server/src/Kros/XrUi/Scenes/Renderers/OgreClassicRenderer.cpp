@@ -66,7 +66,7 @@ struct OgreClassicRenderer::Impl
 	uint64_t MeshCount = 0;
 	uint64_t RenderTargetCount = 0;
 
-	Ogre::AxisAlignedBox AddSubmesh(OgreClassicRenderer* renderer, Ogre::Mesh* ogreMesh, Submesh&& submesh);
+	OgreClassicBounds AddSubmesh(OgreClassicRenderer* renderer, Ogre::Mesh* ogreMesh, Submesh&& submesh);
 };
 
 OgreClassicRenderer::OgreClassicRenderer() :
@@ -155,7 +155,7 @@ DynamicImageHandle OgreClassicRenderer::MakeDynamicImage(ImageFormat format, boo
 	return DynamicImageHandle(Manage(move(ogrePtr)));
 }
 
-Ogre::AxisAlignedBox OgreClassicRenderer::Impl::AddSubmesh(OgreClassicRenderer* renderer, Ogre::Mesh* ogreMesh, Submesh&& submesh)
+OgreClassicBounds OgreClassicRenderer::Impl::AddSubmesh(OgreClassicRenderer* renderer, Ogre::Mesh* ogreMesh, Submesh&& submesh)
 {
 	auto ogre = ogreMesh->createSubMesh();
 	auto topologyImpl = renderer->GetImpl<OgreClassicTopologyImpl>(move(submesh.GetTopology()));
@@ -196,7 +196,7 @@ Ogre::AxisAlignedBox OgreClassicRenderer::Impl::AddSubmesh(OgreClassicRenderer* 
 	else
 		throw logic_error("Invalid Topology");
 
-	optional<Ogre::AxisAlignedBox> bounds;
+	optional<OgreClassicBounds> bounds;
 
 	for (size_t i = 0; i < vertexBuffers.size(); ++i)
 	{
@@ -212,7 +212,7 @@ Ogre::AxisAlignedBox OgreClassicRenderer::Impl::AddSubmesh(OgreClassicRenderer* 
 	if (bounds)
 		return *bounds;
 	else
-		return Ogre::AxisAlignedBox(Ogre::AxisAlignedBox::Extent::EXTENT_INFINITE);
+		return OgreClassicBounds::Infinity;
 }
 
 MeshHandle OgreClassicRenderer::MakeMesh(Mesh mesh)
@@ -224,12 +224,13 @@ MeshHandle OgreClassicRenderer::MakeMesh(Mesh mesh)
 			ResourceGroupName
 		);
 
-	Ogre::AxisAlignedBox bounds(Ogre::AxisAlignedBox::Extent::EXTENT_NULL);
+	OgreClassicBounds bounds = OgreClassicBounds::Zero;
 
 	for (auto& submesh : mesh.Submeshes)
-		bounds.merge(mImpl->AddSubmesh(this, ogrePtr.get(), move(submesh)));
+		bounds.Merge(mImpl->AddSubmesh(this, ogrePtr.get(), move(submesh)));
 
-	ogrePtr->_setBounds(bounds);
+	ogrePtr->_setBounds(bounds.Box);
+	ogrePtr->_setBoundingSphereRadius(bounds.Radius);
 
 	return Manage(move(ogrePtr));
 }
@@ -244,7 +245,11 @@ RenderTargetHandle OgreClassicRenderer::MakeRenderTarget(RenderTarget renderTarg
 
 	ogrePtr->setAutoUpdated(false);
 
-	ogrePtr->bindSurface(0, move(renderTarget.ColorAttachment).GetOgre()->getBuffer()->getRenderTarget());
+	ogrePtr->bindSurface
+	(
+		0,
+		GetImpl<Ogre::Texture>(move(renderTarget.ColorAttachment))->getBuffer()->getRenderTarget()
+	);
 
 	//for (size_t i = 0; i < attachments.size(); ++i)
 	//	ogrePtr->bindSurface(i, move(attachments.at(i)).GetOgre()->getBuffer()->getRenderTarget());

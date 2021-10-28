@@ -1,7 +1,6 @@
 #include "Canvas.hpp"
 
 #include <cmath>
-#include <OgreSceneNode.h>
 
 #include <Kros/XrUi/Reference/Metric.hpp>
 
@@ -83,7 +82,7 @@ size_t Canvas::AddMaterial(poly_any<Material> material)
 	mPalleteMaterials.push_back(move(material));
 
 	const auto grid = new VoxelGrid(mGrid, index + 1);
-	grid->SetMaterial(mPalleteMaterials[index]->GetOgreMaterial());
+	grid->SetMaterial(mPalleteMaterials[index]);
 	mGridsNode->attachObject(grid);
 
 	mGrids.push_back(grid);

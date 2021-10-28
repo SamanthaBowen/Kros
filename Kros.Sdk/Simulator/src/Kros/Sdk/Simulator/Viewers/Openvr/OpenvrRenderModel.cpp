@@ -2,39 +2,32 @@
 
 #include "OpenvrRenderModel.hpp"
 
+#include <boost/qvm/mat_operations.hpp>
 #include <Kros/Utils/Math/Constants.hpp>
 
 #include <openvr.h>
 
-#include <OgreEntity.h>
-#include <OgreHardwareIndexBuffer.h>
-#include <OgreHardwarePixelBuffer.h>
-#include <OgreHardwareVertexBuffer.h>
-#include <OgreMaterial.h>
-#include <OgreMaterialManager.h>
-#include <OgreMesh.h>
-#include <OgreSubMesh.h>
-#include <OgreMeshManager.h>
-#include <OgreSceneManager.h>
-#include <OgreSceneNode.h>
-#include <OgreTechnique.h>
-#include <OgreTexture.h>
-#include <OgreTextureManager.h>
+#include <Kros/XrUi/detail/Theme.hpp>
+#include <Kros/XrUi/Scenes/Elements/ElementTraits.hpp>
+#include <Kros/XrUi/Scenes/Materials/UnlitTextureMaterial.hpp>
+#include <Kros/XrUi/Scenes/Meshes/Mesh.hpp>
+#include <Kros/XrUi/Scenes/Meshes/Topologies/VertexIndex.hpp>
+#include <Kros/XrUi/Scenes/Renderers/Renderer.hpp>
+#include <Kros/XrUi/Widgets/Features/Label.hpp>
 
 #include "../OpenvrViewer.hpp"
 #include "Convert.hpp"
 #include "OpenvrTrackedEntity.hpp"
 #include "OpenvrController.hpp"
 
-#include "Kros/XrUi/detail/Theme.hpp"
-#include "Kros/XrUi/Widgets/Features/Label.hpp"
-
 using namespace std;
 using namespace boost::qvm;
 using namespace Kros::Utils;
 using namespace Kros::Utils::Math;
 
+using namespace Kros::XrUi;
 using namespace Kros::XrUi::detail;
+using namespace Kros::XrUi::Scenes;
 using namespace Kros::XrUi::Widgets::Features;
 
 using namespace Kros::Sdk::Simulator::Viewers::Openvr;
@@ -47,8 +40,53 @@ namespace
 		return x*x;
 	}
 
-	shared_ptr<Ogre::Material> LoadRenderModelTexture(vr::TextureID_t textureId)
+	struct Abgr
 	{
+		normalized_uint8 Alpha, Blue, Green, Red;
+	};
+}
+
+template <>
+struct Scenes::StructTraits<Abgr>
+{
+	static inline const array<StructFormatField, 4> Fields =
+		{
+			StructFormatField { Attribute::Alpha, &Abgr::Alpha },
+			StructFormatField { Attribute::Blue, &Abgr::Blue },
+			StructFormatField { Attribute::Green, &Abgr::Green },
+			StructFormatField { Attribute::Red, &Abgr::Red }
+		};
+};
+
+template <>
+struct StructTraits<vr::HmdVector3_t>
+{
+	inline static const std::array<StructFormatField, 3> Fields
+	{
+		StructFormatField { offset_of(&vr::HmdVector3_t::v, 0), Attribute::X, ElementTraits<decay_t<decltype(declval<vr::HmdVector3_t>().v[0])>>::GetFormat() },
+		StructFormatField { offset_of(&vr::HmdVector3_t::v, 1), Attribute::Y, ElementTraits<decay_t<decltype(declval<vr::HmdVector3_t>().v[1])>>::GetFormat() },
+		StructFormatField { offset_of(&vr::HmdVector3_t::v, 2), Attribute::Z, ElementTraits<decay_t<decltype(declval<vr::HmdVector3_t>().v[2])>>::GetFormat() }
+	};
+};
+
+template <>
+struct Scenes::StructTraits<vr::RenderModel_Vertex_t>
+{
+	static inline const array<StructFormatField, 3> Fields
+	{
+		StructFormatField { Attribute::Position, &vr::RenderModel_Vertex_t::vPosition },
+		StructFormatField { Attribute::Normal, &vr::RenderModel_Vertex_t::vNormal },
+		StructFormatField { Attribute::TexturePoint, &vr::RenderModel_Vertex_t::rfTextureCoord },
+	};
+};
+
+namespace
+{
+	poly_any<Material> LoadRenderModelMaterial(vr::TextureID_t textureId)
+	{
+		if (textureId < 0)
+			return poly_any<Material>();
+
 		auto openvrRenderModels = vr::VRRenderModels();
 		vr::RenderModel_TextureMap_t *openvrTexture;
 		vr::EVRRenderModelError renderModelError;
@@ -65,68 +103,28 @@ namespace
 			auto width = openvrTexture->unWidth;
 			auto height = openvrTexture->unHeight;
 
-			Ogre::TexturePtr ogreTexture =
-				Ogre::TextureManager::getSingleton().createManual
-				(
-					"Openvr_Texture_" + std::to_string(textureId), Theme::ResourceGroupName,
-					Ogre::TextureType::TEX_TYPE_2D,
-					width, height,
-					0,
-					Ogre::PixelFormat::PF_A8B8G8R8,
-					Ogre::TextureUsage::TU_DEFAULT
-				);
+			Image2d image(ElementTraits<Abgr>::GetFormat(), width, height);
 
-			Ogre::HardwarePixelBufferSharedPtr pixelBuffer = ogreTexture->getBuffer();
+			static_assert(sizeof(Abgr) == 4 * sizeof(uint8_t));
+			memcpy(image.GetPixelBuffer().GetView<Abgr>().data(), openvrTexture->rubTextureMapData, width * height * sizeof(Abgr));
 
-			pixelBuffer->lock(Ogre::HardwareBuffer::HBL_NORMAL);
-			const Ogre::PixelBox &pixelBox = pixelBuffer->getCurrentLock();
-
-			const auto pixelSize = Ogre::PixelUtil::getNumElemBytes(pixelBox.format);
-			uint8_t *dest = static_cast<uint8_t*>(pixelBox.data);
-
-			for (decltype(height) row = 0; row < height; ++row)
-			{
-				memcpy(dest, openvrTexture->rubTextureMapData + (row * width * pixelSize), width * pixelSize);
-				dest += pixelBox.rowPitch * pixelSize;
-			}
-
-			pixelBuffer->unlock();
-
-			Ogre::MaterialPtr material =
-				Ogre::MaterialManager::getSingleton().create
-				(
-					"Openvr_Material_" + std::to_string(textureId), Theme::ResourceGroupName
-				);
-
-			auto p0 = material->getTechnique(0)->getPass(0);
-
-			p0->setVertexProgram("TrackedDevice_v");
-			p0->setFragmentProgram("TrackedDevice_f");
-			p0->createTextureUnitState("Openvr_Texture_" + std::to_string(textureId));
-
-			openvrRenderModels->FreeTexture(openvrTexture);
-
-			return move(material);
+			return UnlitTextureMaterial(Renderer::GetInstance()->MakeImage(move(image)), CompositionState::Opaque);
 		}
 
-		return nullptr;
+		return poly_any<Material>();
 	}
 
-	Ogre::MaterialPtr GetRenderModelMaterial(vr::TextureID_t textureId)
+	poly_any<Material> GetRenderModelMaterial(vr::TextureID_t textureId)
 	{
-		Ogre::MaterialPtr material =
-			Ogre::MaterialManager::getSingleton().getByName
-			(
-				"Openvr_Material_" + std::to_string(textureId), Theme::ResourceGroupName
-			);
+		static unordered_map<vr::TextureID_t, poly_any<Material>> gMaterials;
 
-		if (material)
-			return material;
+		if (gMaterials.count(textureId))
+			return gMaterials.at(textureId);
 		else
-			return LoadRenderModelTexture(textureId);
+			return gMaterials.emplace(textureId, LoadRenderModelMaterial(textureId)).first->second;
 	}
 
-	void LoadRenderModel(Ogre::Mesh &mesh, const string &renderModelName)
+	MeshHandle LoadRenderModel(const string &renderModelName)
 	{
 		auto openvrRenderModels = vr::VRRenderModels();
 		vr::RenderModel_t *renderModel;
@@ -141,99 +139,33 @@ namespace
 
 		if (renderModelError == vr::EVRRenderModelError::VRRenderModelError_None)
 		{
-			auto &ogreHardwareBufferManager = Ogre::HardwareBufferManager::getSingleton();
-			Ogre::SubMesh *subMesh = mesh.createSubMesh();
+			const auto renderer = Renderer::GetInstance();
 
-			mesh.sharedVertexData = new Ogre::VertexData();
-			mesh.sharedVertexData->vertexCount = renderModel->unVertexCount;
+			array_view<vr::RenderModel_Vertex_t> vertexes(renderModel->rVertexData, renderModel->unVertexCount);
+			auto vertexBuffer = renderer->MakeVertexBuffer(vertexes);
 
-			Ogre::VertexDeclaration *vertexDecl = mesh.sharedVertexData->vertexDeclaration;
-
-			size_t offset = 0;
-			vertexDecl->addElement(0, offset, Ogre::VET_FLOAT3, Ogre::VES_POSITION);
-			offset += sizeof(renderModel->rVertexData[0].vPosition);
-			vertexDecl->addElement(0, offset, Ogre::VET_FLOAT3, Ogre::VES_NORMAL);
-			offset += sizeof(renderModel->rVertexData[0].vNormal);
-			vertexDecl->addElement(0, offset, Ogre::VET_FLOAT2, Ogre::VES_TEXTURE_COORDINATES);
-			offset += sizeof(renderModel->rVertexData[0].rfTextureCoord);
-
-			Ogre::HardwareVertexBufferSharedPtr vertexBuffer =
-				ogreHardwareBufferManager.createVertexBuffer
-				(
-					offset, mesh.sharedVertexData->vertexCount,
-					Ogre::HardwareBuffer::HBU_STATIC_WRITE_ONLY
-				);
-			vertexBuffer->writeData(0, vertexBuffer->getSizeInBytes(), renderModel->rVertexData, true);
-
-			Ogre::VertexBufferBinding *vertexBufferBinding = mesh.sharedVertexData->vertexBufferBinding;
-			vertexBufferBinding->setBinding(0, vertexBuffer);
-
-			subMesh->indexData->indexStart = 0;
-			subMesh->indexData->indexCount = 3 * renderModel->unTriangleCount;
-
-			Ogre::HardwareIndexBufferSharedPtr indexBuffer =
-				ogreHardwareBufferManager.createIndexBuffer
-				(
-					Ogre::HardwareIndexBuffer::IndexType::IT_16BIT, subMesh->indexData->indexCount,
-					Ogre::HardwareBuffer::HBU_STATIC_WRITE_ONLY
-				);
-			indexBuffer->writeData(0, indexBuffer->getSizeInBytes(), renderModel->rIndexData, true);
-
-			subMesh->indexData->indexBuffer = indexBuffer;
-
-			Ogre::Real minX = numeric_limits<Ogre::Real>::max();
-			Ogre::Real minY = numeric_limits<Ogre::Real>::max();
-			Ogre::Real minZ = numeric_limits<Ogre::Real>::max();
-			Ogre::Real maxX = numeric_limits<Ogre::Real>::lowest();
-			Ogre::Real maxY = numeric_limits<Ogre::Real>::lowest();
-			Ogre::Real maxZ = numeric_limits<Ogre::Real>::lowest();
-			Ogre::Real radius = 0;
-
-			for (decltype(renderModel->unVertexCount) vertexI = 0; vertexI < renderModel->unVertexCount; ++vertexI)
+			TopologyHandle topology;
 			{
-				const auto &vertex = renderModel->rVertexData[vertexI];
-
-				minX = min<Ogre::Real>(minX, vertex.vPosition.v[0]);
-				minY = min<Ogre::Real>(minY, vertex.vPosition.v[1]);
-				minZ = min<Ogre::Real>(minZ, vertex.vPosition.v[2]);
-				maxX = max<Ogre::Real>(maxX, vertex.vPosition.v[0]);
-				maxY = max<Ogre::Real>(maxY, vertex.vPosition.v[1]);
-				maxZ = max<Ogre::Real>(maxZ, vertex.vPosition.v[2]);
-				radius = max(radius, mag(vec<Ogre::Real, 3>{vertex.vPosition.v[0], vertex.vPosition.v[1], vertex.vPosition.v[2]}));
+				array_view<uint16_t> trianglePoints(renderModel->rIndexData, 3 * renderModel->unTriangleCount);
+				TriangleList triangles(ElementTraits<VertexIndex16>::GetFormat(), renderModel->unTriangleCount);
+				copy(trianglePoints.begin(), trianglePoints.end(), triangles.GetPointBuffer().GetView<int16_t>().begin());
+				topology = renderer->MakeTopology(move(triangles));
 			}
 
-			mesh._setBounds(Ogre::AxisAlignedBox(minX, minY, minZ, maxX, maxY, maxZ));
-			mesh._setBoundingSphereRadius(radius);
-
-			GetRenderModelMaterial(renderModel->diffuseTextureId);
-			subMesh->setMaterialName("Openvr_Material_" + std::to_string(renderModel->diffuseTextureId));
-
-			mesh.load();
 			openvrRenderModels->FreeRenderModel(renderModel);
+
+			Mesh mesh;
+			mesh.Submeshes.emplace_back(GetRenderModelMaterial(renderModel->diffuseTextureId), topology, vertexBuffer);
+
+			return renderer->MakeMesh(mesh);
 		}
+		else
+			return nullptr;
 	}
 
-	Ogre::MeshPtr GetRenderModelMesh(const string &renderModelName)
+	MeshHandle GetRenderModelMesh(const string &renderModelName)
 	{
-		auto &ogreMeshManager = Ogre::MeshManager::getSingleton();
-		Ogre::MeshPtr mesh =
-			ogreMeshManager.getByName
-			(
-				"Openvr_Mesh_" + renderModelName,
-				Theme::ResourceGroupName
-			);
-
-		if (!mesh)
-		{
-			mesh =
-				ogreMeshManager.createManual
-				(
-					"Openvr_Mesh_" + renderModelName,
-					Theme::ResourceGroupName
-				);
-
-			LoadRenderModel(*mesh, renderModelName);
-		}
+		static MeshHandle mesh = LoadRenderModel(renderModelName);
 
 		return mesh;
 	}
@@ -245,9 +177,7 @@ OpenvrRenderModel::OpenvrRenderModel(OpenvrTrackedEntity *trackedEntity, const s
 	mTrackedEntity(trackedEntity),
 	mRenderModelName(move(renderModelName)),
 	mComponentName(move(componentName)),
-	mTextureId(-1),
-	mOgreInner(),
-	mOgreEntity(nullptr)
+	mTextureId(-1)
 {
 	auto openvrRenderModels = vr::VRRenderModels();
 
@@ -265,23 +195,15 @@ OpenvrRenderModel::OpenvrRenderModel(OpenvrTrackedEntity *trackedEntity, const s
 	else
 		mComponentRenderModelName = mRenderModelName;
 
-	InitializeOgre();
+	InitializeMesh();
 }
 
-void OpenvrRenderModel::InitializeOgre()
+void OpenvrRenderModel::InitializeMesh()
 {
-	const auto sceneNode = GetSceneNode();
+	mMeshInstance = AddChildUnowned(make_unique<MeshInstance>(GetRenderModelMesh(mComponentRenderModelName)));
 
-	mOgreInner = sceneNode->createChildSceneNode();
-	mOgreEntity = sceneNode->getCreator()->createEntity(GetRenderModelMesh(mComponentRenderModelName));
-
-	if (mTextureId >= 0)
-	{
-		if (auto material = GetRenderModelMaterial(mTextureId))
-			mOgreEntity->setMaterial(material);
-	}
-
-	mOgreInner->attachObject(mOgreEntity);
+	if (auto material = GetRenderModelMaterial(mTextureId))
+		mMeshInstance->SetMaterial(move(material));
 }
 
 bool OpenvrRenderModel::GetIsAutoVisibility() const
@@ -301,24 +223,28 @@ int32_t OpenvrRenderModel::GetTextureId()
 
 void OpenvrRenderModel::SetTextureId(int32_t textureId)
 {
-	const auto ogreInner = GetOgreInnerSceneNode();
-
 	mTextureId = textureId;
 
-	if (mOgreEntity)
+	if (mMeshInstance)
 	{
-		Ogre::MaterialPtr material;
-
-		if (mTextureId >= 0 && (material = GetRenderModelMaterial(mTextureId)))
-			mOgreEntity->setMaterial(material);
+		if (auto material = GetRenderModelMaterial(mTextureId))
+			mMeshInstance->SetMaterial(move(material));
 		else
-		{
-			ogreInner->removeAndDestroyAllChildren();
-			mOgreEntity = mOgreInner->getCreator()->createEntity(GetRenderModelMesh(mComponentRenderModelName));
-			ogreInner->attachObject(mOgreEntity);
-			// TODO: Easier management of internal OGRE entities.
-			// TODO: mOgreEntity->setVisible(this->GetCalcuatedVisible());
-		}
+			mMeshInstance->ResetMaterials();
+	}
+}
+
+namespace
+{
+	mat<double, 4, 4> FromAffine(const mat<double, 3, 4>& affine)
+	{
+		return
+			{
+				A00(affine), A01(affine), A02(affine), A03(affine),
+				A10(affine), A11(affine), A12(affine), A13(affine),
+				A20(affine), A21(affine), A22(affine), A23(affine),
+				0, 0, 0, 1
+			};
 	}
 }
 
@@ -351,25 +277,16 @@ void OpenvrRenderModel::Update()
 
 		const mat<double, 3, 4> localMatrix = ToBoostQvm(componentState.mTrackingToComponentLocal) * convert_to<mat<double, 4, 4>>(roty_quat<double>(pi));
 		SetPose(ToXrPose(localMatrix));
-		const auto ogreLocalMatrix = ToOgre(localMatrix);
 
-		const auto ogreInner = GetOgreInnerSceneNode();
-
-		if (mOgreEntity)
+		if (mMeshInstance)
 		{
-			auto ogreModelMatrix = ogreLocalMatrix.inverse() * ToOgre(componentState.mTrackingToComponentRenderModel);
-			auto ogreModelPosition = ogreModelMatrix.getTrans();
-			auto ogreModelOrientation = ogreModelMatrix.extractQuaternion();
+			// TODO: Is this correct?
+			const mat<double, 3, 4> modelMatrix =
+				del_row<3>(inverse(FromAffine(localMatrix)) * FromAffine(ToBoostQvm(componentState.mTrackingToComponentRenderModel)));
 
-			ogreInner->setPosition(ogreModelPosition);
-			ogreInner->setOrientation(ogreModelOrientation);
+			mMeshInstance->SetPose(ToXrPose(modelMatrix));
 		}
 	}
-}
-
-locked_ptr<Ogre::SceneNode> OpenvrRenderModel::GetOgreInnerSceneNode()
-{
-	return locked_ptr(GetSceneNode(), mOgreInner);
 }
 
 #endif // #ifdef KROS_WITH_OPENVR

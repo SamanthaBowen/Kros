@@ -117,6 +117,11 @@ UnlitTextureMaterial::UnlitTextureMaterial(CompositionState compositionState) :
 {
 }
 
+UnlitTextureMaterial::UnlitTextureMaterial(ImageHandle texture, CompositionState compositionState) :
+	UnlitTextureMaterial(make_shared<TextureUnitView>(move(texture)), compositionState)
+{
+}
+
 UnlitTextureMaterial::UnlitTextureMaterial(std::shared_ptr<TextureUnitView> textureUnitView, CompositionState compositionState) :
 	mTextureUnitView(move(textureUnitView)),
 	mCompositionState(compositionState)

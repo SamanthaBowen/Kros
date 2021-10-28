@@ -5,7 +5,9 @@
 
 using namespace std;
 using namespace boost::qvm;
+using namespace Kros::Utils;
 using namespace Kros::Utils::Geometry;
+using namespace Kros::XrUi::Scenes;
 using namespace Kros::Sdk::Simulator::detail;
 
 VoxelGrid::VoxelGrid(shared_ptr<const grid3d<size_t>> grid, size_t pallete) :
@@ -16,9 +18,9 @@ VoxelGrid::VoxelGrid(shared_ptr<const grid3d<size_t>> grid, size_t pallete) :
 	setBoundingBox(Ogre::AxisAlignedBox(Ogre::Vector3(-0.5, -0.5, -0.5), Ogre::Vector3(0.5, 0.5, 0.5)));
 }
 
-void VoxelGrid::SetMaterial(Ogre::MaterialPtr material)
+void VoxelGrid::SetMaterial(poly_any<Material> material)
 {
-	mMaterial = move(material);
+	mMaterial = move(material)->GetOgreMaterial();
 }
 
 void VoxelGrid::UpdateGrid()

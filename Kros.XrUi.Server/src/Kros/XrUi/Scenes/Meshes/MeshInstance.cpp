@@ -2,6 +2,7 @@
 
 #include <OgreEntity.h>
 #include <OgreSubEntity.h>
+#include <OgreSubMesh.h>
 #include <OgreSceneManager.h>
 #include <OgreSceneNode.h>
 
@@ -75,6 +76,12 @@ void MeshInstance::SetMaterial(poly_any<Material> material)
 	mOgre->setMaterial(material->GetOgreMaterial());
 }
 
+void MeshInstance::ResetMaterials()
+{
+	for (auto& sub : mSubs)
+		sub.ResetMaterial();
+}
+
 const SubmeshInstance &MeshInstance::GetSubmeshInstance(size_t index) const
 {
 	return mSubs.at(index);
@@ -98,4 +105,9 @@ SubmeshInstance::SubmeshInstance(Ogre::SubEntity *ogre) :
 void SubmeshInstance::SetMaterial(poly_any<Material> material)
 {
 	mOgre->setMaterial(material->GetOgreMaterial());
+}
+
+void SubmeshInstance::ResetMaterial()
+{
+	mOgre->setMaterial(mOgre->getSubMesh()->getMaterial());
 }

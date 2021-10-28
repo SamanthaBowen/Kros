@@ -5,13 +5,10 @@
 #include <Kros/Utils/Memory/object_pool.hpp>
 
 #include <OgreCamera.h>
-#include <OgreHardwarePixelBuffer.h>
-#include <OgreRenderTexture.h>
 #include <OgreSceneManager.h>
-#include <OgreTexture.h>
-#include <OgreTextureManager.h>
 #include <OgreViewport.h>
 
+#include "Kros/XrUi/Scenes/RenderTargetHandle.hpp"
 #include "Kros/XrUi/Scenes/Images/ImageHandle.hpp"
 #include "Kros/XrUi/Scenes/Renderers/Renderer.hpp"
 #include "Kros/XrUi/Widgets/LayerPreview.hpp"
@@ -38,7 +35,7 @@ namespace
 		Video::PixelImageEncoding ImageEncoding;
 		vec<size_t, 2> TextureResolution;
 		DynamicImageHandle Texture;
-		Ogre::RenderTarget *RenderTarget;
+		RenderTargetHandle RenderTarget;
 		Ogre::Viewport *Viewport;
 
 		ViewImageInfo(const class View *view, Video::PixelImageEncoding imageEncoding, Ogre::Camera *camera) :
@@ -76,16 +73,13 @@ namespace
 			if (!Texture or (Texture.GetFormat() != format))
 			{
 				Texture = Renderer::GetInstance()->MakeDynamicImage(format, true, true);
-
-				RenderTarget = Texture.GetOgre()->getBuffer()->getRenderTarget();
-				RenderTarget->setAutoUpdated(false);
-				RenderTarget->removeAllViewports();
+				RenderTarget = Renderer::GetInstance()->MakeRenderTarget(Texture);
 
 				// Ogre seems to delete viewports for us.
 				//if (Viewport)
 				//	delete Viewport;
 
-				Viewport = RenderTarget->addViewport(Camera);
+				Viewport = RenderTarget.GetOgre()->addViewport(Camera);
 				Viewport->setClearEveryFrame(true);
 				Viewport->setBackgroundColour(Ogre::ColourValue(0, 0, 0, 0));
 				Viewport->setOverlaysEnabled(false);
@@ -93,8 +87,10 @@ namespace
 			else
 				Viewport->clear();
 
+			const auto textureResolution = Texture.GetFormat().Shape.Resolution;
+
 			// TODO: This does not result in Ogre giving the correct actual dimensions since it truncates instead of rounds.
-			Viewport->setDimensions(0, 0, double(X(imageResolution))/RenderTarget->getWidth(), double(Y(imageResolution))/RenderTarget->getHeight());
+			Viewport->setDimensions(0, 0, double(X(imageResolution))/X(textureResolution), double(Y(imageResolution))/Y(textureResolution));
 			//Viewport->setDimensions(0, 0, 1.0, 1.0);
 		}
 	};

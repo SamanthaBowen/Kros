@@ -3,16 +3,11 @@
 #include <cmath>
 #include <boost/qvm/quat_operations.hpp>
 
-#include <OgreEntity.h>
-#include <OgreManualObject.h>
-#include <OgreMesh.h>
-#include <OgreSceneManager.h>
-#include <OgreSceneNode.h>
-
 #include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/detail/Parts/Cube.hpp"
 
 #include "Kros/XrUi/Reference/Metric.hpp"
+#include "Kros/XrUi/Scenes/Materials/FallbackMaterial.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -22,12 +17,13 @@ using namespace Kros::XrUi;
 using namespace Kros::XrUi::detail;
 using namespace Kros::XrUi::detail::Parts;
 using namespace Kros::XrUi::Reference;
+using namespace Kros::XrUi::Scenes;
 using namespace Kros::XrUi::Tests;
 
 TestEntity::TestEntity(int extra) :
 	MovableEntity("Test Entity")
 {
-	mCube = AddChildUnowned(make_unique<Cube>());
+	mCube = AddChildUnowned(make_unique<Cube>(FallbackMaterial()));
 
 	if (extra > 0)
 	{
@@ -43,9 +39,4 @@ TestEntity::TestEntity(int extra) :
 
 TestEntity::~TestEntity()
 {
-}
-
-void TestEntity::HandleThemeChanged()
-{
-	mCube->SetMaterial(GetTheme()->GetTestMaterial());
 }

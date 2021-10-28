@@ -77,7 +77,6 @@ namespace Kros::XrUi
 				Geometry::Length GetSliderTrackTickHeight() const;
 				Geometry::Length GetSliderTrackFillingThickness() const;
 
-				Utils::poly_any<Scenes::Material> GetTestMaterial() const;
 				Utils::poly_any<Scenes::Material> GetSkyMaterial() const;
 				Utils::poly_any<Scenes::Material> GetFloorMaterial() const;
 				//Utils::poly_any<Scenes::Material> GetMaterial(detail::Material material) const;
@@ -87,8 +86,6 @@ namespace Kros::XrUi
 				// TODO: std::optional<Fonts::FontRasterization> mFontRasterization;
 				Ogre::FontPtr mFont;
 				Ogre::MaterialPtr mFontMaterial;
-
-				Ogre::MaterialPtr mMaterialTest;
 
 				Utils::poly_any<Scenes::Material> mMaterialSky;
 				Utils::poly_any<Scenes::Material> mMaterialFloor;

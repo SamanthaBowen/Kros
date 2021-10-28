@@ -2,6 +2,7 @@
 #define Kros_XrUi_Reference_HumanDummy_hpp
 
 #include "Kros/XrUi/MovableEntity.hpp"
+#include "Kros/XrUi/Scenes/Meshes/MeshInstance.hpp"
 
 namespace Kros::XrUi::Reference
 {
@@ -12,7 +13,7 @@ namespace Kros::XrUi::Reference
 		public:
 			HumanDummy();
 		private:
-			void InitializeOgre();
+			std::unique_ptr<Scenes::MeshInstance> mMeshInstance;
 	};
 }
 

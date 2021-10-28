@@ -16,6 +16,7 @@ namespace Kros::Utils
 		public:
 			constexpr static normalized_int<T> normalize(T prenormalized);
 
+			constexpr normalized_int() = default;
 			constexpr explicit normalized_int(double value);
 			constexpr explicit normalized_int(float value);
 			
@@ -24,7 +25,6 @@ namespace Kros::Utils
 		private:
 			T mPrenormalized;
 
-			normalized_int() = default;
 			constexpr explicit normalized_int(T prenormalized);
 	};
 

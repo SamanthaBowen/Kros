@@ -5,8 +5,8 @@
 
 #include <optional>
 
-#include <OgreEntity.h>
 #include <Kros/XrUi/Entity.hpp>
+#include <Kros/XrUi/Scenes/Meshes/MeshInstance.hpp>
 
 namespace Kros::Sdk::Simulator::Viewers::Openvr
 {
@@ -33,13 +33,11 @@ namespace Kros::Sdk::Simulator::Viewers::Openvr
 			std::string mComponentRenderModelName;
 			int32_t mTextureId;
 
-			Ogre::SceneNode *mOgreInner;
-			Ogre::Entity *mOgreEntity;
+			std::unique_ptr<XrUi::Scenes::MeshInstance> mMeshInstance;
 
 			OpenvrRenderModel(OpenvrTrackedEntity *trackedEntity, const std::string &renderModelName, const std::optional<std::string> &componentName);
 
-			void InitializeOgre();
-			Utils::locked_ptr<Ogre::SceneNode> GetOgreInnerSceneNode();
+			void InitializeMesh();
 
 			int32_t GetTextureId();
 			void SetTextureId(int32_t textureId);

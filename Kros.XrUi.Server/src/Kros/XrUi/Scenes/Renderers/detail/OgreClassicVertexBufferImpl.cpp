@@ -1,5 +1,6 @@
 #include "OgreClassicVertexBufferImpl.hpp"
 
+#include <boost/qvm/vec_operations.hpp>
 #include <Kros/Utils/size_of.hpp>
 #include <OgreHardwareBufferManager.h>
 
@@ -36,6 +37,7 @@ namespace
 			case Attribute::TexturePoint:
 				return Ogre::VertexElementSemantic::VES_TEXTURE_COORDINATES;
 			// TODO: Binormal and Tangent
+			case Attribute::Null:
 			case Attribute::X:
 			case Attribute::Y:
 			case Attribute::Z:
@@ -139,10 +141,15 @@ OgreClassicVertexBufferImpl::OgreClassicVertexBufferImpl(StructBuffer vertexBuff
 	// Set Bounds
 	if (hasPosition)
 	{
-		Ogre::AxisAlignedBox bounds(Ogre::AxisAlignedBox::EXTENT_NULL);
+		OgreClassicBounds bounds = OgreClassicBounds::Zero;
 
 		for (const auto& vertex : vertexBuffer)
-			bounds.merge(ToOgre(vec<double, 3>(vertex.Get(Attribute::Position))));
+		{
+			const auto position = vec<double, 3>(vertex.Get(Attribute::Position));
+
+			bounds.Box.merge(ToOgre(position));
+			bounds.Radius = max(bounds.Radius, mag(position));
+		}
 
 		Bounds = bounds;
 	}

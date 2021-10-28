@@ -30,6 +30,12 @@ namespace Kros::Utils
 	{
 		return detail::offset_of_impl<T>::offset_of(member_ptr);
 	}
+
+	template <typename T, typename U, std::size_t L>
+	inline constexpr uintptr_t offset_of(U (T::*member_ptr)[L], std::size_t index)
+	{
+		return detail::offset_of_impl<T>::offset_of(member_ptr) + sizeof(U) * index;
+	}
 }
 
 #endif

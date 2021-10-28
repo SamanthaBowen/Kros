@@ -6,6 +6,8 @@
 
 #include "Kros/XrUi/Scenes/Elements/StructBuffer.hpp"
 
+#include "OgreClassicBounds.hpp"
+
 namespace Kros::XrUi::Scenes::detail
 {
 	struct OgreClassicVertexBufferImpl
@@ -26,7 +28,7 @@ namespace Kros::XrUi::Scenes::detail
 
 		std::shared_ptr<Ogre::HardwareVertexBuffer> Buffer;
 		std::vector<Element> Elements;
-		std::optional<Ogre::AxisAlignedBox> Bounds;
+		std::optional<OgreClassicBounds> Bounds;
 
 		OgreClassicVertexBufferImpl(StructBuffer vertexBuffer);
 	};

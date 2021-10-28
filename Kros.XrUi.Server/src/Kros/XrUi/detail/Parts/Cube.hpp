@@ -16,6 +16,7 @@ namespace Kros::XrUi::detail::Parts
 			explicit Cube();
 			explicit Cube(Geometry::Size size);
 			explicit Cube(Geometry::Size size, const Scenes::Material &material);
+			explicit Cube(const Scenes::Material &material);
 			
 			explicit Cube
 			(

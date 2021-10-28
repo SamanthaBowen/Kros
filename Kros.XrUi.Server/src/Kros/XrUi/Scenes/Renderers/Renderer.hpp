@@ -48,7 +48,13 @@ namespace Kros::XrUi::Scenes
 
 			virtual SamplerHandle MakeSampler() = 0;
 			SamplerHandle MakeSampler(Sampler sampler);
+
+			template <typename T>
+			VertexBufferHandle MakeVertexBuffer(Utils::array_view<T> vertexes);
 		protected:
+			template <typename T = void>
+			std::shared_ptr<T> GetImpl(ImageHandle handle);
+
 			template <typename T = void>
 			std::shared_ptr<T> GetImpl(TopologyHandle handle);
 
@@ -60,9 +66,16 @@ namespace Kros::XrUi::Scenes
 		private:
 			static std::unique_ptr<Renderer> sInstance;
 
+			std::shared_ptr<void> GetImplVoid(ImageHandle handle);
 			std::shared_ptr<void> GetImplVoid(TopologyHandle handle);
 			std::shared_ptr<void> GetImplVoid(VertexBufferHandle handle);
 	};
+
+	template <typename T>
+	inline std::shared_ptr<T> Renderer::GetImpl(ImageHandle handle)
+	{
+		return std::static_pointer_cast<T>(GetImplVoid(std::move(handle)));
+	}
 
 	template <typename T>
 	inline std::shared_ptr<T> Renderer::GetImpl(TopologyHandle handle)
@@ -96,6 +109,15 @@ namespace Kros::XrUi::Scenes
 		*handle = std::move(sampler);
 
 		return handle;
+	}
+
+	template <typename T>
+	inline VertexBufferHandle Renderer::MakeVertexBuffer(Utils::array_view<T> vertexes)
+	{
+		StructBuffer buffer(ElementTraits<T>::GetFormat(), vertexes.size());
+
+		std::copy(vertexes.begin(), vertexes.end(), buffer.GetView<T>().begin());
+		return MakeVertexBuffer(std::move(buffer));
 	}
 }
 

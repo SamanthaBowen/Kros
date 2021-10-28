@@ -31,6 +31,7 @@ namespace Kros::XrUi::Scenes
 			void SetScale(boost::qvm::vec<Geometry::Length, 3> scale);
 			void SetScale(Geometry::Length x, Geometry::Length y, Geometry::Length z);
 			void SetMaterial(Utils::poly_any<Material> material);
+			void ResetMaterials();
 
 			const SubmeshInstance &GetSubmeshInstance(size_t index) const;
 			SubmeshInstance &GetSubmeshInstance(size_t index);
@@ -53,6 +54,7 @@ namespace Kros::XrUi::Scenes
 
 		public:
 			void SetMaterial(Utils::poly_any<Material> material);
+			void ResetMaterial();
 		private:
 			Ogre::SubEntity *mOgre;
 

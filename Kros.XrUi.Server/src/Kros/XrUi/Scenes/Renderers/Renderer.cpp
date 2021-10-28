@@ -15,6 +15,11 @@ void Renderer::SetInstance(unique_ptr<Renderer> instance)
 	sInstance = move(instance);
 }
 
+shared_ptr<void> Renderer::GetImplVoid(ImageHandle handle)
+{
+	return handle.mOgre;
+}
+
 shared_ptr<void> Renderer::GetImplVoid(TopologyHandle handle)
 {
 	return handle.mImpl;

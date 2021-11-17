@@ -1,0 +1,53 @@
+#ifndef Kros_XrUi_Scenes_Shaders_Pass_hpp
+#define Kros_XrUi_Scenes_Shaders_Pass_hpp
+
+#include "Kros/XrUi/Scenes/CompositionState.hpp"
+#include "Kros/XrUi/Scenes/PrimitiveFaces.hpp"
+#include "GraphicsProgramHandle.hpp"
+
+namespace Kros::XrUi::Scenes
+{
+	struct Pass
+	{
+		GraphicsProgramHandle GraphicsProgram;
+		PrimitiveFaces PrimitiveFaces = PrimitiveFaces::Front;
+		CompositionState CompositionState;
+
+		bool operator ==(const Pass& rhs) const;
+		bool operator !=(const Pass& rhs) const;
+
+		size_t hash_code() const;
+	};
+
+	inline bool Pass::operator ==(const Pass& rhs) const
+	{
+		return
+			(GraphicsProgram == rhs.GraphicsProgram) and
+			(PrimitiveFaces == rhs.PrimitiveFaces) and
+			(CompositionState == rhs.CompositionState);
+	}
+
+	inline bool Pass::operator !=(const Pass& rhs) const
+	{
+		return !(*this == rhs);
+	}
+
+	inline size_t Pass::hash_code() const
+	{
+		return Utils::combined_hash(GraphicsProgram, PrimitiveFaces, CompositionState);
+	}
+}
+
+namespace std
+{
+	template <>
+	struct hash<Kros::XrUi::Scenes::Pass>
+	{
+		size_t operator ()(const Kros::XrUi::Scenes::Pass &obj) const
+		{
+			return obj.hash_code();
+		}
+	};
+}
+
+#endif

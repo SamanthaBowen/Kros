@@ -1,5 +1,7 @@
 #include "OgreClassicRenderer.hpp"
 
+#include <Kros/Utils/Casts.hpp>
+
 #include <OgreRoot.h>
 #include <OgreImage.h>
 #include <OgreMesh.h>
@@ -10,6 +12,7 @@
 #include <OgreTextureManager.h>
 #include <OgreHardwareBufferManager.h>
 #include <OgreHardwarePixelBuffer.h>
+#include <OgreGpuProgramManager.h>
 
 #include "../RenderTarget.hpp"
 #include "../Images/Image.hpp"
@@ -19,8 +22,11 @@
 
 #include "detail/OgreClassicTopologyImpl.hpp"
 #include "detail/OgreClassicVertexBufferImpl.hpp"
+#include "detail/OgreClassicShaderImpl.hpp"
+#include "detail/OgreClassicGraphicsProgramImpl.hpp"
 
 using namespace std;
+using namespace Kros::Utils;
 using namespace Kros::XrUi::Scenes;
 using namespace Kros::XrUi::Scenes::detail;
 
@@ -58,6 +64,25 @@ namespace
 				[](auto obj) { Ogre::Root::getSingleton().getRenderSystem()->destroyRenderTarget(obj->getName()); }
 			);
 	}
+
+	Ogre::GpuProgramType ToOgre(ShaderStage kros)
+	{
+		switch (kros)
+		{
+			case ShaderStage::Vertex:
+				return Ogre::GpuProgramType::GPT_VERTEX_PROGRAM;
+			case ShaderStage::TesselationControl:
+				return Ogre::GpuProgramType::GPT_HULL_PROGRAM;
+			case ShaderStage::TesselationEvaluation:
+				return Ogre::GpuProgramType::GPT_DOMAIN_PROGRAM;
+			case ShaderStage::Geometry:
+				return Ogre::GpuProgramType::GPT_GEOMETRY_PROGRAM;
+			case ShaderStage::Fragment:
+				return Ogre::GpuProgramType::GPT_FRAGMENT_PROGRAM;
+			case ShaderStage::Compute:
+				return Ogre::GpuProgramType::GPT_COMPUTE_PROGRAM;
+		}
+	}
 }
 
 struct OgreClassicRenderer::Impl
@@ -65,6 +90,7 @@ struct OgreClassicRenderer::Impl
 	uint64_t TextureCount = 0;
 	uint64_t MeshCount = 0;
 	uint64_t RenderTargetCount = 0;
+	uint64_t ShaderCount = 0;
 
 	OgreClassicBounds AddSubmesh(OgreClassicRenderer* renderer, Ogre::Mesh* ogreMesh, Submesh&& submesh);
 };
@@ -118,7 +144,7 @@ ImageHandle OgreClassicRenderer::MakeImage(Image image, size_t targetMipmapCount
 	auto ogrePtr =
 		Ogre::TextureManager::getSingleton().loadImage
 		(
-			"Tex" + std::to_string(mImpl->TextureCount++),
+			"tex" + std::to_string(mImpl->TextureCount++),
 			ResourceGroupName,
 			ogreImage,
 			ToOgre(shape.Type),
@@ -158,7 +184,7 @@ DynamicImageHandle OgreClassicRenderer::MakeDynamicImage(ImageFormat format, boo
 OgreClassicBounds OgreClassicRenderer::Impl::AddSubmesh(OgreClassicRenderer* renderer, Ogre::Mesh* ogreMesh, Submesh&& submesh)
 {
 	auto ogre = ogreMesh->createSubMesh();
-	auto topologyImpl = renderer->GetImpl<OgreClassicTopologyImpl>(move(submesh.GetTopology()));
+	auto topologyImpl = renderer->GetImpl(move(submesh.GetTopology()));
 	auto vertexBuffers = submesh.GetVertexBuffers();
 
 	// TODO: MaterialHandle?
@@ -184,7 +210,7 @@ OgreClassicBounds OgreClassicRenderer::Impl::AddSubmesh(OgreClassicRenderer* ren
 		ogre->indexData->indexStart = 0;
 
 		for (auto& vertexBuffer : vertexBuffers)
-			vertexBufferImpls.push_back(renderer->GetImpl<OgreClassicVertexBufferImpl>(move(vertexBuffer)).get());
+			vertexBufferImpls.push_back(renderer->GetImpl(move(vertexBuffer)).get());
 	}
 	else if (auto topologyVertexes = dynamic_pointer_cast<OgreClassicVertexTopologyImpl>(topologyImpl))
 	{
@@ -248,7 +274,7 @@ RenderTargetHandle OgreClassicRenderer::MakeRenderTarget(RenderTarget renderTarg
 	ogrePtr->bindSurface
 	(
 		0,
-		GetImpl<Ogre::Texture>(move(renderTarget.ColorAttachment))->getBuffer()->getRenderTarget()
+		GetImageImpl<Ogre::Texture>(move(renderTarget.ColorAttachment))->getBuffer()->getRenderTarget()
 	);
 
 	//for (size_t i = 0; i < attachments.size(); ++i)
@@ -286,4 +312,49 @@ TopologyHandle OgreClassicRenderer::MakeTopology(Topology topology)
 VertexBufferHandle OgreClassicRenderer::MakeVertexBuffer(StructBuffer vertexBuffer)
 {
 	return MakeVertexBufferImpl(make_shared<OgreClassicVertexBufferImpl>(move(vertexBuffer)));
+}
+
+shared_ptr<ShaderImpl> OgreClassicRenderer::MakeShaderImpl(GlslShader shader)
+{
+	auto ogre =
+		Ogre::GpuProgramManager::getSingleton().createProgram
+		(
+			"shd" + std::to_string(mImpl->ShaderCount++), ResourceGroupName,
+			"glsl", ToOgre(shader.Stage)
+		);
+
+	ogre->setSource(shader.Code);
+	ogre->load();
+
+	if (ogre->hasCompileError())
+		throw logic_error("Shader compile error.");
+
+	return make_shared<OgreClassicShaderImpl>(move(ogre));
+}
+
+shared_ptr<GraphicsProgramImpl> OgreClassicRenderer::MakeGraphicsProgramImpl(GraphicsProgram graphicsProgram)
+{
+	return make_shared<OgreClassicGraphicsProgramImpl>(this, move(graphicsProgram));
+}
+
+shared_ptr<OgreClassicTopologyImpl> OgreClassicRenderer::GetImpl(TopologyHandle handle)
+{
+	// TODO: TopologyImpl base class and checked_dynamic_pointer_cast
+	return static_pointer_cast<OgreClassicTopologyImpl>(Renderer::GetImpl(move(handle)));
+}
+
+shared_ptr<OgreClassicVertexBufferImpl> OgreClassicRenderer::GetImpl(VertexBufferHandle handle)
+{
+	// TODO: VertexBufferImpl base class and checked_dynamic_pointer_cast
+	return static_pointer_cast<OgreClassicVertexBufferImpl>(Renderer::GetImpl(move(handle)));
+}
+
+shared_ptr<OgreClassicShaderImpl> OgreClassicRenderer::GetImpl(ShaderHandle handle)
+{
+	return nullable_checked_dynamic_pointer_cast<OgreClassicShaderImpl>(Renderer::GetImpl(move(handle)));
+}
+
+shared_ptr<OgreClassicGraphicsProgramImpl> OgreClassicRenderer::GetImpl(GraphicsProgramHandle handle)
+{
+	return checked_dynamic_pointer_cast<OgreClassicGraphicsProgramImpl>(Renderer::GetImpl(move(handle)));
 }

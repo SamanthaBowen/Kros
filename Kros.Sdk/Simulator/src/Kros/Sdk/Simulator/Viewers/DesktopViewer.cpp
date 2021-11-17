@@ -101,7 +101,7 @@ DesktopViewer::DesktopViewer
 	mInputManager(inputManager),
 	mXrCursor(AddChildUnowned(make_unique<Cursor>())),
 	mXrCursorSecondaryGrab(make_unique<Cursor>()),
-	mXrDummy(make_unique<Reference::HumanDummy>()),
+	//mXrDummy(make_unique<Reference::HumanDummy>()),
 	mXrGesturePointing
 	(
 		make_shared<Gestures::AbsolutePointing>(this, GetSpace())
@@ -441,33 +441,36 @@ bool DesktopViewer::keyPressed(Component<void> key)
 	{
 		if (ctrlModifier)
 		{
-			if (mXrDummy->GetParent())
-				GetRoot()->RemoveChild(mXrDummy);
-			else
+			if (mXrDummy)
 			{
-				GetRoot()->AddChildUnowned(mXrDummy);
-				mXrDummy->SetPose
-				(
-					vec<double, 3>
+				if (mXrDummy->GetParent())
+					GetRoot()->RemoveChild(mXrDummy);
+				else
+				{
+					GetRoot()->AddChildUnowned(mXrDummy);
+					mXrDummy->SetPose
 					(
-						XYZ
+						vec<double, 3>
 						(
-							GetSelfToWorldTransformationMatrix() *
-							vec<double, 4>
-							{
-								0,
-								-(
-									Human::Height::cMean -
-									Human::Head::Length::cRoughAvg -
-									2*cm
-								)/2 / si::meters,
-								Human::Head::Length::cRoughAvg / si::meters,
-								1
-							}
-						)
-					) * si::meters,
-					GetAbsoluteOrientation()
-				);
+							XYZ
+							(
+								GetSelfToWorldTransformationMatrix() *
+								vec<double, 4>
+								{
+									0,
+									-(
+										Human::Height::cMean -
+										Human::Head::Length::cRoughAvg -
+										2*cm
+									)/2 / si::meters,
+									Human::Head::Length::cRoughAvg / si::meters,
+									1
+								}
+							)
+						) * si::meters,
+						GetAbsoluteOrientation()
+					);
+				}
 			}
 		}
 	}

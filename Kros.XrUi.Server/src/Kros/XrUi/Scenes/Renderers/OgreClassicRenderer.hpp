@@ -7,9 +7,19 @@ namespace Kros::XrUi::Scenes
 {
 	class TriangleList;
 
+	namespace detail
+	{
+		class OgreClassicTopologyImpl;
+		class OgreClassicVertexBufferImpl;
+		struct OgreClassicShaderImpl;
+		struct OgreClassicGraphicsProgramImpl;
+	}
+
 	class OgreClassicRenderer :
 		public Renderer
 	{
+		friend detail::OgreClassicGraphicsProgramImpl;
+
 		public:
 			OgreClassicRenderer();
 			~OgreClassicRenderer();
@@ -31,6 +41,14 @@ namespace Kros::XrUi::Scenes
 			struct Impl;
 
 			std::unique_ptr<Impl> mImpl;
+
+			std::shared_ptr<detail::OgreClassicTopologyImpl> GetImpl(TopologyHandle handle);
+			std::shared_ptr<detail::OgreClassicVertexBufferImpl> GetImpl(VertexBufferHandle handle);
+			std::shared_ptr<detail::OgreClassicShaderImpl> GetImpl(ShaderHandle handle);
+			std::shared_ptr<detail::OgreClassicGraphicsProgramImpl> GetImpl(GraphicsProgramHandle handle);
+
+			virtual std::shared_ptr<ShaderImpl> MakeShaderImpl(GlslShader shader) override final;
+			virtual std::shared_ptr<GraphicsProgramImpl> MakeGraphicsProgramImpl(GraphicsProgram graphicsProgram) override final;
 	};
 }
 

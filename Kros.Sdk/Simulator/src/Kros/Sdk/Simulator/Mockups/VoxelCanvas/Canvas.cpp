@@ -1,6 +1,7 @@
 #include "Canvas.hpp"
 
 #include <cmath>
+#include <OgreSceneNode.h>
 
 #include <Kros/XrUi/Reference/Metric.hpp>
 

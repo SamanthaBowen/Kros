@@ -11,6 +11,10 @@
 #include "../Meshes/VertexBufferHandle.hpp"
 #include "../Meshes/Topologies/Topology.hpp"
 #include "../Meshes/Topologies/TopologyHandle.hpp"
+#include "../Shaders/GlslShader.hpp"
+#include "../Shaders/ShaderHandle.hpp"
+#include "../Shaders/GraphicsProgram.hpp"
+#include "../Shaders/GraphicsProgramHandle.hpp"
 
 namespace Kros::XrUi::Scenes
 {
@@ -51,40 +55,32 @@ namespace Kros::XrUi::Scenes
 
 			template <typename T>
 			VertexBufferHandle MakeVertexBuffer(Utils::array_view<T> vertexes);
+
+			ShaderHandle MakeShader(GlslShader shader);
+			GraphicsProgramHandle MakeGraphicsProgram(GraphicsProgram graphicsProgram);
 		protected:
 			template <typename T = void>
-			std::shared_ptr<T> GetImpl(ImageHandle handle);
+			std::shared_ptr<T> GetImageImpl(ImageHandle handle);
 
-			template <typename T = void>
-			std::shared_ptr<T> GetImpl(TopologyHandle handle);
+			std::shared_ptr<void> GetImpl(TopologyHandle handle);
+			std::shared_ptr<void> GetImpl(VertexBufferHandle handle);
 
-			template <typename T = void>
-			std::shared_ptr<T> GetImpl(VertexBufferHandle handle);
+			std::shared_ptr<ShaderImpl> GetImpl(ShaderHandle handle);
+			std::shared_ptr<GraphicsProgramImpl> GetImpl(GraphicsProgramHandle handle);
 
 			TopologyHandle MakeTopologyImpl(std::shared_ptr<void> impl);
 			VertexBufferHandle MakeVertexBufferImpl(std::shared_ptr<void> impl);
+
+			virtual std::shared_ptr<ShaderImpl> MakeShaderImpl(GlslShader shader) = 0;
+			virtual std::shared_ptr<GraphicsProgramImpl> MakeGraphicsProgramImpl(GraphicsProgram graphicsProgram) = 0;
 		private:
 			static std::unique_ptr<Renderer> sInstance;
 
 			std::shared_ptr<void> GetImplVoid(ImageHandle handle);
-			std::shared_ptr<void> GetImplVoid(TopologyHandle handle);
-			std::shared_ptr<void> GetImplVoid(VertexBufferHandle handle);
 	};
 
 	template <typename T>
-	inline std::shared_ptr<T> Renderer::GetImpl(ImageHandle handle)
-	{
-		return std::static_pointer_cast<T>(GetImplVoid(std::move(handle)));
-	}
-
-	template <typename T>
-	inline std::shared_ptr<T> Renderer::GetImpl(TopologyHandle handle)
-	{
-		return std::static_pointer_cast<T>(GetImplVoid(std::move(handle)));
-	}
-
-	template <typename T>
-	inline std::shared_ptr<T> Renderer::GetImpl(VertexBufferHandle handle)
+	inline std::shared_ptr<T> Renderer::GetImageImpl(ImageHandle handle)
 	{
 		return std::static_pointer_cast<T>(GetImplVoid(std::move(handle)));
 	}

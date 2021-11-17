@@ -55,6 +55,7 @@ namespace Kros::XrUi::Scenes
 			bool operator !=(const ElementFormat& rhs) const;
 
 			size_t GetSizeInBits() const;
+			size_t GetMinimumSizeInBytes() const;
 			std::optional<size_t> TryGetSizeInBytes() const;
 		private:
 			std::variant<ScalarFormat, StructFormat> mValue;
@@ -138,6 +139,11 @@ namespace Kros::XrUi::Scenes
 				},
 				mValue
 			);
+	}
+
+	inline size_t ElementFormat::GetMinimumSizeInBytes() const
+	{
+		return Utils::Math::divide_round_away_from_zero(GetSizeInBits(), 8);
 	}
 
 	inline std::optional<size_t> ElementFormat::TryGetSizeInBytes() const

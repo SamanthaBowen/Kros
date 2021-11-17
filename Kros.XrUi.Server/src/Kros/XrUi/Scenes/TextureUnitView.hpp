@@ -2,6 +2,7 @@
 #define Kros_XrUi_Scenes_TextureUnitView_hpp
 
 #include <vector>
+#include <Kros/Utils/Hash/hash.hpp>
 
 #include "TextureUnitViewState.hpp"
 

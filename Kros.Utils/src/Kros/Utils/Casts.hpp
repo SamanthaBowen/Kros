@@ -141,7 +141,7 @@ namespace Kros::Utils
 	template <typename T, typename U>
 	inline std::shared_ptr<T> checked_dynamic_pointer_cast(std::shared_ptr<U> ptr)
 	{
-		if (auto result = std::dynamic_pointer_cast<T>(ptr))
+		if (auto result = std::dynamic_pointer_cast<T>(std::move(ptr)))
 			return result;
 		else
 			throw std::bad_cast();
@@ -156,6 +156,15 @@ namespace Kros::Utils
 	inline std::unique_ptr<T> checked_dynamic_pointer_cast(std::unique_ptr<U> &&ptr)
 	{
 		return std::unique_ptr<T>(checked_dynamic_cast<T*>(ptr.release()));
+	}
+
+	template <typename T, typename U>
+	inline std::shared_ptr<T> nullable_checked_dynamic_pointer_cast(std::shared_ptr<U> ptr)
+	{
+		if (ptr)
+			return checked_dynamic_pointer_cast<T>(std::move(ptr));
+		else
+			return nullptr;
 	}
 
 	/*!

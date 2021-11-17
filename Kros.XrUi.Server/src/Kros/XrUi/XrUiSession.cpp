@@ -511,7 +511,10 @@ void XrUiSession::notifyRenderSingleObject
 	const auto fragProgHl = dynamic_pointer_cast<Ogre::UnifiedHighLevelGpuProgram>(pass->getFragmentProgram());
 
 	if (!vertProgHl or !fragProgHl)
-		throw logic_error("Internal Kros Error: Cast Woops!");
+	{
+		// HACK: Not supported, so just skip clipping.
+		return;
+	}
 
 	bool isClipPlanesMaxCountFresh = true;
 

@@ -31,7 +31,9 @@ namespace Kros::XrUi::Scenes
 			virtual Material *clone() && override final;
 			
 			virtual size_t hash_code() const override final;
-			
+
+			virtual ForwardShadingMaterial GetForwardShadingMaterial() const override final;
+
 			constexpr Aux::Graphics::Colors::Colora GetColor() const;
 		private:
 			Aux::Graphics::Colors::Colora mColor;

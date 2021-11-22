@@ -45,6 +45,7 @@ namespace Kros::XrUi::Scenes
 	{
 		static const ColorBlendState Replace;
 		static const ColorBlendState AlphaBlending;
+		static const ColorBlendState AddWithPremultipliedAlpha;
 
 		ColorBlendFactor SourceFactor;
 		ColorBlendFactor DestinationFactor;
@@ -58,6 +59,7 @@ namespace Kros::XrUi::Scenes
 	{
 		static const AlphaBlendState Replace;
 		static const AlphaBlendState AlphaBlending;
+		static const AlphaBlendState Add;
 
 		AlphaBlendFactor SourceFactor;
 		AlphaBlendFactor DestinationFactor;
@@ -71,6 +73,7 @@ namespace Kros::XrUi::Scenes
 	{
 		static const BlendState Replace;
 		static const BlendState AlphaBlending;
+		static const BlendState Add;
 
 		ColorBlendState Color;
 		AlphaBlendState Alpha;
@@ -95,8 +98,21 @@ namespace Kros::XrUi::Scenes
 		AlphaBlendFactor::One, AlphaBlendFactor::OneMinusSource, BlendOperation::Add
 	};
 
+	inline constexpr const ColorBlendState ColorBlendState::AddWithPremultipliedAlpha
+	{
+		ColorBlendFactor::One, ColorBlendFactor::One, BlendOperation::Add
+	};
+
+	inline constexpr const AlphaBlendState AlphaBlendState::Add
+	{
+		AlphaBlendFactor::One, AlphaBlendFactor::One, BlendOperation::Add
+	};
+
 	inline constexpr const BlendState BlendState::Replace { ColorBlendState::Replace, AlphaBlendState::Replace };
 	inline constexpr const BlendState BlendState::AlphaBlending { ColorBlendState::AlphaBlending, AlphaBlendState::AlphaBlending };
+
+	// TODO: This blending might be wrong.
+	inline constexpr const BlendState BlendState::Add { ColorBlendState::AddWithPremultipliedAlpha, AlphaBlendState::Add };
 
 	inline constexpr bool GetAreFactorsEquivalent(ColorBlendFactor color, AlphaBlendFactor alpha)
 	{

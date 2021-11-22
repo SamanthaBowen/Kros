@@ -26,11 +26,11 @@ namespace Kros::XrUi::Scenes
 			constexpr bool operator !=(const UnlitTextureMaterial &rhs) const;
 			
 			virtual bool equals(const Material &rhs) const override final;
-			
 			virtual Material *clone() const& override final;
 			virtual Material *clone() && override final;
-			
 			virtual size_t hash_code() const override final;
+
+			virtual ForwardShadingMaterial GetForwardShadingMaterial() const override final;
 			
 			std::shared_ptr<TextureUnitView> GetTextureUnitView() const;
 			CompositionState GetCompositionState() const;

@@ -10,14 +10,30 @@ namespace Kros::XrUi::Scenes
 	struct Pass
 	{
 		GraphicsProgramHandle GraphicsProgram;
-		PrimitiveFaces PrimitiveFaces = PrimitiveFaces::Front;
+		PrimitiveFaces PrimitiveFaces;
 		CompositionState CompositionState;
+
+		Pass();
+		Pass(GraphicsProgramHandle graphicsProgram, enum PrimitiveFaces primitiveFaces, struct CompositionState compositionState);
+		Pass(GraphicsProgramHandle graphicsProgram, struct CompositionState compositionState);
 
 		bool operator ==(const Pass& rhs) const;
 		bool operator !=(const Pass& rhs) const;
 
 		size_t hash_code() const;
 	};
+
+	inline Pass::Pass(GraphicsProgramHandle graphicsProgram, enum PrimitiveFaces primitiveFaces, struct CompositionState compositionState) :
+		GraphicsProgram(std::move(graphicsProgram)),
+		PrimitiveFaces(primitiveFaces),
+		CompositionState(compositionState)
+	{
+	}
+
+	inline Pass::Pass(GraphicsProgramHandle graphicsProgram, struct CompositionState compositionState) :
+		Pass(std::move(graphicsProgram), PrimitiveFaces::Front, compositionState)
+	{
+	}
 
 	inline bool Pass::operator ==(const Pass& rhs) const
 	{

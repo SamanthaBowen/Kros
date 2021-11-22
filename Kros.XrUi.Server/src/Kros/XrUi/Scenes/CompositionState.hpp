@@ -24,11 +24,13 @@ namespace Kros::XrUi::Scenes
 		public:
 			static const CompositionState Opaque;
 			static const CompositionState Transparent;
+			static const CompositionState Add;
 
 			DepthState Depth;
 			BlendState Blend;
 			TransparancySorting TransparancySorting;
 
+			CompositionState() = default;
 			constexpr CompositionState(DepthState depth, BlendState blend, enum TransparancySorting transparancySorting);
 
 			constexpr bool operator ==(CompositionState rhs) const;

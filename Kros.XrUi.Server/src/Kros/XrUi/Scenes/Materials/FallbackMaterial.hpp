@@ -20,11 +20,11 @@ namespace Kros::XrUi::Scenes
 			constexpr bool operator !=(const FallbackMaterial &rhs) const;
 			
 			virtual bool equals(const Material &rhs) const override final;
-			
 			virtual Material *clone() const& override final;
 			virtual Material *clone() && override final;
-			
 			virtual size_t hash_code() const override final;
+
+			virtual ForwardShadingMaterial GetForwardShadingMaterial() const override final;
 		private:
 			virtual std::shared_ptr<Ogre::Material> GetOgreMaterial() const override;
 	};

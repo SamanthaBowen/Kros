@@ -35,6 +35,8 @@ namespace Kros::XrUi::Scenes
 			virtual Material* clone() && override final;
 			
 			virtual size_t hash_code() const override final;
+
+			virtual ForwardShadingMaterial GetForwardShadingMaterial() const override final;
 		private:
 			std::vector<PassEntry> mPasses;
 			std::unordered_map<Subparameter, ShaderArg> mArguments;

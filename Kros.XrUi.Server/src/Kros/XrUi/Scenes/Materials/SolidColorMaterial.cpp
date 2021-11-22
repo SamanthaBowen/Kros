@@ -7,6 +7,10 @@
 #include <OgreTechnique.h>
 #include <OgrePass.h>
 
+#include "Kros/XrUi/Scenes/Renderers/Renderer.hpp"
+#include "Kros/XrUi/Scenes/Shaders/GlslShader.hpp"
+#include "Kros/XrUi/Scenes/Shaders/GraphicsProgram.hpp"
+
 using namespace std;
 using namespace Kros::Aux::Graphics::Colors;
 using namespace Kros::XrUi::Scenes;
@@ -48,10 +52,75 @@ namespace
 		gMaterials.emplace(solidColorMaterial, mat);
 		return mat;
 	}
+
+	GraphicsProgramHandle GenerateGraphicsProgram()
+	{
+		GlslShader vertexShader(ShaderStage::Vertex);
+		vertexShader.Code =
+			"#version 150" "\n"
+			""
+			"uniform mat4 wvp;"
+			""
+			"in vec4 vertex;"
+			""
+			"void main()"
+			"{"
+			"	gl_Position = wvp * vertex;"
+			"}";
+		ShaderHandle vertexShaderHandle = Renderer::GetInstance()->MakeShader(move(vertexShader));
+
+		GlslShader fragmentShader(ShaderStage::Fragment);
+		fragmentShader.Code =
+			"#version 150" "\n"
+			""
+			"uniform vec4 surfaceEmissive;"
+			""
+			"out vec4 color;"
+			""
+			"void main()"
+			"{"
+			"	color = surfaceEmissive;"
+			"}";
+		ShaderHandle fragmentShaderHandle = Renderer::GetInstance()->MakeShader(move(fragmentShader));
+
+		GraphicsProgram graphicsProgram;
+		graphicsProgram.AttachShader(move(vertexShaderHandle));
+		graphicsProgram.AttachShader(move(fragmentShaderHandle));
+		graphicsProgram.SetSubparameter(Parameter::Wvp, "wvp");
+		graphicsProgram.SetSubparameter(Parameter::Surface / Attribute::Emissive, "surfaceEmissive");
+
+		return Renderer::GetInstance()->MakeGraphicsProgram(move(graphicsProgram));
+	}
+
+	GraphicsProgramHandle GetGraphicsProgram()
+	{
+		static GraphicsProgramHandle sGraphicsProgram = GenerateGraphicsProgram();
+
+		return sGraphicsProgram;
+	}
+}
+
+ForwardShadingMaterial SolidColorMaterial::GetForwardShadingMaterial() const
+{
+	return
+		ForwardShadingMaterial
+		(
+			{
+				ForwardShadingMaterial::PassEntry
+				{
+					Pass { GetGraphicsProgram(), PrimitiveFaces::Both, CompositionState::Opaque }
+				}
+			},
+			{
+				{ Parameter::Surface / Attribute::Emissive, GetColor() }
+			}
+		);
 }
 
 shared_ptr<Ogre::Material> SolidColorMaterial::GetOgreMaterial() const
 {
+	return GetForwardShadingMaterial().GetOgreMaterial();
+
 	if (gMaterials.count(*this))
 		return gMaterials.at(*this);
 	else

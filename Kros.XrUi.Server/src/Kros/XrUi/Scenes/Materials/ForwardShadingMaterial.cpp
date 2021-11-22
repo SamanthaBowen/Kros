@@ -7,8 +7,10 @@
 #include <OgrePass.h>
 
 #include "Kros/XrUi/Scenes/Renderers/detail/OgreClassicGraphicsProgramImpl.hpp"
+#include "Kros/XrUi/Scenes/Renderers/detail/OgreClassicInterop.hpp"
 
 using namespace std;
+using namespace boost::qvm;
 using namespace Kros::Utils;
 using namespace Kros::Aux::Graphics::Colors;
 using namespace Kros::XrUi::Scenes;
@@ -20,13 +22,18 @@ ForwardShadingMaterial::ForwardShadingMaterial(vector<PassEntry> passes, unorder
 {
 }
 
+ForwardShadingMaterial ForwardShadingMaterial::GetForwardShadingMaterial() const
+{
+	return *this;
+}
+
 namespace
 {
 	const auto ResourceGroupName = "Kros XR UI - Ogre Classic Renderer Managed";
 
 	unordered_map<ForwardShadingMaterial, shared_ptr<Ogre::Material>> gMaterials;
 
-	Ogre::GpuProgramType ToOgre(ShaderStage kros)
+	Ogre::GpuProgramType ToOgreGpuProgramType(ShaderStage kros)
 	{
 		switch (kros)
 		{
@@ -47,7 +54,7 @@ namespace
 
 	void SetGpuProgram(Ogre::Pass* pass, ShaderStage stage, shared_ptr<Ogre::GpuProgram> program)
 	{
-		pass->setGpuProgram(ToOgre(stage), move(program), false);
+		pass->setGpuProgram(ToOgreGpuProgramType(stage), move(program), false);
 	}
 
 	void SetGpuProgramParams(Ogre::Pass* pass, ShaderStage stage, shared_ptr<Ogre::GpuProgramParameters> params)
@@ -86,10 +93,22 @@ namespace
 		}
 	};
 
-	std::optional<OgreAutoConstant> ToOgre(Subparameter subparam, const unordered_map<Attribute, size_t>& textureUnitsViews)
+	std::optional<OgreAutoConstant> ToOgreAutoConstant(Subparameter subparam, const unordered_map<Attribute, size_t>& textureUnitsViews)
 	{
-		if (subparam == Parameter::Wvp)
+		if (subparam == Parameter::World)
+			return Ogre::GpuProgramParameters::AutoConstantType::ACT_WORLD_MATRIX;
+		else if (subparam == Parameter::View)
+			return Ogre::GpuProgramParameters::AutoConstantType::ACT_VIEW_MATRIX;
+		else if (subparam == Parameter::Projection)
+			return Ogre::GpuProgramParameters::AutoConstantType::ACT_PROJECTION_MATRIX;
+		else if (subparam == Parameter::Wvp)
 			return Ogre::GpuProgramParameters::AutoConstantType::ACT_WORLDVIEWPROJ_MATRIX;
+		else if (subparam == Parameter::Wv)
+			return Ogre::GpuProgramParameters::AutoConstantType::ACT_WORLDVIEW_MATRIX;
+		else if (subparam == Parameter::InverseTransposeWv)
+			return Ogre::GpuProgramParameters::AutoConstantType::ACT_INVERSE_TRANSPOSE_WORLDVIEW_MATRIX;
+		else if (subparam == Parameter::NormalMatrix)
+			return Ogre::GpuProgramParameters::AutoConstantType::ACT_NORMAL_MATRIX;
 		else if (subparam == Parameter::Surface / Attribute::Ambient)
 			return Ogre::GpuProgramParameters::AutoConstantType::ACT_SURFACE_AMBIENT_COLOUR;
 		else if (subparam == Parameter::Surface / Attribute::Diffuse)
@@ -110,29 +129,49 @@ namespace
 			return Ogre::GpuProgramParameters::AutoConstantType::ACT_LIGHT_ATTENUATION;
 		else if (subparam == Parameter::Light / Attribute::Position)
 			return Ogre::GpuProgramParameters::AutoConstantType::ACT_LIGHT_POSITION;
+		else if (subparam == Parameter::Light / Attribute::PositionInViewSpace)
+			return Ogre::GpuProgramParameters::AutoConstantType::ACT_LIGHT_POSITION_VIEW_SPACE;
 		else if (subparam == Parameter::Light / Attribute::Direction)
 			return Ogre::GpuProgramParameters::AutoConstantType::ACT_LIGHT_DIRECTION;
 		else if (subparam == Parameter::ViewportSize / Attribute::X)
 			return Ogre::GpuProgramParameters::AutoConstantType::ACT_VIEWPORT_WIDTH;
 		else if (subparam == Parameter::ViewportSize / Attribute::Y)
 			return Ogre::GpuProgramParameters::AutoConstantType::ACT_VIEWPORT_HEIGHT;
-		else if (subparam.GetRoot() == Parameter::TextureTransforms)
+		else if (subparam.GetRoot() == Parameter::TextureUnitViews)
 		{
 			const auto& relative = subparam.GetRelative();
 
-			if (relative.size() > 0)
+			if ((relative.size() == 2) and (relative[1] == Attribute::Transform))
 				return OgreAutoConstant { Ogre::GpuProgramParameters::AutoConstantType::ACT_TEXTURE_MATRIX, textureUnitsViews.at(relative[0]) };
 			else
-				throw logic_error("Invalid texture unit subparameter.");
+				throw logic_error("Invalid texture unit view subparameter.");
 		}
 		else
 			return nullopt;
 	}
 
+	void SetParam(Ogre::GpuProgramParameters* params, const string& name, ShaderArg arg)
+	{
+		if (auto a = get_if<float>(&arg))
+			params->setNamedConstant(name, *a);
+		else if (auto a = get_if<vec<float, 2>>(&arg))
+			params->setNamedConstant(name, ToOgre(*a));
+		else if (auto a = get_if<vec<float, 3>>(&arg))
+			params->setNamedConstant(name, ToOgre(*a));
+		else if (auto a = get_if<vec<float, 4>>(&arg))
+			params->setNamedConstant(name, ToOgre(*a));
+		else if (auto a = get_if<Colora>(&arg))
+			params->setNamedConstant(name, Ogre::Vector4(a->Red, a->Green, a->Blue, a->Alpha));
+		else
+			throw logic_error("Internal Kros Error: Shader argument type not yet supported.");
+	}
+
 	void SetupStage
 	(
 		Ogre::Pass* pass, const OgreClassicGraphicsProgramImpl& programImpl,
-		const unordered_map<Attribute, size_t>& textureUnitsViews, ShaderStage stage
+		const unordered_map<Subparameter, ShaderArg>& args,
+		const unordered_map<Attribute, size_t>& textureUnitsViews,
+		ShaderStage stage
 	)
 	{
 		if (auto shader = programImpl.GetProgram(stage))
@@ -146,7 +185,22 @@ namespace
 			{
 				if (ogreParams->_findNamedConstantDefinition(subparamParam.second))
 				{
-					if (const auto ogreAutoConst = ToOgre(subparamParam.first, textureUnitsViews))
+					const auto& subparam = subparamParam.first;
+
+					if (subparam.GetRoot() == Parameter::TextureUnitViews)
+					{
+						const auto& relative = subparam.GetRelative();
+
+						if ((relative.size() == 2) and (relative[1] == Attribute::TextureUnit))
+						{
+							ogreParams->setNamedConstant(subparamParam.second, int(textureUnitsViews.at(relative[0])));
+							continue;
+						}
+					}
+
+					if (args.count(subparam))
+						SetParam(ogreParams.get(), subparamParam.second, args.at(subparam));
+					else if (const auto ogreAutoConst = ToOgreAutoConstant(subparam, textureUnitsViews))
 						ogreParams->setNamedAutoConstant(subparamParam.second, ogreAutoConst->Type, ogreAutoConst->Index);
 				}
 			}
@@ -190,7 +244,7 @@ shared_ptr<Ogre::Material> ForwardShadingMaterial::GenerateOgreMaterial() const
 {
 	string materialName = "mat_ForwardShading_";
 	materialName += to_string(gMaterials.size());
-	
+
 	auto mat = Ogre::MaterialManager::getSingleton().create(move(materialName), ResourceGroupName);
 	auto technique0 = mat->getTechnique(0);
 	technique0->removeAllPasses();
@@ -211,7 +265,7 @@ shared_ptr<Ogre::Material> ForwardShadingMaterial::GenerateOgreMaterial() const
 
 		for (const auto& argBySubparam : mArguments)
 		{
-			if (argBySubparam.first.GetRoot() == Parameter::TextureUnits)
+			if (argBySubparam.first.GetRoot() == Parameter::TextureUnitViews)
 			{
 				const auto& relative = argBySubparam.first.GetRelative();
 
@@ -228,6 +282,8 @@ shared_ptr<Ogre::Material> ForwardShadingMaterial::GenerateOgreMaterial() const
 			pass->setEmissive(ToOgreColour(mArguments.at(Parameter::Surface / Attribute::Emissive)));
 		if (mArguments.count(Parameter::Surface / Attribute::Ambient))
 			pass->setAmbient(ToOgreColour(mArguments.at(Parameter::Surface / Attribute::Ambient)));
+		if (mArguments.count(Parameter::Surface / Attribute::Diffuse))
+			pass->setDiffuse(ToOgreColour(mArguments.at(Parameter::Surface / Attribute::Diffuse)));
 		if (mArguments.count(Parameter::Surface / Attribute::SpecularColor))
 			pass->setSpecular(ToOgreColour(mArguments.at(Parameter::Surface / Attribute::SpecularColor)));
 		if (mArguments.count(Parameter::Surface / Attribute::SpecularShininess))
@@ -235,11 +291,11 @@ shared_ptr<Ogre::Material> ForwardShadingMaterial::GenerateOgreMaterial() const
 
 		if (const auto& graphicsProgram = dynamic_pointer_cast<OgreClassicGraphicsProgramImpl>(passEntry.Pass.GraphicsProgram.GetImpl()))
 		{
-			SetupStage(pass, *graphicsProgram, textureUnitViews, ShaderStage::Vertex);
-			SetupStage(pass, *graphicsProgram, textureUnitViews, ShaderStage::TesselationControl);
-			SetupStage(pass, *graphicsProgram, textureUnitViews, ShaderStage::TesselationEvaluation);
-			SetupStage(pass, *graphicsProgram, textureUnitViews, ShaderStage::Geometry);
-			SetupStage(pass, *graphicsProgram, textureUnitViews, ShaderStage::Fragment);
+			SetupStage(pass, *graphicsProgram, mArguments, textureUnitViews, ShaderStage::Vertex);
+			SetupStage(pass, *graphicsProgram, mArguments, textureUnitViews, ShaderStage::TesselationControl);
+			SetupStage(pass, *graphicsProgram, mArguments, textureUnitViews, ShaderStage::TesselationEvaluation);
+			SetupStage(pass, *graphicsProgram, mArguments, textureUnitViews, ShaderStage::Geometry);
+			SetupStage(pass, *graphicsProgram, mArguments, textureUnitViews, ShaderStage::Fragment);
 		}
 		else
 			throw logic_error("Internal Kros Error: Non-OGRE implementations not yet supported.");

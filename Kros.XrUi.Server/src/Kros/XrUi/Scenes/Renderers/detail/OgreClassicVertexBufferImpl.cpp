@@ -38,6 +38,7 @@ namespace
 				return Ogre::VertexElementSemantic::VES_TEXTURE_COORDINATES;
 			// TODO: Binormal and Tangent
 			case Attribute::Null:
+			case Attribute::Direction:
 			case Attribute::X:
 			case Attribute::Y:
 			case Attribute::Z:
@@ -49,9 +50,12 @@ namespace
 			case Attribute::Alpha:
 			case Attribute::Depth:
 			case Attribute::Stencil:
+			case Attribute::RangeAndAttenuation:
 			case Attribute::Ambient:
 			case Attribute::SpecularShininess:
 			case Attribute::Emissive:
+			case Attribute::TextureUnit:
+			case Attribute::Transform:
 			case Attribute::VertexIndex:
 				throw logic_error("Vertex attribute either not supported or not allowed.");
 		}

@@ -18,6 +18,8 @@ namespace Kros::XrUi
 
 namespace Kros::XrUi::Scenes
 {
+	class ForwardShadingMaterial;
+
 	//! \brief Base class of all materials used for rendering.
 	class Material :
 		public Utils::equatable<Material>,
@@ -27,6 +29,8 @@ namespace Kros::XrUi::Scenes
 		
 		public:
 			virtual ~Material() = default;
+
+			virtual ForwardShadingMaterial GetForwardShadingMaterial() const = 0;
 		protected:
 			constexpr Material() = default;
 		// TODO: Make GetOgreMaterial private?
@@ -47,5 +51,7 @@ namespace std
 		}
 	};
 }
+
+#include "ForwardShadingMaterial.hpp"
 
 #endif

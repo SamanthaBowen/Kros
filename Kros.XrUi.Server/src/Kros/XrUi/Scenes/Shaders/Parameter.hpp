@@ -18,15 +18,22 @@ namespace Kros::XrUi::Scenes
 		InFragment			= 0x05,
 		OutFragment			= 0x06,
 		// Spatial
-		Wvp					= 0x07,
+		World				= 0x07,
+		View				= 0x08,
+		Projection			= 0x09,
 		// Lighting
-		Surface				= 0x08,
-		Light				= 0x09,
+		Surface				= 0x0A,
+		Light				= 0x0B,
 		// Texturing
-		TextureUnits		= 0x0A,
-		TextureTransforms	= 0x0B,
+		TextureUnitViews	= 0x0C,
 		// Rendering
-		ViewportSize		= 0x0C,
+		ViewportSize		= 0x0D,
+
+		// Compatability
+		Wvp					= 0x20,
+		Wv					= 0x21,
+		InverseTransposeWv	= 0x22, // inverse transpose of Wv
+		NormalMatrix		= 0x23, // inverse transpose of Wv[0:3][0:3]
 	};
 
 	struct CustomParameterDefinition
@@ -51,15 +58,21 @@ namespace Kros::XrUi::Scenes
 			static const Parameter InFragment;
 			static const Parameter OutFragment;
 			// Spatial
-			static const Parameter Wvp;
+			static const Parameter World;
+			static const Parameter View;
+			static const Parameter Projection;
 			// Lighting
 			static const Parameter Surface;
 			static const Parameter Light;
 			// Texturing
-			static const Parameter TextureUnits;
-			static const Parameter TextureTransforms;
+			static const Parameter TextureUnitViews;
 			// Rendering
 			static const Parameter ViewportSize;
+			// Compatability
+			static const Parameter Wvp;
+			static const Parameter Wv;
+			static const Parameter InverseTransposeWv;
+			static const Parameter NormalMatrix;
 
 			constexpr Parameter(BuiltinParameter value);
 			constexpr Parameter(const CustomParameterDefinition* value);
@@ -85,12 +98,17 @@ namespace Kros::XrUi::Scenes
 	inline constexpr const Parameter Parameter::OutVertex			= BuiltinParameter::OutVertex;
 	inline constexpr const Parameter Parameter::InFragment			= BuiltinParameter::InFragment;
 	inline constexpr const Parameter Parameter::OutFragment			= BuiltinParameter::OutFragment;
-	inline constexpr const Parameter Parameter::Wvp					= BuiltinParameter::Wvp;
+	inline constexpr const Parameter Parameter::World				= BuiltinParameter::World;
+	inline constexpr const Parameter Parameter::View				= BuiltinParameter::View;
+	inline constexpr const Parameter Parameter::Projection			= BuiltinParameter::Projection;
 	inline constexpr const Parameter Parameter::Surface				= BuiltinParameter::Surface;
 	inline constexpr const Parameter Parameter::Light				= BuiltinParameter::Light;
-	inline constexpr const Parameter Parameter::TextureUnits		= BuiltinParameter::TextureUnits;
-	inline constexpr const Parameter Parameter::TextureTransforms	= BuiltinParameter::TextureTransforms;
+	inline constexpr const Parameter Parameter::TextureUnitViews	= BuiltinParameter::TextureUnitViews;
 	inline constexpr const Parameter Parameter::ViewportSize		= BuiltinParameter::ViewportSize;
+	inline constexpr const Parameter Parameter::Wvp					= BuiltinParameter::Wvp;
+	inline constexpr const Parameter Parameter::Wv					= BuiltinParameter::Wv;
+	inline constexpr const Parameter Parameter::InverseTransposeWv	= BuiltinParameter::InverseTransposeWv;
+	inline constexpr const Parameter Parameter::NormalMatrix		= BuiltinParameter::NormalMatrix;
 
 	inline constexpr Parameter::Parameter(const CustomParameterDefinition* value) :
 		mValue(value)

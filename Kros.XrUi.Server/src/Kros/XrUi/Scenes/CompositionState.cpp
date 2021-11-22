@@ -19,6 +19,13 @@ const CompositionState CompositionState::Transparent
 	TransparancySorting::Automatic
 };
 
+const CompositionState CompositionState::Add
+{
+	DepthState { DepthTest::LessOrEqual, false },
+	BlendState::Add,
+	TransparancySorting::Automatic
+};
+
 namespace
 {
 	Ogre::CompareFunction ToOgre(DepthTest kros)
@@ -125,6 +132,11 @@ void CompositionState::WriteToOgre(Ogre::Pass* pass) const
 		(
 			ToOgre(Blend.Color.SourceFactor), ToOgre(Blend.Color.DestinationFactor),
 			ToOgre(Blend.Alpha.SourceFactor), ToOgre(Blend.Alpha.DestinationFactor)
+		);
+
+		pass->setSeparateSceneBlendingOperation
+		(
+			ToOgre(Blend.Color.Operation), ToOgre(Blend.Alpha.Operation)
 		);
 	}
 

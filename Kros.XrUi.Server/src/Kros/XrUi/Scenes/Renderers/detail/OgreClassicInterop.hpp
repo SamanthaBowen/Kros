@@ -8,9 +8,34 @@
 
 namespace Kros::XrUi::Scenes::detail
 {
+	inline Ogre::Vector2 ToOgre(boost::qvm::vec<float, 2> boostQvm)
+	{
+		return Ogre::Vector2(X(boostQvm), Y(boostQvm));
+	}
+
+	inline Ogre::Vector3 ToOgre(boost::qvm::vec<float, 3> boostQvm)
+	{
+		return Ogre::Vector3(X(boostQvm), Y(boostQvm), Z(boostQvm));
+	}
+
+	inline Ogre::Vector4 ToOgre(boost::qvm::vec<float, 4> boostQvm)
+	{
+		return Ogre::Vector4(X(boostQvm), Y(boostQvm), Z(boostQvm), W(boostQvm));
+	}
+
+	inline Ogre::Vector2 ToOgre(boost::qvm::vec<double, 2> boostQvm)
+	{
+		return Ogre::Vector2(X(boostQvm), Y(boostQvm));
+	}
+
 	inline Ogre::Vector3 ToOgre(boost::qvm::vec<double, 3> boostQvm)
 	{
 		return Ogre::Vector3(X(boostQvm), Y(boostQvm), Z(boostQvm));
+	}
+
+	inline Ogre::Vector4 ToOgre(boost::qvm::vec<double, 4> boostQvm)
+	{
+		return Ogre::Vector4(X(boostQvm), Y(boostQvm), Z(boostQvm), W(boostQvm));
 	}
 
 	inline Ogre::RenderOperation::OperationType ToOgre(TopologyType topologyType)

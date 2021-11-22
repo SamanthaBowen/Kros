@@ -35,8 +35,12 @@ namespace Kros::XrUi::Scenes
 		Emissive			= 0x14,
 		// Texturing
 		TexturePoint		= 0x15,
+		TextureUnit			= 0x16,
+		Transform			= 0x17,
 		// Topology
-		VertexIndex			= 0x16,
+		VertexIndex			= 0x18,
+		// Compatability
+		PositionInViewSpace	= 0x20,
 	};
 
 	struct CustomAttributeDefinition
@@ -73,8 +77,13 @@ namespace Kros::XrUi::Scenes
 			inline static constexpr BuiltinAttribute Emissive				= BuiltinAttribute::Emissive;
 			// Texturing
 			inline static constexpr BuiltinAttribute TexturePoint			= BuiltinAttribute::TexturePoint;
+			inline static constexpr BuiltinAttribute TextureUnit			= BuiltinAttribute::TextureUnit;
+			inline static constexpr BuiltinAttribute Transform				= BuiltinAttribute::Transform;
 			// Topology
 			inline static constexpr BuiltinAttribute VertexIndex			= BuiltinAttribute::VertexIndex;
+
+			// Compatability
+			inline static constexpr BuiltinAttribute PositionInViewSpace	= BuiltinAttribute::PositionInViewSpace;
 
 			constexpr Attribute(BuiltinAttribute value);
 			constexpr Attribute(const CustomAttributeDefinition* value);

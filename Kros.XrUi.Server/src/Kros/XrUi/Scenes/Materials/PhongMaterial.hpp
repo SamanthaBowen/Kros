@@ -38,12 +38,12 @@ namespace Kros::XrUi::Scenes
 			
 			virtual bool equals(const Material &rhs) const override final;
 			//virtual bool not_equals(const Material &rhs) const override final;
-			
 			virtual Material *clone() const& override final;
 			virtual Material *clone() && override final;
-			
 			virtual size_t hash_code() const override final;
-			
+
+			virtual ForwardShadingMaterial GetForwardShadingMaterial() const override final;
+
 			constexpr Aux::Graphics::Colors::Colora GetEmissiveColor() const;
 			constexpr Aux::Graphics::Colors::Colora GetAmbientColor() const;
 			constexpr Aux::Graphics::Colors::Colora GetDiffuseColor() const;

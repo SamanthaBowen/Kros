@@ -62,12 +62,6 @@ namespace Kros::XrUi
 		class Gesture;
 	}
 
-	// TODO: Human Dummy should use MeshInstance instead of directly accessing scene node.
-	namespace Reference
-	{
-		class HumanDummy;
-	}
-
 	namespace Scenes
 	{
 		class MeshInstance;
@@ -128,7 +122,6 @@ namespace Kros::XrUi
 		template <typename T>
 		friend class Sources::ThemeDefaultSource;
 		
-		friend Reference::HumanDummy;
 		friend Widgets::Widget;
 		friend Widgets::Containers::Container;
 		friend Widgets::Containers::SimpleContainer;

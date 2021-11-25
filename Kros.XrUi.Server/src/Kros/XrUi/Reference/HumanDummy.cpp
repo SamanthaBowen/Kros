@@ -1,5 +1,7 @@
 #include "HumanDummy.hpp"
 
+/*
+
 #include <cmath>
 #include <boost/qvm/quat_operations.hpp>
 #include <Kros/Utils/Math/Constants.hpp>
@@ -28,3 +30,5 @@ HumanDummy::HumanDummy() :
 
 	mMeshInstance->SetOrientation(roty_quat(pi));
 }
+
+*/

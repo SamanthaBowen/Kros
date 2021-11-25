@@ -11,6 +11,7 @@ namespace Kros::XrUi::Scenes
 	{
 		class OgreClassicTopologyImpl;
 		class OgreClassicVertexBufferImpl;
+		struct OgreClassicMeshImpl;
 		struct OgreClassicShaderImpl;
 		struct OgreClassicGraphicsProgramImpl;
 	}
@@ -18,6 +19,7 @@ namespace Kros::XrUi::Scenes
 	class OgreClassicRenderer :
 		public Renderer
 	{
+		friend detail::OgreClassicMeshImpl;
 		friend detail::OgreClassicGraphicsProgramImpl;
 
 		public:
@@ -32,11 +34,9 @@ namespace Kros::XrUi::Scenes
 				bool writeOnly, bool isAttachable
 			) override final;
 
-			virtual MeshHandle MakeMesh(Mesh mesh) override final;
 			virtual RenderTargetHandle MakeRenderTarget(RenderTarget renderTarget) override final;
 			virtual SamplerHandle MakeSampler() override final;
 			virtual TopologyHandle MakeTopology(Topology topology) override final;
-			virtual VertexBufferHandle MakeVertexBuffer(StructBuffer vertexBuffer) override final;
 		private:
 			struct Impl;
 
@@ -47,6 +47,9 @@ namespace Kros::XrUi::Scenes
 			std::shared_ptr<detail::OgreClassicShaderImpl> GetImpl(ShaderHandle handle);
 			std::shared_ptr<detail::OgreClassicGraphicsProgramImpl> GetImpl(GraphicsProgramHandle handle);
 
+			virtual std::shared_ptr<VertexBufferImpl> MakeVertexBufferImpl(StructBuffer vertexBuffer) override final;
+			virtual std::shared_ptr<MeshImpl> MakeMeshImpl(Mesh mesh) override final;
+			virtual std::shared_ptr<MeshImpl> MakeDynamicMeshImpl() override final;
 			virtual std::shared_ptr<ShaderImpl> MakeShaderImpl(GlslShader shader) override final;
 			virtual std::shared_ptr<GraphicsProgramImpl> MakeGraphicsProgramImpl(GraphicsProgram graphicsProgram) override final;
 	};

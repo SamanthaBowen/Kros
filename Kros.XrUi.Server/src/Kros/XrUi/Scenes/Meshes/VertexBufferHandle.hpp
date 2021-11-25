@@ -8,6 +8,7 @@
 namespace Kros::XrUi::Scenes
 {
 	class Renderer;
+	class VertexBufferImpl;
 
 	class VertexBufferHandle
 	{
@@ -22,11 +23,17 @@ namespace Kros::XrUi::Scenes
 
 			size_t hash_code() const;
 		private:
-			std::shared_ptr<void> mImpl;
+			std::shared_ptr<VertexBufferImpl> mImpl;
 
-			VertexBufferHandle(std::shared_ptr<void> impl);
+			VertexBufferHandle(std::shared_ptr<VertexBufferImpl> impl);
 
 			void assign(std::nullptr_t rhs);
+	};
+
+	class VertexBufferImpl
+	{
+		public:
+			virtual ~VertexBufferImpl() = default;
 	};
 
 	inline VertexBufferHandle::VertexBufferHandle(std::nullptr_t other) :

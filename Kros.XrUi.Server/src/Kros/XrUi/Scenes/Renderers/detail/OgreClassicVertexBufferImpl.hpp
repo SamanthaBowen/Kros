@@ -5,12 +5,14 @@
 #include <OgreHardwareVertexBuffer.h>
 
 #include "Kros/XrUi/Scenes/Elements/StructBuffer.hpp"
+#include "Kros/XrUi/Scenes/Meshes/VertexBufferHandle.hpp"
 
 #include "OgreClassicBounds.hpp"
 
 namespace Kros::XrUi::Scenes::detail
 {
-	struct OgreClassicVertexBufferImpl
+	struct OgreClassicVertexBufferImpl :
+		public VertexBufferImpl
 	{
 		struct Element
 		{

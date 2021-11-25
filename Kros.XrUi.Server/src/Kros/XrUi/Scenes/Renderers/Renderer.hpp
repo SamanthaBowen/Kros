@@ -44,8 +44,9 @@ namespace Kros::XrUi::Scenes
 			);
 
 			virtual TopologyHandle MakeTopology(Topology topology) = 0;
-			virtual VertexBufferHandle MakeVertexBuffer(StructBuffer vertexBuffer) = 0;
-			virtual MeshHandle MakeMesh(Mesh mesh) = 0;
+			VertexBufferHandle MakeVertexBuffer(StructBuffer vertexBuffer);
+			MeshHandle MakeMesh(Mesh mesh);
+			DynamicMeshHandle MakeDynamicMesh();
 
 			virtual RenderTargetHandle MakeRenderTarget(RenderTarget renderTarget) = 0;
 			RenderTargetHandle MakeRenderTarget(DynamicImageHandle image);
@@ -63,14 +64,16 @@ namespace Kros::XrUi::Scenes
 			std::shared_ptr<T> GetImageImpl(ImageHandle handle);
 
 			std::shared_ptr<void> GetImpl(TopologyHandle handle);
-			std::shared_ptr<void> GetImpl(VertexBufferHandle handle);
+			std::shared_ptr<VertexBufferImpl> GetImpl(VertexBufferHandle handle);
 
 			std::shared_ptr<ShaderImpl> GetImpl(ShaderHandle handle);
 			std::shared_ptr<GraphicsProgramImpl> GetImpl(GraphicsProgramHandle handle);
 
 			TopologyHandle MakeTopologyImpl(std::shared_ptr<void> impl);
-			VertexBufferHandle MakeVertexBufferImpl(std::shared_ptr<void> impl);
-
+			
+			virtual std::shared_ptr<VertexBufferImpl> MakeVertexBufferImpl(StructBuffer vertexBuffer) = 0;
+			virtual std::shared_ptr<MeshImpl> MakeMeshImpl(Mesh mesh) = 0;
+			virtual std::shared_ptr<MeshImpl> MakeDynamicMeshImpl() = 0;
 			virtual std::shared_ptr<ShaderImpl> MakeShaderImpl(GlslShader shader) = 0;
 			virtual std::shared_ptr<GraphicsProgramImpl> MakeGraphicsProgramImpl(GraphicsProgram graphicsProgram) = 0;
 		private:

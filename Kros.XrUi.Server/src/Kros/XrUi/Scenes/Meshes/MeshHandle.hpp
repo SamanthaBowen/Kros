@@ -3,6 +3,8 @@
 
 #include <memory>
 
+#include "Mesh.hpp"
+
 namespace Ogre
 {
 	class Mesh;
@@ -11,6 +13,7 @@ namespace Ogre
 namespace Kros::XrUi::Scenes
 {
 	class MeshInstance;
+	class MeshImpl;
 
 	class MeshHandle
 	{
@@ -19,19 +22,38 @@ namespace Kros::XrUi::Scenes
 		public:
 			MeshHandle() = default;
 			MeshHandle(std::nullptr_t other);
-			MeshHandle(std::shared_ptr<Ogre::Mesh> ogre);
+			MeshHandle(std::shared_ptr<MeshImpl> impl);
 
 			explicit operator bool() const;
 			MeshHandle& operator =(std::nullptr_t rhs);
 
 			size_t hash_code() const;
-		private:
-			std::shared_ptr<Ogre::Mesh> mOgre;
-
+		protected:
 			void assign(std::nullptr_t rhs);
+		private:
+			std::shared_ptr<MeshImpl> mImpl;
+	};
 
-			std::shared_ptr<Ogre::Mesh> GetOgre() const &;
-			std::shared_ptr<Ogre::Mesh> GetOgre() &&;
+	class DynamicMeshHandle :
+		public MeshHandle
+	{
+		public:
+			DynamicMeshHandle() = default;
+			DynamicMeshHandle(std::nullptr_t other);
+			explicit DynamicMeshHandle(std::shared_ptr<MeshImpl> impl);
+
+			DynamicMeshHandle& operator =(std::nullptr_t rhs);
+
+			void Set(Mesh value);
+	};
+
+	class MeshImpl
+	{
+		public:
+			virtual ~MeshImpl() = default;
+
+			virtual bool GetIsDynamic() = 0;
+			virtual void Set(Mesh value) = 0;
 	};
 
 	inline MeshHandle::MeshHandle(std::nullptr_t other) :
@@ -39,7 +61,18 @@ namespace Kros::XrUi::Scenes
 	{
 	}
 
+	inline DynamicMeshHandle::DynamicMeshHandle(std::nullptr_t other) :
+		MeshHandle()
+	{
+	}
+
 	inline MeshHandle& MeshHandle::operator =(std::nullptr_t rhs)
+	{
+		assign(rhs);
+		return *this;
+	}
+
+	inline DynamicMeshHandle& DynamicMeshHandle::operator =(std::nullptr_t rhs)
 	{
 		assign(rhs);
 		return *this;

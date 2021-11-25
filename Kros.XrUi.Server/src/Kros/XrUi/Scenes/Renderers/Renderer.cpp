@@ -25,7 +25,7 @@ shared_ptr<void> Renderer::GetImpl(TopologyHandle handle)
 	return move(handle.mImpl);
 }
 
-shared_ptr<void> Renderer::GetImpl(VertexBufferHandle handle)
+shared_ptr<VertexBufferImpl> Renderer::GetImpl(VertexBufferHandle handle)
 {
 	return move(handle.mImpl);
 }
@@ -45,9 +45,19 @@ TopologyHandle Renderer::MakeTopologyImpl(shared_ptr<void> impl)
 	return TopologyHandle(move(impl));
 }
 
-VertexBufferHandle Renderer::MakeVertexBufferImpl(shared_ptr<void> impl)
+VertexBufferHandle Renderer::MakeVertexBuffer(StructBuffer vertexBuffer)
 {
-	return VertexBufferHandle(move(impl));
+	return MakeVertexBufferImpl(move(vertexBuffer));
+}
+
+MeshHandle Renderer::MakeMesh(Mesh mesh)
+{
+	return MakeMeshImpl(move(mesh));
+}
+
+DynamicMeshHandle Renderer::MakeDynamicMesh()
+{
+	return DynamicMeshHandle(MakeDynamicMeshImpl());
 }
 
 ShaderHandle Renderer::MakeShader(GlslShader shader)

@@ -441,6 +441,7 @@ bool DesktopViewer::keyPressed(Component<void> key)
 	{
 		if (ctrlModifier)
 		{
+			/*
 			if (mXrDummy)
 			{
 				if (mXrDummy->GetParent())
@@ -472,6 +473,7 @@ bool DesktopViewer::keyPressed(Component<void> key)
 					);
 				}
 			}
+			*/
 		}
 	}
 	else if (key == Keyboard::T)

@@ -102,7 +102,7 @@ namespace Kros::Sdk::Simulator::Viewers
 
 			std::unique_ptr<Cursor> mXrCursor;
 			std::unique_ptr<Cursor> mXrCursorSecondaryGrab;
-			std::unique_ptr<XrUi::Reference::HumanDummy> mXrDummy;
+			//std::unique_ptr<XrUi::Reference::HumanDummy> mXrDummy;
 
 			std::shared_ptr<XrUi::Gestures::AbsolutePointing> mXrGesturePointing;
 			std::shared_ptr<XrUi::Gestures::AbsoluteTouch> mXrGestureTouch;

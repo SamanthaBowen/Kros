@@ -5,32 +5,43 @@
 using namespace std;
 using namespace Kros::XrUi::Scenes;
 
-MeshHandle::MeshHandle(shared_ptr<Ogre::Mesh> ogre) :
-	mOgre(move(ogre))
+MeshHandle::MeshHandle(shared_ptr<MeshImpl> impl) :
+	mImpl(move(impl))
+{
+}
+
+namespace
+{
+	shared_ptr<MeshImpl>&& CheckedForDynamicUsage(shared_ptr<MeshImpl>&& impl)
+	{
+		if (impl->GetIsDynamic())
+			return move(impl);
+		else
+			throw invalid_argument("Dyanmic Mesh Handle can't hold a non-dynamic mesh.");
+	}
+}
+
+DynamicMeshHandle::DynamicMeshHandle(shared_ptr<MeshImpl> impl) :
+	MeshHandle(move(impl))
 {
 }
 
 MeshHandle::operator bool() const
 {
-	return bool(mOgre);
+	return bool(mImpl);
 }
 
 void MeshHandle::assign(std::nullptr_t rhs)
 {
-	mOgre = rhs;
+	mImpl = rhs;
 }
 
 size_t MeshHandle::hash_code() const
 {
-	return std::hash<const Ogre::Mesh *>()(mOgre.get());
+	return std::hash<const MeshImpl *>()(mImpl.get());
 }
 
-shared_ptr<Ogre::Mesh> MeshHandle::GetOgre() const &
+void DynamicMeshHandle::Set(Mesh value)
 {
-	return mOgre;
-}
-
-shared_ptr<Ogre::Mesh> MeshHandle::GetOgre() &&
-{
-	return std::move(mOgre);
+	// TODO: 
 }

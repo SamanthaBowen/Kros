@@ -3,7 +3,7 @@
 using namespace std;
 using namespace Kros::XrUi::Scenes;
 
-VertexBufferHandle::VertexBufferHandle(shared_ptr<void> impl) :
+VertexBufferHandle::VertexBufferHandle(shared_ptr<VertexBufferImpl> impl) :
 	mImpl(move(impl))
 {
 }
@@ -20,5 +20,5 @@ void VertexBufferHandle::assign(std::nullptr_t rhs)
 
 size_t VertexBufferHandle::hash_code() const
 {
-	return hash<shared_ptr<void>>()(mImpl);
+	return hash<shared_ptr<VertexBufferImpl>>()(mImpl);
 }

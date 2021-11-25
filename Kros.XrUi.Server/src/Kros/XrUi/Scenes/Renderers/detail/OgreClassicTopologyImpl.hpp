@@ -1,7 +1,6 @@
 #ifndef Kros_XrUi_Scenes_Renderers_detail_OgreClassicTopologyImpl_hpp
 #define Kros_XrUi_Scenes_Renderers_detail_OgreClassicTopologyImpl_hpp
 
-#include <variant>
 #include <OgreHardwareIndexBuffer.h>
 #include <OgreRenderOperation.h>
 

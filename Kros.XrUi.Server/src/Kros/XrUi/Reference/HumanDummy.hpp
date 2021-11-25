@@ -1,6 +1,8 @@
 #ifndef Kros_XrUi_Reference_HumanDummy_hpp
 #define Kros_XrUi_Reference_HumanDummy_hpp
 
+/*
+
 #include "Kros/XrUi/MovableEntity.hpp"
 #include "Kros/XrUi/Scenes/Meshes/MeshInstance.hpp"
 
@@ -16,5 +18,7 @@ namespace Kros::XrUi::Reference
 			std::unique_ptr<Scenes::MeshInstance> mMeshInstance;
 	};
 }
+
+*/
 
 #endif

@@ -22,6 +22,7 @@
 
 #include "detail/OgreClassicTopologyImpl.hpp"
 #include "detail/OgreClassicVertexBufferImpl.hpp"
+#include "detail/OgreClassicMeshImpl.hpp"
 #include "detail/OgreClassicShaderImpl.hpp"
 #include "detail/OgreClassicGraphicsProgramImpl.hpp"
 
@@ -91,8 +92,6 @@ struct OgreClassicRenderer::Impl
 	uint64_t MeshCount = 0;
 	uint64_t RenderTargetCount = 0;
 	uint64_t ShaderCount = 0;
-
-	OgreClassicBounds AddSubmesh(OgreClassicRenderer* renderer, Ogre::Mesh* ogreMesh, Submesh&& submesh);
 };
 
 OgreClassicRenderer::OgreClassicRenderer() :
@@ -181,67 +180,7 @@ DynamicImageHandle OgreClassicRenderer::MakeDynamicImage(ImageFormat format, boo
 	return DynamicImageHandle(Manage(move(ogrePtr)));
 }
 
-OgreClassicBounds OgreClassicRenderer::Impl::AddSubmesh(OgreClassicRenderer* renderer, Ogre::Mesh* ogreMesh, Submesh&& submesh)
-{
-	auto ogre = ogreMesh->createSubMesh();
-	auto topologyImpl = renderer->GetImpl(move(submesh.GetTopology()));
-	auto vertexBuffers = submesh.GetVertexBuffers();
-
-	// TODO: MaterialHandle?
-	if (auto material = move(submesh.GetMaterial()))
-		ogre->setMaterial(move(material)->GetOgreMaterial());
-	else
-		ogre->setMaterial(nullptr);
-
-	ogre->useSharedVertices = false;
-	ogre->operationType = topologyImpl->Type;
-
-	vector<const OgreClassicVertexBufferImpl*> vertexBufferImpls;
-
-	// OGRE seems to take ownership, so we don't need to delete the vertex data ourselves later.
-	ogre->vertexData = new Ogre::VertexData();
-
-	auto& ogreVertexDeclaration = ogre->vertexData->vertexDeclaration;
-
-	if (auto topologyIndexes = dynamic_pointer_cast<OgreClassicIndexTopologyImpl>(topologyImpl))
-	{
-		ogre->indexData->indexBuffer = move(topologyIndexes->Buffer);
-		ogre->indexData->indexCount = ogre->indexData->indexBuffer->getNumIndexes();
-		ogre->indexData->indexStart = 0;
-
-		for (auto& vertexBuffer : vertexBuffers)
-			vertexBufferImpls.push_back(renderer->GetImpl(move(vertexBuffer)).get());
-	}
-	else if (auto topologyVertexes = dynamic_pointer_cast<OgreClassicVertexTopologyImpl>(topologyImpl))
-	{
-		if (vertexBuffers.size() > 0)
-			throw logic_error("Combined vertex topology and vertex buffers not supported.");
-
-		vertexBufferImpls.push_back(&(topologyVertexes->VertexBuffer));
-	}
-	else
-		throw logic_error("Invalid Topology");
-
-	optional<OgreClassicBounds> bounds;
-
-	for (size_t i = 0; i < vertexBuffers.size(); ++i)
-	{
-		for (const auto& e : vertexBufferImpls[i]->Elements)
-			ogreVertexDeclaration->addElement(i, e.Offset, e.Type, e.Semantic);
-
-		ogre->vertexData->vertexBufferBinding->setBinding(i, vertexBufferImpls[i]->Buffer);
-
-		if (vertexBufferImpls[i]->Bounds)
-			bounds = vertexBufferImpls[i]->Bounds;
-	}
-
-	if (bounds)
-		return *bounds;
-	else
-		return OgreClassicBounds::Infinity;
-}
-
-MeshHandle OgreClassicRenderer::MakeMesh(Mesh mesh)
+shared_ptr<MeshImpl> OgreClassicRenderer::MakeMeshImpl(Mesh mesh)
 {
 	auto ogrePtr =
 		Ogre::MeshManager::getSingleton().createManual
@@ -250,15 +189,24 @@ MeshHandle OgreClassicRenderer::MakeMesh(Mesh mesh)
 			ResourceGroupName
 		);
 
-	OgreClassicBounds bounds = OgreClassicBounds::Zero;
+	shared_ptr<OgreClassicMeshImpl> impl = make_shared<OgreClassicMeshImpl>(this, Manage(move(ogrePtr)));
+	impl->Set(move(mesh));
 
-	for (auto& submesh : mesh.Submeshes)
-		bounds.Merge(mImpl->AddSubmesh(this, ogrePtr.get(), move(submesh)));
+	return impl;
+}
 
-	ogrePtr->_setBounds(bounds.Box);
-	ogrePtr->_setBoundingSphereRadius(bounds.Radius);
+shared_ptr<MeshImpl> OgreClassicRenderer::MakeDynamicMeshImpl()
+{
+	auto ogrePtr =
+		Ogre::MeshManager::getSingleton().createManual
+		(
+			"mes" + std::to_string(mImpl->MeshCount++),
+			ResourceGroupName
+		);
 
-	return Manage(move(ogrePtr));
+	shared_ptr<OgreClassicMeshImpl> impl = make_shared<OgreClassicMeshImpl>(this, Manage(move(ogrePtr)));
+
+	return impl;
 }
 
 RenderTargetHandle OgreClassicRenderer::MakeRenderTarget(RenderTarget renderTarget)
@@ -309,9 +257,9 @@ TopologyHandle OgreClassicRenderer::MakeTopology(Topology topology)
 	return MakeTopologyImpl(move(impl));
 }
 
-VertexBufferHandle OgreClassicRenderer::MakeVertexBuffer(StructBuffer vertexBuffer)
+shared_ptr<VertexBufferImpl> OgreClassicRenderer::MakeVertexBufferImpl(StructBuffer vertexBuffer)
 {
-	return MakeVertexBufferImpl(make_shared<OgreClassicVertexBufferImpl>(move(vertexBuffer)));
+	return make_shared<OgreClassicVertexBufferImpl>(move(vertexBuffer));
 }
 
 shared_ptr<ShaderImpl> OgreClassicRenderer::MakeShaderImpl(GlslShader shader)
@@ -345,8 +293,7 @@ shared_ptr<OgreClassicTopologyImpl> OgreClassicRenderer::GetImpl(TopologyHandle 
 
 shared_ptr<OgreClassicVertexBufferImpl> OgreClassicRenderer::GetImpl(VertexBufferHandle handle)
 {
-	// TODO: VertexBufferImpl base class and checked_dynamic_pointer_cast
-	return static_pointer_cast<OgreClassicVertexBufferImpl>(Renderer::GetImpl(move(handle)));
+	return checked_dynamic_pointer_cast<OgreClassicVertexBufferImpl>(Renderer::GetImpl(move(handle)));
 }
 
 shared_ptr<OgreClassicShaderImpl> OgreClassicRenderer::GetImpl(ShaderHandle handle)

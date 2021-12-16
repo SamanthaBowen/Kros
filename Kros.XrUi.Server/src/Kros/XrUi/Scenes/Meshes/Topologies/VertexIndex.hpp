@@ -11,10 +11,19 @@ namespace Kros::XrUi::Scenes
 	struct VertexIndex
 	{
 		T Value;
+
+		VertexIndex() = default;
+		constexpr VertexIndex(T value);
 	};
 
 	using VertexIndex16 = VertexIndex<uint16_t>;
 	using VertexIndex32 = VertexIndex<uint32_t>;
+
+	template <typename T>
+	inline constexpr VertexIndex<T>::VertexIndex(T value) :
+		Value(value)
+	{
+	}
 
 	template <typename T>
 	struct StructTraits<VertexIndex<T>>

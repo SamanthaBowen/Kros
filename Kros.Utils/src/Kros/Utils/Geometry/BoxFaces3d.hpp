@@ -3,7 +3,7 @@
 
 #include "Kros/Utils/Hash/hash.hpp"
 
-namespace Kros::Utils::Geometry
+namespace Kros::Utils
 {
 	template <typename T>
 	struct BoxFaces3d
@@ -160,9 +160,9 @@ namespace Kros::Utils::Geometry
 namespace std
 {
 	template <typename T>
-	struct hash<Kros::Utils::Geometry::BoxFaces3d<T>>
+	struct hash<Kros::Utils::BoxFaces3d<T>>
 	{
-		inline constexpr size_t operator ()(const Kros::Utils::Geometry::BoxFaces3d<T> &obj)
+		inline constexpr size_t operator ()(const Kros::Utils::BoxFaces3d<T> &obj)
 		{
 			return
 				Kros::Utils::combined_hash

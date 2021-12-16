@@ -19,7 +19,7 @@ namespace Kros::XrUi::Styling
 		constexpr bool operator ==(const LogicalBoxFaces3d &rhs) const;
 		constexpr bool operator !=(const LogicalBoxFaces3d &rhs) const;
 
-		constexpr Utils::Geometry::BoxFaces3d<T> GetPhysical(Flow flow) const;
+		constexpr Utils::BoxFaces3d<T> GetPhysical(Flow flow) const;
 	};
 
 	template <typename T>
@@ -41,7 +41,7 @@ namespace Kros::XrUi::Styling
 	}
 
 	template <typename T>
-	inline constexpr Utils::Geometry::BoxFaces3d<T> LogicalBoxFaces3d<T>::GetPhysical(Flow flow) const
+	inline constexpr Utils::BoxFaces3d<T> LogicalBoxFaces3d<T>::GetPhysical(Flow flow) const
 	{
 		T left, right;
 		T bottom, top;
@@ -105,7 +105,7 @@ namespace Kros::XrUi::Styling
 		}
 
 		return
-			Utils::Geometry::BoxFaces3d<T>
+			Utils::BoxFaces3d<T>
 			{
 				left, right,
 				bottom, top,

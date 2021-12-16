@@ -33,6 +33,8 @@ namespace Kros::Utils::Text
 				friend class utf8_view;
 
 				public:
+					operator const char*() const;
+
 					constexpr bool operator ==(const text_iterator &rhs) const;
 					constexpr bool operator !=(const text_iterator &rhs) const;
 					constexpr bool operator <(const text_iterator &rhs) const;
@@ -73,6 +75,7 @@ namespace Kros::Utils::Text
 			constexpr explicit utf8_view(const char *data);
 			constexpr utf8_view(const char *data, size_type count);
 
+			size_t length(segment_type segmentType) const;	//!< Get the number of segments of the given segment type.
 			constexpr text_iterator begin() const;
 			constexpr text_iterator end() const;
 	};
@@ -117,6 +120,11 @@ namespace Kros::Utils::Text
 		mStr(str),
 		mCodeUnitIndex(codeUnitIndex)
 	{
+	}
+
+	inline utf8_view::text_iterator::operator const char*() const
+	{
+		return mStr.data() + mCodeUnitIndex;
 	}
 
 	inline constexpr bool utf8_view::text_iterator::operator ==(const text_iterator &rhs) const

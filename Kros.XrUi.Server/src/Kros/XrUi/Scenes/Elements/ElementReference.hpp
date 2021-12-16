@@ -5,9 +5,14 @@
 
 namespace Kros::XrUi::Scenes
 {
+	class ElementReference;
+
 	class ConstElementReference
 	{
+		friend ElementReference;
+
 		public:
+			ConstElementReference(ElementReference obj);
 			ConstElementReference(const void* address, ElementFormat format);
 
 			template <typename T>
@@ -29,6 +34,8 @@ namespace Kros::XrUi::Scenes
 
 	class ElementReference
 	{
+		friend ConstElementReference;
+
 		public:
 			ElementReference(void* address, ElementFormat format);
 
@@ -54,6 +61,8 @@ namespace Kros::XrUi::Scenes
 
 			template <typename T>
 			void Set(T value, ElementFormat format) const;
+
+			void Set(ConstElementReference ref) const;
 		private:
 			void* mPtr;
 			ElementFormat mFormat;
@@ -61,6 +70,12 @@ namespace Kros::XrUi::Scenes
 			void GetIndirect(void* valuePtr, ElementFormat format) const;
 			void SetIndirect(const void* valuePtr, ElementFormat format) const;
 	};
+
+	inline ConstElementReference::ConstElementReference(ElementReference obj) :
+		mPtr(obj.mPtr),
+		mFormat(obj.mFormat)
+	{
+	}
 
 	inline ConstElementReference::ConstElementReference(const void* address, ElementFormat format) :
 		mPtr(address),
@@ -137,6 +152,11 @@ namespace Kros::XrUi::Scenes
 	inline void ElementReference::Set(T value, ElementFormat format) const
 	{
 		SetIndirect(&value, format);
+	}
+
+	inline void ElementReference::Set(ConstElementReference ref) const
+	{
+		SetIndirect(ref.mPtr, ref.mFormat);
 	}
 }
 

@@ -30,15 +30,17 @@ namespace Kros::XrUi::Scenes
 
 			StructBuffer &GetPixelBuffer();
 			const StructBuffer &GetPixelBuffer() const;
+
+			void Blit(const Image2d& subimage, boost::qvm::vec<size_t, 2> startCorner);
 		private:
-			size_t mWidth;
+			boost::qvm::vec<size_t, 2> mResolution;
 			StructBuffer mPixelBuffer;
 			size_t mMipmapCount;
 	};
 
 	inline Image2d::Image2d(Image2dFormat format) :
-		mWidth(X(format.Resolution)),
-		mPixelBuffer(format.PixelFormat, X(format.Resolution) * Y(format.Resolution)),
+		mResolution(format.Resolution),
+		mPixelBuffer(format.PixelFormat, X(mResolution) * Y(mResolution)),
 		mMipmapCount(format.MipmapCount)
 	{
 		if (mMipmapCount > 1)
@@ -46,11 +48,11 @@ namespace Kros::XrUi::Scenes
 	}
 
 	inline Image2d::Image2d(StructBuffer pixelBuffer, boost::qvm::vec<size_t, 2> resolution) :
-		mWidth(X(resolution)),
+		mResolution(resolution),
 		mPixelBuffer(std::move(pixelBuffer)),
 		mMipmapCount(1)
 	{
-		if (mPixelBuffer.GetElementCount() != mWidth * Y(resolution))
+		if (mPixelBuffer.GetElementCount() != X(mResolution) * Y(mResolution))
 			throw std::logic_error("Pixel buffer and image shape have different pixel counts.");
 	}
 
@@ -91,17 +93,17 @@ namespace Kros::XrUi::Scenes
 
 	inline boost::qvm::vec<size_t, 2> Image2d::GetResolution() const
 	{
-		return { mWidth, GetHeight() };
+		return mResolution;
 	}
 
 	inline size_t Image2d::GetWidth() const
 	{
-		return mWidth;
+		return X(mResolution);
 	}
 
 	inline size_t Image2d::GetHeight() const
 	{
-		return GetPixelBuffer().GetElementCount()/mWidth;
+		return Y(mResolution);
 	}
 
 	inline size_t Image2d::GetMipmapCount() const

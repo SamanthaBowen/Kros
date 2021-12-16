@@ -413,3 +413,40 @@ size_t utf8_view::text_iterator::get_linechar_index() const
 	}
 	return i;
 }
+
+size_t utf8_view::length(segment_type segmentType) const
+{
+	switch (segmentType)
+	{
+		case segment_type::CodeUnit:
+			return mData.size();
+			break;
+		case segment_type::CodePoint:
+		{
+			size_t i  = 0;
+			for (auto itr = mData.begin(); itr != mData.end(); ++itr)
+			{
+				if (utf_traits<char>::is_lead(*itr))
+					++i;
+			}
+
+			return i;
+		}
+			break;
+		case segment_type::Character:
+		{
+			// ICU
+			auto icuIter = CreateCharBreakIterator(begin(), end());
+			return icuIter->last();
+		}
+		case segment_type::Line:
+		{
+			// ICU
+			auto icuIter = CreateLineBreakIterator(begin(), end());
+			return icuIter->last();
+		}
+			break;
+	}
+
+	throw invalid_argument("Internal Kros Error: Invalid Enum Value");
+}

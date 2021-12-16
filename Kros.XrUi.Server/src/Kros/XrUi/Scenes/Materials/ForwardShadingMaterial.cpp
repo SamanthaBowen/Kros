@@ -256,7 +256,9 @@ shared_ptr<Ogre::Material> ForwardShadingMaterial::GenerateOgreMaterial() const
 		if (const auto perLights = passEntry.MaxLightCount)
 		{
 			pass->setIteratePerLight(true);
-			pass->setMaxSimultaneousLights(*perLights);
+
+			// OGRE's Max Simultaneous Lights does not refer to the number of lights passed to the shader.
+			//pass->setMaxSimultaneousLights(*perLights);
 		}
 		else
 			pass->setIteratePerLight(false);

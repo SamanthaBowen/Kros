@@ -1,7 +1,7 @@
 #include "FramingFacesSpec.hpp"
 
 using namespace std;
-using namespace Kros::Utils::Geometry;
+using namespace Kros::Utils;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Styling;
 

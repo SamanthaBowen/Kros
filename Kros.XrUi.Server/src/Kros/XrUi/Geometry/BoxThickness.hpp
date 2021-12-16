@@ -29,7 +29,7 @@ namespace Kros::XrUi::Geometry
 		constexpr BoxThickness(Length value);
 		constexpr BoxThickness(std::pair<Length, Length> xValues, std::pair<Length, Length> yValues, std::pair<Length, Length> zValues);
 		constexpr BoxThickness(Length left, Length right, Length bottom, Length top, Length back, Length front);
-		constexpr BoxThickness(Utils::Geometry::BoxFaces3d<Length> value);
+		constexpr BoxThickness(Utils::BoxFaces3d<Length> value);
 		
 		constexpr bool operator ==(const BoxThickness &rhs) const;
 		constexpr bool operator !=(const BoxThickness &rhs) const;
@@ -75,7 +75,7 @@ namespace Kros::XrUi::Geometry
 	{
 	}
 
-	inline constexpr BoxThickness::BoxThickness(Utils::Geometry::BoxFaces3d<Length> value) :
+	inline constexpr BoxThickness::BoxThickness(Utils::BoxFaces3d<Length> value) :
 		Left(value.Left),
 		Right(value.Right),
 		Bottom(value.Bottom),

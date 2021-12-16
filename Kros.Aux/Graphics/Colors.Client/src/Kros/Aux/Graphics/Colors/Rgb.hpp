@@ -42,7 +42,7 @@ namespace Kros::Aux::Graphics::Colors
 		constexpr Rgb(T r, T g, T b);
 
 		template <typename U>
-		constexpr Rgb(const Rgb<U> &obj);
+		constexpr Rgb(Rgb<U> obj);
 
 		/*!
 			\brief Access channel value.
@@ -85,7 +85,7 @@ namespace Kros::Aux::Graphics::Colors
 
 	template <typename T>
 	template <typename U>
-	inline constexpr Rgb<T>::Rgb(const Rgb<U> &obj) :
+	inline constexpr Rgb<T>::Rgb(Rgb<U> obj) :
 		R(detail::channel_traits<T>::from(obj.R)),
 		G(detail::channel_traits<T>::from(obj.G)),
 		B(detail::channel_traits<T>::from(obj.B))
@@ -127,8 +127,8 @@ namespace Kros::Aux::Graphics::Colors
 		//! \brief Construct with uninitialized value.
 		constexpr Rgba();
 
-		constexpr explicit Rgba(const Rgb<T> &rgb);
-		constexpr Rgba(const Rgb<T> &rgb, T a);
+		constexpr explicit Rgba(Rgb<T> rgb);
+		constexpr Rgba(Rgb<T> rgb, T a);
 
 		/*!
 			\brief Construct with given Red, Green, Blue, and Alpha values.
@@ -141,7 +141,7 @@ namespace Kros::Aux::Graphics::Colors
 		constexpr Rgba(T r, T g, T b, T a);
 
 		template <typename U>
-		constexpr Rgba(const Rgba<U> &obj);
+		constexpr Rgba(Rgba<U> obj);
 
 		constexpr explicit operator Rgb<T>() const
 		{
@@ -167,14 +167,14 @@ namespace Kros::Aux::Graphics::Colors
 	}
 
 	template <typename T>
-	inline constexpr Rgba<T>::Rgba(const Rgb<T> &rgb) :
+	inline constexpr Rgba<T>::Rgba(Rgb<T> rgb) :
 		RGB(rgb), A(detail::channel_traits<T>::max)
 	{
 		static_assert(sizeof(Rgba<T>) == 4*sizeof(T));
 	}
 
 	template <typename T>
-	inline constexpr Rgba<T>::Rgba(const Rgb<T> &rgb, T a) :
+	inline constexpr Rgba<T>::Rgba(Rgb<T> rgb, T a) :
 		RGB(rgb), A(a)
 	{
 		static_assert(sizeof(Rgba<T>) == 4*sizeof(T));
@@ -189,7 +189,7 @@ namespace Kros::Aux::Graphics::Colors
 
 	template <typename T>
 	template <typename U>
-	inline constexpr Rgba<T>::Rgba(const Rgba<U> &obj) :
+	inline constexpr Rgba<T>::Rgba(Rgba<U> obj) :
 		RGB(obj.RGB),
 		A(detail::channel_traits<T>::from(obj.A))
 	{

@@ -13,6 +13,7 @@ target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/K
 target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/Kros.Core.Standalone/src")
 target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/Kros.Aux/Clipboards.Server/src")
 target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/Kros.Aux/Editing.Server/src")
+target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/Kros.Aux/Fonts.Client/src")
 target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/Kros.Aux/Geolocation.Server/src")
 target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/Kros.Aux/Graphics/Colors.Client/src")
 target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/Kros.Aux/Input.Client/src")

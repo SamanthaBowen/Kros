@@ -36,7 +36,7 @@ namespace Kros::XrUi::Scenes
 		// TODO: Make GetOgreMaterial private?
 		//private:
 		public:
-			virtual std::shared_ptr<Ogre::Material> GetOgreMaterial() const = 0;
+			virtual std::shared_ptr<Ogre::Material> GetOgreMaterial() const;
 	};
 }
 

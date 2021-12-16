@@ -77,7 +77,7 @@ namespace
 	ABSL_DECLARE_FLAG(std::string, resource_root_dir);
 #endif
 
-int main(int argc, char **argv)
+int main(int argc, char** argv)
 {
 	#ifdef KROS_WITH_MEDIAPIPE
 		absl::SetFlag(&FLAGS_resource_root_dir, "data");

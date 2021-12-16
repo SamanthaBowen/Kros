@@ -1,0 +1,65 @@
+#ifndef Kros_XrUi_Scenes_Fonts_FontRasterization_hpp
+#define Kros_XrUi_Scenes_Fonts_FontRasterization_hpp
+
+#include <boost/qvm/vec.hpp>
+#include <boost/qvm/vec_access.hpp>
+#include <Kros/Utils/Geometry/BoxEdges2d.hpp>
+#include <Kros/Aux/Fonts/FontDescription.hpp>
+
+#include "Font.hpp"
+
+namespace Kros::XrUi::Scenes::Fonts
+{
+	class GlyphRasterization;
+
+	namespace detail
+	{
+		class FontRasterizationImpl;
+		class GlyphRasterizationImpl;
+	}
+
+	class FontRasterization
+	{
+		friend Font;
+		friend detail::GlyphRasterizationImpl;
+
+		public:
+			using Length = boost::units::quantity<boost::units::si::length>;
+			using Density = decltype(1.0 / std::declval<Length>());
+
+			FontRasterization(const FontRasterization& rhs);
+			FontRasterization(FontRasterization&& rhs);
+
+			~FontRasterization();
+
+			bool operator ==(const FontRasterization& rhs) const;
+			bool operator !=(const FontRasterization& rhs) const;
+
+			Font GetFont() const;
+			boost::qvm::vec<Density, 2> GetPixelDensity() const;
+			Utils::BoxEdges2d<size_t> GetMaxBoundingBoxInPixels() const;
+			size_t GetGlyphCount() const;
+			GlyphRasterization GetGlyph(size_t index) const;
+		private:
+			std::shared_ptr<detail::FontRasterizationImpl> mImpl;
+
+			FontRasterization(Font font, boost::qvm::vec<Density, 2> pixelDensity);
+	};
+
+	inline bool FontRasterization::operator ==(const FontRasterization& rhs) const
+	{
+		return
+			(GetFont() == rhs.GetFont()) and
+			(X(GetPixelDensity()) == X(rhs.GetPixelDensity())) and
+			(Y(GetPixelDensity()) == Y(rhs.GetPixelDensity()));
+	}
+
+	inline bool FontRasterization::operator !=(const FontRasterization& rhs) const
+	{
+		return !(*this == rhs);
+	}
+}
+
+#include "GlyphRasterization.hpp"
+
+#endif

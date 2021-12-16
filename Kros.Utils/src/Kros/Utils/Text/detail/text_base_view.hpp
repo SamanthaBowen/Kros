@@ -36,43 +36,19 @@ namespace Kros::Utils::Text::detail
 			constexpr operator const std::basic_string_view<Char> &() const;
 			constexpr operator std::basic_string_view<Char> &();
 
-			bool operator ==(const text_base_view<Char> &rhs) const
-			{
-				return mData == rhs.mData;
-			}
-
-			bool operator !=(const text_base_view<Char> &rhs) const
-			{
-				return mData != rhs.mData;
-			}
-
-			bool operator <(const text_base_view<Char> &rhs) const
-			{
-				return mData < rhs.mData;
-			}
-
-			bool operator >(const text_base_view<Char> &rhs) const
-			{
-				return mData > rhs.mData;
-			}
-
-			bool operator <=(const text_base_view<Char> &rhs) const
-			{
-				return mData <= rhs.mData;
-			}
-
-			bool operator >=(const text_base_view<Char> &rhs) const
-			{
-				return mData >= rhs.mData;
-			}
+			bool operator ==(const text_base_view<Char> &rhs) const;
+			bool operator !=(const text_base_view<Char> &rhs) const;
+			bool operator <(const text_base_view<Char> &rhs) const;
+			bool operator >(const text_base_view<Char> &rhs) const;
+			bool operator <=(const text_base_view<Char> &rhs) const;
+			bool operator >=(const text_base_view<Char> &rhs) const;
 
 			text_base_view &operator =(const text_base_view &rhs) = default;
 			text_base_view &operator =(text_base_view &&rhs) = default;
 
-			size_t hash_code() const
-			{
-				return std::hash<std::basic_string_view<Char>>()(mData);
-			}
+			size_t hash_code() const;
+
+			const Char* data() const;
 
 			// TODO: Other Functions
 	};
@@ -112,6 +88,54 @@ namespace Kros::Utils::Text::detail
 	inline constexpr text_base_view<Char>::operator std::basic_string_view<Char> &()
 	{
 		return mData;
+	}
+
+	template <typename Char>
+	inline bool text_base_view<Char>::operator ==(const text_base_view<Char> &rhs) const
+	{
+		return mData == rhs.mData;
+	}
+
+	template <typename Char>
+	inline bool text_base_view<Char>::operator !=(const text_base_view<Char> &rhs) const
+	{
+		return mData != rhs.mData;
+	}
+
+	template <typename Char>
+	inline bool text_base_view<Char>::operator <(const text_base_view<Char> &rhs) const
+	{
+		return mData < rhs.mData;
+	}
+
+	template <typename Char>
+	inline bool text_base_view<Char>::operator >(const text_base_view<Char> &rhs) const
+	{
+		return mData > rhs.mData;
+	}
+
+	template <typename Char>
+	inline bool text_base_view<Char>::operator <=(const text_base_view<Char> &rhs) const
+	{
+		return mData <= rhs.mData;
+	}
+
+	template <typename Char>
+	inline bool text_base_view<Char>::operator >=(const text_base_view<Char> &rhs) const
+	{
+		return mData >= rhs.mData;
+	}
+
+	template <typename Char>
+	inline size_t text_base_view<Char>::hash_code() const
+	{
+		return std::hash<std::basic_string_view<Char>>()(mData);
+	}
+
+	template <typename Char>
+	inline const Char* text_base_view<Char>::data() const
+	{
+		return mData.data();
 	}
 }
 

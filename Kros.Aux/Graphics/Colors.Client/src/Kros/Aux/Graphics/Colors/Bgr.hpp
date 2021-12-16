@@ -43,10 +43,10 @@ namespace Kros::Aux::Graphics::Colors
 		constexpr Bgr(T b, T g, T r);
 
 		template <typename U>
-		constexpr Bgr(const Bgr<U> &obj);
+		constexpr Bgr(Bgr<U> obj);
 
 		template <typename U>
-		constexpr Bgr(const Rgb<U> &obj);
+		constexpr Bgr(Rgb<U> obj);
 
 		template <typename U>
 		constexpr operator Rgb<U>() const
@@ -108,7 +108,7 @@ namespace Kros::Aux::Graphics::Colors
 
 	template <typename T>
 	template <typename U>
-	inline constexpr Bgr<T>::Bgr(const Bgr<U> &obj) :
+	inline constexpr Bgr<T>::Bgr(Bgr<U> obj) :
 		B(detail::channel_traits<T>::from(obj.B)),
 		G(detail::channel_traits<T>::from(obj.G)),
 		R(detail::channel_traits<T>::from(obj.R))
@@ -119,7 +119,7 @@ namespace Kros::Aux::Graphics::Colors
 
 	template <typename T>
 	template <typename U>
-	inline constexpr Bgr<T>::Bgr(const Rgb<U> &obj) :
+	inline constexpr Bgr<T>::Bgr(Rgb<U> obj) :
 		B(detail::channel_traits<T>::from(obj.B)),
 		G(detail::channel_traits<T>::from(obj.G)),
 		R(detail::channel_traits<T>::from(obj.R))
@@ -167,16 +167,16 @@ namespace Kros::Aux::Graphics::Colors
 
 			Alpha is set to full opacity.
 		*/
-		constexpr explicit Bgra(const Bgr<T> &bgr);
+		constexpr explicit Bgra(Bgr<T> bgr);
 
-		constexpr Bgra(const Bgr<T> &bgr, T a);
+		constexpr Bgra(Bgr<T> bgr, T a);
 		constexpr Bgra(T b, T g, T r, T a);
 
 		template <typename U>
-		constexpr Bgra(const Bgra<U> &obj);
+		constexpr Bgra(Bgra<U> obj);
 
 		template <typename U>
-		constexpr Bgra(const Rgba<U> &obj);
+		constexpr Bgra(Rgba<U> obj);
 
 		template <typename U>
 		constexpr operator Rgba<U>() const
@@ -191,7 +191,7 @@ namespace Kros::Aux::Graphics::Colors
 
 		constexpr operator Rgba<T>() const
 		{
-			return Rgba(BGR, A);
+			return Rgba<T>(BGR, A);
 		}
 
 		constexpr explicit operator Bgr<T>() const
@@ -218,14 +218,14 @@ namespace Kros::Aux::Graphics::Colors
 	}
 
 	template <typename T>
-	inline constexpr Bgra<T>::Bgra(const Bgr<T> &bgr) :
+	inline constexpr Bgra<T>::Bgra(Bgr<T> bgr) :
 		BGR(bgr), A(detail::channel_traits<T>::max)
 	{
 		static_assert(sizeof(Bgra<T>) == 4*sizeof(T));
 	}
 
 	template <typename T>
-	inline constexpr Bgra<T>::Bgra(const Bgr<T> &bgr, T a) :
+	inline constexpr Bgra<T>::Bgra(Bgr<T> bgr, T a) :
 		BGR(bgr), A(a)
 	{
 		static_assert(sizeof(Bgra<T>) == 4*sizeof(T));
@@ -240,7 +240,7 @@ namespace Kros::Aux::Graphics::Colors
 
 	template <typename T>
 	template <typename U>
-	inline constexpr Bgra<T>::Bgra(const Bgra<U> &obj) :
+	inline constexpr Bgra<T>::Bgra(Bgra<U> obj) :
 		BGR(obj.BGR),
 		A(detail::channel_traits<T>::from(obj.A))
 	{
@@ -249,7 +249,7 @@ namespace Kros::Aux::Graphics::Colors
 
 	template <typename T>
 	template <typename U>
-	inline constexpr Bgra<T>::Bgra(const Rgba<U> &obj) :
+	inline constexpr Bgra<T>::Bgra(Rgba<U> obj) :
 		BGR(obj.RGB),
 		A(detail::channel_traits<T>::from(obj.A))
 	{

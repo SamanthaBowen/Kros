@@ -19,10 +19,10 @@ namespace Kros::XrUi::Styling
 
 			constexpr FramingFacesThicknessSpec();
 			constexpr FramingFacesThicknessSpec(LengthSpecOption value);
-			constexpr FramingFacesThicknessSpec(const Utils::Geometry::BoxFaces3d<LengthSpec> &value);
+			constexpr FramingFacesThicknessSpec(const Utils::BoxFaces3d<LengthSpec> &value);
 			constexpr FramingFacesThicknessSpec(const LogicalBoxFaces3d<LengthSpec> &value);
 
-			constexpr operator Utils::Geometry::BoxFaces3d<Geometry::Length>() const;
+			constexpr operator Utils::BoxFaces3d<Geometry::Length>() const;
 
 			constexpr bool operator ==(const FramingFacesThicknessSpec &rhs) const;
 			constexpr bool operator !=(const FramingFacesThicknessSpec &rhs) const;
@@ -30,10 +30,10 @@ namespace Kros::XrUi::Styling
 			constexpr bool GetIsFullySpecified() const;
 			FramingFacesThicknessSpec GetCascaded(const FramingFacesThicknessSpec &upper) const;
 			void Cascade(const FramingFacesThicknessSpec &upper);
-			Utils::Geometry::BoxFaces3d<Geometry::Length> Compute(const Utils::Geometry::BoxFaces3d<Geometry::Length> &parent, Flow flow) const;
-			Utils::Geometry::BoxFaces3d<Geometry::Length> Compute(std::nullopt_t parent, Flow flow) const;
+			Utils::BoxFaces3d<Geometry::Length> Compute(const Utils::BoxFaces3d<Geometry::Length> &parent, Flow flow) const;
+			Utils::BoxFaces3d<Geometry::Length> Compute(std::nullopt_t parent, Flow flow) const;
 		private:
-			std::variant<Utils::Geometry::BoxFaces3d<LengthSpec>, LogicalBoxFaces3d<LengthSpec>> mValue;
+			std::variant<Utils::BoxFaces3d<LengthSpec>, LogicalBoxFaces3d<LengthSpec>> mValue;
 	};
 
 	struct FramingFacesVisibilitySpec
@@ -45,10 +45,10 @@ namespace Kros::XrUi::Styling
 
 			constexpr FramingFacesVisibilitySpec();
 			constexpr FramingFacesVisibilitySpec(FramingVisibilitySpec value);
-			constexpr FramingFacesVisibilitySpec(const Utils::Geometry::BoxFaces3d<FramingVisibilitySpec> &value);
+			constexpr FramingFacesVisibilitySpec(const Utils::BoxFaces3d<FramingVisibilitySpec> &value);
 			constexpr FramingFacesVisibilitySpec(const LogicalBoxFaces3d<FramingVisibilitySpec> &value);
 
-			constexpr operator Utils::Geometry::BoxFaces3d<bool>() const;
+			constexpr operator Utils::BoxFaces3d<bool>() const;
 
 			constexpr bool operator ==(const FramingFacesVisibilitySpec &rhs) const;
 			constexpr bool operator !=(const FramingFacesVisibilitySpec &rhs) const;
@@ -56,10 +56,10 @@ namespace Kros::XrUi::Styling
 			constexpr bool GetIsFullySpecified() const;
 			FramingFacesVisibilitySpec GetCascaded(const FramingFacesVisibilitySpec &upper) const;
 			void Cascade(const FramingFacesVisibilitySpec &upper);
-			Utils::Geometry::BoxFaces3d<bool> Compute(const Utils::Geometry::BoxFaces3d<bool> &parent, Flow flow) const;
-			Utils::Geometry::BoxFaces3d<bool> Compute(std::nullopt_t parent, Flow flow) const;
+			Utils::BoxFaces3d<bool> Compute(const Utils::BoxFaces3d<bool> &parent, Flow flow) const;
+			Utils::BoxFaces3d<bool> Compute(std::nullopt_t parent, Flow flow) const;
 		private:
-			std::variant<Utils::Geometry::BoxFaces3d<FramingVisibilitySpec>, LogicalBoxFaces3d<FramingVisibilitySpec>> mValue;
+			std::variant<Utils::BoxFaces3d<FramingVisibilitySpec>, LogicalBoxFaces3d<FramingVisibilitySpec>> mValue;
 	};
 
 	class FramingFacesSpec
@@ -98,13 +98,13 @@ namespace Kros::XrUi::Styling
 	inline constexpr FramingFacesThicknessSpec::FramingFacesThicknessSpec(LengthSpecOption value) :
 		mValue
 		(
-			std::in_place_type<Utils::Geometry::BoxFaces3d<LengthSpec>>,
+			std::in_place_type<Utils::BoxFaces3d<LengthSpec>>,
 			value, value, value, value, value, value
 		)
 	{
 	}
 
-	inline constexpr FramingFacesThicknessSpec::FramingFacesThicknessSpec(const Utils::Geometry::BoxFaces3d<LengthSpec> &value) :
+	inline constexpr FramingFacesThicknessSpec::FramingFacesThicknessSpec(const Utils::BoxFaces3d<LengthSpec> &value) :
 		mValue(value)
 	{
 
@@ -115,9 +115,9 @@ namespace Kros::XrUi::Styling
 	{
 	}
 
-	inline constexpr FramingFacesThicknessSpec::operator Utils::Geometry::BoxFaces3d<Geometry::Length>() const
+	inline constexpr FramingFacesThicknessSpec::operator Utils::BoxFaces3d<Geometry::Length>() const
 	{
-		const auto &physical = std::get<Utils::Geometry::BoxFaces3d<LengthSpec>>(mValue);
+		const auto &physical = std::get<Utils::BoxFaces3d<LengthSpec>>(mValue);
 
 		return
 			{
@@ -139,7 +139,7 @@ namespace Kros::XrUi::Styling
 
 	inline constexpr bool FramingFacesThicknessSpec::GetIsFullySpecified() const
 	{
-		if (const auto *physical = std::get_if<Utils::Geometry::BoxFaces3d<LengthSpec>>(&mValue))
+		if (const auto *physical = std::get_if<Utils::BoxFaces3d<LengthSpec>>(&mValue))
 		{
 			return
 				physical->Left.GetIsFullySpecified() and
@@ -160,7 +160,7 @@ namespace Kros::XrUi::Styling
 	inline constexpr FramingFacesVisibilitySpec::FramingFacesVisibilitySpec(FramingVisibilitySpec value) :
 		mValue
 		(
-			std::in_place_type<Utils::Geometry::BoxFaces3d<FramingVisibilitySpec>>,
+			std::in_place_type<Utils::BoxFaces3d<FramingVisibilitySpec>>,
 			value, value,
 			value, value,
 			value, value
@@ -168,7 +168,7 @@ namespace Kros::XrUi::Styling
 	{
 	}
 
-	inline constexpr FramingFacesVisibilitySpec::FramingFacesVisibilitySpec(const Utils::Geometry::BoxFaces3d<FramingVisibilitySpec> &value) :
+	inline constexpr FramingFacesVisibilitySpec::FramingFacesVisibilitySpec(const Utils::BoxFaces3d<FramingVisibilitySpec> &value) :
 		mValue(value)
 	{
 
@@ -180,14 +180,14 @@ namespace Kros::XrUi::Styling
 	}
 
 	inline constexpr const FramingFacesVisibilitySpec FramingFacesVisibilitySpec::BackOnly =
-		Utils::Geometry::BoxFaces3d<FramingVisibilitySpec>
+		Utils::BoxFaces3d<FramingVisibilitySpec>
 		{
 			false, false, false, false, true, false
 		};
 
-	inline constexpr FramingFacesVisibilitySpec::operator Utils::Geometry::BoxFaces3d<bool>() const
+	inline constexpr FramingFacesVisibilitySpec::operator Utils::BoxFaces3d<bool>() const
 	{
-		const auto &physical = std::get<Utils::Geometry::BoxFaces3d<FramingVisibilitySpec>>(mValue);
+		const auto &physical = std::get<Utils::BoxFaces3d<FramingVisibilitySpec>>(mValue);
 
 		return
 			{
@@ -209,7 +209,7 @@ namespace Kros::XrUi::Styling
 
 	inline constexpr bool FramingFacesVisibilitySpec::GetIsFullySpecified() const
 	{
-		if (const auto *physical = std::get_if<Utils::Geometry::BoxFaces3d<FramingVisibilitySpec>>(&mValue))
+		if (const auto *physical = std::get_if<Utils::BoxFaces3d<FramingVisibilitySpec>>(&mValue))
 		{
 			return
 				physical->Left.GetIsFullySpecified() and
@@ -268,8 +268,8 @@ namespace Kros::XrUi::Styling
 		return
 			FramingFaces
 			(
-				Utils::Geometry::BoxFaces3d<Geometry::Length>(Thickness),
-				Utils::Geometry::BoxFaces3d<bool>(Visibility)
+				Utils::BoxFaces3d<Geometry::Length>(Thickness),
+				Utils::BoxFaces3d<bool>(Visibility)
 			);
 	}
 

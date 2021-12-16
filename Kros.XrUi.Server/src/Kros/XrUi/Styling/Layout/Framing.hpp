@@ -17,19 +17,19 @@ namespace Kros::XrUi::Styling
 
 			constexpr FramingFaces
 			(
-				Utils::Geometry::BoxFaces3d<Geometry::Length> thickness,
-				Utils::Geometry::BoxFaces3d<bool> visibility
+				Utils::BoxFaces3d<Geometry::Length> thickness,
+				Utils::BoxFaces3d<bool> visibility
 			);
 
 			constexpr bool operator ==(const FramingFaces &rhs) const;
 			constexpr bool operator !=(const FramingFaces &rhs) const;
 			constexpr size_t hash_code() const;
 
-			constexpr Utils::Geometry::BoxFaces3d<Geometry::Length> GetThickness() const;
-			constexpr Utils::Geometry::BoxFaces3d<bool> GetVisibility() const;
+			constexpr Utils::BoxFaces3d<Geometry::Length> GetThickness() const;
+			constexpr Utils::BoxFaces3d<bool> GetVisibility() const;
 		private:
-			Utils::Geometry::BoxFaces3d<Geometry::Length> mThickness;
-			Utils::Geometry::BoxFaces3d<bool> mVisibility;
+			Utils::BoxFaces3d<Geometry::Length> mThickness;
+			Utils::BoxFaces3d<bool> mVisibility;
 	};
 
 	inline constexpr FramingFaces::FramingFaces() :
@@ -49,8 +49,8 @@ namespace Kros::XrUi::Styling
 
 	inline constexpr FramingFaces::FramingFaces
 	(
-		Utils::Geometry::BoxFaces3d<Geometry::Length> thickness,
-		Utils::Geometry::BoxFaces3d<bool> visibility
+		Utils::BoxFaces3d<Geometry::Length> thickness,
+		Utils::BoxFaces3d<bool> visibility
 	) :
 		mThickness
 		{
@@ -91,12 +91,12 @@ namespace Kros::XrUi::Styling
 			);
 	}
 
-	inline constexpr Utils::Geometry::BoxFaces3d<Geometry::Length> FramingFaces::GetThickness() const
+	inline constexpr Utils::BoxFaces3d<Geometry::Length> FramingFaces::GetThickness() const
 	{
 		return mThickness;
 	}
 
-	inline constexpr Utils::Geometry::BoxFaces3d<bool> FramingFaces::GetVisibility() const
+	inline constexpr Utils::BoxFaces3d<bool> FramingFaces::GetVisibility() const
 	{
 		return mVisibility;
 	}

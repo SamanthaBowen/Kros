@@ -35,8 +35,6 @@
 
 #include "Kros/XrUi/Scenes/Renderers/Renderer.hpp"
 
-#include "Fonts/FontFaceCollection.hpp"
-
 using namespace std;
 using namespace boost::qvm;
 using namespace Ogre;
@@ -46,7 +44,6 @@ using namespace Kros::Aux::Graphics::Colors;
 
 using namespace Kros::XrUi;
 using namespace Kros::XrUi::detail;
-using namespace Kros::XrUi::detail::Fonts;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Layout;
 using namespace Kros::XrUi::Reference;

@@ -38,7 +38,8 @@ namespace
 void OgreClassicMeshImpl::Set(struct Mesh value)
 {
 	ClearAllSubMeshes(Mesh.get());
-	Bounds = OgreClassicBounds::Zero;
+	//Bounds = OgreClassicBounds::Zero;
+	Bounds = OgreClassicBounds::Infinity;
 
 	for (auto& submesh : value.Submeshes)
 		AddSubmesh(move(submesh));

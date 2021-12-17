@@ -16,8 +16,6 @@
 #include <Kros/Utils/Geometry/BoxEdges2d.hpp>
 #include <Kros/Aux/Graphics/Colors/Color.hpp>
 
-#include "detail/GlyphMapMaterial.hpp"
-
 namespace Kros::XrUi::Scenes::Text2d
 {
 	class FontTextRun :
@@ -46,8 +44,7 @@ namespace Kros::XrUi::Scenes::Text2d
 			double GetBaselineLength();
 		private:
 			Fonts::Font mFont;
-			std::shared_ptr<GlyphMap> mGlyphMap;
-			detail::GlyphMapMaterial mGlyphMaterial;
+			Aux::Graphics::Colors::Colora mColor;
 			boost::qvm::vec<Length, 2> mScale;
 			std::vector<double> mCaretPositions;
 			Utils::BoxEdges2d<double> mThickness;

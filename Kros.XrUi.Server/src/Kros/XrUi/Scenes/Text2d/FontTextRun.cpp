@@ -7,7 +7,7 @@
 #include "Kros/XrUi/Scenes/Fonts/detail/FontImpl.hpp"
 #include "Kros/XrUi/Scenes/Meshes/Topologies/VertexIndex.hpp"
 
-#include "Kros/XrUi/Scenes/Materials/SolidColorMaterial.hpp"
+#include "detail/GlyphMapMaterial.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -20,6 +20,7 @@ using namespace Kros::XrUi;
 using namespace Kros::XrUi::Scenes;
 using namespace Kros::XrUi::Scenes::Fonts;
 using namespace Kros::XrUi::Scenes::Text2d;
+using namespace Kros::XrUi::Scenes::Text2d::detail;
 
 namespace
 {
@@ -30,13 +31,25 @@ namespace
 
 	//constexpr const auto PixelDensity = 2*96*dpi;
 	constexpr const auto PixelDensity = 96*dpi;
+
+	//constexpr size_t GlyphRangeSize = 0x100;
+	constexpr size_t GlyphRangeSize = 0x80;
+
+	size_t GetGlyphRangeIndex(uint32_t glyphIndex)
+	{
+		return glyphIndex / GlyphRangeSize;
+	}
+
+	pair<size_t, size_t> GetGlyphRangeFromGlyphRangeIndex(size_t glyphRangeIndex)
+	{
+		return { glyphRangeIndex * GlyphRangeSize, (glyphRangeIndex + 1) * GlyphRangeSize };
+	}
 }
 
 FontTextRun::FontTextRun(Font font, Colora color) :
 	MovableEntity("Font Text Run"),
 	mFont(move(font)),
-	mGlyphMap(make_shared<GlyphMap>(mFont.GetRasterization(PixelDensity), pair<uint32_t, uint32_t> {0x00, 0xFF})),
-	mGlyphMaterial(mGlyphMap, color, CompositionState::Transparent),
+	mColor(color),
 	mScale({ 1.0 * si::meters, 1.0 * si::meters }),
 	mThickness(0, 0, 0, 0)
 	//mMesh(Renderer::GetInstance()->MakeDynamicMesh())
@@ -93,27 +106,51 @@ void FontTextRun::SetText
 	hb_glyph_info_t* glyphInfos = hb_buffer_get_glyph_infos(buffer, &glyphCount);
 	hb_glyph_position_t* glyphPositions = hb_buffer_get_glyph_positions(buffer, &glyphCount);
 
-	StructBuffer vertexBuffer(ElementTraits<Vertex>::GetFormat(), 4 * glyphCount);
-	StructBuffer pointBuffer(ElementTraits<VertexIndex32>::GetFormat(), 2 * 3 * glyphCount);
+	map<size_t, uint32_t> glyphCountsByGlyphRangeIndex;
 
-	// This is only an approximate, since some glyphs may only be combining glyphs.
-	mCaretPositions.reserve(glyphCount);
+	for (uint32_t i = 0; i < glyphCount; ++i)
+	{
+		const auto glyphRangeIndex = GetGlyphRangeIndex(glyphInfos[i].codepoint);
 
-	const auto vertexBufferView = vertexBuffer.GetView<Vertex>();
-	const auto pointBufferView = pointBuffer.GetView<VertexIndex32>();
+		if (glyphCountsByGlyphRangeIndex.count(glyphRangeIndex))
+			glyphCountsByGlyphRangeIndex.at(glyphRangeIndex) += 1;
+		else
+			glyphCountsByGlyphRangeIndex.emplace(glyphRangeIndex, 1);
+	}
 
-	for (auto& vertex : vertexBufferView)
-		vertex = { { 0, 0, 0 }, { 0, 0 } };
+	map<size_t, size_t> submeshIndexesByGlyphRangeIndex;
+	vector<shared_ptr<GlyphMap>> glyphMapsBySubmeshIndex;
+	vector<StructBuffer> vertexBuffersBySubmeshIndex;
+	vector<StructBuffer> pointBuffersBySubmeshIndex;
 
-	for (auto& point : pointBufferView)
-		point = 0;
+	vertexBuffersBySubmeshIndex.reserve(glyphCountsByGlyphRangeIndex.size());
+	pointBuffersBySubmeshIndex.reserve(glyphCountsByGlyphRangeIndex.size());
 
-	vec<double, 2> next { 0, 0 };
+	for (const auto& glyphCountByGlyphRangeIndex : glyphCountsByGlyphRangeIndex)
+	{
+		size_t glyphRangeIndex = glyphCountByGlyphRangeIndex.first;
+		size_t i = submeshIndexesByGlyphRangeIndex.size();
+
+		submeshIndexesByGlyphRangeIndex.emplace(glyphRangeIndex, i);
+
+		// TODO: Cache GlyphMaps.
+		glyphMapsBySubmeshIndex.push_back
+		(
+			make_shared<GlyphMap>(mFont.GetRasterization(PixelDensity), GetGlyphRangeFromGlyphRangeIndex(glyphRangeIndex))
+		);
+
+		vertexBuffersBySubmeshIndex.emplace_back(ElementTraits<Vertex>::GetFormat(), 4 * glyphCount);
+		pointBuffersBySubmeshIndex.emplace_back(ElementTraits<VertexIndex32>::GetFormat(), 2 * 3 * glyphCount);
+	}
+
+	mCaretPositions.reserve(end.get_character_index() - begin.get_character_index());
 
 	const auto fontMaxBoundingBox = mFont.GetMaxBoundingBox();
 
+	double next = 0;
+	mCaretPositions.emplace_back(next);
+
 	// TODO: Allow vertical text layout.
-	mCaretPositions.emplace_back(X(next));
 	mThickness.Top = fontMaxBoundingBox.Top / si::meters;
 	mThickness.Bottom = fontMaxBoundingBox.Bottom / si::meters;
 
@@ -121,8 +158,11 @@ void FontTextRun::SetText
 
 	for (uint32_t i = 0; i < glyphCount; ++i)
 	{
-		const auto glyph = mFont.GetGlyph(glyphInfos[i].codepoint);
-		const auto glyphBox = mGlyphMap->GetGlyph(glyphInfos[i].codepoint);
+		const auto glyphIndex = glyphInfos[i].codepoint;
+		const auto submeshIndex = submeshIndexesByGlyphRangeIndex.at(GetGlyphRangeIndex(glyphIndex));
+
+		const auto glyph = mFont.GetGlyph(glyphIndex);
+		const auto glyphBox = glyphMapsBySubmeshIndex.at(submeshIndex)->GetGlyph(glyphIndex);
 		const auto firstVertexIndex = 4 * i;
 		const auto firstPointIndex = 2 * 3 * i;
 
@@ -141,7 +181,8 @@ void FontTextRun::SetText
 			};
 		offset += glyph.GetBearingForHorizontal() / si::meters;
 
-		const vec<double, 2> pos = next + offset;
+		// TODO: Allow vertical text layout.
+		const vec<double, 2> pos = vec<double, 2> { next, 0 } + offset;
 
 		// TODO: Allow vertical text layout.
 		primaryBounds.first = min(primaryBounds.first, X(pos));
@@ -149,48 +190,65 @@ void FontTextRun::SetText
 		primaryBounds.second = max(primaryBounds.second, X(pos));
 		primaryBounds.second = max(primaryBounds.second, X(pos) + X(glyphSize));
 
+		const auto vertexBufferView = vertexBuffersBySubmeshIndex.at(submeshIndex).GetView<Vertex>();
 		vertexBufferView[firstVertexIndex + 0] = { XY0(pos), { float(glyphBox.Left), float(glyphBox.Bottom) } };
 		vertexBufferView[firstVertexIndex + 1] = { XY0(pos) + _0Y0(glyphSize), { float(glyphBox.Left), float(glyphBox.Top) } };
 		vertexBufferView[firstVertexIndex + 2] = { XY0(pos) + XY0(glyphSize), { float(glyphBox.Right), float(glyphBox.Top) } };
 		vertexBufferView[firstVertexIndex + 3] = { XY0(pos) + X00(glyphSize), { float(glyphBox.Right), float(glyphBox.Bottom) } };
 
+		const auto pointBufferView = pointBuffersBySubmeshIndex.at(submeshIndex).GetView<VertexIndex32>();
 		pointBufferView[firstPointIndex + 0 + 0] = firstVertexIndex + 0;
 		pointBufferView[firstPointIndex + 0 + 1] = firstVertexIndex + 1;
 		pointBufferView[firstPointIndex + 0 + 2] = firstVertexIndex + 2;
-
 		pointBufferView[firstPointIndex + 3 + 0] = firstVertexIndex + 2;
 		pointBufferView[firstPointIndex + 3 + 1] = firstVertexIndex + 3;
 		pointBufferView[firstPointIndex + 3 + 2] = firstVertexIndex + 0;
 
-		mCaretPositions.resize(glyphInfos[i].cluster + 1 + 1, mCaretPositions.at(glyphInfos[i].cluster));
-		auto& caretPosition = mCaretPositions.at(glyphInfos[i].cluster + 1);
-
 		// TODO: Allow vertical text layout.
 		// TODO: Allow RTL.
+		const auto advance = glyphPositions[i].x_advance / X(harfbuzzUnitDensity);
+
+		// TODO: Allow RTL.
 		// TODO: Make sure combining glyphs are handled correctly.
-		X(next) += glyphPositions[i].x_advance / X(harfbuzzUnitDensity);
-		caretPosition = max(caretPosition, X(next));
-		//X(next) += glyph.GetHorizontalAdvance() / si::meters;
+		next += advance;
+
+		// TODO: This is probably O(n^2) time due to the way Kros::Utils text iterators work. Optimize.
+		auto codepointIterator = begin;
+		codepointIterator.offset(segment_type::CodeUnit, glyphInfos[i].cluster);
+		const auto charIndex = codepointIterator.get_character_index() - begin.get_character_index();
+		if (charIndex + 1 < mCaretPositions.size())
+			mCaretPositions[charIndex + 1] = max(mCaretPositions[charIndex + 1], next);
+		else
+		{
+			size_t oldCharCount = mCaretPositions.size() - 1;
+			size_t addedCharCount = charIndex + 1 - oldCharCount;
+
+			for (size_t c = oldCharCount; c < oldCharCount + addedCharCount; ++c)
+			{
+				const auto prev = mCaretPositions.at(c);
+				mCaretPositions.push_back(prev + advance/addedCharCount);
+			}
+		}
 	}
 
 	// TODO: Allow vertical text layout.
-	primaryBounds.first = min(primaryBounds.first, X(next));
-	primaryBounds.second = max(primaryBounds.second, X(next));
+	primaryBounds.first = min(primaryBounds.first, next);
+	primaryBounds.second = max(primaryBounds.second, next);
 
 	mThickness.Left = primaryBounds.first - 0;
-	mThickness.Right = primaryBounds.second - X(next);
+	mThickness.Right = primaryBounds.second - next;
 
-	Mesh mesh
+	Mesh mesh;
+
+	for (size_t submeshIndex = 0; submeshIndex < submeshIndexesByGlyphRangeIndex.size(); ++submeshIndex)
 	{
-		{
-			Submesh
-			{
-				mGlyphMaterial,
-				Renderer::GetInstance()->MakeTopology(TriangleList(move(pointBuffer))),
-				Renderer::GetInstance()->MakeVertexBuffer(move(vertexBuffer))
-			}
-		}
-	};
+		mesh.Submeshes.emplace_back
+		(
+			GlyphMapMaterial(move(glyphMapsBySubmeshIndex.at(submeshIndex)), mColor, CompositionState::Transparent),
+			Renderer::GetInstance()->MakeTopology(TriangleList(move(pointBuffersBySubmeshIndex.at(submeshIndex)))),
+			Renderer::GetInstance()->MakeVertexBuffer(move(vertexBuffersBySubmeshIndex.at(submeshIndex)))
+		);
+	}
 	
 	// TODO: Fix dyanamic meshes.
 
@@ -262,5 +320,6 @@ BoxEdges2d<double> FontTextRun::GetThickness() const
 
 double FontTextRun::GetBaselineLength()
 {
+	// TODO: This is the problem.
 	return mCaretPositions.at(mCaretPositions.size() - 1) - mCaretPositions.at(0);
 }

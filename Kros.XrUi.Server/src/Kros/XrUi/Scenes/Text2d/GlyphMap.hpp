@@ -3,6 +3,7 @@
 
 #include <boost/qvm/vec.hpp>
 #include <Kros/Utils/Geometry/BoxEdges2d.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
 
 #include "Kros/XrUi/Scenes/TextureUnitView.hpp"
 #include "Kros/XrUi/Scenes/Images/ImageHandle.hpp"
@@ -13,19 +14,64 @@ namespace Kros::XrUi::Scenes::Text2d
 	class GlyphMap
 	{
 		public:
+			struct key
+			{
+				Fonts::FontRasterization FontRasterization;
+				std::pair<uint32_t, uint32_t> GlyphRange;
+
+				key(Fonts::FontRasterization fontRasterization, std::pair<uint32_t, uint32_t> glyphRange);
+
+				bool operator ==(const key& rhs) const;
+				bool operator !=(const key& rhs) const;
+			};
+
+			GlyphMap(struct key key);
 			GlyphMap(Fonts::FontRasterization fontRasterization, std::pair<uint32_t, uint32_t> glyphRange);
-			GlyphMap(Fonts::FontRasterization fontRasterization);
+
+			const key& get_key() const;
 
 			ImageHandle GetImage() const;
 			std::shared_ptr<TextureUnitView> GetTextureUnitView() const;
 			Utils::BoxEdges2d<double> GetGlyph(uint32_t index) const;
 		private:
-			Fonts::FontRasterization mFontRasterization;
-			std::pair<uint32_t, uint32_t> mGlyphRange;
+			key mKey;
 			ImageHandle mImage;
 			boost::qvm::vec<size_t, 2> mImageSize;
 			std::shared_ptr<TextureUnitView> mTextureUnitView;
 	};
+
+	inline size_t hash_value(const GlyphMap::key& obj)
+	{
+		return Utils::combined_hash(obj.FontRasterization, obj.GlyphRange);
+	}
+
+	inline GlyphMap::key::key(Fonts::FontRasterization fontRasterization, std::pair<uint32_t, uint32_t> glyphRange) :
+		FontRasterization(std::move(fontRasterization)),
+		GlyphRange(glyphRange)
+	{
+	}
+
+	inline bool GlyphMap::key::operator ==(const key& rhs) const
+	{
+		return
+			(FontRasterization == rhs.FontRasterization) and
+			(GlyphRange == rhs.GlyphRange);
+	}
+
+	inline bool GlyphMap::key::operator !=(const key& rhs) const
+	{
+		return !(*this == rhs);
+	}
+
+	inline GlyphMap::GlyphMap(struct key key) :
+		GlyphMap(std::move(key.FontRasterization), key.GlyphRange)
+	{
+	}
+
+	inline const GlyphMap::key& GlyphMap::get_key() const
+	{
+		return mKey;
+	}
 }
 
 #endif

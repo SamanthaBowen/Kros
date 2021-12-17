@@ -4,6 +4,7 @@
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 #include <Kros/Utils/Geometry/BoxEdges2d.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
 #include <Kros/Aux/Fonts/FontDescription.hpp>
 
 #include "Font.hpp"
@@ -35,6 +36,8 @@ namespace Kros::XrUi::Scenes::Fonts
 			bool operator ==(const FontRasterization& rhs) const;
 			bool operator !=(const FontRasterization& rhs) const;
 
+			size_t hash_code() const;
+
 			Font GetFont() const;
 			boost::qvm::vec<Density, 2> GetPixelDensity() const;
 			Utils::BoxEdges2d<size_t> GetMaxBoundingBoxInPixels() const;
@@ -58,6 +61,27 @@ namespace Kros::XrUi::Scenes::Fonts
 	{
 		return !(*this == rhs);
 	}
+
+	inline size_t FontRasterization::hash_code() const
+	{
+		return
+			Utils::combined_hash
+			(
+				GetFont(), X(GetPixelDensity()).value(), Y(GetPixelDensity()).value()
+			);
+	}
+}
+
+namespace std
+{
+	template <>
+	struct hash<Kros::XrUi::Scenes::Fonts::FontRasterization>
+	{
+		size_t operator ()(const Kros::XrUi::Scenes::Fonts::FontRasterization& obj) const
+		{
+			return obj.hash_code();
+		}
+	};
 }
 
 #include "GlyphRasterization.hpp"

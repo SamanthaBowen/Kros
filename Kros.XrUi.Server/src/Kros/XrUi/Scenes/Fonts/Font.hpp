@@ -2,6 +2,7 @@
 #define Kros_XrUi_Scenes_Fonts_Font_hpp
 
 #include <boost/qvm/vec.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
 #include <Kros/Aux/Fonts/FontDescription.hpp>
 #include <Kros/Utils/Geometry/BoxEdges2d.hpp>
 
@@ -40,6 +41,8 @@ namespace Kros::XrUi::Scenes::Fonts
 			bool operator ==(const Font& rhs) const;
 			bool operator !=(const Font& rhs) const;
 
+			size_t hash_code() const;
+
 			Kros::Aux::Fonts::FontDescription GetDescription() const;
 			FontFace GetFace() const;
 			Length GetSize() const;
@@ -65,6 +68,23 @@ namespace Kros::XrUi::Scenes::Fonts
 	{
 		return !(*this == rhs);
 	}
+
+	inline size_t Font::hash_code() const
+	{
+		return Utils::combined_hash(GetFace(), GetSize().value());
+	}
+}
+
+namespace std
+{
+	template <>
+	struct hash<Kros::XrUi::Scenes::Fonts::Font>
+	{
+		size_t operator ()(const Kros::XrUi::Scenes::Fonts::Font& obj) const
+		{
+			return obj.hash_code();
+		}
+	};
 }
 
 #include "FontRasterization.hpp"

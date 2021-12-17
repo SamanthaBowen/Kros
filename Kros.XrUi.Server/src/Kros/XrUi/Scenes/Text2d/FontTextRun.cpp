@@ -119,7 +119,7 @@ void FontTextRun::SetText
 	}
 
 	map<size_t, size_t> submeshIndexesByGlyphRangeIndex;
-	vector<shared_ptr<GlyphMap>> glyphMapsBySubmeshIndex;
+	vector<intrusive_flyweight<GlyphMap>> glyphMapsBySubmeshIndex;
 	vector<StructBuffer> vertexBuffersBySubmeshIndex;
 	vector<StructBuffer> pointBuffersBySubmeshIndex;
 
@@ -133,10 +133,11 @@ void FontTextRun::SetText
 
 		submeshIndexesByGlyphRangeIndex.emplace(glyphRangeIndex, i);
 
-		// TODO: Cache GlyphMaps.
+		intrusive_flyweight<GlyphMap> glyphMap(mFont.GetRasterization(PixelDensity), GetGlyphRangeFromGlyphRangeIndex(glyphRangeIndex));
+
 		glyphMapsBySubmeshIndex.push_back
 		(
-			make_shared<GlyphMap>(mFont.GetRasterization(PixelDensity), GetGlyphRangeFromGlyphRangeIndex(glyphRangeIndex))
+			move(glyphMap)
 		);
 
 		vertexBuffersBySubmeshIndex.emplace_back(ElementTraits<Vertex>::GetFormat(), 4 * glyphCount);
@@ -162,7 +163,7 @@ void FontTextRun::SetText
 		const auto submeshIndex = submeshIndexesByGlyphRangeIndex.at(GetGlyphRangeIndex(glyphIndex));
 
 		const auto glyph = mFont.GetGlyph(glyphIndex);
-		const auto glyphBox = glyphMapsBySubmeshIndex.at(submeshIndex)->GetGlyph(glyphIndex);
+		const auto glyphBox = glyphMapsBySubmeshIndex.at(submeshIndex).get().GetGlyph(glyphIndex);
 		const auto firstVertexIndex = 4 * i;
 		const auto firstPointIndex = 2 * 3 * i;
 

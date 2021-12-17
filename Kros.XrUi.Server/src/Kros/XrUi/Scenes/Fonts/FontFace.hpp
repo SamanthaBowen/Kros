@@ -31,6 +31,8 @@ namespace Kros::XrUi::Scenes::Fonts
 			bool operator ==(const FontFace& rhs) const;
 			bool operator !=(const FontFace& rhs) const;
 
+			size_t hash_code() const;
+
 			const Aux::Fonts::FontFaceDescription& GetDescription() const;
 			double GetInternalUnitsPerEm() const;
 			size_t GetGlyphCount() const;
@@ -49,6 +51,23 @@ namespace Kros::XrUi::Scenes::Fonts
 	{
 		return mImpl != rhs.mImpl;
 	}
+
+	inline size_t FontFace::hash_code() const
+	{
+		return std::hash<std::shared_ptr<detail::FontFaceImpl>>()(mImpl);
+	}
+}
+
+namespace std
+{
+	template <>
+	struct hash<Kros::XrUi::Scenes::Fonts::FontFace>
+	{
+		size_t operator ()(const Kros::XrUi::Scenes::Fonts::FontFace& obj) const
+		{
+			return obj.hash_code();
+		}
+	};
 }
 
 #endif

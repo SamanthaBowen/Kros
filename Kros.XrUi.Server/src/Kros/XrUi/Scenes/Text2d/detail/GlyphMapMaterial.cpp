@@ -5,7 +5,9 @@
 #include "Kros/XrUi/Scenes/Shaders/GraphicsProgram.hpp"
 
 using namespace std;
+using namespace Kros::Utils;
 using namespace Kros::Aux::Graphics::Colors;
+
 using namespace Kros::XrUi::Scenes;
 using namespace Kros::XrUi::Scenes::Text2d;
 using namespace Kros::XrUi::Scenes::Text2d::detail;
@@ -71,7 +73,7 @@ namespace
 
 GlyphMapMaterial::GlyphMapMaterial
 (
-	shared_ptr<GlyphMap> glyphMap, Colora color, CompositionState compositionState,
+	intrusive_flyweight<GlyphMap> glyphMap, Colora color, CompositionState compositionState,
 	PrimitiveFaces primitiveFaces
 ) :
 	mGlyphMap(move(glyphMap)),
@@ -81,7 +83,7 @@ GlyphMapMaterial::GlyphMapMaterial
 {
 }
 
-shared_ptr<GlyphMap> GlyphMapMaterial::GetGlyphMap() const
+intrusive_flyweight<GlyphMap> GlyphMapMaterial::GetGlyphMap() const
 {
 	return mGlyphMap;
 }
@@ -113,7 +115,7 @@ ForwardShadingMaterial GlyphMapMaterial::GetForwardShadingMaterial() const
 				}
 			},
 			{
-				{ Parameter::TextureUnitViews / Attribute::Color, GetGlyphMap()->GetTextureUnitView() },
+				{ Parameter::TextureUnitViews / Attribute::Color, GetGlyphMap().get().GetTextureUnitView() },
 				{ Parameter::Surface / Attribute::Color, GetColor() }
 			}
 		);

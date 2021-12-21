@@ -6,7 +6,7 @@
 #include <Kros/XrUi/detail/Theme.hpp>
 #include <Kros/XrUi/detail/Parts/InsideOutCube.hpp>
 #include <Kros/XrUi/detail/Parts/Plane.hpp>
-#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Reference/MeasurementUnits.hpp>
 
 using namespace std;
 using namespace boost::qvm;

@@ -4,7 +4,7 @@
 
 #include <Kros/Utils/Math/Constants.hpp>
 #include <Kros/XrUi/detail/Parts/Cube.hpp>
-#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Reference/MeasurementUnits.hpp>
 
 #include "Orbit.hpp"
 #include "OrbitMount.hpp"

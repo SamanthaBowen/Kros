@@ -12,6 +12,9 @@ namespace Kros::XrUi::Styling
 	*/
 	enum class StyleTag
 	{
+		// Standard Analogs
+		Header1,
+		// Other
 		Accent,
 	};
 	
@@ -19,6 +22,8 @@ namespace Kros::XrUi::Styling
 	{
 		switch (tag)
 		{
+			case StyleTag::Header1:
+				return "header-1";
 			case StyleTag::Accent:
 				return "accent";
 		}

@@ -98,6 +98,7 @@ VrActivityWindowStubWindow::VrActivityWindowStubWindow(ActivityWindow *activityW
 	)
 {
 	mTitleContainer->SetSpecifiedStyle({ LayoutStyleSpec { LogicalSizeSpec { SizeLengthContainerRatio(1), SizeLengthSpecOption::Unspecified } } });
+	mTitleLabel->SetSpecifiedStyle({ StyleTag::Header1 });
 
 	GetTitleSection()->SetInnerWidget(mTitleContainer.get());
 

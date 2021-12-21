@@ -73,7 +73,7 @@ namespace
 
 GlyphMapMaterial::GlyphMapMaterial
 (
-	intrusive_flyweight<GlyphMap> glyphMap, Colora color, CompositionState compositionState,
+	shared_ptr<const GlyphMap> glyphMap, Colora color, CompositionState compositionState,
 	PrimitiveFaces primitiveFaces
 ) :
 	mGlyphMap(move(glyphMap)),
@@ -83,7 +83,7 @@ GlyphMapMaterial::GlyphMapMaterial
 {
 }
 
-intrusive_flyweight<GlyphMap> GlyphMapMaterial::GetGlyphMap() const
+shared_ptr<const GlyphMap> GlyphMapMaterial::GetGlyphMap() const
 {
 	return mGlyphMap;
 }
@@ -115,7 +115,7 @@ ForwardShadingMaterial GlyphMapMaterial::GetForwardShadingMaterial() const
 				}
 			},
 			{
-				{ Parameter::TextureUnitViews / Attribute::Color, GetGlyphMap().get().GetTextureUnitView() },
+				{ Parameter::TextureUnitViews / Attribute::Color, GetGlyphMap()->GetTextureUnitView() },
 				{ Parameter::Surface / Attribute::Color, GetColor() }
 			}
 		);

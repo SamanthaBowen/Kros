@@ -6,7 +6,7 @@
 
 #include "Kros/XrUi/detail/Parts/IsoscelesTriangularPrism.hpp"
 #include "Kros/XrUi/Geolocation/Earth.hpp"
-#include "Kros/XrUi/Reference/Metric.hpp"
+#include "Kros/XrUi/Reference/MeasurementUnits.hpp"
 #include "Kros/XrUi/Widgets/Features/Label.hpp"
 
 using namespace std;

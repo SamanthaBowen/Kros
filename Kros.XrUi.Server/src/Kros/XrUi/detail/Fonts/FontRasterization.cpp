@@ -17,12 +17,15 @@
 #include <OgreTechnique.h>
 #include <OgrePass.h>
 
+#include "Kros/XrUi/Reference/MeasurementUnits.hpp"
+
 #include "FontFaceImpl.hpp"
 
 using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
 using namespace Kros::Aux::Fonts;
+using namespace Kros::XrUi::Reference;
 using namespace Kros::XrUi::detail::Fonts;
 
 struct FontRasterization::Impl
@@ -46,10 +49,6 @@ FontRasterization::Impl::Impl(FontFace face, Length size, vec<Density, 2> pixelD
 	PixelDensity(pixelDensity),
 	Harfbuzz(hb_font_create(Face.mImpl->Harfbuzz))
 {
-	constexpr auto milli = 0.001;
-	constexpr auto inch = 25.4 * milli * si::meters;	// The international inch, according to Wikipedia.
-	constexpr auto point = inch/72.0;					// 72 points per inch.
-
 	const auto error =
 		FT_New_Size
 		(
@@ -65,7 +64,7 @@ FontRasterization::Impl::Impl(FontFace face, Length size, vec<Density, 2> pixelD
 
 	FT_Activate_Size(FreetypeSize);
 
-	const FT_F26Dot6 sizeIn64thPoints = FT_F26Dot6(Size / (point/64.0));
+	const FT_F26Dot6 sizeIn64thPoints = FT_F26Dot6(Size / (pt/64.0));
 	vec<FT_UInt, 2> pixelsPerInch;
 	X(pixelsPerInch) = FT_UInt(X(PixelDensity) / (1.0/inch));
 	Y(pixelsPerInch) = FT_UInt(Y(PixelDensity) / (1.0/inch));
@@ -84,7 +83,7 @@ FontRasterization::Impl::Impl(FontFace face, Length size, vec<Density, 2> pixelD
 	X(pixelsPerEm) = (unsigned int)(X(PixelDensity) * Size);
 	Y(pixelsPerEm) = (unsigned int)(Y(PixelDensity) * Size);
 
-	hb_font_set_ptem(Harfbuzz, Size / point);
+	hb_font_set_ptem(Harfbuzz, Size / pt);
 	hb_font_set_ppem(Harfbuzz, X(pixelsPerEm), Y(pixelsPerEm));
 	// TODO: hb_font_set_scale(Harfbuzz, PlacementUnits/Em default= Face.UnitsPerEm)
 }

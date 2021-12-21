@@ -1,6 +1,6 @@
 #include "BrushSelector.hpp"
 
-#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Reference/MeasurementUnits.hpp>
 #include <Kros/XrUi/Sources/PropertySource.hpp>
 #include <Kros/XrUi/Sources/StorageSource.hpp>
 #include <Kros/XrUi/Widgets/Features/ToggleButton.hpp>

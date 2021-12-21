@@ -1,7 +1,7 @@
 #include "MinimalWindow.hpp"
 
 #include <Kros/XrUi/Reference/Colors.hpp>
-#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Reference/MeasurementUnits.hpp>
 
 using namespace std;
 using namespace Kros::Utils::Text;
@@ -33,6 +33,7 @@ MinimalWindow::MinimalWindow(utf8 title, Color accentColor, unique_ptr<Widget> i
 	mTitle(move(title))
 {
 	mTitleLabel = make_unique<Label>("Window Title Label", mTitle);
+	mTitleLabel->SetSpecifiedStyle({ StyleTag::Header1 });
 	GetTitleSection()->SetInnerWidget(mTitleLabel.get());
 	MakeTitleInvisible();
 }

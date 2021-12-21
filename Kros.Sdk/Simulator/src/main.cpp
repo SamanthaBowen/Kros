@@ -20,7 +20,7 @@
 #include <Kros/XrUi/Layers/RlLayer.hpp>
 #include <Kros/XrUi/Layers/UiLayer.hpp>
 #include <Kros/XrUi/Reference/HumanScale.hpp>
-#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Reference/MeasurementUnits.hpp>
 
 #include "Kros/Sdk/Simulator/RlCameraSet.hpp"
 #include "Kros/Sdk/Simulator/VirtualRoom.hpp"

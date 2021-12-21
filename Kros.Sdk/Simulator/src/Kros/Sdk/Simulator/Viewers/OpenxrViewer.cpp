@@ -8,7 +8,7 @@
 #include <Kros/Utils/Math/Constants.hpp>
 
 #include <Kros/XrUi/Input/SkeletonOverlays/SkeletonOverlay.hpp>
-#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Reference/MeasurementUnits.hpp>
 #include <Kros/XrUi/Scenes/Lighting/PointLight.hpp>
 #include <Kros/XrUi/Scenes/Renderers/Renderer.hpp>
 

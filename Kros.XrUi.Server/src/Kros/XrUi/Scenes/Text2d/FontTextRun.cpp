@@ -1,7 +1,12 @@
 #include "FontTextRun.hpp"
 
+#include <unordered_map>
+#include <Kros/Utils/Hash/hasher.hpp>
+
 #include <boost/qvm/swizzle.hpp>
 #include <harfbuzz/hb.h>
+
+#include "Kros/XrUi/Reference/MeasurementUnits.hpp"
 
 #include "Kros/XrUi/Scenes/Renderers/Renderer.hpp"
 #include "Kros/XrUi/Scenes/Fonts/detail/FontImpl.hpp"
@@ -17,6 +22,7 @@ using namespace Kros::Utils::Text;
 using namespace Kros::Aux::Graphics::Colors;
 
 using namespace Kros::XrUi;
+using namespace Kros::XrUi::Reference;
 using namespace Kros::XrUi::Scenes;
 using namespace Kros::XrUi::Scenes::Fonts;
 using namespace Kros::XrUi::Scenes::Text2d;
@@ -24,11 +30,78 @@ using namespace Kros::XrUi::Scenes::Text2d::detail;
 
 namespace
 {
-	// TODO: Move these to reference.
-	constexpr auto milli = 0.001;
-	constexpr auto inch = 25.4 * milli * si::meters;	// The international inch, according to Wikipedia.
-	constexpr const auto dpi = 1.0/inch;
+	template <typename T, typename... Args>
+	class shared_cache_impl :
+		public std::enable_shared_from_this<shared_cache_impl<T, Args...>>
+	{
+		public:
+			std::shared_ptr<const T> make(Args &&... args);
+		private:
+			// TODO: Return to using weak_ptr, but keep some GlyphMaps around longer?
+			std::unordered_map<std::tuple<Args...>, std::shared_ptr<const T>, hasher<std::tuple<Args...>>> mObjects;
+	};
 
+	template <typename T, typename... Args>
+	std::shared_ptr<const T> shared_cache_impl<T, Args...>::make(Args &&... args)
+	{
+		std::tuple<Args...> key = { args... };
+
+		if (mObjects.count(key))
+			return mObjects.at(std::move(key));
+		else
+		{
+			auto thisPtr = std::enable_shared_from_this<shared_cache_impl<T, Args...>>::shared_from_this();
+
+			auto valuePtr =
+				std::shared_ptr<const T>
+				(
+					new T(std::forward<Args>(args)...),
+					[thisPtr { std::move(thisPtr) }, key](auto ptr)
+					{
+						const auto t = thisPtr;
+
+						delete ptr;
+						t->mObjects.erase(key);
+					}
+				);
+
+			mObjects.emplace(std::move(key), valuePtr);
+			return valuePtr;
+		}
+	}
+
+	template <typename T, typename... Args>
+	class shared_cache
+	{
+		public:
+			shared_cache();
+			std::shared_ptr<const T> make(Args &&... args);
+		private:
+			std::shared_ptr<shared_cache_impl<T, Args...>> mImpl;
+	};
+
+	template <typename T, typename... Args>
+	inline shared_cache<T, Args...>::shared_cache() :
+		mImpl(make_shared<shared_cache_impl<T, Args...>>())
+	{
+	}
+
+	template <typename T, typename... Args>
+	inline std::shared_ptr<const T> shared_cache<T, Args...>::make(Args &&... args)
+	{
+		return mImpl->make(std::forward<Args>(args)...);
+	}
+
+	shared_cache<GlyphMap, FontRasterization, pair<uint32_t, uint32_t>>& GetGlyphMapsCache()
+	{
+		static shared_cache<GlyphMap, FontRasterization, pair<uint32_t, uint32_t>> mCache;
+
+		return mCache;
+	}
+}
+
+namespace
+{
 	//constexpr const auto PixelDensity = 2*96*dpi;
 	constexpr const auto PixelDensity = 96*dpi;
 
@@ -119,7 +192,7 @@ void FontTextRun::SetText
 	}
 
 	map<size_t, size_t> submeshIndexesByGlyphRangeIndex;
-	vector<intrusive_flyweight<GlyphMap>> glyphMapsBySubmeshIndex;
+	vector<shared_ptr<const GlyphMap>> glyphMapsBySubmeshIndex;
 	vector<StructBuffer> vertexBuffersBySubmeshIndex;
 	vector<StructBuffer> pointBuffersBySubmeshIndex;
 
@@ -133,12 +206,10 @@ void FontTextRun::SetText
 
 		submeshIndexesByGlyphRangeIndex.emplace(glyphRangeIndex, i);
 
-		intrusive_flyweight<GlyphMap> glyphMap(mFont.GetRasterization(PixelDensity), GetGlyphRangeFromGlyphRangeIndex(glyphRangeIndex));
+		shared_ptr<const GlyphMap> glyphMap =
+			GetGlyphMapsCache().make(mFont.GetRasterization(PixelDensity), GetGlyphRangeFromGlyphRangeIndex(glyphRangeIndex));
 
-		glyphMapsBySubmeshIndex.push_back
-		(
-			move(glyphMap)
-		);
+		glyphMapsBySubmeshIndex.push_back(move(glyphMap));
 
 		vertexBuffersBySubmeshIndex.emplace_back(ElementTraits<Vertex>::GetFormat(), 4 * glyphCount);
 		pointBuffersBySubmeshIndex.emplace_back(ElementTraits<VertexIndex32>::GetFormat(), 2 * 3 * glyphCount);
@@ -163,7 +234,7 @@ void FontTextRun::SetText
 		const auto submeshIndex = submeshIndexesByGlyphRangeIndex.at(GetGlyphRangeIndex(glyphIndex));
 
 		const auto glyph = mFont.GetGlyph(glyphIndex);
-		const auto glyphBox = glyphMapsBySubmeshIndex.at(submeshIndex).get().GetGlyph(glyphIndex);
+		const auto glyphBox = glyphMapsBySubmeshIndex.at(submeshIndex)->GetGlyph(glyphIndex);
 		const auto firstVertexIndex = 4 * i;
 		const auto firstPointIndex = 2 * 3 * i;
 
@@ -214,7 +285,7 @@ void FontTextRun::SetText
 		next += advance;
 
 		// TODO: This is probably O(n^2) time due to the way Kros::Utils text iterators work. Optimize.
-		auto codepointIterator = begin;
+		auto codepointIterator = body.begin();
 		codepointIterator.offset(segment_type::CodeUnit, glyphInfos[i].cluster);
 		const auto charIndex = codepointIterator.get_character_index() - begin.get_character_index();
 		if (charIndex + 1 < mCaretPositions.size())

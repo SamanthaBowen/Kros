@@ -19,7 +19,7 @@
 #include <Kros/XrUi/Reference/Colors.hpp>
 #include <Kros/XrUi/Reference/HumanScale.hpp>
 #include <Kros/XrUi/Reference/HumanDummy.hpp>
-#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Reference/MeasurementUnits.hpp>
 
 #include <Kros/XrUi/Sources/AdapterSource.hpp>
 #include <Kros/XrUi/Sources/PropertySource.hpp>

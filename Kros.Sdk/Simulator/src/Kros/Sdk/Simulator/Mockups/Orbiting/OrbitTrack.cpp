@@ -2,7 +2,7 @@
 
 #include <Kros/Utils/Math/Constants.hpp>
 #include <Kros/XrUi/detail/Parts/Cube.hpp>
-#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Reference/MeasurementUnits.hpp>
 
 using namespace std;
 using namespace boost::qvm;

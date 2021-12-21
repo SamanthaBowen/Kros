@@ -24,18 +24,23 @@ TextField::TextField() :
 {
 }
 
-TextField::TextField(const utf8 &name) :
-	TextField(name, "")
+TextField::TextField(utf8 name) :
+	TextField(move(name), "")
 {
 }
 
-TextField::TextField(const utf8 &name, const utf8 &value) :
-	TextField(name, static_pointer_cast<Source<utf8>>(make_shared<StorageSource<utf8>>(value)))
+TextField::TextField(utf8 name, utf8 value) :
+	TextField(move(name), static_pointer_cast<Source<utf8>>(make_shared<StorageSource<utf8>>(move(value))))
 {
 }
 
-TextField::TextField(const utf8 &name, const shared_ptr<Source<utf8>> &source) :
-	BasicTextFeature(name, source),
+TextField::TextField(utf8 name, shared_ptr<Source<utf8>> source) :
+	TextField(move(name), move(source), true)
+{
+}
+
+TextField::TextField(utf8 name, shared_ptr<Source<utf8>> source, bool isMultiline) :
+	BasicTextFeature(move(name), move(source), isMultiline),
 	mBracket00(AddChildUnowned(make_unique<Bracket>())),
 	mBracket01(AddChildUnowned(make_unique<Bracket>())),
 	mBracket10(AddChildUnowned(make_unique<Bracket>())),

@@ -21,7 +21,7 @@ namespace Kros::XrUi::Scenes::Text2d::detail
 
 			GlyphMapMaterial
 			(
-				Utils::intrusive_flyweight<Text2d::GlyphMap> glyphMap,
+				std::shared_ptr<const Text2d::GlyphMap> glyphMap,
 				Aux::Graphics::Colors::Colora color,
 				CompositionState compositionState,
 				PrimitiveFaces primitiveFaces = PrimitiveFaces::Both
@@ -39,12 +39,12 @@ namespace Kros::XrUi::Scenes::Text2d::detail
 
 			virtual ForwardShadingMaterial GetForwardShadingMaterial() const override final;
 			
-			Utils::intrusive_flyweight<GlyphMap> GetGlyphMap() const;
+			std::shared_ptr<const GlyphMap> GetGlyphMap() const;
 			Aux::Graphics::Colors::Colora GetColor() const;
 			CompositionState GetCompositionState() const;
 			PrimitiveFaces GetPrimitiveFaces() const;
 		private:
-			Utils::intrusive_flyweight<GlyphMap> mGlyphMap;
+			std::shared_ptr<const GlyphMap> mGlyphMap;
 			Aux::Graphics::Colors::Colora mColor;
 			CompositionState mCompositionState;
 			PrimitiveFaces mPrimitiveFaces;
@@ -84,7 +84,7 @@ namespace Kros::XrUi::Scenes::Text2d::detail
 	
 	inline size_t GlyphMapMaterial::hash_code() const
 	{
-		return Utils::combined_hash(mGlyphMap.get_key(), mColor, mCompositionState, mPrimitiveFaces);
+		return Utils::combined_hash(mGlyphMap, mColor, mCompositionState, mPrimitiveFaces);
 	}
 }
 

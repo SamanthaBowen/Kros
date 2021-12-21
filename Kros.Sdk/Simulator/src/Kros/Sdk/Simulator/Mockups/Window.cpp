@@ -1,7 +1,7 @@
 #include "Window.hpp"
 
 #include <Kros/XrUi/Reference/Colors.hpp>
-#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Reference/MeasurementUnits.hpp>
 
 using namespace std;
 using namespace Kros::Utils::Geometry;

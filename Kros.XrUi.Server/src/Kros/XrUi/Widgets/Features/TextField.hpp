@@ -14,13 +14,13 @@ namespace Kros::XrUi::Widgets::Features
 	{
 		public:
 			TextField();
-			TextField(const Utils::Text::utf8 &name);
-			TextField(const Utils::Text::utf8 &name, const Utils::Text::utf8 &value);
-			TextField(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<Utils::Text::utf8>> &source);
+			TextField(Utils::Text::utf8 name);
+			TextField(Utils::Text::utf8 name, Utils::Text::utf8 value);
+			TextField(Utils::Text::utf8 name, std::shared_ptr<Sources::Source<Utils::Text::utf8>> source);
 
 			template <typename U>
-			TextField(const Utils::Text::utf8 &name, const std::shared_ptr<Sources::Source<U>> &source) :
-				TextField(name, std::make_shared<Sources::AdapterSource<Utils::Text::utf8>>(source))
+			TextField(Utils::Text::utf8 name, std::shared_ptr<Sources::Source<U>> source) :
+				TextField(std::move(name), std::make_shared<Sources::AdapterSource<Utils::Text::utf8>>(std::move(source)))
 			{
 			}
 		protected:
@@ -29,6 +29,8 @@ namespace Kros::XrUi::Widgets::Features
 			std::unique_ptr<XrUi::detail::Parts::Bracket> mBracket10;
 			std::unique_ptr<XrUi::detail::Parts::Bracket> mBracket11;
 			
+			TextField(Utils::Text::utf8 name, std::shared_ptr<Sources::Source<Utils::Text::utf8>> source, bool isMultiline);
+
 			virtual void HandleEffectiveStyleChanged(const Styling::Style &oldStyle, const Styling::Style &newStyle) override;
 			virtual void HandleThemeChanged() override;
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;

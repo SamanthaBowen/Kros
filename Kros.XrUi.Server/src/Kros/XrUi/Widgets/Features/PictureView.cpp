@@ -9,7 +9,7 @@
 
 #include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/Graphics/detail/FreeImagePicture.hpp"
-#include "Kros/XrUi/Reference/Metric.hpp"
+#include "Kros/XrUi/Reference/MeasurementUnits.hpp"
 #include "Kros/XrUi/Scenes/Materials/UnlitTextureMaterial.hpp"
 #include "Kros/XrUi/Scenes/Renderers/Renderer.hpp"
 

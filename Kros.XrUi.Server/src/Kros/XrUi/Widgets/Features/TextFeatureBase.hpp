@@ -33,7 +33,7 @@ namespace Kros::XrUi::Widgets::Features
 
 			virtual Utils::Text::any_text_iterator GetBeginTextPosition() = 0;
 			virtual Utils::Text::any_text_iterator GetEndTextPosition() = 0;
-			virtual Utils::Text::any_text_iterator GetCaretTextPosition(const boost::qvm::vec<Geometry::Length, 3> &spacePosition) = 0;
+			virtual Utils::Text::any_text_iterator GetCaretTextPosition(boost::qvm::vec<Geometry::Length, 3> spacePosition) = 0;
 			virtual boost::qvm::vec<Geometry::Length, 3> GetCaretSpacePosition(const Utils::Text::any_text_iterator &textPosition) const = 0;
 
 			virtual Utils::Text::any_text_iterator GetOffsetTextPosition

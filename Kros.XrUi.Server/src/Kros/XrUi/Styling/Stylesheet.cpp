@@ -7,7 +7,7 @@
 #include "Kros/XrUi/TextSelectionSpan.hpp"
 #include "Kros/XrUi/Input/detail/KeyButton.hpp"
 #include "Kros/XrUi/Reference/Colors.hpp"
-#include "Kros/XrUi/Reference/Metric.hpp"
+#include "Kros/XrUi/Reference/MeasurementUnits.hpp"
 
 #include "Kros/XrUi/Widgets/Popup.hpp"
 #include "Kros/XrUi/Widgets/PopupButton.hpp"
@@ -267,7 +267,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						},
 						TextStyleSpec
 						{
-							1.75*cm	// Font Size
+							24*pt		// Font Size
 						},
 					}
 				)
@@ -285,7 +285,7 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 						},
 						TextStyleSpec
 						{
-							1.75*cm	// Font Size
+							24*pt		// Font Size
 						},
 					}
 				)
@@ -673,6 +673,17 @@ shared_ptr<Stylesheet> Stylesheet::CreateDefaultStylesheet()
 					}
 				)
 				*/
+				.AddBlock
+				(
+					StyleTag::Header1,
+					StyleBlock
+					{
+						TextStyleSpec
+						{
+							50*pt,	// Font Size
+						}
+					}
+				)
 				.AddBlock
 				(
 					StyleTag::Accent,

@@ -37,7 +37,7 @@
 #include "detail/ClipNode.hpp"
 #include "Geometry/Plane.hpp"
 #include "Reference/HumanScale.hpp"
-#include "Reference/Metric.hpp"
+#include "Reference/MeasurementUnits.hpp"
 #include "Scenes/Renderers/Renderer.hpp"
 #include "Scenes/Renderers/OgreClassicRenderer.hpp"
 

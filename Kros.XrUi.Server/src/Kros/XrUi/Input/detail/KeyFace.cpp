@@ -3,7 +3,7 @@
 #include <boost/signals2/shared_connection_block.hpp>
 
 #include "Kros/XrUi/detail/Theme.hpp"
-#include "Kros/XrUi/Reference/Metric.hpp"
+#include "Kros/XrUi/Reference/MeasurementUnits.hpp"
 #include "Kros/XrUi/Sources/StorageSource.hpp"
 
 using namespace std;
@@ -86,7 +86,7 @@ void KeyFace::UpdateLabelValueInternal
 		if (!label)
 		{
 			label = AddChildUnowned(make_unique<Label>("Label"));
-			label->SetSpecifiedStyle(StyleBlock { TextStyleSpec { /* FontSize= */ 0.75*cm } });
+			label->SetSpecifiedStyle(StyleBlock { TextStyleSpec { /* FontSize= */ 0.5*cm } });
 		}
 
 		label->SetValue(*value);
@@ -103,9 +103,9 @@ void KeyFace::UpdateLabelSizes()
 	if (mLabel0)
 	{
 		if (mLabel1)
-			mLabel0->SetSpecifiedStyle(StyleBlock { TextStyleSpec { /* FontSize= */ 0.75*cm } });
+			mLabel0->SetSpecifiedStyle(StyleBlock { TextStyleSpec { /* FontSize= */ 0.5*cm } });
 		else
-			mLabel0->SetSpecifiedStyle(StyleBlock { TextStyleSpec { /* FontSize= */ 1.75*cm } });
+			mLabel0->SetSpecifiedStyle(StyleBlock { TextStyleSpec { /* FontSize= */ 1.5*cm } });
 	}
 
 	if (mLabel0)

@@ -8,6 +8,7 @@
 
 #include "Kros/XrUi/Geometry/Quantities.hpp"
 #include "Kros/XrUi/Layout/BoxThicknessSpec.hpp"
+#include "Kros/XrUi/Scenes/Fonts/FontFace.hpp"
 #include "Kros/XrUi/Scenes/Materials/Material.hpp"
 #include "Kros/XrUi/Scenes/Meshes/MeshHandle.hpp"
 
@@ -49,7 +50,7 @@ namespace Kros::XrUi
 
 				static Theme &GetFallbackTheme();
 
-				// TODO: std::optional<Fonts::FontRasterization> GetFontRasterization() const;
+				Scenes::Fonts::FontFace GetFontFace() const;
 				Ogre::FontPtr GetFont() const;
 				Ogre::MaterialPtr GetFontMaterial() const;
 				
@@ -83,7 +84,7 @@ namespace Kros::XrUi
 			private:
 				static Theme *const gThemeFallback;
 
-				// TODO: std::optional<Fonts::FontRasterization> mFontRasterization;
+				Scenes::Fonts::FontFace mFontFace;
 				Ogre::FontPtr mFont;
 				Ogre::MaterialPtr mFontMaterial;
 

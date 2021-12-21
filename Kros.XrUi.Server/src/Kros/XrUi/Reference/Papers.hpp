@@ -1,7 +1,7 @@
 #ifndef Kros_XrUi_Reference_Papers_hpp
 #define Kros_XrUi_Reference_Papers_hpp
 
-#include "Metric.hpp"
+#include "MeasurementUnits.hpp"
 
 namespace Kros::XrUi::Reference
 {

@@ -3,7 +3,7 @@
 #include <Kros/XrUi/detail/Theme.hpp>
 #include <Kros/XrUi/detail/Parts/Cube.hpp>
 #include <Kros/XrUi/Reference/Colors.hpp>
-#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Reference/MeasurementUnits.hpp>
 
 using namespace std;
 using namespace boost::qvm;
@@ -77,5 +77,6 @@ void Cursor::SetMode(Cursor::Mode mode)
 void Cursor::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	// TODO: Use Style Material instead and use Type Selector with PseudoTag.
-	mCube->SetMaterial(GetEffectiveStyle().Model.AccentMaterial);
+	if (mCube)
+		mCube->SetMaterial(GetEffectiveStyle().Model.AccentMaterial);
 }

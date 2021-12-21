@@ -2,7 +2,7 @@
 
 #include <Kros/Utils/Math/Constants.hpp>
 #include <Kros/XrUi/Reference/HumanScale.hpp>
-#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Reference/MeasurementUnits.hpp>
 
 #include "OrbitHandle.hpp"
 #include "OrbitMount.hpp"

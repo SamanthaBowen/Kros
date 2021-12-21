@@ -4,7 +4,7 @@
 
 #include <Kros/XrUi/Graphics/detail/FreeImagePicture.hpp>
 #include <Kros/XrUi/Reference/Colors.hpp>
-#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Reference/MeasurementUnits.hpp>
 #include <Kros/XrUi/Sources/PropertySource.hpp>
 #include <Kros/XrUi/Widgets/Features/PictureView.hpp>
 
@@ -73,13 +73,17 @@ ActivityWindow::ActivityWindow(Station *station) :
 	mTitleLabel = make_unique<Label>("Window Title Label", "");
 	mTitleLabel->SetSpecifiedStyle
 	(
-		StyleBlock
+		StyleSpec
 		{
-			LayoutStyleSpec
+			{ StyleTag::Header1 },
+			StyleBlock
 			{
-				LogicalSizeSpec { SizeLengthContainerRatio(1.0), SizeLengthSpec::Auto },	// Size
-				BoxThicknessSpec::Unspecified,												// Margin
-				LogicalBoxThickness { { 1*cm, 1*cm }, { 0*cm, 0*cm }, { 0*cm, 0*cm } },		// Padding
+				LayoutStyleSpec
+				{
+					LogicalSizeSpec { SizeLengthContainerRatio(1.0), SizeLengthSpec::Auto },	// Size
+					BoxThicknessSpec::Unspecified,												// Margin
+					LogicalBoxThickness { { 1*cm, 1*cm }, { 0*cm, 0*cm }, { 0*cm, 0*cm } },		// Padding
+				}
 			}
 		}
 	);

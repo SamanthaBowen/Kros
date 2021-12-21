@@ -1,6 +1,6 @@
 #include "MiniPathSegment.hpp"
 
-#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Reference/MeasurementUnits.hpp>
 #include <Kros/XrUi/Scenes/Materials/SolidColorMaterial.hpp>
 
 using namespace std;

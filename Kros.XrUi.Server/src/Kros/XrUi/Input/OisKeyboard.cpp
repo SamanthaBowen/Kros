@@ -89,23 +89,32 @@ bool OisKeyboard::frameStarted(const Ogre::FrameEvent& evt)
 
 bool OisKeyboard::keyPressed(const OIS::KeyEvent &arg)
 {
-	mKeysByOis.at(arg.key).Text->SetValue(char32_t(arg.text));
-	mKeysByOis.at(arg.key).Click->SetValue(true);
+	if (mKeysByOis.count(arg.key))
+	{
+		mKeysByOis.at(arg.key).Text->SetValue(char32_t(arg.text));
+		mKeysByOis.at(arg.key).Click->SetValue(true);
+	}
+	else
+		cout << "Unregistered OIS Key: " << arg.key << endl;
 
 	return true;
 }
 
 bool OisKeyboard::keyReleased(const OIS::KeyEvent &arg)
 {
-	mKeysByOis.at(arg.key).Click->SetValue(false);
+	if (mKeysByOis.count(arg.key))
+		mKeysByOis.at(arg.key).Click->SetValue(false);
 
 	return true;
 }
 
 bool OisKeyboard::keyRepeated(const OIS::KeyEvent &arg)
 {
-	mKeysByOis.at(arg.key).Text->SetValue(char32_t(arg.text));
-	mKeysByOis.at(arg.key).Repeat->Signal();
+	if (mKeysByOis.count(arg.key))
+	{
+		mKeysByOis.at(arg.key).Text->SetValue(char32_t(arg.text));
+		mKeysByOis.at(arg.key).Repeat->Signal();
+	}
 
 	return true;
 }

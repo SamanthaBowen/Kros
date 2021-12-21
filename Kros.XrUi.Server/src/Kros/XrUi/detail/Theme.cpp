@@ -12,11 +12,12 @@
 
 #include <Kros/XrUi/Scenes/Elements/ElementTraits.hpp>
 
-#include "Kros/XrUi/Reference/Metric.hpp"
+#include "Kros/XrUi/Reference/MeasurementUnits.hpp"
 
 #include "Kros/XrUi/Graphics/detail/FreeImagePicture.hpp"
 
 #include "Kros/XrUi/Scenes/Images/Image.hpp"
+#include "Kros/XrUi/Scenes/Fonts/FontFaceCollection.hpp"
 
 #include "Kros/XrUi/Scenes/Materials/Material.hpp"
 #include "Kros/XrUi/Scenes/Materials/PhongMaterial.hpp"
@@ -478,6 +479,19 @@ namespace
 
 		return Scenes::Renderer::GetInstance()->MakeMesh(move(mesh));
 	}
+
+	Scenes::Fonts::FontFace GenerateFontFace()
+	{
+		Scenes::Fonts::FontFaceCollection fontFaceCollection("data/fonts/NotoSansCustomMerge-Regular.ttf");
+		return fontFaceCollection.GetFace(0);
+	}
+
+	Scenes::Fonts::FontFace GetFontFace()
+	{
+		static const auto fontFace = GenerateFontFace();
+
+		return fontFace;
+	}
 }
 
 Theme *const Theme::gThemeFallback = new Theme();
@@ -487,7 +501,8 @@ Theme &Theme::GetFallbackTheme()
 	return *gThemeFallback;
 }
 
-Theme::Theme()
+Theme::Theme() :
+	mFontFace(::GetFontFace())
 {
 }
 
@@ -495,22 +510,6 @@ Theme::Theme(SceneManager *sceneManager) :
 	Theme()
 {
 	CreateResourceGroup();
-
-	// TODO: Uncomment when it's time to switch from OGRE font system.
-	/*
-	
-	const auto fontFaceCollection = FontFaceCollection("/usr/share/fonts/TTF/DejaVuSansMono.ttf");
-
-	for (size_t i = 0; i < fontFaceCollection.GetFacesCount(); ++i)
-		cout << to_string(fontFaceCollection.GetFace(i).GetFontDescription()) << endl;
-	
-	const auto fontFace = fontFaceCollection.TryGetFace({ "DejaVu Sans Mono", "Book" });
-
-	if (fontFace)
-		mFontRasterization = fontFace->Rasterize(GetTextHeight(), 38.0/cm); // 38/cm is roughly 98/in
-	else
-		throw exception();
-	*/
 
 	mFont = GenerateFont();
 	mFontMaterial = GenerateFontMaterial(mFont);
@@ -527,13 +526,10 @@ Theme::Theme(SceneManager *sceneManager) :
 	mMeshWireCube = GenerateWireCubeMesh();
 }
 
-// TODO: Uncomment when it's time to switch from OGRE font system.
-/*
-optional<FontRasterization> Theme::GetFontRasterization() const
+Scenes::Fonts::FontFace Theme::GetFontFace() const
 {
-	return mFontRasterization;
+	return mFontFace;
 }
-*/
 
 FontPtr Theme::GetFont() const
 {

@@ -34,6 +34,7 @@ class TextBlock::Line
 
 		vec<double, 2> GetCaretPosition(size_t lineChar) const;
 		size_t GetCaretLineChar(vec<double, 2> position) const;
+		size_t GetLastLineChar() const;
 	private:
 		Font mInitialFont;
 		vector<unique_ptr<FontTextRun>> mRuns;
@@ -105,12 +106,15 @@ vec<double, 2> TextBlock::Line::GetCaretPosition(size_t lineChar) const
 	size_t runChar = lineChar;
 	double p = 0;
 
-	for (const auto& run : mRuns)
+	for (size_t runIndex = 0; runIndex < mRuns.size(); ++runIndex)
 	{
+		const auto& run = mRuns[runIndex];
 		const auto runCharCount = run->GetCaretRunCharCount();
 
 		if (runChar <= runCharCount)
 			return vec<double, 2> { p, 0 } + run->GetCaretPosition(runChar);
+		else if (runIndex == mRuns.size() - 1)
+			return vec<double, 2> { p, 0 } + run->GetCaretPosition(run->GetCaretRunCharCount());
 		else
 		{
 			runChar -= runCharCount;
@@ -118,7 +122,11 @@ vec<double, 2> TextBlock::Line::GetCaretPosition(size_t lineChar) const
 		}
 	}
 
-	throw out_of_range("Caret index out of range for Text Block.");
+	// This should only happen if the line is completely empty.
+	const auto initialMaxBox = mInitialFont.GetMaxBoundingBox();
+
+	// TODO: Allow vertical text layout.
+	return vec<double, 2> { 0, ( (initialMaxBox.Top + initialMaxBox.Bottom) / 2 ) / si::meters };
 }
 
 size_t TextBlock::Line::GetCaretLineChar(vec<double, 2> position) const
@@ -143,14 +151,23 @@ size_t TextBlock::Line::GetCaretLineChar(vec<double, 2> position) const
 	return 0;
 }
 
-TextBlock::TextBlock(Font initialFont) :
+size_t TextBlock::Line::GetLastLineChar() const
+{
+	size_t lineChar = 0;
+
+	for (const auto& run : mRuns)
+		lineChar += run->GetCaretRunCharCount();
+
+	return lineChar;
+}
+
+TextBlock::TextBlock() :
 	mSize({ ZeroLength, ZeroLength }),
 	mSizePreferred({ 0, 0 }),
 	mLineSpacingRatio(1),
 	mLineAlignment({ -1.0, 1.0 }),
 	mSecondaryScale(1 * si::meters)
 {
-	mLines.emplace_back(move(initialFont));
 }
 
 TextBlock::~TextBlock()
@@ -166,6 +183,11 @@ void TextBlock::SetSize(vec<Length, 2> size)
 {
 	mSize = size;
 	UpdateLayout();
+}
+
+vec<TextBlock::Length, 2> TextBlock::GetPreferredSize() const
+{
+	return mSizePreferred * si::meters;
 }
 
 double TextBlock::GetLineSpacingRatio() const
@@ -190,6 +212,11 @@ void TextBlock::SetLineAlignment(vec<double, 2> lineAlignment)
 	UpdateLayout();
 }
 
+void TextBlock::Clear()
+{
+	mLines.clear();
+}
+
 void TextBlock::AddRun
 (
 	Font font, Colora color,
@@ -198,16 +225,22 @@ void TextBlock::AddRun
 	utf8_view::text_iterator end
 )
 {
+	if (mLines.size() <= 0)
+		mLines.emplace_back(font);
+
 	auto run = AddChildUnowned(make_unique<FontTextRun>(move(font), color));
 	run->SetText(body, begin, end);
 
 	mLines.at(mLines.size() - 1).AddRun(move(run));
-	UpdatePreferredLayout();
 }
 
-void TextBlock::AddLineBreak(Font initialFont)
+void TextBlock::AddLine(Font initialFont)
 {
 	mLines.emplace_back(move(initialFont));
+}
+
+void TextBlock::FinishAdding()
+{
 	UpdatePreferredLayout();
 }
 
@@ -230,7 +263,12 @@ void TextBlock::UpdatePreferredLayout()
 void TextBlock::UpdateLayout()
 {
 	// TODO: Allow vertical text layout.
-	mSecondaryScale = min(Y(mSize) / Y(mSizePreferred), 1.0 * si::meters);
+	// Check for zero so we avoid 0/0 indeterminate form.
+	if (Y(mSizePreferred) != 0)
+		mSecondaryScale = min(Y(mSize) / Y(mSizePreferred), 1.0 * si::meters);
+	else
+		mSecondaryScale = 1.0 * si::meters;
+
 	const auto secondarySize = mSecondaryScale * Y(mSizePreferred);
 	quantity<si::length> s = (secondarySize + Y(mLineAlignment)*(Y(mSize) - secondarySize)) / 2;
 
@@ -243,7 +281,13 @@ void TextBlock::UpdateLayout()
 
 		// TODO: Allow vertical text layout.
 		const auto linePrimarySizePreferred = lineAlignmentBox.Right - lineAlignmentBox.Left;
-		line.PrimaryScale = min(X(mSize)/linePrimarySizePreferred, 1.0 * si::meters);
+
+		// Check for zero so we avoid 0/0 indeterminate form.
+		if (linePrimarySizePreferred != 0)
+			line.PrimaryScale = min(X(mSize)/linePrimarySizePreferred, 1.0 * si::meters);
+		else
+			line.PrimaryScale = 1.0 * si::meters;
+
 		const auto linePrimarySize = line.PrimaryScale * linePrimarySizePreferred;
 		quantity<si::length> p = (-linePrimarySize + X(mLineAlignment)*(X(mSize) - linePrimarySize)) / 2;
 		p += line.PrimaryScale * lineAlignmentBox.Left;
@@ -280,6 +324,13 @@ vec<TextBlock::Length, 2> TextBlock::GetCaretPosition(size_t line, size_t lineCh
 	}
 
 	{
+		// HACK: If beyond last line, select last character index.
+		if (mLines.size() <= line)
+		{
+			line = mLines.size() - 1;
+			lineChar = mLines.at(line).GetLastLineChar();
+		}
+
 		const auto& l = mLines.at(line);
 		const auto lineAlignmentBox = l.GetAlignmentBox();
 
@@ -295,4 +346,51 @@ vec<TextBlock::Length, 2> TextBlock::GetCaretPosition(size_t line, size_t lineCh
 		// TODO: Allow other layouts besides LTR->TTB.
 		return { p + l.PrimaryScale * X(relative), s + mSecondaryScale * Y(relative) };
 	}
+}
+
+pair<size_t, size_t> TextBlock::GetCaretLineAndLineChar(vec<Length, 2> position) const
+{
+	// TODO: Allow other layouts besides LTR->TTB.
+	const auto secondarySize = mSecondaryScale * Y(mSizePreferred);
+	quantity<si::length> s = (secondarySize + Y(mLineAlignment)*(Y(mSize) - secondarySize)) / 2;
+
+	if (Y(position) > s)
+		return { 0, 0 };
+
+	for (size_t lineIndex = 0; lineIndex < mLines.size(); ++lineIndex)
+	{
+		const auto& line = mLines.at(lineIndex);
+		const auto lineAlignmentBox = line.GetAlignmentBox();
+
+		// TODO: Allow other layouts besides LTR->TTB.
+		s -= mSecondaryScale * lineAlignmentBox.Top;
+
+		if (Y(position) > s + mSecondaryScale * lineAlignmentBox.Bottom)
+		{
+			const auto linePrimarySizePreferred = lineAlignmentBox.Right - lineAlignmentBox.Left;
+			const auto linePrimarySize = line.PrimaryScale * linePrimarySizePreferred;
+			quantity<si::length> p = (-linePrimarySize + X(mLineAlignment)*(X(mSize) - linePrimarySize)) / 2;
+			p += line.PrimaryScale * lineAlignmentBox.Left;
+
+			// TODO: Allow other layouts besides LTR->TTB.
+			vec<double, 2> relative;
+			X(relative) = (X(position) - p) / line.PrimaryScale;
+			Y(relative) = (Y(position) - s) / mSecondaryScale;
+			return { lineIndex, mLines.at(lineIndex).GetCaretLineChar(relative) };
+		}
+
+		// TODO: Allow other layouts besides LTR->TTB.
+		s += mSecondaryScale * lineAlignmentBox.Bottom;
+		s -= mSecondaryScale * (mLineSpacingRatio - 1) * (lineAlignmentBox.Top - lineAlignmentBox.Bottom);
+	}
+
+	if (mLines.size() <= 0)
+		return { 0, 0 };
+	else
+		return { mLines.size() - 1, mLines.at(mLines.size() - 1).GetLastLineChar() };
+}
+
+double TextBlock::GetSecondaryScale() const
+{
+	return mSecondaryScale / si::meters;
 }

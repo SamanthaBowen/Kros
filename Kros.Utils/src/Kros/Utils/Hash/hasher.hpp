@@ -3,6 +3,7 @@
 
 #include <functional>
 #include <iterator>
+#include <tuple>
 
 #include "is_hashable.hpp"
 
@@ -57,6 +58,24 @@ namespace Kros::Utils
 		size_t operator()(const std::pair<T0, T1> &obj) const
 		{
 			return combined_hash(obj.first, obj.second);
+		}
+	};
+
+	namespace detail
+	{
+		template <typename... T, size_t... I>
+		size_t tuple_hash(const std::tuple<T...> &obj, std::index_sequence<I...>)
+		{
+			return combined_hash(std::get<I>(obj)...);
+		}
+	}
+
+	template <typename... T>
+	struct hasher<std::tuple<T...>>
+	{
+		size_t operator()(const std::tuple<T...> &obj) const
+		{
+			return detail::tuple_hash(obj, std::make_index_sequence<sizeof...(T)>());
 		}
 	};
 

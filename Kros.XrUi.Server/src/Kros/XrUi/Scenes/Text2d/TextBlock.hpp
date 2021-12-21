@@ -18,11 +18,13 @@ namespace Kros::XrUi::Scenes::Text2d
 		public:
 			using Length = boost::units::quantity<boost::units::si::length>;
 
-			TextBlock(Fonts::Font initialFont);
+			TextBlock();
 			~TextBlock();
 
 			boost::qvm::vec<Length, 2> GetSize() const;
 			void SetSize(boost::qvm::vec<Length, 2> size);
+
+			boost::qvm::vec<Length, 2> GetPreferredSize() const;
 
 			// TODO: Support overflow methods besides scaling.
 
@@ -34,6 +36,8 @@ namespace Kros::XrUi::Scenes::Text2d
 			// TODO: Support "Start" and "End" logical alignments that depend on writing direction of script.
 			boost::qvm::vec<double, 2> GetLineAlignment() const;
 			void SetLineAlignment(boost::qvm::vec<double, 2> lineAlignment);
+
+			void Clear();
 
 			// TODO: TextStyle with Font and Color.
 			void AddRun
@@ -50,10 +54,14 @@ namespace Kros::XrUi::Scenes::Text2d
 				Utils::Text::utf8_view body
 			);
 
-			void AddLineBreak(Fonts::Font initialFont);
+			void AddLine(Fonts::Font initialFont);
+			void FinishAdding();
 
 			boost::qvm::vec<Length, 2> GetCaretPosition(size_t line, size_t lineChar) const;
-			//std::pait<size_t, size_t> GetCaretLineAndLineChar(boost::qvm::vec<Length, 2> position) const;
+			std::pair<size_t, size_t> GetCaretLineAndLineChar(boost::qvm::vec<Length, 2> position) const;
+
+			// HACK: Offer GetCaretSizeAtPosition(text position or line and lineChar) instead.
+			double GetSecondaryScale() const;
 		private:
 			class Line;
 

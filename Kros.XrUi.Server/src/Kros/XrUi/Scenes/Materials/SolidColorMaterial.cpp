@@ -102,13 +102,16 @@ namespace
 
 ForwardShadingMaterial SolidColorMaterial::GetForwardShadingMaterial() const
 {
+	const auto compositionState =
+		(GetColor().Alpha < 0.9375) ? CompositionState::Transparent : CompositionState::Opaque;
+
 	return
 		ForwardShadingMaterial
 		(
 			{
 				ForwardShadingMaterial::PassEntry
 				{
-					Pass { GetGraphicsProgram(), PrimitiveFaces::Both, CompositionState::Opaque }
+					Pass { GetGraphicsProgram(), PrimitiveFaces::Front, compositionState }
 				}
 			},
 			{

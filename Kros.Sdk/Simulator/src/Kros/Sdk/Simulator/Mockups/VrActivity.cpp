@@ -1,6 +1,6 @@
 #include "VrActivity.hpp"
 
-#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Reference/MeasurementUnits.hpp>
 #include <Kros/XrUi/Widgets/Containers/FilledContainer.hpp>
 
 using namespace std;

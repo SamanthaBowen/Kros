@@ -8,7 +8,7 @@
 #include <Kros/Utils/Text/utf.hpp>
 
 #include "Kros/XrUi/Reference/HumanScale.hpp"
-#include "Kros/XrUi/Reference/Metric.hpp"
+#include "Kros/XrUi/Reference/MeasurementUnits.hpp"
 
 #include "Kros/XrUi/Widgets/Containers/FreeformContainer.hpp"
 

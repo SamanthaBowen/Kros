@@ -8,6 +8,7 @@
 #include "Kros/XrUi/Layout/Alignment.hpp"
 #include "Kros/XrUi/Layout/Direction.hpp"
 #include "Kros/XrUi/Styling/FlowSpec.hpp"
+#include "Kros/XrUi/Scenes/Text2d/TextBlock.hpp"
 
 #include "Feature.hpp"
 
@@ -27,24 +28,20 @@ namespace Kros::XrUi
 			public:
 				enum class OverflowMode
 				{
-					Scale,
+					ScaleEachLine,
 					// TODO: Ellipsis,
 				};
 
-				BasicTextFeature(const Utils::Text::utf8 &name);
-				BasicTextFeature(const Utils::Text::utf8 &name, const Utils::Text::utf8 &value);
-				BasicTextFeature(const Utils::Text::utf8 &name, const Utils::Text::utf32 &value);
-				BasicTextFeature(const Utils::Text::utf8 &name, std::shared_ptr<Sources::Source<Utils::Text::utf8>> source);
-
-				template <typename U>
-				BasicTextFeature(const Utils::Text::utf8 &name, std::shared_ptr<Sources::Source<U>> source) :
-					BasicTextFeature(name, std::make_shared<Sources::AdapterSource<Utils::Text::utf8>>(std::move(source)))
-				{
-				}
+				BasicTextFeature
+				(
+					const Utils::Text::utf8 &name,
+					std::shared_ptr<Sources::Source<Utils::Text::utf8>> source,
+					bool isMultiline = true
+				);
 
 				virtual ~BasicTextFeature() = default;
 
-				virtual Utils::Text::any_text_iterator GetCaretTextPosition(const boost::qvm::vec<Geometry::Length, 3> &spacePosition) override;
+				virtual Utils::Text::any_text_iterator GetCaretTextPosition(boost::qvm::vec<Geometry::Length, 3> spacePosition) override;
 				virtual boost::qvm::vec<Geometry::Length, 3> GetCaretSpacePosition(const Utils::Text::any_text_iterator &textPosition) const override;
 
 				virtual Utils::Text::any_text_iterator GetOffsetTextPosition
@@ -71,28 +68,28 @@ namespace Kros::XrUi
 				virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 				
 				virtual void HandleEffectiveTextFlowChanged(const Styling::Flow &oldTextFlow, const Styling::Flow &newTextFlow) {}
-
-				// TODO: Add protected IsMultiline so this function can be private.
-				Utils::locked_ptr<XrUi::detail::MovableText> GetOgreText();
 			private:
-				std::shared_ptr<Sources::Source<Geometry::Length>> CreateDefaultCharacterHeightSource();
+				bool mIsMultiline;
 
-				Ogre::SceneNode *mOgreInner;
-				std::unique_ptr<XrUi::detail::MovableText> mOgreText;
+				std::unique_ptr<Scenes::Text2d::TextBlock> mTextBlock;
+				//Ogre::SceneNode *mOgreInner;
+				//std::unique_ptr<XrUi::detail::MovableText> mOgreText;
 
 				Sources::WrapperSource<Layout::Alignment> mAlignmentSource;
 				Sources::WrapperSource<Styling::FlowSpec> mTextFlowSpecifiedSource;
 				Sources::WrapperSource<OverflowMode> mOverflowModeSource;
 
-				void InitializeOgre();
-				Utils::locked_ptr<Ogre::SceneNode> GetOgreInnerSceneNode() const;
+				//void InitializeOgre();
+				//Utils::locked_ptr<Ogre::SceneNode> GetOgreInnerSceneNode() const;
 
 				virtual void HandleValueChanged(const std::optional<Utils::Text::utf8> &oldValue, const std::optional<Utils::Text::utf8> &newValue) override;
 
 				boost::qvm::vec<Geometry::Length, 3> CalculatePreferredSize() const;
 
+				void UpdateContents(const std::optional<Utils::Text::utf8> &contents);
+
 				void UpdateAlignmentAll();
-				void UpdateAlignmentExternalOnly();
+				//void UpdateAlignmentExternalOnly();
 				void UpdateOverflow();
 				void UpdateSizeConstraints();
 				

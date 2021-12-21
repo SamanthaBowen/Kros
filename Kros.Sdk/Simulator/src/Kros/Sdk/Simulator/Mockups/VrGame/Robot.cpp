@@ -10,7 +10,7 @@
 #include <Kros/Utils/Math/Constants.hpp>
 
 #include <Kros/XrUi/detail/OgreConvert.hpp>
-#include <Kros/XrUi/Reference/Metric.hpp>
+#include <Kros/XrUi/Reference/MeasurementUnits.hpp>
 #include <Kros/XrUi/Scenes/Materials/SolidColorMaterial.hpp>
 #include <Kros/XrUi/Scenes/Materials/PhongMaterial.hpp>
 

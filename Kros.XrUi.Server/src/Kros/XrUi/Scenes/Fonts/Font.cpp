@@ -1,5 +1,7 @@
 #include "Font.hpp"
 
+#include "Kros/XrUi/Reference/MeasurementUnits.hpp"
+
 #include "detail/FontFaceImpl.hpp"
 #include "detail/FontImpl.hpp"
 
@@ -9,6 +11,8 @@ using namespace boost::units;
 using namespace Kros::Utils;
 
 using namespace Kros::Aux::Fonts;
+
+using namespace Kros::XrUi::Reference;
 using namespace Kros::XrUi::Scenes::Fonts;
 using namespace Kros::XrUi::Scenes::Fonts::detail;
 
@@ -17,11 +21,7 @@ FontImpl::FontImpl(FontFace face, Length size) :
 	Size(move(size)),
 	Harfbuzz(hb_font_create(Face.mImpl->Harfbuzz))
 {
-	constexpr auto milli = 0.001;
-	constexpr auto inch = 25.4 * milli * si::meters;	// The international inch, according to Wikipedia.
-	constexpr auto point = inch/72.0;					// 72 points per inch.
-
-	hb_font_set_ptem(Harfbuzz, size / point);
+	hb_font_set_ptem(Harfbuzz, size / pt);
 }
 
 FontImpl::~FontImpl()

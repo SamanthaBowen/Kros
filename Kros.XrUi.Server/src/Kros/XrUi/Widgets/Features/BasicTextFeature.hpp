@@ -4,7 +4,6 @@
 #include <Kros/Utils/Text/utf.hpp>
 
 #include "TextFeature.hpp"
-#include "Kros/XrUi/detail/MovableText.hpp"
 #include "Kros/XrUi/Layout/Alignment.hpp"
 #include "Kros/XrUi/Layout/Direction.hpp"
 #include "Kros/XrUi/Styling/FlowSpec.hpp"
@@ -72,15 +71,9 @@ namespace Kros::XrUi
 				bool mIsMultiline;
 
 				std::unique_ptr<Scenes::Text2d::TextBlock> mTextBlock;
-				//Ogre::SceneNode *mOgreInner;
-				//std::unique_ptr<XrUi::detail::MovableText> mOgreText;
-
 				Sources::WrapperSource<Layout::Alignment> mAlignmentSource;
 				Sources::WrapperSource<Styling::FlowSpec> mTextFlowSpecifiedSource;
 				Sources::WrapperSource<OverflowMode> mOverflowModeSource;
-
-				//void InitializeOgre();
-				//Utils::locked_ptr<Ogre::SceneNode> GetOgreInnerSceneNode() const;
 
 				virtual void HandleValueChanged(const std::optional<Utils::Text::utf8> &oldValue, const std::optional<Utils::Text::utf8> &newValue) override;
 
@@ -88,8 +81,8 @@ namespace Kros::XrUi
 
 				void UpdateContents(const std::optional<Utils::Text::utf8> &contents);
 
-				void UpdateAlignmentAll();
-				//void UpdateAlignmentExternalOnly();
+				void UpdateLineAlignment();
+				void UpdateZAlignment();
 				void UpdateOverflow();
 				void UpdateSizeConstraints();
 				

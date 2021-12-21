@@ -26,7 +26,6 @@ namespace Ogre
 	class Root;
 	class RenderWindow;
 	class SceneManager;
-	class FontManager;
 	class Camera;
 	class Pass;
 }
@@ -130,7 +129,6 @@ namespace Kros::XrUi
 			Ogre::String mConfigPlugins;
 			Ogre::RenderWindow *mWindow;
 			Ogre::SceneManager *mSceneManager;
-			std::unique_ptr<Ogre::FontManager> mFontManager;
 
 			OIS::InputManager* mInputManager;
 

@@ -5,7 +5,6 @@
 
 #include <boost/qvm/map_vec_mat.hpp>
 
-#include <OgreFontManager.h>
 #include <OgreMaterial.h>
 #include <OgreTechnique.h>
 #include <OgrePass.h>
@@ -75,67 +74,8 @@ namespace
 	}
 }
 
-const string Theme::ResourceGroupName = "Kros XR UI";
-
 namespace
 {
-	void CreateResourceGroup()
-	{
-		ResourceGroupManager &rgMan = ResourceGroupManager::getSingleton();
-		rgMan.createResourceGroup(Theme::ResourceGroupName);
-		rgMan.initialiseResourceGroup(Theme::ResourceGroupName);
-		rgMan.loadResourceGroup(Theme::ResourceGroupName);
-	}
-
-	FontPtr GenerateFont()
-	{
-		//auto font = Ogre::FontManager::getSingleton().create("Unifont", Theme::ResourceGroupName);
-		auto font = Ogre::FontManager::getSingleton().create("DefaultFont", Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);
-
-		font->setType(Ogre::FontType::FT_TRUETYPE);
-		//font->setSource("Unifont.ttf");
-		//font->setSource("DejaVuSansMono.ttf");
-		//font->setSource("NotoSans-Regular.ttf");
-		font->setSource("NotoSansCustomMerge-Regular.ttf");
-		font->setTrueTypeSize(96);
-		//font->addCodePointRange(make_pair(0x0000, 0x28FF));
-		font->addCodePointRange(make_pair(0x0000, 0x00FF));
-		font->addCodePointRange(make_pair(0x2100, 0x21FF));
-		font->addCodePointRange(make_pair(0x2300, 0x23FF));
-		font->addCodePointRange(make_pair(0x2700, 0x27FF));
-		//font->addCodePointRange(make_pair(0x1F5B0, 0x1F5B1));
-
-		font->load();
-		return font;
-	}
-
-	MaterialPtr GenerateFontMaterial(const FontPtr &font)
-	{
-		auto material = font->getMaterial()->clone("Kros_XrUi_Mat_Font_" + font->getName());
-		if (!material->isLoaded())
-			material->load();
-
-		Technique *t0 = material->getTechnique(0);
-		Pass *p0 = t0->getPass(0);
-
-		if (auto tus = p0->getTextureUnitState(0))
-			tus->setTextureFiltering(Ogre::TFO_NONE);
-
-		p0->setIlluminationStage(Ogre::IS_AMBIENT);
-		p0->setVertexProgram("Text_v");
-		p0->setFragmentProgram("Text_f");
-
-		material->setDepthWriteEnabled(true);
-
-		/*
-		material->setDepthCheckEnabled(true);
-		material->setDepthBias(1.0,1.0);
-		material->setDepthWriteEnabled(false);
-		*/
-
-		return material;
-	}
-
 	Scenes::Image2d LoadImage2d(filesystem::path filePath, Scenes::StructFormat pixelFormat)
 	{
 		Graphics::detail::FreeImagePicture picture(filePath);
@@ -509,11 +449,6 @@ Theme::Theme() :
 Theme::Theme(SceneManager *sceneManager) :
 	Theme()
 {
-	CreateResourceGroup();
-
-	mFont = GenerateFont();
-	mFontMaterial = GenerateFontMaterial(mFont);
-
 	mMaterialSky = GenerateSkyMaterial();
 	mMaterialFloor = GenerateFloorMaterial();
 
@@ -529,16 +464,6 @@ Theme::Theme(SceneManager *sceneManager) :
 Scenes::Fonts::FontFace Theme::GetFontFace() const
 {
 	return mFontFace;
-}
-
-FontPtr Theme::GetFont() const
-{
-	return mFont;
-}
-
-MaterialPtr Theme::GetFontMaterial() const
-{
-	return mFontMaterial;
 }
 
 Length Theme::GetFrameCornerOuterThickness() const

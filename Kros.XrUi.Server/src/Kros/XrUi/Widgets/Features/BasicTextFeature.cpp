@@ -5,8 +5,6 @@
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 
-#include <OgreSceneNode.h>
-
 #include "detail/SourceTextIterator.hpp"
 #include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/Reference/MeasurementUnits.hpp"
@@ -35,7 +33,6 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, shared_ptr<Source<utf8>> so
 	TextFeature(name, move(source)),
 	mIsMultiline(isMultiline),
 	mTextBlock(AddChildUnowned(make_unique<TextBlock>())),
-	//mOgreText(make_unique<MovableText>()),
 	mAlignmentSource
 	(
 		Layout::Alignment
@@ -51,23 +48,15 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, shared_ptr<Source<utf8>> so
 	mTextFlowSpecifiedSource(FlowSpec::UnspecifiedHorizontal),
 	mOverflowModeSource(OverflowMode::ScaleEachLine)
 {
-	//InitializeOgre();
-
-	//mOgreText->SetCharacterHeight(GetEffectiveStyle().Texts.FontSize / si::meters);
-
-	//const auto textColor = GetEffectiveStyle().Colors.TextColor;
-	//mOgreText->SetColour(Ogre::ColourValue(textColor.Red, textColor.Green, textColor.Blue, textColor.Alpha));
-
 	// HACK: Line Spacing should be based on font size, not glyph bounding box.
 	mTextBlock->SetLineSpacingRatio(1/1.2);
-	//mOgreText->SetLineHeightRatio(1);
-	//mOgreText->SetText(optional<utf32>(TryGetValue()).value_or(U"<unreadable source>"));
 
 	mAlignmentSource.AddValueChangedHandler
 	(
 		[this](auto &&o, auto &&n)
 		{
-			UpdateAlignmentAll();
+			UpdateLineAlignment();
+			UpdateZAlignment();
 		}
 	);
 
@@ -87,22 +76,13 @@ BasicTextFeature::BasicTextFeature(const utf8 &name, shared_ptr<Source<utf8>> so
 		}
 	);
 	
-	UpdateAlignmentAll();
+	UpdateLineAlignment();
+	UpdateZAlignment();
 
 	// TODO: Should this be here?
 	UpdateSizeConstraints();
 	UpdateOverflow();
 }
-
-/*
-void BasicTextFeature::InitializeOgre()
-{
-	auto sceneNode = GetSceneNode();
-
-	mOgreInner = sceneNode->createChildSceneNode();
-	mOgreInner->attachObject(mOgreText.get());
-}
-*/
 
 any_text_iterator BasicTextFeature::GetCaretTextPosition(vec<Length, 3> spacePosition)
 {
@@ -112,16 +92,6 @@ any_text_iterator BasicTextFeature::GetCaretTextPosition(vec<Length, 3> spacePos
 		SourceTextIterator<utf8>(GetWrapperSource())
 			.offset(segment_type::Line, lineAndLineChar.first)
 			.offset(segment_type::Character, lineAndLineChar.second);
-
-	/*
-	const auto ogreInner = GetOgreInnerSceneNode();
-
-	Ogre::Vector3 spacePositionOgre(X(spacePosition) / si::meters, Y(spacePosition) / si::meters, Z(spacePosition) / si::meters);
-	spacePositionOgre -= ogreInner->getPosition();
-	spacePositionOgre /= ogreInner->getScale();
-
-	pair<size_t, size_t> lineAndLineChar = mOgreText->GetCaretLineAndLineChar(spacePositionOgre);
-	*/
 }
 
 vec<Length, 3> BasicTextFeature::GetCaretSpacePosition(const any_text_iterator &textPosition) const
@@ -130,47 +100,6 @@ vec<Length, 3> BasicTextFeature::GetCaretSpacePosition(const any_text_iterator &
 		return XY0(mTextBlock->GetCaretPosition(textPosition.get_line_index(), textPosition.get_linechar_index()));
 	else
 		return XY0(mTextBlock->GetCaretPosition(0, textPosition.get_character_index()));
-
-	/*
-	const auto ogreInner = GetOgreInnerSceneNode();
-
-	Ogre::Vector3 resultOgre;
-
-	if (mOgreText->GetMutliline())
-	{
-		auto lineStart = textPosition;
-		lineStart.align(segment_type::Line);
-
-		resultOgre =
-			mOgreText->GetCaretPosition
-			(
-				textPosition.get_line_index(),
-				textPosition.get_linechar_index(),
-				lineStart.get_line().to_utf32()
-			);
-	}
-	else
-	{
-		resultOgre =
-			mOgreText->GetCaretPosition
-			(
-				0,
-				textPosition.get_character_index(),
-				utf32(GetValue())
-			);
-	}
-
-	resultOgre *= ogreInner->getScale();
-	resultOgre += ogreInner->getPosition();
-
-	vec<Length, 3> result;
-
-	X(result) = resultOgre.x * si::meters;
-	Y(result) = resultOgre.y * si::meters;
-	Z(result) = resultOgre.z * si::meters;
-
-	return result;
-	*/
 }
 
 any_text_iterator BasicTextFeature::GetOffsetTextPosition
@@ -275,10 +204,8 @@ Length BasicTextFeature::GetFontSize(const any_text_iterator &textPosition) cons
 		TextCaret needs to know the visual font size, so maybe rename this function to GetVisualFontSize?
 	*/
 
-
 	// HACK: TextBlock should offer a GetCaretSizeAtPosition instead.
 	return mTextBlock->GetSecondaryScale() * textStyle.FontSize;
-	//return textStyle.FontSize * Y(GetSize())/Y(GetPreferredSize());
 }
 
 Layout::Flow BasicTextFeature::GetTextDirectionAt(const any_text_iterator &textPosition) const
@@ -333,7 +260,7 @@ void BasicTextFeature::HandleSizeChanged(const Size &oldSize, const Size &newSiz
 	if (oldSize != newSize)
 	{
 		mTextBlock->SetSize(XY(newSize));
-		//UpdateAlignmentExternalOnly();
+		UpdateZAlignment();
 		UpdateOverflow();
 	}
 }
@@ -341,38 +268,11 @@ void BasicTextFeature::HandleSizeChanged(const Size &oldSize, const Size &newSiz
 void BasicTextFeature::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
 	UpdateContents(TryGetValue());
-
-	/*
-	const auto textColor = newStyle.Colors.TextColor;
-	mOgreText->SetColour(Ogre::ColourValue(textColor.Red, textColor.Green, textColor.Blue, textColor.Alpha));
-	
-	const auto specifiedTextFlow = GetSpecifiedTextFlow();
-	OnEffectiveTextFlowChanged(specifiedTextFlow.Compute(oldStyle.Flows), specifiedTextFlow.Compute(newStyle.Flows));
-	
-	const auto &textStyle = newStyle.Texts;
-	mOgreText->SetCharacterHeight(textStyle.FontSize / si::meters);
-	UpdateSizeConstraints();
-	UpdateOverflow();
-	*/
 }
 
 void BasicTextFeature::HandleThemeChanged()
 {
 	UpdateContents(TryGetValue());
-
-	/*
-	auto theme = GetTheme();
-
-	if (auto font = theme->GetFont())
-	{
-		if (auto fontMaterial = theme->GetFontMaterial())
-		{
-			mOgreText->SetFontAndMaterial(font, fontMaterial);
-			UpdateSizeConstraints();
-			UpdateOverflow();
-		}
-	}
-	*/
 }
 
 void BasicTextFeature::UpdateContents(const optional<utf8>& contents)
@@ -411,101 +311,31 @@ void BasicTextFeature::UpdateContents(const optional<utf8>& contents)
 
 	mTextBlock->FinishAdding();
 	UpdateSizeConstraints();
-
-	/*
-	mOgreText->SetText(newValue ? utf32(*newValue) : U"<unreadable source>");
-	UpdateSizeConstraints();
-	UpdateOverflow();
-	*/
 }
 
-void BasicTextFeature::UpdateAlignmentAll()
+void BasicTextFeature::UpdateLineAlignment()
 {
 	const auto alignment = mAlignmentSource.GetValue().GetXYZ(GetEffectiveTextFlow());
 	mTextBlock->SetLineAlignment(XY(alignment));
-	mTextBlock->SetPosition(0, 0, Z(alignment) * Z(GetSize()) / 2);
-
-	/*
-	const auto ogreInner = GetOgreInnerSceneNode();
-
-	const auto v = mAlignmentSource.GetValue().GetXYZ(GetEffectiveTextFlow());
-
-	mOgreText->SetAlignment(Ogre::Vector2(X(v), Y(v)));
-
-	const vec<double, 3> innerPosition =
-		{
-			X(GetSize())/2 * X(v) / si::meters,
-			Y(GetSize())/2 * Y(v) / si::meters,
-			Z(GetSize())/2 * Z(v) / si::meters
-		};
-
-	ogreInner->setPosition(X(innerPosition), Y(innerPosition), Z(innerPosition));
-	*/
+	
 }
 
-/*
-void BasicTextFeature::UpdateAlignmentExternalOnly()
+void BasicTextFeature::UpdateZAlignment()
 {
-	const auto v = mAlignmentSource.GetValue().GetXYZ(GetEffectiveTextFlow());
-
-	const vec<double, 3> innerPosition =
-		{
-			X(GetSize())/2 * X(v) / si::meters,
-			Y(GetSize())/2 * Y(v) / si::meters,
-			Z(GetSize())/2 * Z(v) / si::meters
-		};
-
-	GetOgreInnerSceneNode()->setPosition(X(innerPosition), Y(innerPosition), Z(innerPosition));
+	const auto alignment = mAlignmentSource.GetValue().GetXYZ(GetEffectiveTextFlow());
+	mTextBlock->SetPosition(0, 0, Z(alignment) * Z(GetSize()) / 2);
 }
-*/
 
 vec<Length, 3> BasicTextFeature::CalculatePreferredSize() const
 {
 	const auto preferredSize2d = mTextBlock->GetPreferredSize();
 	return { X(preferredSize2d), Y(preferredSize2d), GetTheme()->GetCaretDepth() };
-
-	/*
-	const auto textStyle = GetEffectiveStyle().Texts;
-
-	// TODO: Custom Line Height Ratio
-	const auto characterHeight = textStyle.FontSize;
-	const auto preferredHeight = characterHeight + (mOgreText->GetLineCount() - 1)*(characterHeight * 1.0);
-
-	return
-		{
-			// TODO: GlyphFont aware to do X(mFont->GetGlyphByCodepoint(U' ').Size)
-			// TODO: max(mOgreText->GetCharacterWidth(' ')/2, mOgreText->GetMaxWidth()) * si::meters,
-			max<Length>
-			(
-				textStyle.FontSize/2,
-				mOgreText->GetMaxWidth() * si::meters
-			),
-			preferredHeight,
-			GetTheme()->GetCaretDepth()
-		};
-	*/
 }
 
 void BasicTextFeature::UpdateOverflow()
 {
 	if (mOverflowModeSource.GetValue() == OverflowMode::ScaleEachLine)
-	{
-		/*
-		const auto ogreInner = GetOgreInnerSceneNode();
-
-		auto size = GetSize();
-		const auto preferredSize = CalculatePreferredSize();
-
-		ogreInner->setScale
-		(
-			min<double>(1.0, X(size)/X(preferredSize)),
-			min<double>(1.0, Y(size)/Y(preferredSize)),
-			1
-		);
-		*/
-
 		UpdateCarets();
-	}
 }
 
 void BasicTextFeature::UpdateSizeConstraints()
@@ -523,13 +353,6 @@ void BasicTextFeature::UpdateSizeConstraints()
 	SetSizeConstraints(sizeConstraints);
 }
 
-/*
-locked_ptr<Ogre::SceneNode> BasicTextFeature::GetOgreInnerSceneNode() const
-{
-	return locked_ptr(GetSceneNode(), mOgreInner);
-}
-*/
-
 void BasicTextFeature::OnSpecifiedTextFlowChanged(const FlowSpec &oldTextFlow, const FlowSpec &newTextFlow)
 {
 	const auto &flows = GetEffectiveStyle().Flows;
@@ -539,8 +362,8 @@ void BasicTextFeature::OnSpecifiedTextFlowChanged(const FlowSpec &oldTextFlow, c
 
 void BasicTextFeature::OnEffectiveTextFlowChanged(const Flow &oldTextFlow, const Flow &newTextFlow)
 {
-	// TODO: Set Direction in MovableText.
-	UpdateAlignmentAll();
-	
+	// TODO: Set Direction in TextBlock.
+	UpdateLineAlignment();
+
 	HandleEffectiveTextFlowChanged(oldTextFlow, newTextFlow);
 }

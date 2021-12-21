@@ -4,8 +4,6 @@
 #include <Kros/Utils/Text/utf.hpp>
 
 #include "BasicTextFeature.hpp"
-#include "Kros/XrUi/detail/MovableText.hpp"
-
 #include "Feature.hpp"
 
 namespace Kros::XrUi

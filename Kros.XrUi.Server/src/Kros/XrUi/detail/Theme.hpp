@@ -2,7 +2,6 @@
 #define Kros_XrUi_detail_Theme_hpp
 
 #include <optional>
-#include <OgreFont.h>
 #include <OgrePrerequisites.h>
 #include <Kros/Utils/Poly/poly_any.hpp>
 
@@ -46,13 +45,9 @@ namespace Kros::XrUi
 			friend Widgets::Features::PictureView;
 
 			public:
-				static const std::string ResourceGroupName;
-
 				static Theme &GetFallbackTheme();
 
 				Scenes::Fonts::FontFace GetFontFace() const;
-				Ogre::FontPtr GetFont() const;
-				Ogre::MaterialPtr GetFontMaterial() const;
 				
 				// TODO: BoxingStyle. frame-corner-000-visible, frame-edge-x00-outerthickness, frame-face-x0-innerthickness, etc
 				Geometry::Length GetFrameCornerOuterThickness() const;
@@ -85,8 +80,6 @@ namespace Kros::XrUi
 				static Theme *const gThemeFallback;
 
 				Scenes::Fonts::FontFace mFontFace;
-				Ogre::FontPtr mFont;
-				Ogre::MaterialPtr mFontMaterial;
 
 				Utils::poly_any<Scenes::Material> mMaterialSky;
 				Utils::poly_any<Scenes::Material> mMaterialFloor;

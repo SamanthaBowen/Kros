@@ -12,7 +12,6 @@
 #include <OgreCamera.h>
 #include <OgreConfigFile.h>
 #include <OgreEntity.h>
-#include <OgreFontManager.h>
 #include <OgreTechnique.h>
 #include <OgreGpuProgram.h>
 #include <OgreGpuProgramParams.h>
@@ -148,7 +147,6 @@ bool XrUiSession::SetupOgreAndOis()
 
 	Ogre::TextureManager::getSingleton().setDefaultNumMipmaps(5);
 	Ogre::ResourceGroupManager::getSingleton().initialiseAllResourceGroups();
-	mFontManager = make_unique<Ogre::FontManager>();
 
 	/*
 	auto &materialManager = Ogre::MaterialManager::getSingleton();

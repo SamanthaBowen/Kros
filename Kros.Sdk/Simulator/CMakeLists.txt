@@ -89,6 +89,7 @@ target_link_libraries("Kros.Sdk.Simulator" "opencv_objdetect")
 target_link_libraries("Kros.Sdk.Simulator" "opencv_video")
 target_link_libraries("Kros.Sdk.Simulator" "opencv_videoio")
 target_link_libraries("Kros.Sdk.Simulator" "openxr_loader")
+target_link_libraries("Kros.Sdk.Simulator" "EGL")
 target_link_libraries("Kros.Sdk.Simulator" "GLX")
 target_link_libraries("Kros.Sdk.Simulator" "X11")
 

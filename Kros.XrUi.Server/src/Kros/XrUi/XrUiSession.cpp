@@ -129,10 +129,11 @@ bool XrUiSession::SetupOgreAndOis()
 	{
 		// TODO: Bring back Config Dialog.
 		throw logic_error("Internal Kros Error: OGRE Config Dialog not supported.");
-		/*
-		if (!mOgreRoot->showConfigDialog())
-			return false;
-		*/
+		
+		//if (!mOgreRoot->showConfigDialog(nullptr))
+		//	return false;
+		
+		//mOgreRoot->saveConfig();
 	}
 
 	map<string, string> windowMiscParams = { { "gamma", "true" } };

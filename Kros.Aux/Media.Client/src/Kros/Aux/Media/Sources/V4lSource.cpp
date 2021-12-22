@@ -220,14 +220,16 @@ namespace
 					if (v4lF.flags != 0)
 						throw logic_error("Extended Format Flags not yet supported.");
 
-					if (v4lF.ycbcr_enc != V4L2_YCBCR_ENC_DEFAULT)
-						throw logic_error("Colorspace override not yet supported.");
+					// HACK: Ignore colorspace override.
+					//if (v4lF.ycbcr_enc != V4L2_YCBCR_ENC_DEFAULT)
+					//	throw logic_error("Colorspace override not yet supported.");
 
 					if (v4lF.quantization != V4L2_QUANTIZATION_DEFAULT)
 						throw logic_error("Alternative color quantization not yet supported.");
 
-					if (v4lF.xfer_func != V4L2_XFER_FUNC_DEFAULT)
-						throw logic_error("Alternative color transform function not yet supported.");
+					// HACK: Ignore color transform function.
+					//if (v4lF.xfer_func != V4L2_XFER_FUNC_DEFAULT)
+					//	throw logic_error("Alternative color transform function not yet supported.");
 				}
 
 				const vec<uint32_t, 2> resolution { v4lF.width, v4lF.height };

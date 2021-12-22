@@ -13,12 +13,12 @@
 #include <Kros/XrUi/Scenes/Renderers/Renderer.hpp>
 
 #include <GL/glcorearb.h>
-#include <GL/glx.h>
-#include <X11/Xlib.h>
-//#include <EGL/egl.h>
+//#include <GL/glx.h>
+//#include <X11/Xlib.h>
+#include <EGL/egl.h>
 #define XR_USE_GRAPHICS_API_OPENGL
-#define XR_USE_PLATFORM_XLIB
-//#define XR_USE_PLATFORM_EGL
+//#define XR_USE_PLATFORM_XLIB
+#define XR_USE_PLATFORM_EGL
 #include <openxr/openxr_platform.h>
 
 // HACK: Prevent compile error in OpenCV caused by macro definition in X11.
@@ -149,6 +149,8 @@ namespace
 						Ogre::TU_RENDERTARGET
 					);
 
+			// TODO: Fix missing gamma correction.
+
 			if (auto ogreGlTexture = dynamic_pointer_cast<Ogre::GL3PlusTexture>(ogreTexture))
 				Texture = move(ogreGlTexture);
 			else
@@ -254,15 +256,15 @@ OpenxrViewer::~OpenxrViewer()
 
 namespace
 {
-	XrGraphicsBindingOpenGLXlibKHR GetOpenglXlibGraphicsBinding(Ogre::RenderWindow *ogreWindow)
+	/*
+	XrGraphicsBindingOpenGLXlibKHR GetOpenglXlibGraphicsBinding(Ogre::RenderWindow* ogreWindow)
 	{
 		GLXDrawable glxWindow;
-		Display *xDisplay;//Display *xXDisplay;
+		Display *xDisplay;
 		Ogre::GLContext *ogreGlContext;
 
 		ogreWindow->getCustomAttribute("WINDOW", &glxWindow);
-		ogreWindow->getCustomAttribute("DISPLAY", &xDisplay);
-		//ogreWindow->getCustomAttribute("XDISPLAY", &xXDisplay);
+		ogreWindow->getCustomAttribute("XDISPLAY", &xDisplay);
 		ogreWindow->getCustomAttribute("GLCONTEXT", &ogreGlContext);
 
 		GLXContext glxContext = static_cast<Ogre::GLXContext*>(ogreGlContext)->mContext;
@@ -296,9 +298,9 @@ namespace
 				glxContext
 			};
 	}
+	*/
 
-	/*
-	XrGraphicsBindingEGLMNDX GetEglGraphicsBinding(Ogre::RenderWindow *window)
+	XrGraphicsBindingEGLMNDX GetEglGraphicsBinding(Ogre::RenderWindow* ogreWindow)
 	{
 		EGLDisplay display;
 		EGLConfig config;
@@ -306,11 +308,17 @@ namespace
 
 		ogreWindow->getCustomAttribute("DISPLAY", &display);
 
+		// HACK: Hope this gets the correct surface.
+		EGLSurface surface = eglGetCurrentSurface(EGL_DRAW);
+		
+		EGLint configId;
+		eglQuerySurface(display, surface, EGL_CONFIG_ID, &configId);
+
 		const EGLint configAttributes[] = { EGL_CONFIG_ID, configId, EGL_NONE };
 		eglChooseConfig
 		(
 			display,
-			configAttributes
+			configAttributes,
 			&config,
 			1,
 			&configCount
@@ -330,7 +338,6 @@ namespace
 				eglGetCurrentContext()
 			};
 	}
-	*/
 }
 
 void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
@@ -349,12 +356,14 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 	instanceCreateInfo.AddEnabledExtension("XR_KHR_convert_timespec_time");
 	instanceCreateInfo.AddEnabledExtension("XR_KHR_opengl_enable");
 	instanceCreateInfo.AddEnabledExtension("XR_KHR_vulkan_enable");
+	instanceCreateInfo.AddEnabledExtension("XR_MNDX_egl_enable");
 	//instanceCreateInfo.AddEnabledExtension("XR_MND_headless");
 	
 	mImpl->Instance = Xr::Instance(instanceCreateInfo);
 	auto system = mImpl->Instance.GetSystem(XR_FORM_FACTOR_HEAD_MOUNTED_DISPLAY);
 	
-	const auto graphicsBinding = GetOpenglXlibGraphicsBinding(monoWindow);
+	//const auto graphicsBinding = GetOpenglXlibGraphicsBinding(monoWindow);
+	const auto graphicsBinding = GetEglGraphicsBinding(monoWindow);
 	
 	// TODO: Add Graphics Requirement stuff to wrapper API.
 	

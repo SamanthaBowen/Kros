@@ -16,7 +16,7 @@ namespace Kros::Utils::Text::detail::Icu
 			WrapperCodepointIterator(WrapperCodepointIterator &&obj);
 			WrapperCodepointIterator(const TextIterator &innerBegin, const TextIterator &innerEnd);
 
-			virtual UBool operator==(const icu::ForwardCharacterIterator &other) const override;
+			virtual bool operator==(const icu::ForwardCharacterIterator &other) const override;
 			virtual int32_t hashCode() const override;
 			virtual WrapperCodepointIterator *clone() const override;
 			virtual UClassID getDynamicClassID() const override;
@@ -94,7 +94,7 @@ namespace Kros::Utils::Text::detail::Icu
 	}
 
 	template <typename TextIterator>
-	UBool WrapperCodepointIterator<TextIterator>::operator==(const icu::ForwardCharacterIterator &other) const
+	bool WrapperCodepointIterator<TextIterator>::operator==(const icu::ForwardCharacterIterator &other) const
 	{
 		if (auto otherWci = dynamic_cast<const WrapperCodepointIterator *>(&other))
 		{

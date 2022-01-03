@@ -14,10 +14,12 @@ namespace Kros::XrUi::Scenes
 {
 	class MeshInstance;
 	class MeshImpl;
+	class DynamicMeshHandle;
 
 	class MeshHandle
 	{
 		friend MeshInstance;
+		friend DynamicMeshHandle;
 
 		public:
 			MeshHandle() = default;

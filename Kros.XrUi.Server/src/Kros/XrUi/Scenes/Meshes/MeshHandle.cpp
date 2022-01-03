@@ -43,5 +43,5 @@ size_t MeshHandle::hash_code() const
 
 void DynamicMeshHandle::Set(Mesh value)
 {
-	// TODO: 
+	mImpl->Set(move(value));
 }

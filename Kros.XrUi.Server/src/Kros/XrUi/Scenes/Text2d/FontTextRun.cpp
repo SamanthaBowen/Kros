@@ -124,8 +124,8 @@ FontTextRun::FontTextRun(Font font, Colora color) :
 	mFont(move(font)),
 	mColor(color),
 	mScale({ 1.0 * si::meters, 1.0 * si::meters }),
-	mThickness(0, 0, 0, 0)
-	//mMesh(Renderer::GetInstance()->MakeDynamicMesh())
+	mThickness(0, 0, 0, 0),
+	mMesh(Renderer::GetInstance()->MakeDynamicMesh())
 {
 }
 
@@ -322,13 +322,10 @@ void FontTextRun::SetText
 		);
 	}
 	
-	// TODO: Fix dyanamic meshes.
+	// TODO: Allow mesh instances to adapt to dyanamic meshes?
 
-	auto meshHandle = Renderer::GetInstance()->MakeMesh(move(mesh));
-	//mMesh.Set(move(mesh));
-
-	mMeshInstance = AddChildUnowned(make_unique<MeshInstance>(move(meshHandle)));
-	//mMeshInstance = AddChildUnowned(make_unique<MeshInstance>(mMesh));
+	mMesh.Set(move(mesh));
+	mMeshInstance = AddChildUnowned(make_unique<MeshInstance>(mMesh));
 
 	mMeshInstance->SetScale(XY0(mScale));
 

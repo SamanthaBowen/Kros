@@ -48,7 +48,7 @@ namespace Kros::XrUi::Scenes::Text2d
 			boost::qvm::vec<Length, 2> mScale;
 			std::vector<double> mCaretPositions;
 			Utils::BoxEdges2d<double> mThickness;
-			//DynamicMeshHandle mMesh;
+			DynamicMeshHandle mMesh;
 			std::unique_ptr<MeshInstance> mMeshInstance;
 	};
 }

@@ -3,7 +3,6 @@
 #include "LeapMotionV2.hpp"
 
 #include <Kros/Utils/Math/Constants.hpp>
-#include <OgreMatrix4.h>
 #include <Leap.h>
 #include "detail/LeapV2Convert.hpp"
 

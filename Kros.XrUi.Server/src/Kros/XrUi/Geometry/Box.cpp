@@ -6,8 +6,7 @@
 #include <boost/qvm/map_mat_mat.hpp>
 #include <boost/qvm/vec_operations.hpp>
 
-#include <OgreRay.h>
-#include <OgreAxisAlignedBox.h>
+#include "Plane.hpp"
 
 using namespace std;
 
@@ -230,39 +229,40 @@ vec<Length, 3> Box::GetContainmentOffsetFrom(const Box &other) const
 		);
 }
 
-optional<double> Box::Intersects(const Ray &ray) const
+namespace
 {
-	Ray rayLocal = Pose.GetParentToSelfTransformationMatrix() * ray;
+	optional<Length> max_drop_null(optional<Length> a, optional<Length> b)
+	{
+		if (!a)
+			return b;
+		else if (!b)
+			return a;
+		else
+			return max(a.value(), b.value());
+	}
+}
 
-	// TODO: Don't rely on OGRE for intersection check.
+optional<Length> Box::Intersects(const Ray& ray) const
+{
+	// TODO: Test that this function actually works.
 
-	const auto rayStart = rayLocal.GetStart() / si::meters;
-	const auto rayDirection = rayLocal.GetDirection();
+	const Ray rayLocal = Pose.GetParentToSelfTransformationMatrix() * ray;
 
-	Ogre::Ray oRay =
-		Ogre::Ray
-		(
-			Ogre::Vector3(X(rayStart), Y(rayStart), Z(rayStart)),
-			Ogre::Vector3(X(rayDirection), Y(rayDirection), Z(rayDirection))
-		);
+	const Plane x0 = Plane(vec<double, 3> { -1,  0,  0 }, X(Size)/2);
+	const Plane x1 = Plane(vec<double, 3> {  1,  0,  0 }, X(Size)/2);
+	const Plane y0 = Plane(vec<double, 3> {  0, -1,  0 }, Y(Size)/2);
+	const Plane y1 = Plane(vec<double, 3> {  0,  1,  0 }, Y(Size)/2);
+	const Plane z0 = Plane(vec<double, 3> {  0,  0, -1 }, Z(Size)/2);
+	const Plane z1 = Plane(vec<double, 3> {  0,  0,  1 }, Z(Size)/2);
 
-	// Because one small floating point error can cause a negative size.
-	boost::qvm::vec<double, 3> size = Size / si::meters;
-	X(size) = max(0.0, X(size));
-	Y(size) = max(0.0, Y(size));
-	Z(size) = max(0.0, Z(size));
+	// Since rays are infinite, if the start is inside, a plane will always be intersected.
+	optional<Length> result;
+	result = max_drop_null(result, x0.Intersects(ray));
+	result = max_drop_null(result, x1.Intersects(ray));
+	result = max_drop_null(result, y0.Intersects(ray));
+	result = max_drop_null(result, y1.Intersects(ray));
+	result = max_drop_null(result, z0.Intersects(ray));
+	result = max_drop_null(result, z1.Intersects(ray));
 
-	Ogre::AxisAlignedBox oBox =
-		Ogre::AxisAlignedBox
-		(
-			Ogre::Vector3(-X(size)/2, -Y(size)/2, -Z(size)/2),
-			Ogre::Vector3(X(size)/2, Y(size)/2, Z(size)/2)
-		);
-
-	auto pair = oRay.intersects(oBox);
-
-	if (pair.first)
-		return pair.second;
-	else
-		return nullopt;
+	return result;
 }

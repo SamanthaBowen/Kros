@@ -2,7 +2,6 @@
 #define Kros_XrUi_detail_Theme_hpp
 
 #include <optional>
-#include <OgrePrerequisites.h>
 #include <Kros/Utils/Poly/poly_any.hpp>
 
 #include "Kros/XrUi/Geometry/Quantities.hpp"
@@ -45,7 +44,7 @@ namespace Kros::XrUi
 			friend Widgets::Features::PictureView;
 
 			public:
-				static Theme &GetFallbackTheme();
+				static Theme& GetInstance();
 
 				Scenes::Fonts::FontFace GetFontFace() const;
 				
@@ -77,8 +76,6 @@ namespace Kros::XrUi
 				Utils::poly_any<Scenes::Material> GetFloorMaterial() const;
 				//Utils::poly_any<Scenes::Material> GetMaterial(detail::Material material) const;
 			private:
-				static Theme *const gThemeFallback;
-
 				Scenes::Fonts::FontFace mFontFace;
 
 				Utils::poly_any<Scenes::Material> mMaterialSky;
@@ -93,9 +90,6 @@ namespace Kros::XrUi
 				Scenes::MeshHandle mMeshWireCube;
 
 				Theme();
-
-				// TODO: Don't take in the SceneManager as a parameter.
-				Theme(Ogre::SceneManager *sceneManager);
 
 				Scenes::MeshHandle GetCubeMesh() const;
 				Scenes::MeshHandle GetIsoscelesTriangularPrismMesh() const;

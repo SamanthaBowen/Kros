@@ -8,20 +8,9 @@
 #include <boost/units/systems/si/velocity.hpp>
 #include <Leap.h>
 #include <Kros/XrUi/Handedness.hpp>
-#include <Kros/XrUi/detail/BoostQvmToOgre.hpp>
 
 namespace Kros::Sdk::Simulator::Controllers::detail
 {
-	/*
-	inline Ogre::Matrix4 ToOgre(const Leap::Matrix &leap)
-	{
-		Ogre::Real a[4][4];
-		leap.toArray4x4((Ogre::Real *)(a));
-
-		return Ogre::Matrix4((const Ogre::Real *)(a));
-	}
-	*/
-
 	inline boost::qvm::mat<double, 4, 4> ToBoostQvm(const Leap::Matrix &leap)
 	{
 		double a[4][4];

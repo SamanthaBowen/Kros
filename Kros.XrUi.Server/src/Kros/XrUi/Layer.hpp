@@ -8,7 +8,6 @@
 #include "LayerFrame.hpp"
 #include "LayerViewImage.hpp"
 #include "View.hpp"
-#include "detail/RenderSurface.hpp"
 
 namespace Kros::XrUi
 {

@@ -9,11 +9,6 @@
 #include <opencv2/videoio.hpp>
 #include <opencv2/calib3d.hpp>
 
-#include <OgreCamera.h>
-#include <OgreSceneManager.h>
-#include <OgreSceneNode.h>
-#include <OgreRenderWindow.h>
-
 using namespace std;
 using namespace std::filesystem;
 using namespace std::placeholders;

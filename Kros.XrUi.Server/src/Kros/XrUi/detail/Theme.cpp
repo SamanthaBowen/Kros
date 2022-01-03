@@ -2,19 +2,13 @@
 
 #include <array>
 #include <cmath>
-
 #include <boost/qvm/map_vec_mat.hpp>
-
-#include <OgreMaterial.h>
-#include <OgreTechnique.h>
-#include <OgrePass.h>
-
-#include <Kros/XrUi/Scenes/Elements/ElementTraits.hpp>
 
 #include "Kros/XrUi/Reference/MeasurementUnits.hpp"
 
 #include "Kros/XrUi/Graphics/detail/FreeImagePicture.hpp"
 
+#include "Kros/XrUi/Scenes/Elements/ElementTraits.hpp"
 #include "Kros/XrUi/Scenes/Images/Image.hpp"
 #include "Kros/XrUi/Scenes/Fonts/FontFaceCollection.hpp"
 
@@ -37,7 +31,6 @@
 
 using namespace std;
 using namespace boost::qvm;
-using namespace Ogre;
 using namespace Kros::Utils;
 
 using namespace Kros::Aux::Graphics::Colors;
@@ -434,20 +427,15 @@ namespace
 	}
 }
 
-Theme *const Theme::gThemeFallback = new Theme();
-
-Theme &Theme::GetFallbackTheme()
+Theme& Theme::GetInstance()
 {
-	return *gThemeFallback;
+	static Theme gInstance;
+
+	return gInstance;
 }
 
 Theme::Theme() :
 	mFontFace(::GetFontFace())
-{
-}
-
-Theme::Theme(SceneManager *sceneManager) :
-	Theme()
 {
 	mMaterialSky = GenerateSkyMaterial();
 	mMaterialFloor = GenerateFloorMaterial();

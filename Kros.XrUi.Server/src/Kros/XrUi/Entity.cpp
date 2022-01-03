@@ -832,7 +832,7 @@ const Theme *Entity::GetTheme() const
 	if (mRoot)
 		return &mRoot->GetTheme();
 	else
-		return &(Theme::GetFallbackTheme());
+		return &Theme::GetInstance();
 }
 
 void Entity::OnThemeChanged()

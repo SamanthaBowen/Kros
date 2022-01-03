@@ -1,11 +1,16 @@
 #ifndef Kros_XrUi_Geometry_Plane_hpp
 #define Kros_XrUi_Geometry_Plane_hpp
 
+#include <optional>
+
 #include <boost/qvm/mat.hpp>
+#include <boost/qvm/map_mat_mat.hpp>
 #include <boost/qvm/swizzle.hpp>
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 #include <boost/qvm/vec_mat_operations.hpp>
+
+#include <Kros/Utils/Geometry/Ray.hpp>
 
 #include "Quantities.hpp"
 #include "Box.hpp"
@@ -23,13 +28,15 @@ namespace Kros::XrUi::Geometry
 
 		public:
 			Plane(const boost::qvm::vec<double, 4> &equation);
-			Plane(const boost::qvm::vec<double, 3> &normal, double distance);
+			Plane(const boost::qvm::vec<double, 3> &normal, Length distance);
 
 			//! \brief Get the a, b, c, and d values of the plane equation ax + by + cz = d as a vector.
 			const boost::qvm::vec<double, 4> &GetEquation() const;
 
 			boost::qvm::vec<double, 3> GetNormal() const;
 			Length GetDistance() const;
+
+			std::optional<Length> Intersects(const Utils::Geometry::Ray& ray) const;
 		private:
 			boost::qvm::vec<double, 4> mEquation;
 	};
@@ -39,13 +46,13 @@ namespace Kros::XrUi::Geometry
 	{
 	}
 
-	inline Plane::Plane(const boost::qvm::vec<double, 3> &normal, double distance)
+	inline Plane::Plane(const boost::qvm::vec<double, 3> &normal, Length distance)
 	{
 		XYZ(mEquation) = normalized(normal);
-		W(mEquation) = -distance;
+		W(mEquation) = -distance.value();
 	}
 
-	inline Plane operator*(const boost::qvm::mat<double, 4, 4> &lhs, const Plane &rhs)
+	inline Plane operator*(const boost::qvm::mat<double, 4, 4>& lhs, const Plane &rhs)
 	{
 		return Plane(transposed(inverse(lhs))*rhs.mEquation);
 	}

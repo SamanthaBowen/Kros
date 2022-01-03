@@ -8,8 +8,6 @@
 
 #include "HumanScale.hpp"
 
-#include <OgreMeshManager.h>
-
 using namespace std;
 using namespace boost::qvm;
 using namespace Kros::Utils;

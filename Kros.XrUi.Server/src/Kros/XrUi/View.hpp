@@ -4,7 +4,6 @@
 #include <Kros/Utils/Geometry/Fov.hpp>
 #include <Kros/Aux/Media/Video/StereoChannel.hpp>
 
-#include "detail/RenderSurface.hpp"
 #include "Geometry/Space.hpp"
 
 namespace Kros::XrUi

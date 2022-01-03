@@ -5,6 +5,7 @@
 #include <Kros/Utils/Memory/object_pool.hpp>
 
 #include <OgreCamera.h>
+#include <OgreRenderTarget.h>
 #include <OgreSceneManager.h>
 #include <OgreViewport.h>
 

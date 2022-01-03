@@ -9,6 +9,7 @@
 #include <OgreMaterialManager.h>
 #include <OgreTechnique.h>
 #include <OgreTextureManager.h>
+#include <OgreRenderTarget.h>
 #include <OgreViewport.h>
 #include <OgreHardwarePixelBuffer.h>
 

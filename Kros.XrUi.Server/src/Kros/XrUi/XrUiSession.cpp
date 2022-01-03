@@ -201,16 +201,6 @@ bool XrUiSession::SetupXrUi()
 
 	mSceneManager->setAmbientLight(Ogre::ColourValue(1.0, 1.0, 1.0));
 
-	/*
-	Ogre::SceneNode *lightNode = mSceneManager->getRootSceneNode()->createChildSceneNode();
-	Ogre::Light* light = mSceneManager->createLight("MainLight");
-	light->setType(Ogre::Light::LightTypes::LT_POINT);
-	lightNode->attachObject(light);
-	lightNode->setPosition(0, 0, 0);
-	*/
-
-	// mSceneManager->createEntity("ogrehead.mesh");
-
 	return true;
 }
 
@@ -380,14 +370,14 @@ namespace
 		{
 			const auto planeNormal = normalized(XY0(n0 + n1));
 
-			AddClipPlane(clipPlanesData, Plane(planeNormal, dot(corner, planeNormal)));
+			AddClipPlane(clipPlanesData, Plane(planeNormal, dot(corner * si::meters, planeNormal)));
 		}
 	}
 
 	void ProcessFace(vector<float> &clipPlanesData, const vec<double, 3> &faceNormal, const vec<double, 3> &corner)
 	{
 		if (Z(faceNormal) > 0)
-			AddClipPlane(clipPlanesData, Plane(faceNormal, dot(corner, faceNormal)));
+			AddClipPlane(clipPlanesData, Plane(faceNormal, dot(corner * si::meters, faceNormal)));
 	}
 
 	vec<double, 3> CalculateFaceNormal(const array<vec<double, 3>, 8> &corners, size_t corner0, size_t cornerI, size_t cornerJ)

@@ -20,7 +20,7 @@ Root::Root() :
 	StylableEntity("Root"),
 	mStylesheetSpecified(Stylesheet::CreateDefaultStylesheet()),
 	// TODO: Can we get away with bypassing the lock for Theme?
-	mTheme(new Theme(XrUiSession::GetInstance().GetOgreSceneManager().get()))
+	mTheme(&Theme::GetInstance())
 {
 	mRoot = this;
 	XrUiSession::GetInstance().GetOgreSceneManager()->getRootSceneNode()->addChild(mSceneNode);

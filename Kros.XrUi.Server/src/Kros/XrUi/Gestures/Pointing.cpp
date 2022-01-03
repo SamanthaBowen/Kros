@@ -33,7 +33,7 @@ Pointing::Pointing(Viewer *viewer, Space space, const Ray &ray) :
 
 namespace
 {
-	optional<double> Distance(Entity *entity, const Pointing &pointing)
+	optional<Length> Distance(Entity *entity, const Pointing &pointing)
 	{
 		if (const auto ray = pointing.GetRayRelativeTo(entity->GetSpace()))
 		{
@@ -81,12 +81,12 @@ bool Pointing::TryEnter(Entity *entity, bool contacts)
 	bool foundTarget = false;
 
 	// Looking for children to propagate to.
-	multimap<double, Entity*> cannidates;
+	multimap<Length, Entity*> cannidates;
 	for (const auto child : entity->GetGestureEnterableChildren(contacts))
 	{
 		if (child->GetEffectiveIsPresented())
 		{
-			const optional<double> distance = Distance(child, *this);
+			const optional<Length> distance = Distance(child, *this);
 
 			if (distance)
 				cannidates.insert(make_pair(*distance, child));
@@ -103,7 +103,7 @@ bool Pointing::TryEnter(Entity *entity, bool contacts)
 
 		if (!foundTarget)
 		{
-			if (TryEnter(cannidate, cannidatePair.first))
+			if (TryEnter(cannidate, true))
 				foundTarget = true;
 		}
 		else

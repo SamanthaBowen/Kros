@@ -64,7 +64,7 @@ namespace Kros::XrUi::Geometry
 		//! Get this box, with a Pose relative to the given Pose.
 		Box RelativeTo(const XrUi::Pose &pose) const;
 
-		std::optional<double> Intersects(const Utils::Geometry::Ray &box) const;
+		std::optional<Length> Intersects(const Utils::Geometry::Ray& ray) const;
 
 		bool Contains(const Sphere &sphere) const;
 		bool Intersects(const Sphere &sphere) const;

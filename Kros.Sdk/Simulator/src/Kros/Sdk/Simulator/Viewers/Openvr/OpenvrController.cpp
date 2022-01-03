@@ -7,10 +7,6 @@
 
 #include <openvr.h>
 
-#include <OgreEntity.h>
-#include <OgreSceneManager.h>
-#include <OgreSceneNode.h>
-
 #include <Kros/Utils/Math/Constants.hpp>
 #include <Kros/Aux/Input/Components/Generic.hpp>
 

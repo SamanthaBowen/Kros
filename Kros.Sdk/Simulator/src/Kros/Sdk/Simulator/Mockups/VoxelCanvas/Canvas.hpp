@@ -10,8 +10,6 @@
 #include <Kros/XrUi/Sources/Source.hpp>
 #include <Kros/XrUi/Widgets/Widget.hpp>
 
-#include "Kros/Sdk/Simulator/detail/VoxelGrid.hpp"
-
 namespace Kros::Sdk::Simulator::Mockups::VoxelCanvas
 {
 	//! \brief Canvas for the user to paint the voxel drawing.
@@ -43,8 +41,8 @@ namespace Kros::Sdk::Simulator::Mockups::VoxelCanvas
 
 			std::shared_ptr<Utils::Geometry::grid3d<size_t>> mGrid;
 			std::vector<Utils::poly_any<XrUi::Scenes::Material>> mPalleteMaterials;
-			Ogre::SceneNode *mGridsNode;
-			std::vector<detail::VoxelGrid *> mGrids;
+			XrUi::Scenes::DynamicMeshHandle mMesh;
+			std::unique_ptr<XrUi::Scenes::MeshInstance> mMeshInstance;
 
 			std::unordered_map<std::shared_ptr<XrUi::Gestures::Grab>, GrabInfo> mGrabInfos;
 
@@ -52,8 +50,11 @@ namespace Kros::Sdk::Simulator::Mockups::VoxelCanvas
 			virtual bool GetGrabTargetableImpl() const override;
 			virtual void HandleGrabStarted(const std::shared_ptr<XrUi::Gestures::Grab> &grab) override;
 			virtual void HandleGrabEnded(const std::shared_ptr<XrUi::Gestures::Grab> &grab) override;
-
 			void HandleGrabStartedOrMoved(XrUi::Gestures::Grab *grab);
+
+			void UpdateMeshScale();
+			bool GetIsVoxelOpaque(ssize_t x, ssize_t y, ssize_t z);
+			void UpdateMesh();
 	};
 }
 

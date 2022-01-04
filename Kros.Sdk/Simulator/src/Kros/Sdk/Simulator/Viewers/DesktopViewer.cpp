@@ -6,11 +6,9 @@
 #include <boost/qvm/vec_mat_operations.hpp>
 #include <boost/units/systems/si/time.hpp>
 
-#include <OgreCamera.h>
 #include <OgreRenderWindow.h>
 #include <OgreRoot.h>
 #include <OgreSceneNode.h>
-#include <OgreViewport.h>
 
 #include <Kros/Utils/Math/Constants.hpp>
 
@@ -293,10 +291,6 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 		auto dx = double(mouseState.X.rel) / mouseState.width;
 		auto dy = double(mouseState.Y.rel) / mouseState.height;
 
-		//auto fovY = mCameraMono->getFOVy();
-		//double dYaw = -(fovY * mCameraMono->getAspectRatio() * dx).valueRadians();
-		//double dPitch = -(fovY * dy).valueRadians();
-
 		const auto fov = mViewMono->GetFov();
 		const double dYaw = -dx * (fov.Right - fov.Left) / si::radians;
 		const double dPitch = -dy * (fov.Top - fov.Bottom) / si::radians;
@@ -313,11 +307,6 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 		twist -= 1;
 
 	mXrCursor->SetOrientation(rotz_quat((timeDelta * mTopTwistSpeed * twist).value()) * mXrCursor->GetOrientation());
-
-	//Ogre::Ray oRay = mCameraMono->getCameraToViewportRay(double(X(mXrMouseXYi))  / mouseState.width, double(Y(mXrMouseXYi))  / mouseState.height);
-	//ray.Start = vec<double, 3>{ oRay.getOrigin().x, oRay.getOrigin().y, oRay.getOrigin().z } * si::meters + positionDelta;
-	//ray.Direction = vec<double, 3>{ oRay.getDirection().x, oRay.getDirection().y, oRay.getDirection().z };
-	//ray = orientationDelta*(this->GetWorldToSelfTransformationMatrix() * ray);
 
 	const auto fov = mViewMono->GetFov();
 	const auto dx = double(X(mXrMouseXYi))/mouseState.width - 0.5;

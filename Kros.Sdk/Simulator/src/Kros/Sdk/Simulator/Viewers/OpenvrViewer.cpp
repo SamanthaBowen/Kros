@@ -4,7 +4,6 @@
 
 #include <optional>
 
-#include <OgreCamera.h>
 #include <OgreRenderWindow.h>
 #include <OgreRoot.h>
 #include <OgreSceneNode.h>

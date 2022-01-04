@@ -7,7 +7,6 @@
 #include <boost/units/systems/si/velocity.hpp>
 
 #include <OgreFrameListener.h>
-#include <OgreString.h>
 #include <OgreWindowEventUtilities.h>
 
 #include <OISEvents.h>

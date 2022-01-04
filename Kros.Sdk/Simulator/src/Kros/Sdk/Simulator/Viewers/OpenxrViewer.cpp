@@ -24,11 +24,9 @@
 // HACK: Prevent compile error in OpenCV caused by macro definition in X11.
 #undef Complex
 
-#include <OgreCamera.h>
 #include <OgreSceneManager.h>
 #include <OgreSceneNode.h>
 #include <OgreTextureManager.h>
-#include <OgreViewport.h>
 #include <OgreGL3PlusTexture.h>
 #include <OgreGLContext.h>
 #include <GLX/OgreGLXContext.h>

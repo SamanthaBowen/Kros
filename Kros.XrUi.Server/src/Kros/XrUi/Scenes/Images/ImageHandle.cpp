@@ -99,7 +99,7 @@ ImageFormat ImageHandle::GetFormat() const
 				vec<size_t, 3> { mOgre->getWidth(), mOgre->getHeight(), mOgre->getDepth() },
 				mOgre->getNumFaces()
 			},
-			mOgre->getNumMipmaps()
+			mOgre->getNumMipmaps() + 1
 		};
 }
 

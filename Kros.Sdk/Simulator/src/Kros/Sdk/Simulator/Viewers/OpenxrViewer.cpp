@@ -124,7 +124,7 @@ namespace
 					throw logic_error("Internal Kros Error: Kros does not support pixel format used by OpenXR.");
 					break;
 			}
-			
+
 			auto texture =
 				Renderer::GetInstance()->MakeDynamicImage
 				(

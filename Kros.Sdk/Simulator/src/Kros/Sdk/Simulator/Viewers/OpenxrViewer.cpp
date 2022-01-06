@@ -9,33 +9,22 @@
 
 #include <Kros/XrUi/Input/SkeletonOverlays/SkeletonOverlay.hpp>
 #include <Kros/XrUi/Reference/MeasurementUnits.hpp>
+
+#include <Kros/XrUi/Scenes/Images/OpenglImageHandle.hpp>
 #include <Kros/XrUi/Scenes/Lighting/PointLight.hpp>
 #include <Kros/XrUi/Scenes/Renderers/Renderer.hpp>
 
-#include <GL/glcorearb.h>
-//#include <GL/glx.h>
-//#include <X11/Xlib.h>
+// TODO: At some point, switching to Kros's OpenGL library would be pretty cool.
+#include <GL/gl3w.h>
 #include <EGL/egl.h>
 #define XR_USE_GRAPHICS_API_OPENGL
 //#define XR_USE_PLATFORM_XLIB
 #define XR_USE_PLATFORM_EGL
 #include <openxr/openxr_platform.h>
 
-// HACK: Prevent compile error in OpenCV caused by macro definition in X11.
-#undef Complex
-
-#include <OgreSceneManager.h>
-#include <OgreSceneNode.h>
-#include <OgreTextureManager.h>
-#include <OgreGL3PlusTexture.h>
-#include <OgreGLContext.h>
-#include <GLX/OgreGLXContext.h>
-#include <GLX/OgreGLXWindow.h>
-
 #include "Kros/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
 
 #include "detail/HandGestureController.hpp"
-#include "detail/OgreConvert.hpp"
 #include "detail/Xr/ApiLayer.hpp"
 #include "detail/Xr/Instance.hpp"
 #include "detail/Xr/Images/OpenglImage.hpp"
@@ -75,7 +64,7 @@ namespace
 		public:
 			Xr::Swapchain Swapchain;
 			vec<uint32_t, 2> ImageSize;
-			shared_ptr<Ogre::GL3PlusTexture> Texture;
+			OpenglImageHandle Texture;
 			RenderTargetHandle RenderTarget;
 			vector<Xr::OpenglImage> Images;
 			
@@ -84,14 +73,15 @@ namespace
 				unique_ptr<View> viewerView,
 				shared_ptr<SpaceOrigin> spaceOrigin,
 				Xr::Swapchain swapchain,
-				const Xr::SwapchainCreateInfo &swapchainInfo, Ogre::SceneNode *cameraNode,
+				const Xr::SwapchainCreateInfo &swapchainInfo,
 				Ogre::RenderWindow *ogreWindow
 			);
 
 			const View *GetViewerView() const;
 			optional<Video::StereoChannel> GetStereoChannel() const;
 
-			void Update(Space viewerSpace, const Xr::View &view);
+			void UpdateView(Space viewerSpace, const Xr::View &view);
+			void UpdateImage(size_t swapchainImageIndex);
 		private:
 			unique_ptr<View> mViewerView;
 			shared_ptr<SpaceOrigin> mSpaceOrigin;
@@ -106,58 +96,51 @@ namespace
 	(
 		unique_ptr<View> viewerView,
 		shared_ptr<SpaceOrigin> spaceOrigin,
-		Xr::Swapchain swapchainMoved, const Xr::SwapchainCreateInfo &swapchainInfo, Ogre::SceneNode *cameraNode,
+		Xr::Swapchain swapchainMoved, const Xr::SwapchainCreateInfo &swapchainInfo,
 		Ogre::RenderWindow *ogreWindow
 	) :
 		Swapchain(move(swapchainMoved)),
 		mViewerView(move(viewerView)),
 		mSpaceOrigin(move(spaceOrigin))
 	{
-		// Setup Ogre Render Texture
+		// Setup Render Target
 		{
 			ImageSize = swapchainInfo.GetSize();
 			
 			const auto width = X(ImageSize);
 			const auto height = Y(ImageSize);
-			const auto depth = swapchainInfo.GetArraySize();
+			const auto arraySize = swapchainInfo.GetArraySize();
 			
 			const auto numMipmaps = swapchainInfo.GetMipCount();
 			const auto formatOxr = Xr::OpenglImageFormat(swapchainInfo.GetFormat());
-			Ogre::PixelFormat formatOgre;
+			Video::PixelImageEncoding imageEncoding;
 			
 			switch (formatOxr)
 			{
 				case Xr::OpenglImageFormat::Rgba8:
-					formatOgre = Ogre::PixelFormat::PF_R8G8B8A8;
+					imageEncoding = Video::PixelImageEncoding::R8G8B8A8;
 					break;
 				default:
 					throw logic_error("Internal Kros Error: Kros does not support pixel format used by OpenXR.");
 					break;
 			}
 			
-			Ogre::TexturePtr ogreTexture =
-				Ogre::TextureManager::getSingleton()
-					.createManual
-					(
-						"OpenxrView" + to_string(GetId()),
-						Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
-						Ogre::TEX_TYPE_2D,
-						width, height, depth, numMipmaps,
-						formatOgre,
-						Ogre::TU_RENDERTARGET
-					);
-
+			auto texture =
+				Renderer::GetInstance()->MakeDynamicImage
+				(
+					ImageFormat(imageEncoding, ImageShape(ImageType::_2d, { width, height, 1 }, arraySize), numMipmaps),
+					false, true
+				);
+			
 			// TODO: Fix missing gamma correction.
 
-			if (auto ogreGlTexture = dynamic_pointer_cast<Ogre::GL3PlusTexture>(ogreTexture))
-				Texture = move(ogreGlTexture);
+			if (texture.GetGraphicsApi() == GraphicsApi::Opengl)
+				Texture = OpenglImageHandle(move(texture));
 			else
-				throw logic_error("Ogre not using OpenGL 3+!");
-			// TODO: else if GL compatibility.
+				throw logic_error("Only OpenGL 3+ is supported as the graphics API!");
 		}
 		
 		RenderTarget = Renderer::GetInstance()->MakeRenderTarget(DynamicImageHandle(Texture));
-		//RenderTarget = ogreWindow;
 	}
 
 	inline const View *ViewDetails::GetViewerView() const
@@ -170,10 +153,27 @@ namespace
 		return mViewerView->GetChannel();
 	}
 
-	inline void ViewDetails::Update(Space viewerSpace, const Xr::View &view)
+	inline void ViewDetails::UpdateView(Space viewerSpace, const Xr::View &view)
 	{
 		mSpaceOrigin->Update(viewerSpace, SpaceRelation::GetStaticRelation(view.GetPosition(), view.GetOrientation()));
 		mViewerView->SetFov(view.GetFov());
+	}
+
+	inline void ViewDetails::UpdateImage(size_t swapchainImageIndex)
+	{
+		const auto imageFormat = Texture.GetFormat();
+		
+		for (decltype(imageFormat.MipmapCount) i = 0; i < imageFormat.MipmapCount; ++i)
+		{
+			glCopyImageSubData
+			(
+				Texture.GetId(), Texture.GetTarget(), i,
+				0, 0, 0,
+				Images[swapchainImageIndex].GetTexture(), Texture.GetTarget(), i,
+				0, 0, 0,
+				X(imageFormat.Shape.Resolution), Y(imageFormat.Shape.Resolution), Z(imageFormat.Shape.Resolution)
+			);
+		}
 	}
 }
 
@@ -442,10 +442,6 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 		// TODO: PrimaryQuadVarjo
 	}
 
-	auto sceneNode = GetSceneNode();
-	auto cameraNode = sceneNode->createChildSceneNode();
-	cameraNode->lookAt(Ogre::Vector3(0, 0, -256), Ogre::Node::TransformSpace::TS_PARENT);
-
 	const auto views = viewConfig.GetViews();
 	mImpl->Views.reserve(views.size());
 	for (size_t i = 0; i < views.size(); ++i)
@@ -467,7 +463,7 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 		// TODO: SwapchainSampleCount?
 
 		auto &implView =
-			mImpl->Views.emplace_back(move(viewerView), move(viewSpaceOrigin), move(swapchain), swapchainCreateInfo, cameraNode, monoWindow);
+			mImpl->Views.emplace_back(move(viewerView), move(viewSpaceOrigin), move(swapchain), swapchainCreateInfo, monoWindow);
 
 		implView.Images = implView.Swapchain.GetImages<Xr::OpenglImage>();
 
@@ -607,29 +603,13 @@ void OpenxrViewer::Update()
 				mSkeletonController->Update();
 			
 			for (size_t v = 0; v < views.size(); ++v)
-				views[v].Update(GetSpace(), viewsLocated[v]);
+				views[v].UpdateView(GetSpace(), viewsLocated[v]);
 
 			if (mCompositor)
 				mCompositor->Render(Render());
 
 			for (size_t v = 0; v < views.size(); ++v)
-			{
-				auto &view = views[v];
-
-				const auto &texture = view.Texture;
-
-				for (decltype(texture->getNumMipmaps()) i = 0; i < texture->getNumMipmaps(); ++i)
-				{
-					glCopyImageSubData
-					(
-						texture->getGLID(), texture->getGL3PlusTextureTarget(), i,
-						0, 0, 0,
-						view.Images[imageIndexes[v]].GetTexture(), texture->getGL3PlusTextureTarget(), i,
-						0, 0, 0,
-						texture->getWidth(), texture->getHeight(), texture->getDepth()
-					);
-				}
-			}
+				views[v].UpdateImage(imageIndexes[v]);
 
 			for (auto &view : views)
 				view.Swapchain.ReleaseImage();
@@ -657,17 +637,6 @@ void OpenxrViewer::Update()
 	
 	if (mHandGestures)
 		mHandGestures->InjectInto(GetRoot());
-}
-
-OpenxrViewer::Frequency OpenxrViewer::GetAverageFramerate()
-{
-	// Lock Ogre
-	const auto sceneNode = GetSceneNode();
-
-	if (mImpl->Views.size() > 0)
-		return mImpl->Views.at(0).RenderTarget.GetOgre()->getStatistics().avgFPS / si::seconds;
-	else
-		return 0.0 / si::seconds;
 }
 
 const Skeleton *OpenxrViewer::GetSkeleton() const

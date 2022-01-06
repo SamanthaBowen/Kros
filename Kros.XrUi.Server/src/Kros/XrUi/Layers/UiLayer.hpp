@@ -28,7 +28,7 @@ namespace Kros::XrUi::Layers
 		private:
 			struct ViewInfo;
 
-			Root *mRoot;
+			Root* mRoot;
 			Aux::Media::Video::PixelImageEncoding mImageEncoding;
 			boost::signals2::scoped_connection mRootLayerPreviewAddedConnection;
 			boost::signals2::scoped_connection mRootLayerPreviewRemovedConnection;

@@ -150,8 +150,6 @@ DesktopViewer::DesktopViewer
 	OgreBites::WindowEventUtilities::addWindowEventListener(mWindow, this);
 	windowResized(mWindow);
 
-	Ogre::Root::getSingleton().addFrameListener(this);
-
 	//if (remoteSkeletonAuthority)
 	//	mSkeletonController = CreateSkeletonController(*remoteSkeletonAuthority);
 
@@ -174,6 +172,11 @@ DesktopViewer::~DesktopViewer()
 
 void DesktopViewer::Update()
 {
+	const auto timeDelta = GetDurationOfLastFrame();
+
+	if (timeDelta.value() < numeric_limits<double>::infinity())
+		HandleInput(timeDelta);
+
 	UpdateRlTracking();
 
 	if (mSkeletonController)
@@ -245,10 +248,8 @@ void DesktopViewer::HandleParentChanged(Entity *oldParent, Entity *newParent)
 	}
 }
 
-bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
+void DesktopViewer::HandleInput(Duration timeDelta)
 {
-	const auto timeDelta = evt.timeSinceLastFrame * si::seconds;
-
 	mMouse->capture();
 
 	vec<double, 3> positionDeltaDir = { 0, 0, 0 };
@@ -362,16 +363,6 @@ bool DesktopViewer::frameStarted(const Ogre::FrameEvent& evt)
 		if (mHandGestures)
 			mHandGestures->InjectInto(root);
 	}
-
-	return true;
-}
-
-bool DesktopViewer::frameRenderingQueued(const Ogre::FrameEvent& evt)
-{
-	if (mWindow->isClosed())
-		return false;
-
-	return true;
 }
 
 void DesktopViewer::windowResized(Ogre::RenderWindow* rw)

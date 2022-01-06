@@ -11,6 +11,7 @@
 #include <Kros/Aux/Media/Video/Optics/FrameOpticalState.hpp>
 
 #include "Kros/XrUi/Layer.hpp"
+#include "Kros/XrUi/Scenes/HandlePool.hpp"
 
 namespace Kros::XrUi::Layers
 {

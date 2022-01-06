@@ -6,12 +6,8 @@
 #include <boost/range/adaptor/transformed.hpp>
 #include <boost/units/systems/si/time.hpp>
 
-#include <OgreSceneManager.h>
-#include <OgreSceneNode.h>
-
 #include "Layer.hpp"
 #include "XrUiSession.hpp"
-#include "detail/OgreConvert.hpp"
 
 using namespace std;
 using namespace std::chrono;
@@ -47,10 +43,6 @@ Viewer::Viewer() :
 Viewer::Viewer(const utf8 &name) :
 	Entity(name)
 {
-	auto sceneNode = GetSceneNode();
-	mCameraNode = sceneNode->createChildSceneNode();
-	mCameraNode->lookAt(Ogre::Vector3(0, 0, -256), Ogre::Node::TransformSpace::TS_PARENT);
-
 	XrUiSession::GetInstance().mViewers.push_back(this);
 }
 
@@ -172,10 +164,7 @@ std::vector<LayerFrame> Viewer::Render()
 	for (const auto &layerInfo : mLayerInfos)
 		layerFrames.push_back(layerInfo.Layer->Render(this));
 
-	/*
-	for (const auto &view : mViews)
-		view->GetSurface().GetOgre()->swapBuffers();
-	*/
+	// TODO: Do we need swapchains? And where do we need them?
 
 	const auto frameTime = steady_clock::now();
 
@@ -187,7 +176,15 @@ std::vector<LayerFrame> Viewer::Render()
 	return layerFrames;
 }
 
-quantity<si::frequency> Viewer::GetCurrentFramerate()
+quantity<si::time> Viewer::GetDurationOfLastFrame() const
+{
+	if (mLastFrameTimes.size() > 1)
+		return duration_cast<duration<double>>(mLastFrameTimes[0] - mLastFrameTimes[1]).count() * si::seconds;
+	else
+		return quantity<si::time>::from_value(numeric_limits<double>::infinity());
+}
+
+quantity<si::frequency> Viewer::GetCurrentFramerate() const
 {
 	const auto now = steady_clock::now();
 
@@ -208,7 +205,7 @@ quantity<si::frequency> Viewer::GetCurrentFramerate()
 		return 0.0 / si::seconds;
 }
 
-quantity<si::frequency> Viewer::GetAverageFramerate()
+quantity<si::frequency> Viewer::GetAverageFramerate() const
 {
 	optional<steady_clock::time_point> moreRecentFrameTime;
 	optional<duration<double>> averageDuration;

@@ -230,7 +230,7 @@ LayerViewImage OgreVrLayer::ViewInfo::Render()
 	else
 		viewport->clear();
 
-	return LayerViewImage(fov, resolution, ImageHandle(shared_ptr<Ogre::GL3PlusTexture>(move(texture))));
+	return LayerViewImage(fov, resolution, ImageHandle(static_pointer_cast<Ogre::Texture>(shared_ptr<Ogre::GL3PlusTexture>(move(texture)))));
 }
 
 OgreVrLayer::OgreVrLayer(SpaceSpec specifiedSpace, Ogre::SceneManager *scene, Colora backgroundColor) :

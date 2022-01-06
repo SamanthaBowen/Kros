@@ -4,6 +4,7 @@
 #include <deque>
 #include <unordered_map>
 #include <boost/units/systems/si/frequency.hpp>
+#include <boost/units/systems/si/time.hpp>
 #include <Kros/Utils/opaque_const_collection.hpp>
 
 #include "Entity.hpp"
@@ -14,11 +15,6 @@ namespace Kros::XrUi
 {
 	class Layer;
 	class TextCaret;
-
-	namespace Layers
-	{
-		class UiLayer;
-	}
 
 	namespace Widgets
 	{
@@ -36,7 +32,6 @@ namespace Kros::XrUi
 		public Entity
 	{
 		friend XrUi::View;
-		friend Layers::UiLayer;
 
 		template <typename Text>
 		friend class Widgets::Features::TextFeature;
@@ -66,19 +61,19 @@ namespace Kros::XrUi
 			//! \brief Set the absolute orientation such the given absolute position is directly in front of this Viewer.
 			void LookAt(const boost::qvm::vec<Geometry::Length, 3> &absoluteTarget);
 
+			boost::units::quantity<boost::units::si::time> GetDurationOfLastFrame() const;
+
 			/*!
 				\brief Get the current instantaneous framerate.
 
 				This is either the duration since the last render, or the duration between the last two renders, whichever is greater.
 			*/
-			boost::units::quantity<boost::units::si::frequency> GetCurrentFramerate();
+			boost::units::quantity<boost::units::si::frequency> GetCurrentFramerate() const;
 
 			/*!
-				\brief Get the average framerate.
-
-				The default implementation is a moving average.
+				\brief Get the average framerate using a moving average
 			*/
-			virtual boost::units::quantity<boost::units::si::frequency> GetAverageFramerate();
+			boost::units::quantity<boost::units::si::frequency> GetAverageFramerate() const;
 
 			size_t GetLayersCount() const;
 			Utils::opaque_const_collection<std::shared_ptr<Layer>> GetLayers();
@@ -119,9 +114,6 @@ namespace Kros::XrUi
 			std::unordered_map<Aux::Media::Video::StereoChannel, const View *> mViewsByChannel;
 			std::vector<LayerInfo> mLayerInfos;
 			std::unordered_map<const Layer *, size_t> mLayerIndexesByLayer;
-		protected:
-			Ogre::SceneNode *mCameraNode;
-		private:
 			std::deque<std::chrono::steady_clock::time_point> mLastFrameTimes;
 
 			boost::signals2::signal<void (const View *)> mViewAdded;

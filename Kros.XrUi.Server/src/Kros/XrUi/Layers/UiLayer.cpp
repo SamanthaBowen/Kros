@@ -218,12 +218,13 @@ void UiLayer::HandleViewerRemoved(Viewer *viewer)
 
 void UiLayer::HandleViewAdded(const View *view)
 {
-	auto viewer = view->GetViewer();
+	const auto rootSceneNode = mRoot->GetSceneNode();
 
-	Ogre::Camera *camera = viewer->mCameraNode->getCreator()->createCamera("Kros_XrUi_"s + to_string(uintptr_t(this)) + "_" + to_string(uintptr_t(view)));
+	Ogre::Camera *camera = rootSceneNode->getCreator()->createCamera("Kros_XrUi_"s + to_string(uintptr_t(this)) + "_" + to_string(uintptr_t(view)));
 	camera->setProjectionType(Ogre::ProjectionType::PT_PERSPECTIVE);
 	camera->setNearClipDistance(NearClipDistance);
-	viewer->mCameraNode->attachObject(camera);
+
+	rootSceneNode->attachObject(camera);
 
 	mViewInfos.emplace(view, make_unique<ViewInfo>(mRoot, view, mImageEncoding, camera));
 }

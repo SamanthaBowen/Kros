@@ -46,9 +46,9 @@ namespace Kros::Utils
 		public:
 			constexpr object_pool_releaser();
 
-			void operator()(T *ptr) const;
+			void operator()(T* ptr) const;
 		private:
-			object_pool_releaser(const std::shared_ptr<detail::object_pool_impl<T, Deleter>> &poolImpl);
+			object_pool_releaser(const std::shared_ptr<detail::object_pool_impl<T, Deleter>>& poolImpl);
 
 			std::shared_ptr<detail::object_pool_impl<T, Deleter>> mPoolImpl;
 	};
@@ -77,7 +77,7 @@ namespace Kros::Utils
 				\brief Construct with the given function for creating each object.
 			*/
 			template <typename Factory>
-			object_pool(Factory &&factory);
+			object_pool(Factory&& factory);
 
 			/*!
 				\brief Try to allocate an object.
@@ -163,7 +163,7 @@ namespace Kros::Utils
 
 	template <typename T, size_t Capacity>
 	template <typename Factory>
-	inline object_pool<T, Capacity>::object_pool(Factory &&factory) :
+	inline object_pool<T, Capacity>::object_pool(Factory&& factory) :
 		mImpl(std::shared_ptr<detail::object_pool_impl<T>>(new detail::object_pool_impl<T>()))
 	{
 		mImpl->Queue.reserve(Capacity);
@@ -173,6 +173,14 @@ namespace Kros::Utils
 			if (!mImpl->Queue.push(factory()))
 				throw std::logic_error("Unabled to Enqueue New Object");
 		}
+	}
+
+	template <typename T>
+	template <typename Factory>
+	inline object_pool<T, dynamic_capacity>::object_pool(Factory&& factory) :
+		mImpl(std::shared_ptr<detail::object_pool_impl<T>>(new detail::object_pool_impl<T>())),
+		mFactory(std::forward<Factory>(factory))
+	{
 	}
 
 	template <typename T, size_t Capacity>
@@ -186,6 +194,17 @@ namespace Kros::Utils
 			return nullptr;
 	}
 
+	template <typename T>
+	typename object_pool<T, dynamic_capacity>::pointer object_pool<T, dynamic_capacity>::try_allocate()
+	{
+		T *obj;
+
+		if (mImpl->Queue.pop(obj))
+			return pointer(obj, releaser_type(mImpl));
+		else
+			return pointer(mFactory(), releaser_type(mImpl));
+	}
+
 	template <typename T, size_t Capacity>
 	typename object_pool<T, Capacity>::pointer object_pool<T, Capacity>::allocate()
 	{
@@ -196,25 +215,6 @@ namespace Kros::Utils
 			;
 
 		return ptr;
-	}
-
-	template <typename T>
-	template <typename Factory>
-	inline object_pool<T, dynamic_capacity>::object_pool(Factory &&factory) :
-		mImpl(std::make_shared<detail::object_pool_impl<T>>()),
-		mFactory(std::forward<Factory>(factory))
-	{
-	}
-
-	template <typename T>
-	typename object_pool<T, dynamic_capacity>::pointer object_pool<T, dynamic_capacity>::try_allocate()
-	{
-		T *obj;
-
-		if (mImpl->Queue.pop(obj))
-			return pointer(obj, releaser_type(this));
-		else
-			return mFactory();
 	}
 
 	template <typename T>

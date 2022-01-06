@@ -73,6 +73,8 @@ namespace Kros::XrUi
 
 			void AddLayerPreview(Widgets::LayerPreview *layerPreview);
 			void RemoveLayerPreview(Widgets::LayerPreview *layerPreview);
+
+			using Entity::GetSceneNode;
 	};
 }
 

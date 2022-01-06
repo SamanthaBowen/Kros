@@ -39,7 +39,6 @@ namespace Kros::Sdk::Simulator::Viewers
 			virtual ~OpenxrViewer() override;
 
 			virtual void Update() override;
-			virtual Frequency GetAverageFramerate() override;
 
 			// TODO: Replace with Aux.Input system.
 			virtual const XrUi::Input::Skeletons::Skeleton *GetSkeleton() const override;

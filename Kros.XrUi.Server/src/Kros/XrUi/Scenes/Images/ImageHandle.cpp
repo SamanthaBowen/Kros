@@ -2,6 +2,7 @@
 
 #include <OgreTexture.h>
 #include <OgreHardwarePixelBuffer.h>
+#include <OgreGL3PlusTexture.h>
 
 #include "detail/OgreInterop.hpp"
 
@@ -12,6 +13,11 @@ using namespace Kros::XrUi::Scenes::detail;
 
 ImageHandle::ImageHandle(shared_ptr<Ogre::Texture> ogre) :
 	mOgre(move(ogre))
+{
+}
+
+ImageHandle::ImageHandle(shared_ptr<void> impl) :
+	mOgre(static_pointer_cast<Ogre::Texture>(move(impl)))
 {
 }
 
@@ -26,8 +32,18 @@ namespace
 	}
 }
 
+DynamicImageHandle::DynamicImageHandle(ImageHandle other) :
+	ImageHandle(CheckedForDynamicUsage(move(other.mOgre)))
+{
+}
+
+DynamicImageHandle::DynamicImageHandle(shared_ptr<void> impl) :
+	ImageHandle(move(impl))
+{
+}
+
 DynamicImageHandle::DynamicImageHandle(shared_ptr<Ogre::Texture> ogre) :
-	ImageHandle(CheckedForDynamicUsage(move(ogre)))
+	ImageHandle(move(ogre))
 {
 }
 
@@ -44,6 +60,14 @@ void ImageHandle::assign(std::nullptr_t rhs)
 size_t ImageHandle::hash_code() const
 {
 	return std::hash<const Ogre::Texture *>()(mOgre.get());
+}
+
+GraphicsApi ImageHandle::GetGraphicsApi() const
+{
+	if (dynamic_pointer_cast<Ogre::GL3PlusTexture>(mOgre))
+		return GraphicsApi::Opengl;
+	else
+		throw logic_error("Internal Kros Error: Graphics API not supported.");
 }
 
 namespace
@@ -79,6 +103,16 @@ ImageFormat ImageHandle::GetFormat() const
 		};
 }
 
+shared_ptr<void> ImageHandle::GetImpl() const &
+{
+	return mOgre;
+}
+
+shared_ptr<void> ImageHandle::GetImpl() &&
+{
+	return std::move(mOgre);
+}
+
 shared_ptr<Ogre::Texture> ImageHandle::GetOgre() const &
 {
 	return mOgre;
@@ -89,7 +123,7 @@ shared_ptr<Ogre::Texture> ImageHandle::GetOgre() &&
 	return std::move(mOgre);
 }
 
-void DynamicImageHandle::Set(Image value)
+void DynamicImageHandle::Set(Image value) const
 {
 	if (GetFormat() == value.GetFormat())
 	{

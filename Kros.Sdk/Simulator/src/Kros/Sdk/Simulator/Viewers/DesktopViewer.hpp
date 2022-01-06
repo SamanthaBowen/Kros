@@ -6,7 +6,6 @@
 #include <boost/qvm/vec.hpp>
 #include <boost/units/systems/si/velocity.hpp>
 
-#include <OgreFrameListener.h>
 #include <OgreWindowEventUtilities.h>
 
 #include <OISEvents.h>
@@ -58,7 +57,7 @@ namespace Kros::Sdk::Simulator::Viewers
 	//! \brief Viewer usable by traditional desktop input environments.
 	class DesktopViewer :
 		public SimulatorViewer,
-		private Ogre::FrameListener, private OgreBites::WindowEventListener,
+		private OgreBites::WindowEventListener,
 		private OIS::MouseListener
 	{
 		public:
@@ -128,8 +127,7 @@ namespace Kros::Sdk::Simulator::Viewers
 
 			virtual void HandleParentChanged(Entity *oldParent, Entity *newParent) override;
 
-			virtual bool frameStarted(const Ogre::FrameEvent& evt) override;
-			virtual bool frameRenderingQueued(const Ogre::FrameEvent& evt) override;
+			void HandleInput(Duration timeDelta);
 
 			//virtual void windowMoved(Ogre::RenderWindow* rw) override;
 			virtual void windowResized(Ogre::RenderWindow* rw) override;

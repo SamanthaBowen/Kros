@@ -64,7 +64,6 @@ namespace Kros::Sdk::Simulator::Viewers
 			virtual ~OpenvrViewer() override;
 
 			virtual void Update() override;
-			virtual Frequency GetAverageFramerate() override;
 		private:
 			class Impl;
 

@@ -3,15 +3,7 @@
 #include "OpenvrViewer.hpp"
 
 #include <optional>
-
 #include <OgreRenderWindow.h>
-#include <OgreRoot.h>
-#include <OgreSceneNode.h>
-#include <OgreTextureManager.h>
-#include <OgreRenderTexture.h>
-#include <OgreGLTextureCommon.h>
-#include <OgreGL3PlusTexture.h>
-
 #include <openvr.h>
 
 #include <Kros/Utils/Geometry/Fov.hpp>
@@ -21,7 +13,9 @@
 #include <Kros/XrUi/Input/SkeletonOverlays/SkeletonOverlay.hpp>
 #include <Kros/XrUi/Reference/HumanScale.hpp>
 #include <Kros/XrUi/Reference/MeasurementUnits.hpp>
+
 #include <Kros/XrUi/Scenes/Lighting/PointLight.hpp>
+#include <Kros/XrUi/Scenes/Images/OpenglImageHandle.hpp>
 #include <Kros/XrUi/Scenes/Renderers/Renderer.hpp>
 
 #include "Openvr/Convert.hpp"
@@ -64,7 +58,7 @@ namespace
 		public:
 			vr::EVREye OpenvrEye;
 			std::unique_ptr<vr::Texture_t> OpenvrTexture;
-			std::shared_ptr<Ogre::Texture> OgreTexture;
+			DynamicImageHandle Texture;
 			RenderTargetHandle RenderTarget;
 			std::shared_ptr<SpaceOrigin> SpaceOrigin;
 			std::unique_ptr<View> View;
@@ -147,37 +141,28 @@ OpenvrViewer::Impl::~Impl()
 
 namespace
 {
-	Ogre::TexturePtr InitializeTexture(vr::Texture_t *openvrTexture, uint32_t width, uint32_t height)
+	DynamicImageHandle InitializeTexture(vr::Texture_t *openvrTexture, uint32_t width, uint32_t height)
 	{
-		Ogre::TexturePtr ogreTexture =
-			Ogre::TextureManager::getSingleton()
-				.createManual
-				(
-					"OpenvrEye" + to_string(uint64_t(openvrTexture)),
-					Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
-					Ogre::TEX_TYPE_2D,
-					width, height, 0,
-					Ogre::PF_R8G8B8A8,
-					Ogre::TU_RENDERTARGET
-				);
-
-		if (auto ogreGlTexture = dynamic_cast<Ogre::GL3PlusTexture*>(ogreTexture.get()))
+		DynamicImageHandle texture =
+			Renderer::GetInstance()->MakeDynamicImage2d
+			(
+				width, height, PixelImageEncoding::R8G8B8A8, false, true
+			);
+		
+		if (texture.GetGraphicsApi() == GraphicsApi::Opengl)
 		{
-			auto id = ogreGlTexture->getGLID();
+			OpenglImageHandle textureOpengl(texture);
+
+			const auto id = textureOpengl.GetId();
 
 			openvrTexture->handle = reinterpret_cast<void*>(id);
 			openvrTexture->eType = vr::TextureType_OpenGL;
 			openvrTexture->eColorSpace = vr::ColorSpace_Gamma;
 		}
 		else
-		{
-			cout << "Ogre not using OpenGL!" << endl;
-			terminate();
-		}
+			throw logic_error("Internal Kros Error: Graphics API not supported for OpenvrViewer.");
 
-		// TODO: else if GL compatibility.
-
-		return ogreTexture;
+		return texture;
 	}
 }
 
@@ -238,13 +223,13 @@ void OpenvrViewer::InitializeOpenvr()
 	mImpl->ViewLeft.View->SetRecommendedImageResolution(width, height);
 	mImpl->ViewRight.View->SetRecommendedImageResolution(width, height);
 
-	mImpl->ViewLeft.OgreTexture = InitializeTexture(mImpl->ViewLeft.OpenvrTexture.get(), width, height);
-	mImpl->ViewRight.OgreTexture = InitializeTexture(mImpl->ViewRight.OpenvrTexture.get(), width, height);
+	mImpl->ViewLeft.Texture = InitializeTexture(mImpl->ViewLeft.OpenvrTexture.get(), width, height);
+	mImpl->ViewRight.Texture = InitializeTexture(mImpl->ViewRight.OpenvrTexture.get(), width, height);
 
 	const auto renderer = Renderer::GetInstance();
 
-	mImpl->ViewLeft.RenderTarget = renderer->MakeRenderTarget(DynamicImageHandle(mImpl->ViewLeft.OgreTexture));
-	mImpl->ViewRight.RenderTarget = renderer->MakeRenderTarget(DynamicImageHandle(mImpl->ViewRight.OgreTexture));
+	mImpl->ViewLeft.RenderTarget = renderer->MakeRenderTarget(mImpl->ViewLeft.Texture);
+	mImpl->ViewRight.RenderTarget = renderer->MakeRenderTarget(mImpl->ViewRight.Texture);
 
 	mViewDebug = AddView(nullopt, mImpl->ViewRight.View->GetSpace());
 
@@ -354,14 +339,6 @@ void OpenvrViewer::Update()
 
 	if (mHandGestures)
 		mHandGestures->InjectInto(GetRoot());
-}
-
-OpenvrViewer::Frequency OpenvrViewer::GetAverageFramerate()
-{
-	// Lock Ogre
-	const auto sceneNode = GetSceneNode();
-
-	return mImpl->ViewRight.RenderTarget.GetOgre()->getStatistics().avgFPS / si::seconds;
 }
 
 void OpenvrViewer::AddDevice(uint32_t index)

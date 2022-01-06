@@ -3,12 +3,12 @@
 #include "RlLayer.hpp"
 
 #include <functional>
-#include <Kros/Utils/Memory/object_pool.hpp>
 #include <Kros/Aux/Media/Filters/Queue.hpp>
 #include <Kros/Aux/Media/Video/IntraframeFormat.hpp>
 #include <Kros/Aux/Media/Video/Codecs/OpencvCodec.hpp>
-#include <OgreTextureManager.h>
-#include <OgreGL3PlusTexture.h>
+
+#include "Kros/XrUi/Scenes/HandlePool.hpp"
+#include "Kros/XrUi/Scenes/Renderers/Renderer.hpp"
 
 using namespace std;
 using namespace std::chrono;
@@ -29,57 +29,6 @@ using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Layers;
 using namespace Kros::XrUi::Scenes;
 
-#include "../detail/OgreMediaConvert.hpp"
-
-namespace
-{
-	struct ViewImageInfo
-	{
-		public:
-			ViewImageInfo(vec<size_t, 2> resolution, PixelImageEncoding imageEncoding);
-
-			const shared_ptr<Ogre::GL3PlusTexture> &GetTexture();
-		private:
-			static constexpr auto depth = 1;
-			static constexpr auto mipmapCount = 0;
-
-			vec<size_t, 2> mResolution;
-			PixelImageEncoding mImageEncoding;
-			shared_ptr<Ogre::GL3PlusTexture> mTexture;
-	};
-
-	ViewImageInfo::ViewImageInfo(vec<size_t, 2> resolution, PixelImageEncoding imageEncoding) :
-		mResolution(resolution),
-		mImageEncoding(imageEncoding)
-	{
-	}
-
-	const shared_ptr<Ogre::GL3PlusTexture> &ViewImageInfo::GetTexture()
-	{
-		// HACK: The only reason this texture is lazily constructed is to avoid multithreading issues with OpenGL.
-
-		if (!mTexture)
-		{
-			mTexture =
-				checked_dynamic_pointer_cast<Ogre::GL3PlusTexture>
-					(
-						Ogre::TextureManager::getSingleton()
-							.createManual
-							(
-								"Texture_" + to_string(uintptr_t(this)),
-								Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
-								Ogre::TEX_TYPE_2D,
-								X(mResolution), Y(mResolution), depth, mipmapCount,
-								ToOgre(mImageEncoding),
-								Ogre::TextureUsage::TU_DYNAMIC_WRITE_ONLY_DISCARDABLE
-							)
-					);
-		}
-
-		return mTexture;
-	}
-}
-
 class RlLayer::ViewInfo
 {
 	public:
@@ -90,17 +39,22 @@ class RlLayer::ViewInfo
 	private:
 		Length mApproximateDepth;
 
-		object_pool<ViewImageInfo, 2> mTextureUnrendered;
-		shared_ptr<Ogre::GL3PlusTexture> mTextureRendered;
+		HandlePool<DynamicImageHandle> mTextureUnrenderedPool;
+		DynamicImageHandle mTextureRendered;
 };
 
 RlLayer::ViewInfo::ViewInfo(vec<size_t, 2> resolution, PixelImageEncoding imageEncoding, Length approximateDepth) :
 	mApproximateDepth(approximateDepth),
-	mTextureUnrendered
+	mTextureUnrenderedPool
 	(
-		[resolution, imageEncoding] ()
+		[resolution, imageEncoding] () -> DynamicImageHandle
 		{
-			return new ViewImageInfo(resolution, imageEncoding);
+			return
+				Renderer::GetInstance()->MakeDynamicImage2d
+				(
+					X(resolution), Y(resolution), imageEncoding, /* TODO: Mipmap = 1?, */
+					true, false
+				);
 		}
 	)
 {
@@ -108,25 +62,19 @@ RlLayer::ViewInfo::ViewInfo(vec<size_t, 2> resolution, PixelImageEncoding imageE
 
 void RlLayer::ViewInfo::Update(const Subimage &subimage)
 {
-	auto imageInfoPtr = mTextureUnrendered.allocate();
-	auto *texture = imageInfoPtr->GetTexture().get();
-	Ogre::HardwarePixelBufferSharedPtr texBuf = texture->getBuffer();
+	auto texture = mTextureUnrenderedPool.Allocate();
 
-	texBuf->lock(Ogre::HardwareBuffer::HBL_DISCARD);
-	const auto &texturePixelBox = texBuf->getCurrentLock();
-
-	// TODO: Does Ogre support any multiplane formats?
+	// TODO: Support for multiplane formats?
 	auto &image = subimage.GetWholeImage();
 	const auto &plane = image.GetPlane(0);
 	const auto dataSlice = subimage.GetPlaneDataSlice(0);
 	auto bufferSliced = dataSlice(plane.Buffer.ToArrayProxy());
 
-	//const auto pixelDataSize = Ogre::PixelUtil::getNumElemBytes(texture->getFormat());
+	Scenes::Image imageS(texture.GetFormat());
+	copy(bufferSliced.begin(), bufferSliced.end(), imageS.GetPixelBuffer().GetData());
+	texture.Set(move(imageS));
 
-	copy(bufferSliced.begin(), bufferSliced.end(), (std::byte *)(texturePixelBox.data));
-
-	texBuf->unlock();
-	mTextureRendered = shared_ptr<Ogre::GL3PlusTexture>(shared_ptr<ViewImageInfo>(move(imageInfoPtr)), texture);
+	mTextureRendered = move(texture);
 }
 
 LayerViewImage RlLayer::ViewInfo::Render(const Space &viewerSpace, const Space &rlLayerSpace, const OpticalView &opticalView)

@@ -57,7 +57,7 @@ These instructions assume that:
 
 ### On Ubuntu (including on NVIDIA Jetson)
 
-If you don't have `git` already, you will need to install that with `sudo aptitude install git`.
+If you don't have `git` already, you will need to install that with `sudo apt install git`.
 
 First, go ahead and install everything you will need to build and run the Simulator. This includes:
 
@@ -74,6 +74,7 @@ First, go ahead and install everything you will need to build and run the Simula
 	* `libfreetype-dev`
 	* `libharfbuzz-dev`
 	* `liblcms2-dev`
+	* `libopenxr-dev`
 	* `libssl-dev`
 	* `libv4l-dev`
 	* `libxaw7-dev`
@@ -83,30 +84,31 @@ First, go ahead and install everything you will need to build and run the Simula
 		* `libfontconfig-dev`
 		* `libjpeg-dev`
 
-You can install all that with `sudo aptitude install [packages]` with "`[packages]`" replaced with the package names. However, there may be a few more packages you need like the package for OpenCL header files.
+You can install all that with `sudo apt install [packages]` with "`[packages]`" replaced with the package names. However, there may be a few more packages you need like the package for OpenCL header files.
 
-Next, clone the repository. Due to the heavy use of Git submodules, you should clone it recursively.
+Next, setup up the Kros directory and clone the repository into a subdirectory. Due to the heavy use of Git submodules, you should clone it recursively.
 
-`git clone --recursive git@bitbucket.org:SamBowen/kros.git Kros`
+```
+mkdir Kros
+cd Kros
+git clone --recursive git@bitbucket.org:SamBowen/kros.git repo
+```
 
 You can technically put your build directory anywhere, but for a Release with Debug information build using Ninja, you should set it up the following way.
 
 ```
-cd Kros # (or wherever the cloned repository is)
+cd repo # (or wherever the cloned repository is)
 cd build
 mkdir Ninja-RelWithDebInfo
 cd Ninja-RelWithDebInfo
 cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo -GNinja ../..
 ```
 
-In that directory, once you're ready to wait a while, compile with `ninja`.
+In that directory, once you're ready, compile with `ninja`.
 
-When it's succesfully compile, you still need to do some fixes:
+Don't forget to copy the missing asset and configuration files to the appropriate locations.
 
-* copy the missing asset and configuration files.
-* change directory back to the root of the repository and then to `Kros.Sdk/Simulator` and do `ln -s ../../external` to create a symbolic link to the external libraries folder.
-
-Finally, when you're ready to run the Simulator, your current directory needs to be `Kros/Kros.Sdk/Simulator`. From there, do `../../build/Ninja-RelWithDebInfo/Kros.Sdk/Simulator/Kros.Sdk.Simulator` to run the executable. You can run it with `--help` to get some information about the options it accepts, but it will help a lot to read the source code.
+Finally, when you're ready to run the Simulator, your current directory needs to be `Kros`. From there, do `repo/build/Ninja-RelWithDebInfo/Kros.Sdk/Simulator/Kros.Sdk.Simulator` to run the executable. You can run it with `--help` to get some information about the options it accepts, but it will help a lot to read the source code.
 
 ## Repository Structure
 

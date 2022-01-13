@@ -181,15 +181,15 @@ bool XrUiSession::SetupOpencv()
 			* check if OpenCL is actually being used
 	*/
 
-	if (!cv::ocl::haveOpenCL())
-		return false;
+	if (cv::ocl::haveOpenCL())
+	{
+		//cv::ogl::ocl::initializeContextFromGL();
 
-	//cv::ogl::ocl::initializeContextFromGL();
+		cv::ocl::setUseOpenCL(true);
 
-	cv::ocl::setUseOpenCL(true);
-
-	if (!cv::ocl::useOpenCL())
-		return false;
+		if (!cv::ocl::useOpenCL())
+			return false;
+	}
 
 	return true;
 }

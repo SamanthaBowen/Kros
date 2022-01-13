@@ -1,27 +1,27 @@
-#ifndef Kros_XrUi_Scenes_Renderers_detail_OgreClassicMeshImpl_hpp
-#define Kros_XrUi_Scenes_Renderers_detail_OgreClassicMeshImpl_hpp
+#ifndef Kros_XrUi_Scenes_Renderers_detail_OgreClassic_MeshImpl_hpp
+#define Kros_XrUi_Scenes_Renderers_detail_OgreClassic_MeshImpl_hpp
 
 #include <OgreMesh.h>
 
 #include "Kros/XrUi/Scenes/Meshes/MeshHandle.hpp"
 
-#include "OgreClassicBounds.hpp"
+#include "Bounds.hpp"
 
 namespace Kros::XrUi::Scenes
 {
 	class OgreClassicRenderer;
 }
 
-namespace Kros::XrUi::Scenes::detail
+namespace Kros::XrUi::Scenes::detail::OgreClassic
 {
-	struct OgreClassicMeshImpl final :
-		public MeshImpl
+	struct MeshImpl final :
+		public Scenes::MeshImpl
 	{
 		OgreClassicRenderer *const Renderer;
 		const std::shared_ptr<Ogre::Mesh> Mesh;
-		OgreClassicBounds Bounds;
+		Bounds Bounds;
 
-		OgreClassicMeshImpl(OgreClassicRenderer* renderer, std::shared_ptr<Ogre::Mesh> mesh);
+		MeshImpl(OgreClassicRenderer* renderer, std::shared_ptr<Ogre::Mesh> mesh);
 
 		virtual bool GetIsDynamic() override final;
 		virtual void Set(struct Mesh value) override final;

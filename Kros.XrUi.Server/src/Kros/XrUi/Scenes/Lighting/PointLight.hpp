@@ -1,6 +1,8 @@
 #ifndef Kros_XrUi_Scenes_Lighting_PointLight_hpp
 #define Kros_XrUi_Scenes_Lighting_PointLight_hpp
 
+// TODO: Change from MovableEntity to Node.
+
 #include "Kros/XrUi/MovableEntity.hpp"
 
 #include "LightAttenuation.hpp"

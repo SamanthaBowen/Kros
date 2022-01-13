@@ -1,10 +1,10 @@
-#include "OgreClassicVertexBufferImpl.hpp"
+#include "VertexBufferImpl.hpp"
 
 #include <boost/qvm/vec_operations.hpp>
 #include <Kros/Utils/size_of.hpp>
 #include <OgreHardwareBufferManager.h>
 
-#include "OgreClassicInterop.hpp"
+#include "Interop.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -63,7 +63,7 @@ namespace
 		throw invalid_argument("Invalid Enum Value");
 	}
 
-	void AddSpatialElement(OgreClassicVertexBufferImpl& impl, Ogre::VertexElementSemantic semantic, size_t& currentOffset, const StructFormatField& field)
+	void AddSpatialElement(OgreClassic::VertexBufferImpl& impl, Ogre::VertexElementSemantic semantic, size_t& currentOffset, const StructFormatField& field)
 	{
 		if (field.Format == SpatialFloat2Format)
 			impl.Elements.emplace_back(currentOffset, Ogre::VertexElementType::VET_FLOAT2, semantic);
@@ -84,7 +84,7 @@ namespace
 	}
 }
 
-OgreClassicVertexBufferImpl::OgreClassicVertexBufferImpl(StructBuffer vertexBuffer)
+OgreClassic::VertexBufferImpl::VertexBufferImpl(StructBuffer vertexBuffer)
 {
 	auto vertexFormat = get<StructFormat>(vertexBuffer.GetElementFormat());
 
@@ -145,7 +145,7 @@ OgreClassicVertexBufferImpl::OgreClassicVertexBufferImpl(StructBuffer vertexBuff
 	// Set Bounds
 	if (hasPosition)
 	{
-		OgreClassicBounds bounds = OgreClassicBounds::Zero;
+		OgreClassic::Bounds bounds = OgreClassic::Bounds::Zero;
 
 		for (const auto& vertex : vertexBuffer)
 		{

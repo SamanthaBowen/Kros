@@ -1,23 +1,23 @@
-#include "OgreClassicMeshImpl.hpp"
+#include "MeshImpl.hpp"
 
 #include <OgreSubMesh.h>
 
-#include "../OgreClassicRenderer.hpp"
-#include "OgreClassicBounds.hpp"
-#include "OgreClassicTopologyImpl.hpp"
-#include "OgreClassicVertexBufferImpl.hpp"
+#include "../../OgreClassicRenderer.hpp"
+#include "Bounds.hpp"
+#include "TopologyImpl.hpp"
+#include "VertexBufferImpl.hpp"
 
 using namespace std;
 using namespace Kros::XrUi::Scenes;
 using namespace Kros::XrUi::Scenes::detail;
 
-OgreClassicMeshImpl::OgreClassicMeshImpl(OgreClassicRenderer* renderer, shared_ptr<Ogre::Mesh> mesh) :
+OgreClassic::MeshImpl::MeshImpl(OgreClassicRenderer* renderer, shared_ptr<Ogre::Mesh> mesh) :
 	Renderer(renderer),
 	Mesh(move(mesh))
 {
 }
 
-bool OgreClassicMeshImpl::GetIsDynamic()
+bool OgreClassic::MeshImpl::GetIsDynamic()
 {
 	return true;
 }
@@ -35,17 +35,17 @@ namespace
 	void AddSubmesh(Submesh submesh);
 }
 
-void OgreClassicMeshImpl::Set(struct Mesh value)
+void OgreClassic::MeshImpl::Set(struct Mesh value)
 {
 	ClearAllSubMeshes(Mesh.get());
-	//Bounds = OgreClassicBounds::Zero;
-	Bounds = OgreClassicBounds::Infinity;
+	//Bounds = OgreClassic::Bounds::Zero;
+	Bounds = OgreClassic::Bounds::Infinity;
 
 	for (auto& submesh : value.Submeshes)
 		AddSubmesh(move(submesh));
 }
 
-void OgreClassicMeshImpl::AddSubmesh(Submesh submesh)
+void OgreClassic::MeshImpl::AddSubmesh(Submesh submesh)
 {
 	auto ogre = Mesh->createSubMesh();
 	auto topologyImpl = Renderer->GetImpl(move(submesh.GetTopology()));
@@ -60,14 +60,14 @@ void OgreClassicMeshImpl::AddSubmesh(Submesh submesh)
 	ogre->useSharedVertices = false;
 	ogre->operationType = topologyImpl->Type;
 
-	vector<const OgreClassicVertexBufferImpl*> vertexBufferImpls;
+	vector<const OgreClassic::VertexBufferImpl*> vertexBufferImpls;
 
 	// OGRE seems to take ownership, so we don't need to delete the vertex data ourselves later.
 	ogre->vertexData = new Ogre::VertexData();
 
 	auto& ogreVertexDeclaration = ogre->vertexData->vertexDeclaration;
 
-	if (auto topologyIndexes = dynamic_pointer_cast<OgreClassicIndexTopologyImpl>(topologyImpl))
+	if (auto topologyIndexes = dynamic_pointer_cast<OgreClassic::IndexTopologyImpl>(topologyImpl))
 	{
 		ogre->indexData->indexBuffer = move(topologyIndexes->Buffer);
 		ogre->indexData->indexCount = ogre->indexData->indexBuffer->getNumIndexes();
@@ -76,7 +76,7 @@ void OgreClassicMeshImpl::AddSubmesh(Submesh submesh)
 		for (auto& vertexBuffer : vertexBuffers)
 			vertexBufferImpls.push_back(Renderer->GetImpl(move(vertexBuffer)).get());
 	}
-	else if (auto topologyVertexes = dynamic_pointer_cast<OgreClassicVertexTopologyImpl>(topologyImpl))
+	else if (auto topologyVertexes = dynamic_pointer_cast<OgreClassic::VertexTopologyImpl>(topologyImpl))
 	{
 		if (vertexBuffers.size() > 0)
 			throw logic_error("Combined vertex topology and vertex buffers not supported.");
@@ -86,7 +86,7 @@ void OgreClassicMeshImpl::AddSubmesh(Submesh submesh)
 	else
 		throw logic_error("Invalid Topology");
 
-	optional<OgreClassicBounds> bounds;
+	optional<OgreClassic::Bounds> bounds;
 
 	for (size_t i = 0; i < vertexBuffers.size(); ++i)
 	{
@@ -99,7 +99,7 @@ void OgreClassicMeshImpl::AddSubmesh(Submesh submesh)
 			bounds = vertexBufferImpls[i]->Bounds;
 	}
 
-	Bounds.Merge(bounds.value_or(OgreClassicBounds::Infinity));
+	Bounds.Merge(bounds.value_or(OgreClassic::Bounds::Infinity));
 
 	Mesh->_setBounds(Bounds.Box);
 	Mesh->_setBoundingSphereRadius(Bounds.Radius);

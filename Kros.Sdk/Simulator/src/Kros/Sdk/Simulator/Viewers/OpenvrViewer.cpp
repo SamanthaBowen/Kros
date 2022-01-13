@@ -211,9 +211,6 @@ vr::IVRSystem *OpenvrViewer::GetOpenvrSystem()
 
 void OpenvrViewer::InitializeOpenvr()
 {
-	// Lock Ogre.
-	auto sceneNode = GetSceneNode();
-
 	uint32_t width, height;
 	mImpl->OpenvrSystem->GetRecommendedRenderTargetSize(&width, &height);
 

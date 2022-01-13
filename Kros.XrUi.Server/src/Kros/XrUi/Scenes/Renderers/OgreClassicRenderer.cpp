@@ -20,11 +20,13 @@
 #include "../Meshes/Mesh.hpp"
 #include "../Meshes/Topologies/Topology.hpp"
 
-#include "detail/OgreClassicTopologyImpl.hpp"
-#include "detail/OgreClassicVertexBufferImpl.hpp"
-#include "detail/OgreClassicMeshImpl.hpp"
-#include "detail/OgreClassicShaderImpl.hpp"
-#include "detail/OgreClassicGraphicsProgramImpl.hpp"
+#include "detail/OgreClassic/TopologyImpl.hpp"
+#include "detail/OgreClassic/VertexBufferImpl.hpp"
+#include "detail/OgreClassic/MeshImpl.hpp"
+#include "detail/OgreClassic/ShaderImpl.hpp"
+#include "detail/OgreClassic/GraphicsProgramImpl.hpp"
+#include "detail/OgreClassic/TreeNodeImpl.hpp"
+#include "detail/OgreClassic/SceneImpl.hpp"
 
 using namespace std;
 using namespace Kros::Utils;
@@ -189,7 +191,7 @@ shared_ptr<MeshImpl> OgreClassicRenderer::MakeMeshImpl(Mesh mesh)
 			ResourceGroupName
 		);
 
-	shared_ptr<OgreClassicMeshImpl> impl = make_shared<OgreClassicMeshImpl>(this, Manage(move(ogrePtr)));
+	auto impl = make_shared<OgreClassic::MeshImpl>(this, Manage(move(ogrePtr)));
 	impl->Set(move(mesh));
 
 	return impl;
@@ -204,7 +206,7 @@ shared_ptr<MeshImpl> OgreClassicRenderer::MakeDynamicMeshImpl()
 			ResourceGroupName
 		);
 
-	shared_ptr<OgreClassicMeshImpl> impl = make_shared<OgreClassicMeshImpl>(this, Manage(move(ogrePtr)));
+	auto impl = make_shared<OgreClassic::MeshImpl>(this, Manage(move(ogrePtr)));
 
 	return impl;
 }
@@ -240,17 +242,17 @@ SamplerHandle OgreClassicRenderer::MakeSampler()
 
 TopologyHandle OgreClassicRenderer::MakeTopology(Topology topology)
 {
-	shared_ptr<OgreClassicTopologyImpl> impl;
+	shared_ptr<OgreClassic::TopologyImpl> impl;
 
 	switch (topology.GetIndexing())
 	{
 		case Topology::Indexing::Unindexed:
-			impl = make_shared<OgreClassicVertexTopologyImpl>(move(topology));
+			impl = make_shared<OgreClassic::VertexTopologyImpl>(move(topology));
 			break;
 		case Topology::Indexing::Hybrid:
 			throw logic_error("This renderer does not support hybrid index-vertex buffers.");
 		case Topology::Indexing::PurelyIndexed:
-			impl = make_shared<OgreClassicIndexTopologyImpl>(move(topology));
+			impl = make_shared<OgreClassic::IndexTopologyImpl>(move(topology));
 			break;
 	}
 
@@ -259,7 +261,7 @@ TopologyHandle OgreClassicRenderer::MakeTopology(Topology topology)
 
 shared_ptr<VertexBufferImpl> OgreClassicRenderer::MakeVertexBufferImpl(StructBuffer vertexBuffer)
 {
-	return make_shared<OgreClassicVertexBufferImpl>(move(vertexBuffer));
+	return make_shared<OgreClassic::VertexBufferImpl>(move(vertexBuffer));
 }
 
 shared_ptr<ShaderImpl> OgreClassicRenderer::MakeShaderImpl(GlslShader shader)
@@ -277,31 +279,46 @@ shared_ptr<ShaderImpl> OgreClassicRenderer::MakeShaderImpl(GlslShader shader)
 	if (ogre->hasCompileError())
 		throw logic_error("Shader compile error.");
 
-	return make_shared<OgreClassicShaderImpl>(move(ogre));
+	return make_shared<OgreClassic::ShaderImpl>(move(ogre));
 }
 
 shared_ptr<GraphicsProgramImpl> OgreClassicRenderer::MakeGraphicsProgramImpl(GraphicsProgram graphicsProgram)
 {
-	return make_shared<OgreClassicGraphicsProgramImpl>(this, move(graphicsProgram));
+	return make_shared<OgreClassic::GraphicsProgramImpl>(this, move(graphicsProgram));
 }
 
-shared_ptr<OgreClassicTopologyImpl> OgreClassicRenderer::GetImpl(TopologyHandle handle)
+unique_ptr<NodeImpl> OgreClassicRenderer::MakeTreeNodeImpl(TreeNode* treeNode)
+{
+	return make_unique<OgreClassic::TreeNodeImpl>(this, treeNode);
+}
+
+unique_ptr<NodeImpl> OgreClassicRenderer::MakeSceneImpl(Scene* scene)
+{
+	return make_unique<OgreClassic::SceneImpl>(this, scene);
+}
+
+shared_ptr<OgreClassic::TopologyImpl> OgreClassicRenderer::GetImpl(TopologyHandle handle)
 {
 	// TODO: TopologyImpl base class and checked_dynamic_pointer_cast
-	return static_pointer_cast<OgreClassicTopologyImpl>(Renderer::GetImpl(move(handle)));
+	return static_pointer_cast<OgreClassic::TopologyImpl>(Renderer::GetImpl(move(handle)));
 }
 
-shared_ptr<OgreClassicVertexBufferImpl> OgreClassicRenderer::GetImpl(VertexBufferHandle handle)
+shared_ptr<OgreClassic::VertexBufferImpl> OgreClassicRenderer::GetImpl(VertexBufferHandle handle)
 {
-	return checked_dynamic_pointer_cast<OgreClassicVertexBufferImpl>(Renderer::GetImpl(move(handle)));
+	return checked_dynamic_pointer_cast<OgreClassic::VertexBufferImpl>(Renderer::GetImpl(move(handle)));
 }
 
-shared_ptr<OgreClassicShaderImpl> OgreClassicRenderer::GetImpl(ShaderHandle handle)
+shared_ptr<OgreClassic::ShaderImpl> OgreClassicRenderer::GetImpl(ShaderHandle handle)
 {
-	return nullable_checked_dynamic_pointer_cast<OgreClassicShaderImpl>(Renderer::GetImpl(move(handle)));
+	return nullable_checked_dynamic_pointer_cast<OgreClassic::ShaderImpl>(Renderer::GetImpl(move(handle)));
 }
 
-shared_ptr<OgreClassicGraphicsProgramImpl> OgreClassicRenderer::GetImpl(GraphicsProgramHandle handle)
+shared_ptr<OgreClassic::GraphicsProgramImpl> OgreClassicRenderer::GetImpl(GraphicsProgramHandle handle)
 {
-	return checked_dynamic_pointer_cast<OgreClassicGraphicsProgramImpl>(Renderer::GetImpl(move(handle)));
+	return checked_dynamic_pointer_cast<OgreClassic::GraphicsProgramImpl>(Renderer::GetImpl(move(handle)));
+}
+
+OgreClassic::NodeImpl* OgreClassicRenderer::GetImpl(Node* node)
+{
+	return checked_dynamic_cast<OgreClassic::NodeImpl*>(Renderer::GetImpl(node));
 }

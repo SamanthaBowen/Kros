@@ -1,7 +1,7 @@
 #ifndef Kros_XrUi_Input_SkeletonOverlays_BoneOverlay_hpp
 #define Kros_XrUi_Input_SkeletonOverlays_BoneOverlay_hpp
 
-#include "Kros/XrUi/StylableEntity.hpp"
+#include "Kros/XrUi/UiElement.hpp"
 #include "Kros/XrUi/detail/Parts/Cube.hpp"
 #include "Kros/XrUi/Input/Skeletons/Bone.hpp"
 
@@ -14,7 +14,7 @@ namespace Kros::XrUi::Input::SkeletonOverlays
 {
 	//! \brief Entity to represent a skeleton Bone.
 	class BoneOverlay :
-		public StylableEntity
+		public UiElement
 	{
 		public:
 			BoneOverlay(const Skeletons::Bone *bone);

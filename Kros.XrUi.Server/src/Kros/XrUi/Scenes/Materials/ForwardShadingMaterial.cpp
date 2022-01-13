@@ -6,8 +6,8 @@
 #include <OgreTechnique.h>
 #include <OgrePass.h>
 
-#include "Kros/XrUi/Scenes/Renderers/detail/OgreClassicGraphicsProgramImpl.hpp"
-#include "Kros/XrUi/Scenes/Renderers/detail/OgreClassicInterop.hpp"
+#include "Kros/XrUi/Scenes/Renderers/detail/OgreClassic/GraphicsProgramImpl.hpp"
+#include "Kros/XrUi/Scenes/Renderers/detail/OgreClassic/Interop.hpp"
 
 using namespace std;
 using namespace boost::qvm;
@@ -168,7 +168,7 @@ namespace
 
 	void SetupStage
 	(
-		Ogre::Pass* pass, const OgreClassicGraphicsProgramImpl& programImpl,
+		Ogre::Pass* pass, const OgreClassic::GraphicsProgramImpl& programImpl,
 		const unordered_map<Subparameter, ShaderArg>& args,
 		const unordered_map<Attribute, size_t>& textureUnitsViews,
 		ShaderStage stage
@@ -291,7 +291,7 @@ shared_ptr<Ogre::Material> ForwardShadingMaterial::GenerateOgreMaterial() const
 		if (mArguments.count(Parameter::Surface / Attribute::SpecularShininess))
 			pass->setShininess(get<float>(mArguments.at(Parameter::Surface / Attribute::SpecularShininess)));
 
-		if (const auto& graphicsProgram = dynamic_pointer_cast<OgreClassicGraphicsProgramImpl>(passEntry.Pass.GraphicsProgram.GetImpl()))
+		if (const auto& graphicsProgram = dynamic_pointer_cast<OgreClassic::GraphicsProgramImpl>(passEntry.Pass.GraphicsProgram.GetImpl()))
 		{
 			SetupStage(pass, *graphicsProgram, mArguments, textureUnitViews, ShaderStage::Vertex);
 			SetupStage(pass, *graphicsProgram, mArguments, textureUnitViews, ShaderStage::TesselationControl);

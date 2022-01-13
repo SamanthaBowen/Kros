@@ -7,10 +7,14 @@
 #include "../RenderTargetHandle.hpp"
 #include "../SamplerHandle.hpp"
 #include "../Images/ImageHandle.hpp"
+
 #include "../Meshes/MeshHandle.hpp"
 #include "../Meshes/VertexBufferHandle.hpp"
 #include "../Meshes/Topologies/Topology.hpp"
 #include "../Meshes/Topologies/TopologyHandle.hpp"
+
+#include "../Nodes/Node.hpp"
+
 #include "../Shaders/GlslShader.hpp"
 #include "../Shaders/ShaderHandle.hpp"
 #include "../Shaders/GraphicsProgram.hpp"
@@ -21,8 +25,14 @@ namespace Kros::XrUi::Scenes
 	struct Mesh;
 	struct RenderTarget;
 
+	class TreeNode;
+	class Scene;
+
 	class Renderer
 	{
+		friend TreeNode;
+		friend Scene;
+
 		public:
 			static Renderer* GetInstance();
 			static void SetInstance(std::unique_ptr<Renderer> instance);
@@ -65,9 +75,10 @@ namespace Kros::XrUi::Scenes
 
 			std::shared_ptr<void> GetImpl(TopologyHandle handle);
 			std::shared_ptr<VertexBufferImpl> GetImpl(VertexBufferHandle handle);
-
 			std::shared_ptr<ShaderImpl> GetImpl(ShaderHandle handle);
 			std::shared_ptr<GraphicsProgramImpl> GetImpl(GraphicsProgramHandle handle);
+
+			NodeImpl* GetImpl(Node* node);
 
 			TopologyHandle MakeTopologyImpl(std::shared_ptr<void> impl);
 			
@@ -78,6 +89,9 @@ namespace Kros::XrUi::Scenes
 			virtual std::shared_ptr<GraphicsProgramImpl> MakeGraphicsProgramImpl(GraphicsProgram graphicsProgram) = 0;
 		private:
 			static std::unique_ptr<Renderer> sInstance;
+
+			virtual std::unique_ptr<NodeImpl> MakeTreeNodeImpl(TreeNode* treeNode) = 0;
+			virtual std::unique_ptr<NodeImpl> MakeSceneImpl(Scene* treeNode) = 0;
 
 			std::shared_ptr<void> GetImplVoid(ImageHandle handle);
 	};

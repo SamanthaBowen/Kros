@@ -1,5 +1,5 @@
-#ifndef Kros_XrUi_Scenes_Renderers_detail_OgreClassicGraphicsProgramImpl_hpp
-#define Kros_XrUi_Scenes_Renderers_detail_OgreClassicGraphicsProgramImpl_hpp
+#ifndef Kros_XrUi_Scenes_Renderers_detail_OgreClassic_GraphicsProgramImpl_hpp
+#define Kros_XrUi_Scenes_Renderers_detail_OgreClassic_GraphicsProgramImpl_hpp
 
 #include <OgreGpuProgram.h>
 
@@ -12,10 +12,10 @@ namespace Kros::XrUi::Scenes
 	class OgreClassicRenderer;
 }
 
-namespace Kros::XrUi::Scenes::detail
+namespace Kros::XrUi::Scenes::detail::OgreClassic
 {
-	struct OgreClassicGraphicsProgramImpl :
-		public GraphicsProgramImpl
+	struct GraphicsProgramImpl :
+		public Scenes::GraphicsProgramImpl
 	{
 		const std::shared_ptr<Ogre::GpuProgram> VertexProgram;
 		const std::shared_ptr<Ogre::GpuProgram> HullProgram;
@@ -24,12 +24,12 @@ namespace Kros::XrUi::Scenes::detail
 		const std::shared_ptr<Ogre::GpuProgram> FragmentProgram;
 		const std::unordered_map<Subparameter, std::string> SubparameterParams;
 
-		OgreClassicGraphicsProgramImpl(OgreClassicRenderer* renderer, GraphicsProgram graphicsProgram);
+		GraphicsProgramImpl(OgreClassicRenderer* renderer, GraphicsProgram graphicsProgram);
 
 		const std::shared_ptr<Ogre::GpuProgram>& GetProgram(ShaderStage stage) const;
 	};
 
-	inline const std::shared_ptr<Ogre::GpuProgram>& OgreClassicGraphicsProgramImpl::GetProgram(ShaderStage stage) const
+	inline const std::shared_ptr<Ogre::GpuProgram>& GraphicsProgramImpl::GetProgram(ShaderStage stage) const
 	{
 		switch (stage)
 		{

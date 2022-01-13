@@ -1,5 +1,5 @@
-#ifndef Kros_XrUi_Scenes_Renderers_detail_OgreClassicVertexBufferImpl_hpp
-#define Kros_XrUi_Scenes_Renderers_detail_OgreClassicVertexBufferImpl_hpp
+#ifndef Kros_XrUi_Scenes_Renderers_detail_OgreClassic_VertexBufferImpl_hpp
+#define Kros_XrUi_Scenes_Renderers_detail_OgreClassic_VertexBufferImpl_hpp
 
 #include <OgreAxisAlignedBox.h>
 #include <OgreHardwareVertexBuffer.h>
@@ -7,12 +7,12 @@
 #include "Kros/XrUi/Scenes/Elements/StructBuffer.hpp"
 #include "Kros/XrUi/Scenes/Meshes/VertexBufferHandle.hpp"
 
-#include "OgreClassicBounds.hpp"
+#include "Bounds.hpp"
 
-namespace Kros::XrUi::Scenes::detail
+namespace Kros::XrUi::Scenes::detail::OgreClassic
 {
-	struct OgreClassicVertexBufferImpl :
-		public VertexBufferImpl
+	struct VertexBufferImpl :
+		public Scenes::VertexBufferImpl
 	{
 		struct Element
 		{
@@ -30,9 +30,9 @@ namespace Kros::XrUi::Scenes::detail
 
 		std::shared_ptr<Ogre::HardwareVertexBuffer> Buffer;
 		std::vector<Element> Elements;
-		std::optional<OgreClassicBounds> Bounds;
+		std::optional<Bounds> Bounds;
 
-		OgreClassicVertexBufferImpl(StructBuffer vertexBuffer);
+		VertexBufferImpl(StructBuffer vertexBuffer);
 	};
 }
 

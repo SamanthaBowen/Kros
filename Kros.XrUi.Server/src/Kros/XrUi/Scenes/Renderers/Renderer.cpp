@@ -40,6 +40,11 @@ shared_ptr<GraphicsProgramImpl> Renderer::GetImpl(GraphicsProgramHandle handle)
 	return move(handle.mImpl);
 }
 
+NodeImpl* Renderer::GetImpl(Node* node)
+{
+	return node->mImpl.get();
+}
+
 TopologyHandle Renderer::MakeTopologyImpl(shared_ptr<void> impl)
 {
 	return TopologyHandle(move(impl));

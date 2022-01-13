@@ -6,7 +6,7 @@
 #include <OgreSceneManager.h>
 #include <OgreSceneNode.h>
 
-#include "Kros/XrUi/Scenes/Renderers/detail/OgreClassicMeshImpl.hpp"
+#include "Kros/XrUi/Scenes/Renderers/detail/OgreClassic/MeshImpl.hpp"
 
 using namespace std;
 using namespace std::placeholders;
@@ -41,7 +41,7 @@ void MeshInstance::InitializeOgre()
 	UpdateScale();
 
 	const auto sceneNode = GetSceneNode();
-	mOgre = sceneNode->getCreator()->createEntity(checked_dynamic_pointer_cast<OgreClassicMeshImpl>(mMesh.mImpl)->Mesh);
+	mOgre = sceneNode->getCreator()->createEntity(checked_dynamic_pointer_cast<OgreClassic::MeshImpl>(mMesh.mImpl)->Mesh);
 	sceneNode->attachObject(mOgre);
 
 	mIsPresentedEffectiveChangedConnection =

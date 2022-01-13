@@ -144,9 +144,6 @@ DesktopViewer::DesktopViewer
 	// HACK: Pretend memory managing mWindow is unnecessary.
 	mCompositor.SetViewRenderTarget(mViewMono.get(), shared_ptr<Ogre::RenderTarget>(mWindow, [](auto ptr) {}));
 
-	// Lock Ogre.
-	const auto sceneNode = GetSceneNode();
-
 	OgreBites::WindowEventUtilities::addWindowEventListener(mWindow, this);
 	windowResized(mWindow);
 

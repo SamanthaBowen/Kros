@@ -1,4 +1,4 @@
-#include "OgreClassicShaderImpl.hpp"
+#include "ShaderImpl.hpp"
 
 using namespace std;
 using namespace Kros::XrUi::Scenes;
@@ -26,8 +26,8 @@ namespace
 	}
 }
 
-OgreClassicShaderImpl::OgreClassicShaderImpl(shared_ptr<Ogre::GpuProgram> gpuProgram) :
-	ShaderImpl(ToKros(gpuProgram->getType())),
+OgreClassic::ShaderImpl::ShaderImpl(shared_ptr<Ogre::GpuProgram> gpuProgram) :
+	Scenes::ShaderImpl(ToKros(gpuProgram->getType())),
 	GpuProgram(move(gpuProgram))
 {
 }

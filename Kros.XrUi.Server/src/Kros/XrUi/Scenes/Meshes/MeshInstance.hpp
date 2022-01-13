@@ -1,6 +1,8 @@
 #ifndef Kros_XrUi_Scenes_Meshes_MeshInstance_hpp
 #define Kros_XrUi_Scenes_Meshes_MeshInstance_hpp
 
+// TODO: Change from MovableEntity to Node.
+
 #include <boost/qvm/vec.hpp>
 
 #include "Kros/XrUi/MovableEntity.hpp"

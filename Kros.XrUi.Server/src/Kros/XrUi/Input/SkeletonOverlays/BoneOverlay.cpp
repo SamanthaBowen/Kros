@@ -17,7 +17,7 @@ using namespace Kros::XrUi::Reference;
 using namespace Kros::XrUi::Styling;
 
 BoneOverlay::BoneOverlay(const Bone *bone) :
-	StylableEntity("Skeleton Bone"),
+	UiElement("Skeleton Bone"),
 	mBone(bone),
 	mCube(AddChildUnowned(make_unique<Cube>()))
 {

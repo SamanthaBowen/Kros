@@ -1,14 +1,14 @@
-#include "OgreClassicGraphicsProgramImpl.hpp"
+#include "GraphicsProgramImpl.hpp"
 
-#include "../OgreClassicRenderer.hpp"
-#include "OgreClassicShaderImpl.hpp"
+#include "../../OgreClassicRenderer.hpp"
+#include "ShaderImpl.hpp"
 
 using namespace std;
 using namespace Kros::XrUi::Scenes::detail;
 
 namespace
 {
-	shared_ptr<Ogre::GpuProgram> GetGpuProgram(const std::shared_ptr<OgreClassicShaderImpl>& impl)
+	shared_ptr<Ogre::GpuProgram> GetGpuProgram(const std::shared_ptr<OgreClassic::ShaderImpl>& impl)
 	{
 		if (impl)
 			return impl->GpuProgram;
@@ -17,7 +17,7 @@ namespace
 	}
 }
 
-OgreClassicGraphicsProgramImpl::OgreClassicGraphicsProgramImpl(OgreClassicRenderer* renderer, GraphicsProgram graphicsProgram) :
+OgreClassic::GraphicsProgramImpl::GraphicsProgramImpl(OgreClassicRenderer* renderer, GraphicsProgram graphicsProgram) :
 	VertexProgram(GetGpuProgram(renderer->GetImpl(move(graphicsProgram.GetVertexShader())))),
 	HullProgram(GetGpuProgram(renderer->GetImpl(move(graphicsProgram.GetTesselationControlShader())))),
 	DomainProgram(GetGpuProgram(renderer->GetImpl(move(graphicsProgram.GetTesselationEvaluationShader())))),

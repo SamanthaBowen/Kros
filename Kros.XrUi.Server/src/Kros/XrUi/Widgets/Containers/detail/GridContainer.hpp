@@ -43,11 +43,12 @@ namespace Kros::XrUi::Widgets::Containers::detail
 			virtual void RemoveWidget(Widget *widget) override;
 			using Container::RemoveWidget;
 		protected:
-			enum class Axis
+			enum class Axis :
+				uint8_t
 			{
-				Primary		= char(Layout::Axis::LogicalPrimary),
-				Secondary	= char(Layout::Axis::LogicalSecondary),
-				Tertiary	= char(Layout::Axis::LogicalTertiary),
+				Primary		= uint8_t(Layout::Axis::LogicalPrimary),
+				Secondary	= uint8_t(Layout::Axis::LogicalSecondary),
+				Tertiary	= uint8_t(Layout::Axis::LogicalTertiary),
 			};
 
 			struct Placement

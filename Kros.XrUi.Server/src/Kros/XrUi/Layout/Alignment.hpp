@@ -67,16 +67,16 @@ namespace Kros::XrUi::Layout
 	/*
 	inline double Alignment::GetZ(ContentLinearPosition position, ContentAlignmentMode mode)
 	{
-		constexpr char zDirection = char(LinearDirection::Decreasing);
+		constexpr signed char zDirection = signed char(LinearDirection::Decreasing);
 
 		switch (mode)
 		{
 			case AlignmentMode::AutoLogical:
 			case AlignmentMode::HorizontalLogical:
-				return double(char(position) * zDirection);
+				return double(signed char(position) * zDirection);
 				break;
 			case AlignmentMode::XYZ:
-				return double(char(position));
+				return double(signed char(position));
 				break;
 			default:
 				throw std::invalid_argument("Invalid Layout Alignment Mode (not listed in enum)");
@@ -86,7 +86,7 @@ namespace Kros::XrUi::Layout
 
 	inline boost::qvm::vec<double, 3> Alignment::GetXYZ(Flow flow) const
 	{
-		constexpr char zDirection = char(LinearDirection::Decreasing);
+		constexpr int8_t zDirection = int8_t(LinearDirection::Decreasing);
 
 		switch (Mode)
 		{
@@ -95,40 +95,41 @@ namespace Kros::XrUi::Layout
 				{
 					case Orientation::Horizontal:
 						return
-							{{
-								double(char(X(Positions)) * char(flow.PrimaryLinearDirection)),
-								double(char(Y(Positions)) * char(flow.SecondaryLinearDirection)),
-								double(char(Z(Positions)) * zDirection)
-							}};
+							{
+								double(int8_t(X(Positions)) * int8_t(flow.PrimaryLinearDirection)),
+								double(int8_t(Y(Positions)) * int8_t(flow.SecondaryLinearDirection)),
+								double(int8_t(Z(Positions)) * zDirection)
+							};
 					case Orientation::Vertical:
 						return
-							{{
-								double(char(Y(Positions)) * char(flow.SecondaryLinearDirection)),
-								double(char(X(Positions)) * char(flow.PrimaryLinearDirection)),
-								double(char(Z(Positions)) * zDirection)
-							}};
+							{
+								double(int8_t(Y(Positions)) * int8_t(flow.SecondaryLinearDirection)),
+								double(int8_t(X(Positions)) * int8_t(flow.PrimaryLinearDirection)),
+								double(int8_t(Z(Positions)) * zDirection)
+							};
 					default:
 						throw std::invalid_argument("Layout::Alignment::GetXYZ expects an exact Flow.");
 				}
 				break;
 			case AlignmentMode::HorizontalLogical:
 				return
-					{{
-						double(char(X(Positions)) * char(flow.GetHorizontalDirection())),
-						double(char(Y(Positions)) * char(flow.GetVerticalDirection())),
-						double(char(Z(Positions)) * zDirection)
-					}};
+					{
+						double(int8_t(X(Positions)) * int8_t(flow.GetHorizontalDirection())),
+						double(int8_t(Y(Positions)) * int8_t(flow.GetVerticalDirection())),
+						double(int8_t(Z(Positions)) * zDirection)
+					};
 				break;
 			case AlignmentMode::XYZ:
 				return
-				{{
-					double(X(Positions)),
-					double(Y(Positions)),
-					double(Z(Positions))
-				}};
-			default:
-				throw std::invalid_argument("Invalid Layout Alignment Mode (not listed in enum)");
+					{
+						double(X(Positions)),
+						double(Y(Positions)),
+						double(Z(Positions))
+					};
+				break;
 		}
+
+		throw std::invalid_argument("Invalid Layout Alignment Mode (not listed in enum)");
 	}
 }
 

@@ -110,7 +110,7 @@ void GridContainer::AddWidgetImpl(Widget *widget, const Placement &placement, La
 		(
 			piecewise_construct,
 			forward_as_tuple(widget),
-			forward_as_tuple(Placement{{0, 0, 0}, {0, 0, 0}}, alignment)
+			forward_as_tuple(Placement{ {0, 0, 0}, {0, 0, 0} }, alignment)
 		);
 	}
 
@@ -771,8 +771,8 @@ void GridContainer::UpdateLayoutPlacements()
 
 		UpdateLayoutSizes();
 
-		const auto cellAlignmentXyz = mInfosByWidget.at(widget).Alignment.GetXYZ(flow);
-		widgetOffset += cwise_product(cellSize - widget->GetSize(), cellAlignmentXyz)/2;
+		const auto cellAlignment = mInfosByWidget.at(widget).Alignment;
+		widgetOffset += cwise_product(cellSize - widget->GetSize(), cellAlignment.GetXYZ(flow))/2;
 
 		SetArrangementPose(widget, Pose(widgetOffset));
 	}

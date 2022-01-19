@@ -78,11 +78,11 @@ PictureView::PictureView(const utf8 &name, const shared_ptr<Source<PicturePtr>> 
 		Layout::Alignment
 		(
 			Layout::AlignmentMode::AutoLogical,
-			{{
+			{
 				Layout::LinearAlignment::Center,
 				Layout::LinearAlignment::Center,
 				Layout::LinearAlignment::Center
-			}}
+			}
 		)
 	),
 	mDownscaleModeSource(ScaleMode::Fit),

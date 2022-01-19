@@ -12,7 +12,7 @@ namespace Kros::Utils::Math
 		\return -1 if negative, 0 if zero, and 1 if positive.
 	*/
 	template <typename T>
-	constexpr unsigned char sign(T val)
+	constexpr signed char sign(T val)
 	{
 		return (val > 0) - (val < 0);
 	}

@@ -21,6 +21,13 @@ void Image2d::Blit(const Image2d& subimage, vec<size_t, 2> startCorner)
 
 	if (GetAreFormatsCompatible(format, subFormat))
 	{
+		if
+		(
+			(X(format.Resolution) < X(startCorner) + X(subFormat.Resolution)) or
+			(Y(format.Resolution) < Y(startCorner) + Y(subFormat.Resolution))
+		)
+			throw out_of_range("Subimage does not fit in image for blit.");
+
 		for (size_t subY = 0; subY < Y(subFormat.Resolution); ++subY)
 		{
 			// TODO: std::copy scanlines instead.

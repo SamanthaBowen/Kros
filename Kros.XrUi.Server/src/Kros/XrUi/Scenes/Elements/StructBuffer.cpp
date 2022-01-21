@@ -16,11 +16,13 @@ StructBuffer::StructBuffer(StructFormat elementFormat, size_t elementCount) :
 
 ConstElementReference StructBuffer::at(size_t i) const
 {
+	// TODO: Check bounds.
 	return ConstElementReference(GetElementPointer(i), GetElementFormat());
 }
 
 ElementReference StructBuffer::at(size_t i)
 {
+	// TODO: Check bounds.
 	return ElementReference(GetElementPointer(i), GetElementFormat());
 }
 

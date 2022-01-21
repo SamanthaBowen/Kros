@@ -60,7 +60,8 @@ namespace Kros::XrUi::Widgets::Containers::detail
 
 	inline constexpr double MaxSizeAllocation::GetContainerRatio(Geometry::Length containerSize) const
 	{
-		return std::max(1.0, std::max<double>(mLength / containerSize, mRatio));
+		// HACK: std::max will probably return the first argument if the second one is NAN, but I'm not sure.
+		return std::max(1.0, std::max<double>(mRatio, mLength / containerSize));
 	}
 
 	inline constexpr TotalSizeAllocation::TotalSizeAllocation() :

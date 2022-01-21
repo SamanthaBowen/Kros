@@ -318,7 +318,10 @@ void XrUiSession::InvokeStop()
 
 void XrUiSession::InvokeOnUiThreadImpl(move_only_function<void()> func)
 {
-	mUiInvokes.push(move(func));
+	if (this_thread::get_id() == mThreadUi.get_id())
+		func();
+	else
+		mUiInvokes.push(move(func));
 }
 
 locked_ptr<Ogre::SceneManager> XrUiSession::GetOgreSceneManager()

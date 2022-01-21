@@ -1,6 +1,7 @@
 #ifndef Kros_Sdk_Simulator_Mockups_MediaControl_Player_hpp
 #define Kros_Sdk_Simulator_Mockups_MediaControl_Player_hpp
 
+#include <atomic>
 #include <boost/signals2/signal.hpp>
 
 #include "Playlist.hpp"
@@ -17,6 +18,7 @@ namespace Kros::Sdk::Simulator::Mockups::MediaControl
 			using CurrentTrackChangedHandler = void(Playlist::const_iterator, Playlist::const_iterator);
 
 			Player();
+			~Player();
 
 			std::shared_ptr<Playlist> GetPlaylist();
 			void SetPlaylist(std::shared_ptr<Playlist> playlist);
@@ -44,16 +46,22 @@ namespace Kros::Sdk::Simulator::Mockups::MediaControl
 			AddCurrentTrackChangedHandler
 			(std::function<CurrentTrackChangedHandler> handler);
 		private:
+			class Impl;
+
+			std::unique_ptr<Impl> mImpl;
 			std::shared_ptr<Playlist> mPlaylist;
 			Playlist::const_iterator mCurrentTrackIterator;
 
+			std::atomic_bool mHasStateChanged;
+			std::atomic_bool mHasCurrentTrackTimeChanged;
+			
 			boost::signals2::signal<PlaylistChangedHandler> mPlaylistChanged;
 			boost::signals2::signal<IsPlayingChangedHandler> mIsPlayingChanged;
 			boost::signals2::signal<CurrentTrackTimeChangedHandler> mCurrentTrackTimeChanged;
 			boost::signals2::signal<CurrentTrackChangedHandler> mCurrentTrackChanged;
 
-			std::chrono::duration<double> mCurrentTrackTime;
-			bool mIsPlaying;
+			void OnStateChanged();
+			void OnCurrentTrackTimeChanged();
 	};
 }
 

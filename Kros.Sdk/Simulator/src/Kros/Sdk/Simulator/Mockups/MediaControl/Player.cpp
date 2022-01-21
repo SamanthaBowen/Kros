@@ -1,13 +1,68 @@
 #include "Player.hpp"
 
+#include <Kros/XrUi/XrUiSession.hpp>
+
+#include "detail/Vlc.hpp"
+#include "detail/TrackImpl.hpp"
+
 using namespace std;
 using namespace std::chrono;
+using namespace Kros::XrUi;
 using namespace Kros::Sdk::Simulator::Mockups::MediaControl;
 
-Player::Player() :
-	mCurrentTrackTime(duration<double>::zero()),
-	mIsPlaying(false)
+class Player::Impl
 {
+	public:
+		libvlc_media_player_t* Vlc;
+
+		libvlc_callback_t VlcStateChangedCallback;
+		libvlc_callback_t VlcTimeChangedCallback;
+
+		Impl();
+		~Impl();
+};
+
+Player::Impl::Impl() :
+	Vlc(libvlc_media_player_new(detail::GetVlcInstance()))
+{
+}
+
+Player::Impl::~Impl()
+{
+	libvlc_media_player_release(Vlc);
+}
+
+Player::Player() :
+	mImpl(make_unique<Impl>()),
+	mHasStateChanged(false),
+	mHasCurrentTrackTimeChanged(false)
+{
+	mImpl->VlcStateChangedCallback =
+		[](const libvlc_event_t* event, void* data)
+		{
+			static_cast<Player*>(data)->OnStateChanged();
+		};
+
+	mImpl->VlcTimeChangedCallback =
+		[](const libvlc_event_t* event, void* data)
+		{
+			static_cast<Player*>(data)->OnCurrentTrackTimeChanged();
+		};
+
+	const auto vlcEventManager = libvlc_media_player_event_manager(mImpl->Vlc);
+	libvlc_event_attach(vlcEventManager, libvlc_MediaPlayerPlaying, mImpl->VlcStateChangedCallback, this);
+	libvlc_event_attach(vlcEventManager, libvlc_MediaPlayerPaused, mImpl->VlcStateChangedCallback, this);
+	libvlc_event_attach(vlcEventManager, libvlc_MediaPlayerStopped, mImpl->VlcStateChangedCallback, this);
+	libvlc_event_attach(vlcEventManager, libvlc_MediaPlayerTimeChanged, mImpl->VlcTimeChangedCallback, this);
+}
+
+Player::~Player()
+{
+	const auto vlcEventManager = libvlc_media_player_event_manager(mImpl->Vlc);
+	libvlc_event_detach(vlcEventManager, libvlc_MediaPlayerTimeChanged, mImpl->VlcTimeChangedCallback, this);
+	libvlc_event_detach(vlcEventManager, libvlc_MediaPlayerStopped, mImpl->VlcStateChangedCallback, this);
+	libvlc_event_detach(vlcEventManager, libvlc_MediaPlayerPaused, mImpl->VlcStateChangedCallback, this);
+	libvlc_event_detach(vlcEventManager, libvlc_MediaPlayerPlaying, mImpl->VlcStateChangedCallback, this);
 }
 
 shared_ptr<Playlist> Player::GetPlaylist()
@@ -33,44 +88,48 @@ void Player::SetCurrentTrackIterator(Playlist::const_iterator currentTrackIterat
 	auto oldTrack = exchange(mCurrentTrackIterator, currentTrackIterator);
 	SetCurrentTrackTime(duration<double>::zero());
 
+	if (mPlaylist and (currentTrackIterator != mPlaylist->end()))
+		libvlc_media_player_set_media(mImpl->Vlc, currentTrackIterator->mImpl->Vlc);
+	else
+		libvlc_media_player_set_media(mImpl->Vlc, nullptr);
+
 	mCurrentTrackChanged(oldTrack, mCurrentTrackIterator);
 }
 
 duration<double> Player::GetCurrentTrackTime()
 {
-	return mCurrentTrackTime;
+	return duration_cast<duration<double>>(milliseconds(libvlc_media_player_get_time(mImpl->Vlc)));
 }
 
 void Player::SetCurrentTrackTime(duration<double> currentTrackTime)
 {
 	constexpr auto zeroDuration = duration<double>::zero();
 
-	std::chrono::duration<double> oldCurrentTrackTime;
-
 	if (mCurrentTrackIterator != mPlaylist->end())
-		oldCurrentTrackTime = exchange(mCurrentTrackTime, clamp(currentTrackTime, zeroDuration, mCurrentTrackIterator->GetLength()));
+		currentTrackTime = clamp(currentTrackTime, zeroDuration, mCurrentTrackIterator->GetLength());
 	else
-		oldCurrentTrackTime = exchange(mCurrentTrackTime, zeroDuration);
+		currentTrackTime = zeroDuration;
 
-	mCurrentTrackTimeChanged(oldCurrentTrackTime, mCurrentTrackTime);
+	libvlc_media_player_set_time(mImpl->Vlc, duration_cast<milliseconds>(currentTrackTime).count());
 }
 
 bool Player::GetIsPlaying()
 {
-	return mIsPlaying;
+	return libvlc_media_player_is_playing(mImpl->Vlc);
 }
 
 void Player::SetIsPlaying(bool isPlaying)
 {
-	auto oldIsPlaying = exchange(mIsPlaying, isPlaying);
-
-	mIsPlayingChanged(oldIsPlaying, mIsPlaying);
+	if (isPlaying)
+		libvlc_media_player_play(mImpl->Vlc);
+	libvlc_media_player_set_pause(mImpl->Vlc, !isPlaying);
 }
 
 void Player::Stop()
 {
 	SetIsPlaying(false);
 	SetCurrentTrackTime(duration<double>::zero());
+	libvlc_media_player_stop(mImpl->Vlc);
 }
 
 boost::signals2::connection Player::AddPlaylistChangedHandler(function<PlaylistChangedHandler> handler)
@@ -91,4 +150,40 @@ boost::signals2::connection Player::AddCurrentTrackTimeChangedHandler(function<C
 boost::signals2::connection Player::AddCurrentTrackChangedHandler(function<CurrentTrackChangedHandler> handler)
 {
 	return mCurrentTrackChanged.connect(move(handler));
+}
+
+void Player::OnStateChanged()
+{
+	if (!atomic_exchange(&mHasStateChanged, true))
+	{
+		XrUiSession::GetInstance().BeginInvokeOnUiThread
+		(
+			[this]()
+			{
+				if (atomic_exchange(&mHasStateChanged, false))
+				{
+					const auto isPlaying = GetIsPlaying();
+					mIsPlayingChanged(isPlaying, isPlaying);
+				}
+			}
+		);
+	}
+}
+
+void Player::OnCurrentTrackTimeChanged()
+{
+	if (!atomic_exchange(&mHasCurrentTrackTimeChanged, true))
+	{
+		XrUiSession::GetInstance().BeginInvokeOnUiThread
+		(
+			[this]()
+			{
+				if (atomic_exchange(&mHasCurrentTrackTimeChanged, false))
+				{
+					const auto currentTrackTime = GetCurrentTrackTime();
+					mCurrentTrackTimeChanged(currentTrackTime, currentTrackTime);
+				}
+			}
+		);
+	}
 }

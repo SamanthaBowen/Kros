@@ -1,5 +1,6 @@
 #include "MediaPlayerActivity.hpp"
 
+#include <filesystem>
 #include <Kros/XrUi/Reference/Colors.hpp>
 
 #include "../MediaPlayer/PlayerPanel.hpp"
@@ -18,8 +19,11 @@ namespace
 	{
 		auto playlist = make_shared<Playlist>(ActivityResource({ "Demo Playlist" }));
 
-		playlist->push_back(Track("Judgement Day", "Dragonforce", "Reaching into Infinity", 6min + 13s));
-		playlist->push_back(Track("Fighting of the Spirit", "S.S.H.", "BLAST FROM THE PAST", 4min + 10s));
+		for (const auto& playlistDirectoryEntry : filesystem::directory_iterator("data/playlist"))
+		{
+			if (playlistDirectoryEntry.is_regular_file())
+				playlist->push_back(Track(playlistDirectoryEntry.path()));
+		}
 
 		return playlist;
 	}

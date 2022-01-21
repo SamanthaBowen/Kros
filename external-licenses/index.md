@@ -22,6 +22,7 @@ The license text of these pieces of software are included for compliance and cou
 * inih <<https://github.com/jtilly/inih>> ([New BSD License](Inih.txt))
 * Little CMS 2 <<https://opensource.org/licenses/MIT>> ([MIT License](Lcms2.txt))
 * libancillary <<https://www.normalesup.org/~george/comp/libancillary/>> ([New BSD License](Libancillary.txt))
+* libVLC <<https://www.videolan.org/vlc/libvlc.html>> ([LGPL v2.1](Libvlc.txt))
 * Material Icons <<https://material.io/resources/icons>> ([Apache 2.0](MaterialIcons.txt))
 * MediaPipe <<https://mediapipe.dev/>> ([Apache 2.0](MediaPipe.txt))
 * Noto Fonts <<https://www.google.com/get/noto/>> ([SIL Open Font License](NotoFonts.txt))

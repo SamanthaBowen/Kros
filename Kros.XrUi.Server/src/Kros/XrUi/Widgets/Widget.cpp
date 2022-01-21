@@ -223,6 +223,14 @@ namespace
 			(isinf(X(size)) != isinf(Z(size)))
 		)
 			throw invalid_argument("Partially infinite sizes are not allowed.");
+
+		if
+		(
+			isnan(X(size).value()) or
+			isnan(Y(size).value()) or
+			isnan(Z(size).value())
+		)
+			throw invalid_argument("Size can not have a nonnumber (i.e. NaN) component.");
 	}
 }
 

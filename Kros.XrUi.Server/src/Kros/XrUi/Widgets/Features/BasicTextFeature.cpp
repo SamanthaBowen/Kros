@@ -116,7 +116,7 @@ any_text_iterator BasicTextFeature::GetOffsetTextPosition
 			switch (unit)
 			{
 				case TextUnit::Character:
-					offsetTextPosition.offset(segment_type::Character, char(direction.LinearDirection));
+					offsetTextPosition.offset(segment_type::Character, int8_t(direction.LinearDirection));
 					break;
 				case TextUnit::Page:
 					throw logic_error("Internal Kros Error: Not yet implemented. Sorry!");

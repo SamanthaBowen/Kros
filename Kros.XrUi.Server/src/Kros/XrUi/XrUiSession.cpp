@@ -187,8 +187,8 @@ bool XrUiSession::SetupOpencv()
 
 		cv::ocl::setUseOpenCL(true);
 
-		if (!cv::ocl::useOpenCL())
-			return false;
+		//if (!cv::ocl::useOpenCL())
+		//	return false;
 	}
 
 	return true;

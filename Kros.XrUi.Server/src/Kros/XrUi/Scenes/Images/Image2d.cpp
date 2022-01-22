@@ -2,6 +2,7 @@
 
 using namespace std;
 using namespace boost::qvm;
+using namespace Kros::Utils;
 using namespace Kros::XrUi::Scenes;
 
 namespace
@@ -14,25 +15,38 @@ namespace
 	}
 }
 
-void Image2d::Blit(const Image2d& subimage, vec<size_t, 2> startCorner)
+void Image2d::Blit
+(
+	const Image2d& subimage,
+	BoxEdges2d<size_t> subimageSlice,
+	vec<size_t, 2> startCorner
+)
 {
 	const auto format = GetFormat();
 	const auto subFormat = subimage.GetFormat();
+	const vec<size_t, 2> subViewResolution =
+		{
+			subimageSlice.Right - subimageSlice.Left,
+			subimageSlice.Top - subimageSlice.Bottom
+		};
 
 	if (GetAreFormatsCompatible(format, subFormat))
 	{
 		if
 		(
-			(X(format.Resolution) < X(startCorner) + X(subFormat.Resolution)) or
-			(Y(format.Resolution) < Y(startCorner) + Y(subFormat.Resolution))
+			(X(format.Resolution) < X(startCorner) + X(subViewResolution)) or
+			(Y(format.Resolution) < Y(startCorner) + Y(subViewResolution))
 		)
-			throw out_of_range("Subimage does not fit in image for blit.");
+			throw out_of_range("Sliced subimage does not fit in image for blit.");
 
-		for (size_t subY = 0; subY < Y(subFormat.Resolution); ++subY)
+		for (size_t subY = 0; subY < Y(subViewResolution); ++subY)
 		{
 			// TODO: std::copy scanlines instead.
-			for (size_t subX = 0; subX < X(subFormat.Resolution); ++subX)
-				at(X(startCorner) + subX, Y(startCorner) + subY) = subimage.at(subX, subY);
+			for (size_t subX = 0; subX < X(subViewResolution); ++subX)
+			{
+				at(X(startCorner) + subX, Y(startCorner) + subY) =
+					subimage.at(subimageSlice.Left + subX, subimageSlice.Bottom + subY);
+			}
 		}
 	}
 	else

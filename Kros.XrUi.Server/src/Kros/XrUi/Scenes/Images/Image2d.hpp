@@ -4,6 +4,9 @@
 #include <boost/qvm/swizzle.hpp>
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
+
+#include <Kros/Utils/Geometry/BoxEdges2d.hpp>
+
 #include "Image2dFormat.hpp"
 #include "../Elements/StructBuffer.hpp"
 
@@ -31,7 +34,12 @@ namespace Kros::XrUi::Scenes
 			StructBuffer &GetPixelBuffer();
 			const StructBuffer &GetPixelBuffer() const;
 
-			void Blit(const Image2d& subimage, boost::qvm::vec<size_t, 2> startCorner);
+			void Blit
+			(
+				const Image2d& subimage,
+				Utils::BoxEdges2d<size_t> subimageSlice,
+				boost::qvm::vec<size_t, 2> startCorner
+			);
 		private:
 			boost::qvm::vec<size_t, 2> mResolution;
 			StructBuffer mPixelBuffer;

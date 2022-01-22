@@ -32,7 +32,21 @@ GlyphMap::GlyphMap(FontRasterization fontRasterization, pair<uint32_t, uint32_t>
 		pixel = Rgba<uint8_t>(0, 0, 0, 0);
 
 	for (uint32_t i = glyphRange.first; i < glyphRange.second; ++i)
-		image.Blit(mKey.FontRasterization.GetGlyph(i).GetImage(), vec<size_t, 2> { 0, (i - glyphRange.first) * Y(maxBoundingBoxSize) });
+	{
+		auto glyphImage = mKey.FontRasterization.GetGlyph(i).GetImage();
+		const auto glyphResolution = glyphImage.GetFormat().Resolution;
+		
+		image.Blit
+		(
+			move(glyphImage),
+			BoxEdges2d<size_t>
+			{
+				0, min(X(glyphResolution), X(maxBoundingBoxSize)),
+				0, min(Y(glyphResolution), Y(maxBoundingBoxSize))
+			},
+			vec<size_t, 2> { 0, (i - glyphRange.first) * Y(maxBoundingBoxSize) }
+		);
+	}
 	
 	mImage = Renderer::GetInstance()->MakeImage(move(image));
 

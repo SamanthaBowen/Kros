@@ -155,7 +155,7 @@ any_text_iterator BasicTextFeature::GetOffsetTextPosition
 							auto linechar = offsetTextPosition.get_linechar_index();
 							offsetTextPosition
 								.align(segment_type::Line)
-								.offset(segment_type::Line, char(direction.LinearDirection));
+								.offset(segment_type::Line, int8_t(direction.LinearDirection));
 
 							auto lineLength = offsetTextPosition.get_line().length(segment_type::Character);
 							offsetTextPosition.offset(segment_type::Character, min(linechar, lineLength));

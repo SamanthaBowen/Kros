@@ -641,7 +641,7 @@ void V4lSource::AddControl(v4l2_query_ext_ctrl control)
 			}
 			break;
 		case V4L2_CTRL_TYPE_INTEGER_MENU:
-			throw logic_error("Control type not yet supported.");
+			throw logic_error("V4L Integer Menu Control type not yet supported.");
 		case V4L2_CTRL_TYPE_BITMASK:
 			mControls.emplace
 			(
@@ -657,8 +657,9 @@ void V4lSource::AddControl(v4l2_query_ext_ctrl control)
 			);
 			break;
 		case V4L2_CTRL_TYPE_BUTTON:
+			throw logic_error("V4L Button Control type not yet supported.");
 		case V4L2_CTRL_TYPE_INTEGER64:
-			throw logic_error("Control type not yet supported.");
+			throw logic_error("V4L Integer 64 Control type not yet supported.");
 		case V4L2_CTRL_TYPE_STRING:
 			mControls.emplace
 			(
@@ -674,8 +675,11 @@ void V4lSource::AddControl(v4l2_query_ext_ctrl control)
 				)
 			);
 			break;
+		case V4L2_CTRL_TYPE_CTRL_CLASS:
+			// Not a real control, so ignore.
+			break;
 		default:
-			throw logic_error("Control type not yet supported.");
+			throw logic_error("Unknown V4L Control type.");
 	}
 }
 

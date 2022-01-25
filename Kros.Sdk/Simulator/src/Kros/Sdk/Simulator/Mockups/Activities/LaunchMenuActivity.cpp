@@ -100,14 +100,14 @@ LaunchMenuActivity::LaunchMenuActivity(ActivityIntent intent) :
 	}
 
 	{
-		auto mockupsCategory = make_unique<LaunchMenuCategory>("Mockup Apps");
-		mockupsCategory->AddItem(make_unique<LaunchMenuItem>(this, ActivityIntent({ "New", "Email Draft" }), "New Email Draft", "data/icons/Material/mail-black.png"));
-		mockupsCategory->AddItem(make_unique<LaunchMenuItem>(this, ActivityIntent({ "New", "Voxel Drawing" }), "New Voxel Drawing", "data/icons/Material/brush-black.png"));
-		mockupsCategory->AddItem(make_unique<LaunchMenuItem>(this, ActivityIntent({ "New", "VR Game" }), "New VR Game", "data/icons/Material/games-black.png"));
-		mockupsCategory->AddItem(make_unique<LaunchMenuItem>(this, ActivityIntent({ "Demo Picture" }), "Demo Picture", "data/icons/Material/image-black.png"));
-		mockupsCategory->AddItem(make_unique<LaunchMenuItem>(this, ActivityIntent({ "Demo Playlist" }), "Demo Playlist", "data/icons/Material/movie-black.png"));
-		mockupsCategory->AddItem(make_unique<LaunchMenuItem>(this, ActivityIntent({ "Test", "Scrollable Container" }), "Test Scrollable Container", "data/icons/Material/construction-black.png"));
-		mCategoriesContainer->AddWidget(move(mockupsCategory));
+		auto demoCategory = make_unique<LaunchMenuCategory>("Demo Apps");
+		demoCategory->AddItem(make_unique<LaunchMenuItem>(this, ActivityIntent({ "New", "Email Draft" }), "New Email Draft", "data/icons/Material/mail-black.png"));
+		demoCategory->AddItem(make_unique<LaunchMenuItem>(this, ActivityIntent({ "New", "Voxel Drawing" }), "New Voxel Drawing", "data/icons/Material/brush-black.png"));
+		demoCategory->AddItem(make_unique<LaunchMenuItem>(this, ActivityIntent({ "New", "VR Game" }), "New VR Game", "data/icons/Material/sports_esports-black.png"));
+		demoCategory->AddItem(make_unique<LaunchMenuItem>(this, ActivityIntent({ "Demo Picture" }), "Demo Picture", "data/icons/Material/image-black.png"));
+		demoCategory->AddItem(make_unique<LaunchMenuItem>(this, ActivityIntent({ "Demo Playlist" }), "Demo Playlist", "data/icons/Material/video_library-black.png"));
+		demoCategory->AddItem(make_unique<LaunchMenuItem>(this, ActivityIntent({ "Test", "Scrollable Container" }), "Test Scrollable Container", "data/icons/Material/construction-black.png"));
+		mCategoriesContainer->AddWidget(move(demoCategory));
 	}
 
 	//SetWidget(mScrollableContainer.get());

@@ -31,7 +31,7 @@ RlPointTrackingStatus::RlPointTrackingStatus(SimulatorViewer *viewer) :
 	auto container = make_unique<LinearContainer>(DirectionSpec::Next);
 
 	{
-		auto label = make_unique<Label>("l", "Tracking QR Codes");
+		auto label = make_unique<Label>("l", "Scanning QR Codes");
 
 		auto button =
 			make_unique<CheckBoxButton>

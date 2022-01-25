@@ -125,7 +125,7 @@ ActivityWindow::ActivityWindow(Station *station) :
 	);
 
 	mIntentBar = make_unique<ActivityIntentBar>();
-	mIntentBar->SetValue(ActivityIntent({ "Mockups", "Scrollable Test" }));
+	mIntentBar->SetValue(ActivityIntent({ "Welcome" }));
 
 	mIntentBarIntentRequestedConnection =
 		mIntentBar->AddIntentRequestedHandler(bind(&ActivityWindow::RequestActivity, this, _1));

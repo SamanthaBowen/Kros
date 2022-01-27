@@ -17,7 +17,7 @@ SimpleContainer::SimpleContainer(utf8 name) :
 	mLayoutTotalConstraintsValid(true),
 	mLayoutSizesValid(true),
 	mLayoutPlacementsValid(true),
-	mIsPresentedEffectiveChangedConnection(AddEffectiveIsPresentedChangedHandler(bind(&SimpleContainer::HandleEffectiveIsPresentedChanged, this, _2)))
+	mIsPresentedEffectiveChangedConnection(AddEffectiveIsPresentedChangedHandler(bind(&SimpleContainer::HandleEffectiveIsPresentedChanged, this, _1)))
 {
 }
 

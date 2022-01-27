@@ -45,9 +45,9 @@ void MeshInstance::InitializeOgre()
 	sceneNode->attachObject(mOgre);
 
 	mIsPresentedEffectiveChangedConnection =
-		AddEffectiveIsPresentedChangedHandler(bind(&MeshInstance::HandleEffectiveIsPresentedChanged, this, _1, _2));
+		AddEffectiveIsPresentedChangedHandler(bind(&MeshInstance::HandleEffectiveIsPresentedChanged, this, _1));
 
-	mOgre->setVisible(GetEffectiveIsPresented());
+	mOgre->setVisible(false);
 }
 
 vec<Length, 3> MeshInstance::GetScale() const
@@ -95,7 +95,7 @@ SubmeshInstance &MeshInstance::GetSubmeshInstance(size_t index)
 	return mSubs.at(index);
 }
 
-void MeshInstance::HandleEffectiveIsPresentedChanged(bool oldIsPresented, bool newIsPresented)
+void MeshInstance::HandleEffectiveIsPresentedChanged(bool newIsPresented)
 {
 	mOgre->setVisible(newIsPresented);
 }

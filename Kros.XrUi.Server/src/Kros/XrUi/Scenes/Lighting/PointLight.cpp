@@ -36,7 +36,7 @@ PointLight::PointLight(utf8 name) :
 	UpdateAttenuation();
 
 	mIsPresentedEffectiveChangedConnection =
-		AddEffectiveIsPresentedChangedHandler(bind(&PointLight::HandleEffectiveIsPresentedChanged, this, _1, _2));
+		AddEffectiveIsPresentedChangedHandler(bind(&PointLight::HandleEffectiveIsPresentedChanged, this, _1));
 }
 
 void PointLight::SetColor(Color color)
@@ -83,7 +83,7 @@ void PointLight::UpdateAttenuation()
 	);
 }
 
-void PointLight::HandleEffectiveIsPresentedChanged(bool oldIsPresented, bool newIsPresented)
+void PointLight::HandleEffectiveIsPresentedChanged(bool newIsPresented)
 {
 	const auto sceneNode = GetSceneNode();
 	

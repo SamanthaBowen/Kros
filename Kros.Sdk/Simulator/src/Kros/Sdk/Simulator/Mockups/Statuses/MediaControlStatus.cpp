@@ -98,7 +98,26 @@ MediaControlStatus::MediaControlStatus(SimulatorViewer *viewer) :
 		container->AddWidget(move(playlistButton));
 	}
 
-	container->AddWidget(make_unique<Section>(make_unique<PlayerControl>(playerSource)));
+	{
+		auto playerControl = make_unique<PlayerControl>(playerSource);
+		container->AddWidget(make_unique<Section>(move(playerControl)));
+	}
 
 	SetInnerWidget(move(container));
+
+	mPlayerChangedConnection =
+		playerSource->AddValueChangedHandler
+		(
+			[this] (const auto o, const auto newPlayer)
+			{
+				MediaControlStatus::HandlePlayerChanged(newPlayer.value_or(nullptr).get());
+			}
+		);
+
+	HandlePlayerChanged(playerSource->TryGetValue().value_or(nullptr).get());
+}
+
+void MediaControlStatus::HandlePlayerChanged(const Player* newPlayer)
+{
+	SetSpecifiedIsPresented(newPlayer != nullptr);
 }

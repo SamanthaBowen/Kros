@@ -64,7 +64,7 @@ Widget::Widget(utf8 &&name) :
 	mIsPresentedEffectiveChangedConnection =
 		AddEffectiveIsPresentedChangedHandler
 		(
-			[this](const auto oldIsPresented, const auto newIsPresented)
+			[this](const auto newIsPresented)
 			{
 				if (newIsPresented)
 				{
@@ -74,7 +74,7 @@ Widget::Widget(utf8 &&name) :
 						GetSemiresolvedArrangementSize()
 					);
 				}
-				else if (oldIsPresented)
+				else
 				{
 					OnArrangementSemiresolvedSizeChanged
 					(

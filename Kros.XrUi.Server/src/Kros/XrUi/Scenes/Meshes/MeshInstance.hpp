@@ -47,7 +47,7 @@ namespace Kros::XrUi::Scenes
 
 			void InitializeOgre();
 			void UpdateScale();
-			void HandleEffectiveIsPresentedChanged(bool oldIsPresented, bool newIsPresented);
+			void HandleEffectiveIsPresentedChanged(bool newIsPresented);
 	};
 
 	class SubmeshInstance

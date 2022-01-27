@@ -53,7 +53,7 @@ void Gesture::Target(Entity *entity)
 			(
 				entity->AddEffectiveIsPresentedChangedHandler
 				(
-					[this, entity](bool o, bool n)
+					[this, entity](bool n)
 					{
 						Untarget(entity);
 					}

@@ -31,6 +31,7 @@ namespace Kros::Sdk::Simulator::Mockups::VrGame
 
 			Player *GetPlayer();
 			Robot *GetRobot();
+			void SetBackgroundIsVisible(bool backgroundIsVisible);
 		private:
 			std::unique_ptr<Ogre::SceneManager> mScene;
 			std::unique_ptr<btCollisionConfiguration> mPhysicsConfiguration;

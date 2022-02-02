@@ -150,7 +150,6 @@ World::World() :
 		const auto messageNode = mScene->createSceneNode();
 		messageNode->attachObject(mMessage);
 		messageNode->setPosition(0, 2.55, -1);
-		//messageNode->setOrientation(Ogre::Quaternion(Ogre::Degree(0), Ogre::Vector3::UNIT_Y));
 		messageNode->setScale(0.5 / 100.0, 0.15 / 100.0, 1);
 		rootNode->addChild(messageNode);
 	}

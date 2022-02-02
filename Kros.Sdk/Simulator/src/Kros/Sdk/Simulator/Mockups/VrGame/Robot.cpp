@@ -383,6 +383,7 @@ void Robot::Update(quantity<si::time> timeDelta)
 			constexpr auto blinkDuration	= 0.125 * si::seconds;
 
 			mWorld->SetBackgroundIsVisible(true);
+			mWorld->SetMessageIsVisible(true);
 
 			if (fmod(mStateDurationElapsed.value(), blinkPeriod.value()) < (blinkPeriod - blinkDuration).value())
 				SetScreenFace(ScreenFace::EyesOpen);
@@ -403,6 +404,8 @@ void Robot::Update(quantity<si::time> timeDelta)
 			break;
 		case State::BowBeforeFight:
 		{
+			mWorld->SetMessageIsVisible(false);
+
 			mAnimationStateTest->setEnabled(false);
 			mAnimationStateIdle->setEnabled(false);
 			mAnimationStateReady->setEnabled(false);
@@ -645,7 +648,7 @@ void Robot::Update(quantity<si::time> timeDelta)
 		case State::AttackHitFromBottom:
 		case State::AttackHitFromTop:
 		{
-			const auto hittingDuration = 1 * si::seconds;
+			const auto hittingDuration = 2 * si::seconds;
 
 			Ogre::AnimationState *animationState;
 

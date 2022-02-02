@@ -83,6 +83,7 @@ World::World() :
 	mArenaFence(mScene->createEntity("Fence.mesh")),
 	mCastle0(mScene->createEntity("Castle.mesh")),
 	mCastle1(mScene->createEntity("Castle.mesh")),
+	mMessage(mScene->createEntity(Ogre::SceneManager::PrefabType::PT_PLANE)),
 	mPlayer(new Player(this)),
 	mRobot(new Robot(this))
 {
@@ -143,6 +144,17 @@ World::World() :
 	castle1Node->setScale(2, 2, 2);
 	rootNode->addChild(castle1Node);
 
+	{
+		auto materialVrGameMessage = Ogre::MaterialManager::getSingleton().getByName("VrGameMessage");
+		mMessage->setMaterial(move(materialVrGameMessage));
+		const auto messageNode = mScene->createSceneNode();
+		messageNode->attachObject(mMessage);
+		messageNode->setPosition(0, 2.55, -1);
+		//messageNode->setOrientation(Ogre::Quaternion(Ogre::Degree(0), Ogre::Vector3::UNIT_Y));
+		messageNode->setScale(0.5 / 100.0, 0.15 / 100.0, 1);
+		rootNode->addChild(messageNode);
+	}
+
 	rootNode->addChild(mRobot->mNode);
 
 	mRobot->SetPose(Pose(0*m, 0*m, -1.12*m, roty_quat(half_tau)));
@@ -162,6 +174,11 @@ void World::SetBackgroundIsVisible(bool backgroundIsVisible)
 	mArenaFence->setVisible(backgroundIsVisible);
 	mCastle0->setVisible(backgroundIsVisible);
 	mCastle1->setVisible(backgroundIsVisible);
+}
+
+void World::SetMessageIsVisible(bool messageIsVisible)
+{
+	mMessage->setVisible(messageIsVisible);
 }
 
 void World::Update(quantity<si::time> timeDelta)

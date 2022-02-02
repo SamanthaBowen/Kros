@@ -22,14 +22,14 @@ IsoscelesTriangularPrism::IsoscelesTriangularPrism() :
 {
 }
 
-IsoscelesTriangularPrism::IsoscelesTriangularPrism(const vec<Length, 3> &size) :
+IsoscelesTriangularPrism::IsoscelesTriangularPrism(vec<Length, 3> size) :
 	MovableEntity("Isosceles Triangular Prism"),
 	mSize(size),
 	mMaterial(FallbackMaterial())
 {
 }
 
-void IsoscelesTriangularPrism::SetSize(const vec<Length, 3> &size)
+void IsoscelesTriangularPrism::SetSize(vec<Length, 3> size)
 {
 	mSize = size;
 

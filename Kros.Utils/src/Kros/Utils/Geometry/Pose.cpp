@@ -51,6 +51,16 @@ Pose Pose::OffsetBy(vec<Length, 3> positionOffset) const
 		);
 }
 
+Pose Pose::OffsetBy(quat<double> orientationOffset) const
+{
+	return
+		Pose
+		(
+			Position,
+			Orientation * orientationOffset
+		);
+}
+
 Pose Pose::RelativeTo(Pose origin) const
 {
 	return

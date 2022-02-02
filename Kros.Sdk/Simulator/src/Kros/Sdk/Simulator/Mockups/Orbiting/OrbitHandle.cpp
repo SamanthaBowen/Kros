@@ -4,6 +4,7 @@
 
 #include <Kros/Utils/Math/Constants.hpp>
 #include <Kros/XrUi/detail/Parts/Cube.hpp>
+#include <Kros/XrUi/detail/Parts/IsoscelesTriangularPrism.hpp>
 #include <Kros/XrUi/Reference/MeasurementUnits.hpp>
 
 #include "Orbit.hpp"
@@ -28,7 +29,7 @@ using namespace Kros::Sdk::Simulator::Mockups::Orbiting;
 
 namespace
 {
-	quat<double> GetQuatTowards(const vec<double, 3> &direction)
+	quat<double> GetQuatTowards(vec<double, 3> direction)
 	{
 		if (mag_sqr(direction) == 0)
 			return identity_quat<double>();
@@ -49,7 +50,7 @@ namespace
 		}
 	}
 
-	quat<double> GetQuatTowards(const vec<Length, 3> &direction)
+	quat<double> GetQuatTowards(vec<Length, 3> direction)
 	{
 		return GetQuatTowards(vec<double, 3>(direction / si::meters));
 	}
@@ -76,6 +77,11 @@ OrbitHandle::OrbitHandle
 		mSegmentsYZ.push_back(AddChildUnowned(make_unique<Cube>()));
 	}
 
+	mSegmentEndLeft = AddChildUnowned(make_unique<IsoscelesTriangularPrism>());
+	mSegmentEndRight = AddChildUnowned(make_unique<IsoscelesTriangularPrism>());
+	mSegmentEndBottom = AddChildUnowned(make_unique<IsoscelesTriangularPrism>());
+	mSegmentEndTop = AddChildUnowned(make_unique<IsoscelesTriangularPrism>());
+
 	SetRadius(radius);
 }
 
@@ -85,12 +91,12 @@ OrbitHandle::~OrbitHandle()
 
 Length OrbitHandle::GetThickness() const
 {
-	return 2*cm;
+	return 1*cm;
 }
 
 Length OrbitHandle::GetDepth() const
 {
-	return 3*cm;
+	return 1*cm;
 }
 
 void OrbitHandle::SetRadius(Length radius)
@@ -104,7 +110,7 @@ void OrbitHandle::SetRadius(Length radius)
 
 	const vec<Length, 3> centeringOffset = { Length::from_value(0), Length::from_value(0), radius };
 
-	vec<Length, 3> previousPosXZ = { -sin(nextAngle) * radius, Length::from_value(0), -cos(nextAngle) * radius };
+	vec<Length, 3> previousPosXZ = { sin(nextAngle) * radius, Length::from_value(0), -cos(nextAngle) * radius };
 	vec<Length, 3> previousPosYZ = { Length::from_value(0), sin(nextAngle) * radius, -cos(nextAngle) * radius };
 
 	nextAngle += segmentAngle;
@@ -112,9 +118,26 @@ void OrbitHandle::SetRadius(Length radius)
 	const auto thickness = GetThickness();
 	const auto depth = GetDepth();
 
+	{
+		vec<Length, 3> nextPosXZ = { sin(nextAngle) * radius, Length::from_value(0), -cos(nextAngle) * radius };
+		vec<Length, 3> nextPosYZ = { Length::from_value(0), sin(nextAngle) * radius, -cos(nextAngle) * radius };
+
+		{
+			const auto displacement = nextPosXZ - previousPosXZ;
+			mSegmentEndLeft->SetSize({ 2 * thickness, 2 * thickness, depth });
+			mSegmentEndLeft->SetPose(previousPosXZ + centeringOffset, GetQuatTowards(displacement) * quat<double>(rotz_quat(quarter_tau)));
+		}
+
+		{
+			const auto displacement = nextPosYZ - previousPosYZ;
+			mSegmentEndBottom->SetSize({ 2 * thickness, 2 * thickness, depth });
+			mSegmentEndBottom->SetPose(previousPosYZ + centeringOffset, GetQuatTowards(displacement) * quat<double>(rotz_quat(quarter_tau)));
+		}
+	}
+
 	for (size_t i = 0; i < segmentCount; ++i)
 	{
-		vec<Length, 3> nextPosXZ = { -sin(nextAngle) * radius, Length::from_value(0), -cos(nextAngle) * radius };
+		vec<Length, 3> nextPosXZ = { sin(nextAngle) * radius, Length::from_value(0), -cos(nextAngle) * radius };
 		vec<Length, 3> nextPosYZ = { Length::from_value(0), sin(nextAngle) * radius, -cos(nextAngle) * radius };
 
 		{
@@ -133,9 +156,29 @@ void OrbitHandle::SetRadius(Length radius)
 			mSegmentsYZ[i]->SetPose(midPos + centeringOffset, GetQuatTowards(displacement));
 		}
 
-		previousPosXZ = nextPosXZ;
-		previousPosYZ = nextPosYZ;
-		nextAngle += segmentAngle;
+		if (i < segmentCount - 1)
+		{
+			previousPosXZ = nextPosXZ;
+			previousPosYZ = nextPosYZ;
+			nextAngle += segmentAngle;
+		}
+	}
+
+	{
+		vec<Length, 3> nextPosXZ = { sin(nextAngle) * radius, Length::from_value(0), -cos(nextAngle) * radius };
+		vec<Length, 3> nextPosYZ = { Length::from_value(0), sin(nextAngle) * radius, -cos(nextAngle) * radius };
+
+		{
+			const auto displacement = nextPosXZ - previousPosXZ;
+			mSegmentEndRight->SetSize({ 2 * thickness, 2 * thickness, depth });
+			mSegmentEndRight->SetPose(nextPosXZ + centeringOffset, GetQuatTowards(displacement) * quat<double>(rotz_quat(-quarter_tau)));
+		}
+
+		{
+			const auto displacement = nextPosYZ - previousPosYZ;
+			mSegmentEndTop->SetSize({ 2 * thickness, 2 * thickness, depth });
+			mSegmentEndTop->SetPose(nextPosYZ + centeringOffset, GetQuatTowards(displacement) * quat<double>(rotz_quat(-quarter_tau)));
+		}
 	}
 
 	SetPreferredSize(mArcLength, mArcLength, depth);
@@ -250,6 +293,11 @@ bool OrbitHandle::GetGrabTargetableImpl() const
 
 void OrbitHandle::HandleEffectiveStyleChanged(const Style &oldStyle, const Style &newStyle)
 {
+	mSegmentEndLeft->SetMaterial(newStyle.Model.Material);
+	mSegmentEndRight->SetMaterial(newStyle.Model.Material);
+	mSegmentEndBottom->SetMaterial(newStyle.Model.Material);
+	mSegmentEndTop->SetMaterial(newStyle.Model.Material);
+
 	for (const auto &segment : mSegmentsXZ)
 		segment->SetMaterial(newStyle.Model.Material);
 

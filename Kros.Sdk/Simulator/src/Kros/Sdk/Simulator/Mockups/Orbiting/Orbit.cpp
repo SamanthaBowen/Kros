@@ -54,10 +54,10 @@ Orbit::Orbit(Space worldSpace, Space viewerSpace, Length radius) :
 			make_unique<OrbitHandle>
 			(
 				this,
-				mRadius/2, 2*mRadius,
-				mRadius,
-				(tau/32)*mRadius,
-				2
+				mRadius/2, 2*mRadius,	// Min and Max Radius
+				mRadius,				// Initial Radius
+				6*cm,					// Handle Axis Arc Length
+				2						// Handle Axis Segment Count
 			),
 			mHandleAnchor
 		)

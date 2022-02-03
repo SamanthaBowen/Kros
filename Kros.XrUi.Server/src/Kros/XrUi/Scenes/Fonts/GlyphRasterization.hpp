@@ -6,6 +6,8 @@
 
 #include "Kros/XrUi/Scenes/Images/Image2d.hpp"
 
+#include "FontRasterization.hpp"
+
 namespace Kros::XrUi::Scenes::Fonts
 {
 	class FontRasterization;
@@ -27,9 +29,11 @@ namespace Kros::XrUi::Scenes::Fonts
 			boost::qvm::vec<size_t, 2> GetSize() const;
 			Image2d GetImage() const;
 		private:
-			Utils::value_ptr<detail::GlyphRasterizationImpl> mImpl;
+			FontRasterization mFontRasterization;
+			uint32_t mIndex;
+			detail::GlyphRasterizationImpl* mImpl;
 
-			GlyphRasterization(Utils::value_ptr<detail::GlyphRasterizationImpl> impl);
+			GlyphRasterization(FontRasterization fontRasterization, uint32_t index, detail::GlyphRasterizationImpl* impl);
 	};
 }
 

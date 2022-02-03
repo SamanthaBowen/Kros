@@ -19,6 +19,9 @@ namespace Kros::XrUi::Scenes::Fonts::detail
 		boost::qvm::vec<Density, 2> PixelDensity;
 		FT_Size FreetypeSize;
 
+		// TODO: Clean the cache occasionally.
+		std::map<uint32_t, std::unique_ptr<GlyphRasterizationImpl>> Glyphs;
+
 		FontRasterizationImpl(class Font font, boost::qvm::vec<Density, 2> pixelDensity);
 		~FontRasterizationImpl();
 	};

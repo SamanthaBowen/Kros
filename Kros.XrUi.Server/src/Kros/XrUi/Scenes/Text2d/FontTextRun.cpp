@@ -215,7 +215,9 @@ void FontTextRun::SetText
 		pointBuffersBySubmeshIndex.emplace_back(ElementTraits<VertexIndex32>::GetFormat(), 2 * 3 * glyphCount);
 	}
 
-	mCaretPositions.reserve(end.get_character_index() - begin.get_character_index());
+	const auto beginCharIndex = begin.get_character_index();
+
+	mCaretPositions.reserve(end.get_character_index() - beginCharIndex);
 
 	const auto fontMaxBoundingBox = mFont.GetMaxBoundingBox();
 
@@ -227,6 +229,10 @@ void FontTextRun::SetText
 	mThickness.Bottom = fontMaxBoundingBox.Bottom / si::meters;
 
 	pair<double, double> primaryBounds = { 0, 0 };
+
+	size_t charIndex = 0;
+	auto previousCharIter = begin;
+	auto nextCharIter = previousCharIter.offset(segment_type::Character, 1);
 
 	for (uint32_t i = 0; i < glyphCount; ++i)
 	{
@@ -284,10 +290,13 @@ void FontTextRun::SetText
 		// TODO: Make sure combining glyphs are handled correctly.
 		next += advance;
 
-		// TODO: This is probably O(n^2) time due to the way Kros::Utils text iterators work. Optimize.
-		auto codepointIterator = body.begin();
-		codepointIterator.offset(segment_type::CodeUnit, glyphInfos[i].cluster);
-		const auto charIndex = codepointIterator.get_character_index() - begin.get_character_index();
+		while (nextCharIter.get_codeunit_index() <= glyphInfos[i].cluster)
+		{
+			++charIndex;
+			previousCharIter = nextCharIter;
+			nextCharIter.offset(segment_type::Character, 1);
+		}
+
 		if (charIndex + 1 < mCaretPositions.size())
 			mCaretPositions[charIndex + 1] = max(mCaretPositions[charIndex + 1], next);
 		else

@@ -13,8 +13,6 @@ namespace Kros::XrUi::Scenes::Fonts::detail
 {
 	struct GlyphRasterizationImpl
 	{
-		FontRasterization FontRasterization;
-		uint32_t Index;
 		FT_BitmapGlyph Freetype;
 
 		GlyphRasterizationImpl(class FontRasterization fontRasterization, uint32_t index);

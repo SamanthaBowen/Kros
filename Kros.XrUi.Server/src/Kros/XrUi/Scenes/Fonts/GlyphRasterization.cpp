@@ -36,14 +36,12 @@ namespace
 	}
 }
 
-GlyphRasterizationImpl::GlyphRasterizationImpl(class FontRasterization fontRasterization, uint32_t index) :
-	FontRasterization(move(fontRasterization)),
-	Index(index)
+GlyphRasterizationImpl::GlyphRasterizationImpl(class FontRasterization fontRasterization, uint32_t index)
 {
-	const auto& ftFace = FontRasterization.GetFont().GetFace().mImpl->Freetype;
+	const auto& ftFace = fontRasterization.GetFont().GetFace().mImpl->Freetype;
 
-	FT_Activate_Size(FontRasterization.mImpl->FreetypeSize);
-	FT_Load_Glyph(ftFace, Index, FT_LOAD_RENDER | FT_LOAD_COLOR);
+	FT_Activate_Size(fontRasterization.mImpl->FreetypeSize);
+	FT_Load_Glyph(ftFace, index, FT_LOAD_RENDER | FT_LOAD_COLOR);
 	
 	FT_Glyph ftGlyph;
 	
@@ -63,8 +61,10 @@ GlyphRasterizationImpl::~GlyphRasterizationImpl()
 	FT_Done_Glyph((FT_Glyph)Freetype);
 }
 
-GlyphRasterization::GlyphRasterization(value_ptr<GlyphRasterizationImpl> impl) :
-	mImpl(move(impl))
+GlyphRasterization::GlyphRasterization(FontRasterization fontRasterization, uint32_t index, GlyphRasterizationImpl* impl) :
+	mFontRasterization(move(fontRasterization)),
+	mIndex(index),
+	mImpl(impl)
 {
 }
 

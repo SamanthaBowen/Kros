@@ -10,6 +10,7 @@
 
 namespace Kros::XrUi::Scenes
 {
+	class AttributeReference;
 	struct StructFormatField;
 
 	class StructFormat
@@ -34,6 +35,8 @@ namespace Kros::XrUi::Scenes
 			constexpr size_t GetSizeInBytes() const;
 			constexpr const std::vector<StructFormatField> &GetFields() const;
 			const StructFormatField* TryGetField(Attribute attribute) const;
+			// TODO: Merge AttributeReference into StructFormatField.
+			std::optional<AttributeReference> TryGetAttributeReference(Attribute attribute) const;
 		private:
 			size_t mSize;
 			std::vector<StructFormatField> mFields;
@@ -85,6 +88,7 @@ namespace Kros::XrUi::Scenes
 
 #include "ElementFormat.hpp"
 #include "StructFormatField.hpp"
+#include "AttributeReference.hpp"
 
 namespace Kros::XrUi::Scenes
 {

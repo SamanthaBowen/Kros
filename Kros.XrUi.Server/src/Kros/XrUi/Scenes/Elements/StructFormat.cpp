@@ -121,3 +121,16 @@ StructFormat::operator PixelImageEncoding() const
 
 	throw logic_error("Pixel Image Encoding not yet supported.");
 }
+
+optional<AttributeReference> StructFormat::TryGetAttributeReference(Attribute attribute) const
+{
+	if (const auto field = TryGetField(attribute))
+	{
+		if (field->OffsetInBits % size_of_in_bits<char> != 0)
+			throw invalid_argument("Internal Kros Error: AttributeReference only supports fields with integer size in bytes.");
+		else
+			return AttributeReference(field->OffsetInBits / size_of_in_bits<char>, field->Format);
+	}
+	else
+		return nullopt;
+}

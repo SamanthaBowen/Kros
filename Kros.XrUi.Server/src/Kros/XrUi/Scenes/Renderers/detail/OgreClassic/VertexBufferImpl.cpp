@@ -4,6 +4,8 @@
 #include <Kros/Utils/size_of.hpp>
 #include <OgreHardwareBufferManager.h>
 
+#include "Kros/XrUi/Scenes/Elements/AttributeReference.hpp"
+
 #include "Interop.hpp"
 
 using namespace std;
@@ -147,9 +149,16 @@ OgreClassic::VertexBufferImpl::VertexBufferImpl(StructBuffer vertexBuffer)
 	{
 		OgreClassic::Bounds bounds = OgreClassic::Bounds::Zero;
 
-		for (const auto& vertex : vertexBuffer)
+		AttributeReference positionAttribute = vertexBuffer.GetElementFormat().TryGetAttributeReference(Attribute::Position).value();
+
+		for (size_t i = 0; i < vertexBuffer.GetElementCount(); ++i)
 		{
-			const auto position = vec<double, 3>(vertex.Get(Attribute::Position));
+			vec<double, 3> position;
+			
+			if (positionAttribute.GetFormat() == ElementTraits<vec<float, 3>>::GetFormat())
+				position = positionAttribute.Get<vec<float, 3>>(vertexBuffer.GetElementPointer(i));
+			else
+				position = positionAttribute.Get<vec<double, 3>>(vertexBuffer.GetElementPointer(i));
 
 			bounds.Box.merge(ToOgre(position));
 			bounds.Radius = max(bounds.Radius, mag(position));

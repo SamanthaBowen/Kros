@@ -13,7 +13,7 @@ namespace Kros::Sdk::Simulator::Mockups
 	{
 		public:
 			VrActivity(Utils::Text::utf8 title, Aux::Graphics::Colors::Color accentColor, ActivityIntent intent, std::shared_ptr<XrUi::Layer> layer);
-			~VrActivity();
+			virtual ~VrActivity();
 
 			std::shared_ptr<XrUi::Layer> GetLayer();
 

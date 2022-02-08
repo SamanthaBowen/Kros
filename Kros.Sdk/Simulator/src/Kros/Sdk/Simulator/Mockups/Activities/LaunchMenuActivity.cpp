@@ -106,7 +106,7 @@ LaunchMenuActivity::LaunchMenuActivity(ActivityIntent intent) :
 		demoCategory->AddItem(make_unique<LaunchMenuItem>(this, ActivityIntent({ "New", "VR Game" }), "New VR Game", "data/icons/Material/sports_esports-black.png"));
 		demoCategory->AddItem(make_unique<LaunchMenuItem>(this, ActivityIntent({ "Demo Picture" }), "Demo Picture", "data/icons/Material/photo_library-black.png"));
 		demoCategory->AddItem(make_unique<LaunchMenuItem>(this, ActivityIntent({ "Demo Playlist" }), "Demo Playlist", "data/icons/Material/video_library-black.png"));
-		demoCategory->AddItem(make_unique<LaunchMenuItem>(this, ActivityIntent({ "Test", "Scrollable Container" }), "Test Scrollable Container", "data/icons/Material/construction-black.png"));
+		//demoCategory->AddItem(make_unique<LaunchMenuItem>(this, ActivityIntent({ "Test", "Scrollable Container" }), "Test Scrollable Container", "data/icons/Material/construction-black.png"));
 		mCategoriesContainer->AddWidget(move(demoCategory));
 	}
 

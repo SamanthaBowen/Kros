@@ -163,6 +163,13 @@ World::World() :
 
 World::~World()
 {
+	Ogre::Root::getSingleton().removeFrameListener(this);
+
+	mPlayer = nullptr;
+	mRobot = nullptr;
+
+	Ogre::Root::getSingleton().destroySceneManager(mScene);
+	mScene = nullptr;
 }
 
 void World::SetBackgroundIsVisible(bool backgroundIsVisible)

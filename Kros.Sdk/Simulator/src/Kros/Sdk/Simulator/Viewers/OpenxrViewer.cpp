@@ -682,7 +682,8 @@ void OpenxrViewer::HandleHandsMoved()
 {
 	if (mSkeletonController)
 	{
-		constexpr Length escapeGestureDistance = 12*cm;
+		constexpr Length escapeShowGestureDistance = 15*cm;
+		constexpr Length escapeHideGestureDistance = 15*cm;
 
 		const auto viewerSpace = GetSpace();
 
@@ -692,11 +693,15 @@ void OpenxrViewer::HandleHandsMoved()
 
 		if
 		(
-			(leftPalmPos and (mag(*leftPalmPos) < escapeGestureDistance)) or
-			(rightPalmPos and (mag(*rightPalmPos) < escapeGestureDistance))
+			(leftPalmPos and (mag(*leftPalmPos) <= escapeShowGestureDistance)) and
+			(rightPalmPos and (mag(*rightPalmPos) <= escapeShowGestureDistance))
 		)
 			SetIsVrActivityWindowStubPresented(true);
-		else
+		else if
+		(
+			!(leftPalmPos and (mag(*leftPalmPos) < escapeHideGestureDistance)) and
+			!(rightPalmPos and (mag(*rightPalmPos) < escapeHideGestureDistance))
+		)
 			SetIsVrActivityWindowStubPresented(false);
 	}
 }

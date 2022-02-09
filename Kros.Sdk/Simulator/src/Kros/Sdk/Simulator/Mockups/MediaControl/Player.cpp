@@ -127,8 +127,6 @@ void Player::SetIsPlaying(bool isPlaying)
 
 void Player::Stop()
 {
-	SetIsPlaying(false);
-	SetCurrentTrackTime(duration<double>::zero());
 	libvlc_media_player_stop(mImpl->Vlc);
 }
 
@@ -164,6 +162,9 @@ void Player::OnStateChanged()
 				{
 					const auto isPlaying = GetIsPlaying();
 					mIsPlayingChanged(isPlaying, isPlaying);
+
+					const auto currentTrackTime = GetCurrentTrackTime();
+					mCurrentTrackTimeChanged(currentTrackTime, currentTrackTime);
 				}
 			}
 		);

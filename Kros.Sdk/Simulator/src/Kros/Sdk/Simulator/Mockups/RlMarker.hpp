@@ -21,9 +21,9 @@ namespace Kros::Sdk::Simulator::Mockups
 		friend Mockups::Station;
 
 		private:
-			Station *mStation;
-			Viewers::SimulatorViewer *mViewer;
-			Orbiting::Orbit *mStationOrbit;
+			Station* mStation;
+			Viewers::SimulatorViewer* mViewer;
+			Orbiting::Orbit* mStationOrbit;
 			std::shared_ptr<const RlPoint> mPoint;
 
 			boost::signals2::scoped_connection mPointPositioningChangedConnection;

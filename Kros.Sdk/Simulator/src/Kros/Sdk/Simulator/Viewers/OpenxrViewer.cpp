@@ -647,12 +647,12 @@ const Skeleton *OpenxrViewer::GetSkeleton() const
 		return nullptr;
 }
 
-Station *OpenxrViewer::GetStation()
+Station* OpenxrViewer::GetStation()
 {
 	return mStation.get();
 }
 
-Orbit *OpenxrViewer::GetStationOrbit()
+Orbit* OpenxrViewer::GetStationOrbit() const
 {
 	return mStationOrbit.get();
 }

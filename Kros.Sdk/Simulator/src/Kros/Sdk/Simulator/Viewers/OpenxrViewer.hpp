@@ -43,8 +43,8 @@ namespace Kros::Sdk::Simulator::Viewers
 			// TODO: Replace with Aux.Input system.
 			virtual const XrUi::Input::Skeletons::Skeleton *GetSkeleton() const override;
 		protected:
-			virtual Mockups::Station *GetStation() override;
-			virtual Mockups::Orbiting::Orbit *GetStationOrbit() override;
+			virtual Mockups::Station* GetStation() override;
+			virtual Mockups::Orbiting::Orbit* GetStationOrbit() const override;
 		private:
 			struct Impl;
 

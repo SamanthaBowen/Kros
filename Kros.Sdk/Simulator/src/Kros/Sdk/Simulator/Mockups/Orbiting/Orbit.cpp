@@ -1,6 +1,9 @@
 #include "Orbit.hpp"
 
+#include <boost/qvm/quat_operations.hpp>
+
 #include <Kros/Utils/Math/Constants.hpp>
+#include <Kros/Utils/Math/euler_angle.hpp>
 #include <Kros/XrUi/Reference/HumanScale.hpp>
 #include <Kros/XrUi/Reference/MeasurementUnits.hpp>
 
@@ -62,7 +65,8 @@ Orbit::Orbit(Space worldSpace, Space viewerSpace, Length radius) :
 			mHandleAnchor
 		)
 	),
-	mMount(AddChildUnowned(make_unique<OrbitMount>(mHandle, vec<Length, 2> { 0, 20*cm })))
+	mMount(AddChildUnowned(make_unique<OrbitMount>(mHandle, vec<Length, 2> { 0, 20*cm }))),
+	mAdjustedRootSpace(make_shared<SpaceOrigin>())
 {
 	mHandle->SetPose(Length::from_value(0), Length::from_value(0), -mRadius);
 	mHandle->SnapToTrack(mTrackWorldXz);
@@ -73,10 +77,19 @@ Orbit::Orbit(Space worldSpace, Space viewerSpace, Length radius) :
 	mTrackViewerYz->SetSpecifiedIsPresented(false);
 
 	mMount->UpdatePose();
+
+	mRootChangedConnection = AddRootChangedHandler(bind(&Orbit::UpdateAdjustedRootSpace, this));
+	mHandlePoseChangedConnection = mHandle->AddPoseChangedHandler(bind(&Orbit::UpdateAdjustedRootSpace, this));
+	UpdateAdjustedRootSpace();
 }
 
 Orbit::~Orbit()
 {
+}
+
+Space Orbit::GetAdjustedRootSpace() const
+{
+	return mAdjustedRootSpace;
 }
 
 Length Orbit::GetRadius() const
@@ -138,5 +151,22 @@ void Orbit::RemoveHandleGrab()
 		mTrackWorldXz->SetSpecifiedIsPresented(false);
 		mTrackViewerXz->SetSpecifiedIsPresented(false);
 		mTrackViewerYz->SetSpecifiedIsPresented(false);
+	}
+}
+
+void Orbit::UpdateAdjustedRootSpace()
+{
+	const auto handleOrientation = euler_angle(mHandle->GetAbsoluteOrientation());
+
+	if (const auto root = GetRoot())
+	{
+		mAdjustedRootSpace->Update
+		(
+			root->GetSpace(),
+			SpaceRelation::GetStaticRelation
+			(
+				Pose(quat<double>(roty_quat(handleOrientation.Yaw.value())))
+			)
+		);
 	}
 }

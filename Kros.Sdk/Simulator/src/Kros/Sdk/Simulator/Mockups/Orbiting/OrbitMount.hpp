@@ -35,17 +35,6 @@ namespace Kros::Sdk::Simulator::Mockups::Orbiting
 			void UpdatePose();
 	};
 
-	inline void OrbitMount::SetInnerEntity(Entity *innerEntity)
-	{
-		if (mInner)
-			RemoveChild(mInner);
-
-		if (innerEntity)
-			mInner = AddChild(innerEntity);
-		else
-			mInner = innerEntity;
-	}
-
 	inline void OrbitMount::SetInnerEntity(std::shared_ptr<Entity> innerEntity)
 	{
 		SetInnerEntity(innerEntity.get());

@@ -190,12 +190,12 @@ const Skeleton *DesktopViewer::GetSkeleton() const
 		return nullptr;
 }
 
-Station *DesktopViewer::GetStation()
+Station* DesktopViewer::GetStation()
 {
 	return mStation.get();
 }
 
-Orbit *DesktopViewer::GetStationOrbit()
+Orbit* DesktopViewer::GetStationOrbit() const
 {
 	return mStationOrbit.get();
 }

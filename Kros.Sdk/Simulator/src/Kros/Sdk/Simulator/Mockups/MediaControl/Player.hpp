@@ -62,6 +62,7 @@ namespace Kros::Sdk::Simulator::Mockups::MediaControl
 
 			void OnStateChanged();
 			void OnCurrentTrackTimeChanged();
+			void HandleTrackEndReached();
 	};
 }
 

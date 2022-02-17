@@ -22,7 +22,7 @@ FilledContainer::FilledContainer(utf8 name) :
 	InvalidateLayoutTotalConstraints();
 }
 
-FilledContainer::FilledContainer(Widget *widget) :
+FilledContainer::FilledContainer(Widget* widget) :
 	FilledContainer("Filled Container of " + widget->GetName())
 {
 	AddWidget(widget);

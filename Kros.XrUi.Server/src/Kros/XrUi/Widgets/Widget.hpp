@@ -178,7 +178,7 @@ namespace Kros::XrUi
 					const Pose &pose, const boost::qvm::vec<Geometry::Length, 3> &size
 				);
 
-				void SetArrangementSize(Widget *widget, boost::qvm::vec<Geometry::Length, 3> size);
+				void SetArrangementSize(Widget* widget, boost::qvm::vec<Geometry::Length, 3> size);
 
 				virtual void HandleSizeChanged
 				(

@@ -49,17 +49,26 @@ Track::~Track()
 
 utf8 Track::GetTitle() const
 {
-	return libvlc_media_get_meta(mImpl->Vlc, libvlc_meta_Title);
+	if (const auto str = libvlc_media_get_meta(mImpl->Vlc, libvlc_meta_Title))
+		return str;
+	else
+		return "";
 }
 
 utf8 Track::GetArtist() const
 {
-	return libvlc_media_get_meta(mImpl->Vlc, libvlc_meta_Artist);
+	if (const auto str = libvlc_media_get_meta(mImpl->Vlc, libvlc_meta_Artist))
+		return str;
+	else
+		return "";
 }
 
 utf8 Track::GetAlbum() const
 {
-	return libvlc_media_get_meta(mImpl->Vlc, libvlc_meta_Album);
+	if (const auto str = libvlc_media_get_meta(mImpl->Vlc, libvlc_meta_Album))
+		return str;
+	else
+		return "";
 }
 
 duration<double> Track::GetLength() const

@@ -1,51 +1,39 @@
 #ifndef Kros_XrUi_Widgets_Features_TableAttribute_hpp
 #define Kros_XrUi_Widgets_Features_TableAttribute_hpp
 
-#include <Kros/Utils/deref.hpp>
-
-#include "Feature.hpp"
-#include "Label.hpp"
+#include "TableEntry.hpp"
+#include "detail/TableAttributeImpl.hpp"
 
 namespace Kros::XrUi::Widgets::Features
 {
 	template <typename Collection>
 	class Table;
 
+	// TODO: Should TableAttribute inherit Feature<Attribute>?
+
 	template <typename Iterator>
 	class TableAttribute :
-		public Widget
+		public detail::TableAttributeImpl
 	{
 		template <typename>
 		friend class Features::Table;
 
 		private:
-			size_t mIndex;
-
-			// TODO: Should TableAttribute inherit Feature<Attribute>?
-			std::unique_ptr<Widget> mHeader;
-
-			// TODO: `Iterator->Widget!` or `TableEntry->Widget!`?
-			std::function<std::unique_ptr<Widget>(const Iterator &)> mWidgetFactory;
+			std::function<std::unique_ptr<Widget>(const Iterator&)> mWidgetFactory;
 
 			template <typename SourceFactory, typename FeatureFactory>
-			TableAttribute(std::unique_ptr<Widget> &&header, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory);
+			TableAttribute(Utils::Text::utf8 name, SourceFactory&& sourceFactory, FeatureFactory&& featureFactory);
 
-			template <typename SourceFactory, typename FeatureFactory>
-			TableAttribute(const Utils::Text::utf8 &name, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory);
-
-			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
-
-			void SetSizeConstraints(const SizeConstraints &sizeConstraints);
+			std::unique_ptr<Widget> CreateCell(TableEntry<Iterator>* entry);
 	};
 
 	template <typename Iterator>
 	template <typename SourceFactory, typename FeatureFactory>
-	TableAttribute<Iterator>::TableAttribute(std::unique_ptr<Widget> &&header, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory) :
-		Widget(std::to_string(uint64_t(this))),
-		mHeader(std::move(header)),
+	TableAttribute<Iterator>::TableAttribute(Utils::Text::utf8 name, SourceFactory&& sourceFactory, FeatureFactory&& featureFactory) :
+		detail::TableAttributeImpl(std::move(name)),
 		mWidgetFactory
 		(
-			[sf { std::move(sourceFactory) }, ff { std::move(featureFactory) }](const Iterator &iter)
+			[sf { std::move(sourceFactory) }, ff { std::move(featureFactory) }](const Iterator& iter)
 			{
 				return ff(sf(iter));
 			}
@@ -54,26 +42,12 @@ namespace Kros::XrUi::Widgets::Features
 	}
 
 	template <typename Iterator>
-	template <typename SourceFactory, typename FeatureFactory>
-	TableAttribute<Iterator>::TableAttribute(const Utils::Text::utf8 &name, SourceFactory &&sourceFactory, FeatureFactory &&featureFactory) :
-		TableAttribute
-		(
-			std::make_unique<Label>(std::to_string(uint64_t(this) + 1), name),
-			std::forward<SourceFactory>(sourceFactory), std::forward<FeatureFactory>(featureFactory)
-		)
+	std::unique_ptr<Widget> TableAttribute<Iterator>::CreateCell(TableEntry<Iterator>* entry)
 	{
-	}
-
-	template <typename Iterator>
-	void TableAttribute<Iterator>::HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize)
-	{
-		// TODO: Resize cells.
-	}
-
-	template <typename Iterator>
-	void TableAttribute<Iterator>::SetSizeConstraints(const SizeConstraints &sizeConstraints)
-	{
-		Widget::SetSizeConstraints(sizeConstraints);
+		if (const auto iter = entry->GetSource()->TryGetValue())
+			return mWidgetFactory(*iter);
+		else
+			return nullptr;
 	}
 }
 

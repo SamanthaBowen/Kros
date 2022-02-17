@@ -210,7 +210,7 @@ void SimpleContainer::HandleArrangementSizeConstraintsChanged(Widget *widget, co
 
 void SimpleContainer::HandleArrangementSemiresolvedSizeChanged
 (
-	Widget *widget, const SizeSemiresolved &oldSemiresolvedSize, const SizeSemiresolved &newSemiresolvedSize
+	Widget *widget, const SizeSemiresolved& oldSemiresolvedSize, const SizeSemiresolved& newSemiresolvedSize
 )
 {
 	InvalidateLayoutWidgetConstraints(widget);

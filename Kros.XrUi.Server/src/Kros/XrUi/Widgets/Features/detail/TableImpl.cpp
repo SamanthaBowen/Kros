@@ -75,7 +75,7 @@ void TableImpl::SetHeaderIsVisible(bool headerVisible)
 void TableImpl::AddAttribute(size_t index, TableAttributeImpl* attribute)
 {
 	attribute->mTable = this;
-	
+
 	mAttributes.emplace
 	(
 		mAttributes.begin() + index,
@@ -169,6 +169,14 @@ void TableImpl::HandleSizeChanged(const Size& oldSize, const Size& newSize)
 
 	for (size_t attributeIndex = 0; attributeIndex < mAttributes.size(); ++attributeIndex)
 		mAttributes[attributeIndex].Widget->UpdateHeaderCellPresentation();
+
+	for (const auto entry : mEntries)
+	{
+		const auto entryImpl = mGetEntryImpl(entry);
+
+		for (size_t attributeIndex = 0; attributeIndex < mAttributes.size(); ++attributeIndex)
+			entryImpl->UpdateCellSize(attributeIndex);
+	}
 }
 
 void TableImpl::UpdateSizeConstraints()

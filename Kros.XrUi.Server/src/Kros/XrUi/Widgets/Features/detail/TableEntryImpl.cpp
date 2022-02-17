@@ -99,7 +99,7 @@ void TableEntryImpl::UpdateCellSize(size_t index)
 
 	if (const auto& cellWidget = mCells[index].Widget)
 	{
-		const auto maxCellSize = GetSize();
+		auto maxCellSize = GetSize();
 
 		axisP(maxCellSize) = axisP(mTable->GetAttribute(index)->GetSize());
 		SetArrangementSize(cellWidget.get(), cellWidget->GetSemiresolvedArrangementSize().Resolve(maxCellSize));

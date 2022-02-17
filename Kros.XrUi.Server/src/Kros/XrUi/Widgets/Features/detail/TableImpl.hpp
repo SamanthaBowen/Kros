@@ -9,6 +9,8 @@ namespace Kros::XrUi::Widgets::Features::detail
 	class TableHeaderImpl;
 	class TableEntryImpl;
 
+	// TODO: The event handling done to layout cells is haphazard. So it's inefficient and probably misses some cases. Fix this.
+
 	class TableImpl :
 		public Widget
 	{

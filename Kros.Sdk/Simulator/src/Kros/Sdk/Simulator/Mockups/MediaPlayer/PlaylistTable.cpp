@@ -25,6 +25,7 @@ using namespace Kros::XrUi;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Gestures;
 using namespace Kros::XrUi::Sources;
+using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Widgets;
 using namespace Kros::XrUi::Widgets::Containers;
 using namespace Kros::XrUi::Widgets::Features;
@@ -55,6 +56,25 @@ namespace
 				nullptr
 			);
 	}
+
+	unique_ptr<Label> MakeLabel(shared_ptr<Source<utf8>> source)
+	{
+		auto label = make_unique<Label>(move(source));
+		label->SetSpecifiedSize(SizeLengthContainerRatio(1));
+		label->SetAlignment
+		(
+			Layout::Alignment
+			(
+				Layout::AlignmentMode::AutoLogical,
+				{
+					Layout::LinearAlignment::Start,
+					Layout::LinearAlignment::Center,
+					Layout::LinearAlignment::End
+				}
+			)
+		);
+		return label;
+	}
 }
 
 PlaylistTable::PlaylistTable(shared_ptr<Source<shared_ptr<Player>>> playerSource) :
@@ -62,6 +82,8 @@ PlaylistTable::PlaylistTable(shared_ptr<Source<shared_ptr<Player>>> playerSource
 	mPlayerSource(move(playerSource))
 {
 	mPlayerSource.AddValueChangedHandler(bind(&PlaylistTable::HandlePlayerChanged, this, _1, _2));
+
+	// TODO: Should time be right/end algined as opposed to left/start aligned?
 
 	AddAttribute
 	(
@@ -134,50 +156,41 @@ PlaylistTable::PlaylistTable(shared_ptr<Source<shared_ptr<Player>>> playerSource
 	AddAttribute
 	(
 		"Title",
-		[](auto &&trackItr)
+		[](auto&& trackItr)
 		{
 			return make_shared<PropertySource<utf8>>([trackItr](){ return trackItr->GetTitle(); }, nullptr, nullptr);
 		},
-		[](auto &&source)
-		{
-			return make_unique<Label>(source);
-		}
+		&MakeLabel
 	);
 	AddAttribute
 	(
 		"Length",
-		[](auto &&trackItr)
+		[](auto&& trackItr)
 		{
 			return make_shared<PropertySource<double>>([trackItr](){ return trackItr->GetLength().count(); }, nullptr, nullptr);
 		},
-		[](auto &&source)
+		[](auto&& source)
 		{
-			return make_unique<Label>(AdaptToString(source));
+			return MakeLabel(AdaptToString(move(source)));
 		}
 	);
 	AddAttribute
 	(
 		"Artist",
-		[](auto &&trackItr)
+		[](auto&& trackItr)
 		{
 			return make_shared<PropertySource<utf8>>([trackItr](){ return trackItr->GetArtist(); }, nullptr, nullptr);
 		},
-		[](auto &&source)
-		{
-			return make_unique<Label>(source);
-		}
+		&MakeLabel
 	);
 	AddAttribute
 	(
 		"Album",
-		[](auto &&trackItr)
+		[](auto&& trackItr)
 		{
 			return make_shared<PropertySource<utf8>>([trackItr](){ return trackItr->GetAlbum(); }, nullptr, nullptr);
 		},
-		[](auto &&source)
-		{
-			return make_unique<Label>(source);
-		}
+		&MakeLabel
 	);
 }
 

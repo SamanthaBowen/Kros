@@ -13,6 +13,7 @@ namespace Kros::XrUi::Scenes
 		public:
 			AttributeReference(intptr_t offset, ElementFormat format);
 
+			intptr_t GetOffset() const;
 			const ElementFormat& GetFormat() const;
 
 			ElementReference Get(ElementReference structReference) const;
@@ -51,6 +52,11 @@ namespace Kros::XrUi::Scenes
 		mOffset(offset),
 		mFormat(format)
 	{
+	}
+
+	inline intptr_t AttributeReference::GetOffset() const
+	{
+		return mOffset;
 	}
 
 	inline const ElementFormat& AttributeReference::GetFormat() const

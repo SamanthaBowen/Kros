@@ -150,18 +150,40 @@ OgreClassic::VertexBufferImpl::VertexBufferImpl(StructBuffer vertexBuffer)
 		OgreClassic::Bounds bounds = OgreClassic::Bounds::Zero;
 
 		AttributeReference positionAttribute = vertexBuffer.GetElementFormat().TryGetAttributeReference(Attribute::Position).value();
+		const auto positionAttributeOffset = positionAttribute.GetOffset();
 
-		for (size_t i = 0; i < vertexBuffer.GetElementCount(); ++i)
+		if (positionAttribute.GetFormat() == ElementTraits<vec<float, 3>>::GetFormat())
 		{
-			vec<double, 3> position;
-			
-			if (positionAttribute.GetFormat() == ElementTraits<vec<float, 3>>::GetFormat())
-				position = positionAttribute.Get<vec<float, 3>>(vertexBuffer.GetElementPointer(i));
-			else
-				position = positionAttribute.Get<vec<double, 3>>(vertexBuffer.GetElementPointer(i));
+			for (size_t i = 0; i < vertexBuffer.GetElementCount(); ++i)
+			{
+				vec<double, 3> position =
+					*(const vec<float, 3> *)(vertexBuffer.GetElementPointer(i) + positionAttributeOffset);
+				
+				bounds.Box.merge(ToOgre(position));
+				bounds.Radius = max(bounds.Radius, mag(position));
+			}
+		}
+		else if (positionAttribute.GetFormat() == ElementTraits<vec<double, 3>>::GetFormat())
+		{
+			for (size_t i = 0; i < vertexBuffer.GetElementCount(); ++i)
+			{
+				vec<double, 3> position =
+					*(const vec<double, 3> *)(vertexBuffer.GetElementPointer(i) + positionAttributeOffset);
+				
+				bounds.Box.merge(ToOgre(position));
+				bounds.Radius = max(bounds.Radius, mag(position));
+			}
+		}
+		else
+		{
+			for (size_t i = 0; i < vertexBuffer.GetElementCount(); ++i)
+			{
+				vec<double, 3> position =
+					positionAttribute.Get<vec<double, 3>>(vertexBuffer.GetElementPointer(i));
 
-			bounds.Box.merge(ToOgre(position));
-			bounds.Radius = max(bounds.Radius, mag(position));
+				bounds.Box.merge(ToOgre(position));
+				bounds.Radius = max(bounds.Radius, mag(position));
+			}
 		}
 
 		Bounds = bounds;

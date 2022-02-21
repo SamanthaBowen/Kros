@@ -41,12 +41,10 @@ void Image2d::Blit
 
 		for (size_t subY = 0; subY < Y(subViewResolution); ++subY)
 		{
-			// TODO: std::copy scanlines instead.
-			for (size_t subX = 0; subX < X(subViewResolution); ++subX)
-			{
-				at(X(startCorner) + subX, Y(startCorner) + subY) =
-					subimage.at(subimageSlice.Left + subX, subimageSlice.Bottom + subY);
-			}
+			const auto subBegin = (const byte *)(subimage.at(subimageSlice.Left, subimageSlice.Bottom + subY).data());
+			const auto subEnd = (const byte *)(subimage.at(subimageSlice.Left + X(subViewResolution), subimageSlice.Bottom + subY).data());
+
+			copy(subBegin, subEnd, (byte *)(at(X(startCorner), Y(startCorner) + subY).data()));
 		}
 	}
 	else

@@ -94,8 +94,8 @@ int main(int argc, char** argv)
 		("rl-mono", bp::value<string>(), "Device path to Mono RL (real life) camera.")
 		("skeleton,s", bp::value<string>()->default_value("none"), "Which skeleton controller type to use (\"none\", \"leap-v2\", or \"remote\").")
 		("rs-host,rsh", bp::value<string>(), "If using Remote Skeleton Controller, the server's IP address.")
-		("rs-passphrase,rsp", bp::value<string>(), "If using Remote Skeleton Controller, the passphrase.")
-		("rs-tls,rst", bp::value<bool>()->default_value(true), "If using Remote Skeleton Controller, whether to use TLS.");
+		("rs-passphrase,rsp", bp::value<string>(), "If using Remote Skeleton Controller with a passphrase, the passphrase.")
+		("rs-tls,rst", bp::value<bool>()->default_value(false), "If using Remote Skeleton Controller, whether to use TLS.");
 
 	bp::variables_map argVars;
 	bp::store(bp::parse_command_line(argc, argv, argVarsDesc), argVars);
@@ -229,10 +229,7 @@ int main(int argc, char** argv)
 				if (remoteSkeletonPassphrase)
 					remoteSkeletonPassphraseV = *remoteSkeletonPassphrase;
 				else
-				{
-					cout << "Remote Skeleton Passphrase: " << flush;
-					cin >> remoteSkeletonPassphraseV;
-				}
+					remoteSkeletonPassphraseV = "";
 
 				remoteSkeletonAuthority.emplace
 				(

@@ -92,21 +92,24 @@ void HandleStream(Stream &stream, const string &passwordHashed)
 
 int main()
 {
-	cout << "Tangler Server C++" << endl;
+	cout << "Remote Skeleton Server" << endl;
 	cout << "sizeof(Frame) == " << sizeof(Frame) << endl;
 
+	/*
 	string serverAddress;
 
 	cout << "Server Address: " << flush;
 	cin >> serverAddress;
 
 	cout << "Passphrase: " << flush;
+	*/
 
 	string passphraseHashed;
 
 	{
 		string passphrase;
-		cin >> passphrase;
+		//cin >> passphrase;
+		passphrase = "";
 
 		passphraseHashed = Hash(passphrase);
 
@@ -117,7 +120,10 @@ int main()
 	cout << "Listening..." << endl;
 
 	io_context ioctx;
-	ip::tcp::endpoint serverEndpoint(ip::make_address(serverAddress), 60740);
+	//ip::tcp::endpoint serverEndpoint(ip::make_address(serverAddress), 60740);
+	ip::tcp::endpoint serverEndpoint(ip::address_v4::any(), 60740);
+	
+	/*
 	ssl::context sslctx(ssl::context::method::tls);
 
 	sslctx.set_options
@@ -137,14 +143,18 @@ int main()
 
 	sslctx.use_certificate_chain_file("tls/Public.crt");
 	sslctx.use_private_key_file("tls/Private.key", ssl::context::pem);
+	*/
 
 	ip::tcp::acceptor acceptor(ioctx, serverEndpoint);
-	ssl::stream<ip::tcp::socket> stream(ip::tcp::socket(ioctx), sslctx);
-	stream.set_verify_mode(ssl::verify_none);
+	//ssl::stream<ip::tcp::socket> stream(ip::tcp::socket(ioctx), sslctx);
+	ip::tcp::socket stream(ioctx);
+	//stream.set_verify_mode(ssl::verify_none);
 
-	acceptor.accept(stream.next_layer());
-	stream.next_layer().set_option(ip::tcp::no_delay(true));
-	stream.handshake(ssl::stream_base::handshake_type::server);
+	//acceptor.accept(stream.next_layer());
+	acceptor.accept(stream);
+	//stream.next_layer().set_option(ip::tcp::no_delay(true));
+	stream.set_option(ip::tcp::no_delay(true));
+	//stream.handshake(ssl::stream_base::handshake_type::server);
 
 	HandleStream(stream, passphraseHashed);
 

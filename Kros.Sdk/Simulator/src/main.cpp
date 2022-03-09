@@ -94,7 +94,8 @@ int main(int argc, char** argv)
 		("rl-mono", bp::value<string>(), "Device path to Mono RL (real life) camera.")
 		("skeleton,s", bp::value<string>()->default_value("none"), "Which skeleton controller type to use (\"none\", \"leap-v2\", or \"remote\").")
 		("rs-host,rsh", bp::value<string>(), "If using Remote Skeleton Controller, the server's IP address.")
-		("rs-passphrase,rsp", bp::value<string>(), "If using Remote Skeleton Controller, the passphrase.");
+		("rs-passphrase,rsp", bp::value<string>(), "If using Remote Skeleton Controller, the passphrase.")
+		("rs-tls,rst", bp::value<bool>()->default_value(true), "If using Remote Skeleton Controller, whether to use TLS.");
 
 	bp::variables_map argVars;
 	bp::store(bp::parse_command_line(argc, argv, argVarsDesc), argVars);
@@ -135,6 +136,7 @@ int main(int argc, char** argv)
 	utf8 skeletonType = argVars["skeleton"].as<string>();
 	optional<utf8> remoteSkeletonHost = try_get_as<string>(argVars, "rs-host");
 	optional<utf8> remoteSkeletonPassphrase = try_get_as<string>(argVars, "rs-passphrase");
+	const auto remoteSkeletonUseTls = argVars["rs-tls"].as<bool>();
 
 	optional<RlCameraSet> rlCameraSet;
 
@@ -163,7 +165,8 @@ int main(int argc, char** argv)
 			rlCameraSet { move(rlCameraSet) },
 			skeletonType,
 			remoteSkeletonHost,
-			remoteSkeletonPassphrase
+			remoteSkeletonPassphrase,
+			remoteSkeletonUseTls
 		]
 		() mutable -> void
 		{
@@ -238,9 +241,10 @@ int main(int argc, char** argv)
 				);
 
 				skeletonControllerFactory =
-					[remoteSkeletonAuthority { move(*remoteSkeletonAuthority) }](SimulatorViewer *viewer)
+					[remoteSkeletonAuthority { move(*remoteSkeletonAuthority) }, remoteSkeletonUseTls]
+					(SimulatorViewer *viewer)
 					{
-						return make_unique<RemoteSkeletonController>(remoteSkeletonAuthority);
+						return make_unique<RemoteSkeletonController>(remoteSkeletonAuthority, remoteSkeletonUseTls);
 					};
 			}
 

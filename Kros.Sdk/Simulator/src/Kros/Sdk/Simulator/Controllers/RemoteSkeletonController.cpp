@@ -13,14 +13,14 @@
 namespace
 {
 	template <typename BaseStream, typename Buffer>
-	auto read(boost::asio::ssl::stream<BaseStream> &stream, Buffer &&buffer)
+	auto read(boost::asio::ssl::stream<BaseStream>& stream, Buffer&& buffer)
 	{
 		//std::cout << "CUSTOM READ" << std::endl;
 		return boost::asio::async_read(stream, std::forward<Buffer>(buffer), boost::asio::use_future).get();
 	}
 	
 	template <typename BaseStream, typename Buffer>
-	auto write(boost::asio::ssl::stream<BaseStream> &stream, Buffer &&buffer)
+	auto write(boost::asio::ssl::stream<BaseStream>& stream, Buffer&& buffer)
 	{
 		//std::cout << "CUSTOM WRITE" << std::endl;
 		return boost::asio::async_write(stream, std::forward<Buffer>(buffer), boost::asio::use_future).get();
@@ -47,66 +47,137 @@ using namespace Kros::Sdk::Simulator::Controllers::detail;
 
 namespace Remote = Kros::InternalTools::RemoteSkeleton;
 
+namespace
+{
+	ip::tcp::socket& GetTcpSocket(ip::tcp::socket& tcpSocket)
+	{
+		return tcpSocket;
+	}
+
+	ip::tcp::socket& GetTcpSocket(ssl::stream<ip::tcp::socket>& sslStream)
+	{
+		return sslStream.next_layer();
+	}
+
+	void SecureHandshake(ip::tcp::socket& tcpSocket)
+	{
+	}
+
+	void SecureHandshake(ssl::stream<ip::tcp::socket>& sslStream)
+	{
+		sslStream.handshake(ssl::stream_base::handshake_type::client);
+	}
+}
+
 // Idea for running a thread for the IO Context, stopping it by stopping the IO Context and joining, and using the make_work_guard came from a Boost example.
 
-struct RemoteSkeletonController::Impl
+class RemoteSkeletonController::Impl
 {
-	io_context IoContext;
-	decltype(make_work_guard(declval<io_context&>())) IoContextWorkGuard;
-	thread IoContextThread;
-	atomic_bool IoContextThreadStopping;
-	ssl::context SslContext;
-	ssl::stream<ip::tcp::socket> Stream;
-	Remote::Frame ReadFrame;
-	future<size_t> ReadResult;
+	private:
+		io_context mIoContext;
+		decltype(make_work_guard(declval<io_context&>())) mIoContextWorkGuard;
+		atomic_bool mIoContextThreadStopping;
+		thread mIoContextThread;
+		std::optional<ssl::context> mSslContext;
+		std::variant<ip::tcp::socket, ssl::stream<ip::tcp::socket>> mStream;
+	public:
+		Remote::Frame ReadFrame;
+		future<size_t> ReadResult;
 
-	Impl(ip::tcp::endpoint serverEndpoint, utf8_view passphrase);
-	~Impl();
+		Impl(ip::tcp::endpoint serverEndpoint, utf8_view passphrase, bool useTls);
+		~Impl();
+
+		string ReadString();
+		void BeginReadFrame();
+
+		void Write(bool value);
+		void Write(string_view value);
 };
 
-RemoteSkeletonController::Impl::Impl(ip::tcp::endpoint serverEndpoint, utf8_view passphrase) :
-	IoContext(),
-	IoContextWorkGuard(make_work_guard(IoContext)),
-	IoContextThreadStopping(false),
-	SslContext(ssl::context::method::tls),
-	Stream(ip::tcp::socket(IoContext), SslContext)
+RemoteSkeletonController::Impl::Impl(ip::tcp::endpoint serverEndpoint, utf8_view passphrase, bool useTls) :
+	mIoContext(),
+	mIoContextWorkGuard(make_work_guard(mIoContext)),
+	mIoContextThreadStopping(false),
+	mStream(in_place_type<ip::tcp::socket>, mIoContext)
 {
-	IoContextThread =
+	if (useTls)
+	{
+		mSslContext.emplace(ssl::context::method::tls);
+
+		auto tcpSocket = move(get<ip::tcp::socket>(mStream));
+		mStream.emplace<ssl::stream<ip::tcp::socket>>(move(tcpSocket), *mSslContext);
+	}
+
+	mIoContextThread =
 		thread
 		(
 			[this]()
 			{
-				while (!IoContextThreadStopping)
+				while (!mIoContextThreadStopping)
 				{
 					boost::system::error_code ec;
-					IoContext.run(ec);
-					cout << "Stopping: " << ec << endl;
+					mIoContext.run(ec);
 				}
 			});
 	
-	SslContext.load_verify_file("tls/Public.crt");
+	if (mSslContext)
+		mSslContext->load_verify_file("tls/Public.crt");
 
-	Stream.next_layer().connect(serverEndpoint);
-	Stream.next_layer().set_option(ip::tcp::no_delay(true));
-	Stream.handshake(ssl::stream_base::handshake_type::client);
+	ip::tcp::socket& tcpSocket = visit([](auto& stream) -> ip::tcp::socket& { return GetTcpSocket(stream); }, mStream);
 
-	Write(Stream, passphrase);
+	tcpSocket.connect(serverEndpoint);
+	tcpSocket.set_option(ip::tcp::no_delay(true));
+	visit([](auto& stream) { SecureHandshake(stream); }, mStream);
 
-	if (ReadString(Stream) != "OK")
+	Write(passphrase);
+
+	if (ReadString() != "OK")
 		throw runtime_error("Incorrect Remote Passphrase");
 }
 
 RemoteSkeletonController::Impl::~Impl()
 {
-	Write(Stream, false);
+	Write(false);
 	
-	IoContextThreadStopping = true;
-	IoContext.stop();
-	IoContextThread.join();
+	mIoContextThreadStopping = true;
+	mIoContext.stop();
+	mIoContextThread.join();
 }
 
-RemoteSkeletonController::RemoteSkeletonController(const RemoteSkeletonAuthority &authority) :
-	mImpl(make_unique<Impl>(ip::tcp::endpoint(ip::make_address(authority.Host), 60740), authority.Passphrase))
+string RemoteSkeletonController::Impl::ReadString()
+{
+	return visit([](auto& stream) { return detail::ReadString(stream); }, mStream);
+}
+
+void RemoteSkeletonController::Impl::BeginReadFrame()
+{
+	visit
+	(
+		[this](auto& stream)
+		{
+			ReadResult =
+			async_read
+			(
+				stream, mutable_buffer(&ReadFrame, sizeof(ReadFrame)),
+				use_future
+			);
+		},
+		mStream
+	);
+}
+
+void RemoteSkeletonController::Impl::Write(bool value)
+{
+	visit([value](auto& stream) { detail::Write(stream, value); }, mStream);
+}
+
+void RemoteSkeletonController::Impl::Write(string_view value)
+{
+	visit([value](auto& stream) { detail::Write(stream, value); }, mStream);
+}
+
+RemoteSkeletonController::RemoteSkeletonController(const RemoteSkeletonAuthority& authority, bool useTls) :
+	mImpl(make_unique<Impl>(ip::tcp::endpoint(ip::make_address(authority.Host), 60740), authority.Passphrase, useTls))
 {
 }
 
@@ -237,14 +308,8 @@ void RemoteSkeletonController::Update()
 {
 	if (!mImpl->ReadResult.valid())
 	{
-		Write(mImpl->Stream, true);
-		
-		mImpl->ReadResult =
-			async_read
-			(
-				mImpl->Stream, mutable_buffer(&mImpl->ReadFrame, sizeof(mImpl->ReadFrame)),
-				use_future
-			);
+		mImpl->Write(true);
+		mImpl->BeginReadFrame();
 	}
 	
 	if (mImpl->ReadResult.wait_for(duration<double>(1.0/60)) == future_status::ready)

@@ -22,6 +22,7 @@
 
 #include "detail/OgreClassic/TopologyImpl.hpp"
 #include "detail/OgreClassic/VertexBufferImpl.hpp"
+#include "detail/OgreClassic/MaterialImpl.hpp"
 #include "detail/OgreClassic/MeshImpl.hpp"
 #include "detail/OgreClassic/ShaderImpl.hpp"
 #include "detail/OgreClassic/GraphicsProgramImpl.hpp"
@@ -94,7 +95,46 @@ struct OgreClassicRenderer::Impl
 	uint64_t MeshCount = 0;
 	uint64_t RenderTargetCount = 0;
 	uint64_t ShaderCount = 0;
+
+	unordered_map<poly_any<Material>, shared_ptr<Ogre::Material>> MaterialsOgre;
+	unordered_map<poly_any<Material>, weak_ptr<OgreClassic::MaterialImpl>> MaterialsImpls;
+
+	shared_ptr<OgreClassic::MaterialImpl> GetMaterial(poly_any<Material> key);
+	void RemoveMaterial(poly_any<Material> key);
 };
+
+shared_ptr<OgreClassic::MaterialImpl> OgreClassicRenderer::Impl::GetMaterial(poly_any<Material> key)
+{
+	const auto iter = MaterialsImpls.find(key);
+
+	if (iter != MaterialsImpls.end())
+		return iter->second.lock();
+	else
+	{
+		auto materialOgre = key->GetForwardShadingMaterial().GetOgreMaterial();
+
+		auto materialImpl =
+			shared_ptr<OgreClassic::MaterialImpl>
+			(
+				new OgreClassic::MaterialImpl(materialOgre),
+				[this, key](OgreClassic::MaterialImpl* ptr)
+				{
+					RemoveMaterial(key);
+					delete ptr;
+				}
+			);
+
+		MaterialsImpls.emplace(move(key), materialImpl);
+
+		return materialImpl;
+	}
+}
+
+void OgreClassicRenderer::Impl::RemoveMaterial(poly_any<Material> key)
+{
+	MaterialsImpls.erase(key);
+	MaterialsOgre.erase(key);
+}
 
 OgreClassicRenderer::OgreClassicRenderer() :
 	mImpl(make_unique<Impl>())
@@ -180,6 +220,11 @@ DynamicImageHandle OgreClassicRenderer::MakeDynamicImage(ImageFormat format, boo
 		);
 
 	return DynamicImageHandle(Manage(move(ogrePtr)));
+}
+
+shared_ptr<MaterialImpl> OgreClassicRenderer::MakeMaterialImpl(const Material& material)
+{
+	return mImpl->GetMaterial(material);
 }
 
 shared_ptr<MeshImpl> OgreClassicRenderer::MakeMeshImpl(Mesh mesh)
@@ -295,6 +340,11 @@ unique_ptr<NodeImpl> OgreClassicRenderer::MakeTreeNodeImpl(TreeNode* treeNode)
 unique_ptr<NodeImpl> OgreClassicRenderer::MakeSceneImpl(Scene* scene)
 {
 	return make_unique<OgreClassic::SceneImpl>(this, scene);
+}
+
+shared_ptr<OgreClassic::MaterialImpl> OgreClassicRenderer::GetImpl(MaterialHandle handle)
+{
+	return checked_dynamic_pointer_cast<OgreClassic::MaterialImpl>(Renderer::GetImpl(move(handle)));
 }
 
 shared_ptr<OgreClassic::TopologyImpl> OgreClassicRenderer::GetImpl(TopologyHandle handle)

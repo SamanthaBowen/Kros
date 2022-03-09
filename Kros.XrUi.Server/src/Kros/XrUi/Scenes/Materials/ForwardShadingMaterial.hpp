@@ -8,9 +8,13 @@
 
 namespace Kros::XrUi::Scenes
 {
+	class OgreClassicRenderer;
+
 	class ForwardShadingMaterial :
 		public Material
 	{
+		friend OgreClassicRenderer;
+
 		public:
 			struct PassEntry
 			{
@@ -42,9 +46,8 @@ namespace Kros::XrUi::Scenes
 			std::unordered_map<Subparameter, ShaderArg> mArguments;
 
 		// HACK: 
-		public:
-			virtual std::shared_ptr<Ogre::Material> GetOgreMaterial() const override;
 		private:
+			std::shared_ptr<Ogre::Material> GetOgreMaterial() const;
 			std::shared_ptr<Ogre::Material> GenerateOgreMaterial() const;
 	};
 

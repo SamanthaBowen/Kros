@@ -316,7 +316,7 @@ namespace
 
 		mesh.Submeshes.emplace_back
 		(
-			Kros::Utils::poly_any<Scenes::Material>(),
+			nullptr,
 			Scenes::Renderer::GetInstance()->MakeTopology(Scenes::Prefabs::Cube::Topology),
 			Scenes::Renderer::GetInstance()->MakeVertexBuffer(Scenes::Prefabs::Cube::VertexesWithNormal),
 			Scenes::Renderer::GetInstance()->MakeVertexBuffer(cubeTexturePoints)
@@ -331,7 +331,7 @@ namespace
 
 		mesh.Submeshes.emplace_back
 		(
-			Kros::Utils::poly_any<Scenes::Material>(),
+			nullptr,
 			Scenes::Renderer::GetInstance()->MakeTopology(Scenes::Prefabs::IsoscelesTriangularPrism::Topology),
 			Scenes::Renderer::GetInstance()->MakeVertexBuffer(Scenes::Prefabs::IsoscelesTriangularPrism::VertexesWithNormal),
 			Scenes::Renderer::GetInstance()->MakeVertexBuffer(isoscelesTriangularPrismTexturePoints)
@@ -348,7 +348,7 @@ namespace
 		{
 			mesh.Submeshes.emplace_back
 			(
-				Kros::Utils::poly_any<Scenes::Material>(),
+				nullptr,
 				Scenes::Renderer::GetInstance()->MakeTopology(Scenes::Prefabs::InsideOutCube::Topology),
 				Scenes::Renderer::GetInstance()->MakeVertexBuffer(Scenes::Prefabs::InsideOutCube::VertexesWithNormal),
 				Scenes::Renderer::GetInstance()->MakeVertexBuffer(cubeTexturePoints)
@@ -358,7 +358,7 @@ namespace
 		{
 			mesh.Submeshes.emplace_back
 			(
-				Kros::Utils::poly_any<Scenes::Material>(),
+				nullptr,
 				Scenes::Renderer::GetInstance()->MakeTopology(Scenes::Prefabs::FrontlessInsideOutCube::Topology),
 				Scenes::Renderer::GetInstance()->MakeVertexBuffer(Scenes::Prefabs::FrontlessInsideOutCube::VertexesWithNormal),
 				Scenes::Renderer::GetInstance()->MakeVertexBuffer(frontlessCubeTexturePoints)
@@ -374,7 +374,7 @@ namespace
 
 		mesh.Submeshes.emplace_back
 		(
-			Kros::Utils::poly_any<Scenes::Material>(),
+			nullptr,
 			Scenes::Renderer::GetInstance()->MakeTopology(Scenes::Prefabs::WireCube::Topology),
 			Scenes::Renderer::GetInstance()->MakeVertexBuffer(Scenes::Prefabs::WireCube::VertexesWithNormal),
 			Scenes::Renderer::GetInstance()->MakeVertexBuffer(cubeTexturePoints)
@@ -389,7 +389,7 @@ namespace
 
 		mesh.Submeshes.emplace_back
 		(
-			Kros::Utils::poly_any<Scenes::Material>(),
+			nullptr,
 			Scenes::Renderer::GetInstance()->MakeTopology(Scenes::Prefabs::Plane::Topology),
 			Scenes::Renderer::GetInstance()->MakeVertexBuffer(Scenes::Prefabs::Plane::VertexesWithNormal),
 			Scenes::Renderer::GetInstance()->MakeVertexBuffer(planeTexturePoints)
@@ -404,7 +404,7 @@ namespace
 
 		mesh.Submeshes.emplace_back
 		(
-			Kros::Utils::poly_any<Scenes::Material>(),
+			nullptr,
 			Scenes::Renderer::GetInstance()->MakeTopology(Scenes::Prefabs::OneSidedPlane::Topology),
 			Scenes::Renderer::GetInstance()->MakeVertexBuffer(Scenes::Prefabs::OneSidedPlane::VertexesWithNormal),
 			Scenes::Renderer::GetInstance()->MakeVertexBuffer(oneSidedPlaneTexturePoints)

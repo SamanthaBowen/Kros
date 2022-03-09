@@ -3,6 +3,7 @@
 #include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/Reference/MeasurementUnits.hpp"
 #include "Kros/XrUi/Scenes/Materials/FallbackMaterial.hpp"
+#include "Kros/XrUi/Scenes/Renderers/Renderer.hpp"
 
 using namespace std;
 
@@ -24,9 +25,9 @@ WireCube::WireCube() :
 
 WireCube::WireCube(const Size &size) :
 	MovableEntity("Wire Cube"),
-	mSize(size),
-	mMaterial(FallbackMaterial())
+	mSize(size)
 {
+	SetMaterial(FallbackMaterial());
 }
 
 void WireCube::SetSize(const Size &size)
@@ -37,9 +38,9 @@ void WireCube::SetSize(const Size &size)
 		mMeshInstance->SetScale(mSize);
 }
 
-void WireCube::SetMaterial(const Scenes::Material &material)
+void WireCube::SetMaterial(const Scenes::Material& material)
 {
-	mMaterial = material;
+	mMaterial = Renderer::GetInstance()->MakeMaterial(material);
 
 	if (mMeshInstance)
 		mMeshInstance->SetMaterial(mMaterial);

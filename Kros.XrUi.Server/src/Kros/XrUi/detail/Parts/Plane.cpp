@@ -5,6 +5,7 @@
 #include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/Reference/MeasurementUnits.hpp"
 #include "Kros/XrUi/Scenes/Materials/FallbackMaterial.hpp"
+#include "Kros/XrUi/Scenes/Renderers/Renderer.hpp"
 
 using namespace std;
 
@@ -27,9 +28,9 @@ Plane::Plane(bool isDoubleSided) :
 Plane::Plane(boost::qvm::vec<Length, 2> size, bool isDoubleSided) :
 	MovableEntity("Plane"),
 	mIsDoubleSided(isDoubleSided),
-	mSize(size),
-	mMaterial(FallbackMaterial())
+	mSize(size)
 {
+	SetMaterial(FallbackMaterial());
 }
 
 void Plane::SetSize(const vec<Length, 2> &size)
@@ -55,9 +56,9 @@ void Plane::SetIsDoubleSided(bool isDoubleSided)
 	}
 }
 
-void Plane::SetMaterial(const Scenes::Material &material)
+void Plane::SetMaterial(const Scenes::Material& material)
 {
-	mMaterial = material;
+	mMaterial = Renderer::GetInstance()->MakeMaterial(material);
 
 	if (mMeshInstance)
 		mMeshInstance->SetMaterial(mMaterial);

@@ -7,6 +7,7 @@
 #include <Kros/Utils/Geometry/grid3d.hpp>
 
 #include <Kros/XrUi/Scenes/Materials/Material.hpp>
+#include <Kros/XrUi/Scenes/Materials/MaterialHandle.hpp>
 #include <Kros/XrUi/Sources/Source.hpp>
 #include <Kros/XrUi/Widgets/Widget.hpp>
 
@@ -17,13 +18,13 @@ namespace Kros::Sdk::Simulator::Mockups::VoxelCanvas
 		public XrUi::Widgets::Widget
 	{
 		public:
-			Canvas(std::shared_ptr<XrUi::Sources::Source<size_t>> materialIndexSource, const std::vector<Utils::poly_any<XrUi::Scenes::Material>> &materials);
+			Canvas(std::shared_ptr<XrUi::Sources::Source<size_t>> materialIndexSource, const std::vector<Utils::poly_any<XrUi::Scenes::Material>>& materials);
 
 			Canvas
 			(
 				std::shared_ptr<XrUi::Sources::Source<size_t>> materialIndexSource,
 				boost::qvm::vec<size_t, 3> gridSize,
-				const std::vector<Utils::poly_any<XrUi::Scenes::Material>> &materials
+				const std::vector<Utils::poly_any<XrUi::Scenes::Material>>& materials
 			);
 
 			virtual ~Canvas();
@@ -40,7 +41,7 @@ namespace Kros::Sdk::Simulator::Mockups::VoxelCanvas
 			std::shared_ptr<XrUi::Sources::Source<size_t>> mMaterialIndexSource;
 
 			std::shared_ptr<Utils::Geometry::grid3d<size_t>> mGrid;
-			std::vector<Utils::poly_any<XrUi::Scenes::Material>> mPalleteMaterials;
+			std::vector<XrUi::Scenes::MaterialHandle> mPalleteMaterials;
 			XrUi::Scenes::DynamicMeshHandle mMesh;
 			std::unique_ptr<XrUi::Scenes::MeshInstance> mMeshInstance;
 

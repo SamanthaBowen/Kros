@@ -90,12 +90,23 @@ Glyph Font::GetGlyph(uint32_t index) const
 	return Glyph(*this, index);
 }
 
-FontRasterization Font::GetRasterization(vec<Density, 2> pixelDensity) const
+FontRasterization Font::GetRasterization(vec<Density, 2> pixelDensity) const&
 {
 	return FontRasterization(*this, pixelDensity);
 }
 
-FontRasterization Font::GetRasterization(Density pixelDensity) const
+FontRasterization Font::GetRasterization(vec<Density, 2> pixelDensity) &&
+{
+	return FontRasterization(move(*this), pixelDensity);
+}
+
+
+FontRasterization Font::GetRasterization(Density pixelDensity) const&
 {
 	return GetRasterization({ pixelDensity, pixelDensity });
+}
+
+FontRasterization Font::GetRasterization(Density pixelDensity) &&
+{
+	return move(*this).GetRasterization({ pixelDensity, pixelDensity });
 }

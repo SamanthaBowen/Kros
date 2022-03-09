@@ -37,7 +37,7 @@ Canvas::GrabInfo::GrabInfo(boost::signals2::connection movedConnection) :
 {
 }
 
-Canvas::Canvas(shared_ptr<Source<size_t>> materialIndexSource, const vector<poly_any<Material>> &materials) :
+Canvas::Canvas(shared_ptr<Source<size_t>> materialIndexSource, const vector<poly_any<Material>>& materials) :
 	Canvas(move(materialIndexSource), { 16, 16, 16 }, materials)
 {
 	auto &grid = *mGrid;
@@ -60,7 +60,7 @@ Canvas::Canvas(shared_ptr<Source<size_t>> materialIndexSource, const vector<poly
 	*/
 }
 
-Canvas::Canvas(shared_ptr<Source<size_t>> materialIndexSource, vec<size_t, 3> gridSize, const vector<poly_any<Material>> &materials) :
+Canvas::Canvas(shared_ptr<Source<size_t>> materialIndexSource, vec<size_t, 3> gridSize, const vector<poly_any<Material>>& materials) :
 	mMaterialIndexSource(move(materialIndexSource)),
 	mGrid(make_shared<grid3d<size_t>>(gridSize, 0)),
 	mMesh(Renderer::GetInstance()->MakeDynamicMesh())
@@ -78,7 +78,7 @@ Canvas::~Canvas()
 size_t Canvas::AddMaterial(poly_any<Material> material)
 {
 	const auto index = mPalleteMaterials.size();
-	mPalleteMaterials.push_back(move(material));
+	mPalleteMaterials.push_back(Renderer::GetInstance()->MakeMaterial(move(material)));
 	UpdateMesh();
 
 	return index + 1;

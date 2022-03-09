@@ -7,6 +7,8 @@
 #include "../RenderTargetHandle.hpp"
 #include "../SamplerHandle.hpp"
 #include "../Images/ImageHandle.hpp"
+#include "../Materials/Material.hpp"
+#include "../Materials/MaterialHandle.hpp"
 
 #include "../Meshes/MeshHandle.hpp"
 #include "../Meshes/VertexBufferHandle.hpp"
@@ -53,6 +55,8 @@ namespace Kros::XrUi::Scenes
 				bool writeOnly = false, bool isAttachable = false
 			);
 
+			MaterialHandle MakeMaterial(const Material& material);
+
 			virtual TopologyHandle MakeTopology(Topology topology) = 0;
 			VertexBufferHandle MakeVertexBuffer(StructBuffer vertexBuffer);
 			MeshHandle MakeMesh(Mesh mesh);
@@ -73,6 +77,7 @@ namespace Kros::XrUi::Scenes
 			template <typename T = void>
 			std::shared_ptr<T> GetImageImpl(ImageHandle handle);
 
+			std::shared_ptr<MaterialImpl> GetImpl(MaterialHandle handle);
 			std::shared_ptr<void> GetImpl(TopologyHandle handle);
 			std::shared_ptr<VertexBufferImpl> GetImpl(VertexBufferHandle handle);
 			std::shared_ptr<ShaderImpl> GetImpl(ShaderHandle handle);
@@ -83,6 +88,7 @@ namespace Kros::XrUi::Scenes
 			TopologyHandle MakeTopologyImpl(std::shared_ptr<void> impl);
 			
 			virtual std::shared_ptr<VertexBufferImpl> MakeVertexBufferImpl(StructBuffer vertexBuffer) = 0;
+			virtual std::shared_ptr<MaterialImpl> MakeMaterialImpl(const Material& material) = 0;
 			virtual std::shared_ptr<MeshImpl> MakeMeshImpl(Mesh mesh) = 0;
 			virtual std::shared_ptr<MeshImpl> MakeDynamicMeshImpl() = 0;
 			virtual std::shared_ptr<ShaderImpl> MakeShaderImpl(GlslShader shader) = 0;

@@ -3,7 +3,7 @@
 
 #include <Kros/Utils/Poly/poly_any.hpp>
 
-#include "Kros/XrUi/Scenes/Materials/Material.hpp"
+#include "Kros/XrUi/Scenes/Materials/MaterialHandle.hpp"
 
 #include "VertexBufferHandle.hpp"
 #include "Topologies/TopologyHandle.hpp"
@@ -13,24 +13,24 @@ namespace Kros::XrUi::Scenes
 	class Submesh
 	{
 		public:
-			Submesh(Utils::poly_any<Material> material, TopologyHandle topology);
-			Submesh(Utils::poly_any<Material> material, TopologyHandle topology, VertexBufferHandle vertexBuffer);
-			Submesh(Utils::poly_any<Material> material, TopologyHandle topology, std::vector<VertexBufferHandle> vertexBuffers);
+			Submesh(MaterialHandle material, TopologyHandle topology);
+			Submesh(MaterialHandle material, TopologyHandle topology, VertexBufferHandle vertexBuffer);
+			Submesh(MaterialHandle material, TopologyHandle topology, std::vector<VertexBufferHandle> vertexBuffers);
 
 			template <typename... VBH>
-			Submesh(Utils::poly_any<Material> material, TopologyHandle topology, VBH &&... vertexBuffers);
+			Submesh(MaterialHandle material, TopologyHandle topology, VBH &&... vertexBuffers);
 
-			Utils::poly_any<Material> GetMaterial() const;
+			MaterialHandle GetMaterial() const;
 			TopologyHandle GetTopology() const;
 			const std::vector<VertexBufferHandle>& GetVertexBuffers() const;
 		private:
-			Utils::poly_any<Material> mMaterial;
+			MaterialHandle mMaterial;
 			TopologyHandle mTopology;
 			std::vector<VertexBufferHandle> mVertexBuffers;
 	};
 
 	template <typename... VBH>
-	inline Submesh::Submesh(Utils::poly_any<Material> material, TopologyHandle topology, VBH &&... vertexBuffers) :
+	inline Submesh::Submesh(MaterialHandle material, TopologyHandle topology, VBH &&... vertexBuffers) :
 		Submesh(std::move(material), std::move(topology), std::vector<VertexBufferHandle>({ std::forward<VBH>(vertexBuffers)... }))
 	{
 	}

@@ -5,6 +5,7 @@
 
 #include "Kros/XrUi/MovableEntity.hpp"
 #include "Kros/XrUi/Scenes/Materials/Material.hpp"
+#include "Kros/XrUi/Scenes/Materials/MaterialHandle.hpp"
 #include "Kros/XrUi/Scenes/Meshes/MeshInstance.hpp"
 
 namespace Kros::XrUi::detail::Parts
@@ -16,7 +17,7 @@ namespace Kros::XrUi::detail::Parts
 			explicit Cube();
 			explicit Cube(Geometry::Size size);
 			explicit Cube(Geometry::Size size, const Scenes::Material &material);
-			explicit Cube(const Scenes::Material &material);
+			explicit Cube(const Scenes::Material& material);
 			
 			explicit Cube
 			(
@@ -30,12 +31,12 @@ namespace Kros::XrUi::detail::Parts
 			void SetHeight(Geometry::Length height);
 			void SetDepth(Geometry::Length depth);
 
-			void SetMaterial(const Scenes::Material &material);
+			void SetMaterial(const Scenes::Material& material);
 		protected:
 			virtual void HandleThemeChanged() override;
 		private:
 			Geometry::Size mSize;
-			Utils::poly_any<Scenes::Material> mMaterial;
+			Scenes::MaterialHandle mMaterial;
 			std::unique_ptr<Scenes::MeshInstance> mMeshInstance;
 	};
 

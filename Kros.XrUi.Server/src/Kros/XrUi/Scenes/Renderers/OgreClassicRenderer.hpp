@@ -9,6 +9,7 @@ namespace Kros::XrUi::Scenes
 
 	namespace detail::OgreClassic
 	{
+		class MaterialImpl;
 		class TopologyImpl;
 		class VertexBufferImpl;
 		struct MeshImpl;
@@ -44,6 +45,7 @@ namespace Kros::XrUi::Scenes
 
 			std::unique_ptr<Impl> mImpl;
 
+			std::shared_ptr<detail::OgreClassic::MaterialImpl> GetImpl(MaterialHandle handle);
 			std::shared_ptr<detail::OgreClassic::TopologyImpl> GetImpl(TopologyHandle handle);
 			std::shared_ptr<detail::OgreClassic::VertexBufferImpl> GetImpl(VertexBufferHandle handle);
 			std::shared_ptr<detail::OgreClassic::ShaderImpl> GetImpl(ShaderHandle handle);
@@ -51,6 +53,7 @@ namespace Kros::XrUi::Scenes
 			detail::OgreClassic::NodeImpl* GetImpl(Node* node);
 
 			virtual std::shared_ptr<VertexBufferImpl> MakeVertexBufferImpl(StructBuffer vertexBuffer) override final;
+			virtual std::shared_ptr<MaterialImpl> MakeMaterialImpl(const Material& material) override final;
 			virtual std::shared_ptr<MeshImpl> MakeMeshImpl(Mesh mesh) override final;
 			virtual std::shared_ptr<MeshImpl> MakeDynamicMeshImpl() override final;
 			virtual std::shared_ptr<ShaderImpl> MakeShaderImpl(GlslShader shader) override final;

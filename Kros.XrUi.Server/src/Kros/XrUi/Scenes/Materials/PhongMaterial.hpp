@@ -55,10 +55,6 @@ namespace Kros::XrUi::Scenes
 			Aux::Graphics::Colors::Colora mDiffuseColor;
 			Aux::Graphics::Colors::Colora mSpecularColor;
 			double mSpecularShininess;
-
-		// TODO: Make GetOgreMaterial private?
-		public:
-			virtual std::shared_ptr<Ogre::Material> GetOgreMaterial() const override;
 	};
 
 	inline constexpr PhongMaterial::PhongMaterial

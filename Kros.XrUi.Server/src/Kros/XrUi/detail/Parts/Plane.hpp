@@ -23,13 +23,13 @@ namespace Kros::XrUi::detail::Parts
 			bool GetIsDoubleSided() const;
 			void SetIsDoubleSided(bool isDoubleSided);
 
-			void SetMaterial(const Scenes::Material &material);
+			void SetMaterial(const Scenes::Material& material);
 		protected:
 			virtual void HandleThemeChanged() override;
 		private:
 			bool mIsDoubleSided;
 			boost::qvm::vec<Geometry::Length, 2> mSize;
-			Utils::poly_any<Scenes::Material> mMaterial;
+			Scenes::MaterialHandle mMaterial;
 			std::unique_ptr<Scenes::MeshInstance> mMeshInstance;
 	};
 

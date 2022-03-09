@@ -3,6 +3,7 @@
 #include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/Reference/MeasurementUnits.hpp"
 #include "Kros/XrUi/Scenes/Materials/FallbackMaterial.hpp"
+#include "Kros/XrUi/Scenes/Renderers/Renderer.hpp"
 
 using namespace std;
 
@@ -24,9 +25,9 @@ IsoscelesTriangularPrism::IsoscelesTriangularPrism() :
 
 IsoscelesTriangularPrism::IsoscelesTriangularPrism(vec<Length, 3> size) :
 	MovableEntity("Isosceles Triangular Prism"),
-	mSize(size),
-	mMaterial(FallbackMaterial())
+	mSize(size)
 {
+	SetMaterial(FallbackMaterial());
 }
 
 void IsoscelesTriangularPrism::SetSize(vec<Length, 3> size)
@@ -52,9 +53,9 @@ void IsoscelesTriangularPrism::SetThickness(Length thickness)
 	SetSize({ X(mSize), Y(mSize), thickness });
 }
 
-void IsoscelesTriangularPrism::SetMaterial(const Scenes::Material &material)
+void IsoscelesTriangularPrism::SetMaterial(const Scenes::Material& material)
 {
-	mMaterial = material;
+	mMaterial = Renderer::GetInstance()->MakeMaterial(material);
 
 	if (mMeshInstance)
 		mMeshInstance->SetMaterial(mMaterial);

@@ -6,6 +6,8 @@
 #include <OgreSceneManager.h>
 #include <OgreSceneNode.h>
 
+#include "Kros/XrUi/Scenes/Renderers/Renderer.hpp"
+#include "Kros/XrUi/Scenes/Renderers/detail/OgreClassic/MaterialImpl.hpp"
 #include "Kros/XrUi/Scenes/Renderers/detail/OgreClassic/MeshImpl.hpp"
 
 using namespace std;
@@ -30,7 +32,7 @@ MeshInstance::MeshInstance(MeshHandle mesh) :
 		mSubs.push_back(SubmeshInstance(mOgre->getSubEntity(i)));
 }
 
-MeshInstance::MeshInstance(MeshHandle mesh, poly_any<Material> material) :
+MeshInstance::MeshInstance(MeshHandle mesh, MaterialHandle material) :
 	MeshInstance(move(mesh))
 {
 	SetMaterial(move(material));
@@ -74,9 +76,11 @@ void MeshInstance::UpdateScale()
 	);
 }
 
-void MeshInstance::SetMaterial(poly_any<Material> material)
+void MeshInstance::SetMaterial(MaterialHandle material)
 {
-	mOgre->setMaterial(material->GetOgreMaterial());
+	const auto renderer = Renderer::GetInstance();
+
+	mOgre->setMaterial(checked_dynamic_pointer_cast<OgreClassic::MaterialImpl>(move(material.mImpl))->Material);
 }
 
 void MeshInstance::ResetMaterials()
@@ -105,9 +109,11 @@ SubmeshInstance::SubmeshInstance(Ogre::SubEntity *ogre) :
 {
 }
 
-void SubmeshInstance::SetMaterial(poly_any<Material> material)
+void SubmeshInstance::SetMaterial(MaterialHandle material)
 {
-	mOgre->setMaterial(material->GetOgreMaterial());
+	const auto renderer = Renderer::GetInstance();
+
+	mOgre->setMaterial(checked_dynamic_pointer_cast<OgreClassic::MaterialImpl>(move(material.mImpl))->Material);
 }
 
 void SubmeshInstance::ResetMaterial()

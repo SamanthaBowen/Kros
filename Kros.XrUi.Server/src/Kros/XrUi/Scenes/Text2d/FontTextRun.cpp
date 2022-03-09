@@ -35,14 +35,16 @@ namespace
 		public std::enable_shared_from_this<shared_cache_impl<T, Args...>>
 	{
 		public:
-			std::shared_ptr<const T> make(Args &&... args);
+			template <typename... A>
+			std::shared_ptr<const T> make(A &&... args);
 		private:
 			// TODO: Return to using weak_ptr, but keep some GlyphMaps around longer?
 			std::unordered_map<std::tuple<Args...>, std::shared_ptr<const T>, hasher<std::tuple<Args...>>> mObjects;
 	};
 
 	template <typename T, typename... Args>
-	std::shared_ptr<const T> shared_cache_impl<T, Args...>::make(Args &&... args)
+	template <typename... A>
+	std::shared_ptr<const T> shared_cache_impl<T, Args...>::make(A &&... args)
 	{
 		std::tuple<Args...> key = { args... };
 
@@ -55,7 +57,7 @@ namespace
 			auto valuePtr =
 				std::shared_ptr<const T>
 				(
-					new T(std::forward<Args>(args)...),
+					new T(std::forward<A>(args)...),
 					[thisPtr { std::move(thisPtr) }, key](auto ptr)
 					{
 						const auto t = thisPtr;
@@ -75,7 +77,9 @@ namespace
 	{
 		public:
 			shared_cache();
-			std::shared_ptr<const T> make(Args &&... args);
+
+			template <typename... A>
+			std::shared_ptr<const T> make(A &&... args);
 		private:
 			std::shared_ptr<shared_cache_impl<T, Args...>> mImpl;
 	};
@@ -87,9 +91,10 @@ namespace
 	}
 
 	template <typename T, typename... Args>
-	inline std::shared_ptr<const T> shared_cache<T, Args...>::make(Args &&... args)
+	template <typename... A>
+	inline std::shared_ptr<const T> shared_cache<T, Args...>::make(A &&... args)
 	{
-		return mImpl->make(std::forward<Args>(args)...);
+		return mImpl->make(std::forward<A>(args)...);
 	}
 
 	shared_cache<GlyphMap, FontRasterization, pair<uint32_t, uint32_t>>& GetGlyphMapsCache()
@@ -121,7 +126,7 @@ namespace
 
 FontTextRun::FontTextRun(Font font, Colora color) :
 	MovableEntity("Font Text Run"),
-	mFont(move(font)),
+	mFontRasterization(move(font).GetRasterization(PixelDensity)),
 	mColor(color),
 	mScale({ 1.0 * si::meters, 1.0 * si::meters }),
 	mThickness(0, 0, 0, 0),
@@ -160,6 +165,8 @@ void FontTextRun::SetText
 	utf8_view::text_iterator end
 )
 {
+	const auto font = mFontRasterization.GetFont();
+
 	mCaretPositions.clear();
 	mMeshInstance = nullptr;
 
@@ -173,13 +180,14 @@ void FontTextRun::SetText
 	// TODO: Use a BiDi algorithm and split into multiple runs to support RTL text.
 	hb_buffer_set_direction(buffer, HB_DIRECTION_LTR);
 	
-	hb_shape(mFont.mImpl->Harfbuzz, buffer, nullptr, 0);
+	hb_shape(font.mImpl->Harfbuzz, buffer, nullptr, 0);
 
 	uint32_t glyphCount;
 	hb_glyph_info_t* glyphInfos = hb_buffer_get_glyph_infos(buffer, &glyphCount);
 	hb_glyph_position_t* glyphPositions = hb_buffer_get_glyph_positions(buffer, &glyphCount);
 
 	map<size_t, uint32_t> glyphCountsByGlyphRangeIndex;
+	map<size_t, MaterialHandle> materialsByGlyphRangeIndex;
 
 	for (uint32_t i = 0; i < glyphCount; ++i)
 	{
@@ -193,6 +201,7 @@ void FontTextRun::SetText
 
 	map<size_t, size_t> submeshIndexesByGlyphRangeIndex;
 	vector<shared_ptr<const GlyphMap>> glyphMapsBySubmeshIndex;
+	vector<MaterialHandle> materialsBySubmeshIndex;
 	vector<StructBuffer> vertexBuffersBySubmeshIndex;
 	vector<StructBuffer> pointBuffersBySubmeshIndex;
 
@@ -207,9 +216,21 @@ void FontTextRun::SetText
 		submeshIndexesByGlyphRangeIndex.emplace(glyphRangeIndex, i);
 
 		shared_ptr<const GlyphMap> glyphMap =
-			GetGlyphMapsCache().make(mFont.GetRasterization(PixelDensity), GetGlyphRangeFromGlyphRangeIndex(glyphRangeIndex));
+			GetGlyphMapsCache().make(mFontRasterization, GetGlyphRangeFromGlyphRangeIndex(glyphRangeIndex));
 
-		glyphMapsBySubmeshIndex.push_back(move(glyphMap));
+		glyphMapsBySubmeshIndex.push_back(glyphMap);
+
+		// TODO: Clean out unused materials from materials cache.
+		if (!mMaterialsByGlyphRangeIndex.count(glyphRangeIndex))
+		{
+			mMaterialsByGlyphRangeIndex.emplace
+			(
+				glyphRangeIndex,
+				Renderer::GetInstance()->MakeMaterial(GlyphMapMaterial(move(glyphMap), mColor, CompositionState::Transparent))
+			);
+		}
+
+		materialsBySubmeshIndex.push_back(mMaterialsByGlyphRangeIndex.at(glyphRangeIndex));
 
 		vertexBuffersBySubmeshIndex.emplace_back(ElementTraits<Vertex>::GetFormat(), 4 * glyphCount);
 		pointBuffersBySubmeshIndex.emplace_back(ElementTraits<VertexIndex32>::GetFormat(), 2 * 3 * glyphCount);
@@ -219,7 +240,7 @@ void FontTextRun::SetText
 
 	mCaretPositions.reserve(end.get_character_index() - beginCharIndex);
 
-	const auto fontMaxBoundingBox = mFont.GetMaxBoundingBox();
+	const auto fontMaxBoundingBox = font.GetMaxBoundingBox();
 
 	double next = 0;
 	mCaretPositions.emplace_back(next);
@@ -239,7 +260,7 @@ void FontTextRun::SetText
 		const auto glyphIndex = glyphInfos[i].codepoint;
 		const auto submeshIndex = submeshIndexesByGlyphRangeIndex.at(GetGlyphRangeIndex(glyphIndex));
 
-		const auto glyph = mFont.GetGlyph(glyphIndex);
+		const auto glyph = font.GetGlyph(glyphIndex);
 		const auto glyphBox = glyphMapsBySubmeshIndex.at(submeshIndex)->GetGlyph(glyphIndex);
 		const auto firstVertexIndex = 4 * i;
 		const auto firstPointIndex = 2 * 3 * i;
@@ -247,9 +268,9 @@ void FontTextRun::SetText
 		const vec<double, 2> glyphSize = glyph.GetSize() / si::meters;
 		
 		vec<int, 2> harfbuzzUnitsPerEm;
-		hb_font_get_scale(mFont.mImpl->Harfbuzz, &X(harfbuzzUnitsPerEm), &Y(harfbuzzUnitsPerEm));
-		const vec<double, 2> harfbuzzUnitDensity = harfbuzzUnitsPerEm / (mFont.GetSize() / si::meters);
-		//const double internalUnitDensity = mFont.GetInternalUnitDensity() * si::meters;
+		hb_font_get_scale(font.mImpl->Harfbuzz, &X(harfbuzzUnitsPerEm), &Y(harfbuzzUnitsPerEm));
+		const vec<double, 2> harfbuzzUnitDensity = harfbuzzUnitsPerEm / (font.GetSize() / si::meters);
+		//const double internalUnitDensity = font.GetInternalUnitDensity() * si::meters;
 
 		// TODO: Allow vertical text layout.
 		vec<double, 2> offset =
@@ -325,7 +346,7 @@ void FontTextRun::SetText
 	{
 		mesh.Submeshes.emplace_back
 		(
-			GlyphMapMaterial(move(glyphMapsBySubmeshIndex.at(submeshIndex)), mColor, CompositionState::Transparent),
+			materialsBySubmeshIndex.at(submeshIndex),
 			Renderer::GetInstance()->MakeTopology(TriangleList(move(pointBuffersBySubmeshIndex.at(submeshIndex)))),
 			Renderer::GetInstance()->MakeVertexBuffer(move(vertexBuffersBySubmeshIndex.at(submeshIndex)))
 		);

@@ -5,6 +5,7 @@
 
 #include "Kros/XrUi/MovableEntity.hpp"
 #include "Kros/XrUi/Scenes/Materials/Material.hpp"
+#include "Kros/XrUi/Scenes/Materials/MaterialHandle.hpp"
 #include "Kros/XrUi/Scenes/Meshes/MeshInstance.hpp"
 
 namespace Kros::XrUi::detail::Parts
@@ -21,13 +22,13 @@ namespace Kros::XrUi::detail::Parts
 			void SetSize(Geometry::Length width, Geometry::Length height, Geometry::Length depth);
 			bool GetHasFront() const;
 			void SetHasFront(bool hasFront);
-			void SetMaterial(const Scenes::Material &material);
+			void SetMaterial(const Scenes::Material& material);
 		protected:
 			virtual void HandleThemeChanged() override;
 		private:
 			Geometry::Size mSize;
 			bool mHasFront;
-			Utils::poly_any<Scenes::Material> mMaterial;
+			Scenes::MaterialHandle mMaterial;
 			std::unique_ptr<Scenes::MeshInstance> mMeshInstance;
 	};
 

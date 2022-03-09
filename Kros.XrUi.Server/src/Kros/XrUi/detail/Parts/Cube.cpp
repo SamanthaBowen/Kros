@@ -3,6 +3,7 @@
 #include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/Reference/MeasurementUnits.hpp"
 #include "Kros/XrUi/Scenes/Materials/FallbackMaterial.hpp"
+#include "Kros/XrUi/Scenes/Renderers/Renderer.hpp"
 
 using namespace std;
 
@@ -27,17 +28,15 @@ Cube::Cube(vec<Length, 3> size) :
 {
 }
 
-Cube::Cube(Size size, const Scenes::Material &material) :
+Cube::Cube(Size size, const Scenes::Material& material) :
 	MovableEntity("Cube"),
-	mSize(size),
-	mMaterial(material)
+	mSize(size)
 {
+	SetMaterial(material);
 }
 
-Cube::Cube(const Scenes::Material &material) :
-	MovableEntity("Cube"),
-	mSize({ 1.0*m, 1.0*m, 1.0*m }),
-	mMaterial(material)
+Cube::Cube(const Scenes::Material& material) :
+	Cube({ 1.0*m, 1.0*m, 1.0*m }, material)
 {
 }
 
@@ -50,9 +49,9 @@ void Cube::SetSize(const vec<Length, 3> &size)
 		mMeshInstance->SetScale(mSize);
 }
 
-void Cube::SetMaterial(const Scenes::Material &material)
+void Cube::SetMaterial(const Scenes::Material& material)
 {
-	mMaterial = material;
+	mMaterial = Renderer::GetInstance()->MakeMaterial(material);
 
 	if (mMeshInstance)
 		mMeshInstance->SetMaterial(mMaterial);

@@ -21,12 +21,12 @@ namespace Kros::XrUi::detail::Parts
 			void SetWidth(Geometry::Length width);
 			void SetHeight(Geometry::Length height);
 			void SetThickness(Geometry::Length thickness);
-			void SetMaterial(const Scenes::Material &material);
+			void SetMaterial(const Scenes::Material& material);
 		protected:
 			virtual void HandleThemeChanged() override;
 		private:
 			Geometry::Size mSize;
-			Utils::poly_any<Scenes::Material> mMaterial;
+			Scenes::MaterialHandle mMaterial;
 			std::unique_ptr<Scenes::MeshInstance> mMeshInstance;
 	};
 

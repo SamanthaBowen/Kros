@@ -3,6 +3,8 @@
 
 #include <atomic>
 
+#define WITH_LEAPORION
+
 #ifdef WITH_LEAPORION
 #include <LeapC++.h>
 #else

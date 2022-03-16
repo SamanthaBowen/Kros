@@ -25,11 +25,20 @@ using namespace Kros::Utils::Text::detail::Icu;
 
 namespace
 {
+	icu::BreakIterator* GetIcuCharacterIterator()
+	{
+		static UErrorCode error = UErrorCode::U_ZERO_ERROR;
+		static unique_ptr<icu::BreakIterator> sStatic(icu::BreakIterator::createCharacterInstance(icu::Locale::getRoot(), error));
+
+		return sStatic.get();
+	}
+
 	template <typename TextIterator>
 	inline auto CreateCharBreakIterator(const TextIterator &begin, const TextIterator &end)
 	{
-		UErrorCode error = UErrorCode::U_ZERO_ERROR;
-		auto breakItr = icu::BreakIterator::createCharacterInstance(icu::Locale::getRoot(), error);
+		//UErrorCode error = UErrorCode::U_ZERO_ERROR;
+		//auto breakItr = icu::BreakIterator::createCharacterInstance(icu::Locale::getRoot(), error);
+		auto breakItr = GetIcuCharacterIterator()->clone();
 		auto wrapper = new WrapperCodepointIterator(begin, move(end));
 
 		breakItr->adoptText(wrapper);

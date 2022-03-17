@@ -52,6 +52,7 @@ namespace Kros::XrUi::Gestures
 
 			virtual void InjectInto(Root *root) override;
 			bool TryEnter(Entity *entity);
+			bool TryEnter(Entity *entity, Pose entityPoseRelativeToSpace);
 	};
 
 	class AbsoluteGrab :

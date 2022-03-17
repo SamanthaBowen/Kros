@@ -33,17 +33,13 @@ Push::Push(Viewer *viewer, Space space, const Box &box, const vec<double, 3> &di
 
 namespace
 {
-	bool Intersects(Entity *entity, const Push &push)
+	bool Intersects(Entity *entity, Pose entityPoseRelativeToSpace, const PushInfo& pushInfo)
 	{
-		if (const auto pushBox = push.GetBoxRelativeTo(entity->GetSpace()))
-		{
-			const Box &entityBox = entity->GetGestureBoundingBox();
+		const auto pushBox = pushInfo.GetBox().RelativeTo(entityPoseRelativeToSpace);
+		const Box &entityBox = entity->GetGestureBoundingBox();
 
-			// TODO: Can `Penetrates` be replaced with `Intersects`? Maybe Box should have a `Intersects` in addition to `Penetrates`.
-			return bool(entityBox.Penetrates(*pushBox));
-		}
-		else
-			return false;
+		// TODO: Can `Penetrates` be replaced with `Intersects`? Maybe Box should have a `Intersects` in addition to `Penetrates`.
+		return bool(entityBox.Penetrates(pushBox));
 	}
 }
 
@@ -97,14 +93,26 @@ optional<Pose> Push::GetPoseRelativeTo(Space space) const
 
 bool Push::TryEnter(Entity *entity)
 {
-	const bool contacts = Intersects(entity, *this);
+	if (const auto relationPose = entity->GetSpace().GetRelationPose(mSpace))
+		return TryEnter(entity, *relationPose);
+	else
+		return false;
+}
+
+bool Push::TryEnter(Entity *entity, Pose entityPoseRelativeToSpace)
+{
+	const bool contacts = Intersects(entity, entityPoseRelativeToSpace, mInfo);
 	bool foundTarget = false;
 
-	for (auto &&child : entity->GetGestureEnterableChildren(contacts))
+	for (auto&& child : entity->GetGestureEnterableChildren(contacts))
 	{
 		if (!foundTarget)
 		{
-			if (child->GetEffectiveIsPresented() and TryEnter(child))
+			if
+			(
+				child->GetEffectiveIsPresented() and
+				TryEnter(child, entityPoseRelativeToSpace.OffsetBy(child->GetPose()))
+			)
 				foundTarget = true;
 		}
 		else

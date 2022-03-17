@@ -26,16 +26,12 @@ Grab::Grab(Viewer *viewer, Space space, const Sphere &sphere, const quat<double>
 
 namespace
 {
-	bool Contains(Entity *entity, const Grab &grab)
+	bool Contains(Entity *entity, Pose entityPoseRelativeToSpace, const GrabInfo& grabInfo)
 	{
-		if (const auto sphere = grab.GetSphereRelativeTo(entity->GetSpace()))
-		{
-			const Box &box = entity->GetGestureBoundingBox();
+		const auto sphere = grabInfo.GetSphere().RelativeTo(entityPoseRelativeToSpace);
+		const Box &box = entity->GetGestureBoundingBox();
 
-			return box.Intersects(*sphere);
-		}
-		else
-			return false;
+		return box.Intersects(sphere);
 	}
 }
 
@@ -93,7 +89,15 @@ namespace
 
 bool Grab::TryEnter(Entity *entity)
 {
-	const bool contacts = Contains(entity, *this);
+	if (const auto relationPose = entity->GetSpace().GetRelationPose(mSpace))
+		return TryEnter(entity, *relationPose);
+	else
+		return false;
+}
+
+bool Grab::TryEnter(Entity *entity, Pose entityPoseRelativeToSpace)
+{
+	const bool contacts = Contains(entity, entityPoseRelativeToSpace, mInfo);
 
 	// Maybe not a hack. It makes since to prioritize small ones.
 	// HACK: This was to get around Compartments not getting grabbed when they should be.
@@ -108,7 +112,11 @@ bool Grab::TryEnter(Entity *entity)
 
 	for (auto &&child : children)
 	{
-		if (TryEnter(child))
+		if
+		(
+			child->GetEffectiveIsPresented() and
+			TryEnter(child, entityPoseRelativeToSpace.OffsetBy(child->GetPose()))
+		)
 			return true;
 	}
 

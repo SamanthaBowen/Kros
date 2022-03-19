@@ -58,7 +58,10 @@ namespace Kros::XrUi::Styling
 		
 		constexpr TextStyleSpec() = default;
 		constexpr TextStyleSpec(TextStyle other);
-		constexpr explicit TextStyleSpec(LengthSpec fontSize);
+
+		// TODO: constexpr
+		explicit TextStyleSpec(LengthSpec fontSize);
+
 		constexpr explicit TextStyleSpec(LengthSpecOption fontSize);
 		
 		constexpr explicit operator TextStyle() const;
@@ -70,7 +73,7 @@ namespace Kros::XrUi::Styling
 		
 		constexpr bool GetIsDefault() const;
 		constexpr bool GetIsFullySpecified() const;
-		constexpr TextStyleSpec GetCascaded(const TextStyleSpec &upper) const;
+		TextStyleSpec GetCascaded(const TextStyleSpec &upper) const;
 		constexpr void Cascade(const TextStyleSpec &upper);
 		TextStyle Compute(std::optional<std::reference_wrapper<const TextStyle>> parent) const;
 	};
@@ -80,7 +83,7 @@ namespace Kros::XrUi::Styling
 	{
 	}
 
-	inline constexpr TextStyleSpec::TextStyleSpec(LengthSpec fontSize) :
+	inline TextStyleSpec::TextStyleSpec(LengthSpec fontSize) :
 		FontSize(fontSize)
 	{
 	}
@@ -128,7 +131,7 @@ namespace Kros::XrUi::Styling
 			(FontSize.GetIsFullySpecified());
 	}
 
-	inline constexpr TextStyleSpec TextStyleSpec::GetCascaded(const TextStyleSpec &upper) const
+	inline TextStyleSpec TextStyleSpec::GetCascaded(const TextStyleSpec& upper) const
 	{
 		return
 			TextStyleSpec

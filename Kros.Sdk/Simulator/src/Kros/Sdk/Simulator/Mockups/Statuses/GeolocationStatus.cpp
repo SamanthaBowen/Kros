@@ -6,6 +6,7 @@
 #include <Kros/XrUi/Sources/AdapterSource.hpp>
 #include <Kros/XrUi/Sources/PropertySource.hpp>
 #include <Kros/XrUi/Sources/SubpropertySource.hpp>
+#include <Kros/XrUi/Sources/FramePolledPropertySource.hpp>
 #include <Kros/XrUi/Widgets/Features/Label.hpp>
 #include <Kros/XrUi/Widgets/Features/ScalarField.hpp>
 
@@ -46,6 +47,7 @@ GeolocationStatus::GeolocationStatus(shared_ptr<Measurer> geolocationMeasurer) :
 	mGrid(make_unique<Grid2dContainer>())
 {
 	{
+		/*
 		const auto statusSource =
 			make_shared<PropertySource<Status>>
 			(
@@ -53,7 +55,11 @@ GeolocationStatus::GeolocationStatus(shared_ptr<Measurer> geolocationMeasurer) :
 				nullptr,
 				bind(&Measurer::AddStatusChangedHandler<const PropertySource<Status>::ValueChangedHandler &>, mGeolocationMeasurer, _1)
 			);
+		*/
 
+		const auto statusSource =
+			make_shared<FramePolledPropertySource<Status>>(bind(&Measurer::GetStatus, mGeolocationMeasurer));
+		
 		auto latitudeSource =
 			make_shared<SubpropertySource<Status, double>>
 			(

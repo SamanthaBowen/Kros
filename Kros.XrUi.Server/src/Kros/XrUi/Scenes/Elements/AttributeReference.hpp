@@ -1,7 +1,8 @@
+// HACK:
+#include "ElementFormat.hpp"
+
 #ifndef Kros_XrUi_Scenes_AttributeReference_hpp
 #define Kros_XrUi_Scenes_AttributeReference_hpp
-
-#include "ElementFormat.hpp"
 
 namespace Kros::XrUi::Scenes
 {

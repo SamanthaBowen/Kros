@@ -1,3 +1,6 @@
+// HACK:
+#include "ElementFormat.hpp"
+
 #ifndef Kros_XrUi_Scenes_Elements_StructFormatField_hpp
 #define Kros_XrUi_Scenes_Elements_StructFormatField_hpp
 
@@ -5,7 +8,6 @@
 #include <Kros/Utils/Math/Functions.hpp>
 
 #include "Attribute.hpp"
-#include "ElementFormat.hpp"
 
 namespace Kros::XrUi::Scenes
 {
@@ -29,15 +31,9 @@ namespace Kros::XrUi::Scenes
 		constexpr bool operator ==(const StructFormatField &rhs) const;
 		constexpr bool operator !=(const StructFormatField &rhs) const;
 
-		constexpr std::optional<size_t> TryGetOffsetInBytes() const;
+		size_t hash_code() const;
+		std::optional<size_t> TryGetOffsetInBytes() const;
 	};
-
-	inline StructFormatField::StructFormatField(size_t offsetInBits, struct Attribute attribute, ElementFormat format) :
-		Attribute(std::move(attribute)),
-		OffsetInBits(offsetInBits),
-		Format(std::move(format))
-	{
-	}
 
 	template <typename T, typename U>
 	inline constexpr StructFormatField::StructFormatField(struct Attribute attribute, U (T::*field)) :
@@ -67,11 +63,18 @@ namespace Kros::XrUi::Scenes
 	{
 		return !(*this == rhs);
 	}
+}
 
-	inline constexpr std::optional<size_t> StructFormatField::TryGetOffsetInBytes() const
+namespace std
+{
+	template <>
+	struct hash<Kros::XrUi::Scenes::StructFormatField>
 	{
-		return Utils::Math::try_divide_evenly(OffsetInBits, 8);
-	}
+		inline size_t operator ()(const Kros::XrUi::Scenes::StructFormatField& obj)
+		{
+			return obj.hash_code();
+		}
+	};
 }
 
 #include "ElementFormat.hpp"

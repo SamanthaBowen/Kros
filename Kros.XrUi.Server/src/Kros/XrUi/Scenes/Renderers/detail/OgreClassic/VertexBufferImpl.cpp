@@ -59,30 +59,104 @@ namespace
 			case Attribute::TextureUnit:
 			case Attribute::Transform:
 			case Attribute::VertexIndex:
+			case Attribute::PositionInViewSpace:
 				throw logic_error("Vertex attribute either not supported or not allowed.");
 		}
 
 		throw invalid_argument("Invalid Enum Value");
 	}
 
-	void AddSpatialElement(OgreClassic::VertexBufferImpl& impl, Ogre::VertexElementSemantic semantic, size_t& currentOffset, const StructFormatField& field)
+	void AddSpatialElement
+	(
+		std::vector<OgreClassic::VertexBufferImpl::Element>& ogreFormat,
+		Ogre::VertexElementSemantic semantic, size_t& currentOffset, const StructFormatField& field
+	)
 	{
 		if (field.Format == SpatialFloat2Format)
-			impl.Elements.emplace_back(currentOffset, Ogre::VertexElementType::VET_FLOAT2, semantic);
+			ogreFormat.emplace_back(currentOffset, Ogre::VertexElementType::VET_FLOAT2, semantic);
 		else if (field.Format == SpatialFloat3Format)
-			impl.Elements.emplace_back(currentOffset, Ogre::VertexElementType::VET_FLOAT3, semantic);
+			ogreFormat.emplace_back(currentOffset, Ogre::VertexElementType::VET_FLOAT3, semantic);
 		else if (field.Format == SpatialFloat4Format)
-			impl.Elements.emplace_back(currentOffset, Ogre::VertexElementType::VET_FLOAT4, semantic);
+			ogreFormat.emplace_back(currentOffset, Ogre::VertexElementType::VET_FLOAT4, semantic);
 		else if (field.Format == SpatialDouble2Format)
-			impl.Elements.emplace_back(currentOffset, Ogre::VertexElementType::VET_DOUBLE2, semantic);
+			ogreFormat.emplace_back(currentOffset, Ogre::VertexElementType::VET_DOUBLE2, semantic);
 		else if (field.Format == SpatialDouble3Format)
-			impl.Elements.emplace_back(currentOffset, Ogre::VertexElementType::VET_DOUBLE3, semantic);
+			ogreFormat.emplace_back(currentOffset, Ogre::VertexElementType::VET_DOUBLE3, semantic);
 		else if (field.Format == SpatialDouble4Format)
-			impl.Elements.emplace_back(currentOffset, Ogre::VertexElementType::VET_DOUBLE4, semantic);
+			ogreFormat.emplace_back(currentOffset, Ogre::VertexElementType::VET_DOUBLE4, semantic);
 		else
 			throw logic_error("Spatial element format not supported.");
 
 		currentOffset += field.Format.TryGetSizeInBytes().value();
+	}
+
+	vector<OgreClassic::VertexBufferImpl::Element> GenerateOgreVertexFormat(StructFormat vertexFormat)
+	{
+		vector<OgreClassic::VertexBufferImpl::Element> ogreVertexFormat;
+		size_t currentOffset = 0;
+
+		for (const auto& field : vertexFormat.GetFields())
+		{
+			if (const auto attributeB = field.Attribute.TryGetBuiltin())
+			{
+				switch (*attributeB)
+				{
+					case Attribute::Null:
+						throw std::logic_error("Null vertex attribute.");
+						break;
+					case Attribute::Position:
+						AddSpatialElement(ogreVertexFormat, ToOgreVertexElementSemantic(*attributeB), currentOffset, field);
+						break;
+					case Attribute::Normal:
+					case Attribute::TexturePoint:
+						AddSpatialElement(ogreVertexFormat, ToOgreVertexElementSemantic(*attributeB), currentOffset, field);
+						break;
+					// TODO: Binormal and Tangent
+					case Attribute::Diffuse:
+					case Attribute::SpecularColor:
+						// TODO: AddColorElement(ogreVertexFormat, ToOgreVertexElementSemantic(attributeB), currentOffset, field);
+						throw std::logic_error("Internal Kros Error: Not yet implemented.");
+						break;
+					case Attribute::Depth:
+					case Attribute::Stencil:
+					case Attribute::Ambient:
+					case Attribute::SpecularShininess:
+					case Attribute::Emissive:
+						throw std::logic_error("Internal Kros Error: Not yet implemented.");
+						break;
+					case Attribute::X:
+					case Attribute::Y:
+					case Attribute::Z:
+					case Attribute::W:
+					case Attribute::Color:
+					case Attribute::Red:
+					case Attribute::Green:
+					case Attribute::Blue:
+					case Attribute::Alpha:
+					case Attribute::VertexIndex:
+						throw std::logic_error("Attribute not supported.");
+						break;
+					default:
+						throw std::logic_error("Unimplemented, possibly invalid, enum value.");
+						break;
+				}
+			}
+			else
+				throw logic_error("Custom attributes not yet supported.");
+		}
+
+		return ogreVertexFormat;
+	}
+
+	vector<OgreClassic::VertexBufferImpl::Element> GetOgreVertexFormat(StructFormat vertexFormat)
+	{
+		static unordered_map<StructFormat, vector<OgreClassic::VertexBufferImpl::Element>> sFormats;
+
+		const auto iter = sFormats.find(vertexFormat);
+		if (iter != sFormats.end())
+			return iter->second;
+		else
+			return sFormats.emplace(vertexFormat, GenerateOgreVertexFormat(vertexFormat)).first->second;
 	}
 }
 
@@ -90,69 +164,16 @@ OgreClassic::VertexBufferImpl::VertexBufferImpl(StructBuffer vertexBuffer)
 {
 	auto vertexFormat = get<StructFormat>(vertexBuffer.GetElementFormat());
 
-	size_t currentOffset = 0;
-	bool hasPosition = false;
-
-	for (const auto& field : vertexFormat.GetFields())
-	{
-		if (const auto attributeB = field.Attribute.TryGetBuiltin())
-		{
-			switch (*attributeB)
-			{
-				case Attribute::Null:
-					throw std::logic_error("Null vertex attribute.");
-					break;
-				case Attribute::Position:
-					hasPosition = true;
-					AddSpatialElement(*this, ToOgreVertexElementSemantic(*attributeB), currentOffset, field);
-					break;
-				case Attribute::Normal:
-				case Attribute::TexturePoint:
-					AddSpatialElement(*this, ToOgreVertexElementSemantic(*attributeB), currentOffset, field);
-					break;
-				// TODO: Binormal and Tangent
-				case Attribute::Diffuse:
-				case Attribute::SpecularColor:
-					// TODO: AddColorElement(*this, ToOgreVertexElementSemantic(attributeB), currentOffset, field);
-					throw std::logic_error("Internal Kros Error: Not yet implemented.");
-					break;
-				case Attribute::Depth:
-				case Attribute::Stencil:
-				case Attribute::Ambient:
-				case Attribute::SpecularShininess:
-				case Attribute::Emissive:
-					throw std::logic_error("Internal Kros Error: Not yet implemented.");
-					break;
-				case Attribute::X:
-				case Attribute::Y:
-				case Attribute::Z:
-				case Attribute::W:
-				case Attribute::Color:
-				case Attribute::Red:
-				case Attribute::Green:
-				case Attribute::Blue:
-				case Attribute::Alpha:
-				case Attribute::VertexIndex:
-					throw std::logic_error("Attribute not supported.");
-					break;
-				default:
-					throw std::logic_error("Unimplemented, possibly invalid, enum value.");
-					break;
-			}
-		}
-		else
-			throw logic_error("Custom attributes not yet supported.");
-	}
+	Elements = GetOgreVertexFormat(vertexFormat);
 
 	// Set Bounds
-	if (hasPosition)
+	if (auto positionAttribute = vertexBuffer.GetElementFormat().TryGetAttributeReference(Attribute::Position))
 	{
 		OgreClassic::Bounds bounds = OgreClassic::Bounds::Zero;
 
-		AttributeReference positionAttribute = vertexBuffer.GetElementFormat().TryGetAttributeReference(Attribute::Position).value();
-		const auto positionAttributeOffset = positionAttribute.GetOffset();
+		const auto positionAttributeOffset = positionAttribute->GetOffset();
 
-		if (positionAttribute.GetFormat() == ElementTraits<vec<float, 3>>::GetFormat())
+		if (positionAttribute->GetFormat() == ElementTraits<vec<float, 3>>::GetFormat())
 		{
 			for (size_t i = 0; i < vertexBuffer.GetElementCount(); ++i)
 			{
@@ -163,7 +184,7 @@ OgreClassic::VertexBufferImpl::VertexBufferImpl(StructBuffer vertexBuffer)
 				bounds.Radius = max(bounds.Radius, mag(position));
 			}
 		}
-		else if (positionAttribute.GetFormat() == ElementTraits<vec<double, 3>>::GetFormat())
+		else if (positionAttribute->GetFormat() == ElementTraits<vec<double, 3>>::GetFormat())
 		{
 			for (size_t i = 0; i < vertexBuffer.GetElementCount(); ++i)
 			{
@@ -179,7 +200,7 @@ OgreClassic::VertexBufferImpl::VertexBufferImpl(StructBuffer vertexBuffer)
 			for (size_t i = 0; i < vertexBuffer.GetElementCount(); ++i)
 			{
 				vec<double, 3> position =
-					positionAttribute.Get<vec<double, 3>>(vertexBuffer.GetElementPointer(i));
+					positionAttribute->Get<vec<double, 3>>(vertexBuffer.GetElementPointer(i));
 
 				bounds.Box.merge(ToOgre(position));
 				bounds.Radius = max(bounds.Radius, mag(position));
@@ -192,7 +213,7 @@ OgreClassic::VertexBufferImpl::VertexBufferImpl(StructBuffer vertexBuffer)
 	Buffer =
 		Ogre::HardwareBufferManager::getSingleton().createVertexBuffer
 		(
-			currentOffset,
+			vertexFormat.GetSizeInBytes(),
 			vertexBuffer.GetElementCount(),
 			Ogre::HardwareBufferUsage::HBU_GPU_ONLY
 		);

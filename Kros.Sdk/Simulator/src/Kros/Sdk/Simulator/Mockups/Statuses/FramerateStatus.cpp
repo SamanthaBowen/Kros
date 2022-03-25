@@ -33,6 +33,7 @@ FramerateStatus::FramerateStatus(SimulatorViewer *viewer) :
 	{
 		auto currentFramerateSource =
 			make_shared<FramePolledPropertySource<double>>([viewer]() { return viewer->GetCurrentFramerate() / si::hertz; });
+		
 		/*
 		auto rlVideoFramerateSource =
 			make_shared<FramePolledPropertySource<double>>([viewer]() { return viewer->GetRlVideoFramerate() / si::hertz; });

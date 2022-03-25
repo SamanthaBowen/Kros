@@ -15,78 +15,53 @@ namespace Kros::XrUi::Scenes
 {
 	class ElementFormat;
 
-	template <typename T>
-	const T* get_if(const ElementFormat* obj);
-
-	template <typename T>
-	T* get_if(ElementFormat* obj);
-
-	template <typename T>
-	const T& get(const ElementFormat& obj);
-
-	template <typename T>
-	T& get(ElementFormat& obj);
-
-	class ElementFormat
+	class ElementFormat :
+		public std::variant<ScalarFormat, StructFormat>
 	{
-		template <typename T>
-		friend const T* Scenes::get_if(const ElementFormat* obj);
-
-		template <typename T>
-		friend T* Scenes::get_if(ElementFormat* obj);
-
-		template <typename T>
-		friend const T& Scenes::get(const ElementFormat& obj);
-
-		template <typename T>
-		friend T& Scenes::get(ElementFormat& obj);
-
 		public:
 			ElementFormat(ScalarFormat value);
 			ElementFormat(ScalarFormatInfo value);
-			ElementFormat(const StructFormat &value);
-			ElementFormat(StructFormat &&value);
+			ElementFormat(const StructFormat& value);
+			ElementFormat(StructFormat&& value);
 
 			ElementFormat(Aux::Media::Video::PixelImageEncoding encoding);
 
 			explicit operator Aux::Media::Video::PixelImageEncoding() const;
 
-			bool operator ==(const ElementFormat& rhs) const;
-			bool operator !=(const ElementFormat& rhs) const;
+			bool operator ==(ElementFormat rhs) const;
+			bool operator !=(ElementFormat rhs) const;
 
 			size_t GetSizeInBits() const;
 			size_t GetMinimumSizeInBytes() const;
 			std::optional<size_t> TryGetSizeInBytes() const;
-		private:
-			std::variant<ScalarFormat, StructFormat> mValue;
 	};
 
 	template <typename T>
 	const T* get_if(const ElementFormat* obj)
 	{
-		return get_if<T>(&obj->mValue);
+		return std::get_if<T>(obj);
 	}
 
 	template <typename T>
 	T* get_if(ElementFormat* obj)
 	{
-		return get_if<T>(&obj->mValue);
+		return std::get_if<T>(obj);
 	}
 
 	template <typename T>
 	const T& get(const ElementFormat& obj)
 	{
-		return get<T>(obj.mValue);
+		return std::get<T>(obj);
 	}
 
 	template <typename T>
 	T& get(ElementFormat& obj)
 	{
-		return get<T>(obj.mValue);
+		return std::get<T>(obj);
 	}
 
 	inline ElementFormat::ElementFormat(ScalarFormat value) :
-		mValue(value)
+		std::variant<ScalarFormat, StructFormat>(value)
 	{
 	}
 
@@ -95,13 +70,13 @@ namespace Kros::XrUi::Scenes
 	{
 	}
 
-	inline ElementFormat::ElementFormat(const StructFormat &value) :
-		mValue(value)
+	inline ElementFormat::ElementFormat(const StructFormat& value) :
+		std::variant<ScalarFormat, StructFormat>(value)
 	{
 	}
 
-	inline ElementFormat::ElementFormat(StructFormat &&value) :
-		mValue(std::move(value))
+	inline ElementFormat::ElementFormat(StructFormat&& value) :
+		std::variant<ScalarFormat, StructFormat>(std::move(value))
 	{
 	}
 
@@ -110,19 +85,14 @@ namespace Kros::XrUi::Scenes
 	{
 	}
 
-	inline ElementFormat::operator Aux::Media::Video::PixelImageEncoding() const
+	inline bool ElementFormat::operator ==(ElementFormat rhs) const
 	{
-		return Aux::Media::Video::PixelImageEncoding(std::get<StructFormat>(mValue));
+		return (const std::variant<ScalarFormat, StructFormat>&)(*this) == (const std::variant<ScalarFormat, StructFormat>&)(rhs);
 	}
 
-	inline bool ElementFormat::operator ==(const ElementFormat& rhs) const
+	inline bool ElementFormat::operator !=(ElementFormat rhs) const
 	{
-		return mValue == rhs.mValue;
-	}
-
-	inline bool ElementFormat::operator !=(const ElementFormat& rhs) const
-	{
-		return mValue != rhs.mValue;
+		return !(*this == rhs);
 	}
 
 	inline size_t ElementFormat::GetSizeInBits() const
@@ -137,7 +107,7 @@ namespace Kros::XrUi::Scenes
 					else
 						return v.GetSizeInBits();
 				},
-				mValue
+				(const std::variant<ScalarFormat, StructFormat>&)(*this)
 			);
 	}
 
@@ -150,6 +120,23 @@ namespace Kros::XrUi::Scenes
 	{
 		return Utils::Math::try_divide_evenly(GetSizeInBits(), 8);
 	}
+}
+
+namespace std
+{
+	template <>
+	struct hash<Kros::XrUi::Scenes::ElementFormat>
+	{
+		size_t operator ()(const Kros::XrUi::Scenes::ElementFormat& obj) const
+		{
+			return
+				hash
+				<
+					std::variant<Kros::XrUi::Scenes::ScalarFormat, Kros::XrUi::Scenes::StructFormat>
+				>()
+				(obj);
+		}
+	};
 }
 
 #endif

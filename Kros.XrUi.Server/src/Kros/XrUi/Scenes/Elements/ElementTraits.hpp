@@ -4,7 +4,6 @@
 #include <type_traits>
 
 #include "ScalarFormat.hpp"
-#include "StructFormat.hpp"
 
 namespace Kros::XrUi::Scenes
 {
@@ -31,7 +30,13 @@ namespace Kros::XrUi::Scenes
 
 	template <typename T, typename Enable>
 	struct ElementTraits;
+}
 
+#include "StructFormat.hpp"
+#include "StructFormatField.hpp"
+
+namespace Kros::XrUi::Scenes
+{
 	template <typename T>
 	struct ElementTraits<T, std::enable_if_t<detail::HasScalarFormat<T>::value and !detail::HasStructFields<T>::value>>
 	{
@@ -67,12 +72,14 @@ namespace Kros::XrUi::Scenes
 	{
 		static inline StructFormat GetFormat()
 		{
-			return
+			static StructFormat sInstance =
 				StructFormat
 				{
 					sizeof(T),
 					StructTraits<T>::Fields
 				};
+			
+			return sInstance;
 		};
 
 		static inline StructFormat GetVectorFormat(size_t dimensions)

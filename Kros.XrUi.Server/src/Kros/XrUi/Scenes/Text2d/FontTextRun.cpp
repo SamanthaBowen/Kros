@@ -258,10 +258,8 @@ void FontTextRun::SetText
 	for (uint32_t i = 0; i < glyphCount; ++i)
 	{
 		const auto glyphIndex = glyphInfos[i].codepoint;
-		const auto submeshIndex = submeshIndexesByGlyphRangeIndex.at(GetGlyphRangeIndex(glyphIndex));
 
 		const auto glyph = font.GetGlyph(glyphIndex);
-		const auto glyphBox = glyphMapsBySubmeshIndex.at(submeshIndex)->GetGlyph(glyphIndex);
 		const auto firstVertexIndex = 4 * i;
 		const auto firstPointIndex = 2 * 3 * i;
 
@@ -288,6 +286,9 @@ void FontTextRun::SetText
 		primaryBounds.first = min(primaryBounds.first, X(pos) + X(glyphSize));
 		primaryBounds.second = max(primaryBounds.second, X(pos));
 		primaryBounds.second = max(primaryBounds.second, X(pos) + X(glyphSize));
+
+		const auto submeshIndex = submeshIndexesByGlyphRangeIndex.at(GetGlyphRangeIndex(glyphIndex));
+		const auto glyphBox = glyphMapsBySubmeshIndex.at(submeshIndex)->GetGlyph(glyphIndex);
 
 		const auto vertexBufferView = vertexBuffersBySubmeshIndex.at(submeshIndex).GetView<Vertex>();
 		vertexBufferView[firstVertexIndex + 0] = { XY0(pos), { float(glyphBox.Left), float(glyphBox.Bottom) } };

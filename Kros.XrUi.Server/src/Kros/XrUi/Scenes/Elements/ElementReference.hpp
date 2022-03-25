@@ -1,4 +1,4 @@
-// HACK: Avoid include problems.
+// HACK:
 #include "ElementFormat.hpp"
 
 #ifndef Kros_XrUi_Scenes_ElementReference_hpp
@@ -75,7 +75,12 @@ namespace Kros::XrUi::Scenes
 			void GetIndirect(void* valuePtr, ElementFormat format) const;
 			void SetIndirect(const void* valuePtr, ElementFormat format) const;
 	};
+}
 
+#include "ElementTraits.hpp"
+
+namespace Kros::XrUi::Scenes
+{
 	inline ConstElementReference::ConstElementReference(ElementReference obj) :
 		mPtr(obj.mPtr),
 		mFormat(obj.mFormat)

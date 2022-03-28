@@ -512,7 +512,7 @@ namespace Kros::XrUi
 
 			boost::signals2::signal<void ()> mThemeChanged;
 
-			Ogre::SceneNode *mSceneNode;
+			Ogre::SceneNode* mSceneNode;
 
 			void AddProtrudingChild(Entity *child);
 			void AddChildImpl(Entity *child);

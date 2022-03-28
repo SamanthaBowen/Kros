@@ -21,6 +21,7 @@ using namespace Kros::XrUi::Widgets::detail;
 
 BoxingFrame::BoxingFrame() :
 	StylableEntity("Boxing Frame"),
+	/*
 	mCornerX0Y0Z0(AddCornerUnowned({ false, false, false })),
 	mCornerX0Y0Z1(AddCornerUnowned({ false, false, true })),
 	mCornerX0Y1Z0(AddCornerUnowned({ false, true, false })),
@@ -41,6 +42,7 @@ BoxingFrame::BoxingFrame() :
 	mEdgeZaX0Y1(AddEdgeUnowned(Axis::Z, { false, true })),
 	mEdgeZaX1Y0(AddEdgeUnowned(Axis::Z, { true, false })),
 	mEdgeZaX1Y1(AddEdgeUnowned(Axis::Z, { true, true })),
+	*/
 	mFaceX0(AddFaceUnowned(Axis::X, false)),
 	mFaceX1(AddFaceUnowned(Axis::X, true)),
 	mFaceY0(AddFaceUnowned(Axis::Y, false)),
@@ -49,6 +51,7 @@ BoxingFrame::BoxingFrame() :
 	mFaceZ1(AddFaceUnowned(Axis::Z, true)),
 	mFenceTouchCount(0)
 {
+	/*
 	mCornerX0Y0Z0->SetMode(FramePiece::Mode::Invisible);
 	mCornerX0Y0Z1->SetMode(FramePiece::Mode::Invisible);
 	mCornerX0Y1Z0->SetMode(FramePiece::Mode::Invisible);
@@ -70,6 +73,7 @@ BoxingFrame::BoxingFrame() :
 	mEdgeZaX0Y1->SetMode(FramePiece::Mode::Invisible);
 	mEdgeZaX1Y0->SetMode(FramePiece::Mode::Invisible);
 	mEdgeZaX1Y1->SetMode(FramePiece::Mode::Invisible);
+	*/
 
 	const auto pieceStyle =
 		StyleBlock
@@ -78,6 +82,7 @@ BoxingFrame::BoxingFrame() :
 			BoxingStyleSpec::Inherit
 		};
 
+	/*
 	mCornerX0Y0Z0->SetSpecifiedStyle(pieceStyle);
 	mCornerX0Y0Z1->SetSpecifiedStyle(pieceStyle);
 	mCornerX0Y1Z0->SetSpecifiedStyle(pieceStyle);
@@ -101,6 +106,7 @@ BoxingFrame::BoxingFrame() :
 	mEdgeZaX0Y1->SetSpecifiedStyle(pieceStyle);
 	mEdgeZaX1Y0->SetSpecifiedStyle(pieceStyle);
 	mEdgeZaX1Y1->SetSpecifiedStyle(pieceStyle);
+	*/
 	
 	mFaceX0->SetSpecifiedStyle(pieceStyle);
 	mFaceX1->SetSpecifiedStyle(pieceStyle);
@@ -121,6 +127,7 @@ void BoxingFrame::SetInnerSize(vec<Length, 3> innerSize)
 
 optional<vec<bool, 3>> BoxingFrame::GetCornerInfo(Entity *corner) const
 {
+	/*
 	if (corner == mCornerX0Y0Z0.get())
 		return vec<bool, 3>{ 0, 0, 0 };
 	else if (corner == mCornerX0Y0Z1.get())
@@ -137,6 +144,7 @@ optional<vec<bool, 3>> BoxingFrame::GetCornerInfo(Entity *corner) const
 		return vec<bool, 3>{ 1, 1, 0 };
 	else if (corner == mCornerX1Y1Z1.get())
 		return vec<bool, 3>{ 1, 1, 1 };
+	*/
 
 	return nullopt;
 }
@@ -148,7 +156,7 @@ bool BoxingFrame::GetFenceIsBeingTouched()
 
 void BoxingFrame::HandleEffectiveStyleChanged(const Style &oldEffectiveStyle, const Style &newEffectiveStyle)
 {
-	const auto &framingFaces = newEffectiveStyle.Layout.Framing.Faces;
+	const auto& framingFaces = newEffectiveStyle.Layout.Framing.Faces;
 
 	mFaceX0->SetMode(framingFaces.GetVisibility().Left ? FramePiece::Mode::Solid : FramePiece::Mode::Invisible);
 	mFaceX1->SetMode(framingFaces.GetVisibility().Right ? FramePiece::Mode::Solid : FramePiece::Mode::Invisible);

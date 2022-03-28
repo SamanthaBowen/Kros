@@ -24,6 +24,7 @@ namespace Kros::XrUi::Widgets
 		private:
 			boost::qvm::vec<Geometry::Length, 3> mInnerSize;
 			
+			/*
 			std::unique_ptr<detail::Corner>
 				mCornerX0Y0Z0, mCornerX0Y0Z1, mCornerX0Y1Z0, mCornerX0Y1Z1,
 				mCornerX1Y0Z0, mCornerX1Y0Z1, mCornerX1Y1Z0, mCornerX1Y1Z1;
@@ -32,6 +33,7 @@ namespace Kros::XrUi::Widgets
 				mEdgeXaY0Z0, mEdgeXaY0Z1, mEdgeXaY1Z0, mEdgeXaY1Z1,
 				mEdgeYaZ0X0, mEdgeYaZ0X1, mEdgeYaZ1X0, mEdgeYaZ1X1,
 				mEdgeZaX0Y0, mEdgeZaX0Y1, mEdgeZaX1Y0, mEdgeZaX1Y1;
+			*/
 
 			std::unique_ptr<detail::Face>
 				mFaceX0, mFaceX1,

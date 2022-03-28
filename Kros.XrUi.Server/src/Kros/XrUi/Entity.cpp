@@ -192,6 +192,7 @@ void Entity::AddParent(Entity* parent)
 	if (clipUpdateNeeded)
 		UpdateClipBoxes();
 
+	if (mIsPresentedSpecified)
 	{
 		const auto sceneNode = GetSceneNode();
 		parent->GetSceneNode()->addChild(sceneNode.get());
@@ -636,6 +637,11 @@ void Entity::SetSpecifiedIsPresented(bool isPresented)
 
 		if (const auto parent = GetParent())
 		{
+			if (mIsPresentedSpecified)
+				parent->GetSceneNode()->addChild(GetSceneNode().get());
+			else
+				parent->GetSceneNode()->removeChild(GetSceneNode().get());
+
 			if (parent->GetEffectiveIsPresented())
 				UpdateEffectiveIsPresented(mIsPresentedSpecified);
 		}

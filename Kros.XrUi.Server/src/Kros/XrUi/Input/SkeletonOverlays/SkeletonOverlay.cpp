@@ -14,6 +14,7 @@ using namespace Kros::XrUi::Input::Skeletons;
 using namespace Kros::XrUi::Input::SkeletonOverlays;
 
 SkeletonOverlay::SkeletonOverlay(const Skeleton *skeleton) :
+	Entity("Skeleton Overlay"),
 	mSkeleton(skeleton)
 {
 	Add(mSkeleton->LeftArm);
@@ -30,6 +31,16 @@ void SkeletonOverlay::HandleParentChanged(Entity *oldParent, Entity *newParent)
 		);
 
 	HandleSpaceRelationChanged(SpaceRelation::GetNoRelation(), mSkeleton->GetSpace().RelativeTo(newParent->GetSpace()));
+}
+
+Box SkeletonOverlay::GetGestureBoundingBox() const
+{
+	return
+		Box
+		(
+			Pose(),
+			0, 0, 0
+		);
 }
 
 void SkeletonOverlay::HandleSpaceRelationChanged

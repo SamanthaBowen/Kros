@@ -15,6 +15,9 @@ namespace Kros::XrUi::Input::SkeletonOverlays
 			SkeletonOverlay(const Skeletons::Skeleton *skeleton);
 		protected:
 			virtual void HandleParentChanged(Entity *oldParent, Entity *newParent) override;
+
+			// HACK: This makes the gesture bounding box zero to reject all gestures.
+			virtual Geometry::Box GetGestureBoundingBox() const override final;
 		private:
 			const Skeletons::Skeleton *mSkeleton;
 

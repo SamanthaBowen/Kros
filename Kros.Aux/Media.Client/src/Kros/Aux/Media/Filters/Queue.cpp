@@ -1,5 +1,7 @@
 #define BOOST_BIND_NO_PLACEHOLDERS
 
+#include <mutex>
+
 #include "Queue.hpp"
 
 #include "Kros/Aux/Media/Control/EndOfStream.hpp"
@@ -27,9 +29,11 @@ Queue::Queue(size_t slotCount, QueueFilledBehavior filledBehavior) :
 Queue::~Queue()
 {
 	mContinueStreaming = false;
-
+	
 	if (mProducerThread.joinable())
 		mProducerThread.join();
+
+	mConditionVariable.notify_one();
 
 	if (mConsumerThread.joinable())
 		mConsumerThread.join();
@@ -112,11 +116,15 @@ void Queue::Produce(poly_any<Message> newMessage)
 
 		mSlots[slotIndex] = move(newMessage);
 		mSlotIndexOutQueue.push(slotIndex);
+		mConditionVariable.notify_one();
 	}
 }
 
 void Queue::HandleConsumerThread(unique_ptr<OutStream> stream)
 {
+	mutex m;
+	unique_lock lock(m);
+
 	// TODO: Handle EOS
 
 	while (mContinueStreaming)
@@ -128,5 +136,7 @@ void Queue::HandleConsumerThread(unique_ptr<OutStream> stream)
 			stream->Write(*move(mSlots[slotIndex]));
 			mSlotIndexInQueue.push(slotIndex);
 		}
+
+		mConditionVariable.wait(lock);
 	}
 }

@@ -1,6 +1,7 @@
 #ifndef Kros_Aux_Media_Filters_Queue_hpp
 #define Kros_Aux_Media_Filters_Queue_hpp
 
+#include <condition_variable>
 #include <optional>
 #include <thread>
 #include <vector>
@@ -42,6 +43,8 @@ namespace Kros::Aux::Media::Filters
 			std::thread mProducerThread;
 			std::thread mConsumerThread;
 			std::atomic_bool mContinueStreaming;
+
+			std::condition_variable mConditionVariable;
 
 			virtual void HandleOpen(std::unique_ptr<InStream> input, std::unique_ptr<OutStream> output) override;
 

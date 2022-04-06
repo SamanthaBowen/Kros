@@ -187,8 +187,8 @@ bool XrUiSession::SetupOpencv()
 
 		cv::ocl::setUseOpenCL(true);
 
-		//if (!cv::ocl::useOpenCL())
-		//	return false;
+		if (!cv::ocl::useOpenCL())
+			return false;
 	}
 
 	return true;
@@ -212,7 +212,7 @@ bool XrUiSession::RunUi()
 			throw runtime_error("Failed to setup Ogre or OIS.");
 
 		if (!SetupOpencv())
-			throw runtime_error("Failed to setup OpenCV.");
+			throw runtime_error("Failed to setup OpenCV w/ OpenCL.");
 
 		if (!SetupXrUi())
 			throw runtime_error("Failed to setup XR UI.");

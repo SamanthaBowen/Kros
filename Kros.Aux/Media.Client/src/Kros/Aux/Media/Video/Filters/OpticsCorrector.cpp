@@ -6,6 +6,8 @@
 #include <opencv2/calib3d.hpp>
 #include <opencv2/imgproc.hpp>
 
+#include <opencv2/core/ocl.hpp>
+
 #include "Kros/Aux/Media/Video/IntraframeFormat.hpp"
 #include "Kros/Aux/Media/Video/PixelImageEncoding.hpp"
 #include "Kros/Aux/Media/Video/OpencvInterop.hpp"
@@ -306,6 +308,10 @@ void OpticsCorrector::Convert(Frame &&in, Frame &out)
 		
 		auto inMat = ToOpencvInputArray(inSubimage, 0);
 		auto outMat = ToOpencvMat(outSubimage, 0);
+
+		cv::ocl::setUseOpenCL(true);
+		if (!cv::ocl::useOpenCL())
+			throw logic_error("Internal Kros Error: no OpenCL");
 
 		// TODO: Selectable interpolation mode.
 		cv::remap(inMat, outMat, mUndistortRectifyMaps.at(channelIndex), cv::noArray(), cv::InterpolationFlags::INTER_LINEAR);

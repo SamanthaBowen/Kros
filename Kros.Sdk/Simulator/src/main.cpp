@@ -9,7 +9,7 @@
 #include <Kros/Aux/Graphics/Colors/IccProfile.hpp>
 #include <Kros/Aux/Media/Nodes/Tee.hpp>
 #include <Kros/Aux/Media/Sinks/NullSink.hpp>
-#include <Kros/Aux/Media/Sources/V4lSource.hpp>
+#include <Kros/Aux/Media/Sources/NullSource.hpp>
 #include <Kros/Aux/Media/Video/IntraframeFormat.hpp>
 #include <Kros/Aux/Media/Video/Codecs/OpencvCodec.hpp>
 #include <Kros/Aux/Media/Video/Codecs/StereoCodec.hpp>
@@ -92,6 +92,7 @@ int main(int argc, char** argv)
 		("rl-optics", bp::value<string>()->default_value("fallback"), "Which type of optics configuration to use (\"opencv\", \"stereolabs\", \"fallback\").")
 		("rl-stereo", bp::value<string>(), "Device path to Stereo (side-by-side) RL (real life) camera.")
 		("rl-mono", bp::value<string>(), "Device path to Mono RL (real life) camera.")
+		("rl-mono-null", bp::value<bool>()->default_value(false), "Use Mono RL (real life) camera with null video source if no camera device paths are given.")
 		("skeleton,s", bp::value<string>()->default_value("none"), "Which skeleton controller type to use (\"none\", \"leap-v2\", or \"remote\").")
 		("rs-host,rsh", bp::value<string>(), "If using Remote Skeleton Controller, the server's IP address.")
 		("rs-passphrase,rsp", bp::value<string>(), "If using Remote Skeleton Controller with a passphrase, the passphrase.")
@@ -153,6 +154,8 @@ int main(int argc, char** argv)
 	}
 	else if (rlCameraCenter)
 		rlCameraSet = RlCameraSet::FromMono(*rlCameraCenter, rlCameraOpticsType);
+	else if (argVars["rl-mono-null"].as<bool>())
+		rlCameraSet = RlCameraSet::FromSeparate(make_shared<NullSource>()->GetPin(), nullptr, nullptr, rlCameraOpticsType);
 
 	XrUiSession session;
 

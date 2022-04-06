@@ -122,20 +122,10 @@ namespace
 
 RlCameraSet RlCameraSet::FromSeparate
 (
-	optional<string> centerDevicePath, optional<string> leftDevicePath, optional<string> rightDevicePath, OpticsConfigType opticsConfigType
+	shared_ptr<SourcePin> centerSource, shared_ptr<SourcePin> leftSource, shared_ptr<SourcePin> rightSource,
+	OpticsConfigType opticsConfigType
 )
 {
-	shared_ptr<SourcePin> centerSource;
-	shared_ptr<SourcePin> leftSource;
-	shared_ptr<SourcePin> rightSource;
-
-	if (centerDevicePath)
-		centerSource = OpenSource(*centerDevicePath);
-	if (leftDevicePath)
-		leftSource = OpenSource(*leftDevicePath);
-	if (rightDevicePath)
-		rightSource = OpenSource(*rightDevicePath);
-
 	optional<FrameOpticalState> optics;
 
 	switch (opticsConfigType)
@@ -196,6 +186,25 @@ RlCameraSet RlCameraSet::FromSeparate
 		// TODO: Combine separate stereo sources into a single stereo source.
 		throw logic_error("Internal Kros Error: Combining video streams into one stereo stream is not yet supported.");
 	}
+}
+
+RlCameraSet RlCameraSet::FromSeparate
+(
+	optional<string> centerDevicePath, optional<string> leftDevicePath, optional<string> rightDevicePath, OpticsConfigType opticsConfigType
+)
+{
+	shared_ptr<SourcePin> centerSource;
+	shared_ptr<SourcePin> leftSource;
+	shared_ptr<SourcePin> rightSource;
+
+	if (centerDevicePath)
+		centerSource = OpenSource(*centerDevicePath);
+	if (leftDevicePath)
+		leftSource = OpenSource(*leftDevicePath);
+	if (rightDevicePath)
+		rightSource = OpenSource(*rightDevicePath);
+
+	return FromSeparate(move(centerSource), move(leftSource), move(rightSource), opticsConfigType);
 }
 
 RlCameraSet RlCameraSet::FromMono(std::string centerDevicePath, OpticsConfigType opticsConfigType)

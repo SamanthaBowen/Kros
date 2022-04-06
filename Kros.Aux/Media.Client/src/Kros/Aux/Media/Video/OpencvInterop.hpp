@@ -13,21 +13,21 @@ namespace Kros::Aux::Media::Video
 		class OpencvInteropReadonlyMat
 		{
 			public:
-				OpencvInteropReadonlyMat(const cv::Mat &mat);
-				OpencvInteropReadonlyMat(cv::Mat &&mat);
+				OpencvInteropReadonlyMat(cv::UMat mat);
+				OpencvInteropReadonlyMat(const cv::Mat& mat);
 
 				operator cv::_InputArray() const;
 			private:
-				cv::Mat mMat;
+				cv::UMat mMat;
 		};
 
-		inline OpencvInteropReadonlyMat::OpencvInteropReadonlyMat(const cv::Mat &mat) :
-			mMat(mat)
+		inline OpencvInteropReadonlyMat::OpencvInteropReadonlyMat(cv::UMat mat) :
+			mMat(std::move(mat))
 		{
 		}
 
-		inline OpencvInteropReadonlyMat::OpencvInteropReadonlyMat(cv::Mat &&mat) :
-			mMat(std::move(mat))
+		inline OpencvInteropReadonlyMat::OpencvInteropReadonlyMat(const cv::Mat& mat) :
+			OpencvInteropReadonlyMat(mat.getUMat(cv::ACCESS_READ))
 		{
 		}
 
@@ -47,12 +47,12 @@ namespace Kros::Aux::Media::Video
 		const auto imageResolution = imageFormat.GetResolution();
 		const auto imageEncoding = MacropixelImageEncodingInfo::TryGet(imageFormat.GetEncoding()).value();
 
-		const auto step = dataSlice.is_contiguous() ? cv::Mat::AUTO_STEP : dataSlice.segment() + dataSlice.stride();
+		const auto step = dataSlice.is_contiguous() ? cv::UMat::AUTO_STEP : dataSlice.segment() + dataSlice.stride();
 
 		return cv::Mat(Y(imageResolution), X(imageResolution), imageEncoding.GetOpencvMatType(), const_cast<std::byte *>((const std::byte *)(bufferSliced.begin())), step);
 	}
 
-	inline cv::Mat ToOpencvMat(Subimage subimage, size_t planeIndex)
+	inline cv::UMat ToOpencvMat(Subimage subimage, size_t planeIndex)
 	{
 		auto &image = subimage.GetWholeImage();
 		auto &plane = image.GetPlane(planeIndex);
@@ -62,9 +62,10 @@ namespace Kros::Aux::Media::Video
 		const auto imageResolution = imageFormat.GetResolution();
 		const auto imageEncoding = MacropixelImageEncodingInfo::TryGet(imageFormat.GetEncoding()).value();
 
-		const auto step = dataSlice.is_contiguous() ? cv::Mat::AUTO_STEP : dataSlice.segment() + dataSlice.stride();
+		const auto step = dataSlice.is_contiguous() ? cv::UMat::AUTO_STEP : dataSlice.segment() + dataSlice.stride();
 
-		return cv::Mat(Y(imageResolution), X(imageResolution), imageEncoding.GetOpencvMatType(), (std::byte *)(bufferSliced.begin()), step);
+		return
+			cv::Mat(Y(imageResolution), X(imageResolution), imageEncoding.GetOpencvMatType(), (std::byte *)(bufferSliced.begin()), step).getUMat(cv::ACCESS_RW);
 	}
 }
 

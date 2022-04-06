@@ -4,6 +4,8 @@
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
 
+#include <opencv2/core/ocl.hpp>
+
 #include "Kros/Aux/Media/Video/IntraframeFormat.hpp"
 #include "Kros/Aux/Media/Video/OpencvInterop.hpp"
 #include "Kros/Aux/Media/Video/MacropixelImageEncoding.hpp"
@@ -121,7 +123,14 @@ void OpencvCodec::Convert(Image &&in, Image &out, int ocvConversionCode)
 	//Mat inMat(Y(inResolution), X(inResolution), CV_8UC3, (uint8_t *)(inPlane.Buffer.data()), Mat::AUTO_STEP);
 	//Mat outMat(Y(outResolution), X(outResolution), CV_8UC3, (uint8_t *)(outPlaneBuffer.data()), Mat::AUTO_STEP);
 
-	cvtColor(ToOpencvMat(move(in), 0), ToOpencvMat(out, 0), ocvConversionCode);
+	cv::ocl::setUseOpenCL(true);
+	if (!cv::ocl::useOpenCL())
+		throw logic_error("Internal Kros Error: no OpenCL");
+
+	auto inMat = ToOpencvInputArray(move(in), 0);
+	auto outMat = ToOpencvMat(out, 0);
+
+	cvtColor(inMat, outMat, ocvConversionCode);
 }
 
 void OpencvCodec::ConvertMjpeg(Image &&in, Image &out)
@@ -134,5 +143,10 @@ void OpencvCodec::ConvertMjpeg(Image &&in, Image &out)
 	outPlaneBuffer = mBufferPool.Allocate(outDataSize);
 
 	Mat mat(Y(outResolution), X(outResolution), CV_8UC3, (uint8_t *)(outPlaneBuffer.data()), Mat::AUTO_STEP);
+
+	cv::ocl::setUseOpenCL(true);
+	if (!cv::ocl::useOpenCL())
+		throw logic_error("Internal Kros Error: no OpenCL");
+
 	imdecode(_InputArray((const uint8_t *)(inPlane.Buffer.data()), inPlane.Buffer.size()), ImreadModes::IMREAD_COLOR, &mat);
 }

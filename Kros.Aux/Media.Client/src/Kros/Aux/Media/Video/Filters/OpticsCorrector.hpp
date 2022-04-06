@@ -33,7 +33,7 @@ namespace Kros::Aux::Media::Video::Filters
 			Optics::FrameOpticalState GetOutputState() const;
 		protected:
 			virtual void HandleFormatChange(const Control::FormatChange &formatChange) override;
-			virtual void Convert(Frame &&in, Frame &out) override final;
+			virtual void Convert(Frame&& in, Frame& out) override final;
 		private:
 			Optics::FrameOpticalState mInputState;
 			bool mStereoRectifies;

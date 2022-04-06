@@ -68,7 +68,7 @@ OpencvCodec::OpencvCodec(ImageEncoding outputEncoding) :
 {
 }
 
-void OpencvCodec::Convert(Frame &&in, Frame &out)
+void OpencvCodec::Convert(Frame&& in, Frame& out)
 {
 	const auto imageCount = in.GetImages().size();
 
@@ -103,7 +103,7 @@ void OpencvCodec::Convert(Frame &&in, Frame &out)
 	}
 }
 
-void OpencvCodec::Convert(Image &&in, Image &out, int ocvConversionCode)
+void OpencvCodec::Convert(Image&& in, Image& out, int ocvConversionCode)
 {
 	//const auto &inPlane = in.GetPlane(0);
 	//const auto inResolution = in.GetFormat().GetResolution();
@@ -125,7 +125,7 @@ void OpencvCodec::Convert(Image &&in, Image &out, int ocvConversionCode)
 
 	cv::ocl::setUseOpenCL(true);
 	if (!cv::ocl::useOpenCL())
-		throw logic_error("Internal Kros Error: no OpenCL");
+		throw runtime_error("Failed to use OpenCV w/ OpenCL.");
 
 	auto inMat = ToOpencvInputArray(move(in), 0);
 	auto outMat = ToOpencvMat(out, 0);
@@ -133,7 +133,7 @@ void OpencvCodec::Convert(Image &&in, Image &out, int ocvConversionCode)
 	cvtColor(inMat, outMat, ocvConversionCode);
 }
 
-void OpencvCodec::ConvertMjpeg(Image &&in, Image &out)
+void OpencvCodec::ConvertMjpeg(Image&& in, Image& out)
 {
 	const auto &inPlane = in.GetPlane(0);
 	const auto outResolution = out.GetFormat().GetResolution();
@@ -146,7 +146,7 @@ void OpencvCodec::ConvertMjpeg(Image &&in, Image &out)
 
 	cv::ocl::setUseOpenCL(true);
 	if (!cv::ocl::useOpenCL())
-		throw logic_error("Internal Kros Error: no OpenCL");
+		throw runtime_error("Failed to use OpenCV w/ OpenCL.");
 
 	imdecode(_InputArray((const uint8_t *)(inPlane.Buffer.data()), inPlane.Buffer.size()), ImreadModes::IMREAD_COLOR, &mat);
 }

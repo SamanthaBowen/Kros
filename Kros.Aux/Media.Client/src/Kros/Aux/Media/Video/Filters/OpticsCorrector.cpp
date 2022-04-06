@@ -286,7 +286,7 @@ void OpticsCorrector::HandleFormatChange(const Control::FormatChange &formatChan
 		throw logic_error("Format not support.");
 }
 
-void OpticsCorrector::Convert(Frame &&in, Frame &out)
+void OpticsCorrector::Convert(Frame&& in, Frame& out)
 {
 	const auto &outputFormat = out.GetFormat().get();
 	const auto &outImageFormat = outputFormat.GetImageFormat();
@@ -311,7 +311,7 @@ void OpticsCorrector::Convert(Frame &&in, Frame &out)
 
 		cv::ocl::setUseOpenCL(true);
 		if (!cv::ocl::useOpenCL())
-			throw logic_error("Internal Kros Error: no OpenCL");
+			throw runtime_error("Failed to use OpenCV w/ OpenCL.");
 
 		// TODO: Selectable interpolation mode.
 		cv::remap(inMat, outMat, mUndistortRectifyMaps.at(channelIndex), cv::noArray(), cv::InterpolationFlags::INTER_LINEAR);

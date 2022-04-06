@@ -172,28 +172,6 @@ bool XrUiSession::SetupOgreAndOis()
 	return true;
 }
 
-bool XrUiSession::SetupOpencv()
-{
-	/*
-		It was suggested in an OpenCV sample to
-			* check if OpenCL is available
-			* call initializeContextFromGL
-			* check if OpenCL is actually being used
-	*/
-
-	if (cv::ocl::haveOpenCL())
-	{
-		//cv::ogl::ocl::initializeContextFromGL();
-
-		cv::ocl::setUseOpenCL(true);
-
-		if (!cv::ocl::useOpenCL())
-			return false;
-	}
-
-	return true;
-}
-
 bool XrUiSession::SetupXrUi()
 {
 	mXrUiRoot = make_unique<XrUi::Root>();
@@ -210,9 +188,6 @@ bool XrUiSession::RunUi()
 	{
 		if (!SetupOgreAndOis())
 			throw runtime_error("Failed to setup Ogre or OIS.");
-
-		if (!SetupOpencv())
-			throw runtime_error("Failed to setup OpenCV w/ OpenCL.");
 
 		if (!SetupXrUi())
 			throw runtime_error("Failed to setup XR UI.");

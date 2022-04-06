@@ -1,5 +1,6 @@
 #include "RlPointTrackingService.hpp"
 
+#include <opencv2/core/ocl.hpp>
 #include <Kros/Aux/Media/Video/OpencvInterop.hpp>
 
 #include "Kros/Sdk/Simulator/Viewers/SimulatorViewer.hpp"
@@ -120,6 +121,10 @@ void RlPointTrackingService::HandleTick()
 {
 	if (mIsEnabled)
 	{
+		cv::ocl::setUseOpenCL(true);
+		if (!cv::ocl::useOpenCL())
+			throw runtime_error("Failed to use OpenCV w/ OpenCL.");
+
 		//constexpr int FramesToSkip = 60*4 - 1;
 		//constexpr int FramesToSkip = 15 - 1;
 		constexpr int FramesToSkip = 0;

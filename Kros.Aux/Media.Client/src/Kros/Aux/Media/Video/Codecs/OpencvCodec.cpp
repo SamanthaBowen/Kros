@@ -1,10 +1,9 @@
 #include "OpencvCodec.hpp"
 
 #include <algorithm>
+#include <opencv2/core/ocl.hpp>
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
-
-#include <opencv2/core/ocl.hpp>
 
 #include "Kros/Aux/Media/Video/IntraframeFormat.hpp"
 #include "Kros/Aux/Media/Video/OpencvInterop.hpp"

@@ -3,8 +3,6 @@
 
 #include <unordered_map>
 
-#include <opencv2/objdetect.hpp>
-
 #include <boost/units/quantity.hpp>
 #include <boost/units/systems/si/frequency.hpp>
 #include <boost/units/systems/si/time.hpp>

@@ -5,10 +5,6 @@
 #include <boost/qvm/map_mat_mat.hpp>
 #include <boost/qvm/quat_access.hpp>
 
-#include <opencv2/core.hpp>
-#include <opencv2/core/ocl.hpp>
-#include <opencv2/core/opengl.hpp>
-
 #include <OgreCamera.h>
 #include <OgreConfigFile.h>
 #include <OgreEntity.h>

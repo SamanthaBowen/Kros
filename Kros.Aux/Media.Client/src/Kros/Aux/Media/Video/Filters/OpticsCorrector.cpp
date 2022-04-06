@@ -3,10 +3,9 @@
 #include <boost/qvm/mat_access.hpp>
 #include <boost/qvm/mat_operations.hpp>
 
+#include <opencv2/core/ocl.hpp>
 #include <opencv2/calib3d.hpp>
 #include <opencv2/imgproc.hpp>
-
-#include <opencv2/core/ocl.hpp>
 
 #include "Kros/Aux/Media/Video/IntraframeFormat.hpp"
 #include "Kros/Aux/Media/Video/PixelImageEncoding.hpp"

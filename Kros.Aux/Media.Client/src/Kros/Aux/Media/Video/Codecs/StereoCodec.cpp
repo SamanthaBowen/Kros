@@ -17,7 +17,7 @@ StereoCodec::StereoCodec(StereoEncoding encoding) :
 {
 }
 
-poly_flyweight<StreamFormat> StereoCodec::GetConvertedFormat(const poly_flyweight<StreamFormat> &inputFormat) const
+poly_flyweight<StreamFormat> StereoCodec::GetConvertedFormat(const poly_flyweight<StreamFormat>& inputFormat) const
 {
 	if (const auto inputFormatIf = dynamic_cast<const Video::IntraframeFormat *>(&(inputFormat.get())))
 		return Video::IntraframeFormat(GetConvertedFormat(inputFormatIf->GetFrameFormat()));
@@ -25,12 +25,12 @@ poly_flyweight<StreamFormat> StereoCodec::GetConvertedFormat(const poly_flyweigh
 		throw invalid_argument("Input stream format not supported by this codec.");
 }
 
-poly_flyweight<Frame::Format> StereoCodec::GetConvertedFormat(const poly_flyweight<Frame::Format> &inputFormat) const
+poly_flyweight<Frame::Format> StereoCodec::GetConvertedFormat(const poly_flyweight<Frame::Format>& inputFormat) const
 {
-	const auto &inputFrameFormat = inputFormat.get();
-	const auto &inputStereoFormat = inputFrameFormat.GetStereoFormat();
-	const auto &inputImageFormat = inputFrameFormat.GetImageFormat();
-	const auto &inputImageEncoding = inputImageFormat.GetEncoding();
+	const Frame::Format& inputFrameFormat = inputFormat;
+	const auto& inputStereoFormat = inputFrameFormat.GetStereoFormat();
+	const ImageFormat& inputImageFormat = inputFrameFormat.GetImageFormat();
+	const auto& inputImageEncoding = inputImageFormat.GetEncoding();
 
 	vec<size_t, 2> outputImageResolution = { 0, 0 };
 
@@ -41,7 +41,7 @@ poly_flyweight<Frame::Format> StereoCodec::GetConvertedFormat(const poly_flyweig
 
 		for (size_t i = 0; i < mEncoding.GetImageCount(); ++i)
 		{
-			const auto &imageEncoding = mEncoding.GetImageEncoding(i);
+			const auto& imageEncoding = mEncoding.GetImageEncoding(i);
 
 			switch (imageEncoding)
 			{
@@ -112,29 +112,29 @@ poly_flyweight<Frame::Format> StereoCodec::GetConvertedFormat(const poly_flyweig
 		throw invalid_argument("Input frame format not supported by this codec.");
 }
 
-void StereoCodec::Convert(Frame &&in, Frame &out)
+void StereoCodec::Convert(Frame&& in, Frame& out)
 {
-	const auto &inputFormat = in.GetFormat().get();
-	const auto &outputFormat = out.GetFormat().get();
+	const Frame::Format& inputFormat = in.GetFormat();
+	const Frame::Format& outputFormat = out.GetFormat();
 	const auto outputChannels = outputFormat.GetStereoChannels();
-	const auto outImageFormat = outputFormat.GetImageFormat();
+	const ImageFormat& outImageFormat = outputFormat.GetImageFormat();
 
-	for (auto &image : out.GetImages())
+	for (auto& image : out.GetImages())
 	{
 		for (size_t p = 0; p < outImageFormat.GetPlanesCount(); ++p)
 		{
-			auto &plane = image.GetPlane(p);
+			auto& plane = image.GetPlane(p);
 			plane.Buffer = mBufferPool.Allocate(outImageFormat.GetPlane(p).DataSize.value());
 		}
 	}
 
 	for (const auto channel : outputChannels)
 	{
-		const auto &inSubimage = in.GetSubimage(channel);
-		const auto &outSubimage = out.GetSubimage(channel);
+		const auto& inSubimage = in.GetSubimage(channel);
+		const auto& outSubimage = out.GetSubimage(channel);
 
-		auto &inImage = inSubimage.GetWholeImage();
-		auto &outImage = outSubimage.GetWholeImage();
+		auto& inImage = inSubimage.GetWholeImage();
+		auto& outImage = outSubimage.GetWholeImage();
 
 		for (size_t p = 0; p < outImageFormat.GetPlanesCount(); ++p)
 		{

@@ -8,7 +8,7 @@ using namespace Kros::Aux::Media::Video;
 Frame::Frame(const poly_flyweight<Format> &format) :
 	mFormat(format)
 {
-	const auto imagesCount = mFormat.get().GetStereoFormat().GetImageCount();
+	const auto imagesCount = mFormat->GetStereoFormat().GetImageCount();
 	mImages.reserve(imagesCount);
 
 	const auto &imageFormat = format.get().GetImageFormat();
@@ -19,14 +19,14 @@ Frame::Frame(const poly_flyweight<Format> &format) :
 
 Subimage Frame::GetSubimage(StereoChannel channel)
 {
-	const auto &stereoFormat = mFormat.get().GetStereoFormat();
+	const auto& stereoFormat = mFormat->GetStereoFormat();
 
 	return MakeSubimage(mImages[stereoFormat.GetImageIndex(channel)], stereoFormat.GetImagePixelSlice(channel));
 }
 
 ConstSubimage Frame::GetSubimage(StereoChannel channel) const
 {
-	const auto &stereoFormat = mFormat.get().GetStereoFormat();
+	const auto& stereoFormat = mFormat->GetStereoFormat();
 
 	return MakeSubimage(mImages[stereoFormat.GetImageIndex(channel)], stereoFormat.GetImagePixelSlice(channel));
 }

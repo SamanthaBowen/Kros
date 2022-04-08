@@ -184,7 +184,7 @@ namespace Kros::Aux::Media::Sources
 			class ControlBase
 			{
 				protected:
-					ControlBase(V4lSource *source, uint32_t controlId);
+					ControlBase(V4lSource* source, uint32_t controlId);
 				protected:
 					std::shared_ptr<V4lSource> mSource;
 					uint32_t mControlId;
@@ -214,8 +214,8 @@ namespace Kros::Aux::Media::Sources
 					uint32_t defaultValue, uint32_t minimum, uint32_t maximum, uint32_t step
 				);
 
-				uint32_t GetValue(V4lSource *source) const;
-				void SetValue(V4lSource *source, uint32_t value);
+				uint32_t GetValue(V4lSource* source) const;
+				void SetValue(V4lSource* source, uint32_t value);
 			};
 
 			struct BooleanControlImpl :
@@ -229,8 +229,8 @@ namespace Kros::Aux::Media::Sources
 					bool defaultValue
 				);
 
-				bool GetValue(V4lSource *source) const;
-				void SetValue(V4lSource *source, bool value);
+				bool GetValue(V4lSource* source) const;
+				void SetValue(V4lSource* source, bool value);
 			};
 
 			struct BitmaskControlImpl :
@@ -245,8 +245,8 @@ namespace Kros::Aux::Media::Sources
 					std::bitset<32> defaultValue, std::bitset<32> usedBits
 				);
 
-				std::bitset<32> GetValue(V4lSource *source) const;
-				void SetValue(V4lSource *source, std::bitset<32> value);
+				std::bitset<32> GetValue(V4lSource* source) const;
+				void SetValue(V4lSource* source, std::bitset<32> value);
 			};
 
 			struct StringControlImpl :
@@ -262,8 +262,8 @@ namespace Kros::Aux::Media::Sources
 					uint32_t minLength, uint32_t maxLength, uint32_t lengthStep
 				);
 
-				std::string GetValue(V4lSource *source) const;
-				void SetValue(V4lSource *source, std::string_view value);
+				std::string GetValue(V4lSource* source) const;
+				void SetValue(V4lSource* source, std::string_view value);
 			};
 
 			struct EnumMenuControlImpl :
@@ -278,8 +278,8 @@ namespace Kros::Aux::Media::Sources
 					Utils::runtime_enum_value<uint32_t> defaultValue, std::unique_ptr<Utils::runtime_enum<uint32_t>> &&enum_
 				);
 
-				Utils::runtime_enum_value<uint32_t> GetValue(V4lSource *source) const;
-				void SetValue(V4lSource *source, Utils::runtime_enum_value<uint32_t> value);
+				Utils::runtime_enum_value<uint32_t> GetValue(V4lSource* source) const;
+				void SetValue(V4lSource* source, Utils::runtime_enum_value<uint32_t> value);
 			};
 
 			using ControlImplVariant =
@@ -295,7 +295,7 @@ namespace Kros::Aux::Media::Sources
 
 			int mFd;
 
-			size_t mBuffersCount;
+			size_t mV4lBuffersCount;
 
 			// Capabilities
 			Utils::Text::utf8 mDriverName;
@@ -322,16 +322,18 @@ namespace Kros::Aux::Media::Sources
 			Priority GetPriority();
 			void SetPriority(Priority priority);
 
-			IntegerControlImpl *GetIntegerControlImpl(uint32_t controlId);
-			BooleanControlImpl *GetBooleanControlImpl(uint32_t controlId);
-			EnumMenuControlImpl *GetEnumMenuControlImpl(uint32_t controlId);
+			IntegerControlImpl* GetIntegerControlImpl(uint32_t controlId);
+			BooleanControlImpl* GetBooleanControlImpl(uint32_t controlId);
+			EnumMenuControlImpl* GetEnumMenuControlImpl(uint32_t controlId);
 
 			void InitializeControls();
 			void AddControl(v4l2_query_ext_ctrl control);
 			std::unique_ptr<Utils::runtime_enum<uint32_t>> CreateEnumMenuEnum(uint32_t controlId);
 
-			void Queue(v4l2_buffer &buffer);
-			bool Dequeue(v4l2_buffer &buffer);
+			void Queue(v4l2_buffer& buffer);
+			bool Dequeue(v4l2_buffer& buffer);
+
+			void InitializeStream();
 			void HandleStreamThread(std::unique_ptr<OutStream> stream, std::promise<void> openedPromise);
 	};
 
@@ -357,13 +359,13 @@ namespace Kros::Aux::Media::Sources
 			T GetValue() const;
 			void SetValue(T value);
 		private:
-			IntegerControlImpl *mImpl;
+			IntegerControlImpl* mImpl;
 			Utils::invertible_operation<T(int32_t)> mConversion;
 
-			Control(V4lSource *source, IntegerControlImpl *impl);
+			Control(V4lSource* source, IntegerControlImpl* impl);
 
 			template <typename Op>
-			Control(V4lSource *source, IntegerControlImpl *impl, Op &&conversion);
+			Control(V4lSource* source, IntegerControlImpl* impl, Op&& conversion);
 	};
 
 	// INTEGER (boost quantities)
@@ -384,11 +386,11 @@ namespace Kros::Aux::Media::Sources
 			value_type GetValue() const;
 			void SetValue(value_type value);
 		private:
-			IntegerControlImpl *mImpl;
+			IntegerControlImpl* mImpl;
 			Utils::invertible_operation<value_type(int32_t)> mConversion;
 
 			template <typename Op>
-			Control(V4lSource *source, IntegerControlImpl *impl, Op &&conversion);
+			Control(V4lSource* source, IntegerControlImpl* impl, Op&& conversion);
 	};
 
 	// BOOLEAN
@@ -404,15 +406,15 @@ namespace Kros::Aux::Media::Sources
 			bool GetValue() const;
 			void SetValue(bool value);
 		private:
-			ControlImpl *mImpl;
+			ControlImpl* mImpl;
 			std::function<bool (const Control<bool>*)> mGetDefaultValue;
 			std::function<bool (const Control<bool>*)> mGetValue;
 			std::function<void (Control<bool>*, bool)> mSetValue;
 
-			Control(V4lSource *source, BooleanControlImpl *impl);
+			Control(V4lSource* source, BooleanControlImpl* impl);
 
 			template <typename Op>
-			Control(V4lSource *source, EnumMenuControlImpl *impl, Op &&conversion);
+			Control(V4lSource* source, EnumMenuControlImpl* impl, Op&& conversion);
 	};
 
 	// BITMASK
@@ -429,9 +431,9 @@ namespace Kros::Aux::Media::Sources
 			std::bitset<N> GetValue() const;
 			void SetValue(std::bitset<N> value);
 		private:
-			BitmaskControlImpl *mImpl;
+			BitmaskControlImpl* mImpl;
 
-			Control(V4lSource *source, BitmaskControlImpl *impl);
+			Control(V4lSource* source, BitmaskControlImpl* impl);
 	};
 
 	// STRING
@@ -449,9 +451,9 @@ namespace Kros::Aux::Media::Sources
 			std::string GetValue() const;
 			void SetValue(std::string value);
 		private:
-			StringControlImpl *mImpl;
+			StringControlImpl* mImpl;
 
-			Control(V4lSource *source, StringControlImpl *impl);
+			Control(V4lSource* source, StringControlImpl* impl);
 	};
 
 	// MENU
@@ -467,9 +469,9 @@ namespace Kros::Aux::Media::Sources
 			T GetValue() const;
 			void SetValue(T value);
 		private:
-			EnumMenuControlImpl *mImpl;
+			EnumMenuControlImpl* mImpl;
 
-			Control(V4lSource *source, EnumMenuControlImpl *impl);
+			Control(V4lSource* source, EnumMenuControlImpl* impl);
 	};
 
 	// TODO: INTEGER64, U8, U16, and U32

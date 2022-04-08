@@ -183,14 +183,14 @@ void RlLayer::HandleMessage(poly_any<FormatChange> formatChange)
 
 	if (auto intraframeFormat = dynamic_cast<const IntraframeFormat *>(&streamFormat))
 	{
-		const auto &frameFormat = intraframeFormat->GetFrameFormat();
-		const auto &stereoFormat = frameFormat.GetStereoFormat();
-		const PixelImageEncoding imageEncoding = PixelImageEncodingInfo::TryGet(frameFormat.GetImageFormat().GetEncoding()).value();
+		const auto& frameFormat = intraframeFormat->GetFrameFormat();
+		const auto& stereoFormat = frameFormat->GetStereoFormat();
+		const PixelImageEncoding imageEncoding = PixelImageEncodingInfo::TryGet(frameFormat->GetImageFormat().get().GetEncoding()).value();
 		unique_lock lock(mMutex);
 
 		mViewInfos.clear();
 
-		for (const auto channel : frameFormat.GetStereoChannels())
+		for (const auto channel : frameFormat->GetStereoChannels())
 		{
 			const auto resolution = stereoFormat.GetResolution(channel);
 

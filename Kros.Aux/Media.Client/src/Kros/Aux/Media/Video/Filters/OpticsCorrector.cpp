@@ -176,9 +176,9 @@ void OpticsCorrector::HandleFormatChange(const Control::FormatChange &formatChan
 	if (const auto inputFormatIf = dynamic_cast<const Video::IntraframeFormat *>(&(formatChange.GetStreamFormat().get().GetElementFormat(Element::Video).get())))
 	{
 		const auto frameFormat = inputFormatIf->GetFrameFormat();
-		const auto stereoFormat = frameFormat.GetStereoFormat();
+		const auto stereoFormat = frameFormat->GetStereoFormat();
 
-		if (frameFormat.GetStereoChannels() != channels)
+		if (frameFormat->GetStereoChannels() != channels)
 			throw invalid_argument("Input frame format does not have the same channels as this converter.");
 
 		mUndistortRectifyMaps.resize(channels.size());
@@ -287,8 +287,8 @@ void OpticsCorrector::HandleFormatChange(const Control::FormatChange &formatChan
 
 void OpticsCorrector::Convert(Frame&& in, Frame& out)
 {
-	const auto &outputFormat = out.GetFormat().get();
-	const auto &outImageFormat = outputFormat.GetImageFormat();
+	const auto& outputFormat = out.GetFormat().get();
+	const auto& outImageFormat = outputFormat.GetImageFormat().get();
 
 	for (auto &image : out.GetImages())
 	{

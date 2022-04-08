@@ -39,18 +39,21 @@ void BufferPoolImpl::SetBufferCapacity(size_t bufferCapacity)
 	mBuffersCount = 0;
 }
 
+void BufferPoolImpl::Create()
+{
+	if (!mBuffers.push(new byte[mBufferCapacity]))
+		throw logic_error("Unabled to Enqueue New Buffer");
+
+	++mBuffersCount;
+}
+
 unique_ptr<byte[]> BufferPoolImpl::Allocate(size_t size)
 {
 	if (mBufferCapacity < size)
 		SetBufferCapacity(size);
 
 	if (mBuffers.empty())
-	{
-		if (!mBuffers.push(new byte[mBufferCapacity]))
-			throw logic_error("Unabled to Enqueue New Buffer");
-
-		++mBuffersCount;
-	}
+		Create();
 
 	byte *buffer;
 

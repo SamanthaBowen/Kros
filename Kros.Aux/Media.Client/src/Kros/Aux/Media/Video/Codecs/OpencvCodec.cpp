@@ -32,8 +32,8 @@ poly_flyweight<StreamFormat> OpencvCodec::GetConvertedFormat(const poly_flyweigh
 
 poly_flyweight<Frame::Format> OpencvCodec::GetConvertedFormat(const poly_flyweight<Frame::Format> &inputFormat) const
 {
-	const auto &inputFrameFormat = inputFormat.get();
-	const auto &inputImageFormat = inputFrameFormat.GetImageFormat();
+	const Frame::Format& inputFrameFormat = inputFormat;
+	const ImageFormat& inputImageFormat = inputFrameFormat.GetImageFormat();
 	const auto inputImageEncoding = inputImageFormat.GetEncoding();
 
 	if
@@ -73,9 +73,9 @@ void OpencvCodec::Convert(Frame&& in, Frame& out)
 
 	for (size_t imageIndex = 0; imageIndex < imageCount; ++imageIndex)
 	{
-		auto &inImage = in.GetImage(imageIndex);
-		const auto inEncoding = inImage.GetFormat().GetEncoding();
-		auto &outImage = out.GetImage(imageIndex);
+		auto& inImage = in.GetImage(imageIndex);
+		const auto inEncoding = inImage.GetFormat().get().GetEncoding();
+		auto& outImage = out.GetImage(imageIndex);
 		
 		switch (inEncoding)
 		{
@@ -106,7 +106,7 @@ void OpencvCodec::Convert(Image&& in, Image& out, int ocvConversionCode)
 {
 	//const auto &inPlane = in.GetPlane(0);
 	//const auto inResolution = in.GetFormat().GetResolution();
-	const auto &outFormat = out.GetFormat();
+	const ImageFormat& outFormat = out.GetFormat();
 	const auto outEncoding = MacropixelImageEncodingInfo::TryGet(outFormat.GetEncoding()).value();
 
 	if (outFormat.GetPixelCount() % outEncoding.GetMacropixelPixelCount() != 0)
@@ -135,7 +135,7 @@ void OpencvCodec::Convert(Image&& in, Image& out, int ocvConversionCode)
 void OpencvCodec::ConvertMjpeg(Image&& in, Image& out)
 {
 	const auto &inPlane = in.GetPlane(0);
-	const auto outResolution = out.GetFormat().GetResolution();
+	const auto outResolution = out.GetFormat().get().GetResolution();
 	const size_t outDataSize = 3 * X(outResolution)*Y(outResolution);
 	auto &outPlaneBuffer = out.GetPlane(0).Buffer;
 

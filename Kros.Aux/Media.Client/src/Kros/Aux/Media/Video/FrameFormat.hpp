@@ -45,20 +45,21 @@ namespace Kros::Aux::Media::Video
 				const std::shared_ptr<const Graphics::Colors::IccProfile> &colorspace
 			);
 
-			FrameFormat(boost::flyweight<StereoFormat> &&stereoFormat, const ImageFormat &imageFormat);
-			FrameFormat(const StereoFormat &stereoFormat, const ImageFormat &imageFormat);
-			FrameFormat(const ImageFormat &imageFormat);
+			FrameFormat(StereoFormat stereoFormat, boost::flyweight<ImageFormat> imageFormat);
+			FrameFormat(StereoFormat stereoFormat, const ImageFormat& imageFormat);
+			FrameFormat(const boost::flyweight<ImageFormat>& imageFormat);
+			FrameFormat(const ImageFormat& imageFormat);
 
 			virtual bool equals(const MessageFormat &other) const override;
 			virtual size_t hash_code() const override;
 			virtual MessageFormat *clone() const& override;
 
-			const StereoFormat &GetStereoFormat() const;
-			const ImageFormat &GetImageFormat() const;
+			const StereoFormat& GetStereoFormat() const;
+			const boost::flyweight<ImageFormat>& GetImageFormat() const;
 
 			Utils::enum_set<StereoChannel> GetStereoChannels() const;
 		private:
-			boost::flyweight<StereoFormat> mStereoFormat;
+			StereoFormat mStereoFormat;
 			boost::flyweight<ImageFormat> mImageFormat;
 	};
 }
@@ -67,20 +68,24 @@ namespace Kros::Aux::Media::Video
 
 namespace Kros::Aux::Media::Video
 {
-	inline FrameFormat::FrameFormat(boost::flyweight<StereoFormat> &&stereoFormat, const ImageFormat &imageFormat) :
+	inline FrameFormat::FrameFormat(StereoFormat stereoFormat, boost::flyweight<ImageFormat> imageFormat) :
 		mStereoFormat(std::move(stereoFormat)),
-		mImageFormat(imageFormat)
+		mImageFormat(std::move(imageFormat))
 	{
 	}
 
-	inline FrameFormat::FrameFormat(const StereoFormat &stereoFormat, const ImageFormat &imageFormat) :
-		mStereoFormat(stereoFormat),
-		mImageFormat(imageFormat)
+	inline FrameFormat::FrameFormat(const boost::flyweight<ImageFormat>& imageFormat) :
+		FrameFormat(StereoFormat::GetMonoFormat(imageFormat.get().GetResolution()), imageFormat)
 	{
 	}
 
-	inline FrameFormat::FrameFormat(const ImageFormat &imageFormat) :
-		FrameFormat(StereoFormat::GetMonoFormat(imageFormat.GetResolution()), imageFormat)
+	inline FrameFormat::FrameFormat(StereoFormat stereoFormat, const ImageFormat& imageFormat) :
+		FrameFormat(std::move(stereoFormat), boost::flyweight<ImageFormat>(imageFormat))
+	{
+	}
+
+	inline FrameFormat::FrameFormat(const ImageFormat& imageFormat) :
+		FrameFormat(boost::flyweight<ImageFormat>(imageFormat))
 	{
 	}
 
@@ -112,12 +117,12 @@ namespace Kros::Aux::Media::Video
 		return new FrameFormat(*this);
 	}
 
-	inline const StereoFormat &FrameFormat::GetStereoFormat() const
+	inline const StereoFormat& FrameFormat::GetStereoFormat() const
 	{
 		return mStereoFormat;
 	}
 
-	inline const ImageFormat &FrameFormat::GetImageFormat() const
+	inline const boost::flyweight<ImageFormat>& FrameFormat::GetImageFormat() const
 	{
 		return mImageFormat;
 	}

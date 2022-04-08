@@ -1,6 +1,7 @@
 #ifndef Kros_Aux_Media_Video_Image_hpp
 #define Kros_Aux_Media_Video_Image_hpp
 
+#include <boost/flyweight.hpp>
 #include <Kros/Utils/array_proxy.hpp>
 
 #include "Kros/Aux/Media/Buffer.hpp"
@@ -17,30 +18,30 @@ namespace Kros::Aux::Media::Video
 				friend class Video::Image;
 
 				public:
-					Plane(const Plane &other);
-					Plane(Plane &&other);
+					Plane(const Plane& other);
+					Plane(Plane&& other);
 					Plane(const ImageFormat::PlaneFormat &format);
 
-					Plane &operator =(const Plane &rhs);
-					Plane &operator =(Plane &&rhs);
+					Plane &operator =(const Plane& rhs);
+					Plane &operator =(Plane&& rhs);
 
 					Buffer Buffer;
 			};
 
-			Image(const ImageFormat &format);
+			Image(boost::flyweight<ImageFormat> format);
 
-			const ImageFormat &GetFormat() const;
+			const boost::flyweight<ImageFormat>& GetFormat() const;
 			size_t GetPlaneCount() const;
 			Utils::array_proxy<Plane> GetPlanes();
 			Utils::array_view<Plane> GetPlanes() const;
-			Plane &GetPlane(size_t index);
-			const Plane &GetPlane(size_t index) const;
+			Plane& GetPlane(size_t index);
+			const Plane& GetPlane(size_t index) const;
 		private:
-			ImageFormat mFormat;
+			boost::flyweight<ImageFormat> mFormat;
 			std::vector<Plane> mPlanes;
 	};
 
-	inline const ImageFormat &Image::GetFormat() const
+	inline const boost::flyweight<ImageFormat>& Image::GetFormat() const
 	{
 		return mFormat;
 	}
@@ -60,12 +61,12 @@ namespace Kros::Aux::Media::Video
 		return Utils::array_view<Image::Plane>(mPlanes.data(), mPlanes.size());
 	}
 
-	inline Image::Plane &Image::GetPlane(size_t index)
+	inline Image::Plane& Image::GetPlane(size_t index)
 	{
 		return mPlanes.at(index);
 	}
 
-	inline const Image::Plane &Image::GetPlane(size_t index) const
+	inline const Image::Plane& Image::GetPlane(size_t index) const
 	{
 		return mPlanes.at(index);
 	}

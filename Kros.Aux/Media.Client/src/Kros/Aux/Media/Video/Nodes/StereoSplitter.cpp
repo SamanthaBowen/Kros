@@ -106,14 +106,14 @@ poly_flyweight<Frame::Format> StereoSplitter::GetConvertedFormat(const poly_flyw
 
 	if (inputFrameFormat.GetStereoChannels() == mChannels)
 	{
-		const auto &inputImageFormat = inputFrameFormat.GetImageFormat();
+		const auto& inputImageFormat = inputFrameFormat.GetImageFormat();
 
 		// TODO: Verify that input frame format uses whole image for each channel.
 
 		const auto stereoEncoding =
 			mOutputsMono ? StereoEncoding::GetMonoEncoding() : StereoEncoding::GetSingleChannelEncoding(channel);
 
-		return Video::Frame::Format(StereoFormat(inputImageFormat.GetResolution(), stereoEncoding), inputImageFormat);
+		return Video::Frame::Format(StereoFormat(inputImageFormat.get().GetResolution(), stereoEncoding), inputImageFormat);
 	}
 	else
 		throw std::logic_error("Frame format does not use the same channels as Video Stereo Splitter.");

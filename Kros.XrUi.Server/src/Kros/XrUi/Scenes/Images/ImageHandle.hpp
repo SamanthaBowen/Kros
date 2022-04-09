@@ -70,7 +70,7 @@ namespace Kros::XrUi::Scenes
 
 			DynamicImageHandle& operator =(std::nullptr_t rhs);
 
-			void Set(Image value) const;
+			void Set(const Image& value) const;
 	};
 
 	inline ImageHandle::ImageHandle(std::nullptr_t other) :

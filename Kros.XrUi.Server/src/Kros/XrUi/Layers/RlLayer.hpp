@@ -33,7 +33,7 @@ namespace Kros::XrUi::Layers
 			Geometry::Space GetSpace() const;
 
 			//! \brief Get the extrinsic and intrinsic properties of the cameras, without optical distortions.
-			const Aux::Media::Video::Optics::FrameOpticalState &GetCorrectedOptics() const;
+			const Aux::Media::Video::Optics::FrameOpticalState& GetCorrectedOptics() const;
 
 			std::shared_ptr<Aux::Media::SourcePin> CreateVideoPin();
 

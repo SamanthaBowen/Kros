@@ -102,8 +102,6 @@ namespace Kros::Sdk::Simulator::Viewers
 			std::shared_ptr<Aux::Input::MultiInputMethod> mTextInputMethod;
 			std::unique_ptr<Controllers::SkeletonController> mSkeletonController;
 
-			void UpdateRlTracking();
-
 			bool GetHasFullspaceVrActivity() const;
 			bool GetIsVrActivityWindowStubPresented() const;
 			void SetIsVrActivityWindowStubPresented(bool isPresented);

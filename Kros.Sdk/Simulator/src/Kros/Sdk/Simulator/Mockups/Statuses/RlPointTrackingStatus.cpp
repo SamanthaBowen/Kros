@@ -40,7 +40,7 @@ RlPointTrackingStatus::RlPointTrackingStatus(SimulatorViewer *viewer) :
 				(
 					bind(&RlPointTrackingService::GetIsEnabled, mService.get()),
 					bind(&RlPointTrackingService::SetIsEnabled, mService.get(), _1),
-					[service { mService.get() }](auto &&handler)
+					[service { mService.get() }](auto&& handler)
 					{
 						return service->AddIsEnabledChangedHandler(std::move(handler));
 					}

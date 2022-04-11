@@ -279,12 +279,6 @@ void SimulatorViewer::SetIsVrActivityWindowStubPresented(bool isPresented)
 		mVrActivityWindowStubContainer->SetSpecifiedIsPresented(isPresented);
 }
 
-void SimulatorViewer::UpdateRlTracking()
-{
-	if (mRlPointTracking)
-		mRlPointTracking->HandleTick();
-}
-
 Station *SimulatorViewer::GetStation()
 {
 	return nullptr;

@@ -125,7 +125,7 @@ Space RlLayer::GetSpace() const
 	return mSpace;
 }
 
-const FrameOpticalState &RlLayer::GetCorrectedOptics() const
+const FrameOpticalState& RlLayer::GetCorrectedOptics() const
 {
 	return mOpticsCorrected;
 }

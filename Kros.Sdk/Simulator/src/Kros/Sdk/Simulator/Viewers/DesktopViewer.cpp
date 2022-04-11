@@ -174,8 +174,6 @@ void DesktopViewer::Update()
 	if (timeDelta.value() < numeric_limits<double>::infinity())
 		HandleInput(timeDelta);
 
-	UpdateRlTracking();
-
 	if (mSkeletonController)
 		mSkeletonController->Update();
 

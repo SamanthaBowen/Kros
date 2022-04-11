@@ -597,8 +597,6 @@ void OpenxrViewer::Update()
 					SetPose(*viewerPose);
 			}
 
-			UpdateRlTracking();
-
 			if (mSkeletonController)
 				mSkeletonController->Update();
 			

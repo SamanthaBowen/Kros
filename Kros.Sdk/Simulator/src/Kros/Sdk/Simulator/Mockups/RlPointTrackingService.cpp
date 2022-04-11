@@ -44,8 +44,6 @@ void RlPointTrackingService::SetIsEnabled(bool isEnabled)
 
 		if (mIsEnabled)
 			mThread = thread(bind(&RlPointTrackingService::HandleThread, this));
-		else
-			mThread.join();
 
 		mIsEnabledChanged(oldIsEnabled, mIsEnabled);
 	}

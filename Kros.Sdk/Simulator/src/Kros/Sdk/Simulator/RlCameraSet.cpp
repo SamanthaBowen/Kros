@@ -84,12 +84,20 @@ namespace
 			TrySetSupportedFormats(source, nullopt);
 	}
 
-	shared_ptr<SourcePin> OpenSource(const string &devicePath)
+	shared_ptr<SourcePin> OpenSource(const string& devicePath, optional<IntraframeFormat::Frequency> framerate)
 	{
 		auto videoSourceV4l = make_shared<V4lSource>(devicePath);
 
-		if (!TrySetSupportedFormats(*videoSourceV4l))
-			throw runtime_error("Could not use any supported video format.");
+		if (framerate)
+		{
+			if (!TrySetSupportedFormats(*videoSourceV4l, *framerate))
+				throw runtime_error("Could not use any supported video format.");
+		}
+		else
+		{
+			if (!TrySetSupportedFormats(*videoSourceV4l))
+				throw runtime_error("Could not use any supported video format.");
+		}
 
 		auto autoExposureControl = videoSourceV4l->GetAutoExposureControl();
 		auto exposureControl = videoSourceV4l->GetExposureControl();
@@ -190,7 +198,8 @@ RlCameraSet RlCameraSet::FromSeparate
 
 RlCameraSet RlCameraSet::FromSeparate
 (
-	optional<string> centerDevicePath, optional<string> leftDevicePath, optional<string> rightDevicePath, OpticsConfigType opticsConfigType
+	optional<string> centerDevicePath, optional<string> leftDevicePath, optional<string> rightDevicePath,
+	OpticsConfigType opticsConfigType, optional<Frequency> framerate
 )
 {
 	shared_ptr<SourcePin> centerSource;
@@ -198,21 +207,21 @@ RlCameraSet RlCameraSet::FromSeparate
 	shared_ptr<SourcePin> rightSource;
 
 	if (centerDevicePath)
-		centerSource = OpenSource(*centerDevicePath);
+		centerSource = OpenSource(*centerDevicePath, framerate);
 	if (leftDevicePath)
-		leftSource = OpenSource(*leftDevicePath);
+		leftSource = OpenSource(*leftDevicePath, framerate);
 	if (rightDevicePath)
-		rightSource = OpenSource(*rightDevicePath);
+		rightSource = OpenSource(*rightDevicePath, framerate);
 
 	return FromSeparate(move(centerSource), move(leftSource), move(rightSource), opticsConfigType);
 }
 
-RlCameraSet RlCameraSet::FromMono(std::string centerDevicePath, OpticsConfigType opticsConfigType)
+RlCameraSet RlCameraSet::FromMono(std::string centerDevicePath, OpticsConfigType opticsConfigType, optional<Frequency> framerate)
 {
-	return FromSeparate(move(centerDevicePath), nullopt, nullopt, opticsConfigType);
+	return FromSeparate(move(centerDevicePath), nullopt, nullopt, opticsConfigType, framerate);
 }
 
-RlCameraSet RlCameraSet::FromStereo(string stereoDevicePath, OpticsConfigType opticsConfigType)
+RlCameraSet RlCameraSet::FromStereo(string stereoDevicePath, OpticsConfigType opticsConfigType, optional<Frequency> framerate)
 {
 	optional<FrameOpticalState> optics;
 
@@ -232,7 +241,7 @@ RlCameraSet RlCameraSet::FromStereo(string stereoDevicePath, OpticsConfigType op
 	if (!optics)
 		throw logic_error("Invalid Optics Config Type.");
 
-	return RlCameraSet(MakeStereo(OpenSource(stereoDevicePath)), move(*optics));
+	return RlCameraSet(MakeStereo(OpenSource(stereoDevicePath, framerate)), move(*optics));
 }
 
 RlCameraSet::RlCameraSet(shared_ptr<SourcePin> &&source, FrameOpticalState &&optics) :

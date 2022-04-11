@@ -90,6 +90,7 @@ int main(int argc, char** argv)
 		("viewer,v", bp::value<string>()->default_value("desktop"), "Which viewer type to use (\"desktop\", \"openxr\", or \"openvr\").")
 		("room,r", "Have a virtual room.")
 		("rl-optics", bp::value<string>()->default_value("fallback"), "Which type of optics configuration to use (\"opencv\", \"stereolabs\", \"fallback\").")
+		("rl-fps", bp::value<int32_t>(), "RL (real life) camera frames-per-second.")
 		("rl-stereo", bp::value<string>(), "Device path to Stereo (side-by-side) RL (real life) camera.")
 		("rl-mono", bp::value<string>(), "Device path to Mono RL (real life) camera.")
 		("rl-mono-null", bp::value<bool>()->default_value(false), "Use Mono RL (real life) camera with null video source if no camera device paths are given.")
@@ -131,6 +132,10 @@ int main(int argc, char** argv)
 		}
 	}
 
+	optional<int32_t> rlFps = try_get_as<int32_t>(argVars, "rl-fps");
+	optional<RlCameraSet::Frequency> rlFramerate =
+		rlFps ? optional<RlCameraSet::Frequency>(*rlFps * si::hertz) : optional<RlCameraSet::Frequency>(nullopt);
+
 	optional<string> rlCameraStereo = try_get_as<string>(argVars, "rl-stereo");
 	optional<string> rlCameraCenter = try_get_as<string>(argVars, "rl-mono");
 
@@ -149,11 +154,11 @@ int main(int argc, char** argv)
 			return EXIT_FAILURE;
 		}
 		else
-			rlCameraSet = RlCameraSet::FromStereo(*rlCameraStereo, rlCameraOpticsType);
+			rlCameraSet = RlCameraSet::FromStereo(*rlCameraStereo, rlCameraOpticsType, rlFramerate);
 		
 	}
 	else if (rlCameraCenter)
-		rlCameraSet = RlCameraSet::FromMono(*rlCameraCenter, rlCameraOpticsType);
+		rlCameraSet = RlCameraSet::FromMono(*rlCameraCenter, rlCameraOpticsType, rlFramerate);
 	else if (argVars["rl-mono-null"].as<bool>())
 		rlCameraSet = RlCameraSet::FromSeparate(make_shared<NullSource>()->GetPin(), nullptr, nullptr, rlCameraOpticsType);
 

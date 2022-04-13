@@ -41,7 +41,8 @@ namespace Kros::Sdk::Simulator::Mockups
 			std::shared_ptr<XrUi::Layers::RlLayer> mLayer;
 			std::unique_ptr<Aux::Media::InStream> mVideoStream;
 			int mTrackingSkipFramesLeft;
-			cv::QRCodeDetector mQrCodeDetector;
+
+			std::unique_ptr<cv::QRCodeDetector> mQrCodeDetector;
 
 			// QR Code detection data
 			std::unordered_map<Aux::Media::Video::StereoChannel, std::optional<Utils::Geometry::Ray>> mRlRays;
@@ -53,7 +54,6 @@ namespace Kros::Sdk::Simulator::Mockups
 			XrUi::Widgets::Features::Label *mRlMarkerLabel;
 			
 			// thread processing
-			std::mutex mQrDataMutex;
 			std::thread mThread;
 
 			void UpdateQrData();

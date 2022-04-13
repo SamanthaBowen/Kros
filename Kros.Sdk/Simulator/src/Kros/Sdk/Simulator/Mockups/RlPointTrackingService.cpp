@@ -149,12 +149,12 @@ void RlPointTrackingService::UpdateQrData()
 
 			const auto subimageOpencv = ToOpencvInputArray(subimage, 0);
 
-			if (mQrCodeDetector.detect(subimageOpencv, points))
+			if (mQrCodeDetector->detect(subimageOpencv, points))
 			{
 				bool textDecoded;
 
 				{
-					utf8 text = mQrCodeDetector.decode(subimageOpencv, points);
+					utf8 text = mQrCodeDetector->decode(subimageOpencv, points);
 					textDecoded = (text != "");
 
 					if (textDecoded)
@@ -286,9 +286,11 @@ void RlPointTrackingService::HandleThread()
 {
 	XrUiSession& session = XrUiSession::GetInstance();
 
-	cv::ocl::setUseOpenCL(true);
-	if (!cv::ocl::useOpenCL())
-		throw runtime_error("Failed to use OpenCV w/ OpenCL.");
+	cv::ocl::setUseOpenCL(false);
+	//if (!cv::ocl::useOpenCL())
+	//	throw runtime_error("Failed to use OpenCV w/ OpenCL.");
+
+	mQrCodeDetector = make_unique<cv::QRCodeDetector>();
 
 	while (mIsEnabled)
 	{
@@ -297,6 +299,8 @@ void RlPointTrackingService::HandleThread()
 		// InvokeOnUiThread waits for the result, so no locking is required to avoid QR data race conditions.
 		session.InvokeOnUiThread(bind(&RlPointTrackingService::UpdateUi, this));
 	}
+
+	mQrCodeDetector = nullptr;
 
 	ResetQrData();
 	session.InvokeOnUiThread(bind(&RlPointTrackingService::UpdateUi, this));

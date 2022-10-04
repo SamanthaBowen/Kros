@@ -2,136 +2,94 @@
 #define Kros_Core_Symbolic_Symbol_hpp
 
 #include <memory>
-#include <vector>
-
-#include <Kros/Utils/Hash/hash.hpp>
-#include <Kros/Utils/Macros/HashableMacros.hpp>
 #include <Kros/Utils/Text/utf.hpp>
 
+namespace Kros::Core
+{
+	class Symbol;
+	class Interface;
+
+	class Subsymbol
+	{
+		friend Symbol;
+
+		public:
+			Subsymbol(Symbol supersymbol, Utils::Text::utf8_view name);
+			~Subsymbol();
+
+			std::string to_string() const;
+
+			Symbol GetSupersymbol() const;
+			Utils::Text::utf8 GetName() const;
+		private:
+			class Impl;
+			
+			std::shared_ptr<Impl> mImpl;
+
+			Subsymbol(std::shared_ptr<Impl> impl);
+	};
+
+	class Symbol
+	{
+		friend Subsymbol;
+		friend Interface;
+
+		public:
+			template <typename S>
+			friend auto& operator <<(S& lhs, const Symbol& rhs)
+			{
+				return lhs << rhs.to_string();
+			}
+
+			Symbol(Interface other);
+			Symbol(Subsymbol other);
+			~Symbol();
+
+			explicit operator Interface() const;
+			explicit operator Subsymbol() const;
+
+			bool operator ==(const Symbol& rhs) const;
+			bool operator !=(const Symbol& rhs) const;
+			
+			size_t hash_code() const;
+			std::string to_string() const;
+
+			bool GetIsInterface() const;
+			bool GetIsSubsymbol() const;
+
+			Interface GetInterface() const;
+		private:
+			class Impl;
+			
+			std::shared_ptr<Impl> mImpl;
+
+			Symbol(std::shared_ptr<Impl> impl);
+	};
+
+	inline bool Symbol::operator ==(const Symbol& rhs) const
+	{
+		return mImpl == rhs.mImpl;
+	}
+
+	inline bool Symbol::operator !=(const Symbol& rhs) const
+	{
+		return mImpl != rhs.mImpl;
+	}
+
+	inline size_t Symbol::hash_code() const
+	{
+		return std::hash<std::shared_ptr<Symbol::Impl>>()(mImpl);
+	}
+};
+
 #include "Interface.hpp"
-#include "Exceptions/SymbolNotFound.hpp"
-
-namespace Kros
-{
-namespace Core
-{
-	class Context;
-	class Runtime;
-
-	namespace Symbolic
-	{
-		class Symbol;
-	}
-
-	namespace CurrentContext
-	{
-		uint64_t GetSymbolIndex(Symbolic::Symbol symbol);
-	}
-
-	namespace Symbolic
-	{
-		class Interface;
-
-		class Symbol
-		{
-			friend class Symbolic::Interface;
-			friend class Core::Context;
-			friend class Core::Runtime;
-
-			friend uint64_t CurrentContext::GetSymbolIndex(Symbolic::Symbol symbol);
-
-			public:
-				inline Symbol() :
-					Symbol(nullptr)
-				{
-				}
-
-				inline Symbol(std::nullptr_t np) :
-					mInterface(np),
-					mHalfIndex(Interface::MaxHalfIndex)
-				{
-				}
-
-				bool operator ==(const Symbol &rhs) const;
-				bool operator !=(const Symbol &rhs) const;
-				bool operator <(const Symbol &rhs) const;
-				bool operator >(const Symbol &rhs) const;
-				bool operator <=(const Symbol &rhs) const;
-				bool operator >=(const Symbol &rhs) const;
-				explicit operator bool() const;
-				size_t hash_code() const;
-
-				std::shared_ptr<Interface> GetInterface() const;
-				Symbol GetSupersymbol() const;
-				Utils::Text::utf8 GetName() const;
-				Utils::Text::utf8 GetFullName() const;
-
-				Symbol GetSubsymbol(const Utils::Text::utf8 &name) const;
-				Symbol GetOrCreateSubsymbol(const Utils::Text::utf8 &name) const;
-			private:
-				Symbol(const std::shared_ptr<Interface> &interface, uint32_t halfIndex);
-
-				std::shared_ptr<Interface> mInterface;
-				uint32_t mHalfIndex;
-		};
-
-		inline bool Symbol::operator ==(const Symbol &rhs) const
-		{
-			return
-				(mInterface == rhs.mInterface) &&
-				(mHalfIndex == rhs.mHalfIndex);
-		}
-
-		inline bool Symbol::operator !=(const Symbol &rhs) const
-		{
-			return
-				(mInterface != rhs.mInterface) ||
-				(mHalfIndex != rhs.mHalfIndex);
-		}
-
-		inline bool Symbol::operator <(const Symbol &rhs) const
-		{
-			return (mInterface != rhs.mInterface) ?
-				(mInterface->GetId() < rhs.mInterface->GetId()) : (mHalfIndex < rhs.mHalfIndex);
-		}
-
-		inline bool Symbol::operator >(const Symbol &rhs) const
-		{
-			return (mInterface != rhs.mInterface) ?
-				(mInterface->GetId() > rhs.mInterface->GetId()) : (mHalfIndex > rhs.mHalfIndex);
-		}
-
-		inline bool Symbol::operator <=(const Symbol &rhs) const
-		{
-			return (mInterface != rhs.mInterface) ?
-				(mInterface->GetId() < rhs.mInterface->GetId()) : (mHalfIndex <= rhs.mHalfIndex);
-		}
-
-		inline bool Symbol::operator >=(const Symbol &rhs) const
-		{
-			return (mInterface != rhs.mInterface) ?
-				(mInterface->GetId() > rhs.mInterface->GetId()) : (mHalfIndex >= rhs.mHalfIndex);
-		}
-
-		inline Symbol::operator bool() const
-		{
-			return mHalfIndex != Interface::MaxHalfIndex;
-		}
-
-		inline size_t Symbol::hash_code() const
-		{
-			return Kros::Utils::combined_hash(mInterface, mHalfIndex);
-		}
-	}
-}
-}
 
 namespace std
 {
-	template<>
-	struct hash<Kros::Core::Symbolic::Symbol>
+	template <>
+	struct hash<Kros::Core::Symbol>
 	{
-		std::size_t operator()(const Kros::Core::Symbolic::Symbol &obj) const
+		inline size_t operator ()(const Kros::Core::Symbol& obj) const
 		{
 			return obj.hash_code();
 		}

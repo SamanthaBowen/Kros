@@ -1,0 +1,129 @@
+#ifndef Kros_Core_Symbolic_Expression_hpp
+#define Kros_Core_Symbolic_Expression_hpp
+
+#include <variant>
+
+#include "Expressions/Access.hpp"
+#include "Expressions/Apply.hpp"
+#include "Expressions/Invoke.hpp"
+#include "Expressions/Literal.hpp"
+#include "Expressions/Placeholder.hpp"
+
+namespace Kros::Core
+{
+	namespace detail
+	{
+		using ExpressionVariant =
+			std::variant
+			<
+				Expressions::Access, Expressions::Apply,
+				Expressions::Invoke, Expressions::Literal,
+				Expressions::Placeholder
+			>;
+	}
+
+	struct Expression :
+		public detail::ExpressionVariant
+	{
+		public:
+			template <typename S>
+			friend auto& operator <<(S& lhs, const Expression& rhs)
+			{
+				return lhs << rhs.to_string();
+			}
+
+			Expression(Expressions::Access other);
+			Expression(Expressions::Apply other);
+			Expression(Expressions::Invoke other);
+			Expression(Expressions::Literal other);
+			Expression(Expressions::Placeholder other);
+
+			bool operator ==(const Expression& rhs) const;
+			bool operator !=(const Expression& rhs) const;
+
+			std::string to_string() const;
+	};
+
+	inline Expression::Expression(Expressions::Access other) :
+		detail::ExpressionVariant(std::move(other))
+	{
+	}
+
+	inline Expression::Expression(Expressions::Apply other) :
+		detail::ExpressionVariant(std::move(other))
+	{
+	}
+
+	inline Expression::Expression(Expressions::Invoke other) :
+		detail::ExpressionVariant(std::move(other))
+	{
+	}
+
+	inline Expression::Expression(Expressions::Literal other) :
+		detail::ExpressionVariant(std::move(other))
+	{
+	}
+
+	inline Expression::Expression(Expressions::Placeholder other) :
+		detail::ExpressionVariant(std::move(other))
+	{
+	}
+
+	inline bool Expression::operator ==(const Expression& rhs) const
+	{
+		return
+			*this == (const detail::ExpressionVariant&)(rhs);
+	}
+
+	inline bool Expression::operator !=(const Expression& rhs) const
+	{
+		return !(*this == rhs);
+	}
+
+	template <typename Visitor>
+	inline auto visit(Visitor&& vistor, const Expression& obj)
+	{
+		return
+			std::visit
+			(
+				std::forward<Visitor>(vistor),
+				(const detail::ExpressionVariant&)(obj)
+			);
+	}
+
+	template <typename Visitor>
+	inline auto visit(Visitor&& vistor, Expression& obj)
+	{
+		return
+			std::visit
+			(
+				std::forward<Visitor>(vistor),
+				(detail::ExpressionVariant&)(obj)
+			);
+	}
+
+	template <typename Visitor>
+	inline auto visit(Visitor&& vistor, Expression&& obj)
+	{
+		return
+			std::visit
+			(
+				std::forward<Visitor>(vistor),
+				std::move((detail::ExpressionVariant&)(obj))
+			);
+	}
+};
+
+namespace std
+{
+	template <>
+	struct hash<Kros::Core::Expression>
+	{
+		inline size_t operator ()(const Kros::Core::Expression& obj) const
+		{
+			return hash<Kros::Core::detail::ExpressionVariant>()(obj);
+		}
+	};
+}
+
+#endif

@@ -1,43 +1,19 @@
 #ifndef Kros_Core_System_hpp
 #define Kros_Core_System_hpp
 
-#include <memory>
+#include "Domain.hpp"
 
-#include "Session.hpp"
-
-namespace Kros
+namespace Kros::Core
 {
-namespace Core
-{
-	namespace detail
-	{
-	namespace Local
-	{
-		class LocalRuntime;
-	}
-	}
-
 	class System :
-		public Session
+		public Domain
 	{
-
-		friend class Core::Context;
-
 		public:
-			static std::shared_ptr<System> GetCurrent();
-			static std::shared_ptr<detail::Local::LocalRuntime> GetCurrentSystemLocalRuntime();
-
-			virtual ~System() = default;
-
-			virtual std::shared_ptr<System> GetSystem() override final;
+			System();
 		private:
-			std::shared_ptr<detail::Local::LocalRuntime> mLocalRuntime;
-
-			System(const std::shared_ptr<detail::Local::LocalRuntime> &localRuntime);
+			Utils::registration<Interface> mInterfaceRegistrationStandard;
+			Utils::registration<Interface> mInterfaceRegistrationKrosCore;
 	};
-}
-}
-
-#include "detail/Local/LocalRuntime.hpp"
+};
 
 #endif

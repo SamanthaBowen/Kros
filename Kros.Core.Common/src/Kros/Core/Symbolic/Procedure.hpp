@@ -1,141 +1,61 @@
 #ifndef Kros_Core_Symbolic_Procedure_hpp
 #define Kros_Core_Symbolic_Procedure_hpp
 
-#include <memory>
-#include <boost/endian/conversion.hpp>
+#include <variant>
 
-#include <Kros/Utils/Hash/hash.hpp>
-#include <Kros/Utils/Text/utf.hpp>
+#include "OpaqueProc.hpp"
+#include "Kros/Core/Symbolic/Object.hpp"
 
-#include "Kros/Core/RemoteReference.hpp"
-
-namespace Kros
+namespace Kros::Core
 {
-namespace Core
-{
-	class Context;
-
-	namespace Symbolic
+	class Procedure
 	{
-		class SymbolicObject;
+		public:
+			Procedure(OpaqueProc other);
+			explicit Procedure(Object other);
 
-		namespace detail
-		{
-			class ProcedureImpl;
-			class RemoteProcedureImpl;
+			operator Object() const;
+			explicit operator OpaqueProc() const;
 
-			template <typename>
-			struct ValueTryGetter;
-		}
+			bool operator ==(const Procedure& rhs) const;
+			bool operator !=(const Procedure& rhs) const;
 
-		namespace Codecs
-		{
-			template <boost::endian::order EncodedOrder>
-			class UniqueCodec;
-		}
+			size_t hash_code() const;
 
-		class Procedure
-		{
-			friend class Core::Context;
-			friend class Symbolic::SymbolicObject;
-			friend class detail::ProcedureImpl;
-			friend class detail::RemoteProcedureImpl;
+			Object Invoke() const;
+		private:
+			using ProcedureVariant = std::variant<OpaqueProc, /* TODO: other Procedure types, */ Object>;
 
-			template <typename>
-			friend struct detail::ValueTryGetter;
+			ProcedureVariant mValue;
+	};
 
-			template <boost::endian::order EncodedOrder>
-			friend class Codecs::UniqueCodec;
+	inline Procedure::Procedure(OpaqueProc other) :
+		mValue(std::move(other))
+	{
+	}
 
-			public:
-				Procedure() = default;
-				Procedure(const Procedure &obj) = default;
-				Procedure(Procedure &&obj) = default;
+	inline bool Procedure::operator ==(const Procedure& rhs) const
+	{
+		return mValue == rhs.mValue;
+	}
 
-				explicit Procedure(std::function<SymbolicObject()> procedure);
+	inline bool Procedure::operator !=(const Procedure& rhs) const
+	{
+		return mValue != rhs.mValue;
+	}
 
-				// Implicit Conversions
-				// TODO: template <typename R> Procedure(R (&func)());
-
-				bool operator==(const Procedure &rhs) const;
-				bool operator!=(const Procedure &rhs) const;
-				bool operator<(const Procedure &rhs) const;
-				bool operator>(const Procedure &rhs) const;
-				bool operator<=(const Procedure &rhs) const;
-				bool operator>=(const Procedure &rhs) const;
-
-				Procedure &operator =(const Procedure &rhs) = default;
-				Procedure &operator =(Procedure &&rhs) = default;
-
-				size_t hash_code() const;
-				Utils::Text::utf8 to_string() const;
-
-				RemoteReference GetRemoteReference() const;
-
-				SymbolicObject operator()() const;
-			private:
-				std::shared_ptr<detail::ProcedureImpl> mImpl;
-
-				Procedure(const std::shared_ptr<detail::ProcedureImpl> &impl);
-				Procedure(std::shared_ptr<detail::ProcedureImpl> &&impl);
-		};
-
-		inline Procedure::Procedure(const std::shared_ptr<detail::ProcedureImpl> &impl) :
-			mImpl(impl)
-		{
-		}
-
-		inline Procedure::Procedure(std::shared_ptr<detail::ProcedureImpl> &&impl) :
-			mImpl(std::move(impl))
-		{
-		}
-
-		inline bool Procedure::operator==(const Procedure &rhs) const
-		{
-			return mImpl == rhs.mImpl;
-		}
-
-		inline bool Procedure::operator!=(const Procedure &rhs) const
-		{
-			return mImpl != rhs.mImpl;
-		}
-
-		inline bool Procedure::operator<(const Procedure &rhs) const
-		{
-			return mImpl < rhs.mImpl;
-		}
-
-		inline bool Procedure::operator>(const Procedure &rhs) const
-		{
-			return mImpl > rhs.mImpl;
-		}
-
-		inline bool Procedure::operator<=(const Procedure &rhs) const
-		{
-			return mImpl <= rhs.mImpl;
-		}
-
-		inline bool Procedure::operator>=(const Procedure &rhs) const
-		{
-			return mImpl >= rhs.mImpl;
-		}
-
-		inline size_t Procedure::hash_code() const
-		{
-			return Utils::combined_hash(mImpl);
-		}
+	inline size_t Procedure::hash_code() const
+	{
+		return std::hash<ProcedureVariant>()(mValue);
 	}
 }
-}
-
-#include "detail/SymbolicObject.hpp"
 
 namespace std
 {
 	template <>
-	struct hash<Kros::Core::Symbolic::Procedure>
+	struct hash<Kros::Core::Procedure>
 	{
-		size_t operator()(const Kros::Core::Symbolic::Procedure &obj) const
+		inline size_t operator ()(const Kros::Core::Procedure& obj) const
 		{
 			return obj.hash_code();
 		}

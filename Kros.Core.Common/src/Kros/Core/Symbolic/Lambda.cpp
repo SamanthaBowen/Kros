@@ -1,0 +1,149 @@
+#include "Lambda.hpp"
+
+#include "detail/Serializer.hpp"
+#include "Standard/Standard.hpp"
+
+using namespace std;
+using namespace Kros::Utils;
+using namespace Kros::Core;
+using namespace Kros::Core::detail;
+using namespace Kros::Core::Expressions;
+
+namespace
+{
+	void Rename(const Placeholder& parameter, Expression& body);
+	
+	struct RenameVisitor
+	{
+		const Placeholder* Parameter;
+		
+		void operator ()(Access& expr) const
+		{
+			Rename(*Parameter, *(expr.Container));
+		}
+		
+		void operator ()(Apply& expr) const
+		{
+			Rename(*Parameter, *(expr.Function));
+			Rename(*Parameter, *(expr.Argument));
+		}
+		
+		void operator ()(Invoke& expr) const
+		{
+			Rename(*Parameter, *(expr.Procedure));
+		}
+		
+		void operator ()(Literal& expr) const
+		{
+		}
+		
+		void operator ()(Placeholder& expr) const
+		{
+			if (expr == *Parameter)
+				expr = Placeholder(0);
+			else
+				throw invalid_argument("Lambda bodies must not use placeholders other than the parameter.");
+		}
+	};
+	
+	void Rename(const Placeholder& parameter, Expression& body)
+	{
+		visit(RenameVisitor { &parameter }, body);
+	}
+	
+	Expression&& Rename(Placeholder parameter, Expression&& body)
+	{
+		Rename(parameter, body);
+		return move(body);
+	}
+}
+
+Lambda Serializer<Lambda>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+{
+	return Lambda { Serializer<Expression>::Read(data, extra) };
+}
+
+void Serializer<Lambda>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, const Lambda& obj)
+{
+	Serializer<Expression>::Write(data, extra, obj.Body);
+}
+
+FiatDataClass Lambda::symbolic_type()
+{
+	return Standard::Lambda::value();
+}
+
+Lambda::Lambda(Expression body) :
+	Lambda(Placeholder(0), move(body))
+{
+}
+
+Lambda::Lambda(Placeholder parameter, Expression body) :
+	Body(Rename(move(parameter), move(body)))
+{
+}
+
+string Lambda::to_string() const
+{
+	ostringstream str;
+
+	str << Placeholder(0).to_string() << " -> " << Body;
+	return str.str();
+}
+
+namespace
+{
+	struct SubstituteVisitor
+	{
+		const Expression* Argument;
+
+		void operator ()(Expression& expr) const
+		{
+			if (expr == Placeholder(0))
+				expr = *Argument;
+			else
+				return visit(*this, expr);
+		}
+
+		void operator ()(Access& expr) const
+		{
+			operator ()(*(expr.Container));
+		}
+
+		void operator ()(Apply& expr) const
+		{
+			operator ()(*(expr.Function));
+			operator ()(*(expr.Argument));
+		}
+
+		void operator ()(Invoke& expr) const
+		{
+			operator ()(*(expr.Procedure));
+		}
+
+		void operator ()(Literal& expr) const
+		{
+		}
+
+		void operator ()(Placeholder& expr) const
+		{
+			throw invalid_argument("Lambda bodies must not use placeholders other than the parameter.");
+		}
+	};
+}
+
+Expression Lambda::Substitute(Expression argument) const&
+{
+	Expression body = Body;
+	SubstituteVisitor { &argument }(body);
+
+	return body;
+}
+
+Expression Lambda::Substitute(Expression argument) &&
+{
+	Expression body = move(Body);
+	SubstituteVisitor { &argument }(body);
+
+	return body;
+}

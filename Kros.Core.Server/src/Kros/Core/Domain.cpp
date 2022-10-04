@@ -1,203 +1,100 @@
 #include "Domain.hpp"
 
-#include "Symbolic/detail/NamespaceImpl.hpp"
-#include "Kros/Core/Symbolic/Exceptions/InterfaceNotFound.hpp"
+#include <Kros/Core/detail/symbols.hpp>
+
+#include "Kros/Core/Resources/detail/GeneralContentProvider.hpp"
+
+#include "Context.hpp"
 
 using namespace std;
 using namespace Kros::Utils;
-
 using namespace Kros::Core;
-using namespace Kros::Core::Symbolic;
-using namespace Kros::Core::Symbolic::detail;
+using namespace Kros::Core::detail;
 
-Domain::Domain(unordered_set<shared_ptr<Runtime>> &&primaryRuntimes) :
-	mCurrentStatus(Status::Stopped),
-	mParentActivity(nullptr),
-	mPrimaryRuntimes(move(primaryRuntimes))
+Symbol Domain::symbol()
 {
-	for (auto &&primaryRuntime : mPrimaryRuntimes)
-		primaryRuntime->mDomain = this;
+	return detail::symbols::Domain::symbol();
 }
 
-shared_ptr<Activity> Domain::GetParentActivity()
+OpaqueClass Domain::symbolic_type()
 {
-	return static_pointer_cast<Activity>(mParentActivity->shared_from_this());
+	static const OpaqueClass gSymbolicType = OpaqueClass::Create();
+
+	return gSymbolicType;
 }
 
-shared_ptr<System> Domain::GetSystem()
+shared_ptr<Domain> Domain::GetCurrent()
 {
-	return mParentActivity ? mParentActivity->GetSystem() : nullptr;
-}
-
-shared_ptr<Session> Domain::GetSession()
-{
-	return mParentActivity ? mParentActivity->GetSession() : nullptr;
-}
-
-void Domain::Start(shared_ptr<Activity> parentActivity)
-{
-	if (!parentActivity)
-		throw logic_error("Activity, Application, or any Domain must have a parent Activity in order to start.");
-
-	{
-		scoped_lock lk { mCurrentStatusMutex };
-
-		switch (mCurrentStatus)
-		{
-			case Status::Starting:
-			case Status::Started:
-				throw logic_error("Domain is already running.");
-				break;
-			case Status::Stopping:
-				throw logic_error("Domain is in the middle of being stopped.");
-				break;
-			case Status::Stopped:
-				mCurrentStatus = Status::Starting;
-				break;
-		}
-	}
-
-	mParentActivity = parentActivity.get();
-	mPermissionsActive.emplace(&*static_cast<Domain*>(mParentActivity)->mPermissionsActive);
-
-	for (auto &&primaryRuntime : mPrimaryRuntimes)
-		AttachRuntime(primaryRuntime);
-
-	{
-		scoped_lock lk { mCurrentStatusMutex };
-
-		if (mCurrentStatus == Status::Starting)
-			mCurrentStatus = Status::Started;
-	}
-}
-
-void Domain::Stop()
-{
-	{
-		scoped_lock lk { mCurrentStatusMutex };
-
-		if (mCurrentStatus == Status::Starting || mCurrentStatus == Status::Started)
-			mCurrentStatus = Status::Stopping;
-		else
-			return;
-	}
-
-	mStopping();
-
-	unordered_set<std::shared_ptr<Runtime>> runtimesToStop;
-
-	{
-		scoped_lock lkRuntimes { mRunningRuntimesMutex };
-
-		runtimesToStop = mRunningRuntimes;
-	}
-
-	for (auto &&runtime : runtimesToStop)
-		runtime->Stop();
-
-	mPermissionsActive = nullopt;
-	mParentActivity = nullptr;
-
-	{
-		scoped_lock lk { mCurrentStatusMutex };
-
-		mCurrentStatus = Status::Stopped;
-	}
-
-	mStopped();
-}
-
-void Domain::AttachRuntime(std::shared_ptr<Runtime> runtime)
-{
-	scoped_lock lk { mCurrentStatusMutex, mRunningRuntimesMutex };
-
-	if (mCurrentStatus == Status::Stopping || mCurrentStatus == Status::Stopped)
-		throw logic_error("Can not attach a Runtime to a Domain that is either stopping or stopped.");
-
-	if (mRunningRuntimes.count(runtime) <= 0)
-	{
-		if (runtime->mDomain && runtime->mDomain != this)
-			throw logic_error("Runtime is already attached or associated with a different Domain.");
-
-		runtime->mDomain = this;
-		mRunningRuntimes.insert(runtime);
-		runtime->Start();
-	}
-}
-
-shared_ptr<Module> Domain::GetModule(const Id &id)
-{
-	if (mParentActivity)
-		return mParentActivity->GetModule(id);
+	if (const auto& context = Context::GetCurrent())
+		return context->GetDomain();
 	else
+		return nullptr;
+}
+
+Domain::Domain(shared_ptr<Domain> parent) :
+	Opaque(symbolic_type()),
+	mParent(move(parent)),
+	mContentProviderGeneral(unique_ptr<GeneralContentProvider>(new GeneralContentProvider(this)))
+{
+}
+
+shared_ptr<Domain> Domain::GetParent()
+{
+	return mParent.lock();
+}
+
+const InterfaceDefinition* Domain::TryGetInterfaceDefinition(const Interface& interface) const
+{
+	// TODO: Assert Permission
+
+	const auto iter = mInterfaceDefinitions.find(interface);
+	if (iter != mInterfaceDefinitions.end())
+		return &(iter->second);
+
+	if (const auto parent = mParent.lock())
+		return parent->TryGetInterfaceDefinition(interface);
+	else
+		return nullptr;
+}
+
+registration<Interface> Domain::RegisterInterfaceDefinition(InterfaceDefinition interfaceDefinition)
+{
+	// TODO: Assert Permission
+	
+	auto interface = interfaceDefinition.GetInterface();
+	return mInterfaceDefinitions.emplace(move(interface), move(interfaceDefinition));
+}
+
+optional<ManagedModuleEntry> Domain::TryGetModuleEntry(ManagedModuleReference ref) const
+{
+	for (const auto& moduleEntryById : mModuleEntries)
 	{
-		// TODO: Throw ModuleNotFound.
-		return mParentActivity->GetModule(id);
+		if (moduleEntryById.second.Info.IsReferencedBy(ref))
+			return moduleEntryById.second;
 	}
+	
+	if (const auto parent = mParent.lock())
+		return parent->TryGetModuleEntry(move(ref));
+	else
+		return nullopt;
 }
 
-void Domain::HandleRuntimeStopped(shared_ptr<Runtime> runtime)
+registration<ManagedModuleId> Domain::RegisterModuleEntry(ManagedModuleEntry moduleEntry)
 {
-	{
-		scoped_lock lk { mRunningRuntimesMutex };
-		mRunningRuntimes.erase(runtime);
-	}
-
-	if (mPrimaryRuntimes.count(runtime) > 0)
-		Stop();
+	// TODO: Assert Permission
+	
+	auto id = moduleEntry.GetId();
+	return mModuleEntries.emplace(move(id), move(moduleEntry));
 }
 
-shared_ptr<Interface> Domain::ImportInterface(const Utils::Id &id)
+const ContentProvider& Domain::GetGeneralContentProvider() const
 {
-	scoped_lock lock { mInterfacesMutex };
-
-	if (mInterfacesById.count(id) <= 0)
-	{
-		if (mParentActivity)
-		{
-			auto interface = mParentActivity->ImportInterface(id);
-
-			mInterfacesById.emplace(interface->GetId(), interface);
-			return interface;
-		}
-		else
-			throw InterfaceNotFound("No Interface with the given ID was found in the Domain chain.");
-	}
-
-	return mInterfacesById.at(id);
+	return *mContentProviderGeneral.get();
 }
 
-void Domain::ImportInterface(const shared_ptr<Interface> &interface)
+registration<shared_ptr<ContentProvider>> Domain::RegisterContentProvider(shared_ptr<ContentProvider> contentProvider)
 {
-	scoped_lock lock { mInterfacesMutex };
-
-	mInterfacesById.emplace(interface->GetId(), interface);
-}
-
-shared_ptr<Interface> Domain::ExportInterface(const Utils::Id &id)
-{
-	scoped_lock lock { mInterfacesMutex };
-
-	auto interface = shared_ptr<Interface>(new Interface(id, true));
-	mInterfacesById.emplace(interface->GetId(), interface);
-	return interface;
-}
-
-shared_ptr<Runtime> Domain::GetExportingRuntime(const shared_ptr<Interface> &interface)
-{
-	// TODO: Continuously updating map from Interfaces to Runtimes.
-	// TODO: Override for Session so it can check Applications.
-
-	for (auto domainItr = shared_from_this(); domainItr != nullptr; domainItr = domainItr->GetParentActivity())
-	{
-		scoped_lock lock { domainItr->mRunningRuntimesMutex };
-
-		for (const auto &runtime : domainItr->mRunningRuntimes)
-		{
-			if (runtime->mExportedInterfaces.count(interface))
-				return runtime;
-		}
-	}
-
-	return nullptr;
+	// TODO: Assert Permission
+	
+	return mContentProviders.insert(move(contentProvider));
 }

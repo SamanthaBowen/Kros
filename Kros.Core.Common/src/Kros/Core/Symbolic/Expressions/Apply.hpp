@@ -1,100 +1,65 @@
 #ifndef Kros_Core_Symbolic_Expressions_Apply_hpp
 #define Kros_Core_Symbolic_Expressions_Apply_hpp
 
-#include <memory>
-#include <Kros/Utils/Macros/CloneableMacros.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Pointers/value_ptr.hpp>
 
-#include "Expression.hpp"
+#include "Kros/Core/Symbolic/FiatDataClass.hpp"
 
-namespace Kros
+namespace Kros::Core
 {
-namespace Core
-{
-namespace Symbolic
-{
-namespace Expressions
-{
-	class Expression;
+	struct Expression;
+}
 
-	class Apply final :
-		public Expression
+namespace Kros::Core::Expressions
+{
+	struct Apply
 	{
-		public:
-			template <typename Stream>
-			friend Stream &operator <<(Stream &&stream, const Apply &expression)
-			{
-				return stream << ExpressionType::Apply << *expression.mFunction << *expression.mArgument;
-			}
+		static FiatDataClass SymbolicType;
 
-			template <typename Stream>
-			static std::shared_ptr<Apply> deserialize(Stream &stream)
-			{
-				auto function = Expression::deserialize(stream);
-				auto argument = Expression::deserialize(stream);
+		Utils::value_ptr<Expression> Function;
+		Utils::value_ptr<Expression> Argument;
 
-				return std::make_shared<Apply>(*function, *argument);
-			}
+		bool operator ==(const Apply& rhs) const;
+		bool operator !=(const Apply& rhs) const;
 
-			Apply() = delete;
-			Apply(const Expression &function, const Expression &argument);
-			Apply(Expression &&function, Expression &&argument);
-			Apply(Utils::poly_any<Expression> &&function, Utils::poly_any<Expression> &&argument);
-
-			virtual bool equals(const Expression &other) const override;
-			virtual bool less_than(const Expression &other) const override;
-			virtual std::size_t hash_code() const override;
-
-			DECLARE_CLONE_OVERRIDES(Expression, Apply);
-
-			virtual Utils::Text::utf8 ToString() const override;
-			virtual ExpressionType GetType() const override;
-
-			virtual Utils::poly_any<Expression> Substituted
-			(
-				const Expression &oldExpression,
-				const Expression &newExpression
-			) const override;
-
-			virtual bool PatternMatches
-			(
-				const Expression &expression,
-				std::unordered_map<Symbol, std::shared_ptr<const Expression>> &placeholderValues
-			) const override;
-
-			std::shared_ptr<const Expression> GetFunction() const;
-			std::shared_ptr<const Expression> GetArgument() const;
-		private:
-			std::shared_ptr<const Expression> mFunction;
-			std::shared_ptr<const Expression> mArgument;
+		size_t hash_code() const;
+		std::string to_string() const;
 	};
 
-	inline std::shared_ptr<const Expression> Apply::GetFunction() const
+	inline bool Apply::operator ==(const Apply& rhs) const
 	{
-		return mFunction;
+		return
+			(Function == rhs.Function) and
+			(Argument == rhs.Argument);
 	}
 
-	inline std::shared_ptr<const Expression> Apply::GetArgument() const
+	inline bool Apply::operator !=(const Apply& rhs) const
 	{
-		return mArgument;
+		return !(*this == rhs);
 	}
+};
 
-	template <typename Function>
-	auto CurryApply(Function &&function)
-	{
-		return std::forward<Function>(function);
-	}
+#include "Kros/Core/Symbolic/Expression.hpp"
 
-	template <typename Function, typename Arg0, typename... ArgsR>
-	auto CurryApply(Function &&function, Arg0 &&arg0, ArgsR &&... argsR)
+namespace Kros::Core::Expressions
+{
+	inline size_t Apply::hash_code() const
 	{
-		return CurryApply(Apply(std::forward<Function>(function), std::forward<Arg0>(arg0)), std::forward<ArgsR>(argsR)...);
+		return Utils::combined_hash(Function, Argument);
 	}
 }
-}
-}
-}
 
-#define Kros_Core_Symbolic_Expressions_Apply_hpp_1
-#include "Expressions.hpp"
+namespace std
+{
+	template <>
+	struct hash<Kros::Core::Expressions::Apply>
+	{
+		inline size_t operator ()(const Kros::Core::Expressions::Apply& obj) const
+		{
+			return obj.hash_code();
+		}
+	};
+}
 
 #endif

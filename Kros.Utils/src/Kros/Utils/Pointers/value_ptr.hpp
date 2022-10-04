@@ -86,9 +86,7 @@ namespace Kros::Utils
 			const T *operator ->() const;
 			T *operator ->();
 
-			/*!
-				\brief Get the hash code of the value.
-			*/
+			//! \brief Get the hash code of the value.
 			size_t hash_code() const;
 		private:
 			std::unique_ptr<T> mPtr;

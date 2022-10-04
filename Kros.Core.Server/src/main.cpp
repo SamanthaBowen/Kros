@@ -1,95 +1,73 @@
 #include <iostream>
-#include <string>
 
-#include <fcntl.h>
-#include <signal.h>
-#include <unistd.h>
-
-#include <Kros/Utils/Posix/PosixError.hpp>
-#include <Kros/Utils/Text/utf.hpp>
+#include <boost/uuid/nil_generator.hpp>
+#include <Kros/Utils/Text/utf_view.hpp>
 
 #include "Kros/Core/System.hpp"
-#include "Kros/Core/Native/NativeRuntime.hpp"
-#include "Kros/Core/Symbolic/Tests/CodecTest.hpp"
+#include "Kros/Core/detail/TestContext.hpp"
+#include "Kros/Core/detail/TestDomain.hpp"
+#include "Kros/Core/Applications/AppInstance.hpp"
+#include "Kros/Core/Runtimes/Native/detail/GnuLinuxRuntime.hpp"
+#include "Kros/Core/Runtimes/Native/detail/GnuLinuxRuntimeSetup.hpp"
 
 using namespace std;
-
-using namespace Kros::Utils;
-using namespace Kros::Utils::Posix;
+using namespace Kros::Core;
+using namespace Kros::Core::detail;
+using namespace Kros::Core::Expressions;
+using namespace Kros::Core::Native::detail;
 using namespace Kros::Utils::Text;
 
-using namespace Kros::Core;
-using namespace Kros::Core::Native;
-using namespace Kros::Core::Symbolic::Tests;
-
-int main(int argc, char **argv, char *envp[])
+namespace
 {
-	//TestCodecs();
-	//return 0;
-
-	// Reserve file descriptors so Native Runtime dup()s don't step on each other.
-	auto nullFd = open("/dev/null", O_CLOEXEC);
-	bool nullFdReserved = false;
-
-	for (auto &reservedFd : NativeRuntime::ReservedFileDescriptors)
+	Id MakeId(utf8_view domain, utf8_view path)
 	{
-		if (nullFd == reservedFd)
-			nullFdReserved = true;
-
-		dup3(nullFd, reservedFd, O_CLOEXEC);
+		static const auto nil = boost::uuids::nil_generator()();
+		
+		return Id { nil, domain + utf8(".") + path };
 	}
-
-	if (!nullFdReserved)
-		close(nullFd);
-
-	// TODO: Replace with sigaction.
-	signal(SIGPIPE, SIG_IGN);
-
-	/*
-	for (int argI = 0; argI < argc; ++argI)
-		cout << "Arg " << argI << ": \"" << argv[argI] << "\"" << endl;
-	*/
-
-	vector<utf8> environment;
-
-	char **envStr = envp;
-	while (*envStr != nullptr)
-		environment.emplace_back(*(envStr++));
-
-	//try
+	
+	ManagedModuleReference MakeModuleReference(utf8_view domain, utf8_view path, Version version)
 	{
-		NativeRuntime::Info runtimeInfo;
-
-		runtimeInfo.Executable = NativeModule::Qnd("com.example.Test", "/home/sam/Syncs/Common/Mythreal/Software Development/Kros/Kros.Core.Client/Debug/Kros.Core.Client");
-
-		auto nilUuid = boost::uuids::nil_uuid();
-
-		runtimeInfo.LibraryIds.insert({"libboost_atomic.so.1.66.0", Id(nilUuid, "org.boost.Boost.Atomic")});
-		runtimeInfo.LibraryIds.insert({"libboost_chrono.so.1.66.0", Id(nilUuid, "org.boost.Boost.Chrono")});
-		runtimeInfo.LibraryIds.insert({"libboost_filesystem.so.1.66.0", Id(nilUuid, "org.boost.Boost.Filesystem")});
-		runtimeInfo.LibraryIds.insert({"libboost_iostreams.so.1.66.0", Id(nilUuid, "org.boost.Boost.Iostreams")});
-		runtimeInfo.LibraryIds.insert({"libboost_locale.so.1.66.0", Id(nilUuid, "org.boost.Boost.Locale")});
-		runtimeInfo.LibraryIds.insert({"libboost_system.so.1.66.0", Id(nilUuid, "org.boost.Boost.System")});
-		runtimeInfo.LibraryIds.insert({"libboost_thread.so.1.66.0", Id(nilUuid, "org.boost.Boost.Thread")});
-		runtimeInfo.LibraryIds.insert({"Kros.Utils.so", Id(nilUuid, "0.Kros.Utils.C++")});
-
-		runtimeInfo.Args = { "Kros.Core.Client" };
-		runtimeInfo.Environment = {};
-
-		auto runtime = make_shared<NativeRuntime>(runtimeInfo);
-
-		auto activity = shared_ptr<Activity>(new Activity({runtime}));
-
-		System::GetCurrent()->Fork(activity);
-
-		string str;
-		cin >> str;
+		return ManagedModuleReference { MakeId(domain, path), move(version), ManagedModuleVariant::Any };
 	}
-	/*catch (PosixError &ex)
-	{
-		cout << ex.what() << endl;
-		throw;
-	}*/
+}
 
-	return 0;
+int main(int argc, char** argv, char* envp[])
+{
+	shared_ptr<System> system = make_shared<System>();
+	shared_ptr<TestDomain> domain = make_shared<TestDomain>(system);
+	shared_ptr<AppInstance> appInstance = make_shared<AppInstance>(domain);
+	shared_ptr<TestContext> context = make_shared<TestContext>(appInstance);
+	Context::SetCurrent(context);
+
+	//GnuLinuxRuntimeSetup runtimeSetup { MakeModuleReference("org.mesa3d", "mesa.demos.glxgears", Version()) };
+	//GnuLinuxRuntimeSetup runtimeSetup { MakeModuleReference("org.gnu", "coreutils.echo", Version()) };
+	GnuLinuxRuntimeSetup runtimeSetup { MakeModuleReference("dev.kros", "Kros.Core.Client", Version(0, ReleaseStage::Alpha)) };
+
+	runtimeSetup.WorkingDirectory = "/home/sam";
+
+	runtimeSetup.Libraries.insert(MakeModuleReference("org.gnu", "libc", Version(2, 2, 5)));
+	runtimeSetup.Libraries.insert(MakeModuleReference("org.gnu", "libc.libm", Version(2, 2, 5)));
+	runtimeSetup.Libraries.insert(MakeModuleReference("org.gnu", "gcc.libgcc_s", Version(11, 2, 0)));
+	runtimeSetup.Libraries.insert(MakeModuleReference("org.gnu", "gcc.libstdc++", Version(12, 1, 0)));
+	runtimeSetup.Libraries.insert(MakeModuleReference("org.unicode", "icu.data", Version(71, 1)));
+	runtimeSetup.Libraries.insert(MakeModuleReference("org.unicode", "icu.uc", Version(71, 1)));
+	runtimeSetup.Libraries.insert(MakeModuleReference("org.unicode", "icu.i18n", Version(71, 1)));
+	runtimeSetup.Libraries.insert(MakeModuleReference("dev.kros", "Kros.Utils", Version(0, ReleaseStage::Alpha)));
+	//runtimeSetup.Libraries.insert(MakeModuleReference("org.freedesktop", "glvnd.gl", Version(1, 4, 0)));
+	//runtimeSetup.Libraries.insert(MakeModuleReference("org.freedesktop", "x11", Version(1, 7, 3, 1)));
+
+	//runtimeSetup.Arguments.push_back("glxgears");
+	runtimeSetup.Arguments.push_back("Kros.Core.Client");
+	//runtimeSetup.Arguments.push_back("echo");
+	//runtimeSetup.Arguments.push_back("Hello!");
+
+	for (char** environmentVarIter = envp; *environmentVarIter != nullptr; ++environmentVarIter)
+		runtimeSetup.EnvironmentArguments.push_back(*environmentVarIter);
+
+	cout << "Staring Runtime" << endl;
+	GnuLinuxRuntime::Create(move(runtimeSetup))->GetStopReason().get();
+	cout << "Runtime Stopped" << endl;
+
+	return EXIT_SUCCESS;
 }

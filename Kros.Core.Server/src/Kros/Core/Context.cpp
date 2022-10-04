@@ -1,121 +1,125 @@
 #include "Context.hpp"
 
-#include <stack>
-
-#include "System.hpp"
-#include "detail/Local/LocalRuntime.hpp"
-#include "Symbolic/detail/NamespaceImpl.hpp"
-#include "Symbolic/detail/FunctionImpl.hpp"
-#include "Symbolic/detail/LocalFunctionImpl.hpp"
-#include "Symbolic/detail/ProcedureImpl.hpp"
-#include "Kros/Core/Symbolic/Function.hpp"
-#include "Kros/Core/Symbolic/Procedure.hpp"
-#include "Kros/Core/Symbolic/Expressions/Expressions.hpp"
+#include <Kros/Core/detail/symbols.hpp>
+#include <Kros/Core/Symbolic/Procedure.hpp>
 
 using namespace std;
-
 using namespace Kros::Core;
-using namespace Kros::Core::Symbolic;
-using namespace Kros::Core::Symbolic::detail;
-using namespace Kros::Core::Symbolic::Expressions;
+using namespace Kros::Core::Expressions;
+
+Symbol Context::symbol()
+{
+	return detail::symbols::Context::symbol();
+}
+
+OpaqueClass Context::symbolic_type()
+{
+	static const OpaqueClass gSymbolicType = OpaqueClass::Create();
+
+	return gSymbolicType;
+}
 
 namespace
 {
-	stack<shared_ptr<Context>> &GetContextStack()
+	thread_local shared_ptr<Context> tContext;
+}
+
+shared_ptr<Context> Context::GetCurrent()
+{
+	return tContext;
+}
+
+void Context::SetCurrent(shared_ptr<Context> context)
+{
+	tContext = move(context);
+}
+
+Context::Context() :
+	Opaque(symbolic_type()),
+	mParent(Context::GetCurrent())
+{
+}
+
+shared_ptr<Context> Context::GetParent()
+{
+	return mParent;
+}
+
+Object Context::Evaluate(const Expression& expression)
+{
+	struct Visitor
 	{
-		static thread_local stack<shared_ptr<Context>> stStack({ System::GetCurrentSystemLocalRuntime() });
+		Context* context;
 
-		return stStack;
-	}
-}
-
-void CurrentContext::Enter(shared_ptr<Context> &&context)
-{
-	GetContextStack().push(move(context));
-}
-
-void CurrentContext::Exit()
-{
-	auto &stack = GetContextStack();
-
-	if (stack.size() <= 1)
-		throw logic_error("Internal Kros Error: Context Stack Error");
-
-	stack.pop();
-}
-
-const std::shared_ptr<Context> &Context::GetCurrent()
-{
-	return GetContextStack().top();
-}
-
-SymbolicObject Context::EvaluateImpl(const Expression &expression)
-{
-	switch (expression.GetType())
-	{
-		case Expression::ExpressionType::Literal:
-			return static_cast<const Literal &>(expression).GetValue();
-		case Expression::ExpressionType::Root:
-			//return Namespace::GetRootNamespace();
-			return Function(shared_ptr<FunctionImpl>(new LocalFunctionImpl([] (SymbolicObject &&x){ return x.Get<int>() + 1; })));
-		case Expression::ExpressionType::Access:
+		Object Evaluate(const Expression& expression) const
 		{
-			const auto &exprAccess = static_cast<const Access &>(expression);
-			auto containerObj = EvaluateImpl(*exprAccess.GetContainer());
-			const auto &memberSymbol = exprAccess.GetMember();
+			return visit(*this, expression);
+		}
 
-			// If container is a struct, try Symbolic's built-in struct member access.
-			SymbolicStruct containerStruct;
-			if (containerObj.TryGet<SymbolicStruct>(containerStruct))
+		Object operator ()(const Access& expression) const
+		{
+			auto container = Evaluate(*expression.Container);
+
+			const auto& field = expression.Field;
+			const auto interfaceDefintion =
+				context->GetDomain()->TryGetInterfaceDefinition(field.GetInterface());
+
+			if (!interfaceDefintion)
+				throw logic_error("Interface not defined.");
+
+			if (const auto fieldDefintion = interfaceDefintion->GetSymbolDefinition(field).FieldDefinition)
 			{
-				if (containerStruct.Members.count(memberSymbol))
-					return containerStruct.Members.at(memberSymbol);
+				return
+					Evaluate
+					(
+						Apply
+						{
+							Expression(Literal { *fieldDefintion }),
+							Expression(Literal { container })
+						}
+					);
 			}
-
-			if (auto runtime = GetDomain()->GetExportingRuntime(memberSymbol.GetInterface()))
-			{
-				SymbolicObject result = monostate();
-
-				if (runtime->TryLocalEvaluateImpl(Access(Literal(containerObj), exprAccess.GetMember()), result))
-					return result;
-				else
-					throw BadEvaluation("The Runtime could not evaluate the Access expression.");
-			}
+			else if (container.mData.HasBuiltinField(field))
+				return container.mData.GetBuiltinField(field);
 			else
-				throw BadEvaluation("No Domain in Domain chain exported member symbol of Access expression.");
+				throw logic_error("Field \"" + field.to_string() + "\" not defined for given object.");
 		}
-			break;
-		case Expression::ExpressionType::Apply:
+
+		Object operator ()(const Apply& expression) const
 		{
-			const auto &exprApply = static_cast<const Apply &>(expression);
-			const auto functionObj = EvaluateImpl(*exprApply.GetFunction()).Get<Function>();
+			auto func = Evaluate(*expression.Function);
+			auto argument = Evaluate(*expression.Argument);
 
-			auto argumentObject = EvaluateImpl(*exprApply.GetArgument());
-			return functionObj(move(argumentObject));
+			return
+				Evaluate
+				(
+					Lambda(move(func)).Substitute(Literal { move(argument) })
+				);
 		}
-			break;
-		case Expression::ExpressionType::ExpressionOf:
-			return *static_cast<const ExpressionOf &>(expression).GetExpression();
-		case Expression::ExpressionType::SymbolOf:
-			return static_cast<const SymbolOf &>(expression).GetSymbol();
-		case Expression::ExpressionType::Placeholder:
-			throw BadEvaluation("Can not evaluate Placeholders.");
-		case Expression::ExpressionType::Invoke:
+
+		Object operator ()(const Invoke& expression) const
 		{
-			const auto &exprInvoke = static_cast<const Invoke &>(expression);
-			const auto procedureObj = EvaluateImpl(*exprInvoke.GetProcedure()).Get<Procedure>();
+			auto procedure = (Procedure)Evaluate(*expression.Procedure);
 
-			return procedureObj();
+			// TODO: This is flawed because it will invoke under the current Context, not _this_ Context.
+			return procedure.Invoke();
 		}
-			break;
-		case Expression::ExpressionType::Free:
-			GetDomain()->mRemoteObjects.Free(static_cast<const Free &>(expression).GetRemoteReference());
-			return monostate();
-		case Expression::ExpressionType::Return:
-			throw BadEvaluation("Direct evaluation of a Return expression is not allowed.");
-		case Expression::ExpressionType::Throw:
-			throw BadEvaluation("Direct evaluation of a Throw expression is not allowed.");
-	}
 
-	throw BadEvaluation("Expression's type is a non-enum enum value.");
+		Object operator ()(const Literal& expression) const
+		{
+			return expression.Value;
+		}
+
+		Object operator ()(const Placeholder& expression) const
+		{
+			throw invalid_argument("Can not evaluate a placeholder.");
+		}
+	};
+
+	return Visitor { this }.Evaluate(expression);
+}
+
+Object ThisContext::Evaluate(const Expression& expression)
+{
+	return Context::GetCurrent()->Evaluate(expression);
 }

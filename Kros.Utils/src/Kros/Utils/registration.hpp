@@ -2,6 +2,8 @@
 #define Kros_Utils_registration_hpp
 
 #include <memory>
+#include <optional>
+#include <utility>
 
 namespace Kros::Utils
 {
@@ -73,6 +75,8 @@ namespace Kros::Utils
 				\brief Reset this registration so that it is empty with no key and no registry.
 			*/
 			void reset() noexcept;
+			
+			const Key& get_key() const;
 		private:
 			/*
 				TODO: We could make registration slightly more efficient by
@@ -161,6 +165,12 @@ namespace Kros::Utils
 
 		mKey.reset();
 		mRegistry.reset();
+	}
+
+	template <typename Key>
+	const Key& registration<Key>::get_key() const
+	{
+		return mKey.value();
 	}
 }
 

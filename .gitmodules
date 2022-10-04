@@ -40,3 +40,6 @@
 [submodule "external/skia"]
 	path = external/skia
 	url = https://skia.googlesource.com/skia
+[submodule "external/uriparser"]
+	path = external/uriparser
+	url = https://github.com/uriparser/uriparser.git

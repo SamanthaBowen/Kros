@@ -1,0 +1,156 @@
+#ifndef Kros_Core_Version_hpp
+#define Kros_Core_Version_hpp
+
+#include <vector>
+#include <Kros/Utils/Hash/hash.hpp>
+
+#include "Branch.hpp"
+
+namespace Kros::Core
+{
+	struct VersionComponent :
+		public std::variant<uint32_t, Branch>
+	{
+		VersionComponent(std::variant<uint32_t, Branch> other);
+		constexpr VersionComponent(uint32_t other);
+		VersionComponent(Branch other);
+		constexpr VersionComponent(ReleaseStage other);
+		
+		bool operator <(const VersionComponent& rhs) const;
+		bool operator <=(const VersionComponent& rhs) const;
+		
+		size_t hash_code() const;
+	};
+	
+	struct Version
+	{
+		std::vector<VersionComponent> Components;
+		
+		Version(const Version& other) = default;
+		Version(Version& other) = default;
+		Version(Version&& other) = default;
+		
+		template <typename... C>
+		Version(C&&... components);
+		
+		Version& operator =(const Version& rhs) = default;
+		Version& operator =(Version&& rhs) = default;
+		
+		bool operator ==(const Version& rhs) const;
+		bool operator !=(const Version& rhs) const;
+		bool operator <(const Version& rhs) const;
+		bool operator <=(const Version& rhs) const;
+		
+		size_t hash_code() const;
+	};
+	
+	inline VersionComponent::VersionComponent(std::variant<uint32_t, Branch> other) :
+		std::variant<uint32_t, Branch>(std::move(other))
+	{
+	}
+	
+	inline constexpr VersionComponent::VersionComponent(uint32_t other) :
+		std::variant<uint32_t, Branch>(other)
+	{
+	}
+	
+	inline VersionComponent::VersionComponent(Branch other) :
+		std::variant<uint32_t, Branch>(std::move(other))
+	{
+	}
+
+	inline constexpr VersionComponent::VersionComponent(ReleaseStage other) :
+		std::variant<uint32_t, Branch>(std::move(other))
+	{
+	}
+	
+	inline bool VersionComponent::operator <(const VersionComponent& rhs) const
+	{
+		if (const auto number = std::get_if<uint32_t>(this))
+		{
+			if (const auto numberRhs = std::get_if<uint32_t>(&rhs))
+				return *number < *numberRhs;
+			else
+				return *number <= 0;
+		}
+		else
+		{
+			const auto& branch = std::get<Branch>(*this);
+			
+			if (const auto numberRhs = std::get_if<uint32_t>(&rhs))
+				return 0 < *numberRhs;
+			else
+				return branch < std::get<Branch>(rhs);
+		}
+	}
+	
+	inline bool VersionComponent::operator <=(const VersionComponent& rhs) const
+	{
+		if (const auto number = std::get_if<uint32_t>(this))
+		{
+			if (const auto numberRhs = std::get_if<uint32_t>(&rhs))
+				return *number <= *numberRhs;
+			else
+				return *number <= 0;
+		}
+		else
+		{
+			const auto& branch = std::get<Branch>(*this);
+			
+			if (const auto numberRhs = std::get_if<uint32_t>(&rhs))
+				return 0 < *numberRhs;
+			else
+				return branch <= std::get<Branch>(rhs);
+		}
+	}
+	
+	inline size_t VersionComponent::hash_code() const
+	{
+		return std::hash<std::variant<uint32_t, Branch>>()(*this);
+	}
+	
+	template <typename... C>
+	inline Version::Version(C&&... components) :
+		Components({ VersionComponent(std::forward<C>(components))... })
+	{
+	}
+	
+	inline bool Version::operator ==(const Version& rhs) const
+	{
+		return Components == rhs.Components;
+	}
+	
+	inline bool Version::operator !=(const Version& rhs) const
+	{
+		return Components != rhs.Components;
+	}
+	
+	inline bool Version::operator <(const Version& rhs) const
+	{
+		return Components < rhs.Components;
+	}
+	
+	inline bool Version::operator <=(const Version& rhs) const
+	{
+		return Components <= rhs.Components;
+	}
+	
+	inline size_t Version::hash_code() const
+	{
+		return Utils::collection_hash(Components);
+	}
+}
+
+namespace std
+{
+	template <>
+	struct hash<Kros::Core::Version>
+	{
+		inline size_t operator ()(const Kros::Core::Version& obj) const
+		{
+			return obj.hash_code();
+		}
+	};
+}
+
+#endif

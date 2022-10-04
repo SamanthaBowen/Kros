@@ -1,0 +1,73 @@
+#include "ObjectEncodingType.hpp"
+
+#ifndef Kros_Core_Symbolic_detail_ObjectData_hpp
+#define Kros_Core_Symbolic_detail_ObjectData_hpp
+
+#include <vector>
+#include <Kros/Utils/array_view.hpp>
+
+#include "ObjectDataView.hpp"
+
+namespace Kros::Core
+{
+	class Object;
+	class Symbol;
+}
+
+namespace Kros::Core::detail
+{
+	struct ObjectData
+	{
+		ObjectEncodingType Type;
+
+		// TODO: small_vector
+		std::vector<uint8_t> CanonicalEncoded;
+
+		ObjectDataExtra Extra;
+
+		ObjectData();
+		ObjectData(ObjectEncodingType type);
+		ObjectData(ObjectEncodingType type, std::vector<uint8_t> canonicalEncoded);
+		ObjectData(ObjectEncodingType type, Utils::array_view<uint8_t> canonicalEncoded);
+
+		operator ObjectDataView() const;
+
+		bool HasBuiltinField(Symbol field) const;
+		Object GetBuiltinField(Symbol field) const;
+	};
+
+	inline ObjectData::ObjectData() :
+		ObjectData(ObjectPrimitiveType::Null)
+	{
+	}
+
+	inline ObjectData::ObjectData(ObjectEncodingType type) :
+		Type(type)
+	{
+	}
+
+	inline ObjectData::ObjectData(ObjectEncodingType type, std::vector<uint8_t> canonicalEncoded) :
+		Type(std::move(type)),
+		CanonicalEncoded(std::move(canonicalEncoded))
+	{
+	}
+
+	inline ObjectData::ObjectData(ObjectEncodingType type, Utils::array_view<uint8_t> canonicalEncoded) :
+		Type(std::move(type)),
+		CanonicalEncoded(canonicalEncoded.begin(), canonicalEncoded.end())
+	{
+	}
+
+	inline ObjectData::operator ObjectDataView() const
+	{
+		return
+			ObjectDataView
+			{
+				Type,
+				Utils::array_view<uint8_t>(CanonicalEncoded.data(), CanonicalEncoded.size()),
+				&Extra
+			};
+	}
+}
+
+#endif

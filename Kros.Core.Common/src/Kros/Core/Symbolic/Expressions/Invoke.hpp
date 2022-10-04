@@ -1,76 +1,63 @@
 #ifndef Kros_Core_Symbolic_Expressions_Invoke_hpp
 #define Kros_Core_Symbolic_Expressions_Invoke_hpp
 
-#include <memory>
-#include <Kros/Utils/Macros/CloneableMacros.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Pointers/value_ptr.hpp>
 
-#include "Expression.hpp"
+#include "Kros/Core/Symbolic/Symbol.hpp"
+#include "Kros/Core/Symbolic/FiatDataClass.hpp"
 
-namespace Kros
+namespace Kros::Core
 {
-namespace Core
+	struct Expression;
+}
+
+namespace Kros::Core::Expressions
 {
-namespace Symbolic
-{
-namespace Expressions
-{
-	class Invoke final :
-		public Expression
+	struct Invoke
 	{
-		public:
-			template <typename Stream>
-			friend Stream &operator <<(Stream &&stream, const Invoke &expression)
-			{
-				return stream << ExpressionType::Invoke << *expression.mProcedure;
-			}
+		static FiatDataClass SymbolicType;
 
-			template <typename Stream>
-			static std::shared_ptr<Invoke> deserialize(Stream &stream)
-			{
-				return std::make_shared<Invoke>(*Expression::deserialize(stream));
-			}
+		Utils::value_ptr<Expression> Procedure;
 
-			Invoke() = delete;
-			explicit Invoke(const Expression &procedure);
-			explicit Invoke(Expression &&procedure);
-			explicit Invoke(Utils::poly_any<Expression> &&procedure);
+		bool operator ==(const Invoke& rhs) const;
+		bool operator !=(const Invoke& rhs) const;
 
-			virtual bool equals(const Expression &other) const override;
-			virtual bool less_than(const Expression &other) const override;
-			virtual std::size_t hash_code() const override;
-
-			DECLARE_CLONE_OVERRIDES(Expression, Invoke);
-
-			virtual Utils::Text::utf8 ToString() const override;
-			virtual ExpressionType GetType() const override;
-
-			virtual Utils::poly_any<Expression> Substituted
-			(
-				const Expression &oldExpression,
-				const Expression &newExpression
-			) const override final;
-
-			virtual bool PatternMatches
-			(
-				const Expression &expression,
-				std::unordered_map<Symbol, std::shared_ptr<const Expression>> &placeholderValues
-			) const override final;
-
-			const std::shared_ptr<const Expression> &GetProcedure() const;
-		private:
-			std::shared_ptr<const Expression> mProcedure;
+		size_t hash_code() const;
+		std::string to_string() const;
 	};
 
-	inline const std::shared_ptr<const Expression> &Invoke::GetProcedure() const
+	inline bool Invoke::operator ==(const Invoke& rhs) const
 	{
-		return mProcedure;
+		return Procedure == rhs.Procedure;
+	}
+
+	inline bool Invoke::operator !=(const Invoke& rhs) const
+	{
+		return Procedure != rhs.Procedure;
+	}
+};
+
+#include "Kros/Core/Symbolic/Expression.hpp"
+
+namespace Kros::Core::Expressions
+{
+	inline size_t Invoke::hash_code() const
+	{
+		return Utils::combined_hash(Procedure);
 	}
 }
-}
-}
-}
 
-#define Kros_Core_Symbolic_Expressions_Invoke_hpp_1
-#include "Expressions.hpp"
+namespace std
+{
+	template <>
+	struct hash<Kros::Core::Expressions::Invoke>
+	{
+		inline size_t operator ()(const Kros::Core::Expressions::Invoke& obj) const
+		{
+			return obj.hash_code();
+		}
+	};
+}
 
 #endif

@@ -33,4 +33,5 @@ The license text of these pieces of software are included for compliance and cou
 * OpenCV <<https://opencv.org/>> ([New BSD License](Opencv.txt))
 * OpenVR <<https://github.com/ValveSoftware/openvr>> ([New BSD License](Openvr.txt))
 * Skia <<https://skia.org/>> ([New BSD License](Skia.txt))
+* uriparser <<https://uriparser.github.io/>> ([New BSD License](Uriparser.txt))
 * X11 Protocol Description XML <<https://cgit.freedesktop.org/xcb/proto/tree/src/xproto.xml>> ([X11 License](X11Proto.txt))

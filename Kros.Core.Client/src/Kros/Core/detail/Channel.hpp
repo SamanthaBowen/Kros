@@ -1,44 +1,57 @@
 #ifndef Kros_Core_detail_Channel_hpp
 #define Kros_Core_detail_Channel_hpp
 
-#include "Kros/Core/Symbolic/SymbolicObject.hpp"
-#include "Kros/Core/Symbolic/Expressions/Expression.hpp"
+#include <functional>
+#include <memory>
+#include <boost/signals2/connection.hpp>
 
-namespace Kros
-{
-namespace Core
-{
-namespace detail
-{
-	class LocalRuntime;
+#include <Kros/Core/Runtimes/Native/detail/Channels.hpp>
+#include <Kros/Core/Symbolic/Interface.hpp>
+#include <Kros/Core/Symbolic/InterfaceDefinition.hpp>
+#include <Kros/Core/Symbolic/Object.hpp>
+#include <Kros/Core/Symbolic/OpaqueClass.hpp>
+#include <Kros/Core/Symbolic/detail/OpaqueId.hpp>
 
+#include "Kros/Core/Context.hpp"
+
+namespace Kros::Core::detail
+{
 	class Channel
 	{
-		friend class detail::LocalRuntime;
-
 		public:
+			static std::shared_ptr<Channel> GetCurrent();
+
+			struct Event
+			{
+				Native::detail::EventType Type;
+				std::vector<uint8_t> Data;
+			};
+
 			Channel();
+			~Channel();
 
-			bool GetIsConnected() const;
+			Channel Clone();
 
-			template <typename T>
-			T RemoteEvaluate(const Symbolic::Expressions::Expression &expression);
+			std::shared_ptr<Context> GetContext();
+			// TODO: void SetContext(const std::shared_ptr<Context>& context);
+
+			Event ReadEvent();
+
+			//! \brief Cancels the current ReadEvent operation in a thread-safe way.
+			void CancelReadEvent();
+
+			std::unique_ptr<const InterfaceDefinition> TryGetInterfaceDefinition(const Interface& interface);
+			OpaqueId GetOpaqueClassOpaqueId();
+			OpaqueClass GetOpaqueClass(OpaqueId id);
+			void ReleaseOpaque(OpaqueId id);
+			Object Invoke(OpaqueId opaqueProcFuncId, Object argument);
 		private:
-			int mFromSysFd;
-			int mToSysFd;
+			struct Impl;
 
-			void Touch();
+			std::unique_ptr<Impl> mImpl;
 
-			Symbolic::SymbolicObject RemoteEvaluateImpl(const Symbolic::Expressions::Expression &expression);
+			Channel(int fd);
 	};
-
-	template <typename T>
-	T Channel::RemoteEvaluate(const Symbolic::Expressions::Expression &expression)
-	{
-		return T(RemoteEvaluateImpl(expression));
-	}
-}
-}
 }
 
 #endif

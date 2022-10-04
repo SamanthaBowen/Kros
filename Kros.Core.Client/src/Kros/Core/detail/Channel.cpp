@@ -1,142 +1,340 @@
 #include "Channel.hpp"
 
-#include <cassert>
-
 #include <fcntl.h>
 #include <poll.h>
-#include <sys/socket.h>
-#include <sys/syscall.h>
-#include <sys/types.h>
 #include <unistd.h>
+#include <sys/socket.h>
+#include <sys/un.h>
 
-#include <cstring>
-#include <cerrno>
+#include <Kros/Utils/Posix/PosixError.hpp>
+
+#include <Kros/Core/Symbolic/InterfaceDefinition.hpp>
+#include <Kros/Core/Symbolic/detail/Serializers/Integers.hpp>
+#include <Kros/Core/Symbolic/detail/Serializers/Opaque.hpp>
+#include <Kros/Core/Symbolic/detail/Serializers/Reflection.hpp>
+#include <Kros/Core/Symbolic/detail/Serializers/Types.hpp>
+#include <Kros/Core/Symbolic/detail/Serializers/Misc.hpp>
 
 extern "C"
 {
 	#include <ancillary.h>
 }
 
-#include <Kros/Utils/Posix/PosixError.hpp>
-
-#include "LocalRuntime.hpp"
-#include "Kros/Core/Context.hpp"
-#include "Kros/Core/Runtime.hpp"
-#include "Kros/Core/Symbolic/Codecs/ExpressionCodec.hpp"
-#include "Kros/Core/Symbolic/Codecs/RemoteObjectCodec.hpp"
-#include "Kros/Core/Symbolic/Exceptions/BadEvaluation.hpp"
-#include "Kros/Core/Symbolic/Expressions/Expressions.hpp"
-
-#include <iostream>
-
 using namespace std;
-
+using namespace boost::signals2;
+using namespace Kros::Utils;
 using namespace Kros::Utils::Posix;
-
+using namespace Kros::Core;
 using namespace Kros::Core::detail;
-using namespace Kros::Core::Symbolic;
-using namespace Kros::Core::Symbolic::Codecs;
-using namespace Kros::Core::Symbolic::Expressions;
+using namespace Kros::Core::Native::detail;
 
-static inline pid_t gettid()
+namespace
 {
-	return syscall(SYS_gettid);
-}
-
-Channel::Channel()
-{
-	const auto &runtime = static_pointer_cast<LocalRuntime>(Runtime::GetCurrent());
-	scoped_lock lock { runtime->mSystemSocketMutex };
-
-	pid_t tid = gettid();
-	check(send(runtime->SystemSocketFd, &tid, sizeof(tid), 0));
-
-	int fdsReceive[2];
-	check(ancil_recv_fds(runtime->SystemSocketFd, fdsReceive, 2) < 0);
-
-	mFromSysFd = fdsReceive[0];
-	mToSysFd = fdsReceive[1];
-}
-
-bool Channel::GetIsConnected() const
-{
-	pollfd pollInfo;
-	pollInfo.fd = mToSysFd;
-	pollInfo.events = POLLERR;
-
-	check(poll(&pollInfo, 1, 0));
-
-	return !(pollInfo.revents & POLLERR);
-}
-
-void Channel::Touch()
-{
-}
-
-static shared_ptr<Expression> ReadExpression(int fd)
-{
-	size_t messageSize;
-
-	check(read(fd, &messageSize, sizeof(messageSize)));
-	unique_ptr<char[]> message { new char[messageSize] };
-
-	check(read(fd, message.get(), messageSize));
-
-	// If ExpressionCodec accepted a context, we would pass the current context anyway.
-	auto expressionCodec = ExpressionCodec();
-
-	const char *messagePtr = message.get();
-	return expressionCodec.Read<shared_ptr<Expression>>(messagePtr);
-}
-
-static void WriteExpression(int fd, const Expression &expr)
-{
-	vector<char> message;
-
-	// If ExpressionCodec accepted a context, we would pass the current context anyway.
-	auto expressionCodec = ExpressionCodec();
-
-	expressionCodec.Write(expr, message);
-
-	size_t messageSize = message.size();
-	check(write(fd, &messageSize, sizeof(messageSize)));
-	check(write(fd, message.data(), messageSize));
-}
-
-SymbolicObject Channel::RemoteEvaluateImpl(const Expression &expression)
-{
-	// TODO: Enter RemoteEvaluation Context.
-
-	WriteExpression(mToSysFd, expression);
-
-	while (true)
+	struct KrosSystemSocketAddress
 	{
-		shared_ptr<Expression> result = ReadExpression(mFromSysFd);
+		sa_family_t sun_family = AF_UNIX;
+		char sun_path
+		[
+			max(sizeof(declval<sockaddr_un>().sun_path), sizeof(SystemSocketPath)) / sizeof(char)
+		] =
+			"/tmp/.Kros/System.socket";
+	};
 
-		switch (result->GetType())
+	int OpenKrosSystemSocket()
+	{
+		int fd = check(socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0));
+
+		KrosSystemSocketAddress address;
+		check(connect(fd, (const sockaddr*)(&address), sizeof(address)));
+
+		return fd;
+	}
+}
+
+shared_ptr<Channel> Channel::GetCurrent()
+{
+	thread_local shared_ptr<Channel> tChannel = make_shared<Channel>();
+
+	return tChannel;
+}
+
+struct Channel::Impl
+{
+	int Fd;
+	int CancelPipeReadFd;
+	int CancelPipeWriteFd;
+};
+
+Channel::Channel() :
+	Channel(OpenKrosSystemSocket())
+{
+}
+
+Channel::Channel(int fd) :
+	mImpl(unique_ptr<Channel::Impl>(new Channel::Impl()))
+{
+	mImpl->Fd = fd;
+
+	int cancelPipeFds[2];
+	pipe2(cancelPipeFds, O_NONBLOCK | O_CLOEXEC);
+
+	mImpl->CancelPipeReadFd = cancelPipeFds[0];
+	mImpl->CancelPipeWriteFd = cancelPipeFds[1];
+}
+
+Channel::~Channel()
+{
+	close(mImpl->Fd);
+	close(mImpl->CancelPipeReadFd);
+	close(mImpl->CancelPipeWriteFd);
+}
+
+namespace
+{
+	bool CancelableRecv(int socketFd, int cancelFd, void* buffer, size_t length)
+	{
+		array<pollfd, 2> pollfds;
+
+		pollfds[0].fd = socketFd;
+		pollfds[0].events = POLLIN;
+		pollfds[0].revents = 0;
+		pollfds[1].fd = cancelFd;
+		pollfds[1].events = POLLIN;
+		pollfds[1].revents = 0;
+
+		check(poll(pollfds.data(), pollfds.size(), -1));
+
+		if (pollfds[0].revents != 0)
 		{
-			case Expression::ExpressionType::Return:
-			{
-				auto &returnValueExpr = static_pointer_cast<Return>(result)->GetValue();
-
-				if (returnValueExpr->GetType() == Expression::ExpressionType::Literal)
-					return static_pointer_cast<const Literal>(returnValueExpr)->GetValue<SymbolicObject>();
-				else
-					throw std::logic_error("Internal Kros Error: Kros Core incorrectly gave a non-literal return value.");
-			}
-				break;
-			case Expression::ExpressionType::Throw:
-			{
-				// TODO: auto &exceptionExpr = static_pointer_cast<const Throw>(result)->GetException();
-
-				// TODO: Evaluate exceptionExpr.
-
-				throw std::logic_error("Internal Kros Error: Throws not yet implemented.");
-			}
-				break;
-			default:
-				// TODO: LocalEvaluate(result);
-				throw std::logic_error("Internal Kros Error: Local Evaluation not yet supported.");
+			check(recv(socketFd, buffer, length, 0));
+			return true;
 		}
+		else if (pollfds[1].revents != 0)
+		{
+			uint8_t cancelByte;
+			check(read(cancelFd, &cancelByte, sizeof(cancelByte)));
+			return false;
+		}
+		else
+			throw logic_error("Internal Kros Error: Unexpected poll behavior.");
+	}
+
+	void FlushCancels(int cancelFd)
+	{
+		while (true)
+		{
+			int error;
+			uint8_t cancelByte;
+
+			// TODO: The "error" parameter should be a pointer, not a reference.
+			const auto size = check(read(cancelFd, &cancelByte, sizeof(cancelByte)), error);
+
+			if (error != 0)
+				return;
+		}
+	}
+
+	vector<uint8_t> RecvChunk(int fd)
+	{
+		uint8_t sizeBuffer[sizeof(uint64_t)/sizeof(uint8_t)];
+		check(recv(fd, &sizeBuffer, sizeof(sizeBuffer), 0));
+
+		array_view<uint8_t> sizeBufferView = sizeBuffer;
+		const auto size = Serializer<uint64_t>::Read(sizeBufferView, nullptr);
+
+		vector<uint8_t> data(size);
+		check(recv(fd, data.data(), data.size()/sizeof(uint8_t), 0));
+
+		return data;
+	}
+
+	void SendChunk(int fd, const vector<uint8_t>& data)
+	{
+		vector<uint8_t> sizeBuffer;
+		Serializer<uint64_t>::Write(sizeBuffer, nullptr, data.size());
+		check(send(fd, sizeBuffer.data(), sizeBuffer.size(), 0));
+
+		check(send(fd, data.data(), data.size(), 0));
+	}
+}
+
+void Channel::CancelReadEvent()
+{
+	const uint8_t cancelByte = 0x00;
+
+	check(write(mImpl->CancelPipeWriteFd, &cancelByte, sizeof(cancelByte)));
+}
+
+Channel Channel::Clone()
+{
+	const int fd = mImpl->Fd;
+
+	const Command command = Command::Clone;
+	check(send(fd, &command, sizeof(command), 0));
+
+	int cloneFd;
+	check(ancil_recv_fds(fd, &cloneFd, 1));
+
+	return Channel(cloneFd);
+}
+
+shared_ptr<Context> Channel::GetContext()
+{
+	const int fd = mImpl->Fd;
+
+	const Command command = Command::GetContext;
+	check(send(fd, &command, sizeof(command), 0));
+
+	const auto data = RecvChunk(fd);
+	array_view<uint8_t> dataView = array_view<uint8_t>(data.data(), data.size());
+
+	return Serializer<shared_ptr<Context>>::Read(dataView, nullptr);
+}
+
+// TODO: void Channel::SetContext(const std::shared_ptr<Context>& context);
+
+Channel::Event Channel::ReadEvent()
+{
+	const int fd = mImpl->Fd;
+
+	const Command command = Command::ReadEvent;
+	check(send(fd, &command, sizeof(command), 0));
+
+	EventType eventType;
+
+	if (!CancelableRecv(fd, mImpl->CancelPipeReadFd, &eventType, sizeof(eventType)))
+		return Event { EventType::None };
+
+	switch (eventType)
+	{
+		case EventType::InterfaceDefined:
+		default:
+			return Event { eventType, RecvChunk(fd) };
+	}
+}
+
+unique_ptr<const InterfaceDefinition> Channel::TryGetInterfaceDefinition(const Interface& interface)
+{
+	const int fd = mImpl->Fd;
+
+	const Command command = Command::GetInterfaceDefinition;
+	check(send(fd, &command, sizeof(command), 0));
+
+	vector<uint8_t> interfaceBuffer;
+	Serializer<Interface>::Write(interfaceBuffer, nullptr, interface);
+	SendChunk(fd, interfaceBuffer);
+
+	const auto data = RecvChunk(fd);
+	array_view<uint8_t> dataView = array_view<uint8_t>(data.data(), data.size());
+
+	if (auto interfaceDefinition = Serializer<optional<InterfaceDefinition>>::Read(dataView, nullptr))
+		return make_unique<const InterfaceDefinition>(move(*interfaceDefinition));
+	else
+		return nullptr;
+}
+
+OpaqueId Channel::GetOpaqueClassOpaqueId()
+{
+	const int fd = mImpl->Fd;
+
+	const Command command = Command::GetOpaqueClassOpaqueId;
+	check(send(fd, &command, sizeof(command), 0));
+
+	EventType eventType;
+	check(recv(fd, &eventType, sizeof(eventType), 0));
+
+	switch (eventType)
+	{
+		case EventType::Result:
+		{
+			const auto data = RecvChunk(fd);
+			array_view<uint8_t> dataView = array_view<uint8_t>(data.data(), data.size());
+
+			return Serializer<OpaqueId>::Read(dataView, nullptr);
+		}
+		case EventType::Exception:
+			// TODO: Specific exception.
+			throw exception();
+		default:
+			throw logic_error("Internal Kros Error: Unexpected event type.");
+	}
+}
+
+OpaqueClass Channel::GetOpaqueClass(OpaqueId id)
+{
+	const int fd = mImpl->Fd;
+
+	const Command command = Command::GetOpaqueClass;
+	check(send(fd, &command, sizeof(command), 0));
+
+	vector<uint8_t> idBuffer;
+	Serializer<OpaqueId>::Write(idBuffer, nullptr, id);
+	check(send(fd, idBuffer.data(), idBuffer.size(), 0));
+
+	EventType eventType;
+	check(recv(fd, &eventType, sizeof(eventType), 0));
+
+	switch (eventType)
+	{
+		case EventType::Result:
+		{
+			const auto data = RecvChunk(fd);
+			array_view<uint8_t> dataView = array_view<uint8_t>(data.data(), data.size());
+
+			return Serializer<OpaqueClass>::Read(dataView, nullptr);
+		}
+		case EventType::Exception:
+			// TODO: Specific exception.
+			throw exception();
+		default:
+			throw logic_error("Internal Kros Error: Unexpected event type.");
+	}
+}
+
+void Channel::ReleaseOpaque(OpaqueId id)
+{
+	const int fd = mImpl->Fd;
+
+	const Command command = Command::ReleaseOpaque;
+	check(send(fd, &command, sizeof(command), 0));
+
+	vector<uint8_t> idBuffer;
+	Serializer<OpaqueId>::Write(idBuffer, nullptr, id);
+	check(send(fd, idBuffer.data(), idBuffer.size(), 0));
+}
+
+Object Channel::Invoke(OpaqueId opaqueProcFuncId, Object argument)
+{
+	const int fd = mImpl->Fd;
+
+	const Command command = Command::Invoke;
+	check(send(fd, &command, sizeof(command), 0));
+
+	vector<uint8_t> opaqueProcFuncBuffer;
+	Serializer<OpaqueId>::Write(opaqueProcFuncBuffer, nullptr, opaqueProcFuncId);
+	check(send(fd, opaqueProcFuncBuffer.data(), opaqueProcFuncBuffer.size(), 0));
+
+	vector<uint8_t> argumentBuffer;
+	Serializer<Object>::Write(argumentBuffer, nullptr, argument);
+	SendChunk(fd, argumentBuffer);
+
+	EventType eventType;
+	check(recv(fd, &eventType, sizeof(eventType), 0));
+
+	switch (eventType)
+	{
+		case EventType::Result:
+		{
+			const auto data = RecvChunk(fd);
+			array_view<uint8_t> dataView = array_view<uint8_t>(data.data(), data.size());
+
+			Object result = Serializer<Object>::Read(dataView, nullptr);
+			return result;
+		}
+		case EventType::Exception:
+			// TODO: Specific exception.
+			throw exception();
+		default:
+			throw logic_error("Internal Kros Error: Unexpected event type.");
 	}
 }

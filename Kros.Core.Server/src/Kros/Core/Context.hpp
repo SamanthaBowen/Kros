@@ -1,75 +1,49 @@
 #ifndef Kros_Core_Context_hpp
 #define Kros_Core_Context_hpp
 
-#include "RemoteObject.hpp"
-#include "Kros/Core/Symbolic/Symbol.hpp"
-#include "Kros/Core/Symbolic/SymbolicObject.hpp"
-#include "Kros/Core/Symbolic/Expressions/Expression.hpp"
-#include "Kros/Core/Symbolic/Exceptions/BadEvaluation.hpp"
+#include <memory>
 
-#include "detail/Context.hpp"
+#include <Kros/Core/Symbolic/Symbol.hpp>
+#include <Kros/Core/Symbolic/Opaque.hpp>
+#include <Kros/Core/Symbolic/OpaqueClass.hpp>
+#include <Kros/Core/Symbolic/Object.hpp>
+#include <Kros/Core/Symbolic/Expression.hpp>
 
-namespace Kros
+namespace Kros::Core
 {
-namespace Core
-{
-	inline Symbolic::Symbol CurrentContext::GetSymbol(uint64_t index)
-	{
-		return Context::GetCurrent()->GetSymbol(index);
-	}
+	class Domain;
+	class AppInstance;
 
-	inline uint64_t CurrentContext::GetSymbolIndex(Symbolic::Symbol symbol)
+	class Context :
+		public Opaque
 	{
-		return Context::GetCurrent()->GetSymbolIndex(symbol);
-	}
+		public:
+			static Symbol symbol();
+			static OpaqueClass symbolic_type();
 
-	inline std::shared_ptr<Symbolic::Interface> CurrentContext::ImportInterface(const Utils::Id &id)
-	{
-		return Context::GetCurrent()->ImportInterface(id);
-	}
+			static std::shared_ptr<Context> GetCurrent();
 
-	inline std::shared_ptr<Symbolic::Interface> CurrentContext::ExportInterface(const Utils::Id &id)
-	{
-		return Context::GetCurrent()->ExportInterface(id);
-	}
+			Context();
 
-	inline Symbolic::SymbolicObject CurrentContext::EvaluateImpl(const Symbolic::Expressions::Expression &expression)
+			// TODO: make private
+			static void SetCurrent(std::shared_ptr<Context> context);
+
+			std::shared_ptr<Context> GetParent();
+			virtual std::shared_ptr<AppInstance> GetAppInstance() = 0;
+			virtual std::shared_ptr<Domain> GetDomain() = 0;
+
+			Object Evaluate(const Expression& expression);
+		private:
+			std::shared_ptr<Context> mParent;
+	};
+
+	namespace ThisContext
 	{
-		return Context::GetCurrent()->EvaluateImpl(expression);
+		Object Evaluate(const Expression& expression);
 	}
-}
-}
+};
 
 #include "Domain.hpp"
-
-namespace Kros
-{
-namespace Core
-{
-	inline std::shared_ptr<System> Context::GetSystem()
-	{
-		auto domain = GetDomain();
-
-		return domain ? domain->GetSystem() : nullptr;
-	}
-
-	inline std::shared_ptr<Session> Context::GetSession()
-	{
-		auto domain = GetDomain();
-
-		return domain ? domain->GetSession() : nullptr;
-	}
-
-	template <typename TModule>
-	std::shared_ptr<TModule> Context::GetModule(const Utils::Id &id)
-	{
-		return std::static_pointer_cast<TModule>(GetDomain()->GetModule(id));
-	}
-}
-}
-
-#include "Module.hpp"
-#include "Session.hpp"
-#include "System.hpp"
+#include "Applications/AppInstance.hpp"
 
 #endif

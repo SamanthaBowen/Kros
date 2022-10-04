@@ -1,122 +1,146 @@
 #include "Context.hpp"
 
-#include <shared_mutex>
+#include <Kros/Core/detail/symbols.hpp>
+#include <Kros/Core/Symbolic/Function.hpp>
+#include <Kros/Core/Symbolic/Procedure.hpp>
+#include <Kros/Core/Symbolic/RootObject.hpp>
+#include <Kros/Core/Symbolic/OpaqueClass.hpp>
+#include <Kros/Core/Symbolic/Expressions/Access.hpp>
+#include <Kros/Core/Symbolic/Expressions/Literal.hpp>
 
-#include <boost/bimap/bimap.hpp>
-#include <boost/bimap/unordered_set_of.hpp>
-#include <boost/iostreams/device/file_descriptor.hpp>
-#include <boost/iostreams/stream.hpp>
+#include "Kros/Core/detail/Channel.hpp"
+#include "Kros/Core/Symbolic/detail/OpaqueFactoryManager.hpp"
+#include "Kros/Core/Symbolic/detail/OpaqueClassImpl.hpp"
+#include "Kros/Core/Symbolic/detail/OpaqueProcFuncImpl.hpp"
 
-#include "Runtime.hpp"
-#include "detail/LocalRuntime.hpp"
-#include "detail/RemoteObjectManager.hpp"
-#include "detail/RuntimeProtocol.hpp"
-#include "Symbolic/detail/UniqueImpl.hpp"
-#include "Symbolic/detail/NamespaceImpl.hpp"
-#include "Symbolic/detail/FunctionImpl.hpp"
-#include "Symbolic/detail/ProcedureImpl.hpp"
+#include "Domain.hpp"
 
 using namespace std;
-using namespace boost::bimaps;
 using namespace Kros::Utils;
-
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
-using namespace Kros::Core::Symbolic;
-using namespace Kros::Core::Symbolic::detail;
-using namespace Kros::Core::Symbolic::Expressions;
+using namespace Kros::Core::Expressions;
 
 namespace
 {
-	bimap
-	<
-		unordered_set_of<shared_ptr<Interface>>,
-		unordered_set_of<uint32_t>
-	> &GetInterfaces()
-	{
-		static bimap
-		<
-			unordered_set_of<shared_ptr<Interface>>,
-			unordered_set_of<uint32_t>
-		> sInterfaces;
+	auto gOpaqueClassRegistration = OpaqueFactoryManager::RegisterOpaqueClass<Context>();
 
-		return sInterfaces;
+	struct EarliestOpaqueClassRegistrations
+	{
+		registration<class OpaqueClass> OpaqueClass =
+			OpaqueFactoryManager::RegisterOpaqueClass<OpaqueClassImpl>();
+		//registration<class OpaqueClass> OpaqueProcFunc =
+		//	OpaqueFactoryManager::RegisterOpaqueClass<OpaqueProcFuncImpl>();
+	};
+}
+
+Symbol Context::symbol()
+{
+	return detail::symbols::Context::symbol();
+}
+
+OpaqueClass Context::symbolic_type()
+{
+	static const OpaqueClass gSymbolicType =
+		(OpaqueClass)ThisContext::Evaluate(Access { (Expression)Literal { RootObject() }, symbol() });
+
+	return gSymbolicType;
+}
+
+shared_ptr<Context> Context::GetCurrent()
+{
+	static pid_t gPid = getpid();
+	thread_local shared_ptr<Context> tContext;
+
+	// TODO: Make this more thread safe.
+	if (gPid != getpid())
+	{
+		gPid = getpid();
+		tContext = nullptr;
 	}
 
-	shared_mutex &GetInterfacesMutex()
+	if (!tContext)
+		tContext = Channel::GetCurrent()->GetContext();
+
+	return tContext;
+}
+
+Context::Context(shared_ptr<detail::OpaqueStub> stub) :
+	Opaque(move(stub)),
+	mDomain((shared_ptr<Domain>)ThisContext::Evaluate(Access { (Expression)Literal { Object(this) }, symbols::Context::Domain::symbol() }))
+{
+}
+
+shared_ptr<Domain> Context::GetDomain()
+{
+	return mDomain;
+}
+
+Object ThisContext::Evaluate(const Expression& expression)
+{
+	static const EarliestOpaqueClassRegistrations gEarliestOpaqueClassRegistrations;
+
+	struct Visitor
 	{
-		static shared_mutex sInterfacesMutex;
+		Object Evaluate(const Expression& expression) const
+		{
+			return visit(*this, expression);
+		}
 
-		return sInterfacesMutex;
-	}
+		Object operator ()(const Access& expression) const
+		{
+			auto container = Evaluate(*expression.Container);
 
-	/* TODO: Remote Objects
-		unordered_map<RemoteReference, shared_ptr<RemoteObject>> gRemotelyUsedObjects;
-	*/
-}
+			const auto& field = expression.Field;
+			const auto interfaceDefintion =
+				ThisDomain::TryGetInterfaceDefinition(field.GetInterface());
 
-const shared_ptr<Context> &Context::GetCurrent()
-{
-	static thread_local std::shared_ptr<Context> stCurrent = Runtime::GetCurrent();
+			if (!interfaceDefintion)
+				throw logic_error("Interface not defined.");
 
-	return stCurrent;
-}
+			if (const auto fieldDefintion = interfaceDefintion->GetSymbolDefinition(field).FieldDefinition)
+			{
+				return
+					Evaluate
+					(
+						Apply
+						{
+							Expression(Literal { *fieldDefintion }),
+							Expression(Literal { container })
+						}
+					);
+			}
+			else if (container.mData.HasBuiltinField(field))
+				return container.mData.GetBuiltinField(field);
+			else
+				throw logic_error("Field \"" + field.to_string() + "\" not defined for given object.");
+		}
 
-Symbol CurrentContext::GetSymbol(uint64_t index)
-{
-	shared_lock lk { GetInterfacesMutex() };
+		Object operator ()(const Apply& expression) const
+		{
+			auto func = (Function)Evaluate(*expression.Function);
+			auto argument = Evaluate(*expression.Argument);
 
-	uint32_t interfaceIndex = (index >> 32);
+			return func.Apply(argument);
+		}
 
-	const auto &interface = GetInterfaces().right.at(interfaceIndex);
-	return interface->GetSymbol(index & 0xffffffff);
-}
+		Object operator ()(const Invoke& expression) const
+		{
+			auto procedure = (Procedure)Evaluate(*expression.Procedure);
 
-uint64_t CurrentContext::GetSymbolIndex(Symbolic::Symbol symbol)
-{
-	shared_lock lk { GetInterfacesMutex() };
+			return procedure.Invoke();
+		}
 
-	return
-		(uint64_t(GetInterfaces().left.at(symbol.GetInterface())) << 32) |
-		symbol.mHalfIndex;
-}
+		Object operator ()(const Literal& expression) const
+		{
+			return expression.Value;
+		}
 
-shared_ptr<Interface> CurrentContext::ImportInterface(const Id &id)
-{
-	unique_lock lk { GetInterfacesMutex() };
+		Object operator ()(const Placeholder& expression) const
+		{
+			throw invalid_argument("Can not evaluate a placeholder.");
+		}
+	};
 
-	// TODO: Check if already imported?
-
-	auto halfIndex = RuntimeProtocol::ImportInterface(id);
-	auto interface = shared_ptr<Interface>(new Interface(id, false));
-	GetInterfaces().left.insert({interface, halfIndex});
-	return interface;
-}
-
-shared_ptr<Interface> CurrentContext::ExportInterface(const Id &id)
-{
-	unique_lock lk { GetInterfacesMutex() };
-
-	// TODO: Check if already imported?
-
-	auto halfIndex = RuntimeProtocol::ExportInterface(id);
-	auto interface = shared_ptr<Interface>(new Interface(id, true));
-	GetInterfaces().left.insert({interface, halfIndex});
-
-	return interface;
-}
-
-SymbolicObject CurrentContext::EvaluateImpl(const Expression &expression)
-{
-	return LocalRuntime::GetInstance()->RemoteEvaluateImpl(expression);
-}
-
-shared_ptr<RemoteObject> CurrentContext::GetRemoteObject(RemoteReference reference)
-{
-	return RemoteObjectManager::GetInstance().Use(reference);
-}
-
-RemoteReference CurrentContext::GetRemoteReference(const std::shared_ptr<RemoteObject> &object)
-{
-	return RemoteObjectManager::GetInstance().GetReference(object);
+	return Visitor { }.Evaluate(expression);
 }

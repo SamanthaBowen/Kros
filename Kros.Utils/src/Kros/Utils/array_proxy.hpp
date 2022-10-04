@@ -52,7 +52,7 @@ namespace Kros::Utils
 				constexpr size_t size() const;
 			private:
 				T *mData;
-				const size_t mSize;
+				size_t mSize;
 
 				constexpr array_proxy_impl(T *data, size_t size);
 		};
@@ -117,7 +117,7 @@ namespace Kros::Utils
 		if (0 <= index and index < mSize)
 			return mData[index];
 		else
-			throw std::out_of_range("Unicorn::Utils::array_proxy index out of range");
+			throw std::out_of_range("Kros::Utils::array_proxy index out of range");
 	}
 
 	template <typename T>
@@ -299,7 +299,7 @@ namespace Kros::Utils
 	template <typename T>
 	constexpr array_proxy<const T> array_proxy<const T>::subspan(size_t offset, size_t count) const
 	{
-		return array_proxy<T>(detail::array_proxy_impl<const T>::data() + offset, count);
+		return array_proxy<const T>(detail::array_proxy_impl<const T>::data() + offset, count);
 	}
 }
 

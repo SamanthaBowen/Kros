@@ -2,23 +2,50 @@
 #define Kros_Core_Domain_hpp
 
 #include <memory>
-#include "RemoteObject.hpp"
+#include <Kros/Core/Symbolic/Symbol.hpp>
+#include <Kros/Core/Symbolic/OpaqueClass.hpp>
+#include <Kros/Core/Symbolic/InterfaceDefinition.hpp>
 
-namespace Kros
+#include "Kros/Core/Symbolic/Opaque.hpp"
+
+namespace Kros::Core
 {
-namespace Core
-{
-	class Domain :
-		public virtual RemoteObject
+	namespace detail
 	{
+		template <typename T> class OpaqueFactoryImpl;
+		template <typename T> class Derived;
+	}
+
+	class Domain :
+		public virtual Opaque
+	{
+		friend detail::OpaqueFactoryImpl<Domain>;
+		friend detail::Derived<Domain>;
+
 		public:
-			// TODO: std::shared_ptr<System> GetSystem();
-			// TODO: std::shared_ptr<Session> GetSession();
-			// TODO: std::shared_ptr<Activity> GetParentActivity();
+			static Symbol symbol();
+			static OpaqueClass symbolic_type();
+
+			static std::shared_ptr<Domain> GetCurrent();
+
+			std::shared_ptr<Domain> GetParent();
+
+			[[nodiscard]] std::shared_ptr<const InterfaceDefinition> TryGetInterfaceDefinition(const Interface& interface) const;
+			// TODO: [[nodiscard]] Utils::registration<Interface> RegisterInterfaceDefinition(InterfaceDefinition interfaceDefinition);
+
+			// TODO: [[nodiscard]] std::optional<ManagedModuleEntry> TryGetModuleEntry(ManagedModuleReference ref) const;
+			// TODO: [[nodiscard]] Utils::registration<ManagedModuleId> RegisterModuleEntry(ManagedModuleEntry moduleEntry);
+
+			// TODO: [[nodiscard]] const ContentProvider& GetGeneralContentProvider() const;
+			// TODO: [[nodiscard]] Utils::registration<std::shared_ptr<ContentProvider>> RegisterContentProvider(std::shared_ptr<ContentProvider> contentProvider);
 		private:
-			Domain(RemoteReference reference);
+			Domain(std::shared_ptr<detail::OpaqueStub> stub);
 	};
-}
+
+	namespace ThisDomain
+	{
+		[[nodiscard]] std::shared_ptr<const InterfaceDefinition> TryGetInterfaceDefinition(const Interface& interface);
+	}
 }
 
 #endif

@@ -1,90 +1,66 @@
 #ifndef Kros_Core_Symbolic_Expressions_Access_hpp
 #define Kros_Core_Symbolic_Expressions_Access_hpp
 
-#include <memory>
-#include <Kros/Utils/Macros/CloneableMacros.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Pointers/value_ptr.hpp>
 
-#include "Expression.hpp"
 #include "Kros/Core/Symbolic/Symbol.hpp"
+#include "Kros/Core/Symbolic/FiatDataClass.hpp"
 
-namespace Kros
+namespace Kros::Core
 {
-namespace Core
-{
-namespace Symbolic
-{
-namespace Expressions
-{
-	class Expression;
+	struct Expression;
+}
 
-	class Access final :
-		public Expression
+namespace Kros::Core::Expressions
+{
+	struct Access
 	{
-		public:
-			template <typename Stream>
-			friend Stream &operator <<(Stream &&stream, const Access &expression)
-			{
-				return stream << ExpressionType::Access << *expression.mContainer << expression.mMember;
-			}
+		static FiatDataClass SymbolicType;
 
-			template <typename Stream>
-			static std::shared_ptr<Access> deserialize(Stream &stream)
-			{
-				auto container = Expression::deserialize(stream);
-				Symbol member;
-				stream >> member;
+		Utils::value_ptr<Expression> Container;
+		Symbol Field;
 
-				return std::make_shared<Access>(*container, member);
-			}
+		bool operator ==(const Access& rhs) const;
+		bool operator !=(const Access& rhs) const;
 
-			Access() = delete;
-			Access(const Expression &container, const Symbol &member);
-			Access(Expression &&container, Symbol &&member);
-			Access(Utils::poly_any<Expression> &&container, Symbol &&member);
-
-			virtual bool equals(const Expression &other) const override;
-			virtual bool less_than(const Expression &other) const override;
-			virtual std::size_t hash_code() const override;
-
-			DECLARE_CLONE_OVERRIDES(Expression, Access);
-
-			virtual Utils::Text::utf8 ToString() const override;
-			virtual ExpressionType GetType() const override;
-
-			virtual Utils::poly_any<Expression> Substituted
-			(
-				const Expression &oldExpression,
-				const Expression &newExpression
-			) const override;
-
-			virtual bool PatternMatches
-			(
-				const Expression &expression,
-				std::unordered_map<Symbol, std::shared_ptr<const Expression>> &placeholderValues
-			) const override;
-
-			const std::shared_ptr<const Expression> &GetContainer() const;
-			Symbol GetMember() const;
-		private:
-			std::shared_ptr<const Expression> mContainer;
-			Symbol mMember;
+		size_t hash_code() const;
+		std::string to_string() const;
 	};
 
-	inline const std::shared_ptr<const Expression> &Access::GetContainer() const
+	inline bool Access::operator ==(const Access& rhs) const
 	{
-		return mContainer;
+		return
+			(Container == rhs.Container) and
+			(Field == rhs.Field);
 	}
 
-	inline Symbol Access::GetMember() const
+	inline bool Access::operator !=(const Access& rhs) const
 	{
-		return mMember;
+		return !(*this == rhs);
+	}
+};
+
+#include "Kros/Core/Symbolic/Expression.hpp"
+
+namespace Kros::Core::Expressions
+{
+	inline size_t Access::hash_code() const
+	{
+		return Utils::combined_hash(Container, Field);
 	}
 }
-}
-}
-}
 
-#define Kros_Core_Symbolic_Expressions_Access_hpp_1
-#include "Expressions.hpp"
+namespace std
+{
+	template <>
+	struct hash<Kros::Core::Expressions::Access>
+	{
+		inline size_t operator ()(const Kros::Core::Expressions::Access& obj) const
+		{
+			return obj.hash_code();
+		}
+	};
+}
 
 #endif

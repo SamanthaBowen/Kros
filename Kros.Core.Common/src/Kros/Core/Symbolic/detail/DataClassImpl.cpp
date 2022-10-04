@@ -1,0 +1,53 @@
+#include "DataClassImpl.hpp"
+
+#include "Kros/Core/Symbolic/FiatDataClass.hpp"
+
+#include "Serializers/Object.hpp"
+
+using namespace std;
+using namespace Kros::Utils;
+using namespace Kros::Core;
+using namespace Kros::Core::detail;
+
+DataClassImpl::DataClassImpl(Object key) :
+	Key(move(key))
+{
+	if (Key.mData.Type.GetPrimitiveType() == ObjectPrimitiveType::FiatDataClass)
+	{
+		auto fiatDataClass = FiatDataClass(Key);
+		CanonicalFields = fiatDataClass.GetCanonicalFields();
+		String = fiatDataClass.to_string();
+
+		if (CanonicalFields.size() > 1)
+			throw logic_error("Internal Kros Error: Mutliple canonical fields not yet supported.");
+	}
+	else if (Key.Is(DataClass::GetSymbolicType()))
+		throw logic_error("Internal Kros Error: Data Classes with final data class other than FiatDataClass not yet supported.");
+	else
+		throw bad_cast();
+}
+
+Symbol DataClassImpl::GetCanonicalField() const
+{
+	if (CanonicalFields.size() == 1)
+		return *CanonicalFields.begin();
+	else if (CanonicalFields.size() == 0)
+		throw logic_error("Not specified canonical fields.");
+	else
+		throw logic_error("Internal Kros Error: Multiple canonical fields not yet supported.");
+}
+
+ObjectData DataClassImpl::ReadObjectData(array_view<uint8_t>& data, const ObjectDataExtra* extra) const
+{
+	ObjectData objectData { DataClass(shared_from_this()) };
+
+	Serializer<Object>::Write(objectData.CanonicalEncoded, &objectData.Extra, Serializer<Object>::Read(data, extra));
+	return objectData;
+}
+
+void DataClassImpl::Write(vector<uint8_t>& data, ObjectDataExtra* extra, ObjectDataView obj) const
+{
+	array_view<uint8_t> canonicalEncoded = obj.CanonicalEncoded;
+
+	Serializer<Object>::Write(data, extra, Serializer<Object>::Read(canonicalEncoded, obj.Extra));
+}

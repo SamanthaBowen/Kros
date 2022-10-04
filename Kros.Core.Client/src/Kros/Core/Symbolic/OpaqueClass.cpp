@@ -1,0 +1,52 @@
+#include "Kros/Core/Symbolic/OpaqueClass.hpp"
+
+#include <mutex>
+#include <shared_mutex>
+#include <unordered_map>
+
+#include <Kros/Utils/Casts.hpp>
+
+#include "detail/OpaqueClassImpl.hpp"
+
+using namespace std;
+using namespace Kros::Utils;
+using namespace Kros::Core;
+using namespace Kros::Core::detail;
+
+
+OpaqueClass OpaqueClass::symbolic_type()
+{
+	static shared_ptr<OpaqueClassImpl> sInstance = OpaqueClassImpl::GenerateOpaqueClassOpaqueClassImpl();
+
+	return sInstance;
+}
+
+OpaqueClass OpaqueClass::Create(/* TODO: Base(s) or OpaqueClassInfo */)
+{
+	// TODO: return make_shared<OpaqueClassImpl>();
+	throw logic_error("Internal Kros Error: Not yet implemented.");
+}
+
+OpaqueClass::OpaqueClass(shared_ptr<OpaqueClassImpl> impl) :
+	mImpl(move(impl))
+{
+}
+
+OpaqueClass::OpaqueClass(shared_ptr<Opaque> other)
+{
+	mImpl = checked_dynamic_pointer_cast<OpaqueClassImpl>(move(other));
+}
+
+OpaqueClass::~OpaqueClass()
+{
+}
+
+OpaqueClass::operator shared_ptr<Opaque>() const
+{
+	return mImpl;
+}
+
+bool OpaqueClass::SubtypeOf(const OpaqueClass& type) const
+{
+	return mImpl->SubtypeOf(type.mImpl.get());
+}

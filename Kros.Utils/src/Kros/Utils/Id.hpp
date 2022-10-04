@@ -10,9 +10,7 @@
 
 namespace Kros::Utils
 {
-	/*!
-		\brief Represents unique identifiers used throughout the entire Kros platform.
-	*/
+	//! \brief Represents unique identifiers used throughout the entire Kros platform.
 	struct Id
 	{
 		public:

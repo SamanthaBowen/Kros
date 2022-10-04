@@ -1,0 +1,196 @@
+#include "Kros/Core/Symbolic/Object.hpp"
+
+#include "Kros/Core/Symbolic/detail/OpaqueManager.hpp"
+
+#include "detail/SymbolicTraits.hpp"
+
+#include "FiatDataClass.hpp"
+
+// Functions and Procedures
+#include "Lambda.hpp"
+#include "OpaqueProc.hpp"
+
+#include "Kros/Core/Symbolic/OpaqueClass.hpp"
+#include "Symbol.hpp"
+#include "InterfaceDefinition.hpp"
+#include "Expression.hpp"
+#include "RootObject.hpp"
+#include "Void.hpp"
+
+using namespace std;
+using namespace Kros::Utils;
+using namespace Kros::Core;
+using namespace Kros::Core::detail;
+using namespace Kros::Core::Expressions;
+
+Object Serializer<Object>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+{
+	const auto type = Serializer<ObjectEncodingType>::Read(data, extra);
+	return Object(type.ReadObjectData(data, extra));
+}
+
+void Serializer<Object>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, const Object& obj)
+{
+	Serializer<ObjectEncodingType>::Write(data, extra, obj.mData.Type);
+	obj.mData.Type.Write(data, extra, obj.mData);
+}
+
+Object::Object(ObjectData data) :
+	mData(move(data))
+{
+}
+
+// Basic
+Object::Object(Void other) :				Object(SymbolicTraits<Void>::ToData(other)) { }
+Object::Object(bool other) :				Object(SymbolicTraits<bool>::ToData(other)) { }
+Object::Object(int32_t other) :				Object(SymbolicTraits<int32_t>::ToData(other)) { }
+Object::Object(uint32_t other) :			Object(SymbolicTraits<uint32_t>::ToData(other)) { }
+Object::Object(int64_t other) :				Object(SymbolicTraits<int64_t>::ToData(other)) { }
+Object::Object(uint64_t other) :			Object(SymbolicTraits<uint64_t>::ToData(other)) { }
+// Fiat Objects
+Object::Object(FiatDataClass other) :		Object(SymbolicTraits<FiatDataClass>::ToData(other)) { }
+// Functions and Procedures
+Object::Object(Lambda other) :				Object(SymbolicTraits<Lambda>::ToData(other)) { }
+Object::Object(OpaqueProc other) :			Object(SymbolicTraits<OpaqueProc>::ToData(other)) { }
+// Opaques
+Object::Object(shared_ptr<Opaque> other) :	Object(SymbolicTraits<shared_ptr<Opaque>>::ToData(move(other))) { }
+Object::Object(Opaque* other) :				Object(SymbolicTraits<Opaque*>::ToData(move(other))) { }
+// Reflection
+Object::Object(Symbol other) :				Object(SymbolicTraits<Symbol>::ToData(other)) { }
+Object::Object(Interface other) :			Object(SymbolicTraits<Interface>::ToData(other)) { }
+Object::Object(Subsymbol other) :			Object(SymbolicTraits<Subsymbol>::ToData(other)) { }
+Object::Object(InterfaceDefinition other) :	Object(SymbolicTraits<InterfaceDefinition>::ToData(other)) { }
+Object::Object(SymbolDefinition other) :	Object(SymbolicTraits<SymbolDefinition>::ToData(other)) { }
+Object::Object(Expression other) :			Object(SymbolicTraits<Expression>::ToData(other)) { }
+Object::Object(Access other) :				Object(SymbolicTraits<Access>::ToData(other)) { }
+Object::Object(Apply other) :				Object(SymbolicTraits<Apply>::ToData(other)) { }
+Object::Object(Literal other) :				Object(SymbolicTraits<Literal>::ToData(other)) { }
+Object::Object(Placeholder other) :			Object(SymbolicTraits<Placeholder>::ToData(other)) { }
+// Misc
+Object::Object(RootObject other) :			Object(SymbolicTraits<RootObject>::ToData(other)) { }
+
+// Basic
+Object::operator Void() const					{ return SymbolicTraits<Void>::FromData(mData); }
+Object::operator bool() const					{ return SymbolicTraits<bool>::FromData(mData); }
+Object::operator int8_t() const					{ return SymbolicTraits<int8_t>::FromData(mData); }
+Object::operator int16_t() const				{ return SymbolicTraits<int16_t>::FromData(mData); }
+Object::operator int32_t() const				{ return SymbolicTraits<int32_t>::FromData(mData); }
+Object::operator int64_t() const				{ return SymbolicTraits<int64_t>::FromData(mData); }
+Object::operator uint8_t() const				{ return SymbolicTraits<uint8_t>::FromData(mData); }
+Object::operator uint16_t() const				{ return SymbolicTraits<uint16_t>::FromData(mData); }
+Object::operator uint32_t() const				{ return SymbolicTraits<uint32_t>::FromData(mData); }
+Object::operator uint64_t() const				{ return SymbolicTraits<uint64_t>::FromData(mData); }
+// Fiat Objects
+Object::operator FiatDataClass() const			{ return SymbolicTraits<FiatDataClass>::FromData(mData); }
+// Functions and Procedures
+Object::operator Lambda() const					{ return SymbolicTraits<Lambda>::FromData(mData); }
+Object::operator OpaqueProc() const				{ return SymbolicTraits<OpaqueProc>::FromData(mData); }
+// Opaques
+Object::operator shared_ptr<Opaque>() const		{ return SymbolicTraits<shared_ptr<Opaque>>::FromData(mData); }
+// Reflection
+Object::operator Symbol() const					{ return SymbolicTraits<Symbol>::FromData(mData); }
+Object::operator Interface() const				{ return SymbolicTraits<Interface>::FromData(mData); }
+Object::operator Subsymbol() const				{ return SymbolicTraits<Subsymbol>::FromData(mData); }
+Object::operator InterfaceDefinition() const	{ return SymbolicTraits<InterfaceDefinition>::FromData(mData); }
+Object::operator SymbolDefinition() const		{ return SymbolicTraits<SymbolDefinition>::FromData(mData); }
+Object::operator Expression() const				{ return SymbolicTraits<Expression>::FromData(mData); }
+Object::operator Access() const					{ return SymbolicTraits<Access>::FromData(mData); }
+Object::operator Apply() const					{ return SymbolicTraits<Apply>::FromData(mData); }
+Object::operator Literal() const				{ return SymbolicTraits<Literal>::FromData(mData); }
+Object::operator Placeholder() const			{ return SymbolicTraits<Placeholder>::FromData(mData); }
+// Misc
+Object::operator RootObject() const				{ return SymbolicTraits<RootObject>::FromData(mData); }
+
+string Object::to_literal_string() const
+{
+	switch (mData.Type.GetPrimitiveType())
+	{
+		// Basic
+		case ObjectPrimitiveType::Void:
+			// TODO: Void::to_string
+			return "void.instance";
+		case ObjectPrimitiveType::Bool:
+			return to_string((bool)*this);
+		case ObjectPrimitiveType::UInt7:
+		case ObjectPrimitiveType::UInt8:
+			return to_string((uint8_t)*this);
+		case ObjectPrimitiveType::UInt15:
+		case ObjectPrimitiveType::UInt16:
+			return to_string((uint16_t)*this);
+		case ObjectPrimitiveType::UInt31:
+		case ObjectPrimitiveType::UInt32:
+			return to_string((uint32_t)*this);
+		case ObjectPrimitiveType::UInt63:
+		case ObjectPrimitiveType::UInt64:
+			return to_string((uint64_t)*this);
+		case ObjectPrimitiveType::Int8:
+			return to_string((int8_t)*this);
+		case ObjectPrimitiveType::Int16:
+			return to_string((int16_t)*this);
+		case ObjectPrimitiveType::Int32:
+			return to_string((int32_t)*this);
+		case ObjectPrimitiveType::Int64:
+			return to_string((int64_t)*this);
+		case ObjectPrimitiveType::ExtendedInteger:
+			// TODO: implement
+			return "literal(Extened Integer ...)";
+		// Fiat Objects
+		case ObjectPrimitiveType::FiatDataClass:
+			return ((FiatDataClass)*this).to_string();
+		// Functions and Procedures
+		case ObjectPrimitiveType::Lambda:
+			return ((Lambda)*this).to_string();
+		case ObjectPrimitiveType::OpaqueProc:
+			return ((OpaqueProc)*this).to_string();
+		// Opaques
+		case ObjectPrimitiveType::Opaque:
+			// TODO: implement
+			return "opaque { ... }";
+		// Reflection
+		case ObjectPrimitiveType::Interface:
+			return ((Interface)*this).to_string();
+		case ObjectPrimitiveType::Subsymbol:
+			return ((Subsymbol)*this).to_string();
+		case ObjectPrimitiveType::InterfaceDefinition:
+			return "literal(Interface Definition ...)";
+		case ObjectPrimitiveType::SymbolDefinition:
+			return "literal(Symbol Definition ...)";
+		case ObjectPrimitiveType::Access:
+			return "expressionof(" + ((Access)*this).to_string() + ")";
+		case ObjectPrimitiveType::Apply:
+			return "expressionof(" + ((Apply)*this).to_string() + ")";
+		case ObjectPrimitiveType::Invoke:
+			return "expressionof(" + ((Apply)*this).to_string() + ")";
+		case ObjectPrimitiveType::Literal:
+			return "expressionof(" + ((Literal)*this).to_string() + ")";
+		case ObjectPrimitiveType::Placeholder:
+			return "expressionof(" + ((Placeholder)*this).to_string() + ")";
+		case ObjectPrimitiveType::RootObject:
+			// TODO: RootObject::to_string
+			return "root";
+		case ObjectPrimitiveType::Null:
+			return "null";
+		case ObjectPrimitiveType::CustomFiatDataClass:
+		case ObjectPrimitiveType::CustomOtherDataClass:
+			// TODO: implement
+			return "literal(...)";
+	}
+}
+
+DataClass Object::GetDataClass() const
+{
+	return mData.Type.GetDataClass();
+}
+
+bool Object::Is(const DataClass& type) const
+{
+	return GetDataClass().SubtypeOf(type);
+}
+
+bool Object::Is(const OpaqueClass& type) const
+{
+	if (mData.Type.GetPrimitiveType() == ObjectPrimitiveType::Opaque)
+		return ((shared_ptr<OpaqueStub>)(*this))->GetClass().SubtypeOf(type);
+	else
+		return false;
+}

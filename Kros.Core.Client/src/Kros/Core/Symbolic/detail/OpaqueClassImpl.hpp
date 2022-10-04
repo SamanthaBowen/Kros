@@ -1,0 +1,40 @@
+#ifndef Kros_Core_Symbolic_detail_OpaqueClassImpl_hpp
+#define Kros_Core_Symbolic_detail_OpaqueClassImpl_hpp
+
+#include <memory>
+#include <unordered_set>
+#include <Kros/Utils/array_view.hpp>
+
+#include "Kros/Core/Symbolic/Opaque.hpp"
+
+namespace Kros::Core
+{
+	class OpaqueClass;
+}
+
+namespace Kros::Core::detail
+{
+	template <typename T> class OpaqueFactoryImpl;
+	template <typename T> class Derived;
+
+	class OpaqueClassImpl :
+		public virtual Opaque
+	{
+		friend OpaqueClass;
+		friend detail::OpaqueFactoryImpl<OpaqueClassImpl>;
+		friend detail::Derived<OpaqueClassImpl>;
+
+		public:
+			static OpaqueClass symbolic_type();
+
+			// TODO: OpaqueClassImpl(/* TODO: OpaqueClassInfo */);
+
+			bool SubtypeOf(const OpaqueClassImpl* type) const;
+		private:
+			static std::shared_ptr<OpaqueClassImpl> GenerateOpaqueClassOpaqueClassImpl();
+
+			OpaqueClassImpl(std::shared_ptr<detail::OpaqueStub> stub);
+	};
+}
+
+#endif

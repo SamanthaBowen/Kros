@@ -1,72 +1,423 @@
 #include "Symbol.hpp"
-
-#include "detail/SymbolData.hpp"
 #include "Interface.hpp"
 
+#include <mutex>
+#include <shared_mutex>
+#include <unordered_map>
+#include <string_view>
+
+#include <Kros/Utils/Hash/hash.hpp>
+
+#include "detail/Serializers/Reflection.hpp"
+#include "detail/SymbolicTraits/Reflection.hpp"
+#include "detail/Serializers/Resources.hpp"
+#include "detail/Serializers/Text.hpp"
+
 using namespace std;
-
+using namespace boost::uuids;
+using namespace Kros::Utils;
 using namespace Kros::Utils::Text;
-
 using namespace Kros::Core;
-using namespace Kros::Core::Symbolic;
+using namespace Kros::Core::detail;
 
-Symbol::Symbol(const shared_ptr<Interface> &interface, uint32_t halfIndex) :
-	mInterface(interface),
-	mHalfIndex(halfIndex)
+Interface Serializer<Interface>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
 {
+	auto idUuid = Serializer<uuid>::Read(data, extra);
+	auto idRdn = Serializer<string>::Read(data, extra);
+	auto id = Id { move(idUuid), move(idRdn) };
+
+	const auto version = MajorVersion { Serializer<uint32_t>::Read(data, extra) };
+
+	return Interface(move(id), version);
 }
 
-shared_ptr<Interface> Symbol::GetInterface() const
+void Serializer<Interface>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, const Interface& obj)
 {
-	return mInterface;
+	const auto& id = obj.GetId();
+
+	Serializer<uuid>::Write(data, extra, id.Uuid);
+	Serializer<string>::Write(data, extra, id.ReverseDomainName);
+	Serializer<uint32_t>::Write(data, extra, obj.GetVersion().Major);
 }
 
-Symbol Symbol::GetSupersymbol() const
+Subsymbol Serializer<Subsymbol>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
 {
-	return Symbol(mInterface, mInterface->GetSymbolData(mHalfIndex)->SupersymbolIndex);
+	auto supersymbol = Serializer<Symbol>::Read(data, extra);
+	auto name = Serializer<string>::Read(data, extra);
+
+	return Subsymbol(move(supersymbol), string_view(name));
 }
 
-utf8 Symbol::GetName() const
+void Serializer<Subsymbol>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, const Subsymbol& obj)
 {
-	return mInterface->GetSymbolData(mHalfIndex)->Name;
+	Serializer<Symbol>::Write(data, extra, obj.GetSupersymbol());
+	Serializer<string>::Write(data, extra, obj.GetName());
 }
 
-utf8 Symbol::GetFullName() const
+Symbol SymbolicTraits<Symbol>::FromData(ObjectDataView data)
 {
-	utf8 name = GetName();
-
-	// HACK: There should be a find_character function.
-	if (static_cast<const string &>(name).find('.') != string::npos)
-		name = "\'" + name + "\'";
-
-	auto supersymbol = GetSupersymbol();
-
-	if (supersymbol)
-		return supersymbol.GetFullName() + "." + name;
-	else
-		return name;
-}
-
-Symbol Symbol::GetSubsymbol(const utf8 &name) const
-{
-	auto symbolData = mInterface->GetSymbolData(mHalfIndex);
-	auto &subsymbolsIndexesByName = symbolData->SubsymbolsIndexesByName;
-
-	if (subsymbolsIndexesByName.count(name) > 0)
-		return Symbol(mInterface, symbolData->SubsymbolsIndexesByName.at(name));
-	else
+	switch (data.Type.GetPrimitiveType())
 	{
-		if (mInterface->mExporting)
-			throw SymbolNotFound("Symbol not found in exported Interface.");
-		else
-			return Symbol(mInterface, mInterface->CreateSymbol(mHalfIndex, utf8(name)));
+		case ObjectPrimitiveType::Interface:
+			return SymbolicTraits<Interface>::FromData(data);
+		case ObjectPrimitiveType::Subsymbol:
+			return SymbolicTraits<Subsymbol>::FromData(data);
+		default:
+			throw bad_cast();
+	}
+
+	throw logic_error("Internal Kros Error: Invalid Enum Value");
+}
+
+ObjectData SymbolicTraits<Symbol>::ToData(const Symbol& obj)
+{
+	if (obj.GetIsInterface())
+		return SymbolicTraits<Interface>::ToData(Interface(obj));
+	else
+		return SymbolicTraits<Subsymbol>::ToData(Subsymbol(obj));
+}
+
+namespace
+{
+	struct InterfaceId
+	{
+		Id Id;
+		MajorVersion Version;
+
+		bool operator ==(const InterfaceId& rhs) const;
+		bool operator !=(const InterfaceId& rhs) const;
+
+		size_t hash_code() const;
+	};
+
+	bool InterfaceId::operator ==(const InterfaceId& rhs) const
+	{
+		return
+			(Id == rhs.Id) and
+			(Version == rhs.Version);
+	}
+
+	bool InterfaceId::operator !=(const InterfaceId& rhs) const
+	{
+		return !(*this == rhs);
+	}
+
+	size_t InterfaceId::hash_code() const
+	{
+		return combined_hash(Id, Version);
 	}
 }
 
-Symbol Symbol::GetOrCreateSubsymbol(const utf8 &name) const
+namespace std
 {
-	if (mInterface->GetSymbolData(mHalfIndex)->SubsymbolsIndexesByName.count(name) > 0)
-		return Symbol(mInterface, mInterface->GetSymbolData(mHalfIndex)->SubsymbolsIndexesByName.at(name));
+	template <>
+	struct hash<InterfaceId>
+	{
+		size_t operator ()(const InterfaceId& obj) const
+		{
+			return obj.hash_code();
+		}
+	};
+}
+
+class Symbol::Impl :
+	public enable_shared_from_this<Symbol::Impl>
+{
+	public:
+		unordered_map<utf8, weak_ptr<Subsymbol::Impl>> mSubsymbols;
+		weak_ptr<Interface::Impl> mInterface;
+
+		Impl(bool isInterface);
+
+		bool GetIsInterface() const;
+		shared_ptr<Subsymbol::Impl> Get(utf8_view name);
+	protected:
+		static shared_mutex sMutex;
+	private:
+		// TODO: Opaque Flyweight
+		bool mIsInterface;
+
+		shared_ptr<Subsymbol::Impl> Find(utf8_view name);
+};
+
+class Interface::Impl :
+	public Symbol::Impl
+{
+	public:
+		InterfaceId mId;
+
+		Impl(InterfaceId id);
+		~Impl();
+
+		static shared_ptr<Interface::Impl> Get(const InterfaceId& id);
+	private:
+		// TODO: Replace with something like tbb::concurrent_unordered_map
+		static unordered_map<InterfaceId, weak_ptr<Interface::Impl>> &GetInterfaces();
+
+		static shared_ptr<Interface::Impl> Find(const InterfaceId& id);
+};
+
+class Subsymbol::Impl :
+	public Symbol::Impl
+{
+	friend Subsymbol;
+
+	public:
+		Impl(shared_ptr<Symbol::Impl> supersymbol, utf8 name);
+		~Impl();
+	private:
+		shared_ptr<Symbol::Impl> mSupersymbol;
+		utf8 mName;
+};
+
+shared_mutex Symbol::Impl::sMutex;
+
+shared_ptr<Subsymbol::Impl> Symbol::Impl::Find(utf8_view name)
+{
+	const auto iter = mSubsymbols.find(name);
+	if (iter != mSubsymbols.end())
+	{
+		if (auto impl = iter->second.lock())
+			return impl;
+	}
+
+	return nullptr;
+}
+
+shared_ptr<Subsymbol::Impl> Symbol::Impl::Get(utf8_view name)
+{
+	{
+		shared_lock lk { sMutex };
+
+		if (auto impl = Find(name))
+			return impl;
+	}
+
+	shared_ptr<Subsymbol::Impl> impl;
+
+	{
+		unique_lock lk { sMutex };
+
+		// HACK: We have have check again in case two threads try and fail at the same time.
+		impl = Find(name);
+		if (impl)
+			return impl;
+
+		impl = make_shared<Subsymbol::Impl>(shared_from_this(), name);
+		impl->mInterface = mInterface;
+		mSubsymbols.erase(name);
+		mSubsymbols.emplace(name, impl);
+	}
+
+	return impl;
+}
+
+// TODO: Replace with something like tbb::concurrent_unordered_map
+unordered_map<InterfaceId, weak_ptr<Interface::Impl>> &Interface::Impl::GetInterfaces()
+{
+	static unordered_map<InterfaceId, weak_ptr<Interface::Impl>> gInterfaces;
+
+	return gInterfaces;
+}
+
+shared_ptr<Interface::Impl> Interface::Impl::Find(const InterfaceId& id)
+{
+	const auto& interfaces = GetInterfaces();
+	const auto iter = interfaces.find(id);
+	if (iter != interfaces.end())
+	{
+		if (auto impl = iter->second.lock())
+			return impl;
+	}
+
+	return nullptr;
+}
+
+shared_ptr<Interface::Impl> Interface::Impl::Get(const InterfaceId& id)
+{
+	auto& interfaces = GetInterfaces();
+
+	{
+		shared_lock lk { sMutex };
+
+		if (auto impl = Find(id))
+			return impl;
+	}
+
+	shared_ptr<Interface::Impl> impl;
+
+	{
+		unique_lock lk { sMutex };
+
+		// HACK: We have have check again in case two threads try and fail at the same time.
+		impl = Find(id);
+		if (impl)
+			return impl;
+
+		impl = make_shared<Interface::Impl>(id);
+		impl->mInterface = impl;
+		interfaces.erase(id);
+		interfaces.emplace(move(id), impl);
+	}
+
+	return impl;
+}
+
+Symbol::Impl::Impl(bool isInterface) :
+	mIsInterface(isInterface)
+{
+}
+
+bool Symbol::Impl::GetIsInterface() const
+{
+	return mIsInterface;
+}
+
+Interface::Impl::Impl(InterfaceId id) :
+	Symbol::Impl(true),
+	mId(move(id))
+{
+}
+
+Subsymbol::Impl::Impl(shared_ptr<Symbol::Impl> supersymbol, utf8 name) :
+	Symbol::Impl(false),
+	mSupersymbol(move(supersymbol)),
+	mName(move(name))
+{
+}
+
+Interface::Impl::~Impl()
+{
+	unique_lock lk { sMutex };
+
+	GetInterfaces().erase(mId);
+}
+
+Subsymbol::Impl::~Impl()
+{
+	unique_lock lk { sMutex };
+
+	mSupersymbol->mSubsymbols.erase(mName);
+}
+
+Symbol::Symbol(shared_ptr<Impl> impl) :
+	mImpl(move(impl))
+{
+}
+
+Symbol::Symbol(Interface other) :
+	mImpl(move(other.mImpl))
+{
+}
+
+Symbol::Symbol(Subsymbol other) :
+	mImpl(move(other.mImpl))
+{
+}
+
+Symbol::~Symbol()
+{
+}
+
+Symbol::operator Interface() const
+{
+	if (GetIsInterface())
+		return Interface(static_pointer_cast<Interface::Impl>(mImpl));
 	else
-		return Symbol(mInterface, mInterface->CreateSymbol(mHalfIndex, utf8(name)));
+		throw bad_cast();
+}
+
+Symbol::operator Subsymbol() const
+{
+	if (GetIsSubsymbol())
+		return Subsymbol(static_pointer_cast<Subsymbol::Impl>(mImpl));
+	else
+		throw bad_cast();
+}
+
+string Symbol::to_string() const
+{
+	if (GetIsInterface())
+		return ((Interface)*this).to_string();
+	else
+		return ((Subsymbol)*this).to_string();
+}
+
+string Interface::to_string() const
+{
+	ostringstream str;
+
+	str << "[" << GetId().ReverseDomainName << ", " << GetId().Uuid << "]";
+	return str.str();
+}
+
+string Subsymbol::to_string() const
+{
+	ostringstream str;
+
+	str << GetSupersymbol() << "." << GetName();
+	return str.str();
+}
+
+bool Symbol::GetIsInterface() const
+{
+	return mImpl->GetIsInterface();
+}
+
+bool Symbol::GetIsSubsymbol() const
+{
+	return !mImpl->GetIsInterface();
+}
+
+Interface Symbol::GetInterface() const
+{
+	return Interface(mImpl->mInterface.lock());
+}
+
+Interface::Interface(Id id, MajorVersion version) :
+	Interface(Impl::Get(InterfaceId { move(id), version }))
+{
+}
+
+Interface::Interface(shared_ptr<Impl> impl) :
+	mImpl(move(impl))
+{
+}
+
+Id Interface::GetId() const
+{
+	return mImpl->mId.Id;
+}
+
+MajorVersion Interface::GetVersion() const
+{
+	return mImpl->mId.Version;
+}
+
+Subsymbol::Subsymbol(shared_ptr<Impl> impl) :
+	mImpl(move(impl))
+{
+}
+
+Interface::~Interface()
+{
+}
+
+Subsymbol::Subsymbol(Symbol supersymbol, utf8_view name) :
+	mImpl(supersymbol.mImpl->Get(name))
+{
+}
+
+Subsymbol::~Subsymbol()
+{
+}
+
+Symbol Subsymbol::GetSupersymbol() const
+{
+	return Symbol(mImpl->mSupersymbol);
+}
+
+utf8 Subsymbol::GetName() const
+{
+	return mImpl->mName;
 }

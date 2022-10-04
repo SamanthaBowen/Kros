@@ -1,0 +1,155 @@
+#include "Kros/Core/Symbolic/DataClass.hpp"
+
+#ifndef Kros_Core_Symbolic_detail_ObjectEncodingType_hpp
+#define Kros_Core_Symbolic_detail_ObjectEncodingType_hpp
+
+#include <vector>
+#include <Kros/Utils/array_view.hpp>
+
+#include "Kros/Core/Symbolic/FiatDataClass.hpp"
+
+namespace Kros::Core::detail
+{
+	struct ObjectDataExtra;
+	struct ObjectDataView;
+
+	enum class ObjectPrimitiveType :
+		uint8_t
+	{
+		// Basic
+		Void					= 0x00,
+		Bool					= 0x01,
+
+		// Unsigned or Signed Fixed-Width Integer
+		UInt7					= 0x10,
+		UInt15					= 0x11,
+		UInt31					= 0x12,
+		UInt63					= 0x13,
+
+		// Unsigned Fixed-Width Integer
+		UInt8					= 0x20,
+		UInt16					= 0x21,
+		UInt32					= 0x22,
+		UInt64					= 0x23,
+
+		// Signed Fixed-Width Integer
+		Int8					= 0x30,
+		Int16					= 0x31,
+		Int32					= 0x32,
+		Int64					= 0x33,
+
+		// Other Numeric Types
+		ExtendedInteger			= 0x40,
+
+		// Fiat Objects
+		FiatDataClass			= 0x50,
+
+		// Functions and Procedures
+		Lambda					= 0x60,
+		OpaqueProc				= 0x61,
+
+		// Opaques
+		Opaque					= 0x70,
+
+		// Reflection
+		Interface				= 0x80,
+		Subsymbol				= 0x81,
+		InterfaceDefinition		= 0x82,
+		SymbolDefinition		= 0x83,
+		Access					= 0x84,
+		Apply					= 0x85,
+		Invoke					= 0x86,
+		Literal					= 0x87,
+		Placeholder				= 0x88,
+
+		// Misc
+		RootObject				= 0x90,
+		Null					= 0x91,
+
+		// Custom
+		CustomFiatDataClass		= 0xF0,
+		CustomOtherDataClass	= 0xFF,
+	};
+
+	class ObjectEncodingType
+	{
+		public:
+			ObjectEncodingType(ObjectPrimitiveType other);
+			ObjectEncodingType(FiatDataClass other);
+			ObjectEncodingType(DataClass other);
+			// TODO: Cast from DataClass should check if it's a FiatDataClass first.
+
+			ObjectEncodingType(std::in_place_type_t<FiatDataClass> tag, FiatDataClass other);
+			ObjectEncodingType(std::in_place_type_t<DataClass> tag, DataClass value);
+
+			bool operator ==(const ObjectEncodingType& rhs) const;
+			bool operator !=(const ObjectEncodingType& rhs) const;
+
+			size_t hash_code() const;
+
+			// TODO: Replace return type with std::strong_ordering.
+			int arbitrary_compare(const ObjectEncodingType& rhs) const;
+
+			ObjectPrimitiveType GetPrimitiveType() const;
+			DataClass GetDataClass() const;
+
+			ObjectData ReadObjectData(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra) const;
+			void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, ObjectDataView obj) const;
+		private:
+			std::variant<ObjectPrimitiveType, FiatDataClass, DataClass> mValue;
+
+			bool GetIsPrimitiveType() const;
+	};
+
+	inline bool ObjectEncodingType::operator ==(const ObjectEncodingType& rhs) const
+	{
+		return mValue == rhs.mValue;
+	}
+
+	inline bool ObjectEncodingType::operator !=(const ObjectEncodingType& rhs) const
+	{
+		return mValue != rhs.mValue;
+	}
+
+	inline size_t ObjectEncodingType::hash_code() const
+	{
+		return std::hash<decltype(mValue)>()(mValue);
+	}
+
+	inline int ObjectEncodingType::arbitrary_compare(const ObjectEncodingType& rhs) const
+	{
+		if (GetIsPrimitiveType())
+		{
+			if (rhs.GetIsPrimitiveType())
+			{
+				// TODO: Replace with <=>.
+				if (GetPrimitiveType() < rhs.GetPrimitiveType())
+					return -1;
+				else if (GetPrimitiveType() > rhs.GetPrimitiveType())
+					return 1;
+				else
+					return 0;
+			}
+			else
+				return -1;
+		}
+		else if (rhs.GetIsPrimitiveType())
+			return 1;
+		else
+			return GetDataClass().arbitrary_compare(rhs.GetDataClass());
+	}
+}
+
+namespace std
+{
+	template <>
+	struct hash<Kros::Core::detail::ObjectEncodingType>
+	{
+		inline size_t operator ()(const Kros::Core::detail::ObjectEncodingType& obj) const
+		{
+			return obj.hash_code();
+		}
+	};
+}
+
+#endif

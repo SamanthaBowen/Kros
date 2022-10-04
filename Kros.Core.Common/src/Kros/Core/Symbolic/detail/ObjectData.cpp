@@ -1,0 +1,124 @@
+#include "ObjectData.hpp"
+
+#include "DataClassImpl.hpp"
+#include "Serializers/Object.hpp"
+
+using namespace std;
+using namespace Kros::Utils;
+using namespace Kros::Core;
+using namespace Kros::Core::detail;
+
+bool ObjectData::HasBuiltinField(Symbol field) const
+{
+	switch (Type.GetPrimitiveType())
+	{
+		// Basic
+		case ObjectPrimitiveType::Void:
+		case ObjectPrimitiveType::Bool:
+		// Unsigned or Signed Fixed-Width Integer
+		case ObjectPrimitiveType::UInt7:
+		case ObjectPrimitiveType::UInt15:
+		case ObjectPrimitiveType::UInt31:
+		case ObjectPrimitiveType::UInt63:
+		// Unsigned Fixed-Width Integer
+		case ObjectPrimitiveType::UInt8:
+		case ObjectPrimitiveType::UInt16:
+		case ObjectPrimitiveType::UInt32:
+		case ObjectPrimitiveType::UInt64:
+		// Signed Fixed-Width Integer
+		case ObjectPrimitiveType::Int8:
+		case ObjectPrimitiveType::Int16:
+		case ObjectPrimitiveType::Int32:
+		case ObjectPrimitiveType::Int64:
+		// Other Numeric Types
+		case ObjectPrimitiveType::ExtendedInteger:
+		// Fiat Objects
+		case ObjectPrimitiveType::FiatDataClass:
+		// Functions and Procedures
+		case ObjectPrimitiveType::Lambda:
+		case ObjectPrimitiveType::OpaqueProc:
+		// Opaques
+		case ObjectPrimitiveType::Opaque:
+			// TODO: Opaque Id field
+		// Reflection
+		case ObjectPrimitiveType::Interface:
+		case ObjectPrimitiveType::Subsymbol:
+		case ObjectPrimitiveType::InterfaceDefinition:
+		case ObjectPrimitiveType::SymbolDefinition:
+		case ObjectPrimitiveType::Access:
+		case ObjectPrimitiveType::Apply:
+		case ObjectPrimitiveType::Literal:
+		case ObjectPrimitiveType::Placeholder:
+		// Misc
+		case ObjectPrimitiveType::RootObject:
+		case ObjectPrimitiveType::Null:
+			return false;
+		// Custom
+		case ObjectPrimitiveType::CustomFiatDataClass:
+		case ObjectPrimitiveType::CustomOtherDataClass:
+			return field == Type.GetDataClass().mImpl->GetCanonicalField();
+	}
+
+	throw logic_error("Internal Kros Error: Unsupported primitive type.");
+}
+
+Object ObjectData::GetBuiltinField(Symbol field) const
+{
+	switch (Type.GetPrimitiveType())
+	{
+		// Basic
+		case ObjectPrimitiveType::Void:
+		case ObjectPrimitiveType::Bool:
+		// Unsigned or Signed Fixed-Width Integer
+		case ObjectPrimitiveType::UInt7:
+		case ObjectPrimitiveType::UInt15:
+		case ObjectPrimitiveType::UInt31:
+		case ObjectPrimitiveType::UInt63:
+		// Unsigned Fixed-Width Integer
+		case ObjectPrimitiveType::UInt8:
+		case ObjectPrimitiveType::UInt16:
+		case ObjectPrimitiveType::UInt32:
+		case ObjectPrimitiveType::UInt64:
+		// Signed Fixed-Width Integer
+		case ObjectPrimitiveType::Int8:
+		case ObjectPrimitiveType::Int16:
+		case ObjectPrimitiveType::Int32:
+		case ObjectPrimitiveType::Int64:
+		// Other Numeric Types
+		case ObjectPrimitiveType::ExtendedInteger:
+		// Fiat Objects
+		case ObjectPrimitiveType::FiatDataClass:
+		// Functions and Procedures
+		case ObjectPrimitiveType::Lambda:
+		case ObjectPrimitiveType::OpaqueProc:
+		// Opaques
+		case ObjectPrimitiveType::Opaque:
+			// TODO: Opaque Id field
+		// Reflection
+		case ObjectPrimitiveType::Interface:
+		case ObjectPrimitiveType::Subsymbol:
+		case ObjectPrimitiveType::InterfaceDefinition:
+		case ObjectPrimitiveType::SymbolDefinition:
+		case ObjectPrimitiveType::Access:
+		case ObjectPrimitiveType::Apply:
+		case ObjectPrimitiveType::Literal:
+		case ObjectPrimitiveType::Placeholder:
+		// Misc
+		case ObjectPrimitiveType::RootObject:
+		case ObjectPrimitiveType::Null:
+			throw logic_error("Internal Kros Error: No builtin field.");
+		// Custom
+		case ObjectPrimitiveType::CustomFiatDataClass:
+		case ObjectPrimitiveType::CustomOtherDataClass:
+			if (field == Type.GetDataClass().mImpl->GetCanonicalField())
+			{
+				auto data = array_view<uint8_t>(CanonicalEncoded.data(), CanonicalEncoded.size());
+
+				return Serializer<Object>::Read(data, &Extra);
+			}
+			else
+				throw logic_error("Internal Kros Error: No builtin field.");
+	}
+
+	throw logic_error("Internal Kros Error: Unsupported primitive type.");
+}

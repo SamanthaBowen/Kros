@@ -1,0 +1,127 @@
+#include "Integers.hpp"
+
+#include "Collections.hpp"
+
+using namespace std;
+using namespace Kros::Utils;
+using namespace Kros::Core;
+using namespace Kros::Core::detail;
+
+namespace
+{
+	array<uint8_t, 2> ToLittleEndian(uint16_t value)
+	{
+		return { uint8_t(value), uint8_t(value >> 8) };
+	}
+
+	array<uint8_t, 4> ToLittleEndian(uint32_t value)
+	{
+		return
+			{
+				uint8_t(value), uint8_t(value >> 8),
+				uint8_t(value >> 16), uint8_t(value >> 24)
+			};
+	}
+
+	array<uint8_t, 8> ToLittleEndian(uint64_t value)
+	{
+		return
+			{
+				uint8_t(value), uint8_t(value >> 8),
+				uint8_t(value >> 16), uint8_t(value >> 24),
+				uint8_t(value >> 32), uint8_t(value >> 40),
+				uint8_t(value >> 48), uint8_t(value >> 56)
+			};
+	}
+
+	uint16_t FromLittleEndian(array<uint8_t, 2> littleEndian)
+	{
+		return
+			uint16_t(get<0>(littleEndian)) |
+			(uint16_t(get<1>(littleEndian)) << 8);
+	}
+
+	uint32_t FromLittleEndian(array<uint8_t, 4> littleEndian)
+	{
+		return
+			uint32_t(get<0>(littleEndian)) |
+			(uint32_t(get<1>(littleEndian)) << 8) |
+			(uint32_t(get<2>(littleEndian)) << 16) |
+			(uint32_t(get<3>(littleEndian)) << 24);
+	}
+
+	uint64_t FromLittleEndian(array<uint8_t, 8> littleEndian)
+	{
+		return
+			uint64_t(get<0>(littleEndian)) |
+			(uint64_t(get<1>(littleEndian)) << 8) |
+			(uint64_t(get<2>(littleEndian)) << 16) |
+			(uint64_t(get<3>(littleEndian)) << 24) |
+			(uint64_t(get<4>(littleEndian)) << 32) |
+			(uint64_t(get<5>(littleEndian)) << 40) |
+			(uint64_t(get<6>(littleEndian)) << 48) |
+			(uint64_t(get<7>(littleEndian)) << 56);
+	}
+}
+
+void Serializer<uint8_t>::Skip(array_view<uint8_t>& data)
+{
+	data = data.subspan(1);
+}
+
+void Serializer<uint16_t>::Skip(array_view<uint8_t>& data)
+{
+	data = data.subspan(2);
+}
+
+void Serializer<uint32_t>::Skip(array_view<uint8_t>& data)
+{
+	data = data.subspan(4);
+}
+
+void Serializer<uint64_t>::Skip(array_view<uint8_t>& data)
+{
+	data = data.subspan(8);
+}
+
+uint8_t Serializer<uint8_t>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+{
+	auto result = data.at(0);
+	Skip(data);
+	return result;
+}
+
+void Serializer<uint8_t>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, uint8_t obj)
+{
+	data.push_back(obj);
+}
+
+uint16_t Serializer<uint16_t>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+{
+	return FromLittleEndian(Serializer<array<uint8_t, 2>>::Read(data, extra));
+}
+
+uint32_t Serializer<uint32_t>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+{
+	return FromLittleEndian(Serializer<array<uint8_t, 4>>::Read(data, extra));
+}
+
+uint64_t Serializer<uint64_t>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+{
+	return FromLittleEndian(Serializer<array<uint8_t, 8>>::Read(data, extra));
+}
+
+void Serializer<uint16_t>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, uint16_t obj)
+{
+	Serializer<array<uint8_t, 2>>::Write(data, extra, ToLittleEndian(obj));
+}
+
+void Serializer<uint32_t>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, uint32_t obj)
+{
+	Serializer<array<uint8_t, 4>>::Write(data, extra, ToLittleEndian(obj));
+}
+
+void Serializer<uint64_t>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, uint64_t obj)
+{
+	Serializer<array<uint8_t, 8>>::Write(data, extra, ToLittleEndian(obj));
+}

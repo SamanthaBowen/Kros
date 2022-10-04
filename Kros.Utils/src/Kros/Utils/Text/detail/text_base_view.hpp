@@ -46,10 +46,13 @@ namespace Kros::Utils::Text::detail
 			text_base_view &operator =(const text_base_view &rhs) = default;
 			text_base_view &operator =(text_base_view &&rhs) = default;
 
+			const Char& operator[](size_t index) const;
+			
 			size_t hash_code() const;
 
 			const Char* data() const;
-
+			size_t size();
+			
 			// TODO: Other Functions
 	};
 
@@ -127,6 +130,12 @@ namespace Kros::Utils::Text::detail
 	}
 
 	template <typename Char>
+	inline const Char& text_base_view<Char>::operator[](size_t index) const
+	{
+		return mData[index];
+	}
+	
+	template <typename Char>
 	inline size_t text_base_view<Char>::hash_code() const
 	{
 		return std::hash<std::basic_string_view<Char>>()(mData);
@@ -136,6 +145,12 @@ namespace Kros::Utils::Text::detail
 	inline const Char* text_base_view<Char>::data() const
 	{
 		return mData.data();
+	}
+	
+	template <typename Char>
+	inline size_t text_base_view<Char>::size()
+	{
+		return mData.size();
 	}
 }
 

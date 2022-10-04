@@ -1,0 +1,11 @@
+#include "symbols.hpp"
+
+#include "Kros/Core/interface.hpp"
+
+using namespace std;
+using namespace Kros::Core;
+using namespace Kros::Core::detail;
+
+Symbol symbols::Context::symbol()			{ return Subsymbol { Core::interface(), "Context" }; }
+Symbol symbols::Context::Domain::symbol()	{ return Subsymbol { Context::symbol(), "Domain" }; }
+Symbol symbols::Domain::symbol()			{ return Subsymbol { Core::interface(), "Domain" }; }

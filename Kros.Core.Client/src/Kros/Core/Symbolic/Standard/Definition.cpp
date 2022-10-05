@@ -83,6 +83,11 @@ FiatDataClass Standard::OpaqueProc::value()
 	return (Core::FiatDataClass)GetStandardGlobal(Standard::OpaqueProc::symbol());
 }
 
+FiatDataClass Standard::Struct::value()
+{
+	return (Core::FiatDataClass)GetStandardGlobal(Standard::Struct::symbol());
+}
+
 FiatDataClass Standard::Opaque::value()
 {
 	return (Core::FiatDataClass)GetStandardGlobal(Standard::Opaque::symbol());

@@ -120,6 +120,9 @@ void Channel::HandleThread(shared_ptr<LinuxRuntime> runtime)
 
 		switch (command)
 		{
+			case Command::Close:
+				error = EINVAL;
+				break;
 			// TODO: case Command::Cancel:
 			case Command::Clone:
 			{

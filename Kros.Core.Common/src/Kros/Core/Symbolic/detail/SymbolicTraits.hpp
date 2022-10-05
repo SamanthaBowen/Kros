@@ -32,6 +32,12 @@ namespace Kros::Core::detail
 	};
 
 	template <>
+	struct SymbolicTraits<Struct> :
+		SymbolicTraitsPrimitiveImpl<Struct, ObjectPrimitiveType::Struct>
+	{
+	};
+
+	template <>
 	struct SymbolicTraits<RootObject> :
 		SymbolicTraitsPrimitiveImpl<RootObject, ObjectPrimitiveType::RootObject>
 	{

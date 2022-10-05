@@ -52,6 +52,8 @@ Object::Object(FiatDataClass other) :		Object(SymbolicTraits<FiatDataClass>::ToD
 // Functions and Procedures
 Object::Object(Lambda other) :				Object(SymbolicTraits<Lambda>::ToData(other)) { }
 Object::Object(OpaqueProc other) :			Object(SymbolicTraits<OpaqueProc>::ToData(other)) { }
+// Structures
+Object::Object(const Struct& other) :		Object(SymbolicTraits<Struct>::ToData(other)) { }
 // Opaques
 Object::Object(shared_ptr<Opaque> other) :	Object(SymbolicTraits<shared_ptr<Opaque>>::ToData(move(other))) { }
 Object::Object(Opaque* other) :				Object(SymbolicTraits<Opaque*>::ToData(move(other))) { }
@@ -85,6 +87,8 @@ Object::operator FiatDataClass() const			{ return SymbolicTraits<FiatDataClass>:
 // Functions and Procedures
 Object::operator Lambda() const					{ return SymbolicTraits<Lambda>::FromData(mData); }
 Object::operator OpaqueProc() const				{ return SymbolicTraits<OpaqueProc>::FromData(mData); }
+// Structures
+Object::operator Struct() const					{ return SymbolicTraits<Struct>::FromData(mData); }
 // Opaques
 Object::operator shared_ptr<Opaque>() const		{ return SymbolicTraits<shared_ptr<Opaque>>::FromData(mData); }
 // Reflection
@@ -142,6 +146,9 @@ string Object::to_literal_string() const
 			return ((Lambda)*this).to_string();
 		case ObjectPrimitiveType::OpaqueProc:
 			return ((OpaqueProc)*this).to_string();
+		// Structs
+		case ObjectPrimitiveType::Struct:
+			return ((Struct)*this).to_string();
 		// Opaques
 		case ObjectPrimitiveType::Opaque:
 			// TODO: implement

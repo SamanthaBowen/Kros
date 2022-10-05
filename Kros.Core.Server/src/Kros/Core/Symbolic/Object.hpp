@@ -15,6 +15,7 @@ namespace Kros::Core
 	class Function;
 	struct Lambda;
 	struct OpaqueProc;
+	class Struct;
 	class Opaque;
 	class OpaqueClass;
 	struct RootObject;
@@ -68,6 +69,8 @@ namespace Kros::Core
 			// Functions and Procedures
 			Object(Lambda other);
 			Object(OpaqueProc other);
+			// Structures
+			Object(const Struct& other);
 			// Opaques
 			Object(std::shared_ptr<Opaque> other);
 			explicit Object(Opaque* other);
@@ -85,7 +88,9 @@ namespace Kros::Core
 			// Misc
 			Object(RootObject other);
 			// TODO: other types
-
+			// Custom
+			template <typename T, typename Enabled = std::enable_if_t<std::is_base_of_v<Opaque, T>>>
+			Object(const std::shared_ptr<T>& other);
 
 			bool operator ==(const Object& rhs) const;
 			bool operator !=(const Object& rhs) const;
@@ -112,6 +117,8 @@ namespace Kros::Core
 			// Functions and Procedures
 			explicit operator Lambda() const;
 			explicit operator OpaqueProc() const;
+			// Structures
+			explicit operator Struct() const;
 			// Opaques
 			explicit operator std::shared_ptr<Opaque>() const;
 			// Reflection
@@ -130,6 +137,8 @@ namespace Kros::Core
 			// Custom
 			template <typename T>
 			explicit operator T() const;
+			template <typename T>
+			explicit operator T&() const;
 
 			DataClass GetDataClass() const;
 			bool Is(const DataClass& type) const;
@@ -181,10 +190,22 @@ namespace Kros::Core
 
 namespace Kros::Core
 {
+	template <typename T, typename Enabled>
+	inline Object::Object(const std::shared_ptr<T>& other) :
+		Object(std::static_pointer_cast<Opaque>(other))
+	{
+	}
+
 	template <typename T>
 	inline Object::operator T() const
 	{
 		return detail::CustomObjectConverter<T>::FromObject(*this);
+	}
+
+	template <typename T>
+	inline Object::operator T&() const
+	{
+		return detail::CustomObjectConverter<T&>::FromObject(*this);
 	}
 }
 

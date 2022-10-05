@@ -9,6 +9,7 @@
 #include "Serializers/Collections.hpp"
 #include "Serializers/Functions.hpp"
 #include "Serializers/Integers.hpp"
+#include "Serializers/Structures.hpp"
 #include "Serializers/Object.hpp"
 #include "Serializers/Reflection.hpp"
 #include "Serializers/Resources.hpp"

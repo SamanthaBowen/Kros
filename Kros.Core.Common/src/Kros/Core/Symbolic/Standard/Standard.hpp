@@ -99,6 +99,7 @@ namespace Kros::Core
 	}
 }
 
+#include "Structures.hpp"
 #include "Reflection.hpp"
 
 #endif

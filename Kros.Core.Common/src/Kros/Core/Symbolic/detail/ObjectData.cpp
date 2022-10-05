@@ -1,7 +1,10 @@
 #include "ObjectData.hpp"
 
+#include "Kros/Core/Symbolic/Struct.hpp"
+
 #include "DataClassImpl.hpp"
 #include "Serializers/Object.hpp"
+#include "Serializers/Structures.hpp"
 
 using namespace std;
 using namespace Kros::Utils;
@@ -49,10 +52,17 @@ bool ObjectData::HasBuiltinField(Symbol field) const
 		case ObjectPrimitiveType::Apply:
 		case ObjectPrimitiveType::Literal:
 		case ObjectPrimitiveType::Placeholder:
+		case ObjectPrimitiveType::Invoke:
 		// Misc
 		case ObjectPrimitiveType::RootObject:
 		case ObjectPrimitiveType::Null:
 			return false;
+		// Structures
+		case ObjectPrimitiveType::Struct:
+		{
+			auto data = array_view<uint8_t>(CanonicalEncoded.data(), CanonicalEncoded.size());
+			return Serializer<Struct>::Read(data, &Extra).contains(field);
+		}
 		// Custom
 		case ObjectPrimitiveType::CustomFiatDataClass:
 		case ObjectPrimitiveType::CustomOtherDataClass:
@@ -103,10 +113,17 @@ Object ObjectData::GetBuiltinField(Symbol field) const
 		case ObjectPrimitiveType::Apply:
 		case ObjectPrimitiveType::Literal:
 		case ObjectPrimitiveType::Placeholder:
+		case ObjectPrimitiveType::Invoke:
 		// Misc
 		case ObjectPrimitiveType::RootObject:
 		case ObjectPrimitiveType::Null:
 			throw logic_error("Internal Kros Error: No builtin field.");
+		// Structures
+		case ObjectPrimitiveType::Struct:
+		{
+			auto data = array_view<uint8_t>(CanonicalEncoded.data(), CanonicalEncoded.size());
+			return Serializer<Struct>::Read(data, &Extra).contains(field);
+		}
 		// Custom
 		case ObjectPrimitiveType::CustomFiatDataClass:
 		case ObjectPrimitiveType::CustomOtherDataClass:

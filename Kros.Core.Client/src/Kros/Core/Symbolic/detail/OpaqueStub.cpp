@@ -23,7 +23,7 @@ OpaqueStub::OpaqueStub(OpaqueId id) :
 
 OpaqueStub::OpaqueStub(OpaqueId id, uninitialized_class_t class_) :
 	mId(id),
-	mClass((shared_ptr<OpaqueClassImpl>)nullptr)
+	mClass(nullptr)
 {
 }
 

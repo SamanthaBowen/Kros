@@ -1,10 +1,24 @@
 #include "AppInstance.hpp"
 
+#include <Kros/Core/detail/symbols.hpp>
+
 #include "Kros/Core/Context.hpp"
 
 using namespace std;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
+
+Symbol AppInstance::symbol()
+{
+	return detail::symbols::AppInstance::symbol();
+}
+
+OpaqueClass AppInstance::symbolic_type()
+{
+	static const OpaqueClass gSymbolicType = OpaqueClass::Create();
+
+	return gSymbolicType;
+}
 
 shared_ptr<AppInstance> AppInstance::GetCurrent()
 {
@@ -15,6 +29,7 @@ shared_ptr<AppInstance> AppInstance::GetCurrent()
 }
 
 AppInstance::AppInstance(shared_ptr<Domain> domain) :
+	Opaque(symbolic_type()),
 	mDomain(move(domain))
 {
 }

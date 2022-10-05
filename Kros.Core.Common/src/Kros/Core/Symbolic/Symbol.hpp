@@ -17,10 +17,16 @@ namespace Kros::Core
 			Subsymbol(Symbol supersymbol, Utils::Text::utf8_view name);
 			~Subsymbol();
 
+			bool operator <(const Subsymbol& rhs) const;
+			bool operator >(const Subsymbol& rhs) const;
+			// TODO: operator <=>
+
 			std::string to_string() const;
 
 			Symbol GetSupersymbol() const;
 			Utils::Text::utf8 GetName() const;
+
+			Interface GetInterface() const;
 		private:
 			class Impl;
 			
@@ -50,7 +56,11 @@ namespace Kros::Core
 
 			bool operator ==(const Symbol& rhs) const;
 			bool operator !=(const Symbol& rhs) const;
-			
+
+			bool operator <(const Symbol& rhs) const;
+			bool operator >(const Symbol& rhs) const;
+			// TODO: operator <=>
+
 			size_t hash_code() const;
 			std::string to_string() const;
 

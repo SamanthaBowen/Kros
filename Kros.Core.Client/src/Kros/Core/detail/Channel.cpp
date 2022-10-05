@@ -84,9 +84,7 @@ Channel::Channel(int fd) :
 
 Channel::~Channel()
 {
-	close(mImpl->Fd);
-	close(mImpl->CancelPipeReadFd);
-	close(mImpl->CancelPipeWriteFd);
+	Close();
 }
 
 namespace
@@ -156,6 +154,18 @@ namespace
 
 		check(send(fd, data.data(), data.size(), 0));
 	}
+}
+
+void Channel::Close()
+{
+	const int fd = mImpl->Fd;
+
+	const Command command = Command::Close;
+	check(send(fd, &command, sizeof(command), 0));
+
+	close(mImpl->Fd);
+	close(mImpl->CancelPipeReadFd);
+	close(mImpl->CancelPipeWriteFd);
 }
 
 void Channel::CancelReadEvent()

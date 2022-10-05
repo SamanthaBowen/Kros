@@ -8,11 +8,12 @@ namespace Kros::Core::Native::detail
 	enum class Command :
 		uint8_t
 	{
-		Cancel					= 0x00,
-		Clone					= 0x01,
-		GetContext				= 0x02,
-		// TODO: SetContext		= 0x03,
-		ReadEvent				= 0x04,
+		Close					= 0x00,
+		Cancel					= 0x01,
+		Clone					= 0x02,
+		GetContext				= 0x03,
+		// TODO: SetContext		= 0x04,
+		ReadEvent				= 0x05,
 		// Symbolic
 		GetInterfaceDefinition	= 0x10,
 		GetOpaqueClassOpaqueId	= 0x11,

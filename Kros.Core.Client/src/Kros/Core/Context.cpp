@@ -67,8 +67,14 @@ shared_ptr<Context> Context::GetCurrent()
 
 Context::Context(shared_ptr<detail::OpaqueStub> stub) :
 	Opaque(move(stub)),
-	mDomain((shared_ptr<Domain>)ThisContext::Evaluate(Access { (Expression)Literal { Object(this) }, symbols::Context::Domain::symbol() }))
+	mAppInstance((shared_ptr<AppInstance>)ThisContext::Evaluate(Access { (Expression)Literal { (Object)this }, symbols::Context::AppInstance::symbol() })),
+	mDomain((shared_ptr<Domain>)ThisContext::Evaluate(Access { (Expression)Literal { (Object)this }, symbols::Context::Domain::symbol() }))
 {
+}
+
+shared_ptr<AppInstance> Context::GetAppInstance()
+{
+	return mAppInstance;
 }
 
 shared_ptr<Domain> Context::GetDomain()
@@ -98,6 +104,7 @@ Object ThisContext::Evaluate(const Expression& expression)
 			if (!interfaceDefintion)
 				throw logic_error("Interface not defined.");
 
+			// TODO: Distinguish between canonical builtin and struct member override.
 			if (const auto fieldDefintion = interfaceDefintion->GetSymbolDefinition(field).FieldDefinition)
 			{
 				return

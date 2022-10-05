@@ -37,9 +37,15 @@ Core::InterfaceDefinition Standard::definition()
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::Lambda::symbol(), Standard::Lambda::value()));
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::OpaqueProc::symbol(), Standard::OpaqueProc::value()));
 
+	// Structures
+	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::Struct::symbol(), Standard::Struct::value()));
+
+	// Opaques
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::Opaque::symbol(), Standard::Opaque::value()));
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::OpaqueClass::symbol(), Standard::OpaqueClass::value()));
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::OpaqueProcFunc::symbol(), Standard::OpaqueProcFunc::value()));
+
+	// Reflection
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::Interface::symbol(), Standard::Interface::value()));
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::Subsymbol::symbol(), Standard::Subsymbol::value()));
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::InterfaceDefinition::symbol(), Standard::InterfaceDefinition::value()));
@@ -49,6 +55,8 @@ Core::InterfaceDefinition Standard::definition()
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::Invoke::symbol(), Standard::Invoke::value()));
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::Literal::symbol(), Standard::Literal::value()));
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::Placeholder::symbol(), Standard::Placeholder::value()));
+
+	// Misc
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::RootObject::symbol(), Standard::RootObject::value()));
 	// TODO: Nullable
 
@@ -88,6 +96,11 @@ FiatDataClass Standard::Lambda::value()
 FiatDataClass Standard::OpaqueProc::value()
 {
 	return Core::FiatDataClass { Standard::OpaqueProc::symbol(), {} };
+}
+
+FiatDataClass Standard::Struct::value()
+{
+	return Core::FiatDataClass { Standard::Struct::symbol(), {} };
 }
 
 FiatDataClass Standard::Opaque::value()

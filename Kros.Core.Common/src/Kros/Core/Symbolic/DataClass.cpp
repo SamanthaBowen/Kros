@@ -83,7 +83,7 @@ DataClass::operator Object() const
 
 DataClass::operator FiatDataClass() const
 {
-	return FiatDataClass(Object(*this));
+	return FiatDataClass((Object)(*this));
 }
 
 string DataClass::to_string() const

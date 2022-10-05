@@ -8,6 +8,7 @@
 
 #include "Kros/Core/Context.hpp"
 #include "Kros/Core/Domain.hpp"
+#include "Kros/Core/Applications/AppInstance.hpp"
 
 using namespace std;
 using namespace Kros;
@@ -45,26 +46,38 @@ namespace
 			};
 	}
 
-	shared_ptr<Domain> GetDomain(shared_ptr<Context> context)
-	{
-		return context->GetDomain();
-	}
-
 	InterfaceDefinition GenerateDefinition()
 	{
 		InterfaceDefinition def { Core::interface() };
 
 		def.AddSymbolDefinition(DefineGlobalType<Context>());
 		def.AddSymbolDefinition(DefineGlobalType<Domain>());
+		def.AddSymbolDefinition(DefineGlobalType<AppInstance>());
 
 		def.AddSymbolDefinition
 		(
 			DefineConstantFieldSymbol
 			(
 				Core::detail::symbols::Context::Domain::symbol(),
-				// TODO: Why does address of virtual function not do dispatch?
-				//OpaqueProcFunc(&Context::GetDomain)
-				OpaqueProcFunc(&::GetDomain)
+				OpaqueProcFunc(&Context::GetDomain)
+			)
+		);
+
+		def.AddSymbolDefinition
+		(
+			DefineConstantFieldSymbol
+			(
+				Core::detail::symbols::Context::AppInstance::symbol(),
+				OpaqueProcFunc(&Context::GetAppInstance)
+			)
+		);
+
+		def.AddSymbolDefinition
+		(
+			DefineConstantFieldSymbol
+			(
+				Core::detail::symbols::AppInstance::Domain::symbol(),
+				OpaqueProcFunc(&AppInstance::GetDomain)
 			)
 		);
 

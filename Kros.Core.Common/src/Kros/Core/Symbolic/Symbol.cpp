@@ -86,6 +86,11 @@ namespace
 
 		bool operator ==(const InterfaceId& rhs) const;
 		bool operator !=(const InterfaceId& rhs) const;
+		bool operator <(const InterfaceId& rhs) const;
+		bool operator <=(const InterfaceId& rhs) const;
+		bool operator >(const InterfaceId& rhs) const;
+		bool operator >=(const InterfaceId& rhs) const;
+		// TODO: operator <=>
 
 		size_t hash_code() const;
 	};
@@ -100,6 +105,36 @@ namespace
 	bool InterfaceId::operator !=(const InterfaceId& rhs) const
 	{
 		return !(*this == rhs);
+	}
+
+	bool InterfaceId::operator <(const InterfaceId& rhs) const
+	{
+		if (Id < rhs.Id)
+			return true;
+		else if (Id > rhs.Id)
+			return false;
+		else
+			return Version < rhs.Version;
+	}
+
+	bool InterfaceId::operator <=(const InterfaceId& rhs) const
+	{
+		if (Id < rhs.Id)
+			return true;
+		else if (Id > rhs.Id)
+			return false;
+		else
+			return Version <= rhs.Version;
+	}
+
+	bool InterfaceId::operator >(const InterfaceId& rhs) const
+	{
+		return !(*this <= rhs);
+	}
+
+	bool InterfaceId::operator >=(const InterfaceId& rhs) const
+	{
+		return !(*this < rhs);
 	}
 
 	size_t InterfaceId::hash_code() const
@@ -127,15 +162,16 @@ class Symbol::Impl :
 		unordered_map<utf8, weak_ptr<Subsymbol::Impl>> mSubsymbols;
 		weak_ptr<Interface::Impl> mInterface;
 
-		Impl(bool isInterface);
+		Impl(size_t depth);
 
 		bool GetIsInterface() const;
+		size_t GetDepth() const;
 		shared_ptr<Subsymbol::Impl> Get(utf8_view name);
 	protected:
 		static shared_mutex sMutex;
 	private:
 		// TODO: Opaque Flyweight
-		bool mIsInterface;
+		size_t mDepth;
 
 		shared_ptr<Subsymbol::Impl> Find(utf8_view name);
 };
@@ -263,24 +299,29 @@ shared_ptr<Interface::Impl> Interface::Impl::Get(const InterfaceId& id)
 	return impl;
 }
 
-Symbol::Impl::Impl(bool isInterface) :
-	mIsInterface(isInterface)
+Symbol::Impl::Impl(size_t depth) :
+	mDepth(depth)
 {
 }
 
 bool Symbol::Impl::GetIsInterface() const
 {
-	return mIsInterface;
+	return mDepth <= 0;
+}
+
+size_t Symbol::Impl::GetDepth() const
+{
+	return mDepth;
 }
 
 Interface::Impl::Impl(InterfaceId id) :
-	Symbol::Impl(true),
+	Symbol::Impl(0),
 	mId(move(id))
 {
 }
 
 Subsymbol::Impl::Impl(shared_ptr<Symbol::Impl> supersymbol, utf8 name) :
-	Symbol::Impl(false),
+	Symbol::Impl(supersymbol->GetDepth() + 1),
 	mSupersymbol(move(supersymbol)),
 	mName(move(name))
 {
@@ -335,6 +376,32 @@ Symbol::operator Subsymbol() const
 		throw bad_cast();
 }
 
+bool Symbol::operator <(const Symbol& rhs) const
+{
+	if (GetIsInterface())
+	{
+		if (rhs.GetIsInterface())
+			return (Interface)(*this) < (Interface)(rhs);
+		else
+			return (Interface)(*this) <= rhs.GetInterface();
+	}
+	else
+		return (Subsymbol)(*this) < (Subsymbol)(rhs);
+}
+
+bool Symbol::operator >(const Symbol& rhs) const
+{
+	if (GetIsInterface())
+	{
+		if (rhs.GetIsInterface())
+			return (Interface)(*this) > (Interface)(rhs);
+		else
+			return (Interface)(*this) >= rhs.GetInterface();
+	}
+	else
+		return (Subsymbol)(*this) > (Subsymbol)(rhs);
+}
+
 string Symbol::to_string() const
 {
 	if (GetIsInterface())
@@ -384,6 +451,30 @@ Interface::Interface(shared_ptr<Impl> impl) :
 {
 }
 
+Interface::~Interface()
+{
+}
+
+bool Interface::operator <(const Interface& rhs) const
+{
+	return mImpl->mId < rhs.mImpl->mId;
+}
+
+bool Interface::operator <=(const Interface& rhs) const
+{
+	return mImpl->mId <= rhs.mImpl->mId;
+}
+
+bool Interface::operator >(const Interface& rhs) const
+{
+	return mImpl->mId > rhs.mImpl->mId;
+}
+
+bool Interface::operator >=(const Interface& rhs) const
+{
+	return mImpl->mId >= rhs.mImpl->mId;
+}
+
 Id Interface::GetId() const
 {
 	return mImpl->mId.Id;
@@ -399,10 +490,6 @@ Subsymbol::Subsymbol(shared_ptr<Impl> impl) :
 {
 }
 
-Interface::~Interface()
-{
-}
-
 Subsymbol::Subsymbol(Symbol supersymbol, utf8_view name) :
 	mImpl(supersymbol.mImpl->Get(name))
 {
@@ -410,6 +497,32 @@ Subsymbol::Subsymbol(Symbol supersymbol, utf8_view name) :
 
 Subsymbol::~Subsymbol()
 {
+}
+
+bool Subsymbol::operator <(const Subsymbol& rhs) const
+{
+	const auto supersymbol = GetSupersymbol();
+	const auto rhsSupersymbol = rhs.GetSupersymbol();
+
+	if (supersymbol < rhsSupersymbol)
+		return true;
+	else if (supersymbol > rhsSupersymbol)
+		return false;
+	else
+		return mImpl->mName < rhs.mImpl->mName;
+}
+
+bool Subsymbol::operator >(const Subsymbol& rhs) const
+{
+	const auto supersymbol = GetSupersymbol();
+	const auto rhsSupersymbol = rhs.GetSupersymbol();
+
+	if (supersymbol > rhsSupersymbol)
+		return true;
+	else if (supersymbol < rhsSupersymbol)
+		return false;
+	else
+		return mImpl->mName > rhs.mImpl->mName;
 }
 
 Symbol Subsymbol::GetSupersymbol() const
@@ -420,4 +533,9 @@ Symbol Subsymbol::GetSupersymbol() const
 utf8 Subsymbol::GetName() const
 {
 	return mImpl->mName;
+}
+
+Interface Subsymbol::GetInterface() const
+{
+	return Interface(mImpl->mInterface.lock());
 }

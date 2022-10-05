@@ -10,6 +10,7 @@ int main(int argc, char **argv)
 {
 	const auto context = Context::GetCurrent();
 	cout << "context = " << context.get() << endl;
+	cout << "appinstance = " << context->GetAppInstance().get() << endl;
 	cout << "domain = " << context->GetDomain().get() << endl;
 
 	return 0;

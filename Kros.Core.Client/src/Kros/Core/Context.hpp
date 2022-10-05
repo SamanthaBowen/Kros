@@ -9,6 +9,7 @@
 
 namespace Kros::Core
 {
+	class AppInstance;
 	class Domain;
 
 	namespace detail
@@ -30,8 +31,10 @@ namespace Kros::Core
 			static std::shared_ptr<Context> GetCurrent();
 
 			// TODO: std::shared_ptr<Context> GetParent();
+			std::shared_ptr<AppInstance> GetAppInstance();
 			std::shared_ptr<Domain> GetDomain();
 		private:
+			std::shared_ptr<AppInstance> mAppInstance;
 			std::shared_ptr<Domain> mDomain;
 
 			Context(std::shared_ptr<detail::OpaqueStub> stub);
@@ -44,5 +47,6 @@ namespace Kros::Core
 };
 
 #include "Domain.hpp"
+#include "Applications/AppInstance.hpp"
 
 #endif

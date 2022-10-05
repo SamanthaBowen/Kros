@@ -4,6 +4,8 @@
 #include <functional>
 #include <memory>
 
+#include <iostream>
+
 namespace Kros::Core
 {
 	class Object;
@@ -61,42 +63,6 @@ namespace Kros::Core
 			OpaqueProcFunc(std::shared_ptr<detail::OpaqueProcFuncImpl> impl);
 	};
 
-	template <typename R, typename Arg>
-	OpaqueProcFunc::OpaqueProcFunc(R (*implementation)(Arg)) :
-		OpaqueProcFunc
-		(
-			[implementation] (const Object& arg)
-			{
-				return (Object)(implementation((Arg)arg));
-			}
-		)
-	{
-	}
-
-	template <typename R, typename This>
-	OpaqueProcFunc::OpaqueProcFunc(R (This::*implementation)()) :
-		OpaqueProcFunc
-		(
-			[implementation] (const Object& arg)
-			{
-				return (Object)(((This&)arg.*implementation)());
-			}
-		)
-	{
-	}
-
-	template <typename R, typename This>
-	OpaqueProcFunc::OpaqueProcFunc(R (This::*implementation)() const) :
-		OpaqueProcFunc
-		(
-			[implementation] (const Object& arg)
-			{
-				return (Object)(((const This&)arg.*implementation)());
-			}
-		)
-	{
-	}
-
 	inline bool OpaqueProcFunc::operator ==(const OpaqueProcFunc& rhs) const
 	{
 		return mImpl == rhs.mImpl;
@@ -130,6 +96,42 @@ namespace std
 
 namespace Kros::Core
 {
+	template <typename R, typename Arg>
+	OpaqueProcFunc::OpaqueProcFunc(R (*implementation)(Arg)) :
+		OpaqueProcFunc
+		(
+			[implementation] (const Object& arg) -> Object
+			{
+				return (Object)(implementation((Arg)arg));
+			}
+		)
+	{
+	}
+
+	template <typename R, typename This>
+	OpaqueProcFunc::OpaqueProcFunc(R (This::*implementation)()) :
+		OpaqueProcFunc
+		(
+			[implementation] (const Object& arg) -> Object
+			{
+				return std::invoke(implementation, static_cast<This&>(arg));
+			}
+		)
+	{
+	}
+
+	template <typename R, typename This>
+	OpaqueProcFunc::OpaqueProcFunc(R (This::*implementation)() const) :
+		OpaqueProcFunc
+		(
+			[implementation] (const Object& arg) -> Object
+			{
+				return std::invoke(implementation, static_cast<const This&>(arg));
+			}
+		)
+	{
+	}
+
 	inline Object OpaqueProcFunc::operator ()(const Object& argument) const
 	{
 		return ApplyAndInvoke(argument);

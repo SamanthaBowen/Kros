@@ -11,6 +11,8 @@ namespace Kros::Core
 
 		constexpr bool operator ==(MajorVersion rhs) const;
 		constexpr bool operator !=(MajorVersion rhs) const;
+		constexpr bool operator <(MajorVersion rhs) const;
+		constexpr bool operator <=(MajorVersion rhs) const;
 		// TODO: <=> operator
 
 		constexpr size_t hash_code() const;
@@ -29,6 +31,16 @@ namespace Kros::Core
 	inline constexpr bool MajorVersion::operator !=(MajorVersion rhs) const
 	{
 		return Major != rhs.Major;
+	}
+
+	inline constexpr bool MajorVersion::operator <(MajorVersion rhs) const
+	{
+		return Major < rhs.Major;
+	}
+
+	inline constexpr bool MajorVersion::operator <=(MajorVersion rhs) const
+	{
+		return Major <= rhs.Major;
 	}
 
 	inline constexpr size_t MajorVersion::hash_code() const

@@ -4,6 +4,7 @@
 #include <array>
 #include <set>
 #include <unordered_set>
+#include <map>
 #include <vector>
 #include <Kros/Utils/array_view.hpp>
 
@@ -14,6 +15,25 @@
 
 namespace Kros::Core::detail
 {
+	template <typename First, typename Second>
+	struct Serializer<std::pair<First, Second>>
+	{
+		inline static std::pair<First, Second> Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra)
+		{
+			return
+				{
+					Serializer<First>::Read(data, extra),
+					Serializer<Second>::Read(data, extra)
+				};
+		}
+
+		inline static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const std::pair<First, Second>& obj)
+		{
+			Serializer<First>::Write(data, extra, obj.first);
+			Serializer<Second>::Write(data, extra, obj.second);
+		}
+	};
+
 	template <typename T, size_t L>
 	struct Serializer<std::array<T, L>>
 	{
@@ -73,12 +93,12 @@ namespace Kros::Core::detail
 		}
 	};
 
-	template <typename Key, typename Compare, typename Allocator>
-	struct Serializer<std::set<Key, Compare, Allocator>>
+	template <typename Key, typename KeyCompare, typename Allocator>
+	struct Serializer<std::set<Key, KeyCompare, Allocator>>
 	{
-		inline static std::set<Key, Compare, Allocator> Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra)
+		inline static std::set<Key, KeyCompare, Allocator> Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra)
 		{
-			std::set<Key, Compare, Allocator> result;
+			std::set<Key, KeyCompare, Allocator> result;
 
 			const auto count = Serializer<uint64_t>::Read(data, extra);
 
@@ -88,7 +108,7 @@ namespace Kros::Core::detail
 			return result;
 		}
 
-		inline static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const std::set<Key, Compare, Allocator>& obj)
+		inline static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const std::set<Key, KeyCompare, Allocator>& obj)
 		{
 			Serializer<uint64_t>::Write(data, extra, obj.size());
 
@@ -117,6 +137,30 @@ namespace Kros::Core::detail
 			Set<Key> set(obj.begin(), obj.end());
 
 			Serializer<Set<Key>>::Write(data, extra, move(set));
+		}
+	};
+
+	template <typename Key, typename T, typename KeyCompare, typename Allocator>
+	struct Serializer<std::map<Key, T, KeyCompare, Allocator>>
+	{
+		inline static std::map<Key, T, KeyCompare, Allocator> Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra)
+		{
+			std::map<Key, T, KeyCompare, Allocator> result;
+
+			const auto count = Serializer<uint64_t>::Read(data, extra);
+
+			for (size_t i = 0; i < count; ++i)
+				result.insert(Serializer<std::pair<Key, T>>::Read(data, extra));
+
+			return result;
+		}
+
+		inline static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const std::map<Key, T, KeyCompare, Allocator>& obj)
+		{
+			Serializer<uint64_t>::Write(data, extra, obj.size());
+
+			for (const auto& item : obj)
+				Serializer<std::pair<Key, T>>::Write(data, extra, item);
 		}
 	};
 }

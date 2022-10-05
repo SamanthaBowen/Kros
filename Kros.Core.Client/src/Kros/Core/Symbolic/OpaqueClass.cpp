@@ -32,9 +32,14 @@ OpaqueClass::OpaqueClass(shared_ptr<OpaqueClassImpl> impl) :
 {
 }
 
-OpaqueClass::OpaqueClass(shared_ptr<Opaque> other)
+OpaqueClass::OpaqueClass(shared_ptr<Opaque> other) :
+	mImpl(checked_dynamic_pointer_cast<OpaqueClassImpl>(move(other)))
 {
-	mImpl = checked_dynamic_pointer_cast<OpaqueClassImpl>(move(other));
+}
+
+OpaqueClass::OpaqueClass(nullptr_t other) :
+	mImpl(other)
+{
 }
 
 OpaqueClass::~OpaqueClass()

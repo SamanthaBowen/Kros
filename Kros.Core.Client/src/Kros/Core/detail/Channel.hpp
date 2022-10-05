@@ -51,6 +51,7 @@ namespace Kros::Core::detail
 			std::unique_ptr<Impl> mImpl;
 
 			Channel(int fd);
+			void Close();
 	};
 }
 

@@ -11,15 +11,20 @@ namespace Kros::Core::detail
 		{
 			Symbol symbol();
 
-			namespace Domain
-			{
-				Symbol symbol();
-			}
+			namespace AppInstance { Symbol symbol(); }
+			namespace Domain { Symbol symbol(); }
 		}
 
 		namespace Domain
 		{
 			Symbol symbol();
+		}
+
+		namespace AppInstance
+		{
+			Symbol symbol();
+
+			namespace Domain { Symbol symbol(); }
 		}
 	}
 }

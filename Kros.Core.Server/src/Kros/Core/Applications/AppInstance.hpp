@@ -12,11 +12,15 @@ namespace Kros::Core
 		class OpaqueManager;
 	}
 
-	class AppInstance
+	class AppInstance :
+		public Opaque
 	{
 		friend detail::OpaqueManager;
 
 		public:
+			static Symbol symbol();
+			static OpaqueClass symbolic_type();
+
 			static std::shared_ptr<AppInstance> GetCurrent();
 
 			AppInstance(std::shared_ptr<Domain> domain);

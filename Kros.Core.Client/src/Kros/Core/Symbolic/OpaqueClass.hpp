@@ -47,6 +47,7 @@ namespace Kros::Core
 			std::shared_ptr<detail::OpaqueClassImpl> mImpl;
 
 			OpaqueClass(std::shared_ptr<detail::OpaqueClassImpl> impl);
+			OpaqueClass(std::nullptr_t impl);
 	};
 
 	inline bool OpaqueClass::operator ==(const OpaqueClass& rhs) const

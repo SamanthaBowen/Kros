@@ -67,6 +67,7 @@ Object Context::Evaluate(const Expression& expression)
 			if (!interfaceDefintion)
 				throw logic_error("Interface not defined.");
 
+			// TODO: Distinguish between canonical builtin and struct member override.
 			if (const auto fieldDefintion = interfaceDefintion->GetSymbolDefinition(field).FieldDefinition)
 			{
 				return

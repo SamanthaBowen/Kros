@@ -9,10 +9,12 @@
 namespace Kros::Core
 {
 	class Symbol;
+	class Subsymbol;
 
 	class Interface
 	{
 		friend Symbol;
+		friend Subsymbol;
 
 		public:
 			Interface(Id id, MajorVersion version);
@@ -20,6 +22,12 @@ namespace Kros::Core
 
 			bool operator ==(const Interface& rhs) const;
 			bool operator !=(const Interface& rhs) const;
+
+			bool operator <(const Interface& rhs) const;
+			bool operator <=(const Interface& rhs) const;
+			bool operator >(const Interface& rhs) const;
+			bool operator >=(const Interface& rhs) const;
+			// TODO: operator <=>
 
 			size_t hash_code() const;
 			std::string to_string() const;

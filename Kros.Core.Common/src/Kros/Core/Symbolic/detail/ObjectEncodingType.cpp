@@ -5,6 +5,7 @@
 #include "Kros/Core/Symbolic/FiatDataClass.hpp"
 #include "Kros/Core/Symbolic/Lambda.hpp"
 #include "Kros/Core/Symbolic/OpaqueProc.hpp"
+#include "Kros/Core/Symbolic/Struct.hpp"
 #include "Kros/Core/Symbolic/Interface.hpp"
 #include "Kros/Core/Symbolic/Symbol.hpp"
 #include "Kros/Core/Symbolic/InterfaceDefinition.hpp"
@@ -74,8 +75,15 @@ ObjectEncodingType::ObjectEncodingType(FiatDataClass other)
 	else if (other == Standard::OpaqueProc::value())
 		mValue = ObjectPrimitiveType::OpaqueProc;
 
+	// Structures
+	else if (other == Standard::Struct::value())
+		mValue = ObjectPrimitiveType::Struct;
+
+	// Opaques
 	else if (other == Standard::Opaque::value())
 		mValue = ObjectPrimitiveType::Opaque;
+
+	// Reflection
 	else if (other == Standard::Interface::value())
 		mValue = ObjectPrimitiveType::Interface;
 	else if (other == Standard::Subsymbol::value())
@@ -94,8 +102,11 @@ ObjectEncodingType::ObjectEncodingType(FiatDataClass other)
 		mValue = ObjectPrimitiveType::Literal;
 	else if (other == Standard::Placeholder::value())
 		mValue = ObjectPrimitiveType::Placeholder;
+
+	// Misc
 	else if (other == Standard::RootObject::value())
 		mValue = ObjectPrimitiveType::RootObject;
+
 	else
 		mValue = move(other);
 }
@@ -173,6 +184,9 @@ DataClass ObjectEncodingType::GetDataClass() const
 				return Standard::Lambda::value();
 			case ObjectPrimitiveType::OpaqueProc:
 				return Standard::OpaqueProc::value();
+			// Structures
+			case ObjectPrimitiveType::Struct:
+				return Standard::Struct::value();
 			// Opaques
 			case ObjectPrimitiveType::Opaque:
 				return Standard::Opaque::value();
@@ -270,6 +284,9 @@ ObjectData ObjectEncodingType::ReadObjectData(array_view<uint8_t>& data, const O
 			return ReadObjectDataImpl<Lambda>(data, extra);
 		case ObjectPrimitiveType::OpaqueProc:
 			return ReadObjectDataImpl<OpaqueProc>(data, extra);
+		// Structures
+		case ObjectPrimitiveType::Struct:
+			return ReadObjectDataImpl<Struct>(data, extra);
 		// Opaques
 		case ObjectPrimitiveType::Opaque:
 			return ReadObjectDataImpl<shared_ptr<OpaqueStub>>(data, extra);
@@ -346,6 +363,9 @@ void ObjectEncodingType::Write(vector<uint8_t>& data, ObjectDataExtra* extra, Ob
 			return WriteImpl<Lambda>(data, extra, obj);
 		case ObjectPrimitiveType::OpaqueProc:
 			return WriteImpl<OpaqueProc>(data, extra, obj);
+		// Structures
+		case ObjectPrimitiveType::Struct:
+			return WriteImpl<Struct>(data, extra, obj);
 		// Opaques
 		case ObjectPrimitiveType::Opaque:
 			return WriteImpl<shared_ptr<OpaqueStub>>(data, extra, obj);

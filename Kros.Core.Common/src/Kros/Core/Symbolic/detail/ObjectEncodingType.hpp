@@ -48,23 +48,26 @@ namespace Kros::Core::detail
 		Lambda					= 0x60,
 		OpaqueProc				= 0x61,
 
+		// Structures
+		Struct					= 0x70,
+
 		// Opaques
-		Opaque					= 0x70,
+		Opaque					= 0x80,
 
 		// Reflection
-		Interface				= 0x80,
-		Subsymbol				= 0x81,
-		InterfaceDefinition		= 0x82,
-		SymbolDefinition		= 0x83,
-		Access					= 0x84,
-		Apply					= 0x85,
-		Invoke					= 0x86,
-		Literal					= 0x87,
-		Placeholder				= 0x88,
+		Interface				= 0x90,
+		Subsymbol				= 0x91,
+		InterfaceDefinition		= 0x92,
+		SymbolDefinition		= 0x93,
+		Access					= 0x94,
+		Apply					= 0x95,
+		Invoke					= 0x96,
+		Literal					= 0x97,
+		Placeholder				= 0x98,
 
 		// Misc
-		RootObject				= 0x90,
-		Null					= 0x91,
+		RootObject				= 0xA0,
+		Null					= 0xA1,
 
 		// Custom
 		CustomFiatDataClass		= 0xF0,

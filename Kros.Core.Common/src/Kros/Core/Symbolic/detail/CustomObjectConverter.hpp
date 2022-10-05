@@ -24,6 +24,11 @@ namespace Kros::Core::detail
 	class CustomObjectConverter<std::shared_ptr<T>, std::enable_if_t<std::is_base_of_v<Opaque, T>>>
 	{
 		public:
+			static Object ToObject(const std::shared_ptr<T>& obj)
+			{
+				return (std::shared_ptr<Opaque>)obj;
+			}
+
 			static std::shared_ptr<T> FromObject(const Object& obj)
 			{
 				auto opaque = (std::shared_ptr<Opaque>)obj;
@@ -35,7 +40,17 @@ namespace Kros::Core::detail
 	class CustomObjectConverter<const T&, std::enable_if_t<std::is_base_of_v<Opaque, T>>>
 	{
 		public:
-			static std::shared_ptr<T> FromObject(const Object& obj)
+			static const T& FromObject(const Object& obj)
+			{
+				return *((std::shared_ptr<T>)obj);
+			}
+	};
+
+	template <typename T>
+	class CustomObjectConverter<T&, std::enable_if_t<std::is_base_of_v<Opaque, T>>>
+	{
+		public:
+			static T& FromObject(const Object& obj)
 			{
 				return *((std::shared_ptr<T>)obj);
 			}

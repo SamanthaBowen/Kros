@@ -41,6 +41,9 @@ Subsymbol Standard::FiatDataClass::symbol()	{ return Core::Subsymbol { Standard:
 Subsymbol Standard::Lambda::symbol()		{ return Core::Subsymbol { Standard::interface(), "lambda" }; }
 Subsymbol Standard::OpaqueProc::symbol()	{ return Core::Subsymbol { Standard::interface(), "opaqueproc" }; }
 
+// Structures
+Subsymbol Standard::Struct::symbol()		{ return Core::Subsymbol { Standard::interface(), "struct" }; }
+
 // Opaques
 Subsymbol Standard::Opaque::symbol()			{ return Core::Subsymbol { Standard::interface(), "opaque" }; }
 Subsymbol Standard::OpaqueClass::symbol()		{ return Core::Subsymbol { Standard::interface(), "opaqueclass" }; }

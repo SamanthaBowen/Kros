@@ -16,6 +16,8 @@
 #include "Kros/Core/Symbolic/Expressions/Literal.hpp"
 #include "Kros/Core/Symbolic/Expressions/Placeholder.hpp"
 
+#include "Kros/Core/Symbolic/detail/Set.hpp"
+
 #include "DataClassImpl.hpp"
 #include "Serializer.hpp"
 #include "SymbolicTraits.hpp"
@@ -82,6 +84,10 @@ ObjectEncodingType::ObjectEncodingType(FiatDataClass other)
 	// Opaques
 	else if (other == Standard::Opaque::value())
 		mValue = ObjectPrimitiveType::Opaque;
+
+	// Collections
+	else if (other == Standard::Multiset::value())
+		mValue = ObjectPrimitiveType::Multiset;
 
 	// Reflection
 	else if (other == Standard::Interface::value())
@@ -190,6 +196,9 @@ DataClass ObjectEncodingType::GetDataClass() const
 			// Opaques
 			case ObjectPrimitiveType::Opaque:
 				return Standard::Opaque::value();
+			// Multiset
+			case ObjectPrimitiveType::Multiset:
+				return Standard::Multiset::value();
 			// Reflection
 			case ObjectPrimitiveType::Interface:
 				return Standard::Interface::value();
@@ -290,6 +299,9 @@ ObjectData ObjectEncodingType::ReadObjectData(array_view<uint8_t>& data, const O
 		// Opaques
 		case ObjectPrimitiveType::Opaque:
 			return ReadObjectDataImpl<shared_ptr<OpaqueStub>>(data, extra);
+		// Collections
+		case ObjectPrimitiveType::Multiset:
+			return ReadObjectDataImpl<Multiset<Object>>(data, extra);
 		// Reflection
 		case ObjectPrimitiveType::Interface:
 			return ReadObjectDataImpl<Interface>(data, extra);
@@ -369,6 +381,9 @@ void ObjectEncodingType::Write(vector<uint8_t>& data, ObjectDataExtra* extra, Ob
 		// Opaques
 		case ObjectPrimitiveType::Opaque:
 			return WriteImpl<shared_ptr<OpaqueStub>>(data, extra, obj);
+		// Collections
+		case ObjectPrimitiveType::Multiset:
+			return WriteImpl<Multiset<Object>>(data, extra, obj);
 		// Reflection
 		case ObjectPrimitiveType::Interface:
 			return WriteImpl<Interface>(data, extra, obj);

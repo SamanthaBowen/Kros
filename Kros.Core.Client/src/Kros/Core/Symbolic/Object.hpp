@@ -1,6 +1,7 @@
 #ifndef Kros_Core_Symbolic_Object_hpp
 #define Kros_Core_Symbolic_Object_hpp
 
+#include <unordered_set>
 #include <vector>
 #include <Kros/Utils/Hash/hash.hpp>
 
@@ -74,6 +75,8 @@ namespace Kros::Core
 			// Opaques
 			Object(std::shared_ptr<Opaque> other);
 			explicit Object(Opaque* other);
+			// Collections
+			Object(std::unordered_multiset<Object> other);
 			// Reflection
 			Object(Symbol other);
 			Object(Interface other);
@@ -89,6 +92,14 @@ namespace Kros::Core
 			Object(RootObject other);
 			// TODO: other types
 			// Custom
+			template <typename Key, typename Hash>
+			Object(const std::unordered_multiset<Key, Hash>& other);
+			template <typename Key, typename Hash>
+			Object(const std::unordered_set<Key, Hash>& other);
+			template <typename Key, typename Compare>
+			Object(const std::multiset<Key, Compare>& other);
+			template <typename Key, typename Compare>
+			Object(const std::set<Key, Compare>& other);
 			template <typename T, typename Enabled = std::enable_if_t<std::is_base_of_v<Opaque, T>>>
 			Object(const std::shared_ptr<T>& other);
 
@@ -121,6 +132,8 @@ namespace Kros::Core
 			explicit operator Struct() const;
 			// Opaques
 			explicit operator std::shared_ptr<Opaque>() const;
+			// Collections
+			explicit operator std::unordered_multiset<Object>() const;
 			// Reflection
 			explicit operator Symbol() const;
 			explicit operator Interface() const;
@@ -189,10 +202,46 @@ namespace Kros::Core
 	}
 };
 
+namespace std
+{
+	template <>
+	struct hash<Kros::Core::Object>
+	{
+		inline size_t operator ()(const Kros::Core::Object& obj) const
+		{
+			return obj.hash_code();
+		}
+	};
+}
+
 #include "Kros/Core/Symbolic/detail/CustomObjectConverter.hpp"
 
 namespace Kros::Core
 {
+	template <typename Key, typename Hash>
+	inline Object::Object(const std::unordered_multiset<Key, Hash>& other) :
+		Object(detail::CustomObjectConverter<std::unordered_multiset<Key, Hash>>::ToObject(other))
+	{
+	}
+
+	template <typename Key, typename Hash>
+	inline Object::Object(const std::unordered_set<Key, Hash>& other) :
+		Object(detail::CustomObjectConverter<std::unordered_set<Key, Hash>>::ToObject(other))
+	{
+	}
+
+	template <typename Key, typename Compare>
+	inline Object::Object(const std::multiset<Key, Compare>& other) :
+		Object(detail::CustomObjectConverter<std::multiset<Key, Compare>>::ToObject(other))
+	{
+	}
+
+	template <typename Key, typename Compare>
+	inline Object::Object(const std::set<Key, Compare>& other) :
+		Object(detail::CustomObjectConverter<std::set<Key, Compare>>::ToObject(other))
+	{
+	}
+
 	template <typename T, typename Enabled>
 	inline Object::Object(const std::shared_ptr<T>& other) :
 		Object(std::static_pointer_cast<Opaque>(other))
@@ -210,18 +259,6 @@ namespace Kros::Core
 	{
 		return detail::CustomObjectConverter<T&>::FromObject(*this);
 	}
-}
-
-namespace std
-{
-	template <>
-	struct hash<Kros::Core::Object>
-	{
-		inline size_t operator ()(const Kros::Core::Object& obj) const
-		{
-			return obj.hash_code();
-		}
-	};
 }
 
 #endif

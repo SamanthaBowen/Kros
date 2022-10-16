@@ -33,6 +33,8 @@ namespace Kros::Core::detail
 		private:
 			static std::shared_ptr<OpaqueClassImpl> GenerateOpaqueClassOpaqueClassImpl();
 
+			// TODO: OpaqueClassInfo
+
 			OpaqueClassImpl(std::shared_ptr<detail::OpaqueStub> stub);
 	};
 }

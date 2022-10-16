@@ -98,9 +98,19 @@ OpaqueClass Standard::OpaqueClass::value()
 	return Core::OpaqueClass::symbolic_type();
 }
 
+FiatDataClass Standard::OpaqueClassInfo::value()
+{
+	return (Core::FiatDataClass)GetStandardGlobal(Standard::OpaqueClassInfo::symbol());
+}
+
 OpaqueClass Standard::OpaqueProcFunc::value()
 {
 	return (Core::OpaqueClass)GetStandardGlobal(Standard::OpaqueProcFunc::symbol());
+}
+
+FiatDataClass Standard::Multiset::value()
+{
+	return (Core::FiatDataClass)GetStandardGlobal(Standard::Multiset::symbol());
 }
 
 FiatDataClass Standard::Interface::value()

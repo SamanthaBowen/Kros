@@ -20,12 +20,17 @@ OpaqueClass OpaqueClass::symbolic_type()
 	return sInstance;
 }
 
-OpaqueClass OpaqueClass::Create(/* TODO: Base(s) or OpaqueClassInfo */)
+OpaqueClass OpaqueClass::Create(OpaqueClassInfo info)
 {
-	return make_shared<OpaqueClassImpl>();
+	return make_shared<OpaqueClassImpl>(move(info));
 }
 
 OpaqueClass::OpaqueClass(shared_ptr<OpaqueClassImpl> impl) :
+	mImpl(move(impl))
+{
+}
+
+OpaqueClass::OpaqueClass(nullptr_t impl) :
 	mImpl(move(impl))
 {
 }

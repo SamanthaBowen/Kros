@@ -45,9 +45,16 @@ Subsymbol Standard::OpaqueProc::symbol()	{ return Core::Subsymbol { Standard::in
 Subsymbol Standard::Struct::symbol()		{ return Core::Subsymbol { Standard::interface(), "struct" }; }
 
 // Opaques
-Subsymbol Standard::Opaque::symbol()			{ return Core::Subsymbol { Standard::interface(), "opaque" }; }
-Subsymbol Standard::OpaqueClass::symbol()		{ return Core::Subsymbol { Standard::interface(), "opaqueclass" }; }
-Subsymbol Standard::OpaqueProcFunc::symbol()	{ return Core::Subsymbol { Standard::interface(), "opaqueprocfunc" }; }
+Subsymbol Standard::Opaque::symbol()						{ return Core::Subsymbol { Standard::interface(), "opaque" }; }
+Subsymbol Standard::OpaqueClass::symbol()					{ return Core::Subsymbol { Standard::interface(), "opaqueclass" }; }
+Subsymbol Standard::OpaqueClass::Info::symbol()				{ return Core::Subsymbol { OpaqueClass::symbol(), "info" }; }
+Subsymbol Standard::OpaqueClassInfo::symbol()				{ return Core::Subsymbol { Standard::interface(), "opaqueclassinfo" }; }
+Subsymbol Standard::OpaqueClassInfo::AsStruct::symbol()		{ return Core::Subsymbol { OpaqueClassInfo::symbol(), "AsStruct" }; }
+Subsymbol Standard::OpaqueClassInfo::DirectBases::symbol()	{ return Core::Subsymbol { OpaqueClassInfo::symbol(), "DirectBases" }; }
+Subsymbol Standard::OpaqueProcFunc::symbol()				{ return Core::Subsymbol { Standard::interface(), "opaqueprocfunc" }; }
+
+// Collections
+Subsymbol Standard::Multiset::symbol()						{ return Core::Subsymbol { Standard::interface(), "multiset" }; }
 
 // Reflection
 Subsymbol Standard::Interface::symbol()				{ return Core::Subsymbol { Standard::interface(), "interface" }; }

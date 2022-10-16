@@ -1,5 +1,6 @@
 #include "Opaque.hpp"
 
+#include <map>
 #include <unordered_map>
 #include <random>
 #include <boost/interprocess/mapped_region.hpp>
@@ -35,6 +36,11 @@ namespace
 	}
 }
 
+struct Opaque::InitializationState
+{
+	map<OpaqueClass, Object> InitializationArgumentsByClass;
+};
+
 Opaque* Opaque::Get(OpaqueId id)
 {
 	return gOpaques.at(id);
@@ -49,7 +55,8 @@ Opaque::Opaque(OpaqueClass class_) :
 
 Opaque::Opaque(uninitialized_class_t class_) :
 	mId(MakeId(this)),
-	mClass(shared_ptr<OpaqueClassImpl>(nullptr))
+	mClass(nullptr),
+	mInitializationState(make_unique<InitializationState>())
 {
 	gOpaques.emplace(mId, this);
 }
@@ -57,4 +64,18 @@ Opaque::Opaque(uninitialized_class_t class_) :
 Opaque::~Opaque()
 {
 	gOpaques.erase(mId);
+}
+
+const OpaqueClass& Opaque::GetClass() const
+{
+	// TODO: Throw exception if initialization is incomplete?
+	return mClass;
+}
+
+bool Opaque::GetIsInitialized(OpaqueClass class_) const
+{
+	if (mInitializationState)
+		return mInitializationState->InitializationArgumentsByClass.count(class_);
+	else
+		return GetClass().SubtypeOf(class_);
 }

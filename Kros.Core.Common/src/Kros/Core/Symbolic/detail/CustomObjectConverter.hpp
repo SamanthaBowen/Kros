@@ -42,6 +42,7 @@ namespace Kros::Core::detail
 		public:
 			static const T& FromObject(const Object& obj)
 			{
+				// TODO: This will result in a use-after-free on client if this is the first time the Opaque has been used beyond as a stub. Fix.
 				return *((std::shared_ptr<T>)obj);
 			}
 	};
@@ -52,7 +53,104 @@ namespace Kros::Core::detail
 		public:
 			static T& FromObject(const Object& obj)
 			{
+				// TODO: This will result in a use-after-free on client if this is the first time the Opaque has been used beyond as a stub. Fix.
 				return *((std::shared_ptr<T>)obj);
+			}
+	};
+
+	template <typename Key, typename Hash>
+	class CustomObjectConverter<std::unordered_multiset<Key, Hash>>
+	{
+		public:
+			static Object ToObject(const std::unordered_multiset<Key, Hash>& obj)
+			{
+				return std::unordered_multiset<Object>(obj.begin(), obj.end());
+			}
+
+			static std::unordered_multiset<Key, Hash> FromObject(const Object& obj)
+			{
+				auto mutlisetOfObjects = (std::unordered_multiset<Object>)obj;
+
+				return
+					std::unordered_multiset<Key, Hash>
+					(
+						mutlisetOfObjects.begin(),
+						mutlisetOfObjects.end()
+					);
+			}
+	};
+
+	template <typename Key, typename Hash>
+	class CustomObjectConverter<std::unordered_set<Key, Hash>>
+	{
+		public:
+			static Object ToObject(const std::unordered_set<Key, Hash>& obj)
+			{
+				return std::unordered_multiset<Object>(obj.begin(), obj.end());
+			}
+
+			static std::unordered_set<Key, Hash> FromObject(const Object& obj)
+			{
+				auto mutlisetOfObjects = (std::unordered_multiset<Object>)obj;
+
+				// Verify set.
+				for (auto iter = mutlisetOfObjects.begin(); iter != mutlisetOfObjects.end(); iter = mutlisetOfObjects.equal_range(*iter).second)
+				{
+					if (mutlisetOfObjects.count(*iter) > 1)
+						throw std::bad_cast();
+				}
+
+				return
+					std::unordered_set<Key, Hash>
+					(
+						mutlisetOfObjects.begin(),
+						mutlisetOfObjects.end()
+					);
+			}
+	};
+
+	template <typename Key, typename Compare>
+	class CustomObjectConverter<std::multiset<Key, Compare>>
+	{
+		public:
+			static Object ToObject(const std::multiset<Key, Compare>& obj)
+			{
+				return std::unordered_multiset<Object>(obj.begin(), obj.end());
+			}
+
+			static std::multiset<Key, Compare> FromObject(const Object& obj)
+			{
+				const auto& mutlisetOfObjects = (std::unordered_multiset<Object>)obj;
+				return std::multiset<Key, Compare>(mutlisetOfObjects.begin(), mutlisetOfObjects.end());
+			}
+	};
+
+	template <typename Key, typename Compare>
+	class CustomObjectConverter<std::set<Key, Compare>>
+	{
+		public:
+			static Object ToObject(const std::set<Key, Compare>& obj)
+			{
+				return std::unordered_multiset<Object>(obj.begin(), obj.end());
+			}
+
+			static std::set<Key, Compare> FromObject(const Object& obj)
+			{
+				auto mutlisetOfObjects = (std::unordered_multiset<Object>)obj;
+
+				// Verify set.
+				for (auto iter = mutlisetOfObjects.begin(); iter != mutlisetOfObjects.end(); iter = mutlisetOfObjects.equal_range(*iter).second)
+				{
+					if (mutlisetOfObjects.count(*iter) > 1)
+						throw std::bad_cast();
+				}
+
+				return
+					std::set<Key, Compare>
+					(
+						mutlisetOfObjects.begin(),
+						mutlisetOfObjects.end()
+					);
 			}
 	};
 }

@@ -73,6 +73,17 @@ namespace Kros::Core
 		{
 			Subsymbol symbol();
 			Core::OpaqueClass value();
+
+			namespace Info { Subsymbol symbol(); }
+		}
+
+		namespace OpaqueClassInfo
+		{
+			Subsymbol symbol();
+			Core::FiatDataClass value();
+
+			namespace AsStruct { Subsymbol symbol(); }
+			namespace DirectBases { Subsymbol symbol(); }
 		}
 
 		namespace OpaqueProcFunc
@@ -99,6 +110,7 @@ namespace Kros::Core
 	}
 }
 
+#include "Collections.hpp"
 #include "Structures.hpp"
 #include "Reflection.hpp"
 

@@ -9,6 +9,8 @@
 #include "SymbolicTraits/Integers.hpp"
 #include "SymbolicTraits/Functions.hpp"
 #include "SymbolicTraits/Reflection.hpp"
+#include "SymbolicTraits/Structures.hpp"
+#include "SymbolicTraits/Collections.hpp"
 #include "Kros/Core/Symbolic/detail/SymbolicTraits/Opaques.hpp"
 
 namespace Kros::Core::detail
@@ -28,12 +30,6 @@ namespace Kros::Core::detail
 	template <>
 	struct SymbolicTraits<FiatDataClass> :
 		SymbolicTraitsPrimitiveImpl<FiatDataClass, ObjectPrimitiveType::FiatDataClass>
-	{
-	};
-
-	template <>
-	struct SymbolicTraits<Struct> :
-		SymbolicTraitsPrimitiveImpl<Struct, ObjectPrimitiveType::Struct>
 	{
 	};
 

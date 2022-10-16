@@ -21,9 +21,9 @@ OpaqueClass OpaqueClass::symbolic_type()
 	return sInstance;
 }
 
-OpaqueClass OpaqueClass::Create(/* TODO: Base(s) or OpaqueClassInfo */)
+OpaqueClass OpaqueClass::Create(OpaqueClassInfo info)
 {
-	// TODO: return make_shared<OpaqueClassImpl>();
+	// TODO: return make_shared<OpaqueClassImpl>(move(info));
 	throw logic_error("Internal Kros Error: Not yet implemented.");
 }
 

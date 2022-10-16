@@ -8,24 +8,37 @@ using namespace Kros::Core::detail;
 
 shared_ptr<OpaqueClassImpl> OpaqueClassImpl::GenerateOpaqueClassOpaqueClassImpl()
 {
-	auto impl = shared_ptr<OpaqueClassImpl>(new OpaqueClassImpl(Opaque::uninitialized_class));
+	const auto info = OpaqueClassInfo(set<OpaqueClass> {});
+	auto impl = shared_ptr<OpaqueClassImpl>(new OpaqueClassImpl(Opaque::uninitialized_class, move(info)));
 
 	impl->mClass = impl;
 	return impl;
 }
 
-OpaqueClassImpl::OpaqueClassImpl(Opaque::uninitialized_class_t class_) :
-	Opaque(class_)
+OpaqueClassImpl::OpaqueClassImpl(Opaque::uninitialized_class_t class_, OpaqueClassInfo info) :
+	Opaque(class_),
+	mInfo(move(info))
 {
 }
 
-OpaqueClassImpl::OpaqueClassImpl(/* TODO: OpaqueClassInfo */) :
-	Opaque(OpaqueClass::symbolic_type())
+OpaqueClassImpl::OpaqueClassImpl(OpaqueClassInfo info) :
+	Opaque(OpaqueClass::symbolic_type()),
+	mInfo(move(info))
 {
 }
 
 bool OpaqueClassImpl::SubtypeOf(const OpaqueClassImpl* type) const
 {
-	// TODO: Use OpaqueClassInfo
-	return this == type;
+	if (this == type)
+		return true;
+	else
+	{
+		for (const auto& directBase : mInfo.DirectBases)
+		{
+			if (directBase.mImpl->SubtypeOf(type))
+				return true;
+		}
+
+		return false;
+	}
 }

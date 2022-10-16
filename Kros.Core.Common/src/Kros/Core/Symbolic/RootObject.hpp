@@ -7,7 +7,7 @@ namespace Kros::Core
 {
 	struct RootObject
 	{
-		static FiatDataClass GetSymbolicType();
+		static FiatDataClass symbolic_type();
 	};
 };
 

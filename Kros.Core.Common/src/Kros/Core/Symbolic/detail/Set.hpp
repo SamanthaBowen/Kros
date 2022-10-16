@@ -31,6 +31,9 @@ namespace Kros::Core::detail
 
 	template <typename Key = Object>
 	using Set = std::set<Key, arbitrary_less<Object>>;
+
+	template <typename Key = Object>
+	using Multiset = std::multiset<Key, arbitrary_less<Object>>;
 }
 
 #endif

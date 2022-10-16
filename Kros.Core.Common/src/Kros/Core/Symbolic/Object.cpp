@@ -41,69 +41,73 @@ Object::Object(ObjectData data) :
 }
 
 // Basic
-Object::Object(Void other) :				Object(SymbolicTraits<Void>::ToData(other)) { }
-Object::Object(bool other) :				Object(SymbolicTraits<bool>::ToData(other)) { }
-Object::Object(int32_t other) :				Object(SymbolicTraits<int32_t>::ToData(other)) { }
-Object::Object(uint32_t other) :			Object(SymbolicTraits<uint32_t>::ToData(other)) { }
-Object::Object(int64_t other) :				Object(SymbolicTraits<int64_t>::ToData(other)) { }
-Object::Object(uint64_t other) :			Object(SymbolicTraits<uint64_t>::ToData(other)) { }
+Object::Object(Void other) :						Object(SymbolicTraits<Void>::ToData(other)) { }
+Object::Object(bool other) :						Object(SymbolicTraits<bool>::ToData(other)) { }
+Object::Object(int32_t other) :						Object(SymbolicTraits<int32_t>::ToData(other)) { }
+Object::Object(uint32_t other) :					Object(SymbolicTraits<uint32_t>::ToData(other)) { }
+Object::Object(int64_t other) :						Object(SymbolicTraits<int64_t>::ToData(other)) { }
+Object::Object(uint64_t other) :					Object(SymbolicTraits<uint64_t>::ToData(other)) { }
 // Fiat Objects
-Object::Object(FiatDataClass other) :		Object(SymbolicTraits<FiatDataClass>::ToData(other)) { }
+Object::Object(FiatDataClass other) :				Object(SymbolicTraits<FiatDataClass>::ToData(other)) { }
 // Functions and Procedures
-Object::Object(Lambda other) :				Object(SymbolicTraits<Lambda>::ToData(other)) { }
-Object::Object(OpaqueProc other) :			Object(SymbolicTraits<OpaqueProc>::ToData(other)) { }
+Object::Object(Lambda other) :						Object(SymbolicTraits<Lambda>::ToData(other)) { }
+Object::Object(OpaqueProc other) :					Object(SymbolicTraits<OpaqueProc>::ToData(other)) { }
 // Structures
-Object::Object(const Struct& other) :		Object(SymbolicTraits<Struct>::ToData(other)) { }
+Object::Object(const Struct& other) :				Object(SymbolicTraits<Struct>::ToData(other)) { }
 // Opaques
-Object::Object(shared_ptr<Opaque> other) :	Object(SymbolicTraits<shared_ptr<Opaque>>::ToData(move(other))) { }
-Object::Object(Opaque* other) :				Object(SymbolicTraits<Opaque*>::ToData(move(other))) { }
+Object::Object(shared_ptr<Opaque> other) :			Object(SymbolicTraits<shared_ptr<Opaque>>::ToData(move(other))) { }
+Object::Object(Opaque* other) :						Object(SymbolicTraits<Opaque*>::ToData(move(other))) { }
+// Collections
+Object::Object(unordered_multiset<Object> other) :	Object(SymbolicTraits<unordered_multiset<Object>>::ToData(other)) { }
 // Reflection
-Object::Object(Symbol other) :				Object(SymbolicTraits<Symbol>::ToData(other)) { }
-Object::Object(Interface other) :			Object(SymbolicTraits<Interface>::ToData(other)) { }
-Object::Object(Subsymbol other) :			Object(SymbolicTraits<Subsymbol>::ToData(other)) { }
-Object::Object(InterfaceDefinition other) :	Object(SymbolicTraits<InterfaceDefinition>::ToData(other)) { }
-Object::Object(SymbolDefinition other) :	Object(SymbolicTraits<SymbolDefinition>::ToData(other)) { }
-Object::Object(Expression other) :			Object(SymbolicTraits<Expression>::ToData(other)) { }
-Object::Object(Access other) :				Object(SymbolicTraits<Access>::ToData(other)) { }
-Object::Object(Apply other) :				Object(SymbolicTraits<Apply>::ToData(other)) { }
-Object::Object(Literal other) :				Object(SymbolicTraits<Literal>::ToData(other)) { }
-Object::Object(Placeholder other) :			Object(SymbolicTraits<Placeholder>::ToData(other)) { }
+Object::Object(Symbol other) :						Object(SymbolicTraits<Symbol>::ToData(other)) { }
+Object::Object(Interface other) :					Object(SymbolicTraits<Interface>::ToData(other)) { }
+Object::Object(Subsymbol other) :					Object(SymbolicTraits<Subsymbol>::ToData(other)) { }
+Object::Object(InterfaceDefinition other) :			Object(SymbolicTraits<InterfaceDefinition>::ToData(other)) { }
+Object::Object(SymbolDefinition other) :			Object(SymbolicTraits<SymbolDefinition>::ToData(other)) { }
+Object::Object(Expression other) :					Object(SymbolicTraits<Expression>::ToData(other)) { }
+Object::Object(Access other) :						Object(SymbolicTraits<Access>::ToData(other)) { }
+Object::Object(Apply other) :						Object(SymbolicTraits<Apply>::ToData(other)) { }
+Object::Object(Literal other) :						Object(SymbolicTraits<Literal>::ToData(other)) { }
+Object::Object(Placeholder other) :					Object(SymbolicTraits<Placeholder>::ToData(other)) { }
 // Misc
-Object::Object(RootObject other) :			Object(SymbolicTraits<RootObject>::ToData(other)) { }
+Object::Object(RootObject other) :					Object(SymbolicTraits<RootObject>::ToData(other)) { }
 
 // Basic
-Object::operator Void() const					{ return SymbolicTraits<Void>::FromData(mData); }
-Object::operator bool() const					{ return SymbolicTraits<bool>::FromData(mData); }
-Object::operator int8_t() const					{ return SymbolicTraits<int8_t>::FromData(mData); }
-Object::operator int16_t() const				{ return SymbolicTraits<int16_t>::FromData(mData); }
-Object::operator int32_t() const				{ return SymbolicTraits<int32_t>::FromData(mData); }
-Object::operator int64_t() const				{ return SymbolicTraits<int64_t>::FromData(mData); }
-Object::operator uint8_t() const				{ return SymbolicTraits<uint8_t>::FromData(mData); }
-Object::operator uint16_t() const				{ return SymbolicTraits<uint16_t>::FromData(mData); }
-Object::operator uint32_t() const				{ return SymbolicTraits<uint32_t>::FromData(mData); }
-Object::operator uint64_t() const				{ return SymbolicTraits<uint64_t>::FromData(mData); }
+Object::operator Void() const						{ return SymbolicTraits<Void>::FromData(mData); }
+Object::operator bool() const						{ return SymbolicTraits<bool>::FromData(mData); }
+Object::operator int8_t() const						{ return SymbolicTraits<int8_t>::FromData(mData); }
+Object::operator int16_t() const					{ return SymbolicTraits<int16_t>::FromData(mData); }
+Object::operator int32_t() const					{ return SymbolicTraits<int32_t>::FromData(mData); }
+Object::operator int64_t() const					{ return SymbolicTraits<int64_t>::FromData(mData); }
+Object::operator uint8_t() const					{ return SymbolicTraits<uint8_t>::FromData(mData); }
+Object::operator uint16_t() const					{ return SymbolicTraits<uint16_t>::FromData(mData); }
+Object::operator uint32_t() const					{ return SymbolicTraits<uint32_t>::FromData(mData); }
+Object::operator uint64_t() const					{ return SymbolicTraits<uint64_t>::FromData(mData); }
 // Fiat Objects
-Object::operator FiatDataClass() const			{ return SymbolicTraits<FiatDataClass>::FromData(mData); }
+Object::operator FiatDataClass() const				{ return SymbolicTraits<FiatDataClass>::FromData(mData); }
 // Functions and Procedures
-Object::operator Lambda() const					{ return SymbolicTraits<Lambda>::FromData(mData); }
-Object::operator OpaqueProc() const				{ return SymbolicTraits<OpaqueProc>::FromData(mData); }
+Object::operator Lambda() const						{ return SymbolicTraits<Lambda>::FromData(mData); }
+Object::operator OpaqueProc() const					{ return SymbolicTraits<OpaqueProc>::FromData(mData); }
 // Structures
-Object::operator Struct() const					{ return SymbolicTraits<Struct>::FromData(mData); }
+Object::operator Struct() const						{ return SymbolicTraits<Struct>::FromData(mData); }
 // Opaques
-Object::operator shared_ptr<Opaque>() const		{ return SymbolicTraits<shared_ptr<Opaque>>::FromData(mData); }
+Object::operator shared_ptr<Opaque>() const			{ return SymbolicTraits<shared_ptr<Opaque>>::FromData(mData); }
+// Collections
+Object::operator unordered_multiset<Object>() const	{ return SymbolicTraits<unordered_multiset<Object>>::FromData(mData); }
 // Reflection
-Object::operator Symbol() const					{ return SymbolicTraits<Symbol>::FromData(mData); }
-Object::operator Interface() const				{ return SymbolicTraits<Interface>::FromData(mData); }
-Object::operator Subsymbol() const				{ return SymbolicTraits<Subsymbol>::FromData(mData); }
-Object::operator InterfaceDefinition() const	{ return SymbolicTraits<InterfaceDefinition>::FromData(mData); }
-Object::operator SymbolDefinition() const		{ return SymbolicTraits<SymbolDefinition>::FromData(mData); }
-Object::operator Expression() const				{ return SymbolicTraits<Expression>::FromData(mData); }
-Object::operator Access() const					{ return SymbolicTraits<Access>::FromData(mData); }
-Object::operator Apply() const					{ return SymbolicTraits<Apply>::FromData(mData); }
-Object::operator Literal() const				{ return SymbolicTraits<Literal>::FromData(mData); }
-Object::operator Placeholder() const			{ return SymbolicTraits<Placeholder>::FromData(mData); }
+Object::operator Symbol() const						{ return SymbolicTraits<Symbol>::FromData(mData); }
+Object::operator Interface() const					{ return SymbolicTraits<Interface>::FromData(mData); }
+Object::operator Subsymbol() const					{ return SymbolicTraits<Subsymbol>::FromData(mData); }
+Object::operator InterfaceDefinition() const		{ return SymbolicTraits<InterfaceDefinition>::FromData(mData); }
+Object::operator SymbolDefinition() const			{ return SymbolicTraits<SymbolDefinition>::FromData(mData); }
+Object::operator Expression() const					{ return SymbolicTraits<Expression>::FromData(mData); }
+Object::operator Access() const						{ return SymbolicTraits<Access>::FromData(mData); }
+Object::operator Apply() const						{ return SymbolicTraits<Apply>::FromData(mData); }
+Object::operator Literal() const					{ return SymbolicTraits<Literal>::FromData(mData); }
+Object::operator Placeholder() const				{ return SymbolicTraits<Placeholder>::FromData(mData); }
 // Misc
-Object::operator RootObject() const				{ return SymbolicTraits<RootObject>::FromData(mData); }
+Object::operator RootObject() const					{ return SymbolicTraits<RootObject>::FromData(mData); }
 
 string Object::to_literal_string() const
 {
@@ -151,6 +155,30 @@ string Object::to_literal_string() const
 			return ((Struct)*this).to_string();
 		// Opaques
 		case ObjectPrimitiveType::Opaque:
+			// TODO: implement
+			return "opaque { ... }";
+		// Collections
+		case ObjectPrimitiveType::Multiset:
+		{
+			ostringstream str;
+
+			str << "multiset {";
+
+			bool first = true;
+			const auto& val = (unordered_multiset<Object>)(*this);
+			for (const auto &element : val)
+			{
+				if (first)
+					first = false;
+				else
+					str << ",";
+
+				str << " " << element.to_literal_string();
+			}
+
+			str << " }";
+			return str.str();
+		}
 			// TODO: implement
 			return "opaque { ... }";
 		// Reflection

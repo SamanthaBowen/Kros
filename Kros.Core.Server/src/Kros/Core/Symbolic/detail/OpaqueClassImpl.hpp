@@ -2,10 +2,12 @@
 #define Kros_Core_Symbolic_detail_OpaqueClassImpl_hpp
 
 #include <memory>
+#include <optional>
 #include <unordered_set>
-#include <Kros/Utils/array_view.hpp>
 
 #include "Kros/Core/Symbolic/Opaque.hpp"
+#include "Kros/Core/Symbolic/OpaqueClassInfo.hpp"
+#include "Kros/Core/Symbolic/Function.hpp"
 
 namespace Kros::Core
 {
@@ -15,18 +17,27 @@ namespace Kros::Core
 namespace Kros::Core::detail
 {
 	class OpaqueClassImpl :
-		public virtual Opaque
+		public Opaque
 	{
 		friend OpaqueClass;
 
 		public:
-			OpaqueClassImpl(/* TODO: OpaqueClassInfo */);
+			OpaqueClassImpl(OpaqueClassInfo info);
 
 			bool SubtypeOf(const OpaqueClassImpl* type) const;
+			std::shared_ptr<Opaque> CreateInstance(Object argument) const;
+			// TODO: void InitializeInstance(std::shared_ptr<Opaque> opaque, Object argument);
 		private:
 			static std::shared_ptr<OpaqueClassImpl> GenerateOpaqueClassOpaqueClassImpl();
 
-			OpaqueClassImpl(Opaque::uninitialized_class_t class_);
+			OpaqueClassInfo mInfo;
+
+			std::function<std::shared_ptr<Opaque> (Object argument)> mFactory;
+
+			// TODO: Function<Procedure (std::shared_ptr<Opaque>, Object)>
+			std::optional<Function> mInitializer;
+
+			OpaqueClassImpl(Opaque::uninitialized_class_t class_, OpaqueClassInfo info);
 	};
 }
 

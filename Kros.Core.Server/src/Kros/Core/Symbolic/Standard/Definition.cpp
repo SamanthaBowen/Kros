@@ -43,7 +43,12 @@ Core::InterfaceDefinition Standard::definition()
 	// Opaques
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::Opaque::symbol(), Standard::Opaque::value()));
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::OpaqueClass::symbol(), Standard::OpaqueClass::value()));
+	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::OpaqueClassInfo::symbol(), Standard::OpaqueClassInfo::value()));
+	// TODO: Allow directly accessing OpaqueClassInfo.DirectBases via a OpaqueClass and OpaqueClassInfo and not just _OpaqueClassInfo.AsStruct.
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::OpaqueProcFunc::symbol(), Standard::OpaqueProcFunc::value()));
+
+	// Collections
+	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::Multiset::symbol(), Standard::Multiset::value()));
 
 	// Reflection
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::Interface::symbol(), Standard::Interface::value()));
@@ -113,9 +118,19 @@ OpaqueClass Standard::OpaqueClass::value()
 	return Core::OpaqueClass::symbolic_type();
 }
 
+FiatDataClass Standard::OpaqueClassInfo::value()
+{
+	return Core::FiatDataClass { Standard::Opaque::symbol(), { Standard::OpaqueClassInfo::AsStruct::symbol() } };
+}
+
 OpaqueClass Standard::OpaqueProcFunc::value()
 {
 	return Core::OpaqueProcFunc::symbolic_type();
+}
+
+FiatDataClass Standard::Multiset::value()
+{
+	return Core::FiatDataClass { Standard::Multiset::symbol(), {} };
 }
 
 FiatDataClass Standard::Interface::value()

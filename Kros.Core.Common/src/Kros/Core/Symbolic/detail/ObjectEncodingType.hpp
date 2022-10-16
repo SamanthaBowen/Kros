@@ -54,20 +54,23 @@ namespace Kros::Core::detail
 		// Opaques
 		Opaque					= 0x80,
 
+		// Collections
+		Multiset				= 0x90,
+
 		// Reflection
-		Interface				= 0x90,
-		Subsymbol				= 0x91,
-		InterfaceDefinition		= 0x92,
-		SymbolDefinition		= 0x93,
-		Access					= 0x94,
-		Apply					= 0x95,
-		Invoke					= 0x96,
-		Literal					= 0x97,
-		Placeholder				= 0x98,
+		Interface				= 0xA0,
+		Subsymbol				= 0xA1,
+		InterfaceDefinition		= 0xA2,
+		SymbolDefinition		= 0xA3,
+		Access					= 0xA4,
+		Apply					= 0xA5,
+		Invoke					= 0xA6,
+		Literal					= 0xA7,
+		Placeholder				= 0xA8,
 
 		// Misc
-		RootObject				= 0xA0,
-		Null					= 0xA1,
+		RootObject				= 0xB0,
+		Null					= 0xB1,
 
 		// Custom
 		CustomFiatDataClass		= 0xF0,

@@ -117,6 +117,30 @@ namespace Kros::Core::detail
 		}
 	};
 
+	template <typename Key, typename KeyCompare, typename Allocator>
+	struct Serializer<std::multiset<Key, KeyCompare, Allocator>>
+	{
+		inline static std::multiset<Key, KeyCompare, Allocator> Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra)
+		{
+			std::multiset<Key, KeyCompare, Allocator> result;
+
+			const auto count = Serializer<uint64_t>::Read(data, extra);
+
+			for (size_t i = 0; i < count; ++i)
+				result.insert(Serializer<Key>::Read(data, extra));
+
+			return result;
+		}
+
+		inline static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const std::multiset<Key, KeyCompare, Allocator>& obj)
+		{
+			Serializer<uint64_t>::Write(data, extra, obj.size());
+
+			for (const auto& item : obj)
+				Serializer<Key>::Write(data, extra, item);
+		}
+	};
+
 	template <typename Key, typename Hash, typename HashEqual, typename Allocator>
 	struct Serializer<std::unordered_set<Key, Hash, HashEqual, Allocator>>
 	{
@@ -137,6 +161,29 @@ namespace Kros::Core::detail
 			Set<Key> set(obj.begin(), obj.end());
 
 			Serializer<Set<Key>>::Write(data, extra, move(set));
+		}
+	};
+
+	template <typename Key, typename Hash, typename HashEqual, typename Allocator>
+	struct Serializer<std::unordered_multiset<Key, Hash, HashEqual, Allocator>>
+	{
+		inline static std::unordered_multiset<Key, Hash, HashEqual, Allocator> Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra)
+		{
+			std::unordered_multiset<Key, Hash, HashEqual, Allocator> result;
+
+			const auto count = Serializer<uint64_t>::Read(data, extra);
+
+			for (size_t i = 0; i < count; ++i)
+				result.insert(Serializer<Key>::Read(data, extra));
+
+			return result;
+		}
+
+		inline static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const std::unordered_multiset<Key, Hash, HashEqual, Allocator>& obj)
+		{
+			Multiset<Key> multiset(obj.begin(), obj.end());
+
+			Serializer<Multiset<Key>>::Write(data, extra, move(multiset));
 		}
 	};
 

@@ -19,7 +19,10 @@ namespace Kros::XrUi
 			static constexpr const LengthSpecOption Inherit = LengthSpecOption::Inherit;
 
 			constexpr LengthSpec();
-			constexpr LengthSpec(const LengthSpec &other);
+
+			// TODO: constexpr
+			LengthSpec(const LengthSpec& other);
+			
 			constexpr LengthSpec(Geometry::Length value);
 			constexpr LengthSpec(LengthSpecOption value);
 
@@ -41,11 +44,9 @@ namespace Kros::XrUi
 	{
 	}
 
-	// HACK: Use variant copy constructor if compiler recognizes it as constexpr.
-	inline constexpr LengthSpec::LengthSpec(const LengthSpec &other)// :
-		//mValue(other.mValue)
+	inline LengthSpec::LengthSpec(const LengthSpec& other) :
+		mValue(other.mValue)
 	{
-		mValue = other.mValue;
 	}
 
 	inline constexpr LengthSpec::LengthSpec(Geometry::Length value) :

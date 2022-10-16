@@ -34,9 +34,6 @@ namespace Kros::XrUi::Scenes
 			std::shared_ptr<TextureUnitView> mTextureUnitView;
 
 			ForwardShadingMaterial GenerateForwardShadingMaterial() const;
-
-			virtual std::shared_ptr<Ogre::Material> GetOgreMaterial() const override;
-			std::shared_ptr<Ogre::Material> GenerateOgreMaterial() const;
 	};
 
 	inline TextureWindowMaterial::TextureWindowMaterial(std::shared_ptr<TextureUnitView> textureUnitView) :

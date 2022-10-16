@@ -187,7 +187,10 @@ SimulatorViewer::~SimulatorViewer()
 
 Space SimulatorViewer::GetStageSpace() const
 {
-	return GetRoot()->GetSpace();
+	if (const auto orbit = GetStationOrbit())
+		return orbit->GetAdjustedRootSpace();
+	else
+		return GetRoot()->GetSpace();
 }
 
 shared_ptr<RlLayer> SimulatorViewer::GetRlLayer() const
@@ -256,7 +259,7 @@ void SimulatorViewer::SetVrFullspaceActivity(Mockups::VrActivity *vrActivity)
 		mVrActivityWindowStub = nullptr;
 		mVrLayerSlot->SetInnerLayer(nullptr);
 
-		SetIsVrActivityWindowStubPresented(false);
+		mVrActivityWindowStubContainer->SetSpecifiedIsPresented(false);
 
 		if (const auto orbit = GetStationOrbit())
 			orbit->SetSpecifiedIsPresented(true);
@@ -276,18 +279,17 @@ void SimulatorViewer::SetIsVrActivityWindowStubPresented(bool isPresented)
 		mVrActivityWindowStubContainer->SetSpecifiedIsPresented(isPresented);
 }
 
-void SimulatorViewer::UpdateRlTracking()
-{
-	if (mRlPointTracking)
-		mRlPointTracking->HandleTick();
-}
-
 Station *SimulatorViewer::GetStation()
 {
 	return nullptr;
 }
 
-Orbit *SimulatorViewer::GetStationOrbit()
+Orbit* SimulatorViewer::GetStationOrbit()
+{
+	return ((const SimulatorViewer *)(this))->GetStationOrbit();
+}
+
+Orbit* SimulatorViewer::GetStationOrbit() const
 {
 	return nullptr;
 }

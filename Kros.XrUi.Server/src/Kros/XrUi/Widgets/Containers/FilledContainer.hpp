@@ -19,7 +19,7 @@ namespace Kros::XrUi::Widgets::Containers
 		public:
 			FilledContainer();
 			FilledContainer(Utils::Text::utf8 name);
-			FilledContainer(Widget *widget);
+			FilledContainer(Widget* widget);
 			FilledContainer(std::unique_ptr<Widget> widget);
 			virtual ~FilledContainer();
 

@@ -120,5 +120,13 @@ size_t FontRasterization::GetGlyphCount() const
 
 GlyphRasterization FontRasterization::GetGlyph(size_t index) const
 {
-	return GlyphRasterization(make_value<GlyphRasterizationImpl>(*this, index));
+	GlyphRasterizationImpl* glyphImpl;
+	const auto iter = mImpl->Glyphs.find(index);
+
+	if (iter != mImpl->Glyphs.end())
+		glyphImpl = iter->second.get();
+	else
+		glyphImpl = mImpl->Glyphs.emplace(index, make_unique<GlyphRasterizationImpl>(*this, index)).first->second.get();
+
+	return GlyphRasterization(*this, index, glyphImpl);
 }

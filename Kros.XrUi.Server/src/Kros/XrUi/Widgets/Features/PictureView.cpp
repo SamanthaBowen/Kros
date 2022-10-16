@@ -255,7 +255,7 @@ void PictureView::UpdateRasterization()
 		tus.TextureUnit.Sampler = mSampler;
 		mTextureUnitView->SetState(tus);
 
-		mCanvas->SetMaterial(UnlitTextureMaterial(mTextureUnitView, CompositionState::Transparent));
+		mCanvas->SetMaterial(Renderer::GetInstance()->MakeMaterial(UnlitTextureMaterial(mTextureUnitView, CompositionState::Transparent)));
 		mCanvas->SetSpecifiedIsPresented(true);
 	}
 	else

@@ -82,8 +82,8 @@ namespace Kros::Sdk::Simulator::Viewers
 
 			std::shared_ptr<XrUi::TextCaret> GetCaret();
 		protected:
-			virtual Mockups::Station *GetStation() override;
-			virtual Mockups::Orbiting::Orbit *GetStationOrbit() override;
+			virtual Mockups::Station* GetStation() override;
+			virtual Mockups::Orbiting::Orbit* GetStationOrbit() const override;
 		private:
 			enum class MouseMode
 			{

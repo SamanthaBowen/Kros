@@ -21,6 +21,7 @@ namespace Kros::Sdk::Simulator::Mockups::Orbiting
 			Orbit(XrUi::Geometry::Space worldSpace, XrUi::Geometry::Space viewerSpace, XrUi::Geometry::Length radius);
 			virtual ~Orbit();
 
+			XrUi::Geometry::Space GetAdjustedRootSpace() const;
 			XrUi::Geometry::Length GetRadius() const;
 
 			void SetWorldSpace(XrUi::Geometry::Space worldSpace);
@@ -45,9 +46,15 @@ namespace Kros::Sdk::Simulator::Mockups::Orbiting
 			OrbitHandle *mHandle;
 			std::unique_ptr<OrbitMount> mMount;
 
+			std::shared_ptr<XrUi::Geometry::SpaceOrigin> mAdjustedRootSpace;
+			boost::signals2::scoped_connection mRootChangedConnection;
+			boost::signals2::scoped_connection mHandlePoseChangedConnection;
+
 			void SetRadius(XrUi::Geometry::Length radius);
 			void AddHandleGrab();
 			void RemoveHandleGrab();
+
+			void UpdateAdjustedRootSpace();
 	};
 }
 

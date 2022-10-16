@@ -60,7 +60,7 @@ Boxing::Boxing(Widget *inner) :
 	);
 
 	mInnerStyleEffectiveIsPresentedChangedConnection =
-		mInner->AddEffectiveIsPresentedChangedHandler(bind(&Boxing::HandleInnerEffectiveIsPresentedChanged, this, _2));
+		mInner->AddEffectiveIsPresentedChangedHandler(bind(&Boxing::HandleInnerEffectiveIsPresentedChanged, this, _1));
 	mInnerStyleEffectiveChangedConnection = mInner->AddEffectiveStyleChangedHandler(bind(&Boxing::HandleInnerEffectiveStyleChanged, this, _1, _2));
 
 	UpdateBoxing();

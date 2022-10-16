@@ -597,8 +597,6 @@ void OpenxrViewer::Update()
 					SetPose(*viewerPose);
 			}
 
-			UpdateRlTracking();
-
 			if (mSkeletonController)
 				mSkeletonController->Update();
 			
@@ -647,12 +645,12 @@ const Skeleton *OpenxrViewer::GetSkeleton() const
 		return nullptr;
 }
 
-Station *OpenxrViewer::GetStation()
+Station* OpenxrViewer::GetStation()
 {
 	return mStation.get();
 }
 
-Orbit *OpenxrViewer::GetStationOrbit()
+Orbit* OpenxrViewer::GetStationOrbit() const
 {
 	return mStationOrbit.get();
 }
@@ -682,7 +680,8 @@ void OpenxrViewer::HandleHandsMoved()
 {
 	if (mSkeletonController)
 	{
-		constexpr Length escapeGestureDistance = 12*cm;
+		constexpr Length escapeShowGestureDistance = 22*cm;
+		constexpr Length escapeHideGestureDistance = 30*cm;
 
 		const auto viewerSpace = GetSpace();
 
@@ -692,11 +691,15 @@ void OpenxrViewer::HandleHandsMoved()
 
 		if
 		(
-			(leftPalmPos and (mag(*leftPalmPos) < escapeGestureDistance)) or
-			(rightPalmPos and (mag(*rightPalmPos) < escapeGestureDistance))
+			(leftPalmPos and (mag(*leftPalmPos) <= escapeShowGestureDistance)) and
+			(rightPalmPos and (mag(*rightPalmPos) <= escapeShowGestureDistance))
 		)
 			SetIsVrActivityWindowStubPresented(true);
-		else
+		else if
+		(
+			!(leftPalmPos and (mag(*leftPalmPos) < escapeHideGestureDistance)) and
+			!(rightPalmPos and (mag(*rightPalmPos) < escapeHideGestureDistance))
+		)
 			SetIsVrActivityWindowStubPresented(false);
 	}
 }

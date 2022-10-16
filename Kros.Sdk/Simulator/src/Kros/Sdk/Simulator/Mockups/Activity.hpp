@@ -20,6 +20,8 @@ namespace Kros::Sdk::Simulator::Mockups
 			Activity(Utils::Text::utf8 title, Aux::Graphics::Colors::Color accentColor, ActivityIntent intent);
 			Activity(Utils::Text::utf8 title, Aux::Graphics::Colors::Color accentColor, ActivityIntent intent, std::unique_ptr<XrUi::Widgets::Widget> widget);
 
+			virtual ~Activity() = default;
+
 			ActivityWindow *GetWindow();
 
 			template <typename Handler>

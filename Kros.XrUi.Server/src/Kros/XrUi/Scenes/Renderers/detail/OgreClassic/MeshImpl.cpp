@@ -4,6 +4,7 @@
 
 #include "../../OgreClassicRenderer.hpp"
 #include "Bounds.hpp"
+#include "MaterialImpl.hpp"
 #include "TopologyImpl.hpp"
 #include "VertexBufferImpl.hpp"
 
@@ -53,7 +54,7 @@ void OgreClassic::MeshImpl::AddSubmesh(Submesh submesh)
 
 	// TODO: MaterialHandle?
 	if (auto material = move(submesh.GetMaterial()))
-		ogre->setMaterial(move(material)->GetOgreMaterial());
+		ogre->setMaterial(Renderer->GetImpl(move(material))->Material);
 	else
 		ogre->setMaterial(nullptr);
 

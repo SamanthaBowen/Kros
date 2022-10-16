@@ -25,8 +25,6 @@ namespace Kros::XrUi::Scenes
 			virtual size_t hash_code() const override final;
 
 			virtual ForwardShadingMaterial GetForwardShadingMaterial() const override final;
-		private:
-			virtual std::shared_ptr<Ogre::Material> GetOgreMaterial() const override;
 	};
 	
 	inline constexpr FallbackMaterial::FallbackMaterial()

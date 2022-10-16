@@ -3,6 +3,7 @@
 #include "Kros/XrUi/detail/Theme.hpp"
 #include "Kros/XrUi/Reference/MeasurementUnits.hpp"
 #include "Kros/XrUi/Scenes/Materials/FallbackMaterial.hpp"
+#include "Kros/XrUi/Scenes/Renderers/Renderer.hpp"
 
 using namespace std;
 
@@ -25,9 +26,9 @@ InsideOutCube::InsideOutCube(bool hasFront) :
 InsideOutCube::InsideOutCube(const vec<Length, 3> &size, bool hasFront) :
 	MovableEntity("Inside Out Cube"),
 	mSize(size),
-	mHasFront(hasFront),
-	mMaterial(FallbackMaterial())
+	mHasFront(hasFront)
 {
+	SetMaterial(FallbackMaterial());
 }
 
 void InsideOutCube::SetSize(const vec<Length, 3> &size)
@@ -58,12 +59,12 @@ void InsideOutCube::SetHasFront(bool hasFront)
 	}
 }
 
-void InsideOutCube::SetMaterial(const Scenes::Material &material)
+void InsideOutCube::SetMaterial(const Scenes::Material& material)
 {
-	mMaterial = material;
+	mMaterial = Renderer::GetInstance()->MakeMaterial(material);
 
 	if (mMeshInstance)
-		mMeshInstance->SetMaterial(material);
+		mMeshInstance->SetMaterial(mMaterial);
 }
 
 void InsideOutCube::HandleThemeChanged()

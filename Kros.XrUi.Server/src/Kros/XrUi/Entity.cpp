@@ -165,7 +165,7 @@ namespace
 	}
 }
 
-void Entity::AddParent(Entity *parent)
+void Entity::AddParent(Entity* parent)
 {
 	mParent = parent;
 	
@@ -192,7 +192,14 @@ void Entity::AddParent(Entity *parent)
 	if (clipUpdateNeeded)
 		UpdateClipBoxes();
 
-	UpdateEffectiveIsPresentedSilently();
+	if (mIsPresentedSpecified)
+	{
+		const auto sceneNode = GetSceneNode();
+		parent->GetSceneNode()->addChild(sceneNode.get());
+	}
+
+	if (mParent->GetEffectiveIsPresented() and GetSpecifiedIsPresented())
+		UpdateEffectiveIsPresented(true);
 
 	// TODO: Public events related to UpdateSpace are triggered before EffectiveStyle is updated. This might cause a bug.
 	InvalidateStylesheets();
@@ -210,7 +217,7 @@ void Entity::AddParent(Entity *parent)
 				entity->OnThemeChanged();
 
 				if (entity->GetEffectiveIsPresented())
-					entity->OnEffectiveIsPresentedChanged(false, true);
+					entity->OnEffectiveIsPresentedChanged(true);
 			}
 		);
 	}
@@ -251,7 +258,8 @@ void Entity::RemoveParent()
 	if (clipUpdateNeeded)
 		UpdateClipBoxes();
 
-	UpdateEffectiveIsPresentedSilently();
+	if (oldParent->GetEffectiveIsPresented() and GetSpecifiedIsPresented())
+		UpdateEffectiveIsPresented(false);
 
 	// TODO: Public events related to UpdateSpace are triggered before EffectiveStyle is updated. This might cause a bug.
 	InvalidateStylesheets();
@@ -278,7 +286,7 @@ void Entity::RemoveParent()
 					if (!isDestroyed)
 					{
 						if (entity->GetSpecifiedIsPresented())
-							entity->OnEffectiveIsPresentedChanged(true, false);
+							entity->OnEffectiveIsPresentedChanged(false);
 					}
 
 					return !isDestroyed;
@@ -625,66 +633,43 @@ void Entity::SetSpecifiedIsPresented(bool isPresented)
 {
 	if (mIsPresentedSpecified != isPresented)
 	{
-		const bool oldIsPresentedSpecified = exchange(mIsPresentedSpecified, isPresented);
-
-		UpdateEffectiveIsPresentedSilently();
+		mIsPresentedSpecified = isPresented;
 
 		if (const auto parent = GetParent())
 		{
-			const auto oldIsPresentedEffective = parent->GetEffectiveIsPresented() and oldIsPresentedSpecified;
-			const auto newIsPresentedEffective = GetEffectiveIsPresented();
+			if (mIsPresentedSpecified)
+				parent->GetSceneNode()->addChild(GetSceneNode().get());
+			else
+				parent->GetSceneNode()->removeChild(GetSceneNode().get());
 
-			if (oldIsPresentedEffective != newIsPresentedEffective)
-				OnEffectiveIsPresentedChanged(oldIsPresentedEffective, newIsPresentedEffective);
+			if (parent->GetEffectiveIsPresented())
+				UpdateEffectiveIsPresented(mIsPresentedSpecified);
 		}
 	}
 }
 
-void Entity::UpdateEffectiveIsPresentedSilently()
+void Entity::UpdateEffectiveIsPresented(bool newIsPresentedEffective)
 {
-	bool oldIsPresentedEffective;
-	
-	if (const auto parent = GetParent())
-		oldIsPresentedEffective = exchange(mIsPresentedEffective, parent->GetEffectiveIsPresented() and mIsPresentedSpecified);
-	else
-		oldIsPresentedEffective = exchange(mIsPresentedEffective, GetIsRoot() and mIsPresentedSpecified);
+	// This function should not get called unless EffectiveIsPresented actually changed.
 
+	mIsPresentedEffective = newIsPresentedEffective;
+
+	const auto sceneNode = GetSceneNode();
+	//sceneNode->setVisible(mIsPresentedEffective);
+
+	for (const auto& child : mChildren)
 	{
-		const auto sceneNode = GetSceneNode();
-
-		if (mIsPresentedEffective)
-		{
-			sceneNode->setVisible(true);
-
-			if (mParent)
-				mParent->GetSceneNode()->addChild(sceneNode.get());
-		}
-		else
-		{
-			if (mParent)
-				mParent->GetSceneNode()->removeChild(sceneNode.get());
-
-			sceneNode->setVisible(false);
-		}
-
-		for (auto &&child : mChildren)
-			child->UpdateEffectiveIsPresentedSilently();
+		if (child->GetSpecifiedIsPresented())
+			child->UpdateEffectiveIsPresented(newIsPresentedEffective);
 	}
+
+	OnEffectiveIsPresentedChanged(newIsPresentedEffective);
 }
 
-void Entity::OnEffectiveIsPresentedChanged(bool oldIsPresentedEffective, bool newIsPresentedEffective)
+void Entity::OnEffectiveIsPresentedChanged(bool newIsPresentedEffective)
 {
-	//HandleEffectiveIsPresentedChanged(oldIsPresentedEffective, newIsPresentedEffective);
-	mIsPresentedEffectiveChanged(oldIsPresentedEffective, newIsPresentedEffective);
-
-	for (auto &&child : mChildren)
-	{
-		bool childOldIsPresentedEffective = GetEffectiveIsPresented() and child->GetSpecifiedIsPresented();
-		bool childNewIsPresentedEffective = child->GetEffectiveIsPresented();
-
-		if (childOldIsPresentedEffective != childNewIsPresentedEffective)
-			child->OnEffectiveIsPresentedChanged(childOldIsPresentedEffective, childNewIsPresentedEffective);
-	}
+	//HandleEffectiveIsPresentedChanged(newIsPresentedEffective);
+	mIsPresentedEffectiveChanged(newIsPresentedEffective);
 }
 
 shared_ptr<Stylesheet> Entity::GetSpecifiedStylesheet() const

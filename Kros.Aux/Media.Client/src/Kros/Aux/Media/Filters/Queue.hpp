@@ -1,11 +1,12 @@
 #ifndef Kros_Aux_Media_Filters_Queue_hpp
 #define Kros_Aux_Media_Filters_Queue_hpp
 
+#include <condition_variable>
 #include <optional>
 #include <thread>
 #include <vector>
 
-#include <boost/lockfree/queue.hpp>
+#include <boost/lockfree/spsc_queue.hpp>
 #include <Kros/Utils/Poly/poly_any.hpp>
 
 #include "Kros/Aux/Media/Filter.hpp"
@@ -35,13 +36,15 @@ namespace Kros::Aux::Media::Filters
 			~Queue();
 		private:
 			std::vector<std::optional<Utils::poly_any<Message>>> mSlots;
-			boost::lockfree::queue<size_t, boost::lockfree::fixed_sized<true>> mSlotIndexInQueue;
-			boost::lockfree::queue<size_t, boost::lockfree::fixed_sized<true>> mSlotIndexOutQueue;
+			boost::lockfree::spsc_queue<size_t, boost::lockfree::fixed_sized<true>> mSlotIndexInQueue;
+			boost::lockfree::spsc_queue<size_t, boost::lockfree::fixed_sized<true>> mSlotIndexOutQueue;
 			QueueFilledBehavior mFilledBehavior;
 
 			std::thread mProducerThread;
 			std::thread mConsumerThread;
 			std::atomic_bool mContinueStreaming;
+
+			std::condition_variable mConditionVariable;
 
 			virtual void HandleOpen(std::unique_ptr<InStream> input, std::unique_ptr<OutStream> output) override;
 

@@ -33,10 +33,6 @@ namespace Kros::XrUi::Scenes
 			virtual ForwardShadingMaterial GetForwardShadingMaterial() const = 0;
 		protected:
 			constexpr Material() = default;
-		// TODO: Make GetOgreMaterial private?
-		//private:
-		public:
-			virtual std::shared_ptr<Ogre::Material> GetOgreMaterial() const;
 	};
 }
 

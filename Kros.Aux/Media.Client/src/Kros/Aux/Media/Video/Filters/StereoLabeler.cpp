@@ -25,11 +25,11 @@ poly_flyweight<StreamFormat> StereoLabeler::GetConvertedFormat(const poly_flywei
 
 poly_flyweight<Frame::Format> StereoLabeler::GetConvertedFormat(const poly_flyweight<Frame::Format> &inputFormat) const
 {
-	const auto &inputFrameFormat = inputFormat.get();
-	const auto &inputImageFormat = inputFrameFormat.GetImageFormat();
+	const Frame::Format& inputFrameFormat = inputFormat;
+	const auto& inputImageFormat = inputFrameFormat.GetImageFormat();
 
 	if (inputFrameFormat.GetStereoFormat().GetImageCount() == mEncoding.GetImageCount())
-		return Video::Frame::Format(StereoFormat(inputImageFormat.GetResolution(), mEncoding), inputImageFormat);
+		return Video::Frame::Format(StereoFormat(inputImageFormat.get().GetResolution(), mEncoding), inputImageFormat);
 	else
 		throw invalid_argument("Input frame format not supported by this codec.");
 }

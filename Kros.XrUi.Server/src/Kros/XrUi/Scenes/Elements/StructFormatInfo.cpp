@@ -1,6 +1,7 @@
-#include "StructFormat.hpp"
+#include "StructFormatInfo.hpp"
 
 #include <Kros/Utils/size_of.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
 #include <Kros/Utils/Math/Functions.hpp>
 
 using namespace std;
@@ -9,7 +10,17 @@ using namespace Kros::Utils::Math;
 using namespace Kros::Aux::Media::Video;
 using namespace Kros::XrUi::Scenes;
 
-StructFormat::StructFormat(size_t size, vector<StructFormatField> fields) :
+StructFormatInfo::StructFormatInfo(size_t size, Utils::array_view<StructFormatField> fields) :
+	StructFormatInfo(impl_tag_t {}, size, std::vector<StructFormatField>(fields.begin(), fields.end()))
+{
+}
+
+StructFormatInfo::StructFormatInfo(Utils::array_view<StructFormatField> fields) :
+	StructFormatInfo(impl_tag_t {}, std::vector<StructFormatField>(fields.begin(), fields.end()))
+{
+}
+
+StructFormatInfo::StructFormatInfo(impl_tag_t, size_t size, vector<StructFormatField> fields) :
 	mSize(size),
 	mFields(move(fields))
 {
@@ -22,7 +33,7 @@ StructFormat::StructFormat(size_t size, vector<StructFormatField> fields) :
 		throw invalid_argument("Fields do not all fit in element.");
 }
 
-StructFormat::StructFormat(vector<StructFormatField> fields) :
+StructFormatInfo::StructFormatInfo(impl_tag_t, vector<StructFormatField> fields) :
 	mFields(move(fields))
 {
 	size_t endInBits = 0;
@@ -33,15 +44,20 @@ StructFormat::StructFormat(vector<StructFormatField> fields) :
 	mSize = divide_round_away_from_zero(endInBits * sizeof(uint8_t), 8);
 }
 
+size_t StructFormatInfo::hash_code() const
+{
+	return combined_hash(mSize, mFields);
+}
+
 namespace
 {
-	StructFormat ToStructFormat(PixelImageEncoding encoding)
+	StructFormatInfo ToStructFormat(PixelImageEncoding encoding)
 	{
 		switch (encoding)
 		{
 			case PixelImageEncoding::B8G8R8:
 				return
-					StructFormat
+					StructFormatInfo
 					{
 						3*sizeof(uint8_t),
 						{
@@ -52,7 +68,7 @@ namespace
 					};
 			case PixelImageEncoding::R8G8B8:
 				return
-					StructFormat
+					StructFormatInfo
 					{
 						3*sizeof(uint8_t),
 						{
@@ -63,7 +79,7 @@ namespace
 					};
 			case PixelImageEncoding::B8G8R8A8:
 				return
-					StructFormat
+					StructFormatInfo
 					{
 						4*sizeof(uint8_t),
 						{
@@ -75,7 +91,7 @@ namespace
 					};
 			case PixelImageEncoding::R8G8B8A8:
 				return
-					StructFormat
+					StructFormatInfo
 					{
 						4*sizeof(uint8_t),
 						{
@@ -87,7 +103,7 @@ namespace
 					};
 			case PixelImageEncoding::A8R8G8B8:
 				return
-					StructFormat
+					StructFormatInfo
 					{
 						4*sizeof(uint8_t),
 						{
@@ -101,12 +117,12 @@ namespace
 	}
 }
 
-StructFormat::StructFormat(PixelImageEncoding encoding) :
-	StructFormat(ToStructFormat(encoding))
+StructFormatInfo::StructFormatInfo(PixelImageEncoding encoding) :
+	StructFormatInfo(ToStructFormat(encoding))
 {
 }
 
-StructFormat::operator PixelImageEncoding() const
+StructFormatInfo::operator PixelImageEncoding() const
 {
 	if (*this == PixelImageEncoding::B8G8R8)
 		return PixelImageEncoding::B8G8R8;
@@ -120,4 +136,17 @@ StructFormat::operator PixelImageEncoding() const
 		return PixelImageEncoding::A8R8G8B8;
 
 	throw logic_error("Pixel Image Encoding not yet supported.");
+}
+
+optional<AttributeReference> StructFormatInfo::TryGetAttributeReference(Attribute attribute) const
+{
+	if (const auto field = TryGetField(attribute))
+	{
+		if (field->OffsetInBits % size_of_in_bits<char> != 0)
+			throw invalid_argument("Internal Kros Error: AttributeReference only supports fields with integer size in bytes.");
+		else
+			return AttributeReference(field->OffsetInBits / size_of_in_bits<char>, field->Format);
+	}
+	else
+		return nullopt;
 }

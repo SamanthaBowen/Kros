@@ -28,13 +28,13 @@ namespace Kros::Aux::Media::Video::Codecs
 				const Utils::poly_flyweight<Frame::Format> &inputFormat
 			) const override final;
 		protected:
-			virtual void Convert(Frame &&in, Frame &out) override final;
+			virtual void Convert(Frame&& in, Frame& out) override final;
 		private:
 			BufferPool mBufferPool;
 			ImageEncoding mOutputEncoding;
 
-			void Convert(Image &&in, Image &out, int ocvConversionCode);
-			void ConvertMjpeg(Image &&in, Image &out);
+			void Convert(Image&& in, Image& out, int ocvConversionCode);
+			void ConvertMjpeg(Image&& in, Image& out);
 	};
 }
 

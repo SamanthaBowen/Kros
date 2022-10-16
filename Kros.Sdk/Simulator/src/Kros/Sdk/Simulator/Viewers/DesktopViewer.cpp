@@ -174,8 +174,6 @@ void DesktopViewer::Update()
 	if (timeDelta.value() < numeric_limits<double>::infinity())
 		HandleInput(timeDelta);
 
-	UpdateRlTracking();
-
 	if (mSkeletonController)
 		mSkeletonController->Update();
 
@@ -190,12 +188,12 @@ const Skeleton *DesktopViewer::GetSkeleton() const
 		return nullptr;
 }
 
-Station *DesktopViewer::GetStation()
+Station* DesktopViewer::GetStation()
 {
 	return mStation.get();
 }
 
-Orbit *DesktopViewer::GetStationOrbit()
+Orbit* DesktopViewer::GetStationOrbit() const
 {
 	return mStationOrbit.get();
 }

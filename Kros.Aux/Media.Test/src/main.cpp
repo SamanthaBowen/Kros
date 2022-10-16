@@ -110,8 +110,8 @@ namespace
 			return false;
 		else if (const auto frame = dynamic_cast<const Video::Frame *>(&*message))
 		{
-			const auto resolution = frame->GetFormat().get().GetImageFormat().GetResolution();
-			const auto &plane = frame->GetImage(0).GetPlane(0);
+			const auto resolution = frame->GetFormat()->GetImageFormat().get().GetResolution();
+			const auto& plane = frame->GetImage(0).GetPlane(0);
 			Mat mat(Y(resolution), X(resolution), CV_8UC3);
 
 			const auto planeData = (const uint8_t *)(plane.Buffer.data());

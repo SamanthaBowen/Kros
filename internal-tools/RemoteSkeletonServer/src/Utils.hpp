@@ -112,7 +112,30 @@ inline boost::qvm::quat<double> FromRotationMatrixToNormalizedQuaternion(const b
 	Y(q) = (A02(matrix) - A20(matrix))/(4 * S(q));
 	Z(q) = (A10(matrix) - A01(matrix))/(4 * S(q));
 
-	return normalized(q);
+	if (mag_sqr(q) != 0)
+		return normalized(q);
+	else
+	{
+		std::cerr << "Bad Rotation Matrix!" << std::endl;
+		return boost::qvm::identity_quat<double>();
+	}
+}
+
+inline boost::qvm::quat<double> DeNan(boost::qvm::quat<double> q)
+{
+	if
+	(
+		!isnan(S(q)) and
+		!isnan(X(q)) and
+		!isnan(Y(q)) and
+		!isnan(Z(q))
+	)
+		return q;
+	else
+	{
+		std::cerr << "NaN Quaternion!" << std::endl;
+		return boost::qvm::identity_quat<double>();
+	}
 }
 
 inline boost::qvm::quat<double> FromBasisToBoostQvm(Leap::Matrix leap, Handedness handedness)
@@ -121,7 +144,7 @@ inline boost::qvm::quat<double> FromBasisToBoostQvm(Leap::Matrix leap, Handednes
 		leap.xBasis *= -1.0;
 
 	const auto basis = ToBoostQvm(leap);
-	return inverse(FromRotationMatrixToNormalizedQuaternion(basis));
+	return DeNan(inverse(FromRotationMatrixToNormalizedQuaternion(basis)));
 }
 
 #endif

@@ -35,22 +35,32 @@ namespace Kros::Sdk::Simulator::Mockups
 			boost::signals2::connection AddIsEnabledChangedHandler(Handler &&handler);
 		private:
 			Viewers::SimulatorViewer *mViewer;
-			bool mIsEnabled;
+			std::atomic_bool mIsEnabled;
 			boost::signals2::signal<void (bool oldIsEnabled, bool newIsEnabled)> mIsEnabledChanged;
 
 			std::shared_ptr<XrUi::Layers::RlLayer> mLayer;
 			std::unique_ptr<Aux::Media::InStream> mVideoStream;
 			int mTrackingSkipFramesLeft;
-			cv::QRCodeDetector mQrCodeDetector;
+
+			std::unique_ptr<cv::QRCodeDetector> mQrCodeDetector;
+
+			// QR Code detection data
+			std::unordered_map<Aux::Media::Video::StereoChannel, std::optional<Utils::Geometry::Ray>> mRlRays;
+			std::unordered_map<Aux::Media::Video::StereoChannel, std::optional<Utils::Text::utf8>> mRlTexts;
+
+			// UI objects
 			std::shared_ptr<RlPoint> mRlPoint;
 			std::unique_ptr<Mockups::RlMarker> mRlMarker;
 			XrUi::Widgets::Features::Label *mRlMarkerLabel;
-			std::unordered_map<Aux::Media::Video::StereoChannel, std::optional<Utils::Geometry::Ray>> mRlRays;
-			std::unordered_map<Aux::Media::Video::StereoChannel, std::optional<Utils::Text::utf8>> mRlTexts;
-			std::unordered_map<Aux::Media::Video::StereoChannel, std::unique_ptr<XrUi::Tests::TestRay>> mRlTestRays;
+			
+			// thread processing
+			std::thread mThread;
 
-			void HandleTick();
-			void Reset();
+			void UpdateQrData();
+			void ResetQrData();
+			void UpdateUi();
+
+			void HandleThread();
 	};
 
 	template <typename Handler>

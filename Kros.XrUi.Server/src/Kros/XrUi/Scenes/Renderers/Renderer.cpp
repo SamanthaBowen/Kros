@@ -20,6 +20,11 @@ shared_ptr<void> Renderer::GetImplVoid(ImageHandle handle)
 	return move(handle.mOgre);
 }
 
+shared_ptr<MaterialImpl> Renderer::GetImpl(MaterialHandle handle)
+{
+	return move(handle.mImpl);
+}
+
 shared_ptr<void> Renderer::GetImpl(TopologyHandle handle)
 {
 	return move(handle.mImpl);
@@ -53,6 +58,11 @@ TopologyHandle Renderer::MakeTopologyImpl(shared_ptr<void> impl)
 VertexBufferHandle Renderer::MakeVertexBuffer(StructBuffer vertexBuffer)
 {
 	return MakeVertexBufferImpl(move(vertexBuffer));
+}
+
+MaterialHandle Renderer::MakeMaterial(const Material& material)
+{
+	return MakeMaterialImpl(material);
 }
 
 MeshHandle Renderer::MakeMesh(Mesh mesh)

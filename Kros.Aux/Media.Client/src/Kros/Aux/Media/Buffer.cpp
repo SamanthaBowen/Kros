@@ -6,9 +6,20 @@ using namespace std;
 using namespace Kros::Aux::Media;
 using namespace Kros::Aux::Media::detail;
 
+namespace
+{
+	unique_ptr<byte[]> AllocateData(size_t size)
+	{
+		if (size > 0)
+			return make_unique<byte[]>(size);
+		else
+			return nullptr;
+	}
+}
+
 Buffer::Buffer(size_t size) :
 	mPool(nullptr),
-	mData((size > 0) ? make_unique<byte[]>(size) : nullptr),
+	mData(AllocateData(size)),
 	mCapacity(size),
 	mSize(size)
 {
@@ -36,7 +47,7 @@ Buffer::~Buffer()
 		mPool->Free(move(mData), mCapacity);
 }
 
-Buffer &Buffer::operator =(const Buffer &other)
+Buffer& Buffer::operator =(const Buffer& other)
 {
 	reset();
 	mData = make_unique<byte[]>(other.mSize);

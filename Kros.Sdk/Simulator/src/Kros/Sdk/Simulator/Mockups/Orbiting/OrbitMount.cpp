@@ -24,6 +24,17 @@ OrbitMount::~OrbitMount()
 {
 }
 
+void OrbitMount::SetInnerEntity(Entity *innerEntity)
+{
+	if (mInner)
+		RemoveChild(mInner);
+
+	if (innerEntity)
+		mInner = AddChild(innerEntity);
+	else
+		mInner = innerEntity;
+}
+
 void OrbitMount::HandleParentChanged(Entity *oldParent, Entity *newParent)
 {
 	if (newParent)

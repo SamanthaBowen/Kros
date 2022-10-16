@@ -49,7 +49,7 @@ namespace Kros::XrUi::Widgets::Containers
 			virtual void HandleArrangementSemiresolvedSizeChanged
 			(
 				Widget *widget,
-				const Styling::SizeSemiresolved &oldSemiresolvedSize, const Styling::SizeSemiresolved &newSemiresolvedSize
+				const Styling::SizeSemiresolved& oldSemiresolvedSize, const Styling::SizeSemiresolved& newSemiresolvedSize
 			)
 			override final;
 

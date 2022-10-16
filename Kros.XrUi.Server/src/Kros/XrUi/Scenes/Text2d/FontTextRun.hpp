@@ -12,6 +12,7 @@
 #include "Kros/XrUi/Scenes/Fonts/FontRasterization.hpp"
 #include "Kros/XrUi/Scenes/Meshes/MeshInstance.hpp"
 #include "Kros/XrUi/Scenes/Meshes/MeshHandle.hpp"
+#include "Kros/XrUi/Scenes/Materials/MaterialHandle.hpp"
 
 #include <Kros/Utils/Geometry/BoxEdges2d.hpp>
 #include <Kros/Aux/Graphics/Colors/Color.hpp>
@@ -43,11 +44,14 @@ namespace Kros::XrUi::Scenes::Text2d
 			Utils::BoxEdges2d<double> GetThickness() const;
 			double GetBaselineLength();
 		private:
-			Fonts::Font mFont;
+			Fonts::FontRasterization mFontRasterization;
 			Aux::Graphics::Colors::Colora mColor;
 			boost::qvm::vec<Length, 2> mScale;
 			std::vector<double> mCaretPositions;
 			Utils::BoxEdges2d<double> mThickness;
+
+			std::map<size_t, MaterialHandle> mMaterialsByGlyphRangeIndex;
+
 			DynamicMeshHandle mMesh;
 			std::unique_ptr<MeshInstance> mMeshInstance;
 	};

@@ -24,23 +24,27 @@ namespace Kros::Sdk::Simulator::Mockups::VrGame
 
 		public:
 			enum class State :
-				uint8_t
+				uint16_t
 			{
-				Initial					= 0x0,
-				Test					= 0x1,
-				WaitingForBow			= 0x2,
-				BowBeforeFight			= 0x3,
-				BowAfterFight			= 0x4,
-				CountdownToFight		= 0x5,
-				AttackInitial			= 0x6,
-				AttackFromLeft			= 0x7,
-				AttackFromRight			= 0x8,
-				AttackFromBottom		= 0x9,
-				AttackFromTop			= 0xA,
-				AttackBlockedFromLeft	= 0xB,
-				AttackBlockedFromRight	= 0xC,
-				AttackBlockedFromBottom	= 0xD,
-				AttackBlockedFromTop	= 0xE,
+				Initial					= 0x00,
+				Test					= 0x01,
+				WaitingForBow			= 0x02,
+				BowBeforeFight			= 0x03,
+				BowAfterFight			= 0x04,
+				CountdownToFight		= 0x05,
+				AttackInitial			= 0x06,
+				AttackFromLeft			= 0x07,
+				AttackFromRight			= 0x08,
+				AttackFromBottom		= 0x09,
+				AttackFromTop			= 0x0A,
+				AttackBlockedFromLeft	= 0x0B,
+				AttackBlockedFromRight	= 0x0C,
+				AttackBlockedFromBottom	= 0x0D,
+				AttackBlockedFromTop	= 0x0E,
+				AttackHitFromLeft		= 0x0F,
+				AttackHitFromRight		= 0x10,
+				AttackHitFromBottom		= 0x11,
+				AttackHitFromTop		= 0x12,
 			};
 
 			enum class ScreenFace

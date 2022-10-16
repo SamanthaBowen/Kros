@@ -142,7 +142,6 @@ namespace Kros::XrUi
 			void InvokeOnUiThreadImpl(Utils::move_only_function<void()> func);
 
 			bool SetupOgreAndOis();
-			bool SetupOpencv();
 			bool SetupXrUi();
 
 			bool RunUi();

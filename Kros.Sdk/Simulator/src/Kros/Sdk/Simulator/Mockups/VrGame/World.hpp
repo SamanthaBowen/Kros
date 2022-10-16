@@ -31,8 +31,10 @@ namespace Kros::Sdk::Simulator::Mockups::VrGame
 
 			Player *GetPlayer();
 			Robot *GetRobot();
+			void SetBackgroundIsVisible(bool backgroundIsVisible);
+			void SetMessageIsVisible(bool messageIsVisible);
 		private:
-			std::unique_ptr<Ogre::SceneManager> mScene;
+			Ogre::SceneManager* mScene;
 			std::unique_ptr<btCollisionConfiguration> mPhysicsConfiguration;
 			std::unique_ptr<btDispatcher> mPhysicsDispatcher;
 			std::unique_ptr<btBroadphaseInterface> mPhysicsBroadphaseInterface;
@@ -43,6 +45,7 @@ namespace Kros::Sdk::Simulator::Mockups::VrGame
 			Ogre::Entity *mArenaFence;
 			Ogre::Entity *mCastle0;
 			Ogre::Entity *mCastle1;
+			Ogre::Entity *mMessage;
 
 			std::unique_ptr<Player> mPlayer;
 			std::unique_ptr<Robot> mRobot;

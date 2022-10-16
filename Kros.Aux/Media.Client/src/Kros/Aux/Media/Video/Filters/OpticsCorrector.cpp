@@ -3,6 +3,7 @@
 #include <boost/qvm/mat_access.hpp>
 #include <boost/qvm/mat_operations.hpp>
 
+#include <opencv2/core/ocl.hpp>
 #include <opencv2/calib3d.hpp>
 #include <opencv2/imgproc.hpp>
 
@@ -175,9 +176,9 @@ void OpticsCorrector::HandleFormatChange(const Control::FormatChange &formatChan
 	if (const auto inputFormatIf = dynamic_cast<const Video::IntraframeFormat *>(&(formatChange.GetStreamFormat().get().GetElementFormat(Element::Video).get())))
 	{
 		const auto frameFormat = inputFormatIf->GetFrameFormat();
-		const auto stereoFormat = frameFormat.GetStereoFormat();
+		const auto stereoFormat = frameFormat->GetStereoFormat();
 
-		if (frameFormat.GetStereoChannels() != channels)
+		if (frameFormat->GetStereoChannels() != channels)
 			throw invalid_argument("Input frame format does not have the same channels as this converter.");
 
 		mUndistortRectifyMaps.resize(channels.size());
@@ -284,10 +285,10 @@ void OpticsCorrector::HandleFormatChange(const Control::FormatChange &formatChan
 		throw logic_error("Format not support.");
 }
 
-void OpticsCorrector::Convert(Frame &&in, Frame &out)
+void OpticsCorrector::Convert(Frame&& in, Frame& out)
 {
-	const auto &outputFormat = out.GetFormat().get();
-	const auto &outImageFormat = outputFormat.GetImageFormat();
+	const auto& outputFormat = out.GetFormat().get();
+	const auto& outImageFormat = outputFormat.GetImageFormat().get();
 
 	for (auto &image : out.GetImages())
 	{
@@ -306,6 +307,10 @@ void OpticsCorrector::Convert(Frame &&in, Frame &out)
 		
 		auto inMat = ToOpencvInputArray(inSubimage, 0);
 		auto outMat = ToOpencvMat(outSubimage, 0);
+
+		cv::ocl::setUseOpenCL(true);
+		if (!cv::ocl::useOpenCL())
+			throw runtime_error("Failed to use OpenCV w/ OpenCL.");
 
 		// TODO: Selectable interpolation mode.
 		cv::remap(inMat, outMat, mUndistortRectifyMaps.at(channelIndex), cv::noArray(), cv::InterpolationFlags::INTER_LINEAR);

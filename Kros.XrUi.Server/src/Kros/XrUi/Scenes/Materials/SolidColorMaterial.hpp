@@ -37,8 +37,6 @@ namespace Kros::XrUi::Scenes
 			constexpr Aux::Graphics::Colors::Colora GetColor() const;
 		private:
 			Aux::Graphics::Colors::Colora mColor;
-			
-			virtual std::shared_ptr<Ogre::Material> GetOgreMaterial() const override;
 	};
 	
 	inline constexpr SolidColorMaterial::SolidColorMaterial(Aux::Graphics::Colors::Colora color) :

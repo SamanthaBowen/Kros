@@ -2,6 +2,7 @@
 #define Kros_Utils_array_proxy_hpp
 
 #include <array>
+#include <vector>
 #include <cstddef>
 #include <stdexcept>
 
@@ -70,10 +71,12 @@ namespace Kros::Utils
 			constexpr array_proxy(T (&data)[L]);
 
 			template <size_t L>
-			constexpr array_proxy(std::array<T, L> &data);
+			constexpr array_proxy(std::array<T, L>& data);
+
+			constexpr array_proxy(std::vector<T>& data);
 
 			template <typename U>
-			constexpr array_proxy(const array_proxy<U> &obj);
+			constexpr array_proxy(array_proxy<U> obj);
 
 			constexpr operator array_view<T>() const;
 
@@ -95,10 +98,14 @@ namespace Kros::Utils
 			constexpr array_proxy(const T (&data)[L]);
 
 			template <size_t L>
-			constexpr array_proxy(const std::array<T, L> &data);
+			constexpr array_proxy(const std::array<T, L>& data);
+
+			constexpr array_proxy(const std::vector<T>& data);
 
 			template <typename U>
-			constexpr array_proxy(const array_proxy<U> &obj);
+			constexpr array_proxy(array_proxy<U> obj);
+
+			// TODO: vector
 
 			constexpr array_proxy<const T> subspan(size_t offset) const;
 			constexpr array_proxy<const T> subspan(size_t offset, size_t size) const;
@@ -244,21 +251,33 @@ namespace Kros::Utils
 
 	template <typename T>
 	template <size_t L>
-	inline constexpr array_proxy<T>::array_proxy(std::array<T, L> &data) :
+	inline constexpr array_proxy<T>::array_proxy(std::array<T, L>& data) :
 		detail::array_proxy_impl<T>(data.data(), L)
 	{
 	}
 
 	template <typename T>
 	template <size_t L>
-	inline constexpr array_proxy<const T>::array_proxy(const std::array<T, L> &data) :
+	inline constexpr array_proxy<const T>::array_proxy(const std::array<T, L>& data) :
 		detail::array_proxy_impl<const T>(data.data(), L)
 	{
 	}
 
 	template <typename T>
+	inline constexpr array_proxy<T>::array_proxy(std::vector<T>& data) :
+		detail::array_proxy_impl<T>(data.data(), data.size())
+	{
+	}
+
+	template <typename T>
+	inline constexpr array_proxy<const T>::array_proxy(const std::vector<T>& data) :
+		detail::array_proxy_impl<const T>(data.data(), data.size())
+	{
+	}
+
+	template <typename T>
 	template <typename U>
-	inline constexpr array_proxy<T>::array_proxy(const array_proxy<U> &obj) :
+	inline constexpr array_proxy<T>::array_proxy(array_proxy<U> obj) :
 		detail::array_proxy_impl<T>(obj.data(), obj.size())
 	{
 		static_assert(sizeof(U) == sizeof(T));
@@ -266,7 +285,7 @@ namespace Kros::Utils
 
 	template <typename T>
 	template <typename U>
-	inline constexpr array_proxy<const T>::array_proxy(const array_proxy<U> &obj) :
+	inline constexpr array_proxy<const T>::array_proxy(array_proxy<U> obj) :
 		detail::array_proxy_impl<const T>(obj.data(), obj.size())
 	{
 		static_assert(sizeof(U) == sizeof(T));

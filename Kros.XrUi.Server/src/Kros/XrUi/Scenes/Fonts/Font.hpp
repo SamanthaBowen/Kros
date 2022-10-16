@@ -51,8 +51,10 @@ namespace Kros::XrUi::Scenes::Fonts
 			uint32_t GetGlyphCount() const;
 			Glyph GetGlyph(uint32_t index) const;
 
-			FontRasterization GetRasterization(boost::qvm::vec<Density, 2> pixelDensity) const;
-			FontRasterization GetRasterization(Density pixelDensity) const;
+			FontRasterization GetRasterization(boost::qvm::vec<Density, 2> pixelDensity) const&;
+			FontRasterization GetRasterization(boost::qvm::vec<Density, 2> pixelDensity) &&;
+			FontRasterization GetRasterization(Density pixelDensity) const&;
+			FontRasterization GetRasterization(Density pixelDensity) &&;
 		private:
 			std::shared_ptr<detail::FontImpl> mImpl;
 	};

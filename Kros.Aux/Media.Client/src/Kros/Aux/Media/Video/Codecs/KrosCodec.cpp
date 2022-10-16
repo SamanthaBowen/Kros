@@ -23,8 +23,8 @@ poly_flyweight<StreamFormat> KrosCodec::GetConvertedFormat(const poly_flyweight<
 
 poly_flyweight<Frame::Format> KrosCodec::GetConvertedFormat(const poly_flyweight<Frame::Format> &inputFormat) const
 {
-	const auto &inputFrameFormat = inputFormat.get();
-	const auto &inputImageFormat = inputFrameFormat.GetImageFormat();
+	const Frame::Format& inputFrameFormat = inputFormat;
+	const ImageFormat& inputImageFormat = inputFrameFormat.GetImageFormat();
 	const auto inputImageEncoding = inputImageFormat.GetEncoding();
 
 	if
@@ -61,7 +61,7 @@ void KrosCodec::Convert(Frame &&in, Frame &out)
 	{
 		auto &inImage = in.GetImage(imageIndex);
 		auto &outImage = out.GetImage(imageIndex);
-		const auto inImageEncoding = inImage.GetFormat().GetEncoding();
+		const auto inImageEncoding = inImage.GetFormat().get().GetEncoding();
 		
 		switch (inImageEncoding)
 		{
@@ -84,13 +84,13 @@ namespace
 	}
 }
 
-void KrosCodec::ConvertYuv422(Image &&in, Image &out, MacropixelImageEncoding inEncoding)
+void KrosCodec::ConvertYuv422(Image&& in, Image& out, MacropixelImageEncoding inEncoding)
 {
 	// NOTE: This only converts correctly to encodings with 3 bytes per pixel.
 
 	const auto &inPlane = in.GetPlane(0);
-	const auto inResolution = in.GetFormat().GetResolution();
-	const auto outResolution = out.GetFormat().GetResolution();
+	const auto inResolution = in.GetFormat().get().GetResolution();
+	const auto outResolution = out.GetFormat().get().GetResolution();
 	const size_t outDataSize = 3 * X(outResolution)*Y(outResolution);
 
 	const auto &inPlaneBuffer = inPlane.Buffer;

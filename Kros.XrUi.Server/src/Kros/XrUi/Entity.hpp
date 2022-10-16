@@ -486,7 +486,7 @@ namespace Kros::XrUi
 			boost::signals2::signal<void (const Pose &, const Pose &)> mPoseChanged;
 			std::weak_ptr<boost::signals2::signal<void (const Pose &, const Pose &)>> mAbsolutePoseChanged;
 
-			boost::signals2::signal<void (bool, bool)> mIsPresentedEffectiveChanged;
+			boost::signals2::signal<void (bool)> mIsPresentedEffectiveChanged;
 
 			boost::signals2::signal<void (bool, bool)> mIsClippedChanged;
 			boost::signals2::signal<void (const Geometry::Box &, const Geometry::Box &)> mBoundingBoxClipChanged;
@@ -512,7 +512,7 @@ namespace Kros::XrUi
 
 			boost::signals2::signal<void ()> mThemeChanged;
 
-			Ogre::SceneNode *mSceneNode;
+			Ogre::SceneNode* mSceneNode;
 
 			void AddProtrudingChild(Entity *child);
 			void AddChildImpl(Entity *child);
@@ -521,9 +521,8 @@ namespace Kros::XrUi
 
 			void UpdateSpace();
 
-
-			void UpdateEffectiveIsPresentedSilently();
-			void OnEffectiveIsPresentedChanged(bool oldIsPresentedEffective, bool newIsPresentedEffective);
+			void UpdateEffectiveIsPresented(bool newIsPresentedEffective);
+			void OnEffectiveIsPresentedChanged(bool newIsPresentedEffective);
 
 			void OnRootChanged(Root *oldRoot, Root *newRoot);
 			virtual void HandleRootChanged(Root *oldRoot, Root *newRoot) {}

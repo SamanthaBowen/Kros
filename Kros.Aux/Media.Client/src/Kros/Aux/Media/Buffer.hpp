@@ -18,7 +18,7 @@ namespace Kros::Aux::Media
 		friend Media::BufferPool;
 
 		public:
-			Buffer(Buffer &&other);
+			Buffer(Buffer&& other);
 			Buffer(size_t size);
 
 			~Buffer();
@@ -26,17 +26,17 @@ namespace Kros::Aux::Media
 			operator Utils::array_proxy<std::byte>();
 			operator Utils::array_view<std::byte>() const;
 
-			Buffer &operator =(const Buffer &other);
-			Buffer &operator =(Buffer &&other);
+			Buffer& operator =(const Buffer& other);
+			Buffer& operator =(Buffer&& other);
 
-			std::byte &operator[](size_t i);
-			const std::byte &operator[](size_t i) const;
+			std::byte& operator[](size_t i);
+			const std::byte& operator[](size_t i) const;
 
 			void reset(size_t size = 0);
 
 			size_t size() const;
-			std::byte *data();
-			const std::byte *data() const;
+			std::byte* data();
+			const std::byte* data() const;
 
 			Utils::array_proxy<std::byte> ToArrayProxy();
 			Utils::array_view<std::byte> ToArrayProxy() const;
@@ -63,7 +63,7 @@ namespace Kros::Aux::Media
 			);
 	};
 
-	inline Buffer::Buffer(Buffer &&other) :
+	inline Buffer::Buffer(Buffer&& other) :
 		mPool(std::move(other.mPool)),
 		mData(std::move(other.mData)),
 		mCapacity(std::exchange(other.mCapacity, 0)),
@@ -71,7 +71,7 @@ namespace Kros::Aux::Media
 	{
 	}
 
-	inline Buffer &Buffer::operator =(Buffer &&other)
+	inline Buffer& Buffer::operator =(Buffer&& other)
 	{
 		std::swap(mPool, other.mPool);
 		std::swap(mData, other.mData);
@@ -81,12 +81,12 @@ namespace Kros::Aux::Media
 		return *this;
 	}
 
-	inline std::byte &Buffer::operator[](size_t i)
+	inline std::byte& Buffer::operator[](size_t i)
 	{
 		return *(data() + i);
 	}
 
-	inline const std::byte &Buffer::operator[](size_t i) const
+	inline const std::byte& Buffer::operator[](size_t i) const
 	{
 		return *(data() + i);
 	}
@@ -106,12 +106,12 @@ namespace Kros::Aux::Media
 		return mSize;
 	}
 
-	inline std::byte *Buffer::data()
+	inline std::byte* Buffer::data()
 	{
 		return mData.get();
 	}
 
-	inline const std::byte *Buffer::data() const
+	inline const std::byte* Buffer::data() const
 	{
 		return mData.get();
 	}

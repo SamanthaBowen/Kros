@@ -39,22 +39,22 @@ class RlLayer::ViewInfo
 	private:
 		Length mApproximateDepth;
 
+		Scenes::Image2dFormat mImageFormat;
+		Scenes::Image mImage;
 		HandlePool<DynamicImageHandle> mTextureUnrenderedPool;
 		DynamicImageHandle mTextureRendered;
 };
 
 RlLayer::ViewInfo::ViewInfo(vec<size_t, 2> resolution, PixelImageEncoding imageEncoding, Length approximateDepth) :
 	mApproximateDepth(approximateDepth),
+	mImageFormat(imageEncoding, { X(resolution), Y(resolution) } /* TODO: Mipmap = 1?, */),
+	mImage(mImageFormat),
 	mTextureUnrenderedPool
 	(
-		[resolution, imageEncoding] () -> DynamicImageHandle
+		[this] () -> DynamicImageHandle
 		{
 			return
-				Renderer::GetInstance()->MakeDynamicImage2d
-				(
-					X(resolution), Y(resolution), imageEncoding, /* TODO: Mipmap = 1?, */
-					true, false
-				);
+				Renderer::GetInstance()->MakeDynamicImage(mImageFormat, true, false);
 		}
 	)
 {
@@ -70,9 +70,9 @@ void RlLayer::ViewInfo::Update(const Subimage &subimage)
 	const auto dataSlice = subimage.GetPlaneDataSlice(0);
 	auto bufferSliced = dataSlice(plane.Buffer.ToArrayProxy());
 
-	Scenes::Image imageS(texture.GetFormat());
-	copy(bufferSliced.begin(), bufferSliced.end(), imageS.GetPixelBuffer().GetData());
-	texture.Set(move(imageS));
+	// TODO: Scenes::ImageView instead of copying? except ImageView is already a term in the field of rendering.
+	copy(bufferSliced.begin(), bufferSliced.end(), mImage.GetPixelBuffer().GetData());
+	texture.Set(mImage);
 
 	mTextureRendered = move(texture);
 }
@@ -125,7 +125,7 @@ Space RlLayer::GetSpace() const
 	return mSpace;
 }
 
-const FrameOpticalState &RlLayer::GetCorrectedOptics() const
+const FrameOpticalState& RlLayer::GetCorrectedOptics() const
 {
 	return mOpticsCorrected;
 }
@@ -183,14 +183,14 @@ void RlLayer::HandleMessage(poly_any<FormatChange> formatChange)
 
 	if (auto intraframeFormat = dynamic_cast<const IntraframeFormat *>(&streamFormat))
 	{
-		const auto &frameFormat = intraframeFormat->GetFrameFormat();
-		const auto &stereoFormat = frameFormat.GetStereoFormat();
-		const PixelImageEncoding imageEncoding = PixelImageEncodingInfo::TryGet(frameFormat.GetImageFormat().GetEncoding()).value();
+		const auto& frameFormat = intraframeFormat->GetFrameFormat();
+		const auto& stereoFormat = frameFormat->GetStereoFormat();
+		const PixelImageEncoding imageEncoding = PixelImageEncodingInfo::TryGet(frameFormat->GetImageFormat().get().GetEncoding()).value();
 		unique_lock lock(mMutex);
 
 		mViewInfos.clear();
 
-		for (const auto channel : frameFormat.GetStereoChannels())
+		for (const auto channel : frameFormat->GetStereoChannels())
 		{
 			const auto resolution = stereoFormat.GetResolution(channel);
 

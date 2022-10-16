@@ -1,7 +1,8 @@
+// HACK:
+#include "ElementFormat.hpp"
+
 #ifndef Kros_XrUi_Scenes_ElementReference_hpp
 #define Kros_XrUi_Scenes_ElementReference_hpp
-
-#include "ElementFormat.hpp"
 
 namespace Kros::XrUi::Scenes
 {
@@ -14,6 +15,8 @@ namespace Kros::XrUi::Scenes
 		public:
 			ConstElementReference(ElementReference obj);
 			ConstElementReference(const void* address, ElementFormat format);
+
+			const void* data() const;
 
 			template <typename T>
 			explicit operator T() const;
@@ -38,6 +41,8 @@ namespace Kros::XrUi::Scenes
 
 		public:
 			ElementReference(void* address, ElementFormat format);
+
+			void* data() const;
 
 			template <typename T>
 			explicit operator T() const;
@@ -70,7 +75,12 @@ namespace Kros::XrUi::Scenes
 			void GetIndirect(void* valuePtr, ElementFormat format) const;
 			void SetIndirect(const void* valuePtr, ElementFormat format) const;
 	};
+}
 
+#include "ElementTraits.hpp"
+
+namespace Kros::XrUi::Scenes
+{
 	inline ConstElementReference::ConstElementReference(ElementReference obj) :
 		mPtr(obj.mPtr),
 		mFormat(obj.mFormat)
@@ -87,6 +97,16 @@ namespace Kros::XrUi::Scenes
 		mPtr(address),
 		mFormat(format)
 	{
+	}
+
+	inline const void* ConstElementReference::data() const
+	{
+		return mPtr;
+	}
+
+	inline void* ElementReference::data() const
+	{
+		return mPtr;
 	}
 
 	template <typename T>

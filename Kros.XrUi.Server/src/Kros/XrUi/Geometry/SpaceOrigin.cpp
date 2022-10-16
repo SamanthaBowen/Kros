@@ -14,8 +14,8 @@ using namespace Kros::XrUi::Geometry;
 
 shared_ptr<const SpaceOrigin> SpaceOrigin::GetCommonOrigin
 (
-	const shared_ptr<const SpaceOrigin> &left,
-	const shared_ptr<const SpaceOrigin> &right
+	const shared_ptr<const SpaceOrigin>& left,
+	const shared_ptr<const SpaceOrigin>& right
 )
 {
 	if (left)
@@ -30,7 +30,7 @@ SpaceOrigin::SpaceOrigin() :
 {
 }
 
-shared_ptr<const SpaceOrigin> SpaceOrigin::GetCommonOrigin(const shared_ptr<const SpaceOrigin> &other) const
+shared_ptr<const SpaceOrigin> SpaceOrigin::GetCommonOrigin(const shared_ptr<const SpaceOrigin>& other) const
 {
 	// TODO: Make this more efficient?
 

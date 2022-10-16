@@ -49,7 +49,7 @@ namespace
 
 	// TODO: This should have have to take a collection and could just accept a generic foreach function.
 	template <typename V4lObj, typename IntR, typename UncObj>
-	void Enumerate(int fd, IntR request, vector<UncObj> &objects, V4lObj input)
+	void Enumerate(int fd, IntR request, vector<UncObj>& objects, V4lObj input)
 	{
 		V4lObj obj = input;
 		obj.index = 0;
@@ -80,7 +80,7 @@ namespace
 	}
 
 	template <typename V4lObj, typename IntR, typename UncObj>
-	void Enumerate(int fd, IntR request, vector<UncObj> &objects)
+	void Enumerate(int fd, IntR request, vector<UncObj>& objects)
 	{
 		V4lObj input;
 		memset(&input, 0, sizeof(input));
@@ -139,7 +139,7 @@ namespace
 		throw logic_error("Given V4L2 pixel format not yet implemented."s);
 	}
 
-	v4l2_colorspace ToV4l(const shared_ptr<const IccProfile> &colorspace)
+	v4l2_colorspace ToV4l(const shared_ptr<const IccProfile>& colorspace)
 	{
 		if (colorspace == IccProfile::GetSrgbProfile())
 			return V4L2_COLORSPACE_SRGB;
@@ -158,22 +158,22 @@ namespace
 		throw logic_error("Not yet implemented.");
 	}
 
-	void ToV4l(const VideoFormat &kros, v4l2_format &v4lF, v4l2_streamparm &v4lS)
+	void ToV4l(const VideoFormat& kros, v4l2_format& v4lF, v4l2_streamparm& v4lS)
 	{
 		memset(&v4lF, 0, sizeof(v4lF));
 		memset(&v4lS, 0, sizeof(v4lS));
 
 		v4lS.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
 
-		if (const IntraframeFormat *intraframe = dynamic_cast<const IntraframeFormat *>(&kros))
+		if (const IntraframeFormat* intraframe = dynamic_cast<const IntraframeFormat*>(&kros))
 		{
-			const ImageFormat &imageFormat = intraframe->GetFrameFormat().GetImageFormat();
-			const auto &planes = imageFormat.GetPlanes();
+			const ImageFormat& imageFormat = intraframe->GetFrameFormat()->GetImageFormat();
+			const auto& planes = imageFormat.GetPlanes();
 
 			if (planes.size() == 1)
 			{
 				v4lF.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
-				v4l2_pix_format &v4lPixFormat = v4lF.fmt.pix;
+				v4l2_pix_format& v4lPixFormat = v4lF.fmt.pix;
 
 				v4lPixFormat.width = X(imageFormat.GetResolution());
 				v4lPixFormat.height = Y(imageFormat.GetResolution());
@@ -209,7 +209,7 @@ namespace
 			throw logic_error("Not yet implemented.");
 	}
 
-	poly_flyweight<VideoFormat> FromV4l(const v4l2_pix_format &v4lF, const v4l2_captureparm &v4lS)
+	poly_flyweight<VideoFormat> FromV4l(const v4l2_pix_format& v4lF, const v4l2_captureparm& v4lS)
 	{
 		switch (v4lF.field)
 		{
@@ -287,7 +287,7 @@ namespace
 		throw logic_error("Not yet implemented.");
 	}
 
-	poly_flyweight<VideoFormat> FromV4l(const v4l2_format &v4lF, const v4l2_streamparm &v4lS)
+	poly_flyweight<VideoFormat> FromV4l(const v4l2_format& v4lF, const v4l2_streamparm& v4lS)
 	{
 		if (v4lF.type != v4lS.type)
 			throw logic_error("IO direction of V4L Format and Stream Parameter are not the same.");
@@ -302,25 +302,25 @@ namespace
 	}
 }
 
-V4lSource::VideoInput::VideoInput(const v4l2_input &input)
+V4lSource::VideoInput::VideoInput(const v4l2_input& input)
 {
 	Index = input.index;
 	Name = as_nt_string_view(input.name);
 }
 
-V4lSource::VideoOutput::VideoOutput(const v4l2_output &output)
+V4lSource::VideoOutput::VideoOutput(const v4l2_output& output)
 {
 	Index = output.index;
 	Name = as_nt_string_view(output.name);
 }
 
-V4lSource::AudioInput::AudioInput(const v4l2_audio &audio)
+V4lSource::AudioInput::AudioInput(const v4l2_audio& audio)
 {
 	Index = audio.index;
 	Name = as_nt_string_view(audio.name);
 }
 
-V4lSource::AudioOutput::AudioOutput(const v4l2_audioout &audioout)
+V4lSource::AudioOutput::AudioOutput(const v4l2_audioout& audioout)
 {
 	Index = audioout.index;
 	Name = as_nt_string_view(audioout.name);
@@ -342,7 +342,7 @@ V4lSource::IntegerControlImpl::IntegerControlImpl
 {
 }
 
-uint32_t V4lSource::IntegerControlImpl::GetValue(V4lSource *source) const
+uint32_t V4lSource::IntegerControlImpl::GetValue(V4lSource* source) const
 {
 	v4l2_ext_controls controls;
 	memset(&controls, 0, sizeof(controls));
@@ -363,7 +363,7 @@ uint32_t V4lSource::IntegerControlImpl::GetValue(V4lSource *source) const
 	return control.value;
 }
 
-void V4lSource::IntegerControlImpl::SetValue(V4lSource *source, uint32_t value)
+void V4lSource::IntegerControlImpl::SetValue(V4lSource* source, uint32_t value)
 {
 	v4l2_ext_controls controls;
 	memset(&controls, 0, sizeof(controls));
@@ -393,7 +393,7 @@ V4lSource::BooleanControlImpl::BooleanControlImpl
 {
 }
 
-bool V4lSource::BooleanControlImpl::GetValue(V4lSource *source) const
+bool V4lSource::BooleanControlImpl::GetValue(V4lSource* source) const
 {
 	v4l2_ext_controls controls;
 	memset(&controls, 0, sizeof(controls));
@@ -414,7 +414,7 @@ bool V4lSource::BooleanControlImpl::GetValue(V4lSource *source) const
 	return control.value;
 }
 
-void V4lSource::BooleanControlImpl::SetValue(V4lSource *source, bool value)
+void V4lSource::BooleanControlImpl::SetValue(V4lSource* source, bool value)
 {
 	v4l2_ext_controls controls;
 	memset(&controls, 0, sizeof(controls));
@@ -457,14 +457,14 @@ V4lSource::StringControlImpl::StringControlImpl
 V4lSource::EnumMenuControlImpl::EnumMenuControlImpl
 (
 	uint32_t id, const char (&name)[32], ControlFlags flags,
-	runtime_enum_value<uint32_t> defaultValue, std::unique_ptr<runtime_enum<uint32_t>> &&enum_
+	runtime_enum_value<uint32_t> defaultValue, std::unique_ptr<runtime_enum<uint32_t>>&& enum_
 ) :
 	ControlImpl(id, name, flags),
 	DefaultValue(defaultValue), Enum(move(enum_))
 {
 }
 
-runtime_enum_value<uint32_t> V4lSource::EnumMenuControlImpl::GetValue(V4lSource *source) const
+runtime_enum_value<uint32_t> V4lSource::EnumMenuControlImpl::GetValue(V4lSource* source) const
 {
 	v4l2_ext_controls controls;
 	memset(&controls, 0, sizeof(controls));
@@ -485,7 +485,7 @@ runtime_enum_value<uint32_t> V4lSource::EnumMenuControlImpl::GetValue(V4lSource 
 	return (*Enum)(control.value);
 }
 
-void V4lSource::EnumMenuControlImpl::SetValue(V4lSource *source, runtime_enum_value<uint32_t> value)
+void V4lSource::EnumMenuControlImpl::SetValue(V4lSource* source, runtime_enum_value<uint32_t> value)
 {
 	if (&(value.get_enum()) != Enum.get())
 		throw invalid_argument("Enum value from wrong enum.");
@@ -508,20 +508,21 @@ void V4lSource::EnumMenuControlImpl::SetValue(V4lSource *source, runtime_enum_va
 	check(V4lIoctl(source->mFd, VIDIOC_S_EXT_CTRLS, &controls));
 }
 
-V4lSource::ControlBase::ControlBase(V4lSource *source, uint32_t controlId)
+V4lSource::ControlBase::ControlBase(V4lSource* source, uint32_t controlId)
 {
 	// If the source is not managed by a shared pointer, create a shared pointer with a no-op deleter.
 	if (auto sharedPtr = dynamic_pointer_cast<V4lSource>(source->weak_from_this().lock()))
 		mSource = move(sharedPtr);
 	else
-		mSource = shared_ptr<V4lSource>(source, [](void *ptr) { });
+		mSource = shared_ptr<V4lSource>(source, [](void* ptr) { });
 
 	mControlId = controlId;
 }
 
-V4lSource::V4lSource(const path &path) :
-	mFd(check(v4l2_open(path.native().c_str(), O_RDWR | O_NONBLOCK))),
-	mBuffersCount(4),
+V4lSource::V4lSource(const path& path) :
+	//mFd(check(v4l2_open(path.native().c_str(), O_RDWR | O_NONBLOCK))),
+	mFd(check(v4l2_open(path.native().c_str(), O_RDWR))),
+	mV4lBuffersCount(4),
 	mContinueStreaming(false)
 {
 	v4l2_capability caps;
@@ -641,7 +642,7 @@ void V4lSource::AddControl(v4l2_query_ext_ctrl control)
 			}
 			break;
 		case V4L2_CTRL_TYPE_INTEGER_MENU:
-			throw logic_error("Control type not yet supported.");
+			throw logic_error("V4L Integer Menu Control type not yet supported.");
 		case V4L2_CTRL_TYPE_BITMASK:
 			mControls.emplace
 			(
@@ -657,8 +658,9 @@ void V4lSource::AddControl(v4l2_query_ext_ctrl control)
 			);
 			break;
 		case V4L2_CTRL_TYPE_BUTTON:
+			throw logic_error("V4L Button Control type not yet supported.");
 		case V4L2_CTRL_TYPE_INTEGER64:
-			throw logic_error("Control type not yet supported.");
+			throw logic_error("V4L Integer 64 Control type not yet supported.");
 		case V4L2_CTRL_TYPE_STRING:
 			mControls.emplace
 			(
@@ -674,8 +676,11 @@ void V4lSource::AddControl(v4l2_query_ext_ctrl control)
 				)
 			);
 			break;
+		case V4L2_CTRL_TYPE_CTRL_CLASS:
+			// Not a real control, so ignore.
+			break;
 		default:
-			throw logic_error("Control type not yet supported.");
+			throw logic_error("Unknown V4L Control type.");
 	}
 }
 
@@ -744,7 +749,7 @@ optional<V4lSource::Control<bool>> V4lSource::GetAutoExposureControl()
 {
 	if (auto impl = GetEnumMenuControlImpl(V4L2_CID_EXPOSURE_AUTO))
 	{
-		const auto &enum_ = *(impl->Enum);
+		const auto& enum_ = *(impl->Enum);
 
 		return
 			Control<bool>
@@ -839,7 +844,7 @@ poly_flyweight<Video::VideoFormat> V4lSource::GetFormat()
 	return FromV4l(v4lF, v4lS);
 }
 
-bool V4lSource::GetSupportsFormat(const Video::VideoFormat &format)
+bool V4lSource::GetSupportsFormat(const Video::VideoFormat& format)
 {
 	v4l2_format v4lF;
 	memset(&v4lF, 0, sizeof(v4lF));
@@ -862,7 +867,7 @@ bool V4lSource::GetSupportsFormat(const Video::VideoFormat &format)
 			throw system_error(make_error_code(errc(errorCodeF)));
 	}
 
-	if (const auto *formatIf = dynamic_cast<const Video::IntraframeFormat *>(&format))
+	if (const auto* formatIf = dynamic_cast<const Video::IntraframeFormat*>(&format))
 	{
 		const auto framerateOpt = formatIf->GetNominalFramerate();
 
@@ -889,7 +894,7 @@ bool V4lSource::GetSupportsFormat(const Video::VideoFormat &format)
 			vector<v4l2_frmivalenum> frameintervals;
 			Enumerate(mFd, VIDIOC_ENUM_FRAMEINTERVALS, frameintervals, frameintervalIn);
 
-			for (const auto &fi : frameintervals)
+			for (const auto& fi : frameintervals)
 			{
 				switch (v4l2_frmivaltypes(fi.type))
 				{
@@ -927,7 +932,7 @@ bool V4lSource::GetSupportsFormat(const Video::VideoFormat &format)
 		throw logic_error("Only intraframe formats are currently supported.");
 }
 
-bool V4lSource::TrySetFormat(const VideoFormat &format)
+bool V4lSource::TrySetFormat(const VideoFormat& format)
 {
 	v4l2_format v4lF;
 	memset(&v4lF, 0, sizeof(v4lF));
@@ -969,7 +974,7 @@ bool V4lSource::TrySetFormat(const VideoFormat &format)
 	return true;
 }
 
-V4lSource::IntegerControlImpl *V4lSource::GetIntegerControlImpl(uint32_t controlId)
+V4lSource::IntegerControlImpl* V4lSource::GetIntegerControlImpl(uint32_t controlId)
 {
 	if (mControls.count(controlId))
 		return get_if<IntegerControlImpl>(&mControls.at(controlId));
@@ -977,7 +982,7 @@ V4lSource::IntegerControlImpl *V4lSource::GetIntegerControlImpl(uint32_t control
 		return nullptr;
 }
 
-V4lSource::BooleanControlImpl *V4lSource::GetBooleanControlImpl(uint32_t controlId)
+V4lSource::BooleanControlImpl* V4lSource::GetBooleanControlImpl(uint32_t controlId)
 {
 	if (mControls.count(controlId))
 		return get_if<BooleanControlImpl>(&mControls.at(controlId));
@@ -985,7 +990,7 @@ V4lSource::BooleanControlImpl *V4lSource::GetBooleanControlImpl(uint32_t control
 		return nullptr;
 }
 
-V4lSource::EnumMenuControlImpl *V4lSource::GetEnumMenuControlImpl(uint32_t controlId)
+V4lSource::EnumMenuControlImpl* V4lSource::GetEnumMenuControlImpl(uint32_t controlId)
 {
 	if (mControls.count(controlId))
 		return get_if<EnumMenuControlImpl>(&mControls.at(controlId));
@@ -993,12 +998,12 @@ V4lSource::EnumMenuControlImpl *V4lSource::GetEnumMenuControlImpl(uint32_t contr
 		return nullptr;
 }
 
-void V4lSource::Queue(v4l2_buffer &buffer)
+void V4lSource::Queue(v4l2_buffer& buffer)
 {
 	check(V4lIoctl(mFd, VIDIOC_QBUF, &buffer));
 }
 
-bool V4lSource::Dequeue(v4l2_buffer &buffer)
+bool V4lSource::Dequeue(v4l2_buffer& buffer)
 {
 	int errorCode;
 
@@ -1020,95 +1025,110 @@ namespace
 	class MmappedMemory
 	{
 		public:
-			byte *Data;
+			byte* Data;
 			size_t Size;
 
-			MmappedMemory(void *data, size_t size) :
-				Data((byte *)(data)),
+			MmappedMemory(void* data, size_t size) :
+				Data((byte*)(data)),
 				Size(size)
 			{
 			}
 
+			MmappedMemory(int fd, size_t offset, size_t size) :
+				MmappedMemory
+				(
+					mmap
+					(
+						nullptr, size,
+						PROT_READ | PROT_WRITE,
+						MAP_SHARED,
+						fd,
+						offset
+					),
+					size
+				)
+			{
+				if (Data == MAP_FAILED)
+					throw runtime_error("Memory Mapping failed.");
+			}
+
 			~MmappedMemory()
 			{
-				munmap((void *)(Data), Size);
+				munmap((void*)(Data), Size);
 			}
 	};
 }
 
 void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream, promise<void> openedPromise)
 {
-	const auto streamFormat = poly_flyweight(static_cast<const IntraframeFormat &>(GetFormat().get()));
-	const auto frameFormat = streamFormat.get().GetFrameFormat();
+	// TODO: Switch to V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE and implement Multiplanar formats.
+	constexpr auto v4lBufferType = V4L2_BUF_TYPE_VIDEO_CAPTURE;
 
-	unique_ptr<v4l2_buffer[]> buffers;
+	// The argument taken by VIDIOC_STREAMON and VIDIOC_STREAMOFF is undocumented, but examples seem to use a V4L buffer type.
+	const int streamArg = v4lBufferType;
+
+	const auto streamFormat = poly_flyweight(static_cast<const IntraframeFormat&>(GetFormat().get()));
+	const poly_flyweight<FrameFormat> frameFormat = streamFormat.get().GetFrameFormat();
+
+	unique_ptr<v4l2_buffer[]> v4lBuffers;
 	BufferPool planeBufferPool;
-	vector<MmappedMemory> memories;
-	v4l2_buffer dequedBufferV4l;
-
-	// The argument taken by VIDIOC_STREAMON is undocumented, but examples seem to use a V4L buffer type.
-	const int streamArg = V4L2_BUF_TYPE_VIDEO_CAPTURE;
+	//vector<MmappedMemory> memories;
+	vector<Buffer> buffersEnqueued;
+	v4l2_buffer v4lDequedBuffer;
 
 	steady_clock::time_point outputStart;
 	steady_clock::duration monotonicStart;
 
 	try
 	{
-		const size_t buffersCount = mBuffersCount;
-		buffers = make_unique<v4l2_buffer[]>(buffersCount);
+		const size_t v4lBuffersCount = mV4lBuffersCount;
+		v4lBuffers = make_unique<v4l2_buffer[]>(v4lBuffersCount);
 
-		//BufferPool planeBufferPool;
-
-		//vector<MmappedMemory> memories;
-		memories.reserve(buffersCount);
+		// TODO: This count would be v4lBuffersCount * planeCount when multiplanar support is implemented.
+		//memories.reserve(v4lBuffersCount);
+		buffersEnqueued.reserve(v4lBuffersCount);
 
 		v4l2_requestbuffers request;
 
 		memset(&request, 0, sizeof(request));
-		request.count = buffersCount;	// TODO: V4L may return fewer or more buffers, handle this!
-		request.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
-		request.memory = V4L2_MEMORY_MMAP;
+		request.count = v4lBuffersCount;	// TODO: V4L may return fewer or more buffers, handle this!
+		request.type = v4lBufferType;
+		//request.memory = V4L2_MEMORY_MMAP;
+		request.memory = V4L2_MEMORY_USERPTR;
 
 		check(V4lIoctl(mFd, VIDIOC_REQBUFS, &request));
 
-		//v4l2_buffer dequedBufferV4l;
-		memset(&dequedBufferV4l, 0, sizeof(dequedBufferV4l));
-		dequedBufferV4l.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
-		dequedBufferV4l.memory = V4L2_MEMORY_MMAP;
+		memset(&v4lDequedBuffer, 0, sizeof(v4lDequedBuffer));
+		v4lDequedBuffer.type = v4lBufferType;
+		//v4lDequedBuffer.memory = V4L2_MEMORY_MMAP;
+		v4lDequedBuffer.memory = V4L2_MEMORY_USERPTR;
 
-		for (size_t bufferIndex = 0; bufferIndex < buffersCount; ++bufferIndex)
+		for (size_t bufferIndex = 0; bufferIndex < v4lBuffersCount; ++bufferIndex)
 		{
-			auto &bufferV4l = buffers[bufferIndex];
+			auto& bufferV4l = v4lBuffers[bufferIndex];
 
 			memset(&bufferV4l, 0, sizeof(bufferV4l));
-			bufferV4l = dequedBufferV4l;
+			bufferV4l = v4lDequedBuffer;
 			bufferV4l.index = bufferIndex;
 			bufferV4l.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
-			bufferV4l.memory = V4L2_MEMORY_MMAP;
+			//bufferV4l.memory = V4L2_MEMORY_MMAP;
+			bufferV4l.memory = V4L2_MEMORY_USERPTR;
 
 			check(V4lIoctl(mFd, VIDIOC_QUERYBUF, &bufferV4l));
 
-			const size_t memSize = bufferV4l.length;
-			void *const memData =
-				mmap
-				(
-					nullptr, memSize,
-					PROT_READ | PROT_WRITE,
-					MAP_SHARED,
-					mFd,
-					bufferV4l.m.offset
-				);
+			//memories.emplace_back(mFd, bufferV4l.m.offset, bufferV4l.length);
 
-			if (memData == MAP_FAILED)
-				throw runtime_error("Memory Mapping failed.");
+			{
+				Buffer buffer = planeBufferPool.Allocate(bufferV4l.length);
+				bufferV4l.m.userptr = uintptr_t(buffer.data());
 
-			memories.emplace_back(memData, memSize);
+				// This should have the same index as bufferIndex.
+				buffersEnqueued.push_back(move(buffer));
+			}
 
-			Queue(buffers[bufferIndex]);
+			Queue(v4lBuffers[bufferIndex]);
 		}
 
-		// The argument taken by VIDIOC_STREAMON is undocumented, but examples seem to use a V4L buffer type.
-		//const int streamArg = V4L2_BUF_TYPE_VIDEO_CAPTURE;
 		check(V4lIoctl(mFd, VIDIOC_STREAMON, &streamArg));
 		outputStart = steady_clock::now();
 		//steady_clock::duration monotonicStart;
@@ -1139,27 +1159,30 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream, promise<void> o
 	while (mContinueStreaming)
 	{
 		// dequeue buffers for writer to produce
-		while (mContinueStreaming and Dequeue(dequedBufferV4l))
+		while (mContinueStreaming and Dequeue(v4lDequedBuffer))
 		{
-			const size_t bufferIndex = dequedBufferV4l.index;
-			auto &bufferV4l = buffers[bufferIndex];
-			auto &memory = memories[bufferIndex];
-			bufferV4l = dequedBufferV4l;
+			const size_t bufferIndex = v4lDequedBuffer.index;
+			auto& bufferV4l = v4lBuffers[bufferIndex];
+			//auto& memory = memories[bufferIndex];
+			auto buffer = move(buffersEnqueued.at(bufferIndex));
+			bufferV4l = v4lDequedBuffer;
 
 			// if field is V4L2_FIELD_ANY (which is an invalid driver result) and the buffer is empty, then we don't have a real frame
 			if ((bufferV4l.field == V4L2_FIELD_ANY) and (bufferV4l.bytesused == 0))
 			{
 				// requeue buffer
-				Queue(buffers[bufferIndex]);
+				buffersEnqueued.at(bufferIndex) = move(buffer);
+				Queue(v4lBuffers[bufferIndex]);
 
 				continue;
 			}
 
 			Frame frame(frameFormat);
 
-			auto &planeBuffer = frame.GetImage(0).GetPlane(0).Buffer;
-			planeBuffer = planeBufferPool.Allocate(bufferV4l.bytesused);
-			copy(memory.Data, memory.Data + bufferV4l.bytesused, planeBuffer.data());
+			auto& planeBuffer = frame.GetImage(0).GetPlane(0).Buffer;
+			//planeBuffer = planeBufferPool.Allocate(bufferV4l.bytesused);
+			//copy(memory.Data, memory.Data + bufferV4l.bytesused, planeBuffer.data());
+			planeBuffer = move(buffer);
 
 			switch (bufferV4l.field)
 			{
@@ -1208,7 +1231,16 @@ void V4lSource::HandleStreamThread(unique_ptr<OutStream> stream, promise<void> o
 			stream->Write(move(frame));
 
 			// requeue buffer
-			Queue(buffers[bufferIndex]);
+
+			{
+				Buffer buffer = planeBufferPool.Allocate(v4lBuffers[bufferIndex].length);
+				v4lBuffers[bufferIndex].m.userptr = uintptr_t(buffer.data());
+
+				// This should have the same index as bufferIndex.
+				buffersEnqueued.at(bufferIndex) = move(buffer);
+			}
+
+			Queue(v4lBuffers[bufferIndex]);
 		}
 	}
 

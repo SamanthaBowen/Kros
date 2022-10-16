@@ -21,14 +21,14 @@ namespace Kros::Aux::Media::Video
 		public:
 			using Frequency = boost::units::quantity<boost::units::si::frequency, boost::rational<int32_t>>;
 
-			IntraframeFormat(const Utils::poly_flyweight<FrameFormat> &frameFormat, std::optional<Frequency> nominalFramerate = std::nullopt);
+			IntraframeFormat(const Utils::poly_flyweight<FrameFormat>& frameFormat, std::optional<Frequency> nominalFramerate = std::nullopt);
 			virtual ~IntraframeFormat() = default;
 
 			virtual bool equals(const StreamFormat &other) const override;
 			virtual size_t hash_code() const override;
 			virtual StreamFormat *clone() const& override;
 
-			const FrameFormat &GetFrameFormat() const;
+			const Utils::poly_flyweight<FrameFormat>& GetFrameFormat() const;
 			std::optional<Frequency> GetNominalFramerate() const;
 		private:
 			Utils::poly_flyweight<FrameFormat> mFrameFormat;
@@ -82,10 +82,10 @@ namespace Kros::Aux::Media::Video
 
 	inline Utils::poly_flyweight<VideoEncoding> IntraframeFormat::GetEncodingVideoImpl() const
 	{
-		return IntraframeEncoding(mFrameFormat.get().GetImageFormat().GetEncoding());
+		return IntraframeEncoding(mFrameFormat->GetImageFormat().get().GetEncoding());
 	}
 
-	inline const FrameFormat &IntraframeFormat::GetFrameFormat() const
+	inline const Utils::poly_flyweight<FrameFormat>& IntraframeFormat::GetFrameFormat() const
 	{
 		return mFrameFormat;
 	}

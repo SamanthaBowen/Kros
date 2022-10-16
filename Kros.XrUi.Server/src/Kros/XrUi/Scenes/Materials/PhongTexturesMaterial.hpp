@@ -44,9 +44,6 @@ namespace Kros::XrUi::Scenes
 			const std::shared_ptr<TextureUnitView>& GetDiffuse() const;
 			const std::shared_ptr<TextureUnitView>& GetSpecular() const;
 			double GetSpecularShininess() const;
-
-			// TODO: Make private.
-			virtual std::shared_ptr<Ogre::Material> GetOgreMaterial() const override;
 		private:
 			std::shared_ptr<TextureUnitView> mNormal;
 			std::shared_ptr<TextureUnitView> mEmissive;
@@ -54,8 +51,6 @@ namespace Kros::XrUi::Scenes
 			std::shared_ptr<TextureUnitView> mDiffuse;
 			std::shared_ptr<TextureUnitView> mSpecular;
 			double mSpecularShininess;
-
-			std::shared_ptr<Ogre::Material> GenerateOgreMaterial() const;
 	};
 
 	inline bool PhongTexturesMaterial::operator ==(const PhongTexturesMaterial &rhs) const

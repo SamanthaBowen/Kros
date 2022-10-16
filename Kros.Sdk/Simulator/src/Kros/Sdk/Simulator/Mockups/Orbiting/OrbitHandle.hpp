@@ -8,6 +8,7 @@
 namespace Kros::XrUi::detail::Parts
 {
 	class Cube;
+	class IsoscelesTriangularPrism;
 }
 
 namespace Kros::Sdk::Simulator::Mockups::Orbiting
@@ -44,6 +45,10 @@ namespace Kros::Sdk::Simulator::Mockups::Orbiting
 			XrUi::Geometry::Length mRadius;
 			XrUi::Geometry::Length mArcLength;
 
+			std::unique_ptr<XrUi::detail::Parts::IsoscelesTriangularPrism> mSegmentEndLeft;
+			std::unique_ptr<XrUi::detail::Parts::IsoscelesTriangularPrism> mSegmentEndRight;
+			std::unique_ptr<XrUi::detail::Parts::IsoscelesTriangularPrism> mSegmentEndBottom;
+			std::unique_ptr<XrUi::detail::Parts::IsoscelesTriangularPrism> mSegmentEndTop;
 			std::vector<std::unique_ptr<XrUi::detail::Parts::Cube>> mSegmentsXZ;
 			std::vector<std::unique_ptr<XrUi::detail::Parts::Cube>> mSegmentsYZ;
 

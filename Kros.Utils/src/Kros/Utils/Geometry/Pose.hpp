@@ -61,6 +61,7 @@ namespace Kros::Utils::Geometry
 		Pose OffsetBy(Pose offset) const;
 
 		Pose OffsetBy(boost::qvm::vec<Length, 3> positionOffset) const;
+		Pose OffsetBy(boost::qvm::quat<double> orientationOffset) const;
 
 		//! \return If this Pose and origin are in the same space, this Pose transformed to origin's space.
 		Pose RelativeTo(Pose origin) const;

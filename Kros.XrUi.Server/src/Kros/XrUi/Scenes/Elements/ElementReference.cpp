@@ -192,6 +192,16 @@ namespace
 
 	void Copy(void* dst, const ElementFormat& dstFormat, const void* src, const ElementFormat& srcFormat)
 	{
+		if (dstFormat == srcFormat)
+		{
+			if (const auto size = dstFormat.TryGetSizeInBytes())
+			{
+				// Direct Copy
+				copy_n((const byte *)(src), *size, (byte *)(dst));
+				return;
+			}
+		}
+
 		if (const auto dstFormatStruct = get_if<StructFormat>(&dstFormat))
 		{
 			if (const auto srcFormatStruct = get_if<StructFormat>(&srcFormat))

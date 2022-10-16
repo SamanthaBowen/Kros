@@ -19,7 +19,7 @@ namespace Kros::XrUi::Styling
 		};
 		
 		template <typename T>
-		auto A(AxisValue axis, T &&obj) -> decltype(X(std::forward<T>(obj)))
+		auto A(AxisValue axis, T&& obj) -> decltype(X(std::forward<T>(obj)))
 		{
 			switch (axis)
 			{

@@ -27,12 +27,12 @@ namespace Kros::XrUi::Scenes
 	{
 		public:
 			MeshInstance(MeshHandle mesh);
-			MeshInstance(MeshHandle mesh, Utils::poly_any<Material> material);
+			MeshInstance(MeshHandle mesh, MaterialHandle material);
 
 			boost::qvm::vec<Geometry::Length, 3> GetScale() const;
 			void SetScale(boost::qvm::vec<Geometry::Length, 3> scale);
 			void SetScale(Geometry::Length x, Geometry::Length y, Geometry::Length z);
-			void SetMaterial(Utils::poly_any<Material> material);
+			void SetMaterial(MaterialHandle material);
 			void ResetMaterials();
 
 			const SubmeshInstance &GetSubmeshInstance(size_t index) const;
@@ -47,7 +47,7 @@ namespace Kros::XrUi::Scenes
 
 			void InitializeOgre();
 			void UpdateScale();
-			void HandleEffectiveIsPresentedChanged(bool oldIsPresented, bool newIsPresented);
+			void HandleEffectiveIsPresentedChanged(bool newIsPresented);
 	};
 
 	class SubmeshInstance
@@ -55,7 +55,7 @@ namespace Kros::XrUi::Scenes
 		friend MeshInstance;
 
 		public:
-			void SetMaterial(Utils::poly_any<Material> material);
+			void SetMaterial(MaterialHandle material);
 			void ResetMaterial();
 		private:
 			Ogre::SubEntity *mOgre;

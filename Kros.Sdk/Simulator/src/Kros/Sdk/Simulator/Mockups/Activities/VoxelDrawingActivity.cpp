@@ -39,6 +39,12 @@ VoxelDrawingActivity::VoxelDrawingActivity(ActivityIntent intent) :
 	materials.push_back(SolidColorMaterial(1.0, 0.0, 1.0));
 	materials.push_back(SolidColorMaterial(0.0, 1.0, 1.0));
 
+	materials.push_back(SolidColorMaterial(0.5, 0.5, 0.5));
+	materials.push_back(SolidColorMaterial(0.5, 0.0, 0.0));
+	materials.push_back(SolidColorMaterial(0.0, 0.5, 0.0));
+	materials.push_back(SolidColorMaterial(0.0, 0.0, 0.5));
+
+	/*
 	materials.push_back
 	(
 		PhongMaterial
@@ -86,6 +92,7 @@ VoxelDrawingActivity::VoxelDrawingActivity(ActivityIntent intent) :
 			1.0							// Shininess
 		)
 	);
+	*/
 
 	auto pallete = make_unique<VoxelCanvas::BrushSelector>(materials);
 	auto canvas = make_unique<VoxelCanvas::Canvas>(pallete->GetMaterialIndexSource(), materials);

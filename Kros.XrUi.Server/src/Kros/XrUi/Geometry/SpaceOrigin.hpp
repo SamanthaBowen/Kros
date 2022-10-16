@@ -43,8 +43,8 @@ namespace Kros::XrUi::Geometry
 		private:
 			static std::shared_ptr<const SpaceOrigin> GetCommonOrigin
 			(
-				const std::shared_ptr<const SpaceOrigin> &left,
-				const std::shared_ptr<const SpaceOrigin> &right
+				const std::shared_ptr<const SpaceOrigin>& left,
+				const std::shared_ptr<const SpaceOrigin>& right
 			);
 
 			std::shared_ptr<const SpaceOrigin> mOrigin;
@@ -54,7 +54,7 @@ namespace Kros::XrUi::Geometry
 			// TODO: Move mChanged to non-const SpaceOriginImpl
 			mutable boost::signals2::signal<void (bool originChanged)> mChanged;
 
-			std::shared_ptr<const SpaceOrigin> GetCommonOrigin(const std::shared_ptr<const SpaceOrigin> &other) const;
+			std::shared_ptr<const SpaceOrigin> GetCommonOrigin(const std::shared_ptr<const SpaceOrigin>& other) const;
 	};
 
 	inline SpaceOrigin::operator Space() const

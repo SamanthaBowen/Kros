@@ -232,6 +232,8 @@ namespace
 	}
 }
 
+// TODO: Move OGRE Material generation to OgreClassicRenderer.
+
 shared_ptr<Ogre::Material> ForwardShadingMaterial::GetOgreMaterial() const
 {
 	if (gMaterials.count(*this))

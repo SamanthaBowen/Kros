@@ -16,6 +16,7 @@ namespace Kros::XrUi::Scenes
 			Image(Image2d&& other);
 
 			Image(ImageFormat format);
+			Image(Image2dFormat format);
 			Image(StructFormat pixelFormat, ImageShape shape);
 			Image(StructBuffer pixelBuffer, ImageShape shape);
 
@@ -46,6 +47,11 @@ namespace Kros::XrUi::Scenes
 	{
 		if (mMipmapCount > 1)
 			throw std::logic_error("Internal Kros Error: Mipmaps not yet supported for CPU-side images.");
+	}
+
+	inline Image::Image(Image2dFormat format) :
+		Image(ImageFormat(format))
+	{
 	}
 
 	inline Image::Image(StructBuffer pixelBuffer, ImageShape shape) :

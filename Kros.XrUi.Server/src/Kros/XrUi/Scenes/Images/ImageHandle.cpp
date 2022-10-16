@@ -123,7 +123,7 @@ shared_ptr<Ogre::Texture> ImageHandle::GetOgre() &&
 	return std::move(mOgre);
 }
 
-void DynamicImageHandle::Set(Image value) const
+void DynamicImageHandle::Set(const Image& value) const
 {
 	if (GetFormat() == value.GetFormat())
 	{
@@ -133,7 +133,7 @@ void DynamicImageHandle::Set(Image value) const
 		if (!pixelBox.isConsecutive())
 			throw logic_error("Pixel box not consecutive.");
 		
-		const auto &valueBuffer = value.GetPixelBuffer();
+		const auto& valueBuffer = value.GetPixelBuffer();
 		memcpy(pixelBox.data, valueBuffer.GetData(), valueBuffer.GetSize());
 
 		ogreBuffer->unlock();

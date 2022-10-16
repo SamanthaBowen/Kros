@@ -382,6 +382,9 @@ void Robot::Update(quantity<si::time> timeDelta)
 			constexpr auto blinkPeriod		= 4 * si::seconds;
 			constexpr auto blinkDuration	= 0.125 * si::seconds;
 
+			mWorld->SetBackgroundIsVisible(true);
+			mWorld->SetMessageIsVisible(true);
+
 			if (fmod(mStateDurationElapsed.value(), blinkPeriod.value()) < (blinkPeriod - blinkDuration).value())
 				SetScreenFace(ScreenFace::EyesOpen);
 			else
@@ -401,6 +404,8 @@ void Robot::Update(quantity<si::time> timeDelta)
 			break;
 		case State::BowBeforeFight:
 		{
+			mWorld->SetMessageIsVisible(false);
+
 			mAnimationStateTest->setEnabled(false);
 			mAnimationStateIdle->setEnabled(false);
 			mAnimationStateReady->setEnabled(false);
@@ -554,7 +559,27 @@ void Robot::Update(quantity<si::time> timeDelta)
 
 				mSubstateHasAttackHit = mSubstateHasAttackHit or swordHits;
 
-				if (!mSubstateHasAttackHit and swordBlocked)
+				if (mSubstateHasAttackHit)
+				{
+					switch (mState)
+					{
+						case State::AttackFromLeft:
+							SetState(State::AttackHitFromLeft, 1.125 * si::seconds);
+							break;
+						case State::AttackFromRight:
+							SetState(State::AttackHitFromRight, 1.125 * si::seconds);
+							break;
+						case State::AttackFromBottom:
+							SetState(State::AttackHitFromBottom, 1.125 * si::seconds);
+							break;
+						case State::AttackFromTop:
+							SetState(State::AttackHitFromTop, 1.125 * si::seconds);
+							break;
+						default:
+							throw logic_error("Internal Kros Error");
+					}
+				}
+				else if (swordBlocked)
 				{
 					switch (mState)
 					{
@@ -616,6 +641,56 @@ void Robot::Update(quantity<si::time> timeDelta)
 
 			if (mStateDuration <= mStateDurationElapsed)
 				SetRandomAttackState(max<quantity<si::time>>(0.5 * si::seconds, mStateDuration - ((1.0 / 8.0) * si::seconds)));
+		}
+			break;
+		case State::AttackHitFromLeft:
+		case State::AttackHitFromRight:
+		case State::AttackHitFromBottom:
+		case State::AttackHitFromTop:
+		{
+			const auto hittingDuration = 2 * si::seconds;
+
+			Ogre::AnimationState *animationState;
+
+			switch (mState)
+			{
+				case State::AttackHitFromLeft:
+					animationState = mAnimationStateAttackFromLeft;
+					break;
+				case State::AttackHitFromRight:
+					animationState = mAnimationStateAttackFromRight;
+					break;
+				case State::AttackHitFromBottom:
+					animationState = mAnimationStateAttackFromBottom;
+					break;
+				case State::AttackHitFromTop:
+					animationState = mAnimationStateAttackFromTop;
+					break;
+				default:
+					throw logic_error("Internal Kros Error");
+			}
+
+			const auto stateDurationRemaining = mStateDuration - mStateDurationElapsed;
+			const auto animationTimePositionOld = animationState->getTimePosition();
+
+			if (mStateDuration <= mStateDurationElapsed)
+			{
+				mWorld->SetBackgroundIsVisible(true);
+				SetState(State::BowAfterFight, mAnimationStateBow->getLength() * si::seconds);
+			}
+			else
+			{
+				if (mStateDurationElapsed < hittingDuration)
+				{
+					mWorld->SetBackgroundIsVisible(false);
+					animationState->setTimePosition(animationTimePositionOld + 0.125 * (1.0 - animationTimePositionOld) * (timeDelta/(stateDurationRemaining + timeDelta)));
+				}
+				else
+				{
+					mWorld->SetBackgroundIsVisible(true);
+					animationState->setTimePosition(animationTimePositionOld + (1.0 - animationTimePositionOld) * (timeDelta/(stateDurationRemaining + timeDelta)));
+				}
+			}
 		}
 			break;
 		default:

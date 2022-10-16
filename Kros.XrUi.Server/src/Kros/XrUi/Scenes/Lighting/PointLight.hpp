@@ -38,7 +38,7 @@ namespace Kros::XrUi::Scenes
 
 			void UpdateColor();
 			void UpdateAttenuation();
-			void HandleEffectiveIsPresentedChanged(bool oldIsPresented, bool newIsPresented);
+			void HandleEffectiveIsPresentedChanged(bool newIsPresented);
 	};
 }
 

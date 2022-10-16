@@ -62,8 +62,8 @@ namespace Kros::XrUi::Scenes
 
 			const_iterator& operator ++();
 		private:
-			const StructBuffer* mBuffer;
-			size_t mIndex;
+			const std::byte* mPointer;
+			StructFormat mFormat;
 
 			const_iterator(const StructBuffer* buffer, size_t index);
 	};
@@ -79,16 +79,16 @@ namespace Kros::XrUi::Scenes
 	}
 
 	inline StructBuffer::const_iterator::const_iterator(const StructBuffer* buffer, size_t index) :
-		mBuffer(buffer),
-		mIndex(index)
+		mPointer(buffer->GetData() + buffer->mElementFormat.GetSizeInBytes() * index),
+		mFormat(buffer->mElementFormat)
 	{
 	}
 
 	inline bool StructBuffer::const_iterator::operator ==(const_iterator rhs) const
 	{
 		return
-			(mBuffer == rhs.mBuffer) and
-			(mIndex == rhs.mIndex);
+			(mPointer == rhs.mPointer) and
+			(mFormat == rhs.mFormat);
 	}
 
 	inline bool StructBuffer::const_iterator::operator !=(const_iterator rhs) const
@@ -98,17 +98,17 @@ namespace Kros::XrUi::Scenes
 
 	inline ConstElementReference StructBuffer::const_iterator::operator *() const
 	{
-		return mBuffer->at(mIndex);
+		return ConstElementReference(mPointer, mFormat);
 	}
 
 	inline Utils::fake_ptr<ConstElementReference> StructBuffer::const_iterator::operator ->() const
 	{
-		return Utils::fake_ptr<ConstElementReference>(mBuffer->at(mIndex));
+		return Utils::fake_ptr<ConstElementReference>(**this);
 	}
 
 	inline StructBuffer::const_iterator& StructBuffer::const_iterator::operator ++()
 	{
-		++mIndex;
+		mPointer += mFormat.GetSizeInBytes();
 		return *this;
 	}
 

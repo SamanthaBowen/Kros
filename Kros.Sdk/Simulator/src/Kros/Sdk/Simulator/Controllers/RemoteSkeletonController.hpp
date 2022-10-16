@@ -15,12 +15,12 @@ namespace Kros::Sdk::Simulator::Controllers
 		public SkeletonController
 	{
 		public:
-			RemoteSkeletonController(const RemoteSkeletonAuthority &authority);
+			RemoteSkeletonController(const RemoteSkeletonAuthority& authority, bool useTls);
 			~RemoteSkeletonController();
 
 			void Update();
 		private:
-			struct Impl;
+			class Impl;
 
 			std::unique_ptr<Impl> mImpl;
 	};

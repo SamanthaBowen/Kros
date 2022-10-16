@@ -24,17 +24,13 @@ Touch::Touch(Viewer *viewer, Space space, const Sphere &sphere) :
 
 namespace
 {
-	bool Intersects(Entity *entity, const Touch &touch)
+	bool Intersects(Entity *entity, Pose entityPoseRelativeToSpace, const Sphere& touchSphere)
 	{
-		if (const auto sphere = touch.GetSphereRelativeTo(entity->GetSpace()))
-		{
-			const Box &box = entity->GetGestureBoundingBox();
+		const auto sphere = touchSphere.RelativeTo(entityPoseRelativeToSpace);
+		const Box &box = entity->GetGestureBoundingBox();
 
-			//return sphere->Intersects(box);
-			return box.Intersects(*sphere);
-		}
-		else
-			return false;
+		//return sphere.Intersects(box);
+		return box.Intersects(sphere);
 	}
 }
 
@@ -64,12 +60,25 @@ optional<Sphere> Touch::GetSphereRelativeTo(Space space) const
 
 bool Touch::TryEnter(Entity *entity)
 {
-	const bool contacts = Intersects(entity, *this);
+	if (const auto relationPose = entity->GetSpace().GetRelationPose(mSpace))
+		return TryEnter(entity, *relationPose);
+	else
+		return false;
+}
+
+// TODO: Apply optimizations to other gesture types.
+bool Touch::TryEnter(Entity *entity, Pose entityPoseRelativeToSpace)
+{
+	const bool contacts = Intersects(entity, entityPoseRelativeToSpace, mSphere);
 	bool foundTarget = false;
 
-	for (auto &&child : entity->GetGestureEnterableChildren(contacts))
+	for (auto&& child : entity->GetGestureEnterableChildren(contacts))
 	{
-		if (child->GetEffectiveIsPresented() and TryEnter(child))
+		if
+		(
+			child->GetEffectiveIsPresented() and
+			TryEnter(child, entityPoseRelativeToSpace.OffsetBy(child->GetPose()))
+		)
 			foundTarget = true;
 	}
 

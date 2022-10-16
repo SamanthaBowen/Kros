@@ -3,8 +3,6 @@
 
 #include <unordered_map>
 
-#include <opencv2/objdetect.hpp>
-
 #include <boost/units/quantity.hpp>
 #include <boost/units/systems/si/frequency.hpp>
 #include <boost/units/systems/si/time.hpp>
@@ -68,8 +66,8 @@ namespace Kros::Sdk::Simulator::Viewers
 			virtual XrUi::Geometry::Space GetStageSpace() const override;
 
 			std::shared_ptr<XrUi::Layers::RlLayer> GetRlLayer() const;
-			virtual Mockups::Station *GetStation();
-			virtual Mockups::Orbiting::Orbit *GetStationOrbit();
+			virtual Mockups::Station* GetStation();
+			Mockups::Orbiting::Orbit* GetStationOrbit();
 			std::shared_ptr<Mockups::RlPointTrackingService> GetRlPointTrackingService();
 
 			// TODO: Replace with Aux.Input system.
@@ -103,8 +101,6 @@ namespace Kros::Sdk::Simulator::Viewers
 			std::shared_ptr<XrUi::Input::OisKeyboard> mKeyboard;
 			std::shared_ptr<Aux::Input::MultiInputMethod> mTextInputMethod;
 			std::unique_ptr<Controllers::SkeletonController> mSkeletonController;
-
-			void UpdateRlTracking();
 
 			bool GetHasFullspaceVrActivity() const;
 			bool GetIsVrActivityWindowStubPresented() const;
@@ -141,6 +137,8 @@ namespace Kros::Sdk::Simulator::Viewers
 			>
 			mPlayerChanged;
 			
+			virtual Mockups::Orbiting::Orbit* GetStationOrbit() const;
+
 			void RemovePrimaryCaret(XrUi::TextCaret *caret);
 	};
 

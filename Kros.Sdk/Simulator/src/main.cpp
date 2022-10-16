@@ -9,7 +9,7 @@
 #include <Kros/Aux/Graphics/Colors/IccProfile.hpp>
 #include <Kros/Aux/Media/Nodes/Tee.hpp>
 #include <Kros/Aux/Media/Sinks/NullSink.hpp>
-#include <Kros/Aux/Media/Sources/V4lSource.hpp>
+#include <Kros/Aux/Media/Sources/NullSource.hpp>
 #include <Kros/Aux/Media/Video/IntraframeFormat.hpp>
 #include <Kros/Aux/Media/Video/Codecs/OpencvCodec.hpp>
 #include <Kros/Aux/Media/Video/Codecs/StereoCodec.hpp>
@@ -90,11 +90,14 @@ int main(int argc, char** argv)
 		("viewer,v", bp::value<string>()->default_value("desktop"), "Which viewer type to use (\"desktop\", \"openxr\", or \"openvr\").")
 		("room,r", "Have a virtual room.")
 		("rl-optics", bp::value<string>()->default_value("fallback"), "Which type of optics configuration to use (\"opencv\", \"stereolabs\", \"fallback\").")
+		("rl-fps", bp::value<int32_t>(), "RL (real life) camera frames-per-second.")
 		("rl-stereo", bp::value<string>(), "Device path to Stereo (side-by-side) RL (real life) camera.")
 		("rl-mono", bp::value<string>(), "Device path to Mono RL (real life) camera.")
+		("rl-mono-null", bp::value<bool>()->default_value(false), "Use Mono RL (real life) camera with null video source if no camera device paths are given.")
 		("skeleton,s", bp::value<string>()->default_value("none"), "Which skeleton controller type to use (\"none\", \"leap-v2\", or \"remote\").")
 		("rs-host,rsh", bp::value<string>(), "If using Remote Skeleton Controller, the server's IP address.")
-		("rs-passphrase,rsp", bp::value<string>(), "If using Remote Skeleton Controller, the passphrase.");
+		("rs-passphrase,rsp", bp::value<string>(), "If using Remote Skeleton Controller with a passphrase, the passphrase.")
+		("rs-tls,rst", bp::value<bool>()->default_value(false), "If using Remote Skeleton Controller, whether to use TLS.");
 
 	bp::variables_map argVars;
 	bp::store(bp::parse_command_line(argc, argv, argVarsDesc), argVars);
@@ -129,12 +132,17 @@ int main(int argc, char** argv)
 		}
 	}
 
+	optional<int32_t> rlFps = try_get_as<int32_t>(argVars, "rl-fps");
+	optional<RlCameraSet::Frequency> rlFramerate =
+		rlFps ? optional<RlCameraSet::Frequency>(*rlFps * si::hertz) : optional<RlCameraSet::Frequency>(nullopt);
+
 	optional<string> rlCameraStereo = try_get_as<string>(argVars, "rl-stereo");
 	optional<string> rlCameraCenter = try_get_as<string>(argVars, "rl-mono");
 
 	utf8 skeletonType = argVars["skeleton"].as<string>();
 	optional<utf8> remoteSkeletonHost = try_get_as<string>(argVars, "rs-host");
 	optional<utf8> remoteSkeletonPassphrase = try_get_as<string>(argVars, "rs-passphrase");
+	const auto remoteSkeletonUseTls = argVars["rs-tls"].as<bool>();
 
 	optional<RlCameraSet> rlCameraSet;
 
@@ -146,11 +154,13 @@ int main(int argc, char** argv)
 			return EXIT_FAILURE;
 		}
 		else
-			rlCameraSet = RlCameraSet::FromStereo(*rlCameraStereo, rlCameraOpticsType);
+			rlCameraSet = RlCameraSet::FromStereo(*rlCameraStereo, rlCameraOpticsType, rlFramerate);
 		
 	}
 	else if (rlCameraCenter)
-		rlCameraSet = RlCameraSet::FromMono(*rlCameraCenter, rlCameraOpticsType);
+		rlCameraSet = RlCameraSet::FromMono(*rlCameraCenter, rlCameraOpticsType, rlFramerate);
+	else if (argVars["rl-mono-null"].as<bool>())
+		rlCameraSet = RlCameraSet::FromSeparate(make_shared<NullSource>()->GetPin(), nullptr, nullptr, rlCameraOpticsType);
 
 	XrUiSession session;
 
@@ -163,7 +173,8 @@ int main(int argc, char** argv)
 			rlCameraSet { move(rlCameraSet) },
 			skeletonType,
 			remoteSkeletonHost,
-			remoteSkeletonPassphrase
+			remoteSkeletonPassphrase,
+			remoteSkeletonUseTls
 		]
 		() mutable -> void
 		{
@@ -226,10 +237,7 @@ int main(int argc, char** argv)
 				if (remoteSkeletonPassphrase)
 					remoteSkeletonPassphraseV = *remoteSkeletonPassphrase;
 				else
-				{
-					cout << "Remote Skeleton Passphrase: " << flush;
-					cin >> remoteSkeletonPassphraseV;
-				}
+					remoteSkeletonPassphraseV = "";
 
 				remoteSkeletonAuthority.emplace
 				(
@@ -238,9 +246,10 @@ int main(int argc, char** argv)
 				);
 
 				skeletonControllerFactory =
-					[remoteSkeletonAuthority { move(*remoteSkeletonAuthority) }](SimulatorViewer *viewer)
+					[remoteSkeletonAuthority { move(*remoteSkeletonAuthority) }, remoteSkeletonUseTls]
+					(SimulatorViewer *viewer)
 					{
-						return make_unique<RemoteSkeletonController>(remoteSkeletonAuthority);
+						return make_unique<RemoteSkeletonController>(remoteSkeletonAuthority, remoteSkeletonUseTls);
 					};
 			}
 

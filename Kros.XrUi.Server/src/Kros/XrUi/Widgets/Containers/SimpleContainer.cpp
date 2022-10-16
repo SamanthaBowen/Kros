@@ -17,7 +17,7 @@ SimpleContainer::SimpleContainer(utf8 name) :
 	mLayoutTotalConstraintsValid(true),
 	mLayoutSizesValid(true),
 	mLayoutPlacementsValid(true),
-	mIsPresentedEffectiveChangedConnection(AddEffectiveIsPresentedChangedHandler(bind(&SimpleContainer::HandleEffectiveIsPresentedChanged, this, _2)))
+	mIsPresentedEffectiveChangedConnection(AddEffectiveIsPresentedChangedHandler(bind(&SimpleContainer::HandleEffectiveIsPresentedChanged, this, _1)))
 {
 }
 
@@ -210,7 +210,7 @@ void SimpleContainer::HandleArrangementSizeConstraintsChanged(Widget *widget, co
 
 void SimpleContainer::HandleArrangementSemiresolvedSizeChanged
 (
-	Widget *widget, const SizeSemiresolved &oldSemiresolvedSize, const SizeSemiresolved &newSemiresolvedSize
+	Widget *widget, const SizeSemiresolved& oldSemiresolvedSize, const SizeSemiresolved& newSemiresolvedSize
 )
 {
 	InvalidateLayoutWidgetConstraints(widget);

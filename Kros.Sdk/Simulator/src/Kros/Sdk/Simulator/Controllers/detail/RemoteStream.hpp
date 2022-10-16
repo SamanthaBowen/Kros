@@ -10,7 +10,7 @@
 namespace Kros::Sdk::Simulator::Controllers::detail
 {
 	template <typename Stream>
-	inline size_t ReadLeb128(Stream &stream)
+	inline size_t ReadLeb128(Stream& stream)
 	{
 		size_t value = 0;
 		size_t n = 0;
@@ -30,7 +30,7 @@ namespace Kros::Sdk::Simulator::Controllers::detail
 	}
 	
 	template <typename Stream>
-	inline void WriteLeb128(Stream &stream, size_t value)
+	inline void WriteLeb128(Stream& stream, size_t value)
 	{
 		std::vector<uint8_t> data;
 		data.reserve(4);
@@ -51,7 +51,7 @@ namespace Kros::Sdk::Simulator::Controllers::detail
 	}
 
 	template <typename Stream>
-	inline bool ReadBool(Stream &stream)
+	inline bool ReadBool(Stream& stream)
 	{
 		uint8_t value;
 
@@ -61,7 +61,7 @@ namespace Kros::Sdk::Simulator::Controllers::detail
 	}
 	
 	template <typename Stream>
-	inline void Write(Stream &stream, bool value)
+	inline void Write(Stream& stream, bool value)
 	{
 		uint8_t valueU8 = value ? 1 : 0;
 
@@ -69,7 +69,7 @@ namespace Kros::Sdk::Simulator::Controllers::detail
 	}
 	
 	template <typename Stream>
-	inline std::string ReadString(Stream &stream)
+	inline std::string ReadString(Stream& stream)
 	{
 		std::string value(ReadLeb128(stream), '\0');
 		read(stream, boost::asio::mutable_buffer(value.data(), value.length()));
@@ -78,14 +78,14 @@ namespace Kros::Sdk::Simulator::Controllers::detail
 	}
 	
 	template <typename Stream>
-	inline void Write(Stream &stream, std::string_view value)
+	inline void Write(Stream& stream, std::string_view value)
 	{
 		WriteLeb128(stream, value.length());
 		write(stream, boost::asio::const_buffer(value.data(), value.length()));
 	}
 	
 	template <typename Stream, size_t N>
-	inline void Write(Stream &stream, const char (&value)[N])
+	inline void Write(Stream& stream, const char (&value)[N])
 	{
 		Write(stream, std::string_view(value));
 	}

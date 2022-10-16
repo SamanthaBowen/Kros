@@ -8,6 +8,11 @@
 
 #include "StatusSection.hpp"
 
+namespace Kros::Sdk::Simulator::Mockups::MediaControl
+{
+	class Player;
+}
+
 namespace Kros::Sdk::Simulator::Mockups::Statuses
 {
 	//! \brief Status section for controlling media playback.
@@ -16,6 +21,10 @@ namespace Kros::Sdk::Simulator::Mockups::Statuses
 	{
 		public:
 			MediaControlStatus(Viewers::SimulatorViewer *viewer);
+		private:
+			boost::signals2::scoped_connection mPlayerChangedConnection;
+
+			void HandlePlayerChanged(const MediaControl::Player* newPlayer);
 	};
 }
 

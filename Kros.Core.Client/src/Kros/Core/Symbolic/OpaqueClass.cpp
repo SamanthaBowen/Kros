@@ -51,6 +51,11 @@ OpaqueClass::operator shared_ptr<Opaque>() const
 	return mImpl;
 }
 
+OpaqueClassInfo OpaqueClass::GetInfo() const
+{
+	return mImpl->GetInfo();
+}
+
 bool OpaqueClass::SubtypeOf(const OpaqueClass& type) const
 {
 	return mImpl->SubtypeOf(type.mImpl.get());

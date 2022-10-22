@@ -40,6 +40,38 @@ Object::Object(ObjectData data) :
 {
 }
 
+namespace
+{
+	template <typename T>
+	ObjectData MakeData(DataClass dataClass, T canonicalFieldValue)
+	{
+		ObjectData data { move(dataClass) };
+		Serializer<T>::Write(data.CanonicalEncoded, &data.Extra, move(canonicalFieldValue));
+
+		return data;
+	}
+
+	ObjectData MakeData(DataClass dataClass, Symbol canonicalField, Object canonicalFieldValue)
+	{
+		const auto &canonicalFields = dataClass.GetCanonicalFields();
+
+		if (canonicalFields.count(canonicalField))
+		{
+			if (canonicalFields.size() == 1)
+				return MakeData(move(dataClass), move(canonicalFieldValue));
+			else
+				throw logic_error("Internal Kros Error: Mutliple canonical fields not yet supported.");
+		}
+		else
+			throw invalid_argument("Not a canonical field of the data class.");
+	}
+}
+
+Object::Object(DataClass dataClass, Symbol canonicalField, Object canonicalFieldValue) :
+	mData(MakeData(move(dataClass), move(canonicalField), move(canonicalFieldValue)))
+{
+}
+
 // Basic
 Object::Object(Void other) :						Object(SymbolicTraits<Void>::ToData(other)) { }
 Object::Object(bool other) :						Object(SymbolicTraits<bool>::ToData(other)) { }
@@ -57,6 +89,7 @@ Object::Object(const Struct& other) :				Object(SymbolicTraits<Struct>::ToData(o
 // Opaques
 Object::Object(shared_ptr<Opaque> other) :			Object(SymbolicTraits<shared_ptr<Opaque>>::ToData(move(other))) { }
 Object::Object(Opaque* other) :						Object(SymbolicTraits<Opaque*>::ToData(move(other))) { }
+Object::Object(const OpaqueClassInfo& other) :		Object(SymbolicTraits<OpaqueClassInfo>::ToData(move(other))) { }
 // Collections
 Object::Object(unordered_multiset<Object> other) :	Object(SymbolicTraits<unordered_multiset<Object>>::ToData(other)) { }
 // Reflection
@@ -93,6 +126,7 @@ Object::operator OpaqueProc() const					{ return SymbolicTraits<OpaqueProc>::Fro
 Object::operator Struct() const						{ return SymbolicTraits<Struct>::FromData(mData); }
 // Opaques
 Object::operator shared_ptr<Opaque>() const			{ return SymbolicTraits<shared_ptr<Opaque>>::FromData(mData); }
+Object::operator OpaqueClassInfo() const			{ return SymbolicTraits<OpaqueClassInfo>::FromData(mData); }
 // Collections
 Object::operator unordered_multiset<Object>() const	{ return SymbolicTraits<unordered_multiset<Object>>::FromData(mData); }
 // Reflection
@@ -157,6 +191,8 @@ string Object::to_literal_string() const
 		case ObjectPrimitiveType::Opaque:
 			// TODO: implement
 			return "opaque { ... }";
+		case ObjectPrimitiveType::OpaqueClassInfo:
+			return ((OpaqueClassInfo)*this).to_string();
 		// Collections
 		case ObjectPrimitiveType::Multiset:
 		{

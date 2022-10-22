@@ -27,6 +27,11 @@ OpaqueClassImpl::OpaqueClassImpl(OpaqueClassInfo info) :
 {
 }
 
+OpaqueClassInfo OpaqueClassImpl::GetInfo() const
+{
+	return mInfo;
+}
+
 bool OpaqueClassImpl::SubtypeOf(const OpaqueClassImpl* type) const
 {
 	if (this == type)

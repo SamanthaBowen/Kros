@@ -40,9 +40,14 @@ bool ObjectData::HasBuiltinField(Symbol field) const
 		// Functions and Procedures
 		case ObjectPrimitiveType::Lambda:
 		case ObjectPrimitiveType::OpaqueProc:
+			return false;
 		// Opaques
 		case ObjectPrimitiveType::Opaque:
 			// TODO: Opaque Id field
+			return false;
+		case ObjectPrimitiveType::OpaqueClassInfo:
+		// Collections
+		case ObjectPrimitiveType::Multiset:
 		// Reflection
 		case ObjectPrimitiveType::Interface:
 		case ObjectPrimitiveType::Subsymbol:

@@ -2,6 +2,7 @@
 #define Kros_Core_Symbolic_OpaqueClassInfo_hpp
 
 #include <set>
+#include <string>
 
 namespace Kros::Core
 {
@@ -13,12 +14,14 @@ namespace Kros::Core
 	{
 		static FiatDataClass symbolic_type();
 
+		std::set<OpaqueClass> DirectBases;
+
 		explicit OpaqueClassInfo(const Struct& other);
 		explicit OpaqueClassInfo(std::set<OpaqueClass> directBases);
 
 		explicit operator Struct() const;
 
-		std::set<OpaqueClass> DirectBases;
+		std::string to_string() const;
 	};
 };
 

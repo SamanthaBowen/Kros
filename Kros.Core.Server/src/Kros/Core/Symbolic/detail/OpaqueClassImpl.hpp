@@ -24,6 +24,7 @@ namespace Kros::Core::detail
 		public:
 			OpaqueClassImpl(OpaqueClassInfo info);
 
+			OpaqueClassInfo GetInfo() const;
 			bool SubtypeOf(const OpaqueClassImpl* type) const;
 			std::shared_ptr<Opaque> CreateInstance(Object argument) const;
 			// TODO: void InitializeInstance(std::shared_ptr<Opaque> opaque, Object argument);

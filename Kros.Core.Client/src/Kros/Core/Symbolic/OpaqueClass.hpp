@@ -46,6 +46,7 @@ namespace Kros::Core
 
 			size_t hash_code() const;
 
+			OpaqueClassInfo GetInfo() const;
 			bool SubtypeOf(const OpaqueClass& type) const;
 		private:
 			std::shared_ptr<detail::OpaqueClassImpl> mImpl;

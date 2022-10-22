@@ -1,10 +1,14 @@
 #include "Opaque.hpp"
 
+#include "Kros/Core/Symbolic/OpaqueClassInfo.hpp"
+
 #include "Kros/Core/Symbolic/detail/ObjectDataExtra.hpp"
 #include "Kros/Core/Symbolic/detail/OpaqueManager.hpp"
 #include "Kros/Core/Symbolic/detail/OpaqueStub.hpp"
 
 #include "Kros/Core/Symbolic/detail/Serializers/Opaques.hpp"
+#include "Kros/Core/Symbolic/detail/Serializers/Collections.hpp"
+#include "Kros/Core/Symbolic/detail/Serializers/Types.hpp"
 
 #include "Integers.hpp"
 
@@ -46,4 +50,16 @@ Opaque* Serializer<Opaque*>::Read(array_view<uint8_t>& data, const ObjectDataExt
 void Serializer<Opaque*>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, Opaque* obj)
 {
 	Serializer<shared_ptr<OpaqueStub>>::Write(data, extra, OpaqueManager::UseStub(obj));
+}
+
+OpaqueClassInfo Serializer<OpaqueClassInfo>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+{
+	auto directBases = Serializer<set<OpaqueClass>>::Read(data, extra);
+
+	return OpaqueClassInfo(move(directBases));
+}
+
+void Serializer<OpaqueClassInfo>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, const OpaqueClassInfo& obj)
+{
+	Serializer<set<OpaqueClass>>::Write(data, extra, obj.DirectBases);
 }

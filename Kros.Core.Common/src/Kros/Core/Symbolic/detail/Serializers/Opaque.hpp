@@ -14,6 +14,7 @@ namespace Kros::Core
 {
 	class Opaque;
 	class OpaqueProcFunc;
+	class OpaqueClassInfo;
 }
 
 namespace Kros::Core::detail
@@ -51,6 +52,13 @@ namespace Kros::Core::detail
 	{
 		static OpaqueProcFunc Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
 		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const OpaqueProcFunc& obj);
+	};
+
+	template <>
+	struct Serializer<OpaqueClassInfo>
+	{
+		static OpaqueClassInfo Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
+		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const OpaqueClassInfo& obj);
 	};
 }
 

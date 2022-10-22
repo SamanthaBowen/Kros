@@ -21,6 +21,18 @@ namespace
 				Lambda(Placeholder(0), Literal { move(value) })
 			};
 	}
+
+	SymbolDefinition DefineConstantFieldSymbol(Symbol symbol, OpaqueProcFunc function)
+	{
+		Expression procedureExpr = Apply { (Expression)Literal { (shared_ptr<Opaque>)move(function) }, (Expression)Placeholder(0) };
+
+		return
+			SymbolDefinition
+			{
+				move(symbol),
+				Lambda(Placeholder(0), Invoke { procedureExpr })
+			};
+	}
 }
 
 Core::InterfaceDefinition Standard::definition()
@@ -44,8 +56,17 @@ Core::InterfaceDefinition Standard::definition()
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::Opaque::symbol(), Standard::Opaque::value()));
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::OpaqueClass::symbol(), Standard::OpaqueClass::value()));
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::OpaqueClassInfo::symbol(), Standard::OpaqueClassInfo::value()));
-	// TODO: Allow directly accessing OpaqueClassInfo.DirectBases via a OpaqueClass and OpaqueClassInfo and not just _OpaqueClassInfo.AsStruct.
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::OpaqueProcFunc::symbol(), Standard::OpaqueProcFunc::value()));
+
+	// TODO: Allow directly accessing OpaqueClassInfo.DirectBases via a OpaqueClass and OpaqueClassInfo and not just _OpaqueClassInfo.AsStruct.
+	def.AddSymbolDefinition
+		(
+			DefineConstantFieldSymbol
+			(
+				Standard::OpaqueClass::Info::symbol(),
+				Core::OpaqueProcFunc(&Core::OpaqueClass::GetInfo)
+			)
+		);
 
 	// Collections
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::Multiset::symbol(), Standard::Multiset::value()));

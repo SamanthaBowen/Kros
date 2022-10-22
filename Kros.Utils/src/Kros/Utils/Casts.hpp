@@ -93,6 +93,55 @@ namespace Kros::Utils
 		{
 			constexpr NullableCheckedDynamicCaster() = default;
 		};
+
+		template <typename T, typename U, typename Enable = void>
+		struct TempStaticCaster;
+
+		template <typename T, typename U, typename Enable = void>
+		struct is_static_castable :
+			public std::false_type
+		{
+		};
+
+		template <typename T, typename U>
+		struct is_static_castable
+		<
+			T, U,
+			std::void_t<decltype(static_cast<T>(std::declval<U>()))>
+		> :
+			public std::true_type
+		{
+		};
+
+		template <typename T, typename U>
+		struct TempStaticCaster<T, U, std::enable_if_t<is_static_castable<const T&, U>::value>>
+		{
+			constexpr TempStaticCaster() = default;
+
+			constexpr const T& operator()(U&& obj) const
+			{
+				return static_cast<const T&>(std::forward<U>(obj));
+			}
+		};
+
+		template <typename T, typename U>
+		struct TempStaticCaster
+		<
+			T, U,
+			std::enable_if_t
+			<
+				!is_static_castable<const T&, U>::value and
+				is_static_castable<T, U>::value
+			>
+		>
+		{
+			constexpr TempStaticCaster() = default;
+
+			constexpr T operator()(U&& obj) const
+			{
+				return static_cast<T>(std::forward<U>(obj));
+			}
+		};
 	}
 
 	/*!
@@ -187,6 +236,15 @@ namespace Kros::Utils
 	inline T smart_explicit_cast(U &&obj)
 	{
 		return detail::SmartExplicitCaster<T>()(std::forward<U>(obj));
+	}
+
+	/*!
+		\brief Use static_cast on the argument to a type suitable for binding to a const lvalue reference to the given type.
+	*/
+	template <typename T, typename U>
+	inline T temp_static_cast(U &&obj)
+	{
+		return detail::TempStaticCaster<T, U>()(std::forward<U>(obj));
 	}
 }
 

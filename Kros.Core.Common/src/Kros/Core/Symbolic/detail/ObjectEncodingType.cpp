@@ -84,6 +84,8 @@ ObjectEncodingType::ObjectEncodingType(FiatDataClass other)
 	// Opaques
 	else if (other == Standard::Opaque::value())
 		mValue = ObjectPrimitiveType::Opaque;
+	else if (other == Standard::OpaqueClassInfo::value())
+		mValue = ObjectPrimitiveType::OpaqueClassInfo;
 
 	// Collections
 	else if (other == Standard::Multiset::value())
@@ -196,6 +198,8 @@ DataClass ObjectEncodingType::GetDataClass() const
 			// Opaques
 			case ObjectPrimitiveType::Opaque:
 				return Standard::Opaque::value();
+			case ObjectPrimitiveType::OpaqueClassInfo:
+				return Standard::OpaqueClassInfo::value();
 			// Multiset
 			case ObjectPrimitiveType::Multiset:
 				return Standard::Multiset::value();
@@ -299,6 +303,8 @@ ObjectData ObjectEncodingType::ReadObjectData(array_view<uint8_t>& data, const O
 		// Opaques
 		case ObjectPrimitiveType::Opaque:
 			return ReadObjectDataImpl<shared_ptr<OpaqueStub>>(data, extra);
+		case ObjectPrimitiveType::OpaqueClassInfo:
+			return ReadObjectDataImpl<OpaqueClassInfo>(data, extra);
 		// Collections
 		case ObjectPrimitiveType::Multiset:
 			return ReadObjectDataImpl<Multiset<Object>>(data, extra);
@@ -381,6 +387,8 @@ void ObjectEncodingType::Write(vector<uint8_t>& data, ObjectDataExtra* extra, Ob
 		// Opaques
 		case ObjectPrimitiveType::Opaque:
 			return WriteImpl<shared_ptr<OpaqueStub>>(data, extra, obj);
+		case ObjectPrimitiveType::OpaqueClassInfo:
+			return WriteImpl<OpaqueClassInfo>(data, extra, obj);
 		// Collections
 		case ObjectPrimitiveType::Multiset:
 			return WriteImpl<Multiset<Object>>(data, extra, obj);

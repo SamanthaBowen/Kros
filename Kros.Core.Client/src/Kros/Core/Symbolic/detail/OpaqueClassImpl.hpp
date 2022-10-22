@@ -29,11 +29,14 @@ namespace Kros::Core::detail
 
 			// TODO: OpaqueClassImpl(/* TODO: OpaqueClassInfo */);
 
+			const OpaqueClassInfo& GetInfo() const;
+			const std::set<const OpaqueClassImpl*>& GetIndirectBases() const;
 			bool SubtypeOf(const OpaqueClassImpl* type) const;
 		private:
 			static std::shared_ptr<OpaqueClassImpl> GenerateOpaqueClassOpaqueClassImpl();
 
-			// TODO: OpaqueClassInfo
+			mutable std::optional<OpaqueClassInfo> mInfoCached;
+			mutable std::optional<std::set<const OpaqueClassImpl*>> mIndirectBasesCached;
 
 			OpaqueClassImpl(std::shared_ptr<detail::OpaqueStub> stub);
 	};

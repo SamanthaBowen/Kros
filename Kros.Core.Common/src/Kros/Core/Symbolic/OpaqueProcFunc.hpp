@@ -5,6 +5,7 @@
 #include <memory>
 
 #include <iostream>
+#include <Kros/Utils/Casts.hpp>
 
 namespace Kros::Core
 {
@@ -126,7 +127,7 @@ namespace Kros::Core
 		(
 			[implementation] (const Object& arg) -> Object
 			{
-				return std::invoke(implementation, static_cast<const This&>(arg));
+				return std::invoke(implementation, Utils::temp_static_cast<This>(arg));
 			}
 		)
 	{

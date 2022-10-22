@@ -17,6 +17,12 @@ namespace Kros::Core::detail
 		SymbolicTraitsPrimitiveImpl<Opaque*, ObjectPrimitiveType::Opaque>
 	{
 	};
+
+	template <>
+	struct SymbolicTraits<OpaqueClassInfo> :
+		SymbolicTraitsPrimitiveImpl<OpaqueClassInfo, ObjectPrimitiveType::OpaqueClassInfo>
+	{
+	};
 }
 
 #endif

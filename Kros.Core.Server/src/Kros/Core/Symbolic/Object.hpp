@@ -16,6 +16,7 @@ namespace Kros::Core
 	class Function;
 	struct Lambda;
 	struct OpaqueProc;
+	class OpaqueClassInfo;
 	class Struct;
 	class Opaque;
 	class OpaqueClass;
@@ -75,6 +76,7 @@ namespace Kros::Core
 			// Opaques
 			Object(std::shared_ptr<Opaque> other);
 			explicit Object(Opaque* other);
+			Object(const OpaqueClassInfo& other);
 			// Collections
 			Object(std::unordered_multiset<Object> other);
 			// Reflection
@@ -132,6 +134,7 @@ namespace Kros::Core
 			explicit operator Struct() const;
 			// Opaques
 			explicit operator std::shared_ptr<Opaque>() const;
+			explicit operator OpaqueClassInfo() const;
 			// Collections
 			explicit operator std::unordered_multiset<Object>() const;
 			// Reflection
@@ -148,9 +151,17 @@ namespace Kros::Core
 			// Misc
 			explicit operator RootObject() const;
 			// Custom
+			template <typename Key, typename Hash>
+			explicit operator std::unordered_multiset<Key, Hash>() const;
+			template <typename Key, typename Hash>
+			explicit operator std::unordered_set<Key, Hash>() const;
+			template <typename Key, typename Compare>
+			explicit operator std::multiset<Key, Compare>() const;
+			template <typename Key, typename Compare>
+			explicit operator std::set<Key, Compare>() const;
 			template <typename T>
-			explicit operator T() const;
-			template <typename T>
+			explicit operator std::shared_ptr<T>() const;
+			template <typename T, typename Enabled = std::enable_if_t<std::is_base_of_v<Opaque, T>>>
 			explicit operator T&() const;
 
 			DataClass GetDataClass() const;
@@ -160,6 +171,7 @@ namespace Kros::Core
 			detail::ObjectData mData;
 
 			Object(detail::ObjectData data);
+			Object(DataClass dataClass, Symbol canonicalField, Object canonicalFieldValue);
 	};
 
 	inline bool Object::operator ==(const Object& rhs) const
@@ -245,13 +257,37 @@ namespace Kros::Core
 	{
 	}
 
-	template <typename T>
-	inline Object::operator T() const
+	template <typename Key, typename Hash>
+	inline Object::operator std::unordered_multiset<Key, Hash>() const
 	{
-		return detail::CustomObjectConverter<T>::FromObject(*this);
+		return detail::CustomObjectConverter<std::unordered_multiset<Key, Hash>>::FromObject(*this);
+	}
+
+	template <typename Key, typename Hash>
+	inline Object::operator std::unordered_set<Key, Hash>() const
+	{
+		return detail::CustomObjectConverter<std::unordered_set<Key, Hash>>::FromObject(*this);
+	}
+
+	template <typename Key, typename Compare>
+	inline Object::operator std::multiset<Key, Compare>() const
+	{
+		return detail::CustomObjectConverter<std::multiset<Key, Compare>>::FromObject(*this);
+	}
+
+	template <typename Key, typename Compare>
+	inline Object::operator std::set<Key, Compare>() const
+	{
+		return detail::CustomObjectConverter<std::set<Key, Compare>>::FromObject(*this);
 	}
 
 	template <typename T>
+	inline Object::operator std::shared_ptr<T>() const
+	{
+		return detail::CustomObjectConverter<std::shared_ptr<T>>::FromObject(*this);
+	}
+
+	template <typename T, typename Enabled>
 	inline Object::operator T&() const
 	{
 		return detail::CustomObjectConverter<T&>::FromObject(*this);

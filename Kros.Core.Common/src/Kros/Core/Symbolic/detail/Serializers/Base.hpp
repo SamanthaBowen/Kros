@@ -1,6 +1,8 @@
 #ifndef Kros_Core_Symbolic_detail_Serializers_Base_hpp
 #define Kros_Core_Symbolic_detail_Serializers_Base_hpp
 
+#include <cstdint>
+
 namespace Kros::Core::detail
 {
 	struct ObjectDataExtra;

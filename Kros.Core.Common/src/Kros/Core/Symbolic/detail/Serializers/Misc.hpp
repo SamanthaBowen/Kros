@@ -33,27 +33,27 @@ namespace Kros::Core::detail
 	struct Serializer<std::nullptr_t>
 	{
 		static void Skip(Utils::array_view<uint8_t>& data);
-		static std::nullptr_t Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, std::nullptr_t obj);
+		static std::nullptr_t Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, std::nullptr_t obj);
 	};
 
 	template <typename T>
 	struct Serializer<std::optional<T>>
 	{
-		inline static std::optional<T> Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra)
+		inline static std::optional<T> Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
 		{
-			if (Serializer<bool>::Read(data, extra))
-				return Serializer<T>::Read(data, extra);
+			if (Serializer<bool>::Read(data, meta))
+				return Serializer<T>::Read(data, meta);
 			else
 				return std::nullopt;
 		}
 
-		inline static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const std::optional<T>& obj)
+		inline static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const std::optional<T>& obj)
 		{
-			Serializer<bool>::Write(data, extra, obj.has_value());
+			Serializer<bool>::Write(data, meta, obj.has_value());
 
 			if (obj)
-				Serializer<T>::Write(data, extra, *obj);
+				Serializer<T>::Write(data, meta, *obj);
 		}
 	};
 }

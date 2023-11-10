@@ -16,26 +16,26 @@ void Serializer<uuid>::Skip(array_view<uint8_t>& data)
 
 namespace
 {
-	uint8_t ReadByte(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+	uint8_t ReadByte(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 	{
-		return Serializer<uint8_t>::Read(data, extra);
+		return Serializer<uint8_t>::Read(data, meta);
 	}
 }
 
-uuid Serializer<uuid>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+uuid Serializer<uuid>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
 	return
 		uuid
 		{
-			ReadByte(data, extra), ReadByte(data, extra), ReadByte(data, extra), ReadByte(data, extra),
-			ReadByte(data, extra), ReadByte(data, extra), ReadByte(data, extra), ReadByte(data, extra),
-			ReadByte(data, extra), ReadByte(data, extra), ReadByte(data, extra), ReadByte(data, extra),
-			ReadByte(data, extra), ReadByte(data, extra), ReadByte(data, extra), ReadByte(data, extra)
+			ReadByte(data, meta), ReadByte(data, meta), ReadByte(data, meta), ReadByte(data, meta),
+			ReadByte(data, meta), ReadByte(data, meta), ReadByte(data, meta), ReadByte(data, meta),
+			ReadByte(data, meta), ReadByte(data, meta), ReadByte(data, meta), ReadByte(data, meta),
+			ReadByte(data, meta), ReadByte(data, meta), ReadByte(data, meta), ReadByte(data, meta)
 		};
 }
 
-void Serializer<uuid>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, uuid obj)
+void Serializer<uuid>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, uuid obj)
 {
 	for (uint8_t b : obj)
-		Serializer<uint8_t>::Write(data, extra, b);
+		Serializer<uint8_t>::Write(data, meta, b);
 }

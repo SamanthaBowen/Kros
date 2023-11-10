@@ -20,8 +20,8 @@ namespace Kros::Core::detail
 		DataClassImpl(Object key);
 
 		Symbol GetCanonicalField() const;
-		ObjectData ReadObjectData(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra) const;
-		void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, ObjectDataView obj) const;
+		ObjectData ReadObjectData(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta) const;
+		void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, ObjectDataView obj) const;
 	};
 }
 

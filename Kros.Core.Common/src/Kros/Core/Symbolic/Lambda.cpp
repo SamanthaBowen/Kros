@@ -58,14 +58,14 @@ namespace
 	}
 }
 
-Lambda Serializer<Lambda>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+Lambda Serializer<Lambda>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
-	return Lambda { Serializer<Expression>::Read(data, extra) };
+	return Lambda { Serializer<Expression>::Read(data, meta) };
 }
 
-void Serializer<Lambda>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, const Lambda& obj)
+void Serializer<Lambda>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const Lambda& obj)
 {
-	Serializer<Expression>::Write(data, extra, obj.Body);
+	Serializer<Expression>::Write(data, meta, obj.Body);
 }
 
 FiatDataClass Lambda::symbolic_type()

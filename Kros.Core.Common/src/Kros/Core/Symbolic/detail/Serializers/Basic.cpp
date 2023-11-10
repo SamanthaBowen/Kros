@@ -7,12 +7,12 @@ using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
-bool Serializer<bool>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+bool Serializer<bool>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
-	return Serializer<uint8_t>::Read(data, extra) > 0;
+	return Serializer<uint8_t>::Read(data, meta) > 0;
 }
 
-void Serializer<bool>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, bool obj)
+void Serializer<bool>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, bool obj)
 {
-	Serializer<uint8_t>::Write(data, extra, obj ? 1 : 0);
+	Serializer<uint8_t>::Write(data, meta, obj ? 1 : 0);
 }

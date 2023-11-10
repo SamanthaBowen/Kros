@@ -9,11 +9,11 @@ void Serializer<nullptr_t>::Skip(array_view<uint8_t>& data)
 {
 }
 
-nullptr_t Serializer<nullptr_t>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+nullptr_t Serializer<nullptr_t>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
 	return nullptr;
 }
 
-void Serializer<nullptr_t>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, nullptr_t obj)
+void Serializer<nullptr_t>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, nullptr_t obj)
 {
 }

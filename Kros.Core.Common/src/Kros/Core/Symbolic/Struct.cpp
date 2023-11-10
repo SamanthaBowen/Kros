@@ -9,14 +9,14 @@ using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
-Struct Serializer<Struct>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+Struct Serializer<Struct>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
-	return Struct { Serializer<map<Symbol, Object>>::Read(data, extra) };
+	return Struct { Serializer<map<Symbol, Object>>::Read(data, meta) };
 }
 
-void Serializer<Struct>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, const Struct& obj)
+void Serializer<Struct>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const Struct& obj)
 {
-	Serializer<map<Symbol, Object>>::Write(data, extra, obj.GetMemberOverrides());
+	Serializer<map<Symbol, Object>>::Write(data, meta, obj.GetMemberOverrides());
 }
 
 string Struct::to_string() const

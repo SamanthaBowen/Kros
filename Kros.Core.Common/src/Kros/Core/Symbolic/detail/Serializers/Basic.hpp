@@ -11,21 +11,21 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<bool>
 	{
-		static bool Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, bool obj);
+		static bool Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, bool obj);
 	};
 
 	template <typename T>
 	struct Serializer<T, std::enable_if_t<std::is_enum_v<T>>>
 	{
-		inline static T Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra)
+		inline static T Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
 		{
-			return T(Serializer<std::underlying_type_t<T>>::Read(data, extra));
+			return T(Serializer<std::underlying_type_t<T>>::Read(data, meta));
 		}
 
-		inline static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const T& obj)
+		inline static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const T& obj)
 		{
-			Serializer<std::underlying_type_t<T>>::Write(data, extra, std::underlying_type_t<T>(obj));
+			Serializer<std::underlying_type_t<T>>::Write(data, meta, std::underlying_type_t<T>(obj));
 		}
 	};
 }

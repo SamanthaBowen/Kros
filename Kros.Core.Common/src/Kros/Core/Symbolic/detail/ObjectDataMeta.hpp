@@ -1,5 +1,5 @@
-#ifndef Kros_Core_Symbolic_detail_ObjectDataExtra_hpp
-#define Kros_Core_Symbolic_detail_ObjectDataExtra_hpp
+#ifndef Kros_Core_Symbolic_detail_ObjectDataMeta_hpp
+#define Kros_Core_Symbolic_detail_ObjectDataMeta_hpp
 
 #include <memory>
 #include <vector>
@@ -8,7 +8,7 @@
 
 namespace Kros::Core::detail
 {
-	struct ObjectDataExtra
+	struct ObjectDataMeta
 	{
 		std::vector<std::shared_ptr<OpaqueStub>> OpaqueStubs;
 	};

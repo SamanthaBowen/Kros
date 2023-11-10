@@ -37,17 +37,17 @@ Symbol DataClassImpl::GetCanonicalField() const
 		throw logic_error("Internal Kros Error: Multiple canonical fields not yet supported.");
 }
 
-ObjectData DataClassImpl::ReadObjectData(array_view<uint8_t>& data, const ObjectDataExtra* extra) const
+ObjectData DataClassImpl::ReadObjectData(array_view<uint8_t>& data, const ObjectDataMeta* meta) const
 {
 	ObjectData objectData { DataClass(shared_from_this()) };
 
-	Serializer<Object>::Write(objectData.CanonicalEncoded, &objectData.Extra, Serializer<Object>::Read(data, extra));
+	Serializer<Object>::Write(objectData.CanonicalEncoded, &objectData.Meta, Serializer<Object>::Read(data, meta));
 	return objectData;
 }
 
-void DataClassImpl::Write(vector<uint8_t>& data, ObjectDataExtra* extra, ObjectDataView obj) const
+void DataClassImpl::Write(vector<uint8_t>& data, ObjectDataMeta* meta, ObjectDataView obj) const
 {
 	array_view<uint8_t> canonicalEncoded = obj.CanonicalEncoded;
 
-	Serializer<Object>::Write(data, extra, Serializer<Object>::Read(canonicalEncoded, obj.Extra));
+	Serializer<Object>::Write(data, meta, Serializer<Object>::Read(canonicalEncoded, obj.Meta));
 }

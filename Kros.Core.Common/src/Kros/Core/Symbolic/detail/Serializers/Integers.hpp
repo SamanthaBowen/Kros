@@ -12,32 +12,32 @@ namespace Kros::Core::detail
 	struct Serializer<uint8_t>
 	{
 		static void Skip(Utils::array_view<uint8_t>& data);
-		static uint8_t Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, uint8_t obj);
+		static uint8_t Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, uint8_t obj);
 	};
 
 	template <>
 	struct Serializer<uint16_t>
 	{
 		static void Skip(Utils::array_view<uint8_t>& data);
-		static uint16_t Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, uint16_t obj);
+		static uint16_t Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, uint16_t obj);
 	};
 
 	template <>
 	struct Serializer<uint32_t>
 	{
 		static void Skip(Utils::array_view<uint8_t>& data);
-		static uint32_t Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, uint32_t obj);
+		static uint32_t Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, uint32_t obj);
 	};
 
 	template <>
 	struct Serializer<uint64_t>
 	{
 		static void Skip(Utils::array_view<uint8_t>& data);
-		static uint64_t Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, uint64_t obj);
+		static uint64_t Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, uint64_t obj);
 	};
 
 	template <typename T, typename Unsigned>
@@ -48,16 +48,16 @@ namespace Kros::Core::detail
 			return Serializer<Unsigned>::Skip(data);
 		}
 
-		inline static T Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra)
+		inline static T Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
 		{
 			// C++20 seems to require that casting be implemented using two's complement.
-			return T(Serializer<Unsigned>::Read(data, extra));
+			return T(Serializer<Unsigned>::Read(data, meta));
 		}
 
-		inline static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, T obj)
+		inline static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, T obj)
 		{
 			// C++20 seems to require that casting be implemented using two's complement.
-			Serializer<Unsigned>::Write(data, extra, Unsigned(obj));
+			Serializer<Unsigned>::Write(data, meta, Unsigned(obj));
 		}
 	};
 

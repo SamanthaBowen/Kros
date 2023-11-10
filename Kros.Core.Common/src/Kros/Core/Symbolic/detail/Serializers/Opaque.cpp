@@ -2,7 +2,7 @@
 
 #include "Kros/Core/Symbolic/OpaqueClassInfo.hpp"
 
-#include "Kros/Core/Symbolic/detail/ObjectDataExtra.hpp"
+#include "Kros/Core/Symbolic/detail/ObjectDataMeta.hpp"
 #include "Kros/Core/Symbolic/detail/OpaqueManager.hpp"
 #include "Kros/Core/Symbolic/detail/OpaqueStub.hpp"
 
@@ -17,13 +17,13 @@ using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
-shared_ptr<Opaque> Serializer<shared_ptr<Opaque>>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+shared_ptr<Opaque> Serializer<shared_ptr<Opaque>>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
-	const auto id = Serializer<OpaqueId>::Read(data, extra);
+	const auto id = Serializer<OpaqueId>::Read(data, meta);
 
-	if (extra)
+	if (meta)
 	{
-		for (const auto& opaqueStub : extra->OpaqueStubs)
+		for (const auto& opaqueStub : meta->OpaqueStubs)
 		{
 			if (opaqueStub->GetId() == id)
 				return OpaqueManager::Use(opaqueStub.get());
@@ -33,33 +33,33 @@ shared_ptr<Opaque> Serializer<shared_ptr<Opaque>>::Read(array_view<uint8_t>& dat
 	return OpaqueManager::Use(id);
 }
 
-void Serializer<shared_ptr<OpaqueStub>>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, shared_ptr<OpaqueStub> obj)
+void Serializer<shared_ptr<OpaqueStub>>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, shared_ptr<OpaqueStub> obj)
 {
-	if (extra)
-		extra->OpaqueStubs.push_back(obj);
+	if (meta)
+		meta->OpaqueStubs.push_back(obj);
 
 	// TODO: Provide in Channel instead of here.
-	Serializer<OpaqueId>::Write(data, extra, obj->GetId());
+	Serializer<OpaqueId>::Write(data, meta, obj->GetId());
 }
 
-Opaque* Serializer<Opaque*>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+Opaque* Serializer<Opaque*>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
-	return Serializer<shared_ptr<Opaque>>::Read(data, extra).get();
+	return Serializer<shared_ptr<Opaque>>::Read(data, meta).get();
 }
 
-void Serializer<Opaque*>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, Opaque* obj)
+void Serializer<Opaque*>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, Opaque* obj)
 {
-	Serializer<shared_ptr<OpaqueStub>>::Write(data, extra, OpaqueManager::UseStub(obj));
+	Serializer<shared_ptr<OpaqueStub>>::Write(data, meta, OpaqueManager::UseStub(obj));
 }
 
-OpaqueClassInfo Serializer<OpaqueClassInfo>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+OpaqueClassInfo Serializer<OpaqueClassInfo>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
-	auto directBases = Serializer<set<OpaqueClass>>::Read(data, extra);
+	auto directBases = Serializer<set<OpaqueClass>>::Read(data, meta);
 
 	return OpaqueClassInfo(move(directBases));
 }
 
-void Serializer<OpaqueClassInfo>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, const OpaqueClassInfo& obj)
+void Serializer<OpaqueClassInfo>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const OpaqueClassInfo& obj)
 {
-	Serializer<set<OpaqueClass>>::Write(data, extra, obj.DirectBases);
+	Serializer<set<OpaqueClass>>::Write(data, meta, obj.DirectBases);
 }

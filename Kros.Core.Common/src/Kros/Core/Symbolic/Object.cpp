@@ -23,16 +23,16 @@ using namespace Kros::Core;
 using namespace Kros::Core::detail;
 using namespace Kros::Core::Expressions;
 
-Object Serializer<Object>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+Object Serializer<Object>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
-	const auto type = Serializer<ObjectEncodingType>::Read(data, extra);
-	return Object(type.ReadObjectData(data, extra));
+	const auto type = Serializer<ObjectEncodingType>::Read(data, meta);
+	return Object(type.ReadObjectData(data, meta));
 }
 
-void Serializer<Object>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, const Object& obj)
+void Serializer<Object>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const Object& obj)
 {
-	Serializer<ObjectEncodingType>::Write(data, extra, obj.mData.Type);
-	obj.mData.Type.Write(data, extra, obj.mData);
+	Serializer<ObjectEncodingType>::Write(data, meta, obj.mData.Type);
+	obj.mData.Type.Write(data, meta, obj.mData);
 }
 
 Object::Object(ObjectData data) :
@@ -46,7 +46,7 @@ namespace
 	ObjectData MakeData(DataClass dataClass, T canonicalFieldValue)
 	{
 		ObjectData data { move(dataClass) };
-		Serializer<T>::Write(data.CanonicalEncoded, &data.Extra, move(canonicalFieldValue));
+		Serializer<T>::Write(data.CanonicalEncoded, &data.Meta, move(canonicalFieldValue));
 
 		return data;
 	}

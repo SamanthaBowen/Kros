@@ -19,8 +19,8 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<FiatDataClass>
 	{
-		static FiatDataClass Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const FiatDataClass& obj);
+		static FiatDataClass Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const FiatDataClass& obj);
 	};
 
 	template <>
@@ -32,8 +32,8 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<OpaqueClass>
 	{
-		static OpaqueClass Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, OpaqueClass obj);
+		static OpaqueClass Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, OpaqueClass obj);
 	};
 }
 

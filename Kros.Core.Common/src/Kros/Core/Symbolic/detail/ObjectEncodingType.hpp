@@ -10,7 +10,7 @@
 
 namespace Kros::Core::detail
 {
-	struct ObjectDataExtra;
+	struct ObjectDataMeta;
 	struct ObjectDataView;
 
 	enum class ObjectPrimitiveType :
@@ -100,8 +100,8 @@ namespace Kros::Core::detail
 			ObjectPrimitiveType GetPrimitiveType() const;
 			DataClass GetDataClass() const;
 
-			ObjectData ReadObjectData(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra) const;
-			void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, ObjectDataView obj) const;
+			ObjectData ReadObjectData(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta) const;
+			void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, ObjectDataView obj) const;
 		private:
 			std::variant<ObjectPrimitiveType, FiatDataClass, DataClass> mValue;
 

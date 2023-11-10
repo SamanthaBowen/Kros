@@ -14,8 +14,8 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<Struct>
 	{
-		static Struct Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const Struct& obj);
+		static Struct Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Struct& obj);
 	};
 
 	template <typename T>
@@ -28,14 +28,14 @@ namespace Kros::Core::detail
 		>
 	>
 	{
-		inline static T Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra)
+		inline static T Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
 		{
-			return static_cast<T>(Serializer<Struct>::Read(data, extra));
+			return static_cast<T>(Serializer<Struct>::Read(data, meta));
 		}
 
-		inline static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const T &obj)
+		inline static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const T &obj)
 		{
-			Serializer<Struct>::Write(data, extra, static_cast<Struct>(obj));
+			Serializer<Struct>::Write(data, meta, static_cast<Struct>(obj));
 		}
 	};
 }

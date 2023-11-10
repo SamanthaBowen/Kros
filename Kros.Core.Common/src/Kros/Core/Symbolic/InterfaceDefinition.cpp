@@ -10,12 +10,12 @@ using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
-InterfaceDefinition Serializer<InterfaceDefinition>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+InterfaceDefinition Serializer<InterfaceDefinition>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
-	auto interface = Serializer<Interface>::Read(data, extra);
+	auto interface = Serializer<Interface>::Read(data, meta);
 
 	// Written as Set, but should be readable as List.
-	auto symbolDefinitions = Serializer<vector<SymbolDefinition>>::Read(data, extra);
+	auto symbolDefinitions = Serializer<vector<SymbolDefinition>>::Read(data, meta);
 
 	InterfaceDefinition obj(move(interface));
 
@@ -25,31 +25,31 @@ InterfaceDefinition Serializer<InterfaceDefinition>::Read(array_view<uint8_t>& d
 	return obj;
 }
 
-void Serializer<InterfaceDefinition>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, const InterfaceDefinition& obj)
+void Serializer<InterfaceDefinition>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const InterfaceDefinition& obj)
 {
-	Serializer<Interface>::Write(data, extra, obj.GetInterface());
+	Serializer<Interface>::Write(data, meta, obj.GetInterface());
 
 	unordered_set<SymbolDefinition> symbolDefinitions;
 
 	for (const auto& symbolDefinitionBySymbol : obj.GetSymbolDefinitionsBySymbol())
 		symbolDefinitions.insert(symbolDefinitionBySymbol.second);
 
-	Serializer<unordered_set<SymbolDefinition>>::Write(data, extra, symbolDefinitions);
+	Serializer<unordered_set<SymbolDefinition>>::Write(data, meta, symbolDefinitions);
 }
 
-SymbolDefinition Serializer<SymbolDefinition>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+SymbolDefinition Serializer<SymbolDefinition>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
-	SymbolDefinition obj { Serializer<Symbol>::Read(data, extra) };
+	SymbolDefinition obj { Serializer<Symbol>::Read(data, meta) };
 
-	obj.FieldDefinition = Serializer<optional<Lambda>>::Read(data, extra);
+	obj.FieldDefinition = Serializer<optional<Lambda>>::Read(data, meta);
 
 	return obj;
 }
 
-void Serializer<SymbolDefinition>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, const SymbolDefinition& obj)
+void Serializer<SymbolDefinition>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const SymbolDefinition& obj)
 {
-	Serializer<Symbol>::Write(data, extra, obj.Symbol);
-	Serializer<optional<Lambda>>::Write(data, extra, obj.FieldDefinition);
+	Serializer<Symbol>::Write(data, meta, obj.Symbol);
+	Serializer<optional<Lambda>>::Write(data, meta, obj.FieldDefinition);
 }
 
 const Interface& InterfaceDefinition::GetInterface() const

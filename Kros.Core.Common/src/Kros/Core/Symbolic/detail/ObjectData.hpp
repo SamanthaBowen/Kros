@@ -23,7 +23,7 @@ namespace Kros::Core::detail
 		// TODO: small_vector
 		std::vector<uint8_t> CanonicalEncoded;
 
-		ObjectDataExtra Extra;
+		ObjectDataMeta Meta;
 
 		ObjectData();
 		ObjectData(ObjectEncodingType type);
@@ -65,7 +65,7 @@ namespace Kros::Core::detail
 			{
 				Type,
 				Utils::array_view<uint8_t>(CanonicalEncoded.data(), CanonicalEncoded.size()),
-				&Extra
+				&Meta
 			};
 	}
 }

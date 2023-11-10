@@ -9,17 +9,17 @@ using namespace Kros::Core::detail;
 namespace
 {
 	template <typename T>
-	T Read(array_view<uint8_t> data, const ObjectDataExtra* extra)
+	T Read(array_view<uint8_t> data, const ObjectDataMeta* meta)
 	{
-		return Serializer<T>::Read(data, extra);
+		return Serializer<T>::Read(data, meta);
 	}
 
 	template <typename T>
-	vector<uint8_t> Write(ObjectDataExtra* extra, const T& obj)
+	vector<uint8_t> Write(ObjectDataMeta* meta, const T& obj)
 	{
 		vector<uint8_t> data;
 
-		Serializer<T>::Write(data, extra, obj);
+		Serializer<T>::Write(data, meta, obj);
 		return data;
 	}
 
@@ -28,7 +28,7 @@ namespace
 	{
 		ObjectData data { type };
 
-		Serializer<T>::Write(data.CanonicalEncoded, &data.Extra, obj);
+		Serializer<T>::Write(data.CanonicalEncoded, &data.Meta, obj);
 		return data;
 	}
 }
@@ -39,7 +39,7 @@ uint8_t SymbolicTraits<uint8_t>::FromData(ObjectDataView data)
 	{
 		case ObjectPrimitiveType::UInt7:
 		case ObjectPrimitiveType::UInt8:
-			return Read<uint8_t>(data.CanonicalEncoded, data.Extra);
+			return Read<uint8_t>(data.CanonicalEncoded, data.Meta);
 		default:
 			throw bad_cast();
 	}
@@ -54,7 +54,7 @@ uint16_t SymbolicTraits<uint16_t>::FromData(ObjectDataView data)
 			return SymbolicTraits<uint8_t>::FromData(data);
 		case ObjectPrimitiveType::UInt15:
 		case ObjectPrimitiveType::UInt16:
-			return Read<uint16_t>(data.CanonicalEncoded, data.Extra);
+			return Read<uint16_t>(data.CanonicalEncoded, data.Meta);
 		default:
 			throw bad_cast();
 	}
@@ -71,7 +71,7 @@ uint32_t SymbolicTraits<uint32_t>::FromData(ObjectDataView data)
 			return SymbolicTraits<uint16_t>::FromData(data);
 		case ObjectPrimitiveType::UInt31:
 		case ObjectPrimitiveType::UInt32:
-			return Read<uint32_t>(data.CanonicalEncoded, data.Extra);
+			return Read<uint32_t>(data.CanonicalEncoded, data.Meta);
 		default:
 			throw bad_cast();
 	}
@@ -90,7 +90,7 @@ uint64_t SymbolicTraits<uint64_t>::FromData(ObjectDataView data)
 			return SymbolicTraits<uint32_t>::FromData(data);
 		case ObjectPrimitiveType::UInt63:
 		case ObjectPrimitiveType::UInt64:
-			return Read<uint64_t>(data.CanonicalEncoded, data.Extra);
+			return Read<uint64_t>(data.CanonicalEncoded, data.Meta);
 		default:
 			throw bad_cast();
 	}
@@ -102,7 +102,7 @@ int8_t SymbolicTraits<int8_t>::FromData(ObjectDataView data)
 	{
 		case ObjectPrimitiveType::UInt7:
 		case ObjectPrimitiveType::Int8:
-			return Read<int8_t>(data.CanonicalEncoded, data.Extra);
+			return Read<int8_t>(data.CanonicalEncoded, data.Meta);
 		default:
 			throw bad_cast();
 	}
@@ -116,10 +116,10 @@ int16_t SymbolicTraits<int16_t>::FromData(ObjectDataView data)
 		case ObjectPrimitiveType::Int8:
 			return SymbolicTraits<int8_t>::FromData(data);
 		case ObjectPrimitiveType::UInt8:
-			return Read<uint8_t>(data.CanonicalEncoded, data.Extra);
+			return Read<uint8_t>(data.CanonicalEncoded, data.Meta);
 		case ObjectPrimitiveType::UInt15:
 		case ObjectPrimitiveType::Int16:
-			return Read<int16_t>(data.CanonicalEncoded, data.Extra);
+			return Read<int16_t>(data.CanonicalEncoded, data.Meta);
 		default:
 			throw bad_cast();
 	}
@@ -136,10 +136,10 @@ int32_t SymbolicTraits<int32_t>::FromData(ObjectDataView data)
 		case ObjectPrimitiveType::Int16:
 			return SymbolicTraits<int16_t>::FromData(data);
 		case ObjectPrimitiveType::UInt16:
-			return Read<uint16_t>(data.CanonicalEncoded, data.Extra);
+			return Read<uint16_t>(data.CanonicalEncoded, data.Meta);
 		case ObjectPrimitiveType::UInt31:
 		case ObjectPrimitiveType::Int32:
-			return Read<int32_t>(data.CanonicalEncoded, data.Extra);
+			return Read<int32_t>(data.CanonicalEncoded, data.Meta);
 		default:
 			throw bad_cast();
 	}
@@ -159,10 +159,10 @@ int64_t SymbolicTraits<int64_t>::FromData(ObjectDataView data)
 		case ObjectPrimitiveType::Int32:
 			return SymbolicTraits<int32_t>::FromData(data);
 		case ObjectPrimitiveType::UInt32:
-			return Read<uint32_t>(data.CanonicalEncoded, data.Extra);
+			return Read<uint32_t>(data.CanonicalEncoded, data.Meta);
 		case ObjectPrimitiveType::UInt63:
 		case ObjectPrimitiveType::Int64:
-			return Read<int64_t>(data.CanonicalEncoded, data.Extra);
+			return Read<int64_t>(data.CanonicalEncoded, data.Meta);
 		default:
 			throw bad_cast();
 	}

@@ -5,7 +5,7 @@
 
 #include <Kros/Utils/array_view.hpp>
 
-#include "ObjectDataExtra.hpp"
+#include "ObjectDataMeta.hpp"
 
 namespace Kros::Core::detail
 {
@@ -13,7 +13,7 @@ namespace Kros::Core::detail
 	{
 		ObjectEncodingType Type;
 		Utils::array_view<uint8_t> CanonicalEncoded;
-		const ObjectDataExtra* Extra;
+		const ObjectDataMeta* Meta;
 	};
 }
 

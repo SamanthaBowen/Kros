@@ -13,21 +13,21 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<Object>
 	{
-		static Object Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const Object& obj);
+		static Object Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Object& obj);
 	};
 
 	template <typename T>
 	struct SerializerObject
 	{
-		inline static T Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra)
+		inline static T Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
 		{
-			return T(Serializer<Object>::Read(data, extra));
+			return T(Serializer<Object>::Read(data, meta));
 		}
 
-		inline static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const T& obj)
+		inline static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const T& obj)
 		{
-			Serializer<Object>::Write(data, extra, Object(obj));
+			Serializer<Object>::Write(data, meta, Object(obj));
 		}
 	};
 }

@@ -27,7 +27,7 @@ namespace Kros::Core::detail
 			if (data.Type == T::symbolic_type())
 			{
 				auto canonicalEncoded = data.CanonicalEncoded;
-				return Serializer<T>::Read(canonicalEncoded, data.Extra);
+				return Serializer<T>::Read(canonicalEncoded, data.Meta);
 			}
 			else
 				throw std::bad_cast();
@@ -37,7 +37,7 @@ namespace Kros::Core::detail
 		{
 			ObjectData data { T::symbolic_type() };
 
-			Serializer<T>::Write(data.CanonicalEncoded, &data.Extra, obj);
+			Serializer<T>::Write(data.CanonicalEncoded, &data.Meta, obj);
 			return data;
 		}
 	};

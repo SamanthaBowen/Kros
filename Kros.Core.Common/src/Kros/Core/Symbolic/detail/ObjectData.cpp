@@ -66,7 +66,7 @@ bool ObjectData::HasBuiltinField(Symbol field) const
 		case ObjectPrimitiveType::Struct:
 		{
 			auto data = array_view<uint8_t>(CanonicalEncoded.data(), CanonicalEncoded.size());
-			return Serializer<Struct>::Read(data, &Extra).contains(field);
+			return Serializer<Struct>::Read(data, &Meta).contains(field);
 		}
 		// Custom
 		case ObjectPrimitiveType::CustomFiatDataClass:
@@ -127,7 +127,7 @@ Object ObjectData::GetBuiltinField(Symbol field) const
 		case ObjectPrimitiveType::Struct:
 		{
 			auto data = array_view<uint8_t>(CanonicalEncoded.data(), CanonicalEncoded.size());
-			return Serializer<Struct>::Read(data, &Extra).contains(field);
+			return Serializer<Struct>::Read(data, &Meta).contains(field);
 		}
 		// Custom
 		case ObjectPrimitiveType::CustomFiatDataClass:
@@ -136,7 +136,7 @@ Object ObjectData::GetBuiltinField(Symbol field) const
 			{
 				auto data = array_view<uint8_t>(CanonicalEncoded.data(), CanonicalEncoded.size());
 
-				return Serializer<Object>::Read(data, &Extra);
+				return Serializer<Object>::Read(data, &Meta);
 			}
 			else
 				throw logic_error("Internal Kros Error: No builtin field.");

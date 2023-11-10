@@ -31,8 +31,8 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<ObjectEncodingType>
 	{
-		static ObjectEncodingType Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const ObjectEncodingType& obj);
+		static ObjectEncodingType Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const ObjectEncodingType& obj);
 	};
 }
 

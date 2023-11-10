@@ -20,38 +20,38 @@ using namespace Kros::Utils::Text;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
-Interface Serializer<Interface>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+Interface Serializer<Interface>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
-	auto idUuid = Serializer<uuid>::Read(data, extra);
-	auto idRdn = Serializer<string>::Read(data, extra);
+	auto idUuid = Serializer<uuid>::Read(data, meta);
+	auto idRdn = Serializer<string>::Read(data, meta);
 	auto id = Id { move(idUuid), move(idRdn) };
 
-	const auto version = MajorVersion { Serializer<uint32_t>::Read(data, extra) };
+	const auto version = MajorVersion { Serializer<uint32_t>::Read(data, meta) };
 
 	return Interface(move(id), version);
 }
 
-void Serializer<Interface>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, const Interface& obj)
+void Serializer<Interface>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const Interface& obj)
 {
 	const auto& id = obj.GetId();
 
-	Serializer<uuid>::Write(data, extra, id.Uuid);
-	Serializer<string>::Write(data, extra, id.ReverseDomainName);
-	Serializer<uint32_t>::Write(data, extra, obj.GetVersion().Major);
+	Serializer<uuid>::Write(data, meta, id.Uuid);
+	Serializer<string>::Write(data, meta, id.ReverseDomainName);
+	Serializer<uint32_t>::Write(data, meta, obj.GetVersion().Major);
 }
 
-Subsymbol Serializer<Subsymbol>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+Subsymbol Serializer<Subsymbol>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
-	auto supersymbol = Serializer<Symbol>::Read(data, extra);
-	auto name = Serializer<string>::Read(data, extra);
+	auto supersymbol = Serializer<Symbol>::Read(data, meta);
+	auto name = Serializer<string>::Read(data, meta);
 
 	return Subsymbol(move(supersymbol), string_view(name));
 }
 
-void Serializer<Subsymbol>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, const Subsymbol& obj)
+void Serializer<Subsymbol>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const Subsymbol& obj)
 {
-	Serializer<Symbol>::Write(data, extra, obj.GetSupersymbol());
-	Serializer<string>::Write(data, extra, obj.GetName());
+	Serializer<Symbol>::Write(data, meta, obj.GetSupersymbol());
+	Serializer<string>::Write(data, meta, obj.GetName());
 }
 
 Symbol SymbolicTraits<Symbol>::FromData(ObjectDataView data)

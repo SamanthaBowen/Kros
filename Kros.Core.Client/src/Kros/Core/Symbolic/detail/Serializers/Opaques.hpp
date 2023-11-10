@@ -14,8 +14,8 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<std::shared_ptr<OpaqueStub>>
 	{
-		static std::shared_ptr<OpaqueStub> Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, std::shared_ptr<OpaqueStub> obj);
+		static std::shared_ptr<OpaqueStub> Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, std::shared_ptr<OpaqueStub> obj);
 	};
 }
 

@@ -32,12 +32,12 @@ using namespace Kros::Core::Native::detail;
 
 namespace
 {
-	void Provide(ObjectDataExtra* extra)
+	void Provide(ObjectDataMeta* meta)
 	{
-		for (auto&& stub : extra->OpaqueStubs)
+		for (auto&& stub : meta->OpaqueStubs)
 			OpaqueManager::Provide(move(stub));
 
-		extra->OpaqueStubs.clear();
+		meta->OpaqueStubs.clear();
 	}
 
 	vector<uint8_t> RecvChunk(int fd, int& error)
@@ -137,10 +137,10 @@ void Channel::HandleThread(shared_ptr<LinuxRuntime> runtime)
 			case Command::GetContext:
 			{
 				vector<uint8_t> data;
-				ObjectDataExtra extra;
-				Serializer<shared_ptr<Context>>::Write(data, &extra, Context::GetCurrent());
+				ObjectDataMeta meta;
+				Serializer<shared_ptr<Context>>::Write(data, &meta, Context::GetCurrent());
 
-				Provide(&extra);
+				Provide(&meta);
 				SendChunk(mFd, data, error);
 
 				if (error != 0)
@@ -158,15 +158,15 @@ void Channel::HandleThread(shared_ptr<LinuxRuntime> runtime)
 				auto interfaceBufferView = array_view<uint8_t>(interfaceBuffer.data(), interfaceBuffer.size());
 
 				vector<uint8_t> data;
-				ObjectDataExtra extra;
+				ObjectDataMeta meta;
 				const auto interfaceDefinition = Context::GetCurrent()->GetDomain()->TryGetInterfaceDefinition(Serializer<Interface>::Read(interfaceBufferView, nullptr));
 
 				if (interfaceDefinition)
-					Serializer<optional<InterfaceDefinition>>::Write(data, &extra, *interfaceDefinition);
+					Serializer<optional<InterfaceDefinition>>::Write(data, &meta, *interfaceDefinition);
 				else
-					Serializer<optional<InterfaceDefinition>>::Write(data, &extra, nullopt);
+					Serializer<optional<InterfaceDefinition>>::Write(data, &meta, nullopt);
 
-				Provide(&extra);
+				Provide(&meta);
 				SendChunk(mFd, data, error);
 			}
 				break;
@@ -179,10 +179,10 @@ void Channel::HandleThread(shared_ptr<LinuxRuntime> runtime)
 					break;
 
 				vector<uint8_t> data;
-				ObjectDataExtra extra;
-				Serializer<OpaqueId>::Write(data, &extra, ((shared_ptr<Opaque>)OpaqueClass::symbolic_type())->GetId());
+				ObjectDataMeta meta;
+				Serializer<OpaqueId>::Write(data, &meta, ((shared_ptr<Opaque>)OpaqueClass::symbolic_type())->GetId());
 
-				Provide(&extra);
+				Provide(&meta);
 				SendChunk(mFd, data, error);
 
 				if (error != 0)
@@ -211,11 +211,11 @@ void Channel::HandleThread(shared_ptr<LinuxRuntime> runtime)
 					break;
 
 				vector<uint8_t> data;
-				ObjectDataExtra extra;
+				ObjectDataMeta meta;
 
-				Serializer<OpaqueClass>::Write(data, &extra, class_);
+				Serializer<OpaqueClass>::Write(data, &meta, class_);
 
-				Provide(&extra);
+				Provide(&meta);
 				SendChunk(mFd, data, error);
 
 				if (error != 0)
@@ -282,11 +282,11 @@ void Channel::HandleThread(shared_ptr<LinuxRuntime> runtime)
 						break;
 
 					vector<uint8_t> resultBuffer;
-					ObjectDataExtra extra;
+					ObjectDataMeta meta;
 
-					Serializer<Object>::Write(resultBuffer, &extra, *result);
+					Serializer<Object>::Write(resultBuffer, &meta, *result);
 
-					Provide(&extra);
+					Provide(&meta);
 					SendChunk(mFd, resultBuffer, error);
 				}
 			}

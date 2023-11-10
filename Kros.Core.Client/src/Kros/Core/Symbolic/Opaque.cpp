@@ -8,9 +8,9 @@ using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
-void Serializer<shared_ptr<Opaque>>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, shared_ptr<Opaque> obj)
+void Serializer<shared_ptr<Opaque>>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, shared_ptr<Opaque> obj)
 {
-	Serializer<shared_ptr<OpaqueStub>>::Write(data, extra, OpaqueManager::UseStub(obj.get()));
+	Serializer<shared_ptr<OpaqueStub>>::Write(data, meta, OpaqueManager::UseStub(obj.get()));
 }
 
 Opaque::Opaque(shared_ptr<OpaqueStub> stub) :

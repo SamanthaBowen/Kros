@@ -5,7 +5,7 @@
 
 namespace Kros::Core::detail
 {
-	struct ObjectDataExtra;
+	struct ObjectDataMeta;
 
 	template <typename T, typename Enabled = void>
 	struct Serializer;
@@ -17,12 +17,12 @@ namespace Kros::Core::detail
 		{
 		}
 
-		inline static T Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra)
+		inline static T Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
 		{
 			return T {};
 		}
 
-		inline static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, T obj)
+		inline static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, T obj)
 		{
 		}
 	};

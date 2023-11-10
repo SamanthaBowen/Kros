@@ -35,29 +35,29 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<Interface>
 	{
-		static Interface Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const Interface& obj);
+		static Interface Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Interface& obj);
 	};
 
 	template <>
 	struct Serializer<Subsymbol>
 	{
-		static Subsymbol Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const Subsymbol& obj);
+		static Subsymbol Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Subsymbol& obj);
 	};
 
 	template <>
 	struct Serializer<InterfaceDefinition>
 	{
-		static InterfaceDefinition Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const InterfaceDefinition& obj);
+		static InterfaceDefinition Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const InterfaceDefinition& obj);
 	};
 
 	template <>
 	struct Serializer<SymbolDefinition>
 	{
-		static SymbolDefinition Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const SymbolDefinition& obj);
+		static SymbolDefinition Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const SymbolDefinition& obj);
 	};
 
 	template <>
@@ -69,36 +69,36 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<Expressions::Access>
 	{
-		static Expressions::Access Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const Expressions::Access& obj);
+		static Expressions::Access Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Expressions::Access& obj);
 	};
 
 	template <>
 	struct Serializer<Expressions::Apply>
 	{
-		static Expressions::Apply Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const Expressions::Apply& obj);
+		static Expressions::Apply Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Expressions::Apply& obj);
 	};
 
 	template <>
 	struct Serializer<Expressions::Invoke>
 	{
-		static Expressions::Invoke Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const Expressions::Invoke& obj);
+		static Expressions::Invoke Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Expressions::Invoke& obj);
 	};
 
 	template <>
 	struct Serializer<Expressions::Literal>
 	{
-		static Expressions::Literal Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const Expressions::Literal& obj);
+		static Expressions::Literal Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Expressions::Literal& obj);
 	};
 
 	template <>
 	struct Serializer<Expressions::Placeholder>
 	{
-		static Expressions::Placeholder Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const Expressions::Placeholder& obj);
+		static Expressions::Placeholder Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Expressions::Placeholder& obj);
 	};
 }
 

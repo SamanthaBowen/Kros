@@ -42,59 +42,59 @@ ObjectData SymbolicTraits<Expression>::ToData(const Expression& obj)
 		);
 }
 
-Access Serializer<Access>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+Access Serializer<Access>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
-	auto container = Serializer<Expression>::Read(data, extra);
-	auto field = Serializer<Symbol>::Read(data, extra);
+	auto container = Serializer<Expression>::Read(data, meta);
+	auto field = Serializer<Symbol>::Read(data, meta);
 
 	return Access { move(container), move(field) };
 }
 
-void Serializer<Access>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, const Access& obj)
+void Serializer<Access>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const Access& obj)
 {
-	Serializer<Expression>::Write(data, extra, *obj.Container);
-	Serializer<Symbol>::Write(data, extra, obj.Field);
+	Serializer<Expression>::Write(data, meta, *obj.Container);
+	Serializer<Symbol>::Write(data, meta, obj.Field);
 }
 
-Apply Serializer<Apply>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+Apply Serializer<Apply>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
-	auto func = Serializer<Expression>::Read(data, extra);
-	auto argument = Serializer<Expression>::Read(data, extra);
+	auto func = Serializer<Expression>::Read(data, meta);
+	auto argument = Serializer<Expression>::Read(data, meta);
 
 	return Apply { move(func), move(argument) };
 }
 
-void Serializer<Apply>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, const Apply& obj)
+void Serializer<Apply>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const Apply& obj)
 {
-	Serializer<Expression>::Write(data, extra, *obj.Function);
-	Serializer<Expression>::Write(data, extra, *obj.Argument);
+	Serializer<Expression>::Write(data, meta, *obj.Function);
+	Serializer<Expression>::Write(data, meta, *obj.Argument);
 }
 
-Invoke Serializer<Invoke>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+Invoke Serializer<Invoke>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
-	auto procedure = Serializer<Expression>::Read(data, extra);
+	auto procedure = Serializer<Expression>::Read(data, meta);
 
 	return Invoke { move(procedure) };
 }
 
-void Serializer<Invoke>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, const Invoke& obj)
+void Serializer<Invoke>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const Invoke& obj)
 {
-	Serializer<Expression>::Write(data, extra, *obj.Procedure);
+	Serializer<Expression>::Write(data, meta, *obj.Procedure);
 }
 
-Literal Serializer<Literal>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+Literal Serializer<Literal>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
-	return Literal { Serializer<Object>::Read(data, extra) };
+	return Literal { Serializer<Object>::Read(data, meta) };
 }
 
-void Serializer<Literal>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, const Literal& obj)
+void Serializer<Literal>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const Literal& obj)
 {
-	Serializer<Object>::Write(data, extra, obj.Value);
+	Serializer<Object>::Write(data, meta, obj.Value);
 }
 
-Placeholder Serializer<Placeholder>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+Placeholder Serializer<Placeholder>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
-	auto identifier = Serializer<Object>::Read(data, extra);
+	auto identifier = Serializer<Object>::Read(data, meta);
 
 	switch (identifier.mData.Type.GetPrimitiveType())
 	{
@@ -115,7 +115,7 @@ Placeholder Serializer<Placeholder>::Read(array_view<uint8_t>& data, const Objec
 	}
 }
 
-void Serializer<Placeholder>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, const Placeholder& obj)
+void Serializer<Placeholder>::Write(vector<uint8_t>& data, ObjectDataMeta* extra, const Placeholder& obj)
 {
 	if (const auto identifier = get_if<uint64_t>(&obj.Identifier))
 		Serializer<Object>::Write(data, extra, *identifier);

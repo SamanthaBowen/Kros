@@ -17,15 +17,15 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<Lambda>
 	{
-		static Lambda Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const Lambda& obj);
+		static Lambda Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Lambda& obj);
 	};
 
 	template <>
 	struct Serializer<OpaqueProc>
 	{
-		static OpaqueProc Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra);
-		static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const OpaqueProc& obj);
+		static OpaqueProc Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const OpaqueProc& obj);
 	};
 }
 

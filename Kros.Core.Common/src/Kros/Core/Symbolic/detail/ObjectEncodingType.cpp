@@ -29,28 +29,28 @@ using namespace Kros::Core;
 using namespace Kros::Core::Expressions;
 using namespace Kros::Core::detail;
 
-ObjectEncodingType Serializer<ObjectEncodingType>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+ObjectEncodingType Serializer<ObjectEncodingType>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
-	const auto primitiveType = Serializer<ObjectPrimitiveType>::Read(data, extra);
+	const auto primitiveType = Serializer<ObjectPrimitiveType>::Read(data, meta);
 
 	if (primitiveType == ObjectPrimitiveType::CustomFiatDataClass)
-		return ObjectEncodingType(in_place_type<FiatDataClass>, Serializer<FiatDataClass>::Read(data, extra));
+		return ObjectEncodingType(in_place_type<FiatDataClass>, Serializer<FiatDataClass>::Read(data, meta));
 	else if (primitiveType == ObjectPrimitiveType::CustomOtherDataClass)
-		return ObjectEncodingType(in_place_type<DataClass>, DataClass(Serializer<Object>::Read(data, extra)));
+		return ObjectEncodingType(in_place_type<DataClass>, DataClass(Serializer<Object>::Read(data, meta)));
 	else
 		return primitiveType;
 }
 
-void Serializer<ObjectEncodingType>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, const ObjectEncodingType& obj)
+void Serializer<ObjectEncodingType>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const ObjectEncodingType& obj)
 {
 	const auto primitiveType = obj.GetPrimitiveType();
 
-	Serializer<ObjectPrimitiveType>::Write(data, extra, primitiveType);
+	Serializer<ObjectPrimitiveType>::Write(data, meta, primitiveType);
 
 	if (primitiveType == ObjectPrimitiveType::CustomFiatDataClass)
-		Serializer<FiatDataClass>::Write(data, extra, FiatDataClass(obj.GetDataClass()));
+		Serializer<FiatDataClass>::Write(data, meta, FiatDataClass(obj.GetDataClass()));
 	else if (primitiveType == ObjectPrimitiveType::CustomOtherDataClass)
-		Serializer<Object>::Write(data, extra, obj.GetDataClass());
+		Serializer<Object>::Write(data, meta, obj.GetDataClass());
 }
 
 ObjectEncodingType::ObjectEncodingType(ObjectPrimitiveType other) :
@@ -242,184 +242,184 @@ DataClass ObjectEncodingType::GetDataClass() const
 namespace
 {
 	template <typename T>
-	ObjectData ReadObjectDataImpl(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+	ObjectData ReadObjectDataImpl(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 	{
-		return SymbolicTraits<T>::ToData(Serializer<T>::Read(data, extra));
+		return SymbolicTraits<T>::ToData(Serializer<T>::Read(data, meta));
 	}
 
 	template <typename T>
-	void WriteImpl(vector<uint8_t>& data, ObjectDataExtra* extra, ObjectDataView obj)
+	void WriteImpl(vector<uint8_t>& data, ObjectDataMeta* meta, ObjectDataView obj)
 	{
 		array_view<uint8_t> canonicalEncoded = obj.CanonicalEncoded;
 
-		return Serializer<T>::Write(data, extra, Serializer<T>::Read(canonicalEncoded, obj.Extra));
+		return Serializer<T>::Write(data, meta, Serializer<T>::Read(canonicalEncoded, obj.Meta));
 	}
 }
 
-ObjectData ObjectEncodingType::ReadObjectData(array_view<uint8_t>& data, const ObjectDataExtra* extra) const
+ObjectData ObjectEncodingType::ReadObjectData(array_view<uint8_t>& data, const ObjectDataMeta* meta) const
 {
 	switch (GetPrimitiveType())
 	{
 		// Basic
 		case ObjectPrimitiveType::Null:
-			return ReadObjectDataImpl<nullptr_t>(data, extra);
+			return ReadObjectDataImpl<nullptr_t>(data, meta);
 		case ObjectPrimitiveType::Void:
-			return ReadObjectDataImpl<Void>(data, extra);
+			return ReadObjectDataImpl<Void>(data, meta);
 		case ObjectPrimitiveType::Bool:
-			return ReadObjectDataImpl<bool>(data, extra);
+			return ReadObjectDataImpl<bool>(data, meta);
 		// Integers
 		case ObjectPrimitiveType::UInt7:
 		case ObjectPrimitiveType::UInt8:
-			return ReadObjectDataImpl<uint8_t>(data, extra);
+			return ReadObjectDataImpl<uint8_t>(data, meta);
 		case ObjectPrimitiveType::UInt15:
 		case ObjectPrimitiveType::UInt16:
-			return ReadObjectDataImpl<uint16_t>(data, extra);
+			return ReadObjectDataImpl<uint16_t>(data, meta);
 		case ObjectPrimitiveType::UInt31:
 		case ObjectPrimitiveType::UInt32:
-			return ReadObjectDataImpl<uint32_t>(data, extra);
+			return ReadObjectDataImpl<uint32_t>(data, meta);
 		case ObjectPrimitiveType::UInt63:
 		case ObjectPrimitiveType::UInt64:
-			return ReadObjectDataImpl<uint64_t>(data, extra);
+			return ReadObjectDataImpl<uint64_t>(data, meta);
 		case ObjectPrimitiveType::Int8:
-			return ReadObjectDataImpl<int8_t>(data, extra);
+			return ReadObjectDataImpl<int8_t>(data, meta);
 		case ObjectPrimitiveType::Int16:
-			return ReadObjectDataImpl<int16_t>(data, extra);
+			return ReadObjectDataImpl<int16_t>(data, meta);
 		case ObjectPrimitiveType::Int32:
-			return ReadObjectDataImpl<int32_t>(data, extra);
+			return ReadObjectDataImpl<int32_t>(data, meta);
 		case ObjectPrimitiveType::Int64:
-			return ReadObjectDataImpl<int64_t>(data, extra);
+			return ReadObjectDataImpl<int64_t>(data, meta);
 		// TODO: case ObjectPrimitiveType::ExtendedInteger:
 		// Fiat Objects
 		case ObjectPrimitiveType::FiatDataClass:
-			return ReadObjectDataImpl<FiatDataClass>(data, extra);
+			return ReadObjectDataImpl<FiatDataClass>(data, meta);
 		// Functions and Procedures
 		case ObjectPrimitiveType::Lambda:
-			return ReadObjectDataImpl<Lambda>(data, extra);
+			return ReadObjectDataImpl<Lambda>(data, meta);
 		case ObjectPrimitiveType::OpaqueProc:
-			return ReadObjectDataImpl<OpaqueProc>(data, extra);
+			return ReadObjectDataImpl<OpaqueProc>(data, meta);
 		// Structures
 		case ObjectPrimitiveType::Struct:
-			return ReadObjectDataImpl<Struct>(data, extra);
+			return ReadObjectDataImpl<Struct>(data, meta);
 		// Opaques
 		case ObjectPrimitiveType::Opaque:
-			return ReadObjectDataImpl<shared_ptr<OpaqueStub>>(data, extra);
+			return ReadObjectDataImpl<shared_ptr<OpaqueStub>>(data, meta);
 		case ObjectPrimitiveType::OpaqueClassInfo:
-			return ReadObjectDataImpl<OpaqueClassInfo>(data, extra);
+			return ReadObjectDataImpl<OpaqueClassInfo>(data, meta);
 		// Collections
 		case ObjectPrimitiveType::Multiset:
-			return ReadObjectDataImpl<Multiset<Object>>(data, extra);
+			return ReadObjectDataImpl<Multiset<Object>>(data, meta);
 		// Reflection
 		case ObjectPrimitiveType::Interface:
-			return ReadObjectDataImpl<Interface>(data, extra);
+			return ReadObjectDataImpl<Interface>(data, meta);
 		case ObjectPrimitiveType::Subsymbol:
-			return ReadObjectDataImpl<Subsymbol>(data, extra);
+			return ReadObjectDataImpl<Subsymbol>(data, meta);
 		case ObjectPrimitiveType::InterfaceDefinition:
-			return ReadObjectDataImpl<InterfaceDefinition>(data, extra);
+			return ReadObjectDataImpl<InterfaceDefinition>(data, meta);
 		case ObjectPrimitiveType::SymbolDefinition:
-			return ReadObjectDataImpl<SymbolDefinition>(data, extra);
+			return ReadObjectDataImpl<SymbolDefinition>(data, meta);
 		case ObjectPrimitiveType::Access:
-			return ReadObjectDataImpl<Access>(data, extra);
+			return ReadObjectDataImpl<Access>(data, meta);
 		case ObjectPrimitiveType::Apply:
-			return ReadObjectDataImpl<Apply>(data, extra);
+			return ReadObjectDataImpl<Apply>(data, meta);
 		case ObjectPrimitiveType::Invoke:
-			return ReadObjectDataImpl<Invoke>(data, extra);
+			return ReadObjectDataImpl<Invoke>(data, meta);
 		case ObjectPrimitiveType::Literal:
-			return ReadObjectDataImpl<Literal>(data, extra);
+			return ReadObjectDataImpl<Literal>(data, meta);
 		case ObjectPrimitiveType::Placeholder:
-			return ReadObjectDataImpl<Placeholder>(data, extra);
+			return ReadObjectDataImpl<Placeholder>(data, meta);
 		// Misc
 		case ObjectPrimitiveType::RootObject:
-			return ReadObjectDataImpl<RootObject>(data, extra);
+			return ReadObjectDataImpl<RootObject>(data, meta);
 		// Custom
 		case ObjectPrimitiveType::CustomFiatDataClass:
 		case ObjectPrimitiveType::CustomOtherDataClass:
 		{
 			const auto dataClass = GetDataClass();
-			return dataClass.mImpl->ReadObjectData(data, extra);
+			return dataClass.mImpl->ReadObjectData(data, meta);
 		}
 	}
 
 	throw logic_error("Internal Kros Error: Invalid Enum Value");
 }
 
-void ObjectEncodingType::Write(vector<uint8_t>& data, ObjectDataExtra* extra, ObjectDataView obj) const
+void ObjectEncodingType::Write(vector<uint8_t>& data, ObjectDataMeta* meta, ObjectDataView obj) const
 {
 	switch (GetPrimitiveType())
 	{
 		// Basic
 		case ObjectPrimitiveType::Null:
-			return WriteImpl<nullptr_t>(data, extra, obj);
+			return WriteImpl<nullptr_t>(data, meta, obj);
 		case ObjectPrimitiveType::Void:
-			return WriteImpl<Void>(data, extra, obj);
+			return WriteImpl<Void>(data, meta, obj);
 		case ObjectPrimitiveType::Bool:
-			return WriteImpl<bool>(data, extra, obj);
+			return WriteImpl<bool>(data, meta, obj);
 		// Integers
 		case ObjectPrimitiveType::UInt7:
 		case ObjectPrimitiveType::UInt8:
-			return WriteImpl<uint8_t>(data, extra, obj);
+			return WriteImpl<uint8_t>(data, meta, obj);
 		case ObjectPrimitiveType::UInt15:
 		case ObjectPrimitiveType::UInt16:
-			return WriteImpl<uint16_t>(data, extra, obj);
+			return WriteImpl<uint16_t>(data, meta, obj);
 		case ObjectPrimitiveType::UInt31:
 		case ObjectPrimitiveType::UInt32:
-			return WriteImpl<uint32_t>(data, extra, obj);
+			return WriteImpl<uint32_t>(data, meta, obj);
 		case ObjectPrimitiveType::UInt63:
 		case ObjectPrimitiveType::UInt64:
-			return WriteImpl<uint64_t>(data, extra, obj);
+			return WriteImpl<uint64_t>(data, meta, obj);
 		case ObjectPrimitiveType::Int8:
-			return WriteImpl<int8_t>(data, extra, obj);
+			return WriteImpl<int8_t>(data, meta, obj);
 		case ObjectPrimitiveType::Int16:
-			return WriteImpl<int16_t>(data, extra, obj);
+			return WriteImpl<int16_t>(data, meta, obj);
 		case ObjectPrimitiveType::Int32:
-			return WriteImpl<int32_t>(data, extra, obj);
+			return WriteImpl<int32_t>(data, meta, obj);
 		case ObjectPrimitiveType::Int64:
 		// Fiat Objects
 		case ObjectPrimitiveType::FiatDataClass:
-			return WriteImpl<FiatDataClass>(data, extra, obj);
+			return WriteImpl<FiatDataClass>(data, meta, obj);
 		// Functions and Procedures
 		case ObjectPrimitiveType::Lambda:
-			return WriteImpl<Lambda>(data, extra, obj);
+			return WriteImpl<Lambda>(data, meta, obj);
 		case ObjectPrimitiveType::OpaqueProc:
-			return WriteImpl<OpaqueProc>(data, extra, obj);
+			return WriteImpl<OpaqueProc>(data, meta, obj);
 		// Structures
 		case ObjectPrimitiveType::Struct:
-			return WriteImpl<Struct>(data, extra, obj);
+			return WriteImpl<Struct>(data, meta, obj);
 		// Opaques
 		case ObjectPrimitiveType::Opaque:
-			return WriteImpl<shared_ptr<OpaqueStub>>(data, extra, obj);
+			return WriteImpl<shared_ptr<OpaqueStub>>(data, meta, obj);
 		case ObjectPrimitiveType::OpaqueClassInfo:
-			return WriteImpl<OpaqueClassInfo>(data, extra, obj);
+			return WriteImpl<OpaqueClassInfo>(data, meta, obj);
 		// Collections
 		case ObjectPrimitiveType::Multiset:
-			return WriteImpl<Multiset<Object>>(data, extra, obj);
+			return WriteImpl<Multiset<Object>>(data, meta, obj);
 		// Reflection
 		case ObjectPrimitiveType::Interface:
-			return WriteImpl<Interface>(data, extra, obj);
+			return WriteImpl<Interface>(data, meta, obj);
 		case ObjectPrimitiveType::Subsymbol:
-			return WriteImpl<Subsymbol>(data, extra, obj);
+			return WriteImpl<Subsymbol>(data, meta, obj);
 		case ObjectPrimitiveType::InterfaceDefinition:
-			return WriteImpl<InterfaceDefinition>(data, extra, obj);
+			return WriteImpl<InterfaceDefinition>(data, meta, obj);
 		case ObjectPrimitiveType::SymbolDefinition:
-			return WriteImpl<SymbolDefinition>(data, extra, obj);
+			return WriteImpl<SymbolDefinition>(data, meta, obj);
 		case ObjectPrimitiveType::Access:
-			return WriteImpl<Access>(data, extra, obj);
+			return WriteImpl<Access>(data, meta, obj);
 		case ObjectPrimitiveType::Apply:
-			return WriteImpl<Apply>(data, extra, obj);
+			return WriteImpl<Apply>(data, meta, obj);
 		case ObjectPrimitiveType::Invoke:
-			return WriteImpl<Invoke>(data, extra, obj);
+			return WriteImpl<Invoke>(data, meta, obj);
 		case ObjectPrimitiveType::Literal:
-			return WriteImpl<Literal>(data, extra, obj);
+			return WriteImpl<Literal>(data, meta, obj);
 		case ObjectPrimitiveType::Placeholder:
-			return WriteImpl<Placeholder>(data, extra, obj);
+			return WriteImpl<Placeholder>(data, meta, obj);
 		// Misc
 		case ObjectPrimitiveType::RootObject:
-			return WriteImpl<RootObject>(data, extra, obj);
+			return WriteImpl<RootObject>(data, meta, obj);
 		// Custom
 		case ObjectPrimitiveType::CustomFiatDataClass:
 		case ObjectPrimitiveType::CustomOtherDataClass:
 		{
 			const auto dataClass = GetDataClass();
-			dataClass.mImpl->Write(data, extra, obj);
+			dataClass.mImpl->Write(data, meta, obj);
 		}
 	}
 

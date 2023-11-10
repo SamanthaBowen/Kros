@@ -18,14 +18,14 @@ namespace Kros::Core::detail
 			return Serializer<Int>::Skip(data);
 		}
 
-		inline static Char Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra)
+		inline static Char Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
 		{
-			return Char(Serializer<Int>::Read(data, extra));
+			return Char(Serializer<Int>::Read(data, meta));
 		}
 
-		inline static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, Char obj)
+		inline static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, Char obj)
 		{
-			Serializer<Int>::Write(data, extra, Int(obj));
+			Serializer<Int>::Write(data, meta, Int(obj));
 		}
 	};
 
@@ -52,24 +52,24 @@ namespace Kros::Core::detail
 	template <typename T>
 	struct Serializer<std::basic_string<T>>
 	{
-		inline static std::basic_string<T> Read(Utils::array_view<uint8_t>& data, const ObjectDataExtra* extra)
+		inline static std::basic_string<T> Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
 		{
 			std::basic_string<T> result;
 
-			const auto count = Serializer<uint64_t>::Read(data, extra);
+			const auto count = Serializer<uint64_t>::Read(data, meta);
 
 			for (size_t i = 0; i < count; ++i)
-				result.push_back(Serializer<T>::Read(data, extra));
+				result.push_back(Serializer<T>::Read(data, meta));
 
 			return result;
 		}
 
-		inline static void Write(std::vector<uint8_t>& data, ObjectDataExtra* extra, const std::basic_string<T>& obj)
+		inline static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const std::basic_string<T>& obj)
 		{
-			Serializer<uint64_t>::Write(data, extra, obj.size());
+			Serializer<uint64_t>::Write(data, meta, obj.size());
 
 			for (const auto item : obj)
-				Serializer<T>::Write(data, extra, item);
+				Serializer<T>::Write(data, meta, item);
 		}
 	};
 }

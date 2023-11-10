@@ -84,44 +84,44 @@ void Serializer<uint64_t>::Skip(array_view<uint8_t>& data)
 	data = data.subspan(8);
 }
 
-uint8_t Serializer<uint8_t>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+uint8_t Serializer<uint8_t>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
 	auto result = data.at(0);
 	Skip(data);
 	return result;
 }
 
-void Serializer<uint8_t>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, uint8_t obj)
+void Serializer<uint8_t>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, uint8_t obj)
 {
 	data.push_back(obj);
 }
 
-uint16_t Serializer<uint16_t>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+uint16_t Serializer<uint16_t>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
-	return FromLittleEndian(Serializer<array<uint8_t, 2>>::Read(data, extra));
+	return FromLittleEndian(Serializer<array<uint8_t, 2>>::Read(data, meta));
 }
 
-uint32_t Serializer<uint32_t>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+uint32_t Serializer<uint32_t>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
-	return FromLittleEndian(Serializer<array<uint8_t, 4>>::Read(data, extra));
+	return FromLittleEndian(Serializer<array<uint8_t, 4>>::Read(data, meta));
 }
 
-uint64_t Serializer<uint64_t>::Read(array_view<uint8_t>& data, const ObjectDataExtra* extra)
+uint64_t Serializer<uint64_t>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
-	return FromLittleEndian(Serializer<array<uint8_t, 8>>::Read(data, extra));
+	return FromLittleEndian(Serializer<array<uint8_t, 8>>::Read(data, meta));
 }
 
-void Serializer<uint16_t>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, uint16_t obj)
+void Serializer<uint16_t>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, uint16_t obj)
 {
-	Serializer<array<uint8_t, 2>>::Write(data, extra, ToLittleEndian(obj));
+	Serializer<array<uint8_t, 2>>::Write(data, meta, ToLittleEndian(obj));
 }
 
-void Serializer<uint32_t>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, uint32_t obj)
+void Serializer<uint32_t>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, uint32_t obj)
 {
-	Serializer<array<uint8_t, 4>>::Write(data, extra, ToLittleEndian(obj));
+	Serializer<array<uint8_t, 4>>::Write(data, meta, ToLittleEndian(obj));
 }
 
-void Serializer<uint64_t>::Write(vector<uint8_t>& data, ObjectDataExtra* extra, uint64_t obj)
+void Serializer<uint64_t>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, uint64_t obj)
 {
-	Serializer<array<uint8_t, 8>>::Write(data, extra, ToLittleEndian(obj));
+	Serializer<array<uint8_t, 8>>::Write(data, meta, ToLittleEndian(obj));
 }

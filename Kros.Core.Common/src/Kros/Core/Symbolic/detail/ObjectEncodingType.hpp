@@ -53,7 +53,8 @@ namespace Kros::Core::detail
 
 		// Opaques
 		Opaque					= 0x80,
-		OpaqueClassInfo			= 0x81,
+		OpaqueStub				= 0x81,
+		OpaqueClassInfo			= 0x82,
 
 		// Collections
 		Multiset				= 0x90,

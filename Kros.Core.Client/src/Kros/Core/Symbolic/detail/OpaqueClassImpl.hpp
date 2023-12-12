@@ -10,6 +10,7 @@
 namespace Kros::Core
 {
 	class OpaqueClass;
+	struct OpauqeClassInfo;
 }
 
 namespace Kros::Core::detail
@@ -38,8 +39,10 @@ namespace Kros::Core::detail
 			mutable std::optional<OpaqueClassInfo> mInfoCached;
 			mutable std::optional<std::set<const OpaqueClassImpl*>> mIndirectBasesCached;
 
-			OpaqueClassImpl(std::shared_ptr<detail::OpaqueStub> stub);
+			OpaqueClassImpl(OpaqueAccess access);
 	};
 }
+
+#include "Kros/Core/Symbolic/OpaqueClassInfo.hpp"
 
 #endif

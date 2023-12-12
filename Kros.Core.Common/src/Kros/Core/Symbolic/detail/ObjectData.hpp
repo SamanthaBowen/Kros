@@ -1,4 +1,5 @@
 #include "ObjectEncodingType.hpp"
+#include "ObjectDataMeta.hpp"
 
 #ifndef Kros_Core_Symbolic_detail_ObjectData_hpp
 #define Kros_Core_Symbolic_detail_ObjectData_hpp

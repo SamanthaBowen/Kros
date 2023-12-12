@@ -8,7 +8,8 @@
 
 #include "Base.hpp"
 
-#include "Kros/Core/Symbolic/detail/OpaqueStub.hpp"
+#include "Kros/Core/Symbolic/OpaqueAccess.hpp"
+#include "Kros/Core/Symbolic/OpaqueStub.hpp"
 
 namespace Kros::Core
 {
@@ -19,6 +20,20 @@ namespace Kros::Core
 
 namespace Kros::Core::detail
 {
+	template <>
+	struct Serializer<OpaqueAccess>
+	{
+		static OpaqueAccess Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, OpaqueAccess obj);
+	};
+
+	template <>
+	struct Serializer<OpaqueStub>
+	{
+		static OpaqueStub Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, OpaqueStub obj);
+	};
+
 	template <>
 	struct Serializer<std::shared_ptr<Opaque>>
 	{

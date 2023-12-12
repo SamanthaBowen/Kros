@@ -11,13 +11,12 @@
 #include "Serializers/Integers.hpp"
 #include "Serializers/Structures.hpp"
 #include "Serializers/Object.hpp"
+#include "Serializers/Opaques.hpp"
 #include "Serializers/Reflection.hpp"
 #include "Serializers/Resources.hpp"
 #include "Serializers/Text.hpp"
 #include "Serializers/Types.hpp"
 #include "Serializers/Misc.hpp"
-
-#include "Kros/Core/Symbolic/detail/Serializers/Opaques.hpp"
 
 namespace Kros::Core
 {

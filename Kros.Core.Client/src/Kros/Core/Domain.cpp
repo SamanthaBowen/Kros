@@ -40,8 +40,8 @@ shared_ptr<Domain> Domain::GetCurrent()
 	return Context::GetCurrent()->GetDomain();
 }
 
-Domain::Domain(std::shared_ptr<detail::OpaqueStub> stub) :
-	Opaque(move(stub))
+Domain::Domain(OpaqueAccess access) :
+	Opaque(move(access))
 {
 }
 

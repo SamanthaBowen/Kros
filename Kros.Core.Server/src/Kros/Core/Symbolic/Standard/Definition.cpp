@@ -54,6 +54,7 @@ Core::InterfaceDefinition Standard::definition()
 
 	// Opaques
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::Opaque::symbol(), Standard::Opaque::value()));
+	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::OpaqueStub::symbol(), Standard::OpaqueStub::value()));
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::OpaqueClass::symbol(), Standard::OpaqueClass::value()));
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::OpaqueClassInfo::symbol(), Standard::OpaqueClassInfo::value()));
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::OpaqueProcFunc::symbol(), Standard::OpaqueProcFunc::value()));
@@ -132,6 +133,11 @@ FiatDataClass Standard::Struct::value()
 FiatDataClass Standard::Opaque::value()
 {
 	return Core::FiatDataClass { Standard::Opaque::symbol(), {} };
+}
+
+FiatDataClass Standard::OpaqueStub::value()
+{
+	return Core::FiatDataClass { Standard::OpaqueStub::symbol(), {} };
 }
 
 OpaqueClass Standard::OpaqueClass::value()

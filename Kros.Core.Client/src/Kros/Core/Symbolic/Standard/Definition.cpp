@@ -93,6 +93,11 @@ FiatDataClass Standard::Opaque::value()
 	return (Core::FiatDataClass)GetStandardGlobal(Standard::Opaque::symbol());
 }
 
+FiatDataClass Standard::OpaqueStub::value()
+{
+	return (Core::FiatDataClass)GetStandardGlobal(Standard::OpaqueStub::symbol());
+}
+
 OpaqueClass Standard::OpaqueClass::value()
 {
 	return Core::OpaqueClass::symbolic_type();

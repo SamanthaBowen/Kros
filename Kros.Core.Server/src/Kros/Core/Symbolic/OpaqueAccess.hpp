@@ -1,0 +1,97 @@
+#ifndef Kros_Core_Symbolic_OpaqueAccess_hpp
+#define Kros_Core_Symbolic_OpaqueAccess_hpp
+
+#include <memory>
+
+#include <Kros/Core/Symbolic/OpaqueId.hpp>
+
+#include "detail/OpaqueAccessImpl.hpp"
+
+namespace Kros::Core
+{
+	class OpaqueClass;
+	class OpaqueStub;
+
+	namespace detail
+	{
+		class OpaqueManager;
+	}
+
+	class OpaqueAccess
+	{
+		friend detail::OpaqueManager;
+
+		public:
+			OpaqueAccess(const OpaqueAccess& other) = default;
+			OpaqueAccess(OpaqueAccess&& other) = default;
+
+			OpaqueAccess(std::shared_ptr<Opaque> other);
+			OpaqueAccess(Opaque* other);
+
+			~OpaqueAccess();
+
+			operator std::shared_ptr<Opaque>() const&;
+			operator std::shared_ptr<Opaque>() &&;
+
+			OpaqueAccess& operator =(const OpaqueAccess& other) = default;
+			OpaqueAccess& operator =(OpaqueAccess&& other) = default;
+
+			bool operator ==(const OpaqueAccess& rhs) const;
+			bool operator !=(const OpaqueAccess& rhs) const;
+
+			size_t hash_code() const;
+
+			OpaqueStub GetStub() const;
+			OpaqueId GetId() const;
+			const OpaqueClass& GetClass() const;
+		private:
+			std::shared_ptr<detail::OpaqueAccessImpl> mImpl;
+	};
+
+	inline OpaqueAccess::OpaqueAccess(std::shared_ptr<Opaque> other) :
+		mImpl(std::move(other))
+	{
+	}
+
+	inline OpaqueAccess::operator std::shared_ptr<Opaque>() const&
+	{
+		return mImpl;
+	}
+
+	inline OpaqueAccess::operator std::shared_ptr<Opaque>() &&
+	{
+		return std::move(mImpl);
+	}
+
+	inline bool OpaqueAccess::operator ==(const OpaqueAccess& rhs) const
+	{
+		return mImpl == rhs.mImpl;
+	}
+
+	inline bool OpaqueAccess::operator !=(const OpaqueAccess& rhs) const
+	{
+		return mImpl != rhs.mImpl;
+	}
+
+	inline size_t OpaqueAccess::hash_code() const
+	{
+		return std::hash<std::shared_ptr<detail::OpaqueAccessImpl>>()(mImpl);
+	}
+}
+
+namespace std
+{
+	template <>
+	struct hash<Kros::Core::OpaqueAccess>
+	{
+		inline size_t operator ()(const Kros::Core::OpaqueAccess& obj) const
+		{
+			return obj.hash_code();
+		}
+	};
+}
+
+#include <Kros/Core/Symbolic/OpaqueClass.hpp>
+#include <Kros/Core/Symbolic/OpaqueStub.hpp>
+
+#endif

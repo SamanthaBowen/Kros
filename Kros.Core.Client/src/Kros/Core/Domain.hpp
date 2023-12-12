@@ -39,7 +39,7 @@ namespace Kros::Core
 			// TODO: [[nodiscard]] const ContentProvider& GetGeneralContentProvider() const;
 			// TODO: [[nodiscard]] Utils::registration<std::shared_ptr<ContentProvider>> RegisterContentProvider(std::shared_ptr<ContentProvider> contentProvider);
 		private:
-			Domain(std::shared_ptr<detail::OpaqueStub> stub);
+			Domain(OpaqueAccess access);
 	};
 
 	namespace ThisDomain

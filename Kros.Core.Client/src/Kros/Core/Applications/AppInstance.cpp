@@ -39,9 +39,8 @@ shared_ptr<AppInstance> AppInstance::GetCurrent()
 	return Context::GetCurrent()->GetAppInstance();
 }
 
-AppInstance::AppInstance(std::shared_ptr<detail::OpaqueStub> stub) :
-	Opaque(move(stub)),
+AppInstance::AppInstance(OpaqueAccess access) :
+	Opaque(move(access)),
 	mDomain((shared_ptr<Domain>)ThisContext::Evaluate(Access { (Expression)Literal { (Object)this }, symbols::AppInstance::Domain::symbol() }))
 {
 }
-

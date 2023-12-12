@@ -31,7 +31,7 @@ namespace Kros::Core
 		private:
 			std::shared_ptr<Domain> mDomain;
 
-			AppInstance(std::shared_ptr<detail::OpaqueStub> stub);
+			AppInstance(OpaqueAccess access);
 	};
 };
 

@@ -69,6 +69,12 @@ namespace Kros::Core
 			Core::FiatDataClass value();
 		}
 
+		namespace OpaqueStub
+		{
+			Subsymbol symbol();
+			Core::FiatDataClass value();
+		}
+
 		namespace OpaqueClass
 		{
 			Subsymbol symbol();

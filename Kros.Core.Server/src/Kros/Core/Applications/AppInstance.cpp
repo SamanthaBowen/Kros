@@ -3,6 +3,7 @@
 #include <Kros/Core/detail/symbols.hpp>
 
 #include "Kros/Core/Context.hpp"
+#include "Kros/Core/Symbolic/detail/OpaqueManager.hpp"
 
 using namespace std;
 using namespace Kros::Core;
@@ -39,19 +40,41 @@ shared_ptr<Domain> AppInstance::GetDomain()
 	return mDomain;
 }
 
-OpaqueId AppInstance::UseOpaque(shared_ptr<Opaque> opaque)
+OpaqueId AppInstance::UseOpaqueStub(OpaqueStub opaqueStub)
 {
-	const auto id = opaque->GetId();
-	mOpaquesUsing.emplace(id, move(opaque));
+	const auto id = opaqueStub.GetId();
+	mOpaqueStubsUsing.emplace(id, move(opaqueStub));
 	return id;
 }
 
-shared_ptr<Opaque> AppInstance::GetUsedOpaque(OpaqueId id)
+OpaqueId AppInstance::UseOpaque(OpaqueAccess opaqueAccess)
 {
-	return mOpaquesUsing.at(id);
+	const auto id = UseOpaqueStub(opaqueAccess.GetStub());
+	mOpaqueAccessesUsing.emplace(id, move(opaqueAccess));
+	return id;
 }
 
-void AppInstance::ReleaseOpaque(OpaqueId id)
+bool AppInstance::GetHasUsedOpaqueStub(OpaqueId id)
 {
-	mOpaquesUsing.erase(id);
+	return mOpaqueStubsUsing.count(id);
+}
+
+OpaqueStub AppInstance::GetUsedOpaqueStub(OpaqueId id)
+{
+	return mOpaqueStubsUsing.at(id);
+}
+
+OpaqueAccess AppInstance::GetUsedOpaque(OpaqueId id)
+{
+	return mOpaqueAccessesUsing.at(id);
+}
+
+void AppInstance::ReleaseOpaqueStub(OpaqueId id)
+{
+	mOpaqueStubsUsing.erase(id);
+}
+
+void AppInstance::ReleaseOpaqueAccess(OpaqueId id)
+{
+	mOpaqueAccessesUsing.erase(id);
 }

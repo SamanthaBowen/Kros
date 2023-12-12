@@ -23,7 +23,7 @@ namespace Kros::Core::detail
 
 			Object ApplyAndInvoke(const Object& argument);
 		private:
-			OpaqueProcFuncImpl(std::shared_ptr<detail::OpaqueStub> stub);
+			OpaqueProcFuncImpl(OpaqueAccess access);
 	};
 }
 

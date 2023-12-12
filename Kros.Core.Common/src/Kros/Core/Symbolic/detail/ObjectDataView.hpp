@@ -5,7 +5,7 @@
 
 #include <Kros/Utils/array_view.hpp>
 
-#include "ObjectDataMeta.hpp"
+#include "Kros/Core/Symbolic/detail/ObjectDataMeta.hpp"
 
 namespace Kros::Core::detail
 {

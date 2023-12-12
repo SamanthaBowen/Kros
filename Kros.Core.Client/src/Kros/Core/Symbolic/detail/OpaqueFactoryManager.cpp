@@ -37,16 +37,16 @@ registration<OpaqueClass> OpaqueFactoryManager::RegisterFactory(OpaqueClass clas
 	return GetFactories().emplace(move(class_), move(factory));
 }
 
-shared_ptr<Opaque> OpaqueFactoryManager::Use(shared_ptr<OpaqueStub> stub)
+shared_ptr<Opaque> OpaqueFactoryManager::Use(OpaqueAccess access)
 {
-	const auto& class_ = stub->GetClass();
+	const auto& class_ = access.GetStub().GetClass();
 
 	if (const auto factory = GetFactory(class_))
-		return factory->Use(move(stub));
+		return factory->Use(move(access));
 	else
 	{
 		cerr << "Derived! Probably missing Factory for " << ((Object)(class_)).to_literal_string() << endl;
 		// TODO: Find base factory.
-		return shared_ptr<Derived<Opaque>>(new Derived<Opaque>(move(stub)));
+		return shared_ptr<Derived<Opaque>>(new Derived<Opaque>(move(access)));
 	}
 }

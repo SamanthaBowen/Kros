@@ -43,6 +43,9 @@ bool ObjectData::HasBuiltinField(Symbol field) const
 			return false;
 		// Opaques
 		case ObjectPrimitiveType::Opaque:
+			// TODO: Opaque Stub field
+			return false;
+		case ObjectPrimitiveType::OpaqueStub:
 			// TODO: Opaque Id field
 			return false;
 		case ObjectPrimitiveType::OpaqueClassInfo:
@@ -108,6 +111,8 @@ Object ObjectData::GetBuiltinField(Symbol field) const
 		case ObjectPrimitiveType::OpaqueProc:
 		// Opaques
 		case ObjectPrimitiveType::Opaque:
+			// TODO: Opaque Stub field
+		case ObjectPrimitiveType::OpaqueStub:
 			// TODO: Opaque Id field
 		// Reflection
 		case ObjectPrimitiveType::Interface:

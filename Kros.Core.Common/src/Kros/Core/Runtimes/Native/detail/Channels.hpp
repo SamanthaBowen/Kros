@@ -18,8 +18,9 @@ namespace Kros::Core::Native::detail
 		GetInterfaceDefinition	= 0x10,
 		GetOpaqueClassOpaqueId	= 0x11,
 		GetOpaqueClass			= 0x12,
-		ReleaseOpaque			= 0x13,
-		Invoke					= 0x14,
+		ReleaseOpaqueStub		= 0x13,
+		ReleaseOpaqueAccess		= 0x14,
+		Invoke					= 0x15,
 	};
 
 	enum class EventType :

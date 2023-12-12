@@ -1,7 +1,7 @@
 #include "OpaqueProc.hpp"
 
 #include "detail/Serializers/Object.hpp"
-#include "detail/Serializers/Opaque.hpp"
+#include "detail/Serializers/Opaques.hpp"
 #include "detail/Serializers/Functions.hpp"
 
 #include "Standard/Standard.hpp"

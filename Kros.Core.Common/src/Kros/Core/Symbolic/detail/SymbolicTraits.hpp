@@ -11,7 +11,7 @@
 #include "SymbolicTraits/Reflection.hpp"
 #include "SymbolicTraits/Structures.hpp"
 #include "SymbolicTraits/Collections.hpp"
-#include "Kros/Core/Symbolic/detail/SymbolicTraits/Opaques.hpp"
+#include "SymbolicTraits/Opaques.hpp"
 
 namespace Kros::Core::detail
 {

@@ -1,7 +1,7 @@
 #include <Kros/Core/Symbolic/OpaqueProcFunc.hpp>
 
 #include <Kros/Core/Symbolic/Standard/Standard.hpp>
-#include <Kros/Core/Symbolic/detail/Serializers/Opaque.hpp>
+#include <Kros/Core/Symbolic/detail/Serializers/Opaques.hpp>
 
 #include "detail/OpaqueProcFuncImpl.hpp"
 

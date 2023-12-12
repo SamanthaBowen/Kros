@@ -10,7 +10,7 @@
 
 #include <Kros/Core/Symbolic/InterfaceDefinition.hpp>
 #include <Kros/Core/Symbolic/detail/Serializers/Integers.hpp>
-#include <Kros/Core/Symbolic/detail/Serializers/Opaque.hpp>
+#include <Kros/Core/Symbolic/detail/Serializers/Opaques.hpp>
 #include <Kros/Core/Symbolic/detail/Serializers/Reflection.hpp>
 #include <Kros/Core/Symbolic/detail/Serializers/Types.hpp>
 #include <Kros/Core/Symbolic/detail/Serializers/Misc.hpp>
@@ -301,11 +301,23 @@ OpaqueClass Channel::GetOpaqueClass(OpaqueId id)
 	}
 }
 
-void Channel::ReleaseOpaque(OpaqueId id)
+void Channel::ReleaseOpaqueStub(OpaqueId id)
 {
 	const int fd = mImpl->Fd;
 
-	const Command command = Command::ReleaseOpaque;
+	const Command command = Command::ReleaseOpaqueStub;
+	check(send(fd, &command, sizeof(command), 0));
+
+	vector<uint8_t> idBuffer;
+	Serializer<OpaqueId>::Write(idBuffer, nullptr, id);
+	check(send(fd, idBuffer.data(), idBuffer.size(), 0));
+}
+
+void Channel::ReleaseOpaqueAccess(OpaqueId id)
+{
+	const int fd = mImpl->Fd;
+
+	const Command command = Command::ReleaseOpaqueAccess;
 	check(send(fd, &command, sizeof(command), 0));
 
 	vector<uint8_t> idBuffer;

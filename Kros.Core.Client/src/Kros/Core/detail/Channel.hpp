@@ -10,7 +10,7 @@
 #include <Kros/Core/Symbolic/InterfaceDefinition.hpp>
 #include <Kros/Core/Symbolic/Object.hpp>
 #include <Kros/Core/Symbolic/OpaqueClass.hpp>
-#include <Kros/Core/Symbolic/detail/OpaqueId.hpp>
+#include <Kros/Core/Symbolic/OpaqueId.hpp>
 
 #include "Kros/Core/Context.hpp"
 
@@ -43,7 +43,8 @@ namespace Kros::Core::detail
 			std::unique_ptr<const InterfaceDefinition> TryGetInterfaceDefinition(const Interface& interface);
 			OpaqueId GetOpaqueClassOpaqueId();
 			OpaqueClass GetOpaqueClass(OpaqueId id);
-			void ReleaseOpaque(OpaqueId id);
+			void ReleaseOpaqueStub(OpaqueId id);
+			void ReleaseOpaqueAccess(OpaqueId id);
 			Object Invoke(OpaqueId opaqueProcFuncId, Object argument);
 		private:
 			struct Impl;

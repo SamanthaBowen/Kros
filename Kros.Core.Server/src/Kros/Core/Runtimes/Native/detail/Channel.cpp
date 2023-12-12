@@ -34,10 +34,11 @@ namespace
 {
 	void Provide(ObjectDataMeta* meta)
 	{
-		for (auto&& stub : meta->OpaqueStubs)
-			OpaqueManager::Provide(move(stub));
+		for (auto&& access : meta->MoveOpaqueAccesses())
+			OpaqueManager::Provide(move(access));
 
-		meta->OpaqueStubs.clear();
+		for (auto&& stub : meta->MoveOpaqueStubs())
+			OpaqueManager::Provide(move(stub));
 	}
 
 	vector<uint8_t> RecvChunk(int fd, int& error)
@@ -199,10 +200,10 @@ void Channel::HandleThread(shared_ptr<LinuxRuntime> runtime)
 					break;
 
 				auto idBufferView = array_view<uint8_t>(idBuffer.data(), idBuffer.size());
-				const auto id = Serializer<OpaqueId>::Read(idBufferView, nullptr);
+				auto access = Serializer<OpaqueAccess>::Read(idBufferView, nullptr);
 
 				// TODO: Handle Exception
-				const auto& class_ = OpaqueManager::Use(id)->GetClass();
+				const auto& class_ = OpaqueManager::Use(move(access))->GetClass();
 
 				const EventType eventType = EventType::Result;
 				check(send(mFd, &eventType, sizeof(eventType), 0), error);
@@ -222,7 +223,7 @@ void Channel::HandleThread(shared_ptr<LinuxRuntime> runtime)
 					break;
 			}
 				break;
-			case Command::ReleaseOpaque:
+			case Command::ReleaseOpaqueStub:
 			{
 				array<uint8_t, sizeof(OpaqueId)> idBuffer;
 				check(recv(mFd, idBuffer.data(), idBuffer.size(), 0), error);
@@ -232,7 +233,20 @@ void Channel::HandleThread(shared_ptr<LinuxRuntime> runtime)
 
 				auto idBufferView = array_view<uint8_t>(idBuffer.data(), idBuffer.size());
 
-				OpaqueManager::Release(Serializer<OpaqueId>::Read(idBufferView, nullptr));
+				OpaqueManager::ReleaseStub(Serializer<OpaqueId>::Read(idBufferView, nullptr));
+			}
+				break;
+			case Command::ReleaseOpaqueAccess:
+			{
+				array<uint8_t, sizeof(OpaqueId)> idBuffer;
+				check(recv(mFd, idBuffer.data(), idBuffer.size(), 0), error);
+
+				if (error != 0)
+					break;
+
+				auto idBufferView = array_view<uint8_t>(idBuffer.data(), idBuffer.size());
+
+				OpaqueManager::ReleaseAccess(Serializer<OpaqueId>::Read(idBufferView, nullptr));
 			}
 				break;
 			case Command::Invoke:

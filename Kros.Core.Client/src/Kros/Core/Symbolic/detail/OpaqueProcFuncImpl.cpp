@@ -21,12 +21,12 @@ OpaqueClass OpaqueProcFuncImpl::symbolic_type()
 	return OpaqueProcFunc::symbolic_type();
 }
 
-OpaqueProcFuncImpl::OpaqueProcFuncImpl(std::shared_ptr<OpaqueStub> stub) :
-	Opaque(move(stub))
+OpaqueProcFuncImpl::OpaqueProcFuncImpl(OpaqueAccess access) :
+	Opaque(move(access))
 {
 }
 
 Object OpaqueProcFuncImpl::ApplyAndInvoke(const Object& argument)
 {
-	return Channel::GetCurrent()->Invoke(OpaqueManager::GetId(this), argument);
+	return Channel::GetCurrent()->Invoke(((OpaqueAccess)this).GetId(), argument);
 }

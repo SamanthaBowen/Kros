@@ -1,4 +1,4 @@
-#include "OpaqueStub.hpp"
+#include "OpaqueStubImpl.hpp"
 
 #include <utility>
 
@@ -9,36 +9,36 @@ using namespace std;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
-OpaqueStub::OpaqueStub(OpaqueStub&& other) :
+OpaqueStubImpl::OpaqueStubImpl(OpaqueStubImpl&& other) :
 	mId(exchange(other.mId, 0)),
 	mClass(move(other.mClass))
 {
 }
 
-OpaqueStub::OpaqueStub(OpaqueId id) :
+OpaqueStubImpl::OpaqueStubImpl(OpaqueId id) :
 	mId(id),
 	mClass(Channel::GetCurrent()->GetOpaqueClass(id))
 {
 }
 
-OpaqueStub::OpaqueStub(OpaqueId id, uninitialized_class_t class_) :
+OpaqueStubImpl::OpaqueStubImpl(OpaqueId id, uninitialized_class_t class_) :
 	mId(id),
 	mClass(nullptr)
 {
 }
 
-OpaqueStub::~OpaqueStub()
+OpaqueStubImpl::~OpaqueStubImpl()
 {
 	if (mId)
-		OpaqueManager::Release(mId);
+		OpaqueManager::ReleaseStub(mId);
 }
 
-OpaqueId OpaqueStub::GetId() const
+OpaqueId OpaqueStubImpl::GetId() const
 {
 	return mId;
 }
 
-const OpaqueClass& OpaqueStub::GetClass() const
+const OpaqueClass& OpaqueStubImpl::GetClass() const
 {
 	return mClass;
 }

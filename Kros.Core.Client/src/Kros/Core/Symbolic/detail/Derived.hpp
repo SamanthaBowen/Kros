@@ -17,9 +17,9 @@ namespace Kros::Core::detail
 		friend OpaqueFactoryImpl<T>;
 
 		private:
-			inline Derived(std::shared_ptr<OpaqueStub> stub) :
-				Opaque(stub),
-				T(std::move(stub))
+			inline Derived(OpaqueAccess access) :
+				Opaque(access),
+				T(std::move(access))
 			{
 			}
 	};
@@ -31,8 +31,8 @@ namespace Kros::Core::detail
 		friend OpaqueFactoryManager;
 
 		private:
-			inline Derived(std::shared_ptr<OpaqueStub> stub) :
-				Opaque(std::move(stub))
+			inline Derived(OpaqueAccess access) :
+				Opaque(std::move(access))
 			{
 			}
 	};

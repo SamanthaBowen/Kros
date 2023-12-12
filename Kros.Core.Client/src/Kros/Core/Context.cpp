@@ -65,8 +65,8 @@ shared_ptr<Context> Context::GetCurrent()
 	return tContext;
 }
 
-Context::Context(shared_ptr<detail::OpaqueStub> stub) :
-	Opaque(move(stub)),
+Context::Context(OpaqueAccess access) :
+	Opaque(move(access)),
 	mAppInstance((shared_ptr<AppInstance>)ThisContext::Evaluate(Access { (Expression)Literal { (Object)this }, symbols::Context::AppInstance::symbol() })),
 	mDomain((shared_ptr<Domain>)ThisContext::Evaluate(Access { (Expression)Literal { (Object)this }, symbols::Context::Domain::symbol() }))
 {

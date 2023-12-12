@@ -20,8 +20,8 @@ namespace Kros::Core::detail
 		public:
 			virtual ~OpaqueFactory() = default;
 		private:
-			virtual std::shared_ptr<Opaque> Use(std::shared_ptr<OpaqueStub> stub) = 0;
-			virtual std::shared_ptr<Opaque> UseDerived(std::shared_ptr<OpaqueStub> stub) = 0;
+			virtual std::shared_ptr<Opaque> Use(OpaqueAccess access) = 0;
+			virtual std::shared_ptr<Opaque> UseDerived(OpaqueAccess access) = 0;
 	};
 
 	template <typename T>
@@ -29,14 +29,14 @@ namespace Kros::Core::detail
 		public OpaqueFactory
 	{
 		private:
-			inline virtual std::shared_ptr<Opaque> Use(std::shared_ptr<OpaqueStub> stub) override final
+			inline virtual std::shared_ptr<Opaque> Use(OpaqueAccess access) override final
 			{
-				return std::shared_ptr<T>(new T(move(stub)));
+				return std::shared_ptr<T>(new T(std::move(access)));
 			}
 
-			inline virtual std::shared_ptr<Opaque> UseDerived(std::shared_ptr<OpaqueStub> stub) override final
+			inline virtual std::shared_ptr<Opaque> UseDerived(OpaqueAccess access) override final
 			{
-				return std::shared_ptr<Derived<T>>(new Derived<T>(move(stub)));
+				return std::shared_ptr<Derived<T>>(new Derived<T>(std::move(access)));
 			}
 	};
 
@@ -53,7 +53,7 @@ namespace Kros::Core::detail
 		private:
 			static Utils::registration<OpaqueClass> RegisterFactory(OpaqueClass class_, std::unique_ptr<OpaqueFactory> factory);
 
-			static std::shared_ptr<Opaque> Use(std::shared_ptr<OpaqueStub> stub);
+			static std::shared_ptr<Opaque> Use(OpaqueAccess access);
 	};
 }
 

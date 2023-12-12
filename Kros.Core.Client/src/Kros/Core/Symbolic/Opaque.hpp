@@ -3,27 +3,20 @@
 
 #include <memory>
 
-#include "Kros/Core/Symbolic/detail/OpaqueStub.hpp"
+#include "Kros/Core/Symbolic/OpaqueAccess.hpp"
 
 namespace Kros::Core
 {
-	namespace detail
-	{
-		class OpaqueManager;
-		class OpaqueClassImpl;
-	}
-
 	class Opaque
 	{
-		friend detail::OpaqueManager;
-		friend detail::OpaqueClassImpl;
+		friend OpaqueAccess;
 
 		public:
 			virtual ~Opaque();
 		protected:
-			Opaque(std::shared_ptr<detail::OpaqueStub> stub);
+			Opaque(OpaqueAccess access);
 		private:
-			std::shared_ptr<detail::OpaqueStub> __Kros_Stub;
+			OpaqueAccess __Kros_Access;
 	};
 }
 

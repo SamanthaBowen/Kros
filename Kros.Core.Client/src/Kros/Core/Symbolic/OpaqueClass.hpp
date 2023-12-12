@@ -11,7 +11,7 @@ namespace Kros::Core
 
 	namespace detail
 	{
-		class OpaqueStub;
+		class OpaqueStubImpl;
 		class OpaqueClassImpl;
 
 		template <typename T, typename Enabled>
@@ -21,7 +21,7 @@ namespace Kros::Core
 	class OpaqueClass
 	{
 		friend Opaque;
-		friend detail::OpaqueStub;
+		friend detail::OpaqueStubImpl;
 		friend detail::OpaqueClassImpl;
 
 		template <typename T, typename Enabled>

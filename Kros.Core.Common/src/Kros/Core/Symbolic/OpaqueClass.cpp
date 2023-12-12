@@ -9,7 +9,7 @@
 #include "Kros/Core/Symbolic/detail/OpaqueClassImpl.hpp"
 
 #include "detail/Serializers/Types.hpp"
-#include "detail/Serializers/Opaque.hpp"
+#include "detail/Serializers/Opaques.hpp"
 
 using namespace std;
 using namespace Kros::Utils;

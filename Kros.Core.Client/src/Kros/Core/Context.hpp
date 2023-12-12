@@ -37,7 +37,7 @@ namespace Kros::Core
 			std::shared_ptr<AppInstance> mAppInstance;
 			std::shared_ptr<Domain> mDomain;
 
-			Context(std::shared_ptr<detail::OpaqueStub> stub);
+			Context(OpaqueAccess access);
 	};
 
 	namespace ThisContext

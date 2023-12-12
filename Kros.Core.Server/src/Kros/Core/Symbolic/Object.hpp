@@ -19,6 +19,8 @@ namespace Kros::Core
 	class OpaqueClassInfo;
 	class Struct;
 	class Opaque;
+	class OpaqueAccess;
+	class OpaqueStub;
 	class OpaqueClass;
 	struct RootObject;
 	class Expression;
@@ -76,6 +78,8 @@ namespace Kros::Core
 			// Opaques
 			Object(std::shared_ptr<Opaque> other);
 			explicit Object(Opaque* other);
+			Object(OpaqueAccess other);
+			Object(OpaqueStub other);
 			Object(const OpaqueClassInfo& other);
 			// Collections
 			Object(std::unordered_multiset<Object> other);
@@ -134,6 +138,8 @@ namespace Kros::Core
 			explicit operator Struct() const;
 			// Opaques
 			explicit operator std::shared_ptr<Opaque>() const;
+			explicit operator OpaqueAccess() const;
+			explicit operator OpaqueStub() const;
 			explicit operator OpaqueClassInfo() const;
 			// Collections
 			explicit operator std::unordered_multiset<Object>() const;

@@ -5,6 +5,8 @@
 
 #include "Kros/Core/detail/Channel.hpp"
 #include "Kros/Core/Symbolic/Opaque.hpp"
+#include "Kros/Core/Symbolic/detail/OpaqueAccessImpl.hpp"
+#include "Kros/Core/Symbolic/detail/OpaqueStubImpl.hpp"
 
 #include "OpaqueFactoryManager.hpp"
 
@@ -21,10 +23,17 @@ namespace
 	}
 
 	// TODO: Replace with something like tbb::concurrent_unordered_map
-	unordered_map<OpaqueId, weak_ptr<OpaqueStub>>& GetOpaqueStubs()
+	unordered_map<OpaqueId, weak_ptr<OpaqueStubImpl>>& GetOpaqueStubs()
 	{
-		static unordered_map<OpaqueId, weak_ptr<OpaqueStub>> gOpaqueStubs;
+		static unordered_map<OpaqueId, weak_ptr<OpaqueStubImpl>> gOpaqueStubs;
 		return gOpaqueStubs;
+	}
+
+	// TODO: Replace with something like tbb::concurrent_unordered_map
+	unordered_map<OpaqueId, weak_ptr<OpaqueAccessImpl>>& GetOpaqueAccesses()
+	{
+		static unordered_map<OpaqueId, weak_ptr<OpaqueAccessImpl>> gOpaqueAccesses;
+		return gOpaqueAccesses;
 	}
 
 	// TODO: Replace with something like tbb::concurrent_unordered_map
@@ -34,12 +43,23 @@ namespace
 		return gOpaques;
 	}
 
-	shared_ptr<OpaqueStub> GetOpaqueStub(OpaqueId id)
+	shared_ptr<OpaqueStubImpl> TryGetOpaqueStub(OpaqueId id)
 	{
 		auto& opaqueStabs = GetOpaqueStubs();
 
 		auto iter = opaqueStabs.find(id);
 		if (iter != opaqueStabs.end())
+			return iter->second.lock();
+		else
+			return nullptr;
+	}
+
+	shared_ptr<OpaqueAccessImpl> TryGetOpaqueAccess(OpaqueId id)
+	{
+		auto& opaqueAccesses = GetOpaqueAccesses();
+
+		auto iter = opaqueAccesses.find(id);
+		if (iter != opaqueAccesses.end())
 			return iter->second.lock();
 		else
 			return nullptr;
@@ -64,33 +84,38 @@ namespace
 	}
 }
 
-OpaqueId OpaqueManager::GetId(Opaque* obj)
-{
-	return obj->__Kros_Stub->GetId();
-}
-
-OpaqueClass OpaqueManager::GetClass(Opaque* obj)
-{
-	return UseStub(obj)->GetClass();
-}
-
-void OpaqueManager::Provide(shared_ptr<Opaque> obj)
+void OpaqueManager::Provide(OpaqueStub stub)
 {
 	// TODO: Check if this client provides a Opaque Class of this object.
 }
 
-shared_ptr<OpaqueStub> OpaqueManager::UseStub(OpaqueId id)
+void OpaqueManager::Provide(OpaqueAccess access)
+{
+	// TODO: Check if this client provides a Opaque Class of this object.
+}
+
+OpaqueStub OpaqueManager::UseStub(OpaqueId id)
 {
 	{
 		unique_lock lk { GetOpaquesMutex() };
 
-		if (auto opaqueStub = GetOpaqueStub(id))
+		if (auto opaqueStub = TryGetOpaqueStub(id))
 			return opaqueStub;
 		else if (id == GetOpaqueClassOpaqueId())
-			return UseStub(Use(id).get());
+		{
+			auto opaque = (shared_ptr<Opaque>)OpaqueClass::symbolic_type();
+			auto access = (OpaqueAccess)opaque;
+			auto stub = access.GetStub();
+
+			GetOpaqueStubs().emplace(id, (shared_ptr<OpaqueStubImpl>)stub);
+			GetOpaqueAccesses().emplace(id, (shared_ptr<OpaqueAccessImpl>)access);
+			GetOpaques().emplace(id, move(opaque));
+
+			return stub;
+		}
 		else
 		{
-			opaqueStub = shared_ptr<OpaqueStub>(new OpaqueStub(id));
+			opaqueStub = shared_ptr<OpaqueStubImpl>(new OpaqueStubImpl(id));
 			GetOpaqueStubs().emplace(id, opaqueStub);
 
 			return opaqueStub;
@@ -98,53 +123,77 @@ shared_ptr<OpaqueStub> OpaqueManager::UseStub(OpaqueId id)
 	}
 }
 
-shared_ptr<Opaque> OpaqueManager::Use(OpaqueId id)
+OpaqueStub OpaqueManager::UseStub(OpaqueStub stub)
 {
+	return stub;
+}
+
+OpaqueAccess OpaqueManager::UseAccess(OpaqueStub stub)
+{
+	const auto id = stub.GetId();
+
+	{
+		unique_lock lk { GetOpaquesMutex() };
+
+		if (auto opaqueAccess = TryGetOpaqueAccess(id))
+			return opaqueAccess;
+		else
+		{
+			opaqueAccess = shared_ptr<OpaqueAccessImpl>(new OpaqueAccessImpl(move(stub)));
+			GetOpaqueAccesses().emplace(id, opaqueAccess);
+
+			return opaqueAccess;
+		}
+	}
+}
+
+OpaqueAccess OpaqueManager::UseAccess(OpaqueAccess access)
+{
+	return access;
+}
+
+shared_ptr<Opaque> OpaqueManager::Use(OpaqueAccess access)
+{
+	const auto id = access.GetId();
+
 	{
 		unique_lock lk { GetOpaquesMutex() };
 
 		if (auto opaque = GetOpaque(id))
 			return opaque;
-		else if (id == GetOpaqueClassOpaqueId())
-		{
-			opaque = OpaqueClass::symbolic_type();
-			GetOpaques().emplace(id, opaque);
-
-			return opaque;
-		}
 		else
 		{
-			opaque = OpaqueFactoryManager::Use(UseStub(id));
+			opaque = OpaqueFactoryManager::Use(move(access));
 			GetOpaques().emplace(id, opaque);
 
 			return opaque;
 		}
 	}
-}
-
-shared_ptr<OpaqueStub> OpaqueManager::UseStub(Opaque* obj)
-{
-	return obj->__Kros_Stub;
-}
-
-shared_ptr<Opaque> OpaqueManager::Use(OpaqueStub* stub)
-{
-	return Use(stub->GetId());
 }
 
 shared_ptr<Opaque> OpaqueManager::Use(Opaque* obj)
 {
-	return Use(GetId(obj));
+	return Use((OpaqueAccess)obj);
 }
 
-void OpaqueManager::Release(OpaqueId id)
+void OpaqueManager::ReleaseStub(OpaqueId id)
 {
 	// TODO: This still might not be threadsafe.
 	{
 		unique_lock lk { GetOpaquesMutex() };
-		GetOpaques().erase(id);
 		GetOpaqueStubs().erase(id);
 	}
 
-	Channel::GetCurrent()->ReleaseOpaque(id);
+	Channel::GetCurrent()->ReleaseOpaqueStub(id);
+}
+
+void OpaqueManager::ReleaseAccess(OpaqueId id)
+{
+	// TODO: This still might not be threadsafe.
+	{
+		unique_lock lk { GetOpaquesMutex() };
+		GetOpaqueAccesses().erase(id);
+	}
+
+	Channel::GetCurrent()->ReleaseOpaqueAccess(id);
 }

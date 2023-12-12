@@ -46,6 +46,7 @@ Subsymbol Standard::Struct::symbol()		{ return Core::Subsymbol { Standard::inter
 
 // Opaques
 Subsymbol Standard::Opaque::symbol()						{ return Core::Subsymbol { Standard::interface(), "opaque" }; }
+Subsymbol Standard::OpaqueStub::symbol()					{ return Core::Subsymbol { Standard::interface(), "opaquestub" }; }
 Subsymbol Standard::OpaqueClass::symbol()					{ return Core::Subsymbol { Standard::interface(), "opaqueclass" }; }
 Subsymbol Standard::OpaqueClass::Info::symbol()				{ return Core::Subsymbol { OpaqueClass::symbol(), "info" }; }
 Subsymbol Standard::OpaqueClassInfo::symbol()				{ return Core::Subsymbol { Standard::interface(), "opaqueclassinfo" }; }

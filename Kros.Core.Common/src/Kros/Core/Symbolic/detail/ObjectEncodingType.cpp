@@ -84,6 +84,8 @@ ObjectEncodingType::ObjectEncodingType(FiatDataClass other)
 	// Opaques
 	else if (other == Standard::Opaque::value())
 		mValue = ObjectPrimitiveType::Opaque;
+	else if (other == Standard::OpaqueStub::value())
+		mValue = ObjectPrimitiveType::OpaqueStub;
 	else if (other == Standard::OpaqueClassInfo::value())
 		mValue = ObjectPrimitiveType::OpaqueClassInfo;
 
@@ -302,7 +304,7 @@ ObjectData ObjectEncodingType::ReadObjectData(array_view<uint8_t>& data, const O
 			return ReadObjectDataImpl<Struct>(data, meta);
 		// Opaques
 		case ObjectPrimitiveType::Opaque:
-			return ReadObjectDataImpl<shared_ptr<OpaqueStub>>(data, meta);
+			return ReadObjectDataImpl<OpaqueAccess>(data, meta);
 		case ObjectPrimitiveType::OpaqueClassInfo:
 			return ReadObjectDataImpl<OpaqueClassInfo>(data, meta);
 		// Collections
@@ -386,7 +388,9 @@ void ObjectEncodingType::Write(vector<uint8_t>& data, ObjectDataMeta* meta, Obje
 			return WriteImpl<Struct>(data, meta, obj);
 		// Opaques
 		case ObjectPrimitiveType::Opaque:
-			return WriteImpl<shared_ptr<OpaqueStub>>(data, meta, obj);
+			return WriteImpl<OpaqueAccess>(data, meta, obj);
+		case ObjectPrimitiveType::OpaqueStub:
+			return WriteImpl<OpaqueStub>(data, meta, obj);
 		case ObjectPrimitiveType::OpaqueClassInfo:
 			return WriteImpl<OpaqueClassInfo>(data, meta, obj);
 		// Collections

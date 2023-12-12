@@ -89,6 +89,8 @@ Object::Object(const Struct& other) :				Object(SymbolicTraits<Struct>::ToData(o
 // Opaques
 Object::Object(shared_ptr<Opaque> other) :			Object(SymbolicTraits<shared_ptr<Opaque>>::ToData(move(other))) { }
 Object::Object(Opaque* other) :						Object(SymbolicTraits<Opaque*>::ToData(move(other))) { }
+Object::Object(OpaqueAccess other) :				Object(SymbolicTraits<OpaqueAccess>::ToData(move(other))) { }
+Object::Object(OpaqueStub other) :					Object(SymbolicTraits<OpaqueStub>::ToData(move(other))) { }
 Object::Object(const OpaqueClassInfo& other) :		Object(SymbolicTraits<OpaqueClassInfo>::ToData(move(other))) { }
 // Collections
 Object::Object(unordered_multiset<Object> other) :	Object(SymbolicTraits<unordered_multiset<Object>>::ToData(other)) { }
@@ -126,6 +128,8 @@ Object::operator OpaqueProc() const					{ return SymbolicTraits<OpaqueProc>::Fro
 Object::operator Struct() const						{ return SymbolicTraits<Struct>::FromData(mData); }
 // Opaques
 Object::operator shared_ptr<Opaque>() const			{ return SymbolicTraits<shared_ptr<Opaque>>::FromData(mData); }
+Object::operator OpaqueAccess() const				{ return SymbolicTraits<OpaqueAccess>::FromData(mData); }
+Object::operator OpaqueStub() const					{ return SymbolicTraits<OpaqueStub>::FromData(mData); }
 Object::operator OpaqueClassInfo() const			{ return SymbolicTraits<OpaqueClassInfo>::FromData(mData); }
 // Collections
 Object::operator unordered_multiset<Object>() const	{ return SymbolicTraits<unordered_multiset<Object>>::FromData(mData); }
@@ -261,7 +265,7 @@ bool Object::Is(const DataClass& type) const
 bool Object::Is(const OpaqueClass& type) const
 {
 	if (mData.Type.GetPrimitiveType() == ObjectPrimitiveType::Opaque)
-		return ((shared_ptr<OpaqueStub>)(*this))->GetClass().SubtypeOf(type);
+		return OpaqueAccess(*this).GetClass().SubtypeOf(type);
 	else
 		return false;
 }

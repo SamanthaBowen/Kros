@@ -6,12 +6,12 @@
 #include <unordered_set>
 
 #include "Kros/Core/Symbolic/Opaque.hpp"
-#include "Kros/Core/Symbolic/OpaqueClassInfo.hpp"
 #include "Kros/Core/Symbolic/Function.hpp"
 
 namespace Kros::Core
 {
 	class OpaqueClass;
+	struct OpaqueClassInfo;
 }
 
 namespace Kros::Core::detail
@@ -41,5 +41,7 @@ namespace Kros::Core::detail
 			OpaqueClassImpl(Opaque::uninitialized_class_t class_, OpaqueClassInfo info);
 	};
 }
+
+#include "Kros/Core/Symbolic/OpaqueClassInfo.hpp"
 
 #endif

@@ -1,6 +1,8 @@
 #include "OpaqueClassImpl.hpp"
 
 #include <Kros/Core/Symbolic/detail/OpaqueManager.hpp>
+#include <Kros/Core/Symbolic/detail/OpaqueStubImpl.hpp>
+#include <Kros/Core/Symbolic/detail/OpaqueAccessImpl.hpp>
 #include <Kros/Core/Symbolic/Standard/Standard.hpp>
 
 #include "Kros/Core/detail/Channel.hpp"
@@ -26,15 +28,16 @@ OpaqueClass OpaqueClassImpl::symbolic_type()
 shared_ptr<OpaqueClassImpl> OpaqueClassImpl::GenerateOpaqueClassOpaqueClassImpl()
 {
 	const auto id = Channel::GetCurrent()->GetOpaqueClassOpaqueId();
-	auto stub = shared_ptr<detail::OpaqueStub>(new detail::OpaqueStub(id, OpaqueStub::uninitialized_class));
-	auto impl = shared_ptr<OpaqueClassImpl>(new OpaqueClassImpl(move(stub)));
+	auto stub = shared_ptr<OpaqueStubImpl>(new OpaqueStubImpl(id, OpaqueStubImpl::uninitialized_class));
+	auto access = shared_ptr<OpaqueAccessImpl>(new OpaqueAccessImpl(move(stub)));
+	auto impl = shared_ptr<OpaqueClassImpl>(new OpaqueClassImpl(move(access)));
 
-	impl->__Kros_Stub->mClass = impl;
+	stub->mClass = impl;
 	return impl;
 }
 
-OpaqueClassImpl::OpaqueClassImpl(shared_ptr<detail::OpaqueStub> stub) :
-	Opaque(move(stub))
+OpaqueClassImpl::OpaqueClassImpl(OpaqueAccess access) :
+	Opaque(move(access))
 {
 }
 

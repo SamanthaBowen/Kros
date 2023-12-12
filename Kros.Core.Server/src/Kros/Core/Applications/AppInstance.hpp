@@ -33,12 +33,17 @@ namespace Kros::Core
 			std::shared_ptr<Domain> mDomain;
 			// TODO: std::shared_ptr<Application> mApplication;
 			// TODO: std::unordered_set<std::shared_ptr<Runtime>> mRuntimesRunning;
-			std::unordered_map<detail::OpaqueId, std::shared_ptr<Opaque>> mOpaquesUsing;
+			std::unordered_map<OpaqueId, OpaqueStub> mOpaqueStubsUsing;
+			std::unordered_map<OpaqueId, OpaqueAccess> mOpaqueAccessesUsing;
 
 			// TODO: Manage separate Used Opaque lists for each runtime, but allow crossover within an App Instance.
-			detail::OpaqueId UseOpaque(std::shared_ptr<Opaque> opaque);
-			std::shared_ptr<Opaque> GetUsedOpaque(detail::OpaqueId id);
-			void ReleaseOpaque(detail::OpaqueId id);
+			OpaqueId UseOpaqueStub(OpaqueStub opaqueStub);
+			OpaqueId UseOpaque(OpaqueAccess opaqueAccess);
+			bool GetHasUsedOpaqueStub(OpaqueId id);
+			OpaqueStub GetUsedOpaqueStub(OpaqueId id);
+			OpaqueAccess GetUsedOpaque(OpaqueId id);
+			void ReleaseOpaqueStub(OpaqueId id);
+			void ReleaseOpaqueAccess(OpaqueId id);
 	};
 }
 

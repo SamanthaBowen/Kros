@@ -4,7 +4,11 @@
 #include <Kros/Utils/Hash/hash.hpp>
 
 #include "Kros/Core/Symbolic/Object.hpp"
-#include "Kros/Core/Symbolic/FiatDataClass.hpp"
+
+namespace Kros::Core
+{
+	class FiatDataClass;
+}
 
 namespace Kros::Core::Expressions
 {
@@ -48,5 +52,7 @@ namespace std
 		}
 	};
 }
+
+#include "Kros/Core/Symbolic/FiatDataClass.hpp"
 
 #endif

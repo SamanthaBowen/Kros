@@ -20,6 +20,9 @@ namespace Kros::Core
 		struct Invoke;
 		struct Literal;
 		struct Placeholder;
+		struct ComposeLambda;
+		struct ComposeList;
+		struct ComposeStruct;
 	}
 }
 
@@ -50,6 +53,9 @@ namespace Kros::Core::detail
 	template <> struct SymbolicTraits<Expressions::Invoke> : SymbolicTraitsPrimitiveImpl<Expressions::Invoke, ObjectPrimitiveType::Invoke> { };
 	template <> struct SymbolicTraits<Expressions::Literal> : SymbolicTraitsPrimitiveImpl<Expressions::Literal, ObjectPrimitiveType::Literal> { };
 	template <> struct SymbolicTraits<Expressions::Placeholder> : SymbolicTraitsPrimitiveImpl<Expressions::Placeholder, ObjectPrimitiveType::Placeholder> { };
+	template <> struct SymbolicTraits<Expressions::ComposeLambda> : SymbolicTraitsPrimitiveImpl<Expressions::ComposeLambda, ObjectPrimitiveType::ComposeLambda> { };
+	template <> struct SymbolicTraits<Expressions::ComposeList> : SymbolicTraitsPrimitiveImpl<Expressions::ComposeList, ObjectPrimitiveType::ComposeList> { };
+	template <> struct SymbolicTraits<Expressions::ComposeStruct> : SymbolicTraitsPrimitiveImpl<Expressions::ComposeStruct, ObjectPrimitiveType::ComposeStruct> { };
 }
 
 #endif

@@ -21,6 +21,9 @@ namespace Kros::Core
 		struct Invoke;
 		struct Literal;
 		struct Placeholder;
+		struct ComposeLambda;
+		struct ComposeList;
+		struct ComposeStruct;
 	}
 }
 
@@ -99,6 +102,27 @@ namespace Kros::Core::detail
 	{
 		static Expressions::Placeholder Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Expressions::Placeholder& obj);
+	};
+
+	template <>
+	struct Serializer<Expressions::ComposeLambda>
+	{
+		static Expressions::ComposeLambda Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Expressions::ComposeLambda& obj);
+	};
+
+	template <>
+	struct Serializer<Expressions::ComposeList>
+	{
+		static Expressions::ComposeList Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Expressions::ComposeList& obj);
+	};
+
+	template <>
+	struct Serializer<Expressions::ComposeStruct>
+	{
+		static Expressions::ComposeStruct Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Expressions::ComposeStruct& obj);
 	};
 }
 

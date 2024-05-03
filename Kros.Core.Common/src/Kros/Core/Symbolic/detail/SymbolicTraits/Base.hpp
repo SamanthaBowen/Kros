@@ -14,6 +14,11 @@ namespace Kros::Core::detail
 	template <typename T, ObjectPrimitiveType Type>
 	struct SymbolicTraitsPrimitiveImpl
 	{
+		inline static T Is(ObjectDataView data)
+		{
+			return data.Type == Type;
+		}
+
 		inline static T FromData(ObjectDataView data)
 		{
 			if (data.Type == Type)

@@ -4,11 +4,10 @@
 #include <Kros/Utils/Hash/hash.hpp>
 #include <Kros/Utils/Pointers/value_ptr.hpp>
 
-#include "Kros/Core/Symbolic/FiatDataClass.hpp"
-
 namespace Kros::Core
 {
 	struct Expression;
+	class FiatDataClass;
 }
 
 namespace Kros::Core::Expressions
@@ -40,16 +39,6 @@ namespace Kros::Core::Expressions
 	}
 };
 
-#include "Kros/Core/Symbolic/Expression.hpp"
-
-namespace Kros::Core::Expressions
-{
-	inline size_t Apply::hash_code() const
-	{
-		return Utils::combined_hash(Function, Argument);
-	}
-}
-
 namespace std
 {
 	template <>
@@ -61,5 +50,17 @@ namespace std
 		}
 	};
 }
+
+#include "Kros/Core/Symbolic/Expression.hpp"
+
+namespace Kros::Core::Expressions
+{
+	inline size_t Apply::hash_code() const
+	{
+		return Utils::combined_hash(Function, Argument);
+	}
+}
+
+#include "Kros/Core/Symbolic/FiatDataClass.hpp"
 
 #endif

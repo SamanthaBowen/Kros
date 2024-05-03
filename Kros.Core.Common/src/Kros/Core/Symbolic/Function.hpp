@@ -2,31 +2,56 @@
 #define Kros_Core_Symbolic_Function_hpp
 
 #include "Lambda.hpp"
-#include "OpaqueProcFunc.hpp"
-
-#include "Kros/Core/Symbolic/Object.hpp"
+#include "IntrinsicFuncs.hpp"
+#include "Opaques/detail/OpaqueProcFunc.hpp"
+#include "Opaques/OpaqueConstructorFunc.hpp"
 
 namespace Kros::Core
 {
+	class Object;
+
 	class Function
 	{
 		public:
+			template <typename T>
+			friend const T* get_if(const Function* obj);
+
+			template <typename T>
+			friend T* get_if(Function* obj);
+
+			template <typename S>
+			friend auto& operator <<(S& lhs, const Function& rhs)
+			{
+				return lhs << rhs.to_string();
+			}
+
 			Function(Lambda other);
+			Function(IntrinsicFunc other);
 			Function(OpaqueProcFunc other);
+			Function(OpaqueConstructorFunc other);
 			explicit Function(Object other);
 
 			operator Object() const;
 			explicit operator Lambda() const;
+			explicit operator IntrinsicFunc() const;
 			explicit operator OpaqueProcFunc() const;
+			explicit operator OpaqueConstructorFunc() const;
 
 			bool operator ==(const Function& rhs) const;
 			bool operator !=(const Function& rhs) const;
 
-			size_t hash_code() const;
+			Object operator ()(const Object& arg) const;
 
-			Object Apply(const Object& arg) const;
+			size_t hash_code() const;
+			std::string to_string() const;
+
+			Object Apply(Object arg) const;
 		private:
-			using FunctionVariant = std::variant<Lambda, OpaqueProcFunc, Object>;
+			using FunctionVariant =
+				std::variant
+				<
+					Lambda, IntrinsicFunc, OpaqueProcFunc, OpaqueConstructorFunc
+				>;
 
 			static FunctionVariant MakeFunctionVariant(Object obj);
 
@@ -35,12 +60,34 @@ namespace Kros::Core
 			Function(FunctionVariant value);
 	};
 
+	template <typename T>
+	const T* get_if(const Function* obj)
+	{
+		return get_if<T>(&obj->mValue);
+	}
+
+	template <typename T>
+	T* get_if(Function* obj)
+	{
+		return get_if<T>(&obj->mValue);
+	}
+
 	inline Function::Function(Lambda other) :
 		mValue(std::move(other))
 	{
 	}
 
+	inline Function::Function(IntrinsicFunc other) :
+		mValue(std::move(other))
+	{
+	}
+
 	inline Function::Function(OpaqueProcFunc other) :
+		mValue(std::move(other))
+	{
+	}
+
+	inline Function::Function(OpaqueConstructorFunc other) :
 		mValue(std::move(other))
 	{
 	}
@@ -53,6 +100,11 @@ namespace Kros::Core
 	inline bool Function::operator !=(const Function& rhs) const
 	{
 		return mValue != rhs.mValue;
+	}
+
+	inline Object Function::operator ()(const Object& arg) const
+	{
+		return Apply(arg);
 	}
 
 	inline size_t Function::hash_code() const
@@ -72,5 +124,7 @@ namespace std
 		}
 	};
 }
+
+#include "Kros/Core/Symbolic/Object.hpp"
 
 #endif

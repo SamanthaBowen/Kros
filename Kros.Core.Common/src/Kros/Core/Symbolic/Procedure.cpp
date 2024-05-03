@@ -3,13 +3,16 @@
 using namespace std;
 using namespace Kros::Utils;
 using namespace Kros::Core;
+using namespace Kros::Core::detail;
 
 namespace
 {
-	using ProcedureVariant = std::variant<OpaqueProc, /* TODO: other Procedure types, */ Object>;
+	using ProcedureVariant = std::variant<ReturnProc, OpaqueProc>;
 
 	ProcedureVariant MakeProcedureVariant(Object obj)
 	{
+		if (obj.Is(ReturnProc::symbolic_type()))
+			return (ReturnProc)obj;
 		if (obj.Is(OpaqueProc::symbolic_type()))
 			return (OpaqueProc)obj;
 		else
@@ -28,6 +31,5 @@ Procedure::Procedure(Object other) :
 
 Object Procedure::Invoke() const
 {
-	// TODO: other variant options
-	return get<OpaqueProc>(mValue).Invoke();
+	return visit([](auto&& arg) { return arg.Invoke(); }, mValue);
 }

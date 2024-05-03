@@ -66,6 +66,24 @@ namespace Kros::Core
 			Core::Subsymbol symbol();
 			Core::FiatDataClass value();
 		}
+
+		namespace ComposeLambda
+		{
+			Core::Subsymbol symbol();
+			Core::FiatDataClass value();
+		}
+
+		namespace ComposeList
+		{
+			Core::Subsymbol symbol();
+			Core::FiatDataClass value();
+		}
+
+		namespace ComposeStruct
+		{
+			Core::Subsymbol symbol();
+			Core::FiatDataClass value();
+		}
 	}
 }
 

@@ -6,7 +6,7 @@
 #include <Kros/Core/Symbolic/Expressions/Literal.hpp>
 
 #include "Kros/Core/Context.hpp"
-#include "Kros/Core/Symbolic/detail/OpaqueFactoryManager.hpp"
+#include "Kros/Core/Symbolic/Opaques/detail/OpaqueClassManager.hpp"
 
 using namespace std;
 using namespace Kros::Utils;
@@ -16,7 +16,7 @@ using namespace Kros::Core::Expressions;
 
 namespace
 {
-	auto gOpaqueClassRegistration = OpaqueFactoryManager::RegisterOpaqueClass<AppInstance>();
+	auto gOpaqueClassRegistration = OpaqueClassManager::Register<AppInstance>();
 }
 
 Symbol AppInstance::symbol()
@@ -27,7 +27,7 @@ Symbol AppInstance::symbol()
 OpaqueClass AppInstance::symbolic_type()
 {
 	static const OpaqueClass gSymbolicType =
-		(OpaqueClass)ThisContext::Evaluate(Access { (Expression)Literal { RootObject() }, symbol() });
+		(OpaqueClass)ThisContext::Evaluate(Access { Literal { RootObject() }, symbol() });
 
 	return gSymbolicType;
 }
@@ -41,6 +41,6 @@ shared_ptr<AppInstance> AppInstance::GetCurrent()
 
 AppInstance::AppInstance(OpaqueAccess access) :
 	Opaque(move(access)),
-	mDomain((shared_ptr<Domain>)ThisContext::Evaluate(Access { (Expression)Literal { (Object)this }, symbols::AppInstance::Domain::symbol() }))
+	mDomain((shared_ptr<Domain>)ThisContext::Evaluate(Access { Literal { (Object)this }, symbols::AppInstance::Domain::symbol() }))
 {
 }

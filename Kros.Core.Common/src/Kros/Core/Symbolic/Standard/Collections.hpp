@@ -8,9 +8,23 @@ namespace Kros::Core
 {
 	namespace Standard
 	{
+		namespace List
+		{
+			Subsymbol symbol();
+
+			namespace OfObject
+			{
+				Core::FiatDataClass value();
+			}
+
+			Subsymbol symbolof_appendback();
+		}
+
 		namespace Multiset
 		{
 			Core::Subsymbol symbol();
+
+			// TODO: only for OfObject
 			Core::FiatDataClass value();
 		}
 	}

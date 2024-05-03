@@ -8,6 +8,9 @@
 #include "Expressions/Invoke.hpp"
 #include "Expressions/Literal.hpp"
 #include "Expressions/Placeholder.hpp"
+#include "Expressions/ComposeLambda.hpp"
+#include "Expressions/ComposeList.hpp"
+#include "Expressions/ComposeStruct.hpp"
 
 namespace Kros::Core
 {
@@ -18,7 +21,8 @@ namespace Kros::Core
 			<
 				Expressions::Access, Expressions::Apply,
 				Expressions::Invoke, Expressions::Literal,
-				Expressions::Placeholder
+				Expressions::Placeholder,
+				Expressions::ComposeLambda, Expressions::ComposeList, Expressions::ComposeStruct
 			>;
 	}
 
@@ -37,6 +41,10 @@ namespace Kros::Core
 			Expression(Expressions::Invoke other);
 			Expression(Expressions::Literal other);
 			Expression(Expressions::Placeholder other);
+
+			Expression(Expressions::ComposeLambda other);
+			Expression(Expressions::ComposeList other);
+			Expression(Expressions::ComposeStruct other);
 
 			bool operator ==(const Expression& rhs) const;
 			bool operator !=(const Expression& rhs) const;
@@ -65,6 +73,21 @@ namespace Kros::Core
 	}
 
 	inline Expression::Expression(Expressions::Placeholder other) :
+		detail::ExpressionVariant(std::move(other))
+	{
+	}
+
+	inline Expression::Expression(Expressions::ComposeLambda other) :
+		detail::ExpressionVariant(std::move(other))
+	{
+	}
+
+	inline Expression::Expression(Expressions::ComposeList other) :
+		detail::ExpressionVariant(std::move(other))
+	{
+	}
+
+	inline Expression::Expression(Expressions::ComposeStruct other) :
 		detail::ExpressionVariant(std::move(other))
 	{
 	}

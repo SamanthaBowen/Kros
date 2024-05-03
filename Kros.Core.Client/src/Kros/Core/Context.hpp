@@ -2,26 +2,26 @@
 #define Kros_Core_Context_hpp
 
 #include <Kros/Core/Symbolic/Symbol.hpp>
-#include <Kros/Core/Symbolic/Opaque.hpp>
-#include <Kros/Core/Symbolic/OpaqueClass.hpp>
-#include <Kros/Core/Symbolic/Object.hpp>
 #include <Kros/Core/Symbolic/Expression.hpp>
+#include <Kros/Core/Symbolic/Opaques/Opaque.hpp>
+#include <Kros/Core/Symbolic/Opaques/OpaqueClass.hpp>
 
 namespace Kros::Core
 {
 	class AppInstance;
 	class Domain;
+	class Object;
 
 	namespace detail
 	{
-		template <typename T> class OpaqueFactoryImpl;
+		template <typename T> class OpaqueClassAdaptorImpl;
 		template <typename T> class Derived;
 	}
 
 	class Context :
 		public virtual Opaque
 	{
-		friend detail::OpaqueFactoryImpl<Context>;
+		friend detail::OpaqueClassAdaptorImpl<Context>;
 		friend detail::Derived<Context>;
 
 		public:
@@ -46,6 +46,7 @@ namespace Kros::Core
 	}
 };
 
+#include <Kros/Core/Symbolic/Object.hpp>
 #include "Domain.hpp"
 #include "Applications/AppInstance.hpp"
 

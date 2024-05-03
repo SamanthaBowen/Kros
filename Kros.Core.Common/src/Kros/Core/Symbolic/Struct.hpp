@@ -4,10 +4,11 @@
 #include <map>
 #include <Kros/Utils/Hash/hash.hpp>
 #include "Kros/Core/Symbolic/Symbol.hpp"
-#include "Kros/Core/Symbolic/Object.hpp"
 
 namespace Kros::Core
 {
+	class Object;
+
 	class Struct
 	{
 		public:
@@ -29,9 +30,14 @@ namespace Kros::Core
 		private:
 			std::map<Symbol, Object> mMemberOverrides;
 	};
+}
 
+#include "Kros/Core/Symbolic/Object.hpp"
+
+namespace Kros::Core
+{
 	inline Struct::Struct(std::map<Symbol, Object> memberOverrides) :
-		mMemberOverrides(move(memberOverrides))
+		mMemberOverrides(std::move(memberOverrides))
 	{
 	}
 

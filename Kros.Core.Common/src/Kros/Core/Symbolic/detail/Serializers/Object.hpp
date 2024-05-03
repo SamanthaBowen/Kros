@@ -6,7 +6,10 @@
 
 #include "Base.hpp"
 
-#include "Kros/Core/Symbolic/Object.hpp"
+namespace Kros::Core
+{
+	class Object;
+}
 
 namespace Kros::Core::detail
 {
@@ -20,16 +23,26 @@ namespace Kros::Core::detail
 	template <typename T>
 	struct SerializerObject
 	{
-		inline static T Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
-		{
-			return T(Serializer<Object>::Read(data, meta));
-		}
-
-		inline static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const T& obj)
-		{
-			Serializer<Object>::Write(data, meta, Object(obj));
-		}
+		static T Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const T& obj);
 	};
+}
+
+#include "Kros/Core/Symbolic/Object.hpp"
+
+namespace Kros::Core::detail
+{
+	template <typename T>
+	inline T SerializerObject<T>::Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
+	{
+		return T(Serializer<Object>::Read(data, meta));
+	}
+
+	template <typename T>
+	inline void SerializerObject<T>::Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const T& obj)
+	{
+		Serializer<Object>::Write(data, meta, Object(obj));
+	}
 }
 
 #endif

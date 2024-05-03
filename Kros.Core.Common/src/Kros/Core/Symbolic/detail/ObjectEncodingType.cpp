@@ -4,7 +4,9 @@
 
 #include "Kros/Core/Symbolic/FiatDataClass.hpp"
 #include "Kros/Core/Symbolic/Lambda.hpp"
-#include "Kros/Core/Symbolic/OpaqueProc.hpp"
+#include "Kros/Core/Symbolic/IntrinsicFuncs.hpp"
+#include "Kros/Core/Symbolic/IntrinsicProcs.hpp"
+#include "Kros/Core/Symbolic/Opaques/OpaqueProc.hpp"
 #include "Kros/Core/Symbolic/Struct.hpp"
 #include "Kros/Core/Symbolic/Interface.hpp"
 #include "Kros/Core/Symbolic/Symbol.hpp"
@@ -74,8 +76,10 @@ ObjectEncodingType::ObjectEncodingType(FiatDataClass other)
 	// Functions and Procedures
 	else if (other == Standard::Lambda::value())
 		mValue = ObjectPrimitiveType::Lambda;
-	else if (other == Standard::OpaqueProc::value())
-		mValue = ObjectPrimitiveType::OpaqueProc;
+	else if (other == Standard::IntrinsicFunc::value())
+		mValue = ObjectPrimitiveType::IntrinsicFunc;
+	else if (other == Standard::ReturnProc::value())
+		mValue = ObjectPrimitiveType::ReturnProc;
 
 	// Structures
 	else if (other == Standard::Struct::value())
@@ -88,8 +92,14 @@ ObjectEncodingType::ObjectEncodingType(FiatDataClass other)
 		mValue = ObjectPrimitiveType::OpaqueStub;
 	else if (other == Standard::OpaqueClassInfo::value())
 		mValue = ObjectPrimitiveType::OpaqueClassInfo;
+	else if (other == Standard::OpaqueProc::value())
+		mValue = ObjectPrimitiveType::OpaqueProc;
+	else if (other == Standard::OpaqueConstructor::value())
+		mValue = ObjectPrimitiveType::OpaqueConstructor;
 
 	// Collections
+	else if (other == Standard::List::OfObject::value())
+		mValue = ObjectPrimitiveType::List;
 	else if (other == Standard::Multiset::value())
 		mValue = ObjectPrimitiveType::Multiset;
 
@@ -112,6 +122,12 @@ ObjectEncodingType::ObjectEncodingType(FiatDataClass other)
 		mValue = ObjectPrimitiveType::Literal;
 	else if (other == Standard::Placeholder::value())
 		mValue = ObjectPrimitiveType::Placeholder;
+	else if (other == Standard::ComposeLambda::value())
+		mValue = ObjectPrimitiveType::ComposeLambda;
+	else if (other == Standard::ComposeList::value())
+		mValue = ObjectPrimitiveType::ComposeList;
+	else if (other == Standard::ComposeStruct::value())
+		mValue = ObjectPrimitiveType::ComposeStruct;
 
 	// Misc
 	else if (other == Standard::RootObject::value())
@@ -192,17 +208,27 @@ DataClass ObjectEncodingType::GetDataClass() const
 			// Functions and Procedures
 			case ObjectPrimitiveType::Lambda:
 				return Standard::Lambda::value();
-			case ObjectPrimitiveType::OpaqueProc:
-				return Standard::OpaqueProc::value();
+			case ObjectPrimitiveType::IntrinsicFunc:
+				return Standard::IntrinsicFunc::value();
+			case ObjectPrimitiveType::ReturnProc:
+				return Standard::ReturnProc::value();
 			// Structures
 			case ObjectPrimitiveType::Struct:
 				return Standard::Struct::value();
 			// Opaques
 			case ObjectPrimitiveType::Opaque:
 				return Standard::Opaque::value();
+			case ObjectPrimitiveType::OpaqueStub:
+				return Standard::OpaqueStub::value();
 			case ObjectPrimitiveType::OpaqueClassInfo:
 				return Standard::OpaqueClassInfo::value();
-			// Multiset
+			case ObjectPrimitiveType::OpaqueProc:
+				return Standard::OpaqueProc::value();
+			case ObjectPrimitiveType::OpaqueConstructor:
+				return Standard::OpaqueConstructor::value();
+			// Collections
+			case ObjectPrimitiveType::List:
+				return Standard::List::OfObject::value();
 			case ObjectPrimitiveType::Multiset:
 				return Standard::Multiset::value();
 			// Reflection
@@ -224,6 +250,12 @@ DataClass ObjectEncodingType::GetDataClass() const
 				return Standard::Literal::value();
 			case ObjectPrimitiveType::Placeholder:
 				return Standard::Placeholder::value();
+			case ObjectPrimitiveType::ComposeLambda:
+				return Standard::ComposeLambda::value();
+			case ObjectPrimitiveType::ComposeList:
+				return Standard::ComposeList::value();
+			case ObjectPrimitiveType::ComposeStruct:
+				return Standard::ComposeStruct::value();
 			// Misc
 			case ObjectPrimitiveType::RootObject:
 				return Standard::RootObject::value();
@@ -297,17 +329,27 @@ ObjectData ObjectEncodingType::ReadObjectData(array_view<uint8_t>& data, const O
 		// Functions and Procedures
 		case ObjectPrimitiveType::Lambda:
 			return ReadObjectDataImpl<Lambda>(data, meta);
-		case ObjectPrimitiveType::OpaqueProc:
-			return ReadObjectDataImpl<OpaqueProc>(data, meta);
+		case ObjectPrimitiveType::IntrinsicFunc:
+			return ReadObjectDataImpl<IntrinsicFunc>(data, meta);
+		case ObjectPrimitiveType::ReturnProc:
+			return ReadObjectDataImpl<ReturnProc>(data, meta);
 		// Structures
 		case ObjectPrimitiveType::Struct:
 			return ReadObjectDataImpl<Struct>(data, meta);
 		// Opaques
 		case ObjectPrimitiveType::Opaque:
 			return ReadObjectDataImpl<OpaqueAccess>(data, meta);
+		case ObjectPrimitiveType::OpaqueStub:
+			return ReadObjectDataImpl<OpaqueStub>(data, meta);
 		case ObjectPrimitiveType::OpaqueClassInfo:
 			return ReadObjectDataImpl<OpaqueClassInfo>(data, meta);
+		case ObjectPrimitiveType::OpaqueProc:
+			return ReadObjectDataImpl<OpaqueProc>(data, meta);
+		case ObjectPrimitiveType::OpaqueConstructor:
+			return ReadObjectDataImpl<OpaqueConstructor>(data, meta);
 		// Collections
+		case ObjectPrimitiveType::List:
+			return ReadObjectDataImpl<vector<Object>>(data, meta);
 		case ObjectPrimitiveType::Multiset:
 			return ReadObjectDataImpl<Multiset<Object>>(data, meta);
 		// Reflection
@@ -329,6 +371,12 @@ ObjectData ObjectEncodingType::ReadObjectData(array_view<uint8_t>& data, const O
 			return ReadObjectDataImpl<Literal>(data, meta);
 		case ObjectPrimitiveType::Placeholder:
 			return ReadObjectDataImpl<Placeholder>(data, meta);
+		case ObjectPrimitiveType::ComposeLambda:
+			return ReadObjectDataImpl<ComposeLambda>(data, meta);
+		case ObjectPrimitiveType::ComposeList:
+			return ReadObjectDataImpl<ComposeList>(data, meta);
+		case ObjectPrimitiveType::ComposeStruct:
+			return ReadObjectDataImpl<ComposeStruct>(data, meta);
 		// Misc
 		case ObjectPrimitiveType::RootObject:
 			return ReadObjectDataImpl<RootObject>(data, meta);
@@ -381,8 +429,10 @@ void ObjectEncodingType::Write(vector<uint8_t>& data, ObjectDataMeta* meta, Obje
 		// Functions and Procedures
 		case ObjectPrimitiveType::Lambda:
 			return WriteImpl<Lambda>(data, meta, obj);
-		case ObjectPrimitiveType::OpaqueProc:
-			return WriteImpl<OpaqueProc>(data, meta, obj);
+		case ObjectPrimitiveType::IntrinsicFunc:
+			return WriteImpl<IntrinsicFunc>(data, meta, obj);
+		case ObjectPrimitiveType::ReturnProc:
+			return WriteImpl<ReturnProc>(data, meta, obj);
 		// Structures
 		case ObjectPrimitiveType::Struct:
 			return WriteImpl<Struct>(data, meta, obj);
@@ -393,7 +443,13 @@ void ObjectEncodingType::Write(vector<uint8_t>& data, ObjectDataMeta* meta, Obje
 			return WriteImpl<OpaqueStub>(data, meta, obj);
 		case ObjectPrimitiveType::OpaqueClassInfo:
 			return WriteImpl<OpaqueClassInfo>(data, meta, obj);
+		case ObjectPrimitiveType::OpaqueProc:
+			return WriteImpl<OpaqueProc>(data, meta, obj);
+		case ObjectPrimitiveType::OpaqueConstructor:
+			return WriteImpl<OpaqueConstructor>(data, meta, obj);
 		// Collections
+		case ObjectPrimitiveType::List:
+			return WriteImpl<vector<Object>>(data, meta, obj);
 		case ObjectPrimitiveType::Multiset:
 			return WriteImpl<Multiset<Object>>(data, meta, obj);
 		// Reflection
@@ -415,6 +471,12 @@ void ObjectEncodingType::Write(vector<uint8_t>& data, ObjectDataMeta* meta, Obje
 			return WriteImpl<Literal>(data, meta, obj);
 		case ObjectPrimitiveType::Placeholder:
 			return WriteImpl<Placeholder>(data, meta, obj);
+		case ObjectPrimitiveType::ComposeLambda:
+			return WriteImpl<ComposeLambda>(data, meta, obj);
+		case ObjectPrimitiveType::ComposeList:
+			return WriteImpl<ComposeList>(data, meta, obj);
+		case ObjectPrimitiveType::ComposeStruct:
+			return WriteImpl<ComposeStruct>(data, meta, obj);
 		// Misc
 		case ObjectPrimitiveType::RootObject:
 			return WriteImpl<RootObject>(data, meta, obj);

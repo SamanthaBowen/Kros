@@ -5,7 +5,7 @@
 #include <Kros/Core/Symbolic/Expressions/Access.hpp>
 #include <Kros/Core/Symbolic/Expressions/Literal.hpp>
 
-#include "Kros/Core/Symbolic/detail/OpaqueFactoryManager.hpp"
+#include "Kros/Core/Symbolic/Opaques/detail/OpaqueClassManager.hpp"
 
 #include "Context.hpp"
 
@@ -17,7 +17,7 @@ using namespace Kros::Core::Expressions;
 
 namespace
 {
-	auto gOpaqueClassRegistration = OpaqueFactoryManager::RegisterOpaqueClass<Domain>();
+	auto gOpaqueClassRegistration = OpaqueClassManager::Register<Domain>();
 }
 
 Symbol Domain::symbol()

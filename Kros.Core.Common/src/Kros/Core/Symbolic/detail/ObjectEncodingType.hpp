@@ -46,7 +46,8 @@ namespace Kros::Core::detail
 
 		// Functions and Procedures
 		Lambda					= 0x60,
-		OpaqueProc				= 0x61,
+		IntrinsicFunc			= 0x61,
+		ReturnProc				= 0x62,
 
 		// Structures
 		Struct					= 0x70,
@@ -55,9 +56,12 @@ namespace Kros::Core::detail
 		Opaque					= 0x80,
 		OpaqueStub				= 0x81,
 		OpaqueClassInfo			= 0x82,
+		OpaqueProc				= 0x83,
+		OpaqueConstructor		= 0x84,
 
 		// Collections
-		Multiset				= 0x90,
+		List					= 0x90,
+		Multiset				= 0x91,
 
 		// Reflection
 		Interface				= 0xA0,
@@ -69,6 +73,9 @@ namespace Kros::Core::detail
 		Invoke					= 0xA6,
 		Literal					= 0xA7,
 		Placeholder				= 0xA8,
+		ComposeLambda			= 0xA9,
+		ComposeList				= 0xAA,
+		ComposeStruct			= 0xAB,
 
 		// Misc
 		RootObject				= 0xB0,

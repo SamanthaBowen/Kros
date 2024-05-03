@@ -34,10 +34,12 @@ namespace Kros::Utils
 			//! \brief Construct an empty value_ptr.
 			value_ptr(std::nullptr_t other);
 
-			value_ptr(const T &other);
-			value_ptr(T &&other);
-			value_ptr(const value_ptr<T> &other);
-			value_ptr(value_ptr<T> &&other);
+			value_ptr(const value_ptr<T>& other);
+			value_ptr(value_ptr<T>& other);
+			value_ptr(value_ptr<T>&& other);
+
+			template <typename U>
+			value_ptr(U&& other);
 
 			/*!
 				\brief Gets whether this pointer is value.
@@ -106,26 +108,27 @@ namespace Kros::Utils
 	}
 
 	template <typename T>
-	inline value_ptr<T>::value_ptr(const T &other) :
-		mPtr(std::make_unique<T>(other))
-	{
-	}
-
-	template <typename T>
-	inline value_ptr<T>::value_ptr(T &&other) :
-		mPtr(std::make_unique<T>(std::move(other)))
-	{
-	}
-
-	template <typename T>
-	inline value_ptr<T>::value_ptr(const value_ptr<T> &other) :
+	inline value_ptr<T>::value_ptr(const value_ptr<T>& other) :
 		mPtr(other ? std::make_unique<T>(*other) : std::unique_ptr<T>(nullptr))
 	{
 	}
 
 	template <typename T>
-	inline value_ptr<T>::value_ptr(value_ptr<T> &&other) :
+	inline value_ptr<T>::value_ptr(value_ptr<T>& other) :
+		mPtr(other ? std::make_unique<T>(*other) : std::unique_ptr<T>(nullptr))
+	{
+	}
+
+	template <typename T>
+	inline value_ptr<T>::value_ptr(value_ptr<T>&& other) :
 		mPtr(std::move(other.mPtr))
+	{
+	}
+
+	template <typename T>
+	template <typename U>
+	inline value_ptr<T>::value_ptr(U&& other) :
+		mPtr(std::make_unique<T>(std::forward<U>(other)))
 	{
 	}
 

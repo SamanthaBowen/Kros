@@ -18,7 +18,7 @@ namespace Kros::Core::detail
 		T,
 		std::enable_if_t
 		<
-			std::is_convertible_v<Struct, T> and std::is_convertible_v<T, Struct>
+			std::is_constructible_v<T, Struct> and std::is_constructible_v<Struct, T>
 		>
 	>
 	{

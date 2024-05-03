@@ -1,0 +1,61 @@
+#include "IntrinsicFuncs.hpp"
+
+#include "detail/Serializers/Functions.hpp"
+#include "detail/Serializers/Reflection.hpp"
+#include "Kros/Core/Symbolic/Object.hpp"
+#include "Standard/Standard.hpp"
+
+#include "Kros/Core/Symbolic/Opaques/OpaqueClassPrivate.hpp"
+
+using namespace std;
+using namespace Kros::Utils;
+using namespace Kros::Core;
+using namespace Kros::Core::detail;
+
+IntrinsicFunc Serializer<IntrinsicFunc>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
+{
+	return IntrinsicFunc { Serializer<Symbol>::Read(data, meta) };
+}
+
+void Serializer<IntrinsicFunc>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const IntrinsicFunc& obj)
+{
+	Serializer<Symbol>::Write(data, meta, obj.GetName());
+}
+
+FiatDataClass IntrinsicFunc::symbolic_type()
+{
+	return Standard::IntrinsicFunc::value();
+}
+
+IntrinsicFunc::IntrinsicFunc(Symbol name) :
+	mName(move(name))
+{
+}
+
+string IntrinsicFunc::to_string() const
+{
+	ostringstream str;
+
+	str << "intrinsicfunc \"" << mName << "\"";
+
+	return str.str();
+}
+
+Symbol IntrinsicFunc::GetName() const
+{
+	return mName;
+}
+
+Object IntrinsicFunc::Apply(Object arg) const
+{
+	static const auto privateAccess = Standard::PrivateAccess::symbol();
+
+	if (mName == privateAccess)
+	{
+		if (arg == Standard::OpaqueClass::value())
+			return OpaqueClassPrivate::symbolic_type();
+		throw logic_error("Access Levels Not Yet Fully Implemented");
+	}
+
+	throw logic_error("Invalid Intrinsic Func");
+}

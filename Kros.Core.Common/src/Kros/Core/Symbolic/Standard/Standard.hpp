@@ -5,7 +5,6 @@
 #include "Kros/Core/Symbolic/InterfaceDefinition.hpp"
 #include "Kros/Core/Symbolic/Symbol.hpp"
 #include "Kros/Core/Symbolic/FiatDataClass.hpp"
-#include "Kros/Core/Symbolic/OpaqueClass.hpp"
 
 namespace Kros::Core
 {
@@ -57,45 +56,16 @@ namespace Kros::Core
 			Core::FiatDataClass value();
 		}
 
-		namespace OpaqueProc
+		namespace IntrinsicFunc
 		{
 			Subsymbol symbol();
 			Core::FiatDataClass value();
 		}
 
-		namespace Opaque
+		namespace ReturnProc
 		{
 			Subsymbol symbol();
 			Core::FiatDataClass value();
-		}
-
-		namespace OpaqueStub
-		{
-			Subsymbol symbol();
-			Core::FiatDataClass value();
-		}
-
-		namespace OpaqueClass
-		{
-			Subsymbol symbol();
-			Core::OpaqueClass value();
-
-			namespace Info { Subsymbol symbol(); }
-		}
-
-		namespace OpaqueClassInfo
-		{
-			Subsymbol symbol();
-			Core::FiatDataClass value();
-
-			namespace AsStruct { Subsymbol symbol(); }
-			namespace DirectBases { Subsymbol symbol(); }
-		}
-
-		namespace OpaqueProcFunc
-		{
-			Subsymbol symbol();
-			Core::OpaqueClass value();
 		}
 
 		namespace RootObject
@@ -116,8 +86,10 @@ namespace Kros::Core
 	}
 }
 
+#include "AccessLevels.hpp"
 #include "Collections.hpp"
-#include "Structures.hpp"
+#include "Opaques.hpp"
 #include "Reflection.hpp"
+#include "Structures.hpp"
 
 #endif

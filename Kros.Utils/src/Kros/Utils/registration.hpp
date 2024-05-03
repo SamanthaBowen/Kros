@@ -77,6 +77,18 @@ namespace Kros::Utils
 			void reset() noexcept;
 			
 			const Key& get_key() const;
+
+			/*!
+				\brief Detach a copy of this registration, ensuring the key's membership within the registry is permanent.
+			*/
+			void detach_copy() const;
+
+			/*!
+				\brief Detach this registration, ensuring the key's membership within the registry is permanent.
+
+				This will reset this.
+			*/
+			void detach();
 		private:
 			/*
 				TODO: We could make registration slightly more efficient by
@@ -91,14 +103,14 @@ namespace Kros::Utils
 	};
 
 	template <typename Key>
-	registration<Key> detail::registry_impl<Key>::insert(const Key &key)
+	inline registration<Key> detail::registry_impl<Key>::insert(const Key &key)
 	{
 		increment(key);
 		return registration<Key>(key, std::enable_shared_from_this<registry_impl<Key>>::shared_from_this());
 	}
 
 	template <typename Key>
-	registration<Key>::registration(const registration &other) :
+	inline registration<Key>::registration(const registration &other) :
 		mKey(other.mKey),
 		mRegistry(other.mRegistry)
 	{
@@ -107,7 +119,7 @@ namespace Kros::Utils
 	}
 
 	template <typename Key>
-	registration<Key>::registration(registration &&other) :
+	inline registration<Key>::registration(registration &&other) :
 		mKey(std::move(other.mKey)),
 		mRegistry(std::exchange(other.mRegistry, std::weak_ptr<detail::registry_impl<Key>>()))
 	{
@@ -115,21 +127,21 @@ namespace Kros::Utils
 	}
 
 	template <typename Key>
-	registration<Key>::registration(Key key, std::shared_ptr<detail::registry_impl<Key>> registry) :
+	inline registration<Key>::registration(Key key, std::shared_ptr<detail::registry_impl<Key>> registry) :
 		mKey(key),
 		mRegistry(registry)
 	{
 	}
 
 	template <typename Key>
-	registration<Key>::~registration()
+	inline registration<Key>::~registration()
 	{
 		if (auto registry = mRegistry.lock())
 			registry->decrement(*mKey);
 	}
 
 	template <typename Key>
-	registration<Key> &registration<Key>::operator =(const registration &rhs)
+	inline registration<Key> &registration<Key>::operator =(const registration &rhs)
 	{
 		if (auto registry = mRegistry.lock())
 			registry->decrement(*mKey);
@@ -144,7 +156,7 @@ namespace Kros::Utils
 	}
 
 	template <typename Key>
-	registration<Key> &registration<Key>::operator =(registration &&rhs)
+	inline registration<Key> &registration<Key>::operator =(registration &&rhs)
 	{
 		if (auto registry = mRegistry.lock())
 			registry->decrement(*mKey);
@@ -158,7 +170,7 @@ namespace Kros::Utils
 	}
 
 	template <typename Key>
-	void registration<Key>::reset() noexcept
+	inline void registration<Key>::reset() noexcept
 	{
 		if (auto registry = mRegistry.lock())
 			registry->decrement(*mKey);
@@ -168,9 +180,23 @@ namespace Kros::Utils
 	}
 
 	template <typename Key>
-	const Key& registration<Key>::get_key() const
+	inline const Key& registration<Key>::get_key() const
 	{
 		return mKey.value();
+	}
+
+	template <typename Key>
+	inline void registration<Key>::detach_copy() const
+	{
+		if (const auto registry = mRegistry.lock())
+			registry->increment(*mKey);
+	}
+
+	template <typename Key>
+	inline void registration<Key>::detach()
+	{
+		mKey.reset();
+		mRegistry.reset();
 	}
 }
 

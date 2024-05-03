@@ -8,14 +8,18 @@
 
 #include "Base.hpp"
 
-#include "Kros/Core/Symbolic/OpaqueAccess.hpp"
-#include "Kros/Core/Symbolic/OpaqueStub.hpp"
+#include "Kros/Core/Symbolic/Opaques/OpaqueAccess.hpp"
+#include "Kros/Core/Symbolic/Opaques/OpaqueStub.hpp"
+#include "Kros/Core/Symbolic/Opaques/OpaqueConstructor.hpp"
 
 namespace Kros::Core
 {
 	class Opaque;
 	class OpaqueProcFunc;
+	class OpaqueProc;
 	class OpaqueClassInfo;
+	class OpaqueClassInit;
+	class OpaqueConstructorFunc;
 }
 
 namespace Kros::Core::detail
@@ -62,11 +66,46 @@ namespace Kros::Core::detail
 		}
 	};
 
+	template <typename T>
+	struct Serializer<T*, std::enable_if_t<std::is_base_of_v<Opaque, T>>>
+	{
+		inline static T* Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
+		{
+			return Utils::checked_dynamic_cast<T>(Serializer<Opaque*>::Read(data, meta));
+		}
+
+		inline static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, T* obj)
+		{
+			Serializer<Opaque*>::Write(data, meta, obj);
+		}
+	};
+
 	template <>
 	struct Serializer<OpaqueProcFunc>
 	{
 		static OpaqueProcFunc Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const OpaqueProcFunc& obj);
+	};
+
+	template <>
+	struct Serializer<OpaqueProc>
+	{
+		static OpaqueProc Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const OpaqueProc& obj);
+	};
+
+	template <>
+	struct Serializer<OpaqueConstructorFunc>
+	{
+		static OpaqueConstructorFunc Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const OpaqueConstructorFunc& obj);
+	};
+
+	template <>
+	struct Serializer<OpaqueConstructor>
+	{
+		static OpaqueConstructor Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const OpaqueConstructor& obj);
 	};
 
 	template <>

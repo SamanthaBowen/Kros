@@ -14,13 +14,13 @@ extern "C"
 
 #include <Kros/Core/Runtimes/Native/detail/Channels.hpp>
 #include <Kros/Core/Symbolic/InterfaceDefinition.hpp>
-#include <Kros/Core/Symbolic/OpaqueProcFunc.hpp>
-#include <Kros/Core/Symbolic/detail/OpaqueManager.hpp>
 #include <Kros/Core/Symbolic/detail/Serializers/Integers.hpp>
 #include <Kros/Core/Symbolic/detail/Serializers/Reflection.hpp>
 #include <Kros/Core/Symbolic/detail/Serializers/Opaques.hpp>
 #include <Kros/Core/Symbolic/detail/Serializers/Types.hpp>
 #include <Kros/Core/Symbolic/detail/Serializers/Misc.hpp>
+#include <Kros/Core/Symbolic/Opaques/OpaqueProcFunc.hpp>
+#include <Kros/Core/Symbolic/Opaques/detail/OpaqueManager.hpp>
 
 #include "LinuxRuntime.hpp"
 

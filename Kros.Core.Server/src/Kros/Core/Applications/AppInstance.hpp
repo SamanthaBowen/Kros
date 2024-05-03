@@ -3,7 +3,7 @@
 
 #include "Kros/Core/Domain.hpp"
 #include "Kros/Core/Runtimes/Runtime.hpp"
-#include "Kros/Core/Symbolic/Opaque.hpp"
+#include "Kros/Core/Symbolic/Opaques/Opaque.hpp"
 
 namespace Kros::Core
 {
@@ -18,12 +18,14 @@ namespace Kros::Core
 		friend detail::OpaqueManager;
 
 		public:
+			using direct_bases = std::tuple<Opaque>;
+
 			static Symbol symbol();
 			static OpaqueClass symbolic_type();
 
 			static std::shared_ptr<AppInstance> GetCurrent();
 
-			AppInstance(std::shared_ptr<Domain> domain);
+			explicit AppInstance(std::shared_ptr<Domain> domain);
 
 			std::shared_ptr<Domain> GetDomain();
 			// TODO: GetApplication

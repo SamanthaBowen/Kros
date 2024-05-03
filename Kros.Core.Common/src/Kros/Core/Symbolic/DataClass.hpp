@@ -87,7 +87,6 @@ namespace std
 	};
 }
 
-#include "Kros/Core/Symbolic/Object.hpp"
 #include "FiatDataClass.hpp"
 
 #endif

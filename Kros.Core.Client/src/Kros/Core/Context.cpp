@@ -4,14 +4,15 @@
 #include <Kros/Core/Symbolic/Function.hpp>
 #include <Kros/Core/Symbolic/Procedure.hpp>
 #include <Kros/Core/Symbolic/RootObject.hpp>
-#include <Kros/Core/Symbolic/OpaqueClass.hpp>
+#include <Kros/Core/Symbolic/Struct.hpp>
 #include <Kros/Core/Symbolic/Expressions/Access.hpp>
 #include <Kros/Core/Symbolic/Expressions/Literal.hpp>
+#include <Kros/Core/Symbolic/Opaques/OpaqueClass.hpp>
 
 #include "Kros/Core/detail/Channel.hpp"
-#include "Kros/Core/Symbolic/detail/OpaqueFactoryManager.hpp"
-#include "Kros/Core/Symbolic/detail/OpaqueClassImpl.hpp"
-#include "Kros/Core/Symbolic/detail/OpaqueProcFuncImpl.hpp"
+#include "Kros/Core/Symbolic/Opaques/detail/OpaqueClassManager.hpp"
+#include "Kros/Core/Symbolic/Opaques/detail/OpaqueClassImpl.hpp"
+#include "Kros/Core/Symbolic/Opaques/detail/OpaqueProcFuncImpl.hpp"
 
 #include "Domain.hpp"
 
@@ -23,14 +24,14 @@ using namespace Kros::Core::Expressions;
 
 namespace
 {
-	auto gOpaqueClassRegistration = OpaqueFactoryManager::RegisterOpaqueClass<Context>();
+	auto gOpaqueClassRegistration = OpaqueClassManager::Register<Context>();
 
 	struct EarliestOpaqueClassRegistrations
 	{
 		registration<class OpaqueClass> OpaqueClass =
-			OpaqueFactoryManager::RegisterOpaqueClass<OpaqueClassImpl>();
+			OpaqueClassManager::Register<OpaqueClassImpl>();
 		//registration<class OpaqueClass> OpaqueProcFunc =
-		//	OpaqueFactoryManager::RegisterOpaqueClass<OpaqueProcFuncImpl>();
+		//	OpaqueClassManager::Register<OpaqueProcFuncImpl>();
 	};
 }
 
@@ -117,8 +118,8 @@ Object ThisContext::Evaluate(const Expression& expression)
 						}
 					);
 			}
-			else if (container.mData.HasBuiltinField(field))
-				return container.mData.GetBuiltinField(field);
+			else if (container.mData.HasFieldOverride(field))
+				return container.mData.GetFieldOverride(field);
 			else
 				throw logic_error("Field \"" + field.to_string() + "\" not defined for given object.");
 		}
@@ -146,6 +147,32 @@ Object ThisContext::Evaluate(const Expression& expression)
 		Object operator ()(const Placeholder& expression) const
 		{
 			throw invalid_argument("Can not evaluate a placeholder.");
+		}
+
+		Object operator ()(const ComposeLambda& expression) const
+		{
+			return Lambda(expression.Parameter, *expression.Body);
+		}
+
+		Object operator ()(const ComposeList& expression) const
+		{
+			vector<Object> items;
+			items.reserve(expression.Items.size());
+
+			for (const auto& item : expression.Items)
+				items.push_back(Evaluate(*item));
+
+			return items;
+		}
+
+		Object operator ()(const ComposeStruct& expression) const
+		{
+			map<Symbol, Object> memberOverrides;
+
+			for (const auto& memberOverride : expression.MemberOverrides)
+				memberOverrides.emplace(memberOverride.first, Evaluate(*memberOverride.second));
+
+			return Struct { memberOverrides };
 		}
 	};
 

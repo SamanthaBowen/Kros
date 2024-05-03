@@ -9,7 +9,8 @@
 namespace Kros::Core
 {
 	class Lambda;
-	struct OpaqueProc;
+	class IntrinsicFunc;
+	struct ReturnProc;
 }
 
 namespace Kros::Core::detail
@@ -22,10 +23,17 @@ namespace Kros::Core::detail
 	};
 
 	template <>
-	struct Serializer<OpaqueProc>
+	struct Serializer<IntrinsicFunc>
 	{
-		static OpaqueProc Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
-		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const OpaqueProc& obj);
+		static IntrinsicFunc Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const IntrinsicFunc& obj);
+	};
+
+	template <>
+	struct Serializer<ReturnProc>
+	{
+		static ReturnProc Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const ReturnProc& obj);
 	};
 }
 

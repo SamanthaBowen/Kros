@@ -3,6 +3,7 @@
 
 #include <vector>
 #include <Kros/Utils/array_view.hpp>
+#include <Kros/Utils/Pointers/value_ptr.hpp>
 
 #include "Base.hpp"
 
@@ -26,6 +27,20 @@ namespace Kros::Core::detail
 		inline static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const T& obj)
 		{
 			Serializer<std::underlying_type_t<T>>::Write(data, meta, std::underlying_type_t<T>(obj));
+		}
+	};
+
+	template <typename T>
+	struct Serializer<Kros::Utils::value_ptr<T>>
+	{
+		static Kros::Utils::value_ptr<T> Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
+		{
+			return Serializer<T>::Read(data, meta);
+		}
+
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Kros::Utils::value_ptr<T>& obj)
+		{
+			Serializer<T>::Write(data, meta, *obj);
 		}
 	};
 }

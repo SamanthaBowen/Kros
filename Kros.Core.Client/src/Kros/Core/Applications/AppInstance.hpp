@@ -2,8 +2,8 @@
 #define Kros_Core_Applications_AppInstance_hpp
 
 #include <Kros/Core/Symbolic/Symbol.hpp>
-#include <Kros/Core/Symbolic/Opaque.hpp>
-#include <Kros/Core/Symbolic/OpaqueClass.hpp>
+#include <Kros/Core/Symbolic/Opaques/Opaque.hpp>
+#include <Kros/Core/Symbolic/Opaques/OpaqueClass.hpp>
 
 namespace Kros::Core
 {
@@ -11,14 +11,14 @@ namespace Kros::Core
 
 	namespace detail
 	{
-		template <typename T> class OpaqueFactoryImpl;
+		template <typename T> class OpaqueClassAdaptorImpl;
 		template <typename T> class Derived;
 	}
 
 	class AppInstance :
 		public virtual Opaque
 	{
-		friend detail::OpaqueFactoryImpl<AppInstance>;
+		friend detail::OpaqueClassAdaptorImpl<AppInstance>;
 		friend detail::Derived<AppInstance>;
 
 		public:

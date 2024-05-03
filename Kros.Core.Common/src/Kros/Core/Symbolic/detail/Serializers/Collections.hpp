@@ -5,6 +5,7 @@
 #include <set>
 #include <unordered_set>
 #include <map>
+#include <tuple>
 #include <vector>
 #include <Kros/Utils/array_view.hpp>
 
@@ -93,6 +94,33 @@ namespace Kros::Core::detail
 		}
 	};
 
+	template <typename... T>
+	struct Serializer<std::tuple<T...>>
+	{
+		private:
+			template <size_t... Indexes>
+			inline static std::tuple<T...> Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, std::index_sequence<Indexes...>)
+			{
+				return { std::get<Indexes>(Serializer<T>::Read(data, meta))... };
+			}
+
+			template <size_t... Indexes>
+			inline static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const std::tuple<T...>& obj, std::index_sequence<Indexes...>)
+			{
+				(Serializer<T>::Write(data, meta, std::get<Indexes>(obj)), ...);
+			}
+		public:
+			inline static std::tuple<T...> Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
+			{
+				return Read(data, meta, std::index_sequence_for<T...>());
+			}
+
+			inline static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const std::tuple<T...>& obj)
+			{
+				Write(data, meta, obj, std::index_sequence_for<T...>());
+			}
+	};
+
 	template <typename Key, typename KeyCompare, typename Allocator>
 	struct Serializer<std::set<Key, KeyCompare, Allocator>>
 	{
@@ -160,7 +188,7 @@ namespace Kros::Core::detail
 		{
 			Set<Key> set(obj.begin(), obj.end());
 
-			Serializer<Set<Key>>::Write(data, meta, move(set));
+			Serializer<Set<Key>>::Write(data, meta, std::move(set));
 		}
 	};
 
@@ -183,7 +211,7 @@ namespace Kros::Core::detail
 		{
 			Multiset<Key> multiset(obj.begin(), obj.end());
 
-			Serializer<Multiset<Key>>::Write(data, meta, move(multiset));
+			Serializer<Multiset<Key>>::Write(data, meta, std::move(multiset));
 		}
 	};
 

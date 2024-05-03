@@ -1,0 +1,223 @@
+#include "OpaqueClassImpl.hpp"
+
+#include "Kros/Core/Symbolic/IntrinsicProcs.hpp"
+#include "Kros/Core/Symbolic/Lambda.hpp"
+#include "Kros/Core/Symbolic/Procedure.hpp"
+#include "Kros/Core/Symbolic/Void.hpp"
+#include "Kros/Core/Symbolic/Expressions/Literal.hpp"
+#include "Kros/Core/Symbolic/Opaques/OpaqueClass.hpp"
+#include "Kros/Core/Symbolic/Opaques/OpaqueClassPrivate.hpp"
+#include "Kros/Core/Symbolic/Opaques/OpaqueConstructorFuncData.hpp"
+
+#include "OpaqueStubImpl.hpp"
+#include "OpaqueClassPrivateImpl.hpp"
+#include "OpaqueProcFuncImpl.hpp"
+#include "OpaqueConstructorFuncImpl.hpp"
+
+using namespace std;
+using namespace Kros::Core;
+using namespace Kros::Core::detail;
+using namespace Kros::Core::Expressions;
+
+namespace
+{
+	OpaqueClassCreation GenerateBootstrapCreation(OpaqueClassInfo info)
+	{
+		// privateaccess(opaqueclass)->opaqueclassinit(_opaqueclass)!
+		// TODO: Set Class Initializer to _privateaccess -> throw(SomeError).
+		// HACK: Since we don't have strict type checking yet, let's just fill with with a simple function.
+		auto classInitializer = Lambda(Literal { Void() });
+
+		return OpaqueClassCreation { move(info), move(classInitializer) };
+	}
+}
+
+OpaqueClassImpl::BootstrappedClasses OpaqueClassImpl::GenerateBootstrappedClasses()
+{
+	// Create uninitialized class for OpaqueClass.
+	auto opaqueClassClassInfo = OpaqueClassInfo(set<OpaqueClass> {});
+	auto opaqueClass = shared_ptr<OpaqueClassImpl>(new OpaqueClassImpl(Opaque::uninitialized_class, GenerateBootstrapCreation(move(opaqueClassClassInfo))));
+	opaqueClass->mStub.mImpl->mClass = opaqueClass;
+
+	// Create and initialize class for OpaqueProcFunc.
+	auto opaqueProcFuncClassInfo = OpaqueClassInfo(set<OpaqueClass> {});
+	auto opaqueProcFunc = shared_ptr<OpaqueClassImpl>(new OpaqueClassImpl(Opaque::uninitialized_class, GenerateBootstrapCreation(move(opaqueProcFuncClassInfo))));
+	{
+		opaqueProcFunc->mStub.mImpl->mClass = opaqueClass;
+
+		// Construction and destruction are already handled server-side, so just no-op.
+		opaqueProcFunc->mInitOrClassInitializer =
+			OpaqueClassInit
+			{
+				Lambda(Literal { ReturnProc { Void() } }),
+				nullopt, // TODO: Support constructor.
+				Lambda(Literal { ReturnProc { Void() } })
+			};
+	}
+
+	// Create and initialize class for OpaqueConstructorFunc.
+	auto opaqueConstructorFuncClassInfo = OpaqueClassInfo(set<OpaqueClass> {});
+	auto opaqueConstructorFunc = shared_ptr<OpaqueClassImpl>(new OpaqueClassImpl(Opaque::uninitialized_class, GenerateBootstrapCreation(move(opaqueConstructorFuncClassInfo))));
+	{
+		opaqueConstructorFunc->mStub.mImpl->mClass = opaqueClass;
+
+		// Construction and destruction are already handled server-side, so just no-op.
+		opaqueConstructorFunc->mInitOrClassInitializer =
+			OpaqueClassInit
+			{
+				Lambda(Literal { ReturnProc { Void() } }),
+				nullopt, // TODO: Support constructor.
+				Lambda(Literal { ReturnProc { Void() } })
+			};
+	}
+
+	// Initialize class for OpaqueClass.
+	{
+		auto opaqueClassConstructorFuncData = OpaqueConstructorFuncData(ConstructorInfo { true, true }, Lambda(Lambda(Literal { ReturnProc { Void() }})));
+
+		// Construction and destruction are already handled server-side, so just no-op.
+		opaqueClass->mInitOrClassInitializer =
+			OpaqueClassInit
+			{
+				OpaqueProcFunc
+				(
+					shared_ptr<OpaqueProcFuncImpl>
+					(
+						new OpaqueProcFuncImpl
+						(
+							opaqueProcFunc,
+							[] (const Object& arg) -> Object
+							{
+								return std::invoke(&OpaqueClassImpl::Initialize, (OpaqueClassImpl &)(arg)), Void();
+							}
+						)
+					)
+				),
+				OpaqueConstructorFunc
+				(
+					shared_ptr<OpaqueConstructorFuncImpl>
+					(
+						new OpaqueConstructorFuncImpl
+						(
+							opaqueConstructorFunc,
+							opaqueClass,
+							move(opaqueClassConstructorFuncData)
+						)
+					)
+				),
+				Lambda(Literal { ReturnProc { Void() } })
+			};
+	}
+
+	return BootstrappedClasses { move(opaqueClass), move(opaqueProcFunc), move(opaqueConstructorFunc) };
+}
+
+const OpaqueClassImpl::BootstrappedClasses& OpaqueClassImpl::GetBootstrappedClasses()
+{
+	static BootstrappedClasses bootstrappedClasses = GenerateBootstrappedClasses();
+
+	return bootstrappedClasses;
+}
+
+namespace
+{
+	Object ApplyAndInvoke(Function&& function, Object arg)
+	{
+		auto procedure = (Procedure)(move(function).Apply(move(arg)));
+		return move(procedure).Invoke();
+	}
+}
+
+OpaqueClassImpl::OpaqueClassImpl(Opaque::uninitialized_class_t class_, OpaqueClassCreation creation) :
+	Opaque(class_),
+	mInfo(move(creation.Info)),
+	mInitOrClassInitializer(move(creation.ClassInitializer))
+{
+}
+
+OpaqueClassImpl::OpaqueClassImpl(OpaqueClassCreation creation, DeferredOpaqueInitialization_t tag) :
+	Opaque(OpaqueClass::symbolic_type(), move(tag)),
+	mInfo(move(creation.Info)),
+	mInitOrClassInitializer(move(creation.ClassInitializer))
+{
+}
+
+void OpaqueClassImpl::Initialize()
+{
+	auto classInitializer = get<Function>(move(mInitOrClassInitializer));
+	mInitOrClassInitializer = (OpaqueClassInit)ApplyAndInvoke(move(classInitializer), CreatePrivate());
+}
+
+OpaqueClassPrivate<void> OpaqueClassImpl::CreatePrivate()
+{
+	return
+		shared_ptr<OpaqueClassPrivateImpl>
+		(
+			new OpaqueClassPrivateImpl(static_pointer_cast<OpaqueClassImpl>(shared_from_this()))
+		);
+}
+
+bool OpaqueClassImpl::SubtypeOf(const OpaqueClassImpl* type) const
+{
+	if (this == type)
+		return true;
+	else
+	{
+		for (const auto& directBase : mInfo.DirectBases)
+		{
+			if (directBase.mImpl->SubtypeOf(type))
+				return true;
+		}
+
+		return false;
+	}
+}
+
+const vector<OpaqueClass>& OpaqueClassImpl::GetInitializationOrder()
+{
+	if (!mInitializationOrder)
+	{
+		vector<OpaqueClass> order;
+		set<OpaqueClass> remainingClasses { OpaqueClass(shared_from_this()) };
+
+		while (remainingClasses.size())
+		{
+			vector<OpaqueClass> nextClasses;
+
+			for (const auto& remainingClass : remainingClasses)
+			{
+				bool isNext = true;
+
+				for (const auto& otherRemainingClass : remainingClasses)
+				{
+					if ((remainingClass != otherRemainingClass) and (otherRemainingClass.SubtypeOf(remainingClass)))
+					{
+						isNext = false;
+						break;
+					}
+				}
+
+				if (isNext)
+					nextClasses.push_back(remainingClass);
+			}
+
+			if (!nextClasses.size())
+				throw logic_error("Cyclical inheritance.");
+
+			for (const auto& nextClass : nextClasses)
+			{
+				order.push_back(nextClass);
+				remainingClasses.erase(nextClass);
+
+				auto nextBases = nextClass.GetInfo().DirectBases;
+				remainingClasses.insert(nextBases.begin(), nextBases.end());
+			}
+		}
+
+		// We built the list backwards, so we need to reverse it so the most base classes go first.
+		reverse(order.begin(), order.end());
+		mInitializationOrder = order;
+	}
+
+	return *mInitializationOrder;
+}

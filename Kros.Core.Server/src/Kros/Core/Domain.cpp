@@ -18,7 +18,7 @@ Symbol Domain::symbol()
 
 OpaqueClass Domain::symbolic_type()
 {
-	static const OpaqueClass gSymbolicType = OpaqueClass::Create();
+	static const OpaqueClass gSymbolicType = OpaqueClass::Export<Domain>();
 
 	return gSymbolicType;
 }

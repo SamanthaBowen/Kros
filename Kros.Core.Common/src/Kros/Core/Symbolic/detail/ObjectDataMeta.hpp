@@ -5,7 +5,7 @@
 #include <optional>
 #include <vector>
 
-#include <Kros/Core/Symbolic/OpaqueId.hpp>
+#include <Kros/Core/Symbolic/Opaques/OpaqueId.hpp>
 
 namespace Kros::Core
 {
@@ -18,6 +18,14 @@ namespace Kros::Core::detail
 	class ObjectDataMeta
 	{
 		public:
+			ObjectDataMeta();
+			ObjectDataMeta(const ObjectDataMeta& other);
+			ObjectDataMeta(ObjectDataMeta&& other);
+			~ObjectDataMeta();
+
+			ObjectDataMeta& operator =(const ObjectDataMeta& other);
+			ObjectDataMeta& operator =(ObjectDataMeta&& other);
+
 			std::optional<OpaqueAccess> TryGetOpaqueAccess(OpaqueId id) const;
 			std::optional<OpaqueStub> TryGetOpaqueStub(OpaqueId id) const;
 
@@ -30,19 +38,6 @@ namespace Kros::Core::detail
 			std::vector<OpaqueAccess> mOpaqueAccesses;
 			std::vector<OpaqueStub> mOpaqueStubs;
 	};
-
-	inline std::vector<OpaqueAccess> ObjectDataMeta::MoveOpaqueAccesses()
-	{
-		return std::move(mOpaqueAccesses);
-	}
-
-	inline std::vector<OpaqueStub> ObjectDataMeta::MoveOpaqueStubs()
-	{
-		return std::move(mOpaqueStubs);
-	}
 }
-
-#include <Kros/Core/Symbolic/OpaqueAccess.hpp>
-#include <Kros/Core/Symbolic/OpaqueStub.hpp>
 
 #endif

@@ -1,0 +1,298 @@
+#include "OpaqueStubImpl.hpp"
+
+#include <map>
+#include <unordered_map>
+#include <random>
+#include <boost/interprocess/mapped_region.hpp>
+#include <boost/range/adaptor/reversed.hpp>
+
+#include <Kros/Core/Symbolic/Procedure.hpp>
+#include <Kros/Core/Symbolic/Opaques/OpaqueClassInfo.hpp>
+#include <Kros/Core/Symbolic/Opaques/OpaqueConstructor.hpp>
+#include <Kros/Core/Symbolic/Opaques/OpaqueConcreteConstructor.hpp>
+#include "Kros/Core/Symbolic/Opaques/detail/OpaqueConstructorFuncImpl.hpp"
+#include "Kros/Core/Symbolic/Opaques/detail/OpaqueClassImpl.hpp"
+
+using namespace std;
+using namespace Kros::Core;
+using namespace Kros::Core::detail;
+using namespace Kros::Core::Expressions;
+
+namespace
+{
+	unordered_map<OpaqueId, OpaqueStubImpl*> gOpaqueStubs;
+
+	uint64_t GetRandomNumber(size_t min, size_t max)
+	{
+		random_device r;
+		uniform_int_distribution<uint64_t> dist { 0, max };
+
+		return dist(r);
+	}
+
+	OpaqueId MakeId(const void* ptr)
+	{
+		static const uint64_t pageSize = boost::interprocess::mapped_region::get_page_size();
+		static const uint64_t pageCount = (numeric_limits<uint64_t>::max() / pageSize) + 1;
+
+		static const uint64_t pageIndexOffset = GetRandomNumber(0, pageCount - 1);
+
+		const uint64_t address = uint64_t(ptr);
+		const uint64_t pageIndex = address / pageSize;
+		const uint64_t offset = address % pageSize;
+
+		return pageSize * ((pageIndex + pageIndexOffset) % pageCount) + offset;
+	}
+}
+
+OpaqueStub OpaqueStubImpl::Get(OpaqueId id)
+{
+	return gOpaqueStubs.at(id)->shared_from_this();
+}
+
+struct OpaqueStubImpl::CreatingStateImpl
+{
+	map<OpaqueClass, OpaqueConstructor> ConstructorsByClass;
+	set<OpaqueClass> InitializedClasses;
+
+	bool VerifyFullyConstructed(OpaqueClass class_) const
+	{
+		if (ConstructorsByClass.count(class_))
+		{
+			for (const auto& directBase : class_.GetInfo().DirectBases)
+			{
+				if (!VerifyFullyConstructed(directBase))
+					return false;
+			}
+
+			return true;
+		}
+		else
+			return false;
+	}
+};
+
+struct OpaqueStubImpl::DestructingStateImpl
+{
+	set<OpaqueClass> DestructedClasses;
+};
+
+OpaqueStubImpl::CreatingState::CreatingState() :
+	Impl(make_unique<CreatingStateImpl>())
+{
+}
+
+OpaqueStubImpl::DestructingState::DestructingState() :
+	Impl(make_unique<DestructingStateImpl>())
+{
+}
+
+OpaqueStubImpl::OpaqueStubImpl(OpaqueClass class_) :
+	mId(MakeId(this)),
+	mClass(move(class_))
+{
+	gOpaqueStubs.emplace(GetId(), this);
+}
+
+OpaqueStubImpl::OpaqueStubImpl(Opaque::uninitialized_class_t class_) :
+	mId(MakeId(this)),
+	mClass(nullptr),
+	mState(CreatingState())
+{
+	gOpaqueStubs.emplace(GetId(), this);
+}
+
+OpaqueStubImpl::~OpaqueStubImpl()
+{
+	gOpaqueStubs.erase(GetId());
+}
+
+const OpaqueClass& OpaqueStubImpl::GetClass() const
+{
+	return mClass;
+}
+
+namespace
+{
+	Object CurriedApplyAndInvoke(Procedure proc)
+	{
+		return proc.Invoke();
+	}
+
+	Object CurriedApplyAndInvoke(Object proc)
+	{
+		return CurriedApplyAndInvoke((Procedure)proc);
+	}
+
+	template <typename T0, typename... TRemaining>
+	Object CurriedApplyAndInvoke(Function procFunc, T0&& arg0, TRemaining&&... argsRemaining)
+	{
+		auto result = procFunc.Apply(std::forward<T0>(arg0));
+		return CurriedApplyAndInvoke(std::move(result), std::forward<TRemaining>(argsRemaining)...);
+	}
+
+	template <typename T0, typename... TRemaining>
+	Object CurriedApplyAndInvoke(Object procFunc, T0&& arg0, TRemaining&&... argsRemaining)
+	{
+		return CurriedApplyAndInvoke((Function)procFunc, std::forward<T0>(arg0), std::forward<TRemaining>(argsRemaining)...);
+	}
+}
+
+void OpaqueStubImpl::Construct(OpaqueConcreteConstructor constructor)
+{
+	// TODO: Assert empty but not-null creation state.
+
+	const auto creatingStateImpl = get<CreatingState>(mState).Impl.get();
+
+	auto constructorFunction = constructor.GetFunction();
+	auto constructorArgument = move(constructor.Argument);
+
+	auto class_ = constructorFunction.mImpl->GetConstructedClass();
+	const auto& constructorFuncImplementation = constructorFunction.mImpl->GetImplementation();
+	constructorFuncImplementation(shared_from_this(), move(constructorArgument));
+
+	creatingStateImpl->ConstructorsByClass.emplace(move(class_), move(constructor));
+
+	if (!creatingStateImpl->VerifyFullyConstructed(class_))
+		throw logic_error("missingbaseconstructor");
+}
+
+void OpaqueStubImpl::ConstructBase(OpaqueConstructor constructor)
+{
+	const auto creatingStateImpl = get<CreatingState>(mState).Impl.get();
+
+	auto class_ = constructor.Function.mImpl->GetConstructedClass();
+	auto constructorByClassIter = creatingStateImpl->ConstructorsByClass.find(class_);
+	if (constructorByClassIter != creatingStateImpl->ConstructorsByClass.end())
+	{
+		// We haven't constructed for the base yet, so invoke the base constructor.
+		const auto& constructorFuncImplementation = constructor.Function.mImpl->GetImplementation();
+		constructorFuncImplementation(shared_from_this(), constructor.Argument);
+		creatingStateImpl->ConstructorsByClass.emplace(move(class_), move(constructor));
+	}
+	else if (constructorByClassIter->second != constructor)
+	{
+		// We already constructed with a different base constructor.
+		// TODO: Custom Exception Type
+		throw logic_error("conflictingbaseconstructor");
+	}
+}
+
+namespace
+{
+	bool IsTrivial(const Expression& expression);
+
+	struct IsTrivialLambdaVisitor
+	{
+		bool operator ()(const Access& expr) { return IsTrivial(*expr.Container); }
+		bool operator ()(const Apply& expr) { return IsTrivial(*expr.Function) and IsTrivial(*expr.Argument); }
+		bool operator ()(const Invoke& expr) { return IsTrivial(*expr.Procedure); }
+		bool operator ()(const Literal& expr) { return true; }
+		bool operator ()(const Placeholder& expr) { return false; }
+		bool operator ()(const ComposeLambda& expr) { return IsTrivial(*expr.Body); }
+
+		bool operator ()(const ComposeList& expr)
+		{
+			for (auto& item : expr.Items)
+			{
+				if (!IsTrivial(*item))
+					return false;
+			}
+
+			return true;
+		}
+
+		bool operator ()(const ComposeStruct& expr)
+		{
+			for (auto& memberOverride : expr.MemberOverrides)
+			{
+				if (!IsTrivial(*memberOverride.second))
+					return false;
+			}
+
+			return true;
+		}
+	};
+
+	bool IsTrivial(const Expression& expression)
+	{
+		return visit(IsTrivialLambdaVisitor(), expression);
+	}
+
+	bool IsTrivial(Function function)
+	{
+		if (auto lambda = get_if<Lambda>(&function))
+			return IsTrivial(lambda->Body);
+		else
+			return false;
+	}
+}
+
+void OpaqueStubImpl::Initialize(shared_ptr<Opaque> constructed)
+{
+	auto& creatingStateImpl = get<CreatingState>(mState).Impl;
+
+	for (const auto& class_ : mClass.mImpl->GetInitializationOrder())
+	{
+		const auto& initializer = class_.mImpl->GetInitializer();
+
+		if (!constructed and IsTrivial(initializer))
+			throw logic_error("C++-style construction for this Opaque Class must defer Initialization until after shared_ptr ownership is established.");
+
+		CurriedApplyAndInvoke(initializer, constructed);
+		creatingStateImpl->InitializedClasses.insert(class_);
+	}
+
+	creatingStateImpl = nullptr;
+}
+
+void OpaqueStubImpl::Destruct()
+{
+	mState = DestructingState();
+	auto& destructingStateImpl = get<DestructingState>(mState).Impl;
+
+	for (const auto& class_ : boost::adaptors::reverse(mClass.mImpl->GetInitializationOrder()))
+	{
+		CurriedApplyAndInvoke(class_.mImpl->GetDestructor(), (OpaqueStub)shared_from_this());
+		destructingStateImpl->DestructedClasses.insert(class_);
+	}
+
+	destructingStateImpl = nullptr;
+}
+
+bool OpaqueStubImpl::GetIsConstructed(OpaqueClass class_) const
+{
+	if (const auto creatingState = get_if<CreatingState>(&mState))
+	{
+		if (const auto& creatingStateImpl = creatingState->Impl)
+			return creatingStateImpl->ConstructorsByClass.count(class_);
+		else
+			return GetClass().SubtypeOf(class_);
+	}
+	else
+		return false;
+}
+
+OpaqueConstructor OpaqueStubImpl::GetConstructor(OpaqueClass class_) const
+{
+	if (const auto creatingState = get_if<CreatingState>(&mState))
+	{
+		if (const auto& creatingStateImpl = creatingState->Impl)
+			return creatingStateImpl->ConstructorsByClass.at(move(class_));
+	}
+
+	throw logic_error("Can not get constructor used on Opaque object once initialization is complete.");
+}
+
+bool OpaqueStubImpl::GetIsInitialized(OpaqueClass class_) const
+{
+	if (const auto creatingState = get_if<CreatingState>(&mState))
+	{
+		if (const auto& creatingStateImpl = creatingState->Impl)
+			return creatingStateImpl->InitializedClasses.count(class_);
+		else
+			return GetClass().SubtypeOf(class_);
+	}
+	else
+		return false;
+}

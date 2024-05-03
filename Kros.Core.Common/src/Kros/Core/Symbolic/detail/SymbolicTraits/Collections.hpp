@@ -7,6 +7,12 @@
 namespace Kros::Core::detail
 {
 	template <typename Key, typename Hash>
+	struct SymbolicTraits<std::vector<Key, Hash>> :
+		SymbolicTraitsPrimitiveImpl<std::vector<Key, Hash>, ObjectPrimitiveType::List>
+	{
+	};
+
+	template <typename Key, typename Hash>
 	struct SymbolicTraits<std::unordered_multiset<Key, Hash>> :
 		SymbolicTraitsPrimitiveImpl<std::unordered_multiset<Key, Hash>, ObjectPrimitiveType::Multiset>
 	{

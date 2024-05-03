@@ -1,10 +1,11 @@
 #include "Opaques.hpp"
 
-#include "Kros/Core/Symbolic/OpaqueClassInfo.hpp"
-#include "Kros/Core/Symbolic/OpaqueStub.hpp"
+#include "Kros/Core/Symbolic/Opaques/OpaqueClassInfo.hpp"
+#include "Kros/Core/Symbolic/Opaques/OpaqueClassInit.hpp"
+#include "Kros/Core/Symbolic/Opaques/OpaqueStub.hpp"
 
 #include "Kros/Core/Symbolic/detail/ObjectDataMeta.hpp"
-#include "Kros/Core/Symbolic/detail/OpaqueManager.hpp"
+#include "Kros/Core/Symbolic/Opaques/detail/OpaqueManager.hpp"
 
 #include "Kros/Core/Symbolic/detail/Serializers/Opaques.hpp"
 #include "Kros/Core/Symbolic/detail/Serializers/Collections.hpp"
@@ -55,10 +56,12 @@ OpaqueAccess Serializer<OpaqueAccess>::Read(array_view<uint8_t>& data, const Obj
 
 void Serializer<OpaqueAccess>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, OpaqueAccess obj)
 {
+	auto stub = obj.GetStub();
+
 	if (meta)
 		meta->Add(move(obj));
 
-	Serializer<OpaqueStub>::Write(data, meta, obj.GetStub());
+	Serializer<OpaqueStub>::Write(data, meta, move(stub));
 }
 
 shared_ptr<Opaque> Serializer<shared_ptr<Opaque>>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)

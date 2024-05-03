@@ -3,7 +3,8 @@
 
 #include <variant>
 
-#include "OpaqueProc.hpp"
+#include "IntrinsicProcs.hpp"
+#include "Opaques/OpaqueProc.hpp"
 #include "Kros/Core/Symbolic/Object.hpp"
 
 namespace Kros::Core
@@ -24,7 +25,7 @@ namespace Kros::Core
 
 			Object Invoke() const;
 		private:
-			using ProcedureVariant = std::variant<OpaqueProc, /* TODO: other Procedure types, */ Object>;
+			using ProcedureVariant = std::variant<ReturnProc, OpaqueProc>;
 
 			ProcedureVariant mValue;
 	};

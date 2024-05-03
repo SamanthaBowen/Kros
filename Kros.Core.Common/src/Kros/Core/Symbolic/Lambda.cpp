@@ -44,6 +44,26 @@ namespace
 			else
 				throw invalid_argument("Lambda bodies must not use placeholders other than the parameter.");
 		}
+
+		void operator ()(ComposeLambda& expr) const
+		{
+			if (expr.Parameter == *Parameter)
+				throw invalid_argument("Lambda compositions can not use an outside placeholder as a parameter.");
+
+			Rename(*Parameter, *expr.Body);
+		}
+
+		void operator ()(ComposeList& expr) const
+		{
+			for (auto& item : expr.Items)
+				Rename(*Parameter, *item);
+		}
+
+		void operator ()(ComposeStruct& expr) const
+		{
+			for (auto& memberOverride : expr.MemberOverrides)
+				Rename(*Parameter, *memberOverride.second);
+		}
 	};
 	
 	void Rename(const Placeholder& parameter, Expression& body)
@@ -123,6 +143,26 @@ namespace
 
 		void operator ()(Literal& expr) const
 		{
+		}
+
+		void operator ()(ComposeLambda& expr) const
+		{
+			if (expr.Parameter == Placeholder(0))
+				throw invalid_argument("Lambda compositions can not use an outside placeholder as a parameter.");
+
+			operator ()(*(expr.Body));
+		}
+
+		void operator ()(ComposeList& expr) const
+		{
+			for (auto& item : expr.Items)
+				operator ()(*item);
+		}
+
+		void operator ()(ComposeStruct& expr) const
+		{
+			for (auto& memberOverride : expr.MemberOverrides)
+				operator ()(*memberOverride.second);
 		}
 
 		void operator ()(Placeholder& expr) const

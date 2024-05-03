@@ -7,9 +7,9 @@
 #include <Kros/Utils/registry_map.hpp>
 
 #include <Kros/Core/Symbolic/Symbol.hpp>
-#include <Kros/Core/Symbolic/Opaque.hpp>
-#include <Kros/Core/Symbolic/OpaqueClass.hpp>
 #include <Kros/Core/Symbolic/InterfaceDefinition.hpp>
+#include <Kros/Core/Symbolic/Opaques/Opaque.hpp>
+#include <Kros/Core/Symbolic/Opaques/OpaqueClass.hpp>
 
 #include "Resources/ContentProvider.hpp"
 #include "Runtimes/ManagedModuleEntry.hpp"
@@ -29,6 +29,8 @@ namespace Kros::Core
 		friend detail::GeneralContentProvider;
 		
 		public:
+			using direct_bases = std::tuple<Opaque>;
+
 			static Symbol symbol();
 			static OpaqueClass symbolic_type();
 
@@ -45,7 +47,7 @@ namespace Kros::Core
 			[[nodiscard]] const ContentProvider& GetGeneralContentProvider() const;
 			[[nodiscard]] Utils::registration<std::shared_ptr<ContentProvider>> RegisterContentProvider(std::shared_ptr<ContentProvider> contentProvider);
 		protected:
-			Domain(std::shared_ptr<Domain> parent);
+			explicit Domain(std::shared_ptr<Domain> parent);
 		private:
 			std::weak_ptr<Domain> mParent;
 			Utils::registry_map<Interface, InterfaceDefinition> mInterfaceDefinitions;

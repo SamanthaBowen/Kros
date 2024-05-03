@@ -13,8 +13,14 @@ namespace Kros::Core::detail
 	};
 
 	template <>
-	struct SymbolicTraits<OpaqueProc> :
-		SymbolicTraitsPrimitiveImpl<OpaqueProc, ObjectPrimitiveType::OpaqueProc>
+	struct SymbolicTraits<IntrinsicFunc> :
+		SymbolicTraitsPrimitiveImpl<IntrinsicFunc, ObjectPrimitiveType::IntrinsicFunc>
+	{
+	};
+
+	template <>
+	struct SymbolicTraits<ReturnProc> :
+		SymbolicTraitsPrimitiveImpl<ReturnProc, ObjectPrimitiveType::ReturnProc>
 	{
 	};
 }

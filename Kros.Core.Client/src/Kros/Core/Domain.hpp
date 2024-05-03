@@ -3,23 +3,22 @@
 
 #include <memory>
 #include <Kros/Core/Symbolic/Symbol.hpp>
-#include <Kros/Core/Symbolic/OpaqueClass.hpp>
 #include <Kros/Core/Symbolic/InterfaceDefinition.hpp>
-
-#include "Kros/Core/Symbolic/Opaque.hpp"
+#include "Kros/Core/Symbolic/Opaques/Opaque.hpp"
+#include <Kros/Core/Symbolic/Opaques/OpaqueClass.hpp>
 
 namespace Kros::Core
 {
 	namespace detail
 	{
-		template <typename T> class OpaqueFactoryImpl;
+		template <typename T> class OpaqueClassAdaptorImpl;
 		template <typename T> class Derived;
 	}
 
 	class Domain :
 		public virtual Opaque
 	{
-		friend detail::OpaqueFactoryImpl<Domain>;
+		friend detail::OpaqueClassAdaptorImpl<Domain>;
 		friend detail::Derived<Domain>;
 
 		public:

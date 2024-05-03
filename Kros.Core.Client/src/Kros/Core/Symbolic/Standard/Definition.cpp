@@ -3,6 +3,7 @@
 #include <boost/uuid/nil_generator.hpp>
 #include <Kros/Utils/Text/utf_view.hpp>
 
+#include <Kros/Core/Symbolic/Function.hpp>
 #include <Kros/Core/Symbolic/RootObject.hpp>
 
 #include "Kros/Core/Context.hpp"
@@ -78,9 +79,19 @@ FiatDataClass Standard::Lambda::value()
 	return (Core::FiatDataClass)GetStandardGlobal(Standard::Lambda::symbol());
 }
 
-FiatDataClass Standard::OpaqueProc::value()
+FiatDataClass Standard::IntrinsicFunc::value()
 {
-	return (Core::FiatDataClass)GetStandardGlobal(Standard::OpaqueProc::symbol());
+	return (Core::FiatDataClass)GetStandardGlobal(Standard::IntrinsicFunc::symbol());
+}
+
+FiatDataClass Standard::ReturnProc::value()
+{
+	return (Core::FiatDataClass)GetStandardGlobal(Standard::ReturnProc::symbol());
+}
+
+Function Standard::PrivateAccess::value()
+{
+	return (Core::Function)GetStandardGlobal(Standard::PrivateAccess::symbol());
 }
 
 FiatDataClass Standard::Struct::value()
@@ -103,7 +114,17 @@ OpaqueClass Standard::OpaqueClass::value()
 	return Core::OpaqueClass::symbolic_type();
 }
 
+FiatDataClass Standard::OpaqueClassCreation::value()
+{
+	return (Core::FiatDataClass)GetStandardGlobal(Standard::OpaqueClassCreation::symbol());
+}
+
 FiatDataClass Standard::OpaqueClassInfo::value()
+{
+	return (Core::FiatDataClass)GetStandardGlobal(Standard::OpaqueClassInfo::symbol());
+}
+
+FiatDataClass Standard::OpaqueClassInit::value()
 {
 	return (Core::FiatDataClass)GetStandardGlobal(Standard::OpaqueClassInfo::symbol());
 }
@@ -111,6 +132,26 @@ FiatDataClass Standard::OpaqueClassInfo::value()
 OpaqueClass Standard::OpaqueProcFunc::value()
 {
 	return (Core::OpaqueClass)GetStandardGlobal(Standard::OpaqueProcFunc::symbol());
+}
+
+FiatDataClass Standard::OpaqueProc::value()
+{
+	return (Core::FiatDataClass)GetStandardGlobal(Standard::OpaqueProc::symbol());
+}
+
+OpaqueClass Standard::OpaqueConstructorFunc::value()
+{
+	return (Core::OpaqueClass)GetStandardGlobal(Standard::OpaqueConstructorFunc::symbol());
+}
+
+FiatDataClass Standard::OpaqueConstructor::value()
+{
+	return (Core::FiatDataClass)GetStandardGlobal(Standard::OpaqueConstructor::symbol());
+}
+
+FiatDataClass Standard::List::OfObject::value()
+{
+	return (Core::FiatDataClass)GetStandardGlobal(Standard::List::symbol());
 }
 
 FiatDataClass Standard::Multiset::value()
@@ -161,6 +202,21 @@ FiatDataClass Standard::Literal::value()
 FiatDataClass Standard::Placeholder::value()
 {
 	return (Core::FiatDataClass)GetStandardGlobal(Standard::Placeholder::symbol());
+}
+
+FiatDataClass Standard::ComposeLambda::value()
+{
+	return (Core::FiatDataClass)GetStandardGlobal(Standard::ComposeLambda::symbol());
+}
+
+FiatDataClass Standard::ComposeList::value()
+{
+	return (Core::FiatDataClass)GetStandardGlobal(Standard::ComposeList::symbol());
+}
+
+FiatDataClass Standard::ComposeStruct::value()
+{
+	return (Core::FiatDataClass)GetStandardGlobal(Standard::ComposeStruct::symbol());
 }
 
 FiatDataClass Standard::RootObject::value()

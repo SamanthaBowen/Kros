@@ -11,7 +11,7 @@ using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
-bool ObjectData::HasBuiltinField(Symbol field) const
+bool ObjectData::HasFieldOverride(Symbol field) const
 {
 	switch (Type.GetPrimitiveType())
 	{
@@ -80,7 +80,7 @@ bool ObjectData::HasBuiltinField(Symbol field) const
 	throw logic_error("Internal Kros Error: Unsupported primitive type.");
 }
 
-Object ObjectData::GetBuiltinField(Symbol field) const
+Object ObjectData::GetFieldOverride(Symbol field) const
 {
 	switch (Type.GetPrimitiveType())
 	{
@@ -127,12 +127,12 @@ Object ObjectData::GetBuiltinField(Symbol field) const
 		// Misc
 		case ObjectPrimitiveType::RootObject:
 		case ObjectPrimitiveType::Null:
-			throw logic_error("Internal Kros Error: No builtin field.");
+			throw logic_error("Internal Kros Error: No field override.");
 		// Structures
 		case ObjectPrimitiveType::Struct:
 		{
 			auto data = array_view<uint8_t>(CanonicalEncoded.data(), CanonicalEncoded.size());
-			return Serializer<Struct>::Read(data, &Meta).contains(field);
+			return Serializer<Struct>::Read(data, &Meta).at(field);
 		}
 		// Custom
 		case ObjectPrimitiveType::CustomFiatDataClass:
@@ -144,7 +144,7 @@ Object ObjectData::GetBuiltinField(Symbol field) const
 				return Serializer<Object>::Read(data, &Meta);
 			}
 			else
-				throw logic_error("Internal Kros Error: No builtin field.");
+				throw logic_error("Internal Kros Error: No field override.");
 	}
 
 	throw logic_error("Internal Kros Error: Unsupported primitive type.");

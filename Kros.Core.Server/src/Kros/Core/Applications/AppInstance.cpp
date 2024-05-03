@@ -3,7 +3,7 @@
 #include <Kros/Core/detail/symbols.hpp>
 
 #include "Kros/Core/Context.hpp"
-#include "Kros/Core/Symbolic/detail/OpaqueManager.hpp"
+#include "Kros/Core/Symbolic/Opaques/detail/OpaqueManager.hpp"
 
 using namespace std;
 using namespace Kros::Core;
@@ -16,7 +16,7 @@ Symbol AppInstance::symbol()
 
 OpaqueClass AppInstance::symbolic_type()
 {
-	static const OpaqueClass gSymbolicType = OpaqueClass::Create();
+	static const OpaqueClass gSymbolicType = OpaqueClass::Export<AppInstance>();
 
 	return gSymbolicType;
 }

@@ -1,10 +1,10 @@
 #include <Kros/Core/interface.hpp>
 #include <Kros/Core/detail/symbols.hpp>
 
-#include <Kros/Core/Symbolic/OpaqueProcFunc.hpp>
 #include <Kros/Core/Symbolic/Expressions/Apply.hpp>
 #include <Kros/Core/Symbolic/Expressions/Literal.hpp>
 #include <Kros/Core/Symbolic/Expressions/Placeholder.hpp>
+#include <Kros/Core/Symbolic/Opaques/OpaqueProcFunc.hpp>
 
 #include "Kros/Core/Context.hpp"
 #include "Kros/Core/Domain.hpp"

@@ -2,6 +2,9 @@
 
 #include <Kros/Core/detail/symbols.hpp>
 #include <Kros/Core/Symbolic/Procedure.hpp>
+#include <Kros/Core/Symbolic/Struct.hpp>
+
+#include "Domain.hpp"
 
 using namespace std;
 using namespace Kros::Core;
@@ -14,7 +17,7 @@ Symbol Context::symbol()
 
 OpaqueClass Context::symbolic_type()
 {
-	static const OpaqueClass gSymbolicType = OpaqueClass::Create();
+	static const OpaqueClass gSymbolicType = OpaqueClass::Export<Context>();
 
 	return gSymbolicType;
 }
@@ -45,12 +48,10 @@ shared_ptr<Context> Context::GetParent()
 	return mParent;
 }
 
-Object Context::Evaluate(const Expression& expression)
+Object ThisContext::Evaluate(const Expression& expression)
 {
 	struct Visitor
 	{
-		Context* context;
-
 		Object Evaluate(const Expression& expression) const
 		{
 			return visit(*this, expression);
@@ -62,7 +63,7 @@ Object Context::Evaluate(const Expression& expression)
 
 			const auto& field = expression.Field;
 			const auto interfaceDefintion =
-				context->GetDomain()->TryGetInterfaceDefinition(field.GetInterface());
+				Domain::GetCurrent()->TryGetInterfaceDefinition(field.GetInterface());
 
 			if (!interfaceDefintion)
 				throw logic_error("Interface not defined.");
@@ -80,8 +81,8 @@ Object Context::Evaluate(const Expression& expression)
 						}
 					);
 			}
-			else if (container.mData.HasBuiltinField(field))
-				return container.mData.GetBuiltinField(field);
+			else if (container.mData.HasFieldOverride(field))
+				return container.mData.GetFieldOverride(field);
 			else
 				throw logic_error("Field \"" + field.to_string() + "\" not defined for given object.");
 		}
@@ -115,12 +116,33 @@ Object Context::Evaluate(const Expression& expression)
 		{
 			throw invalid_argument("Can not evaluate a placeholder.");
 		}
+
+		Object operator ()(const ComposeLambda& expression) const
+		{
+			return Lambda(expression.Parameter, *expression.Body);
+		}
+
+		Object operator ()(const ComposeList& expression) const
+		{
+			vector<Object> items;
+			items.reserve(expression.Items.size());
+
+			for (const auto& item : expression.Items)
+				items.push_back(Evaluate(*item));
+
+			return items;
+		}
+
+		Object operator ()(const ComposeStruct& expression) const
+		{
+			map<Symbol, Object> memberOverrides;
+
+			for (const auto& memberOverride : expression.MemberOverrides)
+				memberOverrides.emplace(memberOverride.first, Evaluate(*memberOverride.second));
+
+			return Struct { memberOverrides };
+		}
 	};
 
-	return Visitor { this }.Evaluate(expression);
-}
-
-Object ThisContext::Evaluate(const Expression& expression)
-{
-	return Context::GetCurrent()->Evaluate(expression);
+	return Visitor { }.Evaluate(expression);
 }

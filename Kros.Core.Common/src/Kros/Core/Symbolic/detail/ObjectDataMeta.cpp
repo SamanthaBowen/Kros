@@ -1,8 +1,43 @@
 #include <Kros/Core/Symbolic/detail/ObjectDataMeta.hpp>
 
+#include <Kros/Core/Symbolic/Opaques/OpaqueAccess.hpp>
+#include <Kros/Core/Symbolic/Opaques/OpaqueStub.hpp>
+
 using namespace std;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
+
+ObjectDataMeta::ObjectDataMeta()
+{
+}
+
+ObjectDataMeta::ObjectDataMeta(const ObjectDataMeta& other) :
+	mOpaqueAccesses(other.mOpaqueAccesses),
+	mOpaqueStubs(other.mOpaqueStubs)
+{
+}
+
+ObjectDataMeta::ObjectDataMeta(ObjectDataMeta&& other) :
+	mOpaqueAccesses(move(other.mOpaqueAccesses)),
+	mOpaqueStubs(move(other.mOpaqueStubs))
+{
+}
+
+ObjectDataMeta::~ObjectDataMeta()
+{
+}
+
+ObjectDataMeta& ObjectDataMeta::operator =(const ObjectDataMeta& other)
+{
+	mOpaqueAccesses = other.mOpaqueAccesses;
+	mOpaqueStubs = other.mOpaqueStubs;
+}
+
+ObjectDataMeta& ObjectDataMeta::operator =(ObjectDataMeta&& other)
+{
+	mOpaqueAccesses = move(other.mOpaqueAccesses);
+	mOpaqueStubs = move(other.mOpaqueStubs);
+}
 
 optional<OpaqueAccess> ObjectDataMeta::TryGetOpaqueAccess(OpaqueId id) const
 {
@@ -34,4 +69,14 @@ void ObjectDataMeta::Add(OpaqueAccess access)
 void ObjectDataMeta::Add(OpaqueStub stub)
 {
 	mOpaqueStubs.push_back(move(stub));
+}
+
+vector<OpaqueAccess> ObjectDataMeta::MoveOpaqueAccesses()
+{
+	return move(mOpaqueAccesses);
+}
+
+vector<OpaqueStub> ObjectDataMeta::MoveOpaqueStubs()
+{
+	return move(mOpaqueStubs);
 }

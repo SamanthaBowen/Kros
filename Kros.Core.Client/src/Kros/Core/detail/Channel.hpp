@@ -9,8 +9,8 @@
 #include <Kros/Core/Symbolic/Interface.hpp>
 #include <Kros/Core/Symbolic/InterfaceDefinition.hpp>
 #include <Kros/Core/Symbolic/Object.hpp>
-#include <Kros/Core/Symbolic/OpaqueClass.hpp>
-#include <Kros/Core/Symbolic/OpaqueId.hpp>
+#include <Kros/Core/Symbolic/Opaques/OpaqueClass.hpp>
+#include <Kros/Core/Symbolic/Opaques/OpaqueId.hpp>
 
 #include "Kros/Core/Context.hpp"
 

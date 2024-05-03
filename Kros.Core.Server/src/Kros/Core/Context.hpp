@@ -4,10 +4,10 @@
 #include <memory>
 
 #include <Kros/Core/Symbolic/Symbol.hpp>
-#include <Kros/Core/Symbolic/Opaque.hpp>
-#include <Kros/Core/Symbolic/OpaqueClass.hpp>
 #include <Kros/Core/Symbolic/Object.hpp>
 #include <Kros/Core/Symbolic/Expression.hpp>
+#include <Kros/Core/Symbolic/Opaques/Opaque.hpp>
+#include <Kros/Core/Symbolic/Opaques/OpaqueClass.hpp>
 
 namespace Kros::Core
 {
@@ -18,6 +18,8 @@ namespace Kros::Core
 		public Opaque
 	{
 		public:
+			using direct_bases = std::tuple<Opaque>;
+
 			static Symbol symbol();
 			static OpaqueClass symbolic_type();
 
@@ -31,8 +33,6 @@ namespace Kros::Core
 			std::shared_ptr<Context> GetParent();
 			virtual std::shared_ptr<AppInstance> GetAppInstance() = 0;
 			virtual std::shared_ptr<Domain> GetDomain() = 0;
-
-			Object Evaluate(const Expression& expression);
 		private:
 			std::shared_ptr<Context> mParent;
 	};

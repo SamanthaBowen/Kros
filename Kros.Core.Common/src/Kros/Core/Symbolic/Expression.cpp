@@ -24,6 +24,14 @@ Expression SymbolicTraits<Expression>::FromData(ObjectDataView data)
 			return SymbolicTraits<Literal>::FromData(data);
 		case ObjectPrimitiveType::Placeholder:
 			return SymbolicTraits<Placeholder>::FromData(data);
+
+		case ObjectPrimitiveType::ComposeLambda:
+			return SymbolicTraits<ComposeLambda>::FromData(data);
+		case ObjectPrimitiveType::ComposeList:
+			return SymbolicTraits<ComposeList>::FromData(data);
+		case ObjectPrimitiveType::ComposeStruct:
+			return SymbolicTraits<ComposeStruct>::FromData(data);
+
 		default:
 			throw bad_cast();
 	}
@@ -125,6 +133,40 @@ void Serializer<Placeholder>::Write(vector<uint8_t>& data, ObjectDataMeta* extra
 		throw logic_error("Internal Kros Error: Invalid Variant Value");
 }
 
+ComposeLambda Serializer<ComposeLambda>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
+{
+	auto placeholder = Serializer<Placeholder>::Read(data, meta);
+	auto body = Serializer<Expression>::Read(data, meta);
+
+	return ComposeLambda { move(placeholder), move(body) };
+}
+
+void Serializer<ComposeLambda>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const ComposeLambda& obj)
+{
+	Serializer<Placeholder>::Write(data, meta, obj.Parameter);
+	Serializer<Expression>::Write(data, meta, *obj.Body);
+}
+
+ComposeList Serializer<ComposeList>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
+{
+	return ComposeList { Serializer<vector<value_ptr<Expression>>>::Read(data, meta) };
+}
+
+void Serializer<ComposeList>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const ComposeList& obj)
+{
+	Serializer<vector<value_ptr<Expression>>>::Write(data, meta, obj.Items);
+}
+
+ComposeStruct Serializer<ComposeStruct>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
+{
+	return ComposeStruct { Serializer<map<Symbol, value_ptr<Expression>>>::Read(data, meta) };
+}
+
+void Serializer<ComposeStruct>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const ComposeStruct& obj)
+{
+	Serializer<map<Symbol, value_ptr<Expression>>>::Write(data, meta, obj.MemberOverrides);
+}
+
 string Expression::to_string() const
 {
 	return
@@ -183,4 +225,73 @@ string Placeholder::to_string() const
 	);
 
 	return str.str();
+}
+
+string ComposeLambda::to_string() const
+{
+	ostringstream str;
+
+	// TODO: Check if use is extraneous due to the absence of any other placeholders besides Placeholder if Placeholder = expressionof(_0).
+	str << Parameter.to_string() << " -> " << *Body;
+	return str.str();
+}
+
+string ComposeList::to_string() const
+{
+	ostringstream str;
+
+	str << "[";
+
+	bool isAllLiterals = true;
+	bool first = true;
+	for (const auto& item : Items)
+	{
+		if (first)
+			first = false;
+		else
+			str << ", ";
+
+		if (!get_if<Literal>(&*item))
+			isAllLiterals = false;
+
+		str << *item;
+	}
+
+	str << "]";
+
+	// Use extraneous to imply inefficient expression representation when a single literal could have been used.
+	if (isAllLiterals)
+		return "(" + str.str() + ")";
+	else
+		return str.str();
+}
+
+string ComposeStruct::to_string() const
+{
+	ostringstream str;
+
+	str << "{ ";
+
+	bool isAllLiterals = true;
+	bool first = true;
+	for (const auto& memberOverride : MemberOverrides)
+	{
+		if (first)
+			first = false;
+		else
+			str << ", ";
+
+		if (!get_if<Literal>(&*memberOverride.second))
+			isAllLiterals = false;
+
+		str << memberOverride.first << " = " << *memberOverride.second;
+	}
+
+	str << " }";
+
+	// Use extraneous to imply inefficient expression representation when a single literal could have been used.
+	if (isAllLiterals)
+		return "(" + str.str() + ")";
+	else
+		return str.str();
 }

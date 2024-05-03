@@ -1,0 +1,66 @@
+#include "Opaque.hpp"
+
+#include <map>
+#include <unordered_map>
+
+#include <Kros/Core/Symbolic/Opaques/OpaqueConcreteConstructor.hpp>
+#include <Kros/Core/Symbolic/Opaques/detail/OpaqueStubImpl.hpp>
+
+using namespace std;
+using namespace Kros::Core;
+using namespace Kros::Core::detail;
+
+namespace
+{
+	unordered_map<OpaqueId, Opaque*> gOpaques;
+}
+
+Opaque* Opaque::Get(OpaqueId id)
+{
+	return gOpaques.at(id);
+}
+
+Opaque::Opaque(OpaqueClass class_) :
+	mStub(shared_ptr<OpaqueStubImpl>(new OpaqueStubImpl(move(class_))))
+{
+	gOpaques.emplace(GetId(), this);
+	// Since we're locally creating this, we're going to mark as initialized.
+	mStub.mImpl->Initialize(nullptr);
+}
+
+Opaque::Opaque(OpaqueClass class_, DeferredOpaqueInitialization_t) :
+	mStub(shared_ptr<OpaqueStubImpl>(new OpaqueStubImpl(move(class_))))
+{
+	gOpaques.emplace(GetId(), this);
+	// We're explicitly deferring initialization.'
+}
+
+Opaque::Opaque(OpaqueConcreteConstructor constructor) :
+	mStub(shared_ptr<OpaqueStubImpl>(new OpaqueStubImpl(constructor.GetConstructedClass())))
+{
+	mStub.mImpl->Construct(move(constructor));
+	gOpaques.emplace(GetId(), this);
+	// Since we're going through the proper creation process, we're leaving initialization to the outside.
+}
+
+Opaque::Opaque(uninitialized_class_t class_) :
+	mStub(shared_ptr<OpaqueStubImpl>(new OpaqueStubImpl(move(class_))))
+{
+	gOpaques.emplace(GetId(), this);
+}
+
+Opaque::~Opaque()
+{
+	gOpaques.erase(GetId());
+	mStub.mImpl->Destruct();
+}
+
+OpaqueId Opaque::GetId() const
+{
+	return mStub.GetId();
+}
+
+const OpaqueClass& Opaque::GetClass() const
+{
+	return mStub.GetClass();
+}

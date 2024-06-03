@@ -8,16 +8,27 @@ using namespace Kros::Core;
 using namespace Kros::Core::detail;
 using namespace Kros::Core::Expressions;
 
+Function SymbolicTraits<Function>::FromData(ObjectDataView data)
+{
+	// TODO: Optimize
+	return Function::MakeFunctionVariant(SymbolicTraits<Object>::FromData(data));
+}
+
+ObjectData SymbolicTraits<Function>::ToData(const Function& obj)
+{
+	return SymbolicTraits<Object>::ToData(obj);
+}
+
 Function::FunctionVariant Function::MakeFunctionVariant(Object obj)
 {
 	if (obj.mData.Type.GetPrimitiveType() == ObjectPrimitiveType::Lambda)
-		return (Lambda)obj;
+		return object_cast<Lambda>(obj);
 	else if (obj.mData.Type.GetPrimitiveType() == ObjectPrimitiveType::IntrinsicFunc)
-		return (IntrinsicFunc)obj;
+		return object_cast<IntrinsicFunc>(obj);
 	else if (obj.Is(OpaqueProcFunc::symbolic_type()))
-		return (OpaqueProcFunc)obj;
+		return object_cast<OpaqueProcFunc>(obj);
 	else if (obj.Is(OpaqueConstructorFunc::symbolic_type()))
-		return (OpaqueConstructorFunc)obj;
+		return object_cast<OpaqueConstructorFunc>(obj);
 	else
 	{
 		cerr << "Class " << obj.GetDataClass().to_string() << " is not a function?" << endl;
@@ -28,11 +39,6 @@ Function::FunctionVariant Function::MakeFunctionVariant(Object obj)
 
 Function::Function(FunctionVariant value) :
 	mValue(move(value))
-{
-}
-
-Function::Function(Object other) :
-	mValue(MakeFunctionVariant(move(other)))
 {
 }
 

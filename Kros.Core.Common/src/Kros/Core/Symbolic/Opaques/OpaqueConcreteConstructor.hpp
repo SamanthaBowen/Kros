@@ -11,7 +11,6 @@ namespace Kros::Core
 			Object Argument;
 
 			explicit OpaqueConcreteConstructor(OpaqueConstructor other);
-			explicit OpaqueConcreteConstructor(Object other);
 
 			operator OpaqueConstructor() const;
 			operator Object() const;
@@ -38,11 +37,6 @@ namespace Kros::Core
 	{
 		if (!mFunction.GetInfo().IsConcrete)
 			throw std::bad_cast();
-	}
-
-	inline OpaqueConcreteConstructor::OpaqueConcreteConstructor(Object other) :
-		OpaqueConcreteConstructor((OpaqueConstructor)std::move(other))
-	{
 	}
 
 	inline OpaqueConcreteConstructor::operator OpaqueConstructor() const

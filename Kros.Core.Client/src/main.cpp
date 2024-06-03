@@ -8,6 +8,7 @@ using namespace Kros::Core::Expressions;
 
 int main(int argc, char **argv)
 {
+	cout << "Running main()." << endl;
 	const auto context = Context::GetCurrent();
 	cout << "context = " << context.get() << endl;
 	cout << "appinstance = " << context->GetAppInstance().get() << endl;

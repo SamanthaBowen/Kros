@@ -20,6 +20,9 @@ namespace Kros::Core
 
 		template <typename T, typename Enabled>
 		struct Serializer;
+
+		template <typename T, typename Enabled>
+		struct SymbolicTraits;
 	}
 
 	class OpaqueConstructorFunc
@@ -32,10 +35,11 @@ namespace Kros::Core
 		template <typename T, typename Enabled>
 		friend struct detail::Serializer;
 
+		template <typename T, typename Enabled>
+		friend struct detail::SymbolicTraits;
+
 		public:
 			static OpaqueClass symbolic_type();
-
-			explicit OpaqueConstructorFunc(Object other);
 
 			~OpaqueConstructorFunc();
 

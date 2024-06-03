@@ -50,7 +50,7 @@ namespace
 			if (expr.Parameter == *Parameter)
 				throw invalid_argument("Lambda compositions can not use an outside placeholder as a parameter.");
 
-			Rename(*Parameter, *expr.Body);
+			*expr.Body = std::move(*expr.Body).Substituted(*Parameter, Placeholder(0));
 		}
 
 		void operator ()(ComposeList& expr) const
@@ -150,7 +150,7 @@ namespace
 			if (expr.Parameter == Placeholder(0))
 				throw invalid_argument("Lambda compositions can not use an outside placeholder as a parameter.");
 
-			operator ()(*(expr.Body));
+			*expr.Body = std::move(*expr.Body).Substituted(Placeholder(0), *Argument);
 		}
 
 		void operator ()(ComposeList& expr) const
@@ -172,6 +172,7 @@ namespace
 	};
 }
 
+// TODO: Rename to Substitued to emphasize immutability.
 Expression Lambda::Substitute(Expression argument) const&
 {
 	Expression body = Body;

@@ -13,8 +13,8 @@ FiatDataClass OpaqueClassCreation::symbolic_type()
 }
 
 OpaqueClassCreation::OpaqueClassCreation(const Struct& other) :
-	Info((OpaqueClassInfo)other.at(Standard::OpaqueClass::Info::symbol())),
-	ClassInitializer((Function)other.at(Standard::OpaqueClassCreation::ClassInitializer::symbol()))
+	Info(object_cast<OpaqueClassInfo>(other.at(Standard::OpaqueClass::Info::symbol()))),
+	ClassInitializer(object_cast<Function>(other.at(Standard::OpaqueClassCreation::ClassInitializer::symbol())))
 {
 }
 

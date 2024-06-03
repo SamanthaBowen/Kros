@@ -50,6 +50,9 @@ namespace Kros::Core
 			bool operator !=(const Expression& rhs) const;
 
 			std::string to_string() const;
+
+			Expression Substituted(Expressions::Placeholder parameter, Expression argument) const&;
+			Expression Substituted(Expressions::Placeholder parameter, Expression argument) &&;
 	};
 
 	inline Expression::Expression(Expressions::Access other) :

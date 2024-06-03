@@ -5,10 +5,21 @@ using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
+Constructor SymbolicTraits<Constructor>::FromData(ObjectDataView data)
+{
+	// TODO: Optimize
+	return Constructor(SymbolicTraits<Object>::FromData(data));
+}
+
+ObjectData SymbolicTraits<Constructor>::ToData(const Constructor& obj)
+{
+	return SymbolicTraits<Object>::ToData(obj);
+}
+
 Constructor::ConstructorVariant Constructor::MakeVariant(Object obj)
 {
 	if (obj.mData.Type.GetPrimitiveType() == ObjectPrimitiveType::OpaqueConstructor)
-		return (OpaqueConstructor)obj;
+		return object_cast<OpaqueConstructor>(obj);
 	else
 	{
 		cerr << "Class " << obj.GetDataClass().to_string() << " is not a constructor?" << endl;

@@ -22,14 +22,12 @@ namespace Kros::Core::detail
 			static void Provide(OpaqueStub stub);
 			static void Provide(OpaqueAccess access);
 			static OpaqueStub UseStub(OpaqueId id);
-			static OpaqueStub UseStub(OpaqueStub stub);
 			static OpaqueAccess UseAccess(OpaqueStub stub);
-			static OpaqueAccess UseAccess(OpaqueAccess access);
 
 			static OpaqueAccess Create(OpaqueConcreteConstructor constructor);
 
-			static std::shared_ptr<Opaque> Use(OpaqueAccess access);
-			static std::shared_ptr<Opaque> Use(Opaque* obj);
+			static std::shared_ptr<Opaque> GetOpaque(OpaqueAccess access);
+			static std::shared_ptr<Opaque> GetOpaque(Opaque* obj);
 
 			static void ReleaseStub(OpaqueId id);
 			static void ReleaseAccess(OpaqueId id);

@@ -203,7 +203,7 @@ void Channel::HandleThread(shared_ptr<LinuxRuntime> runtime)
 				auto access = Serializer<OpaqueAccess>::Read(idBufferView, nullptr);
 
 				// TODO: Handle Exception
-				const auto& class_ = OpaqueManager::Use(move(access))->GetClass();
+				const auto& class_ = OpaqueManager::GetOpaque(move(access))->GetClass();
 
 				const EventType eventType = EventType::Result;
 				check(send(mFd, &eventType, sizeof(eventType), 0), error);

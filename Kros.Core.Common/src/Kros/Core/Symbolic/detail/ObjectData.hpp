@@ -31,6 +31,8 @@ namespace Kros::Core::detail
 		ObjectData(ObjectEncodingType type, std::vector<uint8_t> canonicalEncoded);
 		ObjectData(ObjectEncodingType type, Utils::array_view<uint8_t> canonicalEncoded);
 
+		ObjectData(ObjectDataView other);
+
 		operator ObjectDataView() const;
 
 		bool HasFieldOverride(Symbol field) const;
@@ -56,6 +58,13 @@ namespace Kros::Core::detail
 	inline ObjectData::ObjectData(ObjectEncodingType type, Utils::array_view<uint8_t> canonicalEncoded) :
 		Type(std::move(type)),
 		CanonicalEncoded(canonicalEncoded.begin(), canonicalEncoded.end())
+	{
+	}
+
+	inline ObjectData::ObjectData(ObjectDataView other) :
+		Type(other.Type),
+		CanonicalEncoded(other.CanonicalEncoded.begin(), other.CanonicalEncoded.end()),
+		Meta(*other.Meta)
 	{
 	}
 

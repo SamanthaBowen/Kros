@@ -9,11 +9,19 @@
 
 namespace Kros::Core
 {
+	namespace detail
+	{
+		template <typename T, typename Enabled>
+		struct SymbolicTraits;
+	}
+
 	class Procedure
 	{
+		template <typename T, typename Enabled>
+		friend struct detail::SymbolicTraits;
+
 		public:
 			Procedure(OpaqueProc other);
-			explicit Procedure(Object other);
 
 			operator Object() const;
 			explicit operator OpaqueProc() const;
@@ -28,11 +36,18 @@ namespace Kros::Core
 			using ProcedureVariant = std::variant<ReturnProc, OpaqueProc>;
 
 			ProcedureVariant mValue;
+
+			Procedure(ProcedureVariant value);
 	};
 
 	inline Procedure::Procedure(OpaqueProc other) :
 		mValue(std::move(other))
 	{
+	}
+
+	inline Procedure::operator Object() const
+	{
+		return std::visit([](auto o) { return (Object)o; }, mValue);
 	}
 
 	inline bool Procedure::operator ==(const Procedure& rhs) const

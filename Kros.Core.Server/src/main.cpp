@@ -44,7 +44,7 @@ int main(int argc, char** argv, char* envp[])
 	//GnuLinuxRuntimeSetup runtimeSetup { MakeModuleReference("org.gnu", "coreutils.echo", Version()) };
 	GnuLinuxRuntimeSetup runtimeSetup { MakeModuleReference("dev.kros", "Kros.Core.Client", Version(0, ReleaseStage::Alpha)) };
 
-	runtimeSetup.WorkingDirectory = "/home/sam";
+	runtimeSetup.WorkingDirectory = "/home/samantha";
 
 	runtimeSetup.Libraries.insert(MakeModuleReference("org.gnu", "libc", Version(2, 2, 5)));
 	runtimeSetup.Libraries.insert(MakeModuleReference("org.gnu", "libc.libm", Version(2, 2, 5)));

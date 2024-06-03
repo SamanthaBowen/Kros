@@ -10,6 +10,7 @@ target_include_directories("Kros.Core.Client" PRIVATE "${PROJECT_SOURCE_DIR}/Kro
 target_include_directories("Kros.Core.Client" PRIVATE "${PROJECT_SOURCE_DIR}/Kros.Core.Common/src")
 target_include_directories("Kros.Core.Client" PRIVATE "${PROJECT_SOURCE_DIR}/Kros.Utils/src")
 
+target_include_directories("Kros.Core.Client" PRIVATE "${PROJECT_SOURCE_DIR}/external/boost")
 target_include_directories("Kros.Core.Client" PRIVATE "${PROJECT_SOURCE_DIR}/external/libancillary")
 
 target_link_libraries("Kros.Core.Client" "Kros.Utils")

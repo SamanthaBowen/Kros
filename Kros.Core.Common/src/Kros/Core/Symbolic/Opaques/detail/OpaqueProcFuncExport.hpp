@@ -92,7 +92,7 @@ namespace Kros::Core::detail
 			(
 				[implementation { std::forward<F>(implementation) }] (const Object& arg) -> Object
 				{
-					const auto voidArg = (Void)arg;
+					const auto voidArg = object_cast<Void>(arg);
 
 					if constexpr (std::is_same_v<R, void>)
 						return std::invoke(implementation), Void();
@@ -112,7 +112,7 @@ namespace Kros::Core::detail
 				[implementation { std::forward<F>(implementation) }] (const Object& arg) -> Object
 				{
 					if constexpr (std::is_same_v<R, void>)
-						return std::invoke(implementation, (Arg)arg), Void();
+						return std::invoke(implementation, object_cast<Arg>(arg)), Void();
 					else
 						return (Object)(std::invoke(implementation, (Arg)arg));
 				}
@@ -128,7 +128,7 @@ namespace Kros::Core::detail
 			(
 				[implementation { std::forward<F>(implementation) }] (const Object& arg)
 				{
-					auto argAsTuple = (std::tuple<Arg0, Arg1, ArgsRemaining...>)arg;
+					auto argAsTuple = object_cast<std::tuple<Arg0, Arg1, ArgsRemaining...>>(arg);
 
 					if constexpr (std::is_same_v<R, void>)
 						return std::apply(implementation, std::move(argAsTuple)), Void();

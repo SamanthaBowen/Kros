@@ -92,18 +92,13 @@ Object ThisContext::Evaluate(const Expression& expression)
 			auto func = Evaluate(*expression.Function);
 			auto argument = Evaluate(*expression.Argument);
 
-			return
-				Evaluate
-				(
-					Lambda(move(func)).Substitute(Literal { move(argument) })
-				);
+			return object_cast<Function>(func).Apply(move(argument));
 		}
 
 		Object operator ()(const Invoke& expression) const
 		{
-			auto procedure = (Procedure)Evaluate(*expression.Procedure);
+			auto procedure = object_cast<Procedure>(Evaluate(*expression.Procedure));
 
-			// TODO: This is flawed because it will invoke under the current Context, not _this_ Context.
 			return procedure.Invoke();
 		}
 

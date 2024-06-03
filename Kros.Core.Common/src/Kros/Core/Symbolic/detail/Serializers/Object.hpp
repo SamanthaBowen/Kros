@@ -35,7 +35,7 @@ namespace Kros::Core::detail
 	template <typename T>
 	inline T SerializerObject<T>::Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
 	{
-		return T(Serializer<Object>::Read(data, meta));
+		return object_cast<T>(Serializer<Object>::Read(data, meta));
 	}
 
 	template <typename T>

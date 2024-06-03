@@ -1,5 +1,5 @@
-#ifndef Kros_Core_Symbolic_detail_CustomObjectConverter_hpp
-#define Kros_Core_Symbolic_detail_CustomObjectConverter_hpp
+#ifndef Kros_Core_Symbolic_detail_ObjectCaster_hpp
+#define Kros_Core_Symbolic_detail_ObjectCaster_hpp
 
 #include <memory>
 #include <type_traits>
@@ -9,6 +9,7 @@
 
 #include "Kros/Core/Symbolic/Object.hpp"
 #include "Kros/Core/Symbolic/Opaques/Opaque.hpp"
+#include "Kros/Core/Symbolic/detail/SymbolicTraits.hpp"
 
 namespace Kros::Core
 {
@@ -17,11 +18,49 @@ namespace Kros::Core
 
 namespace Kros::Core::detail
 {
-	template <typename T, typename Enabled = void>
-	class CustomObjectConverter;
+	template <typename T, typename Enabled>
+	class ObjectCaster
+	{
+		public:
+			// TODO:
+			/*
+			inline static bool Is(const Object& obj)
+			{
+				return SymbolicTraits<T>::Is(obj.mData);
+			}
+			*/
+
+			inline static Object ToObject(const T& val)
+			{
+				return Object(SymbolicTraits<T>::ToData(val));
+			}
+
+			inline static T FromObject(const Object& obj)
+			{
+				return SymbolicTraits<T>::FromData(obj.mData);
+			}
+	};
+
+	template <>
+	class ObjectCaster<Object, void>
+	{
+		public:
+			inline static bool Is(const Object& obj)
+			{
+				return true;
+			}
+
+			inline static const Object& ToObject(const Object& val) { return val; }
+			inline static Object& ToObject(Object& val) { return val; }
+			inline static Object&& ToObject(Object&& val) { return std::move(val); }
+
+			inline static const Object& FromObject(const Object& obj) { return obj; }
+			inline static Object& FromObject(Object& obj) { return obj; }
+			inline static Object&& FromObject(Object&& obj) { return std::move(obj); }
+	};
 
 	template <typename T>
-	class CustomObjectConverter<std::shared_ptr<T>, std::enable_if_t<std::is_base_of_v<Opaque, T>>>
+	class ObjectCaster<std::shared_ptr<T>, std::enable_if_t<std::is_base_of_v<Opaque, T> and !std::is_same_v<Opaque, T>>>
 	{
 		public:
 			static Object ToObject(const std::shared_ptr<T>& obj)
@@ -31,13 +70,13 @@ namespace Kros::Core::detail
 
 			static std::shared_ptr<T> FromObject(const Object& obj)
 			{
-				auto opaque = (std::shared_ptr<Opaque>)obj;
+				auto opaque = object_cast<std::shared_ptr<Opaque>>(obj);
 				return Utils::checked_dynamic_pointer_cast<T>(std::move(opaque));
 			}
 	};
 
 	template <typename T>
-	class CustomObjectConverter<const T&, std::enable_if_t<std::is_base_of_v<Opaque, T>>>
+	class ObjectCaster<const T&, std::enable_if_t<std::is_base_of_v<Opaque, T>>>
 	{
 		public:
 			static const T& FromObject(const Object& obj)
@@ -48,28 +87,28 @@ namespace Kros::Core::detail
 	};
 
 	template <typename T>
-	class CustomObjectConverter<T&, std::enable_if_t<!std::is_const_v<T> and std::is_base_of_v<Opaque, T>>>
+	class ObjectCaster<T&, std::enable_if_t<!std::is_const_v<T> and std::is_base_of_v<Opaque, T>>>
 	{
 		public:
 			static T& FromObject(const Object& obj)
 			{
 				// TODO: This will result in a use-after-free on client if this is the first time the Opaque has been used beyond as a stub. Fix.
-				return *((std::shared_ptr<T>)obj);
+				return *object_cast<std::shared_ptr<T>>(obj);
 			}
 	};
 
 	template <typename T>
-	class CustomObjectConverter<std::vector<T>>
+	class ObjectCaster<std::vector<T>, std::enable_if_t<!std::is_same_v<T, Object>>>
 	{
 		public:
-			static Object ToObject(const std::vector<T>& obj)
+			inline static Object ToObject(const std::vector<T>& obj)
 			{
 				return std::vector<Object>(obj.begin(), obj.end());
 			}
 
-			static std::vector<T> FromObject(const Object& obj)
+			inline static std::vector<T> FromObject(const Object& obj)
 			{
-				auto vectorOfObjects = (std::vector<Object>)obj;
+				auto vectorOfObjects = object_cast<std::vector<Object>>(obj);
 
 				return
 					std::vector<T>
@@ -81,7 +120,7 @@ namespace Kros::Core::detail
 	};
 
 	template <typename... T>
-	class CustomObjectConverter<std::tuple<T...>>
+	class ObjectCaster<std::tuple<T...>, std::enable_if_t<!(std::is_same_v<T, Object> and ...)>>
 	{
 		private:
 			template <size_t... Indexes>
@@ -93,12 +132,12 @@ namespace Kros::Core::detail
 			template <size_t... Indexes>
 			static std::tuple<T...> FromObject(const Object& obj, std::index_sequence<Indexes...>)
 			{
-				auto vectorOfObjects = (std::vector<Object>)obj;
+				auto vectorOfObjects = object_cast<std::vector<Object>>(obj);
 
 				if (vectorOfObjects.size() != sizeof...(T))
 					throw std::bad_cast();
 
-				return std::tuple<T...> { (T)(vectorOfObjects[Indexes])... };
+				return std::tuple<T...> { object_cast<T>(vectorOfObjects[Indexes])... };
 			}
 		public:
 			static Object ToObject(const std::tuple<T...>& obj)
@@ -113,7 +152,7 @@ namespace Kros::Core::detail
 	};
 
 	template <typename Key, typename Hash>
-	class CustomObjectConverter<std::unordered_multiset<Key, Hash>>
+	class ObjectCaster<std::unordered_multiset<Key, Hash>, std::enable_if_t<!std::is_same_v<Key, Object>>>
 	{
 		public:
 			static Object ToObject(const std::unordered_multiset<Key, Hash>& obj)
@@ -123,7 +162,7 @@ namespace Kros::Core::detail
 
 			static std::unordered_multiset<Key, Hash> FromObject(const Object& obj)
 			{
-				auto mutlisetOfObjects = (std::unordered_multiset<Object>)obj;
+				auto mutlisetOfObjects = object_cast<std::unordered_multiset<Object>>(obj);
 
 				return
 					std::unordered_multiset<Key, Hash>
@@ -135,7 +174,7 @@ namespace Kros::Core::detail
 	};
 
 	template <typename Key, typename Hash>
-	class CustomObjectConverter<std::unordered_set<Key, Hash>>
+	class ObjectCaster<std::unordered_set<Key, Hash>, std::enable_if_t<!std::is_same_v<Key, Object>>>
 	{
 		public:
 			static Object ToObject(const std::unordered_set<Key, Hash>& obj)
@@ -145,7 +184,7 @@ namespace Kros::Core::detail
 
 			static std::unordered_set<Key, Hash> FromObject(const Object& obj)
 			{
-				auto mutlisetOfObjects = (std::unordered_multiset<Object>)obj;
+				auto mutlisetOfObjects = object_cast<std::unordered_multiset<Object>>(obj);
 
 				// Verify set.
 				for (auto iter = mutlisetOfObjects.begin(); iter != mutlisetOfObjects.end(); iter = mutlisetOfObjects.equal_range(*iter).second)
@@ -164,7 +203,7 @@ namespace Kros::Core::detail
 	};
 
 	template <typename Key, typename Compare>
-	class CustomObjectConverter<std::multiset<Key, Compare>>
+	class ObjectCaster<std::multiset<Key, Compare>>
 	{
 		public:
 			static Object ToObject(const std::multiset<Key, Compare>& obj)
@@ -174,13 +213,13 @@ namespace Kros::Core::detail
 
 			static std::multiset<Key, Compare> FromObject(const Object& obj)
 			{
-				const auto& mutlisetOfObjects = (std::unordered_multiset<Object>)obj;
+				const auto& mutlisetOfObjects = object_cast<std::unordered_multiset<Object>>(obj);
 				return std::multiset<Key, Compare>(mutlisetOfObjects.begin(), mutlisetOfObjects.end());
 			}
 	};
 
 	template <typename Key, typename Compare>
-	class CustomObjectConverter<std::set<Key, Compare>>
+	class ObjectCaster<std::set<Key, Compare>>
 	{
 		public:
 			static Object ToObject(const std::set<Key, Compare>& obj)
@@ -190,7 +229,7 @@ namespace Kros::Core::detail
 
 			static std::set<Key, Compare> FromObject(const Object& obj)
 			{
-				auto mutlisetOfObjects = (std::unordered_multiset<Object>)obj;
+				auto mutlisetOfObjects = object_cast<std::unordered_multiset<Object>>(obj);
 
 				// Verify set.
 				for (auto iter = mutlisetOfObjects.begin(); iter != mutlisetOfObjects.end(); iter = mutlisetOfObjects.equal_range(*iter).second)

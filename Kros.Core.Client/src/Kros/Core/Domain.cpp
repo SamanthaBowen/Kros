@@ -28,7 +28,7 @@ Symbol Domain::symbol()
 OpaqueClass Domain::symbolic_type()
 {
 	static const OpaqueClass gSymbolicType =
-		(OpaqueClass)ThisContext::Evaluate(Access { (Expression)Literal { RootObject() }, symbol() });
+		object_cast<OpaqueClass>(ThisContext::Evaluate(Access { (Expression)Literal { RootObject() }, symbol() }));
 
 	return gSymbolicType;
 }

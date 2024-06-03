@@ -6,6 +6,7 @@
 #include <string>
 
 #include "Kros/Core/Symbolic/Function.hpp"
+#include "Kros/Core/Symbolic/Nullable.hpp"
 
 namespace Kros::Core
 {
@@ -20,7 +21,7 @@ namespace Kros::Core
 		Function Initializer;
 
 		// TODO: nullable(nothing->constructor(_opaqueclass))
-		std::optional<Function> StandardConstructorFunction;
+		Nullable<Function> StandardConstructorFunction;
 
 		// TODO: opaquestubof(_opaqueclass)->void!
 		Function Destructor;

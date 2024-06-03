@@ -16,8 +16,8 @@ FiatDataClass ConstructorInfo::symbolic_type()
 }
 
 ConstructorInfo::ConstructorInfo(const Struct& other) :
-	IsBase((bool)other.at(Standard::ConstructorInfo::IsBase::symbol())),
-	IsConcrete((bool)other.at(Standard::ConstructorInfo::IsConcrete::symbol()))
+	IsBase(object_cast<bool>(other.at(Standard::ConstructorInfo::IsBase::symbol()))),
+	IsConcrete(object_cast<bool>(other.at(Standard::ConstructorInfo::IsConcrete::symbol())))
 {
 }
 

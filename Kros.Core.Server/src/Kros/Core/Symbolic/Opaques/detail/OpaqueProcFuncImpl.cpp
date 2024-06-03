@@ -14,7 +14,7 @@ namespace
 {
 	OpaqueClass ExportOpaqueClass(OpaqueClass class_)
 	{
-		OpaqueClassManager::Register<OpaqueClassImpl>(class_).detach();
+		OpaqueClassManager::Register<OpaqueProcFuncImpl>(class_).detach();
 		return class_;
 	}
 }

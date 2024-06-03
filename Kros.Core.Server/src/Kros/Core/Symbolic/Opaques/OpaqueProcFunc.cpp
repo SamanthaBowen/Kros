@@ -24,11 +24,6 @@ OpaqueClass OpaqueProcFunc::symbolic_type()
 	return OpaqueProcFuncImpl::symbolic_type();
 }
 
-OpaqueProcFunc::OpaqueProcFunc(Object other) :
-	mImpl((shared_ptr<detail::OpaqueProcFuncImpl>)other)
-{
-}
-
 OpaqueProcFunc::OpaqueProcFunc(shared_ptr<detail::OpaqueProcFuncImpl> impl) :
 	mImpl(move(impl))
 {

@@ -43,7 +43,7 @@ Symbol Context::symbol()
 OpaqueClass Context::symbolic_type()
 {
 	static const OpaqueClass gSymbolicType =
-		(OpaqueClass)ThisContext::Evaluate(Access { (Expression)Literal { RootObject() }, symbol() });
+		object_cast<OpaqueClass>(ThisContext::Evaluate(Access { (Expression)Literal { RootObject() }, symbol() }));
 
 	return gSymbolicType;
 }
@@ -54,6 +54,7 @@ shared_ptr<Context> Context::GetCurrent()
 	thread_local shared_ptr<Context> tContext;
 
 	// TODO: Make this more thread safe.
+	// Detect if there was a context switch.
 	if (gPid != getpid())
 	{
 		gPid = getpid();
@@ -68,8 +69,20 @@ shared_ptr<Context> Context::GetCurrent()
 
 Context::Context(OpaqueAccess access) :
 	Opaque(move(access)),
-	mAppInstance((shared_ptr<AppInstance>)ThisContext::Evaluate(Access { (Expression)Literal { (Object)this }, symbols::Context::AppInstance::symbol() })),
-	mDomain((shared_ptr<Domain>)ThisContext::Evaluate(Access { (Expression)Literal { (Object)this }, symbols::Context::Domain::symbol() }))
+	mAppInstance
+	(
+		object_cast<shared_ptr<AppInstance>>
+		(
+			ThisContext::Evaluate(Access { (Expression)Literal { (Object)this }, symbols::Context::AppInstance::symbol() })
+		)
+	),
+	mDomain
+	(
+		object_cast<shared_ptr<Domain>>
+		(
+			ThisContext::Evaluate(Access { (Expression)Literal { (Object)this }, symbols::Context::Domain::symbol() })
+		)
+	)
 {
 }
 
@@ -126,7 +139,7 @@ Object ThisContext::Evaluate(const Expression& expression)
 
 		Object operator ()(const Apply& expression) const
 		{
-			auto func = (Function)Evaluate(*expression.Function);
+			auto func = object_cast<Function>(Evaluate(*expression.Function));
 			auto argument = Evaluate(*expression.Argument);
 
 			return func.Apply(argument);
@@ -134,7 +147,7 @@ Object ThisContext::Evaluate(const Expression& expression)
 
 		Object operator ()(const Invoke& expression) const
 		{
-			auto procedure = (Procedure)Evaluate(*expression.Procedure);
+			auto procedure = object_cast<Procedure>(Evaluate(*expression.Procedure));
 
 			return procedure.Invoke();
 		}

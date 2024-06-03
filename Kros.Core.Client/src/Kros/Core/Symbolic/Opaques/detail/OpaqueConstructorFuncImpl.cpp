@@ -31,7 +31,7 @@ OpaqueClass OpaqueConstructorFuncImpl::GetConstructedClass() const
 	// TODO: Thread-safety
 	if (!mConstructedClassCached)
 	{
-		mConstructedClassCached = (OpaqueClass)ThisContext::Evaluate(Access { (Expression)Literal { (Object)(const_cast<OpaqueConstructorFuncImpl*>(this)) }, Standard::Constructor::ConstructedClass::symbol() });
+		mConstructedClassCached = object_cast<OpaqueClass>(ThisContext::Evaluate(Access { (Expression)Literal { (Object)(const_cast<OpaqueConstructorFuncImpl*>(this)) }, Standard::Constructor::ConstructedClass::symbol() }));
 	}
 
 	return *mConstructedClassCached;
@@ -42,7 +42,7 @@ ConstructorInfo OpaqueConstructorFuncImpl::GetInfo() const
 	// TODO: Thread-safety
 	if (!mInfoCached)
 	{
-		mInfoCached = (ConstructorInfo)ThisContext::Evaluate(Access { (Expression)Literal { (Object)(const_cast<OpaqueConstructorFuncImpl*>(this)) }, Standard::Constructor::Info::symbol() });
+		mInfoCached = object_cast<ConstructorInfo>(ThisContext::Evaluate(Access { (Expression)Literal { (Object)(const_cast<OpaqueConstructorFuncImpl*>(this)) }, Standard::Constructor::Info::symbol() }));
 	}
 
 	return *mInfoCached;

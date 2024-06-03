@@ -9,12 +9,13 @@
 #include <Kros/Core/Symbolic/Opaques/OpaqueClassInfo.hpp>
 #include <Kros/Core/Symbolic/Opaques/OpaqueClassInit.hpp>
 #include <Kros/Core/Symbolic/Opaques/OpaqueClassCreation.hpp>
-#include <Kros/Core/Symbolic/Opaques/OpaqueClassPrivate.hpp>
 #include <Kros/Core/Symbolic/Opaques/OpaqueConstructorFunc.hpp>
 #include <Kros/Core/Symbolic/Opaques/OpaqueConstructorFuncData.hpp>
 #include <Kros/Core/Symbolic/Opaques/OpaqueProcFunc.hpp>
+#include <Kros/Core/Symbolic/Opaques/detail/OpaqueClassPrivateBase.hpp>
 
 #include "SymbolicConstruct.hpp"
+#include "SymbolicOpaqueType.hpp"
 
 namespace Kros::Core::detail
 {
@@ -44,6 +45,17 @@ namespace Kros::Core::detail
 			template <typename... Bases>
 			struct tag {};
 
+			inline static std::set<OpaqueClass> GetDirectBases()
+			{
+				return GetDirectBases(tag<symbolic_direct_bases_v<T>> {});
+			}
+
+			template <typename... Bases>
+			inline static std::set<OpaqueClass> GetDirectBases(tag<std::tuple<Bases...>>)
+			{
+				return { Bases::symbolic_type()... };
+			}
+
 			// opaquestubof(_opaqueclass)->nothing->void!
 			template <typename... Bases>
 			inline static Function GenerateNontrivialConstructorFunctionImplementation(const OpaqueClassPrivate<void>& classPrivate, tag<std::tuple<Bases...>>)
@@ -66,7 +78,7 @@ namespace Kros::Core::detail
 				if (directBases.size() <= 0)
 					return OpaqueConstructorFuncExportImpl::GenerateTrivialConstructorFunctionImplementation();
 				else
-					return GenerateNontrivialStandardConstructorFunctionImplementation(classPrivate, tag<symbolic_direct_bases> {});
+					return GenerateNontrivialStandardConstructorFunctionImplementation(classPrivate, tag<symbolic_direct_bases_v<T>> {});
 			}
 		public:
 			// nullable(nothing->constructor(_opaqueclass))

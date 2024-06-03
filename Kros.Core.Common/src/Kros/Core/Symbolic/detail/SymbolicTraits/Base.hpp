@@ -14,7 +14,7 @@ namespace Kros::Core::detail
 	template <typename T, ObjectPrimitiveType Type>
 	struct SymbolicTraitsPrimitiveImpl
 	{
-		inline static T Is(ObjectDataView data)
+		inline static bool Is(ObjectDataView data)
 		{
 			return data.Type == Type;
 		}
@@ -36,6 +36,25 @@ namespace Kros::Core::detail
 
 			Serializer<T>::Write(data.CanonicalEncoded, &data.Meta, obj);
 			return data;
+		}
+	};
+
+	template <typename T, typename Impl>
+	struct SymbolicTraitsOpaqueImpl
+	{
+		inline static bool Is(ObjectDataView data)
+		{
+			return SymbolicTraits<std::shared_ptr<Impl>>::Is(data);
+		}
+
+		inline static T FromData(ObjectDataView data)
+		{
+			return SymbolicTraits<std::shared_ptr<Impl>>::FromData(data);
+		}
+
+		inline static ObjectData ToData(const T& obj)
+		{
+			return SymbolicTraits<std::shared_ptr<Impl>>::ToData(obj);
 		}
 	};
 }

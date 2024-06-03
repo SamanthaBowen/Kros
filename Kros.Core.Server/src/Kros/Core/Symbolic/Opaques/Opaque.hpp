@@ -50,6 +50,8 @@ namespace Kros::Core
 			OpaqueStub mStub;
 
 			Opaque(uninitialized_class_t class_);
+
+			void Initialize();
 	};
 
 	inline OpaqueAccess Opaque::GetAccess()

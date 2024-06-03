@@ -6,6 +6,7 @@
 #include <vector>
 #include <Kros/Utils/Hash/hash.hpp>
 
+#include "Nullable.hpp"
 #include "Kros/Core/Symbolic/detail/ObjectData.hpp"
 
 namespace Kros::Core
@@ -62,6 +63,12 @@ namespace Kros::Core
 
 		template <typename T, typename Enabled>
 		struct Serializer;
+
+		template <typename T, typename Enabled>
+		struct SymbolicTraits;
+
+		template <typename T, typename Enabled = void>
+		class ObjectCaster;
 	}
 
 	class Object
@@ -74,6 +81,12 @@ namespace Kros::Core
 
 		template <typename T, typename Enabled>
 		friend struct detail::Serializer;
+
+		template <typename T, typename Enabled>
+		friend struct detail::SymbolicTraits;
+
+		template <typename T, typename Enabled>
+		friend class detail::ObjectCaster;
 
 		public:
 			// Basic
@@ -149,72 +162,6 @@ namespace Kros::Core
 			// TODO: Replace return type with std::strong_ordering.
 			int arbitrary_compare(const Object& rhs) const;
 
-			// Basic
-			explicit operator Void() const;
-			explicit operator bool() const;
-			explicit operator int8_t() const;
-			explicit operator int16_t() const;
-			explicit operator int32_t() const;
-			explicit operator int64_t() const;
-			explicit operator uint8_t() const;
-			explicit operator uint16_t() const;
-			explicit operator uint32_t() const;
-			explicit operator uint64_t() const;
-			// Fiat Objects
-			explicit operator FiatDataClass() const;
-			// Functions and Procedures
-			explicit operator Lambda() const;
-			explicit operator IntrinsicFunc() const;
-			explicit operator ReturnProc() const;
-			// Structures
-			explicit operator Struct() const;
-			// Opaques
-			explicit operator std::shared_ptr<Opaque>() const;
-			explicit operator OpaqueAccess() const;
-			explicit operator OpaqueStub() const;
-			explicit operator OpaqueClassInfo() const;
-			explicit operator OpaqueClassInit() const;
-			explicit operator OpaqueClassCreation() const;
-			explicit operator OpaqueProc() const;
-			explicit operator OpaqueConstructor() const;
-			explicit operator ConstructorInfo() const;
-			// Collections
-			explicit operator std::vector<Object>() const;
-			explicit operator std::unordered_multiset<Object>() const;
-			// Reflection
-			explicit operator Symbol() const;
-			explicit operator Interface() const;
-			explicit operator Subsymbol() const;
-			explicit operator InterfaceDefinition() const;
-			explicit operator SymbolDefinition() const;
-			explicit operator Expression() const;
-			explicit operator Expressions::Access() const;
-			explicit operator Expressions::Apply() const;
-			explicit operator Expressions::Literal() const;
-			explicit operator Expressions::Placeholder() const;
-			explicit operator Expressions::ComposeLambda() const;
-			explicit operator Expressions::ComposeList() const;
-			explicit operator Expressions::ComposeStruct() const;
-			// Misc
-			explicit operator RootObject() const;
-			// Custom
-			template <typename T>
-			explicit operator std::vector<T>() const;
-			template <typename... T>
-			explicit operator std::tuple<T...>() const;
-			template <typename Key, typename Hash>
-			explicit operator std::unordered_multiset<Key, Hash>() const;
-			template <typename Key, typename Hash>
-			explicit operator std::unordered_set<Key, Hash>() const;
-			template <typename Key, typename Compare>
-			explicit operator std::multiset<Key, Compare>() const;
-			template <typename Key, typename Compare>
-			explicit operator std::set<Key, Compare>() const;
-			template <typename T>
-			explicit operator std::shared_ptr<T>() const;
-			template <typename T, typename Enabled = std::enable_if_t<std::is_base_of_v<Opaque, T>>>
-			explicit operator T&() const;
-
 			DataClass GetDataClass() const;
 			bool Is(const DataClass& type) const;
 			bool Is(const OpaqueClass& type) const;
@@ -265,6 +212,22 @@ namespace Kros::Core
 				return 0;
 		}
 	}
+
+	template <typename T>
+	T object_cast(const Object& obj);
+
+	template <typename T>
+	T object_cast(Object&& obj);
+
+	// HACK: Have this defined here instead of Nullable.hpp so that header can be included without this header.
+	template <typename T>
+	Nullable<T>::operator Object() const
+	{
+		if (mValue)
+			return *mValue;
+		else
+			return nullptr;
+	}
 }
 
 namespace std
@@ -279,11 +242,23 @@ namespace std
 	};
 }
 
-#include "Kros/Core/Symbolic/detail/CustomObjectConverter.hpp"
 #include "Kros/Core/Symbolic/detail/SymbolicTraits.hpp"
+#include "Kros/Core/Symbolic/detail/ObjectCaster.hpp"
 
 namespace Kros::Core
 {
+	template <typename T>
+	T object_cast(const Object& obj)
+	{
+		return detail::ObjectCaster<T>::FromObject(obj);
+	}
+
+	template <typename T>
+	T object_cast(Object&& obj)
+	{
+		return detail::ObjectCaster<T>::FromObject(std::move(obj));
+	}
+
 	template <typename T>
 	inline bool Object::Is() const
 	{
@@ -292,37 +267,37 @@ namespace Kros::Core
 
 	template <typename T>
 	inline Object::Object(const std::vector<T>& other) :
-		Object(detail::CustomObjectConverter<std::vector<T>>::ToObject(other))
+		Object(detail::ObjectCaster<std::vector<T>>::ToObject(other))
 	{
 	}
 
 	template <typename... T>
 	inline Object::Object(const std::tuple<T...>& other) :
-		Object(detail::CustomObjectConverter<std::tuple<T...>>::ToObject(other))
+		Object(detail::ObjectCaster<std::tuple<T...>>::ToObject(other))
 	{
 	}
 
 	template <typename Key, typename Hash>
 	inline Object::Object(const std::unordered_multiset<Key, Hash>& other) :
-		Object(detail::CustomObjectConverter<std::unordered_multiset<Key, Hash>>::ToObject(other))
+		Object(detail::ObjectCaster<std::unordered_multiset<Key, Hash>>::ToObject(other))
 	{
 	}
 
 	template <typename Key, typename Hash>
 	inline Object::Object(const std::unordered_set<Key, Hash>& other) :
-		Object(detail::CustomObjectConverter<std::unordered_set<Key, Hash>>::ToObject(other))
+		Object(detail::ObjectCaster<std::unordered_set<Key, Hash>>::ToObject(other))
 	{
 	}
 
 	template <typename Key, typename Compare>
 	inline Object::Object(const std::multiset<Key, Compare>& other) :
-		Object(detail::CustomObjectConverter<std::multiset<Key, Compare>>::ToObject(other))
+		Object(detail::ObjectCaster<std::multiset<Key, Compare>>::ToObject(other))
 	{
 	}
 
 	template <typename Key, typename Compare>
 	inline Object::Object(const std::set<Key, Compare>& other) :
-		Object(detail::CustomObjectConverter<std::set<Key, Compare>>::ToObject(other))
+		Object(detail::ObjectCaster<std::set<Key, Compare>>::ToObject(other))
 	{
 	}
 
@@ -330,54 +305,6 @@ namespace Kros::Core
 	inline Object::Object(const std::shared_ptr<T>& other) :
 		Object(std::static_pointer_cast<Opaque>(other))
 	{
-	}
-
-	template <typename T>
-	inline Object::operator std::vector<T>() const
-	{
-		return detail::CustomObjectConverter<std::vector<T>>::FromObject(*this);
-	}
-
-	template <typename... T>
-	inline Object::operator std::tuple<T...>() const
-	{
-		return detail::CustomObjectConverter<std::tuple<T...>>::FromObject(*this);
-	}
-
-	template <typename Key, typename Hash>
-	inline Object::operator std::unordered_multiset<Key, Hash>() const
-	{
-		return detail::CustomObjectConverter<std::unordered_multiset<Key, Hash>>::FromObject(*this);
-	}
-
-	template <typename Key, typename Hash>
-	inline Object::operator std::unordered_set<Key, Hash>() const
-	{
-		return detail::CustomObjectConverter<std::unordered_set<Key, Hash>>::FromObject(*this);
-	}
-
-	template <typename Key, typename Compare>
-	inline Object::operator std::multiset<Key, Compare>() const
-	{
-		return detail::CustomObjectConverter<std::multiset<Key, Compare>>::FromObject(*this);
-	}
-
-	template <typename Key, typename Compare>
-	inline Object::operator std::set<Key, Compare>() const
-	{
-		return detail::CustomObjectConverter<std::set<Key, Compare>>::FromObject(*this);
-	}
-
-	template <typename T>
-	inline Object::operator std::shared_ptr<T>() const
-	{
-		return detail::CustomObjectConverter<std::shared_ptr<T>>::FromObject(*this);
-	}
-
-	template <typename T, typename Enabled>
-	inline Object::operator T&() const
-	{
-		return detail::CustomObjectConverter<T&>::FromObject(*this);
 	}
 }
 

@@ -43,11 +43,11 @@ namespace
 	{
 		// Load Executable
 		const auto& currentDomain = Domain::GetCurrent();
-		auto exectuableLocation = currentDomain->TryGetModuleEntry(move(setup.Executable)).value().Location;
+		auto executableLocation = currentDomain->TryGetModuleEntry(move(setup.Executable)).value().Location;
 		const auto executable =
 			MakeAnonymousFile
 			(
-				Domain::GetCurrent()->GetGeneralContentProvider().Get(move(exectuableLocation)).value()
+				Domain::GetCurrent()->GetGeneralContentProvider().Get(move(executableLocation)).value()
 			);
 
 		const auto arguments = move(setup.Arguments);

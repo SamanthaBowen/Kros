@@ -53,7 +53,7 @@ Object IntrinsicFunc::Apply(Object arg) const
 	if (mName == privateAccess)
 	{
 		if (arg == Standard::OpaqueClass::value())
-			return OpaqueClassPrivate::symbolic_type();
+			return OpaqueClassPrivate<void>::symbolic_type();
 		throw logic_error("Access Levels Not Yet Fully Implemented");
 	}
 

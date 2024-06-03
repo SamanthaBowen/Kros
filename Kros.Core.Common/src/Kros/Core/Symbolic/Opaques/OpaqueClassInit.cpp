@@ -15,9 +15,9 @@ FiatDataClass OpaqueClassInit::symbolic_type()
 }
 
 OpaqueClassInit::OpaqueClassInit(const Struct& other) :
-	Initializer((Function)other.at(Standard::OpaqueClassInit::Initializer::symbol())),
-	StandardConstructorFunction((Nullable<Function>)other.at(Standard::OpaqueClassInit::StandardConstructorFunction::symbol())),
-	Destructor((Function)other.at(Standard::OpaqueClassInit::Destructor::symbol()))
+	Initializer(object_cast<Function>(other.at(Standard::OpaqueClassInit::Initializer::symbol()))),
+	StandardConstructorFunction(object_cast<Nullable<Function>>(other.at(Standard::OpaqueClassInit::StandardConstructorFunction::symbol()))),
+	Destructor(object_cast<Function>(other.at(Standard::OpaqueClassInit::Destructor::symbol())))
 {
 }
 
@@ -51,7 +51,7 @@ string OpaqueClassInit::to_string() const
 	str << "Initializer = " << Initializer.to_string() << ", ";
 
 	// TODO: Optimize
-	if (StandardConstructorFunction.has_value())
+	if (StandardConstructorFunction.is_notnull())
 		str << "StandardConstructorFunction = " << StandardConstructorFunction.value().to_string() << ", ";
 	else
 		str << "StandardConstructorFunction = " << Object(nullptr).to_literal_string() << ", ";

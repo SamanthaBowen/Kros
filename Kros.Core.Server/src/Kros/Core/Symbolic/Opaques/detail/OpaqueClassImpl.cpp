@@ -109,7 +109,23 @@ OpaqueClassImpl::BootstrappedClasses OpaqueClassImpl::GenerateBootstrappedClasse
 			};
 	}
 
-	return BootstrappedClasses { move(opaqueClass), move(opaqueProcFunc), move(opaqueConstructorFunc) };
+	// Create and initialize class for OpaqueClassPrivate.
+	auto opaqueClassPrivateClassInfo = OpaqueClassInfo(set<OpaqueClass> {});
+	auto opaqueClassPrivate = shared_ptr<OpaqueClassImpl>(new OpaqueClassImpl(Opaque::uninitialized_class, GenerateBootstrapCreation(move(opaqueClassPrivateClassInfo))));
+	{
+		opaqueClassPrivate->mStub.mImpl->mClass = opaqueClass;
+
+		// Construction and destruction are already handled server-side, so just no-op.
+		opaqueClassPrivate->mInitOrClassInitializer =
+			OpaqueClassInit
+			{
+				Lambda(Literal { ReturnProc { Void() } }),
+				nullopt, // TODO: Support constructor.
+				Lambda(Literal { ReturnProc { Void() } })
+			};
+	}
+
+	return BootstrappedClasses { move(opaqueClass), move(opaqueProcFunc), move(opaqueConstructorFunc), move(opaqueClassPrivate) };
 }
 
 const OpaqueClassImpl::BootstrappedClasses& OpaqueClassImpl::GetBootstrappedClasses()
@@ -123,7 +139,7 @@ namespace
 {
 	Object ApplyAndInvoke(Function&& function, Object arg)
 	{
-		auto procedure = (Procedure)(move(function).Apply(move(arg)));
+		auto procedure = object_cast<Procedure>(move(function).Apply(move(arg)));
 		return move(procedure).Invoke();
 	}
 }
@@ -145,7 +161,7 @@ OpaqueClassImpl::OpaqueClassImpl(OpaqueClassCreation creation, DeferredOpaqueIni
 void OpaqueClassImpl::Initialize()
 {
 	auto classInitializer = get<Function>(move(mInitOrClassInitializer));
-	mInitOrClassInitializer = (OpaqueClassInit)ApplyAndInvoke(move(classInitializer), CreatePrivate());
+	mInitOrClassInitializer = object_cast<OpaqueClassInit>(ApplyAndInvoke(move(classInitializer), CreatePrivate()));
 }
 
 OpaqueClassPrivate<void> OpaqueClassImpl::CreatePrivate()

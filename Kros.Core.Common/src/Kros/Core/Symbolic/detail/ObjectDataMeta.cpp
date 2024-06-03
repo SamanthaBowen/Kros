@@ -31,12 +31,14 @@ ObjectDataMeta& ObjectDataMeta::operator =(const ObjectDataMeta& other)
 {
 	mOpaqueAccesses = other.mOpaqueAccesses;
 	mOpaqueStubs = other.mOpaqueStubs;
+	return *this;
 }
 
 ObjectDataMeta& ObjectDataMeta::operator =(ObjectDataMeta&& other)
 {
 	mOpaqueAccesses = move(other.mOpaqueAccesses);
 	mOpaqueStubs = move(other.mOpaqueStubs);
+	return *this;
 }
 
 optional<OpaqueAccess> ObjectDataMeta::TryGetOpaqueAccess(OpaqueId id) const

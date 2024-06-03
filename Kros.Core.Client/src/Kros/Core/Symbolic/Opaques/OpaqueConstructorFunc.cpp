@@ -17,11 +17,6 @@ OpaqueClass OpaqueConstructorFunc::symbolic_type()
 	return sInstance;
 }
 
-OpaqueConstructorFunc::OpaqueConstructorFunc(Object other) :
-	mImpl((shared_ptr<detail::OpaqueConstructorFuncImpl>)other)
-{
-}
-
 OpaqueConstructorFunc::OpaqueConstructorFunc(shared_ptr<detail::OpaqueConstructorFuncImpl> impl) :
 	mImpl(move(impl))
 {

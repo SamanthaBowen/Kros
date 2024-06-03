@@ -28,14 +28,6 @@ OpaqueStub OpaqueManager::UseStub(OpaqueId id)
 		return OpaqueStubImpl::Get(id);
 }
 
-OpaqueStub OpaqueManager::UseStub(OpaqueStub stub)
-{
-	if (const auto& appInstance = AppInstance::GetCurrent())
-		return appInstance->GetUsedOpaqueStub(stub.GetId());
-	else
-		return stub;
-}
-
 OpaqueAccess OpaqueManager::UseAccess(OpaqueStub stub)
 {
 	if (const auto& appInstance = AppInstance::GetCurrent())
@@ -44,28 +36,20 @@ OpaqueAccess OpaqueManager::UseAccess(OpaqueStub stub)
 		return (OpaqueAccess)Opaque::Get(stub.GetId());
 }
 
-OpaqueAccess OpaqueManager::UseAccess(OpaqueAccess access)
-{
-	if (const auto& appInstance = AppInstance::GetCurrent())
-		return appInstance->GetUsedOpaque(access.GetId());
-	else
-		return access;
-}
-
 OpaqueAccess OpaqueManager::Create(OpaqueConcreteConstructor constructor)
 {
 	auto opaque = OpaqueClassManager::Construct(move(constructor));
-	opaque->GetStub().mImpl->Initialize(opaque);
+	opaque->Initialize();
 
 	return opaque;
 }
 
-shared_ptr<Opaque> OpaqueManager::Use(OpaqueAccess access)
+shared_ptr<Opaque> OpaqueManager::GetOpaque(OpaqueAccess access)
 {
-	return UseAccess(access).mImpl;
+	return access.mImpl;
 }
 
-shared_ptr<Opaque> OpaqueManager::Use(Opaque* obj)
+shared_ptr<Opaque> OpaqueManager::GetOpaque(Opaque* obj)
 {
 	return obj->shared_from_this();
 }

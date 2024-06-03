@@ -6,6 +6,7 @@
 #include <variant>
 
 #include "Kros/Core/Symbolic/Function.hpp"
+#include "Kros/Core/Symbolic/Nullable.hpp"
 #include "Kros/Core/Symbolic/Opaques/Opaque.hpp"
 #include "Kros/Core/Symbolic/Opaques/OpaqueClassCreation.hpp"
 #include "Kros/Core/Symbolic/Opaques/OpaqueClassInfo.hpp"
@@ -36,6 +37,7 @@ namespace Kros::Core::detail
 		friend OpaqueProcFuncImpl;
 		friend OpaqueConstructorFuncImpl;
 		friend OpaqueStubImpl;
+		friend OpaqueClassPrivateImpl;
 
 		public:
 			OpaqueClassImpl(OpaqueClassCreation creation, DeferredOpaqueInitialization_t);
@@ -49,6 +51,7 @@ namespace Kros::Core::detail
 				class OpaqueClass OpaqueClass;
 				class OpaqueClass OpaqueProcFunc;
 				class OpaqueClass OpaqueConstructorFunc;
+				class OpaqueClass OpaqueClassPrivate;
 			};
 
 			static OpaqueClassInit InitializeClass();
@@ -69,7 +72,7 @@ namespace Kros::Core::detail
 			const std::vector<OpaqueClass>& GetInitializationOrder();
 			const Function& GetInitializer() const;
 			const Function& GetDestructor() const;
-			const std::optional<Function>& GetStandardConstructorFunction() const;
+			const Nullable<Function>& GetStandardConstructorFunction() const;
 	};
 
 	inline const OpaqueClassInfo& OpaqueClassImpl::GetInfo() const
@@ -92,7 +95,7 @@ namespace Kros::Core::detail
 		return GetInit().Destructor;
 	}
 
-	inline const std::optional<Function>& OpaqueClassImpl::GetStandardConstructorFunction() const
+	inline const Nullable<Function>& OpaqueClassImpl::GetStandardConstructorFunction() const
 	{
 		return GetInit().StandardConstructorFunction;
 	}

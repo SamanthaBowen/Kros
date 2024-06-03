@@ -15,9 +15,18 @@ using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
+namespace
+{
+	OpaqueClass ExportOpaqueClass(OpaqueClass class_)
+	{
+		OpaqueClassManager::Register<OpaqueClassPrivateImpl>(class_).detach();
+		return class_;
+	}
+}
+
 OpaqueClass OpaqueClassPrivateImpl::symbolic_type()
 {
-	static OpaqueClass sInstance = OpaqueClass::Export<OpaqueClassPrivateImpl>();
+	static OpaqueClass sInstance = ExportOpaqueClass(OpaqueClassImpl::GetBootstrappedClasses().OpaqueClassPrivate);
 
 	return sInstance;
 }

@@ -39,7 +39,8 @@ OpaqueClass OpaqueClass::symbolic_type()
 OpaqueClass OpaqueClass::Create(OpaqueClassCreation creation)
 {
 	auto obj = make_shared<OpaqueClassImpl>(move(creation), DeferredOpaqueInitialization);
-	obj->GetStub().mImpl->Initialize(obj);
+	obj->Initialize();
+	return obj;
 }
 
 OpaqueClass OpaqueClass::Create(OpaqueClassInfo info, std::function<OpaqueClassInit (OpaqueClassPrivate<void>)> classInitializer)
@@ -89,7 +90,7 @@ bool OpaqueClass::SubtypeOf(const OpaqueClass& type) const
 	return mImpl->SubtypeOf(type.mImpl.get());
 }
 
-optional<Function> OpaqueClass::GetStandardConstructorFunction() const
+Nullable<Function> OpaqueClass::GetStandardConstructorFunction() const
 {
 	return mImpl->GetStandardConstructorFunction();
 }

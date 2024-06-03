@@ -16,7 +16,7 @@ namespace
 {
 	OpaqueClass ExportOpaqueClass(OpaqueClass class_)
 	{
-		OpaqueClassManager::Register<OpaqueClassImpl>(class_).detach();
+		OpaqueClassManager::Register<OpaqueConstructorFuncImpl>(class_).detach();
 		return class_;
 	}
 }
@@ -41,7 +41,10 @@ OpaqueConstructorFuncImpl::OpaqueConstructorFuncImpl(OpaqueClass class_, OpaqueC
 	(
 		[implementation { move(data.Implementation) }](const OpaqueStub& stub, Object arg)
 		{
-			Procedure(Function(implementation(stub))(arg)).Invoke();
+			object_cast<Procedure>
+			(
+				object_cast<Function>(implementation(stub))(arg)
+			).Invoke();
 		}
 	)
 {

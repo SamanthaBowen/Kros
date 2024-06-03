@@ -7,28 +7,43 @@ using namespace std;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
-OpaqueClass OpaqueClassPrivate::symbolic_type()
+bool SymbolicTraits<OpaqueClassPrivate<void>>::Is(ObjectDataView data)
 {
-	static OpaqueClass sInstance = (OpaqueClass)Standard::PrivateAccess::value().Apply(OpaqueClass::symbolic_type());
+	return SymbolicTraits<shared_ptr<OpaqueClassPrivateImpl>>::Is(data);
+}
+
+OpaqueClassPrivate<void> SymbolicTraits<OpaqueClassPrivate<void>>::FromData(ObjectDataView data)
+{
+	return SymbolicTraits<shared_ptr<OpaqueClassPrivateImpl>>::FromData(data);
+}
+
+ObjectData SymbolicTraits<OpaqueClassPrivate<void>>::ToData(const OpaqueClassPrivate<void>& obj)
+{
+	return SymbolicTraits<shared_ptr<OpaqueClassPrivateImpl>>::ToData(obj.mImpl);
+}
+
+OpaqueClass OpaqueClassPrivate<void>::symbolic_type()
+{
+	static OpaqueClass sInstance = object_cast<OpaqueClass>(Standard::PrivateAccess::value().Apply(OpaqueClass::symbolic_type()));
 
 	return sInstance;
 }
 
-OpaqueClassPrivate::OpaqueClassPrivate(shared_ptr<OpaqueClassPrivateImpl> impl) :
+OpaqueClassPrivate<void>::OpaqueClassPrivate(shared_ptr<OpaqueClassPrivateImpl> impl) :
 	mImpl(move(impl))
 {
 }
 
-OpaqueClassPrivate::~OpaqueClassPrivate()
+OpaqueClassPrivate<void>::~OpaqueClassPrivate()
 {
 }
 
-OpaqueClassPrivate::operator shared_ptr<Opaque>() const
+OpaqueClassPrivate<void>::operator shared_ptr<Opaque>() const
 {
 	return mImpl;
 }
 
-OpaqueClassPrivate::operator Object() const
+OpaqueClassPrivate<void>::operator Object() const
 {
 	return shared_ptr<Opaque>(*this);
 }

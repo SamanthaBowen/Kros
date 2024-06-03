@@ -5,6 +5,7 @@
 
 namespace Kros::Core
 {
+	template <typename T>
 	class OpaqueClassPrivate;
 }
 
@@ -13,7 +14,7 @@ namespace Kros::Core::detail
 	class OpaqueClassPrivateImpl :
 		public Opaque
 	{
-		friend OpaqueClassPrivate;
+		friend OpaqueClassPrivate<void>;
 
 		private:
 			OpaqueClassPrivateImpl(OpaqueAccess access);

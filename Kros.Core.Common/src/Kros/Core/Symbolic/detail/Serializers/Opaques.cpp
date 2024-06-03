@@ -25,7 +25,7 @@ OpaqueStub Serializer<OpaqueStub>::Read(array_view<uint8_t>& data, const ObjectD
 	if (meta)
 	{
 		if (auto opaqueStub = meta->TryGetOpaqueStub(id))
-			return OpaqueManager::UseStub(*opaqueStub);
+			return *opaqueStub;
 	}
 
 	return OpaqueManager::UseStub(id);
@@ -48,7 +48,7 @@ OpaqueAccess Serializer<OpaqueAccess>::Read(array_view<uint8_t>& data, const Obj
 	if (meta)
 	{
 		if (auto opaqueAccess = meta->TryGetOpaqueAccess(stub.GetId()))
-			return OpaqueManager::UseAccess(*opaqueAccess);
+			return *opaqueAccess;
 	}
 
 	return OpaqueManager::UseAccess(move(stub));
@@ -66,7 +66,7 @@ void Serializer<OpaqueAccess>::Write(vector<uint8_t>& data, ObjectDataMeta* meta
 
 shared_ptr<Opaque> Serializer<shared_ptr<Opaque>>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
-	return OpaqueManager::Use(Serializer<OpaqueAccess>::Read(data, meta));
+	return OpaqueManager::GetOpaque(Serializer<OpaqueAccess>::Read(data, meta));
 }
 
 void Serializer<shared_ptr<Opaque>>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, shared_ptr<Opaque> obj)
@@ -81,7 +81,7 @@ Opaque* Serializer<Opaque*>::Read(array_view<uint8_t>& data, const ObjectDataMet
 
 void Serializer<Opaque*>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, Opaque* obj)
 {
-	Serializer<shared_ptr<Opaque>>::Write(data, meta, OpaqueManager::Use(obj));
+	Serializer<OpaqueAccess>::Write(data, meta, OpaqueAccess(obj));
 }
 
 OpaqueClassInfo Serializer<OpaqueClassInfo>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)

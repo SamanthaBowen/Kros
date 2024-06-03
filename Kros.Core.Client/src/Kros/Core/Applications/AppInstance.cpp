@@ -27,7 +27,7 @@ Symbol AppInstance::symbol()
 OpaqueClass AppInstance::symbolic_type()
 {
 	static const OpaqueClass gSymbolicType =
-		(OpaqueClass)ThisContext::Evaluate(Access { Literal { RootObject() }, symbol() });
+		object_cast<OpaqueClass>(ThisContext::Evaluate(Access { Literal { RootObject() }, symbol() }));
 
 	return gSymbolicType;
 }
@@ -41,6 +41,6 @@ shared_ptr<AppInstance> AppInstance::GetCurrent()
 
 AppInstance::AppInstance(OpaqueAccess access) :
 	Opaque(move(access)),
-	mDomain((shared_ptr<Domain>)ThisContext::Evaluate(Access { Literal { (Object)this }, symbols::AppInstance::Domain::symbol() }))
+	mDomain(object_cast<shared_ptr<Domain>>(ThisContext::Evaluate(Access { Literal { (Object)this }, symbols::AppInstance::Domain::symbol() })))
 {
 }

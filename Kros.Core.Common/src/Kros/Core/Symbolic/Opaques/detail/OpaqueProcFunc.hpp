@@ -19,6 +19,9 @@ namespace Kros::Core
 		template <typename T, typename Enabled>
 		struct Serializer;
 
+		template <typename T, typename Enabled>
+		struct SymbolicTraits;
+
 		template <typename F>
 		class OpaqueProcFuncExport;
 	}
@@ -30,6 +33,9 @@ namespace Kros::Core
 
 		template <typename T, typename Enabled>
 		friend struct detail::Serializer;
+
+		template <typename T, typename Enabled>
+		friend struct detail::SymbolicTraits;
 
 		public:
 			static OpaqueClass symbolic_type();
@@ -46,10 +52,9 @@ namespace Kros::Core
 			template <typename F>
 			static auto ExportCurriedProcedure(std::function<F> implementation) -> typename detail::OpaqueProcFuncExport<F>::curried_procedure_result_type;
 
-			template <typename F>
-			static auto ExportCurriedProcedure(Utils::move_only_function<F> implementation) -> typename detail::OpaqueProcFuncExport<F>::curried_procedure_result_type;
-
-			explicit OpaqueProcFunc(Object other);
+			// TODO: Support Move Only Functions
+			//template <typename F>
+			//static auto ExportCurriedProcedure(Utils::move_only_function<F> implementation) -> typename detail::OpaqueProcFuncExport<F>::curried_procedure_result_type;
 
 			explicit OpaqueProcFunc(std::function<Object(const Object&)> implementation);
 

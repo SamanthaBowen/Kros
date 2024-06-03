@@ -9,7 +9,7 @@ using namespace std;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
-static Function OpaqueConstructorFuncExportImpl::GenerateTrivialConstructorFunctionImplementation()
+Function OpaqueConstructorFuncExportImpl::GenerateTrivialConstructorFunctionImplementation()
 {
 	/*
 		Server-side construction is already handled just by creation, and Core server stuff will never have bases outside of Core server,
@@ -20,7 +20,7 @@ static Function OpaqueConstructorFuncExportImpl::GenerateTrivialConstructorFunct
 
 OpaqueConstructorFunc OpaqueConstructorFuncExportImpl::GenerateConstructorFunction
 (
-	OpaqueClassPrivate classPrivate,
+	OpaqueClassPrivate<void> classPrivate,
 	ConstructorInfo constructorInfo,
 	Function implementation
 )

@@ -55,6 +55,11 @@ Opaque::~Opaque()
 	mStub.mImpl->Destruct();
 }
 
+void Opaque::Initialize()
+{
+	mStub.mImpl->Initialize(shared_from_this());
+}
+
 OpaqueId Opaque::GetId() const
 {
 	return mStub.GetId();

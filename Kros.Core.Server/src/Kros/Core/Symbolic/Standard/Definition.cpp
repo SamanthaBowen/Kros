@@ -57,9 +57,9 @@ namespace
 			DefineConstantFieldSymbol
 			(
 				symbol,
-				OpaqueProcFunc::ExportCurriedProcedure
+				OpaqueProcFunc::ExportCurriedProcedure<Object (Object)>
 				(
-					[symbol, function {move(function)}] (Object&& a)
+					[symbol, function {move(function)}] (Object&& a) -> Object
 					{
 						if (a.Is<Arg>())
 							return function((Arg)move(a));
@@ -77,12 +77,12 @@ namespace
 			DefineConstantFieldSymbol
 			(
 				symbol,
-				OpaqueProcFunc::ExportCurriedProcedure
+				OpaqueProcFunc::ExportCurriedProcedure<Object (Object)>
 				(
-					[symbol, function {move(function)}] (Object&& a)
+					[symbol, function {move(function)}] (Object&& a) -> Object
 					{
 						if (a.Is<Arg>())
-							return (Arg&)move(a).*function();
+							return invoke(function, (Arg&)move(a));
 						else
 							return a.GetOverride(symbol);
 					}
@@ -93,7 +93,21 @@ namespace
 	template <typename R, typename Arg>
 	SymbolDefinition DefineOverridableConstantFieldSymbol(Symbol symbol, R (Arg::*function)() const)
 	{
-		return DefineOverridableConstantFieldSymbol<R, Arg>(move(symbol), function);
+		return
+			DefineConstantFieldSymbol
+			(
+				symbol,
+				OpaqueProcFunc::ExportCurriedProcedure<Object (Object)>
+				(
+					[symbol, function {move(function)}] (Object&& a) -> Object
+					{
+						if (a.Is<Arg>())
+							return invoke(function, (const Arg&)move(a));
+						else
+							return a.GetOverride(symbol);
+					}
+				)
+			);
 	}
 }
 

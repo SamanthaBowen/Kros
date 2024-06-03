@@ -3,7 +3,8 @@
 
 #include <functional>
 #include <memory>
-#include <optional>
+
+#include <Kros/Core/Symbolic/Nullable.hpp>
 
 namespace Kros::Core
 {
@@ -26,6 +27,9 @@ namespace Kros::Core
 		template <typename T, typename Enabled>
 		struct Serializer;
 
+		template <typename T, typename Enabled>
+		struct SymbolicTraits;
+
 		template <typename T>
 		class OpaqueClassExport;
 	}
@@ -37,6 +41,9 @@ namespace Kros::Core
 
 		template <typename T, typename Enabled>
 		friend struct detail::Serializer;
+
+		template <typename T, typename Enabled>
+		friend struct detail::SymbolicTraits;
 
 		template <typename T>
 		friend class detail::OpaqueClassExport;
@@ -66,7 +73,7 @@ namespace Kros::Core
 			OpaqueClassInfo GetInfo() const;
 			bool SubtypeOf(const OpaqueClass& type) const;
 
-			std::optional<Function> GetStandardConstructorFunction() const;
+			Nullable<Function> GetStandardConstructorFunction() const;
 			std::shared_ptr<Opaque> CreateInstance(Object argument) const;
 		private:
 			std::shared_ptr<detail::OpaqueClassImpl> mImpl;

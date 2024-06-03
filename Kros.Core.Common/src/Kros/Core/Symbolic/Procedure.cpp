@@ -12,9 +12,9 @@ namespace
 	ProcedureVariant MakeProcedureVariant(Object obj)
 	{
 		if (obj.Is(ReturnProc::symbolic_type()))
-			return (ReturnProc)obj;
+			return object_cast<ReturnProc>(obj);
 		if (obj.Is(OpaqueProc::symbolic_type()))
-			return (OpaqueProc)obj;
+			return object_cast<OpaqueProc>(obj);
 		else
 		{
 			cerr << "MakeProcedureVariant custom procedure types not yet implemented" << endl;
@@ -24,8 +24,19 @@ namespace
 	}
 }
 
-Procedure::Procedure(Object other) :
-	mValue(MakeProcedureVariant(move(other)))
+Procedure SymbolicTraits<Procedure>::FromData(ObjectDataView data)
+{
+	// TODO: Optimize
+	return MakeProcedureVariant(SymbolicTraits<Object>::FromData(data));
+}
+
+ObjectData SymbolicTraits<Procedure>::ToData(const Procedure& obj)
+{
+	return SymbolicTraits<Object>::ToData(obj);
+}
+
+Procedure::Procedure(ProcedureVariant value) :
+	mValue(move(value))
 {
 }
 

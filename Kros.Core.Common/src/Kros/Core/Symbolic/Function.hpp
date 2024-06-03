@@ -10,6 +10,12 @@ namespace Kros::Core
 {
 	class Object;
 
+	namespace detail
+	{
+		template <typename T, typename Enabled>
+		struct SymbolicTraits;
+	}
+
 	class Function
 	{
 		public:
@@ -25,11 +31,13 @@ namespace Kros::Core
 				return lhs << rhs.to_string();
 			}
 
+			template <typename T, typename Enabled>
+			friend struct detail::SymbolicTraits;
+
 			Function(Lambda other);
 			Function(IntrinsicFunc other);
 			Function(OpaqueProcFunc other);
 			Function(OpaqueConstructorFunc other);
-			explicit Function(Object other);
 
 			operator Object() const;
 			explicit operator Lambda() const;

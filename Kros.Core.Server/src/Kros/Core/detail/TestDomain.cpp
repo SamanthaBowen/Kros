@@ -213,7 +213,7 @@ namespace
 		return
 			MakeCppLibraryEntry
 			(
-				utf8("file:/mnt/Common/Sam/Syncs/Syncthing/Extra/Mythreal/Kros/branches/NewCore/build/Debug/") + moduleName + "/" + libraryFileName,
+				utf8("file:/mnt/Common/Samantha/Syncthing/Extra/Krosworld/Development/Kros/build/Debug/") + moduleName + "/" + libraryFileName,
 				MakeId("dev.kros", moduleName), Version(0, ReleaseStage::Alpha), Version(0, ReleaseStage::Alpha),
 				ManagedModuleReference(forward<Deps>(dependancies))...
 			);

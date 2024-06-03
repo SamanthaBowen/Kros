@@ -11,8 +11,8 @@ using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
 OpaqueConstructorFuncData::OpaqueConstructorFuncData(const Struct& other) :
-	Info((ConstructorInfo)other.at(Standard::Constructor::Info::symbol())),
-	Implementation((Function)other.at(Standard::OpaqueConstructorFuncData::Implementation::symbol()))
+	Info(object_cast<ConstructorInfo>(other.at(Standard::Constructor::Info::symbol()))),
+	Implementation(object_cast<Function>(other.at(Standard::OpaqueConstructorFuncData::Implementation::symbol())))
 {
 }
 

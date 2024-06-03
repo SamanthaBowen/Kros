@@ -1,21 +1,23 @@
 #ifndef Kros_Core_Symbolic_Nullable_hpp
 #define Kros_Core_Symbolic_Nullable_hpp
 
+#include <optional>
+
 namespace Kros::Core
 {
+	class Object;
+
 	template <typename T>
 	class Nullable
 	{
 		public:
 			Nullable(std::nullptr_t other);
 			Nullable(T other);
-			Nullable(std::optional<T> other);
-			explicit Nullable(Object other);
+			explicit Nullable(std::optional<T> other);
 
-			operator const std::optional<T>&() const&;
-			operator std::optional<T>&&() &&;
 			operator Object() const;
-			explicit operator T() const;
+			operator const std::optional<T>&() const&;
+			operator std::optional<T>() &&;
 
 			bool operator ==(const Nullable& rhs) const;
 			bool operator !=(const Nullable& rhs) const;
@@ -48,36 +50,15 @@ namespace Kros::Core
 	}
 
 	template <typename T>
-	inline Nullable<T>::Nullable(Object other) :
-		Nullable((T)std::move(other))
-	{
-	}
-
-	template <typename T>
 	Nullable<T>::operator const std::optional<T>&() const&
 	{
 		return mValue;
 	}
 
 	template <typename T>
-	Nullable<T>::operator std::optional<T>&&() &&
+	Nullable<T>::operator std::optional<T>() &&
 	{
 		return std::move(mValue);
-	}
-
-	template <typename T>
-	inline Nullable<T>::operator Object() const
-	{
-		if (mValue)
-			return *mValue;
-		else
-			return nullptr;
-	}
-
-	template <typename T>
-	inline Nullable<T>::operator T() const
-	{
-		return value();
 	}
 
 	template <typename T>

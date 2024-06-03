@@ -14,7 +14,7 @@ OpaqueClassInfo::OpaqueClassInfo(set<OpaqueClass> directBases) :
 }
 
 OpaqueClassInfo::OpaqueClassInfo(const Struct& other) :
-	DirectBases((set<OpaqueClass>)other.at(Standard::OpaqueClassInfo::DirectBases::symbol()))
+	DirectBases(object_cast<set<OpaqueClass>>(other.at(Standard::OpaqueClassInfo::DirectBases::symbol())))
 {
 }
 

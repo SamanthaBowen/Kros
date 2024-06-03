@@ -14,7 +14,7 @@ DataClassImpl::DataClassImpl(Object key) :
 {
 	if (Key.mData.Type.GetPrimitiveType() == ObjectPrimitiveType::FiatDataClass)
 	{
-		auto fiatDataClass = FiatDataClass(Key);
+		auto fiatDataClass = object_cast<FiatDataClass>(Key);
 		CanonicalFields = fiatDataClass.GetCanonicalFields();
 		String = fiatDataClass.to_string();
 

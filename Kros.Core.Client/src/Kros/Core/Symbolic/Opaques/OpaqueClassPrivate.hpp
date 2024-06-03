@@ -20,15 +20,25 @@ namespace Kros::Core
 
 		template <typename T, typename Enabled>
 		struct Serializer;
+
+		template <typename T, typename Enabled>
+		struct SymbolicTraits;
 	}
 
-	class OpaqueClassPrivate
+	template <typename T = void>
+	class OpaqueClassPrivate;
+
+	template <>
+	class OpaqueClassPrivate<void>
 	{
 		friend detail::OpaqueClassImpl;
 		friend detail::OpaqueClassPrivateImpl;
 
 		template <typename T, typename Enabled>
 		friend struct detail::Serializer;
+
+		template <typename T, typename Enabled>
+		friend struct detail::SymbolicTraits;
 
 		public:
 			static OpaqueClass symbolic_type();
@@ -57,17 +67,23 @@ namespace Kros::Core
 			OpaqueClassPrivate(std::shared_ptr<detail::OpaqueClassPrivateImpl> impl);
 	};
 
-	inline bool OpaqueClassPrivate::operator ==(const OpaqueClassPrivate& rhs) const
+	template <typename T>
+	class OpaqueClassPrivate :
+		public OpaqueClassPrivate<void>
+	{
+	};
+
+	inline bool OpaqueClassPrivate<void>::operator ==(const OpaqueClassPrivate& rhs) const
 	{
 		return mImpl == rhs.mImpl;
 	}
 
-	inline bool OpaqueClassPrivate::operator !=(const OpaqueClassPrivate& rhs) const
+	inline bool OpaqueClassPrivate<void>::operator !=(const OpaqueClassPrivate& rhs) const
 	{
 		return mImpl != rhs.mImpl;
 	}
 
-	inline size_t OpaqueClassPrivate::hash_code() const
+	inline size_t OpaqueClassPrivate<void>::hash_code() const
 	{
 		return std::hash<std::shared_ptr<detail::OpaqueClassPrivateImpl>>()(mImpl);
 	}
@@ -76,17 +92,17 @@ namespace Kros::Core
 namespace std
 {
 	template <>
-	struct hash<Kros::Core::OpaqueClassPrivate>
+	struct hash<Kros::Core::OpaqueClassPrivate<void>>
 	{
-		inline size_t operator ()(const Kros::Core::OpaqueClassPrivate& obj) const
+		inline size_t operator ()(const Kros::Core::OpaqueClassPrivate<void>& obj) const
 		{
 			return obj.hash_code();
 		}
 	};
 }
 
-#include "OpaqueStub.hpp"
+#include "Kros/Core/Symbolic/Opaques/OpaqueStub.hpp"
 #include "Kros/Core/Symbolic/Opaques/detail/OpaqueClass.hpp"
-#include "OpaqueConstructorFunc.hpp"
+#include "Kros/Core/Symbolic/Opaques/OpaqueConstructorFunc.hpp"
 
 #endif

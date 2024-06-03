@@ -121,7 +121,7 @@ namespace
 
 	Object CurriedApplyAndInvoke(Object proc)
 	{
-		return CurriedApplyAndInvoke((Procedure)proc);
+		return CurriedApplyAndInvoke(object_cast<Procedure>(proc));
 	}
 
 	template <typename T0, typename... TRemaining>
@@ -134,7 +134,7 @@ namespace
 	template <typename T0, typename... TRemaining>
 	Object CurriedApplyAndInvoke(Object procFunc, T0&& arg0, TRemaining&&... argsRemaining)
 	{
-		return CurriedApplyAndInvoke((Function)procFunc, std::forward<T0>(arg0), std::forward<TRemaining>(argsRemaining)...);
+		return CurriedApplyAndInvoke(object_cast<Function>(procFunc), std::forward<T0>(arg0), std::forward<TRemaining>(argsRemaining)...);
 	}
 }
 
@@ -219,12 +219,17 @@ namespace
 		return visit(IsTrivialLambdaVisitor(), expression);
 	}
 
-	bool IsTrivial(Function function)
+	optional<Procedure> TryGetTrivial(Function function)
 	{
 		if (auto lambda = get_if<Lambda>(&function))
-			return IsTrivial(lambda->Body);
+		{
+			if (IsTrivial(lambda->Body))
+				return object_cast<Procedure>(ThisContext::Evaluate(lambda->Body));
+			else
+				return nullopt;
+		}
 		else
-			return false;
+			return nullopt;
 	}
 }
 
@@ -236,10 +241,16 @@ void OpaqueStubImpl::Initialize(shared_ptr<Opaque> constructed)
 	{
 		const auto& initializer = class_.mImpl->GetInitializer();
 
-		if (!constructed and IsTrivial(initializer))
-			throw logic_error("C++-style construction for this Opaque Class must defer Initialization until after shared_ptr ownership is established.");
+		if (constructed)
+			CurriedApplyAndInvoke(initializer, constructed);
+		else
+		{
+			if (auto trivialInitializerProcedure = TryGetTrivial(initializer))
+				trivialInitializerProcedure->Invoke();
+			else
+				throw logic_error("C++-style construction for this Opaque Class must defer Initialization until after shared_ptr ownership is established.");
+		}
 
-		CurriedApplyAndInvoke(initializer, constructed);
 		creatingStateImpl->InitializedClasses.insert(class_);
 	}
 

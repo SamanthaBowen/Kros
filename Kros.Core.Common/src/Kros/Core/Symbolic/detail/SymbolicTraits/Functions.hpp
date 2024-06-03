@@ -4,8 +4,20 @@
 #include "../Serializers/Functions.hpp"
 #include "Base.hpp"
 
+namespace Kros::Core
+{
+	class Procedure;
+}
+
 namespace Kros::Core::detail
 {
+	template <>
+	struct SymbolicTraits<Function>
+	{
+		static Function FromData(ObjectDataView data);
+		static ObjectData ToData(const Function& obj);
+	};
+
 	template <>
 	struct SymbolicTraits<Lambda> :
 		SymbolicTraitsPrimitiveImpl<Lambda, ObjectPrimitiveType::Lambda>
@@ -16,6 +28,13 @@ namespace Kros::Core::detail
 	struct SymbolicTraits<IntrinsicFunc> :
 		SymbolicTraitsPrimitiveImpl<IntrinsicFunc, ObjectPrimitiveType::IntrinsicFunc>
 	{
+	};
+
+	template <>
+	struct SymbolicTraits<Procedure>
+	{
+		static Procedure FromData(ObjectDataView data);
+		static ObjectData ToData(const Procedure& obj);
 	};
 
 	template <>

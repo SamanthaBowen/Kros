@@ -114,10 +114,10 @@ Placeholder Serializer<Placeholder>::Read(array_view<uint8_t>& data, const Objec
 		case ObjectPrimitiveType::UInt32:
 		case ObjectPrimitiveType::UInt63:
 		case ObjectPrimitiveType::UInt64:
-			return Placeholder { uint64_t(identifier) };
+			return Placeholder { object_cast<uint64_t>(identifier) };
 		case ObjectPrimitiveType::Interface:
 		case ObjectPrimitiveType::Subsymbol:
-			return Placeholder { Symbol(identifier) };
+			return Placeholder { object_cast<Symbol>(identifier) };
 		default:
 			throw bad_cast();
 	}
@@ -178,6 +178,83 @@ string Expression::to_string() const
 			},
 			*this
 		);
+}
+
+namespace
+{
+	struct SubstituteVisitor
+	{
+		const Placeholder Parameter;
+		const Expression* Argument;
+
+		void operator ()(Expression& expr) const
+		{
+			if (expr == Parameter)
+				expr = *Argument;
+			else
+				return visit(*this, expr);
+		}
+
+		void operator ()(Access& expr) const
+		{
+			operator ()(*(expr.Container));
+		}
+
+		void operator ()(Apply& expr) const
+		{
+			operator ()(*(expr.Function));
+			operator ()(*(expr.Argument));
+		}
+
+		void operator ()(Invoke& expr) const
+		{
+			operator ()(*(expr.Procedure));
+		}
+
+		void operator ()(Literal& expr) const
+		{
+		}
+
+		void operator ()(ComposeLambda& expr) const
+		{
+			if (expr.Parameter == Parameter)
+				throw invalid_argument("Lambda compositions can not use an outside placeholder as a parameter.");
+
+			operator ()(*(expr.Body));
+		}
+
+		void operator ()(ComposeList& expr) const
+		{
+			for (auto& item : expr.Items)
+				operator ()(*item);
+		}
+
+		void operator ()(ComposeStruct& expr) const
+		{
+			for (auto& memberOverride : expr.MemberOverrides)
+				operator ()(*memberOverride.second);
+		}
+
+		void operator ()(Placeholder& expr) const
+		{
+			// Placeholders that match Parameter should already be handled by operator ()(Expression& expr).
+		}
+	};
+}
+
+Expression Expression::Substituted(Placeholder parameter, Expression argument) const&
+{
+	Expression result = *this;
+	SubstituteVisitor { parameter, &argument }(result);
+
+	return result;
+}
+
+Expression Expression::Substituted(Placeholder parameter, Expression argument) &&
+{
+	SubstituteVisitor { parameter, &argument }(*this);
+
+	return *this;
 }
 
 string Access::to_string() const

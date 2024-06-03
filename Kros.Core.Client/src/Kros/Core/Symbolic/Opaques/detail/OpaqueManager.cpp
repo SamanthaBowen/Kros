@@ -70,7 +70,7 @@ namespace
 			return nullptr;
 	}
 
-	shared_ptr<Opaque> GetOpaque(OpaqueId id)
+	shared_ptr<Opaque> GetOpaqueById(OpaqueId id)
 	{
 		auto& opaques = GetOpaques();
 
@@ -101,36 +101,29 @@ void OpaqueManager::Provide(OpaqueAccess access)
 
 OpaqueStub OpaqueManager::UseStub(OpaqueId id)
 {
+	unique_lock lk { GetOpaquesMutex() };
+
+	if (auto opaqueStub = TryGetOpaqueStub(id))
+		return opaqueStub;
+	else if (id == GetOpaqueClassOpaqueId())
 	{
-		unique_lock lk { GetOpaquesMutex() };
+		auto opaque = (shared_ptr<Opaque>)OpaqueClass::symbolic_type();
+		auto access = (OpaqueAccess)opaque;
+		auto stub = access.GetStub();
 
-		if (auto opaqueStub = TryGetOpaqueStub(id))
-			return opaqueStub;
-		else if (id == GetOpaqueClassOpaqueId())
-		{
-			auto opaque = (shared_ptr<Opaque>)OpaqueClass::symbolic_type();
-			auto access = (OpaqueAccess)opaque;
-			auto stub = access.GetStub();
+		GetOpaqueStubs().emplace(id, (shared_ptr<OpaqueStubImpl>)stub);
+		GetOpaqueAccesses().emplace(id, (shared_ptr<OpaqueAccessImpl>)access);
+		GetOpaques().emplace(id, move(opaque));
 
-			GetOpaqueStubs().emplace(id, (shared_ptr<OpaqueStubImpl>)stub);
-			GetOpaqueAccesses().emplace(id, (shared_ptr<OpaqueAccessImpl>)access);
-			GetOpaques().emplace(id, move(opaque));
-
-			return stub;
-		}
-		else
-		{
-			opaqueStub = shared_ptr<OpaqueStubImpl>(new OpaqueStubImpl(id));
-			GetOpaqueStubs().emplace(id, opaqueStub);
-
-			return opaqueStub;
-		}
+		return stub;
 	}
-}
+	else
+	{
+		opaqueStub = shared_ptr<OpaqueStubImpl>(new OpaqueStubImpl(id));
+		GetOpaqueStubs().emplace(id, opaqueStub);
 
-OpaqueStub OpaqueManager::UseStub(OpaqueStub stub)
-{
-	return stub;
+		return opaqueStub;
+	}
 }
 
 OpaqueAccess OpaqueManager::UseAccess(OpaqueStub stub)
@@ -152,24 +145,19 @@ OpaqueAccess OpaqueManager::UseAccess(OpaqueStub stub)
 	}
 }
 
-OpaqueAccess OpaqueManager::UseAccess(OpaqueAccess access)
-{
-	return access;
-}
-
 OpaqueAccess OpaqueManager::Create(OpaqueConcreteConstructor constructor)
 {
-	return (OpaqueAccess)ThisContext::Evaluate(Invoke { Access { (Expression)Literal { move(constructor) }, Standard::ConcreteConstructor::Create::symbol() } });
+	return object_cast<OpaqueAccess>(ThisContext::Evaluate(Invoke { Access { (Expression)Literal { move(constructor) }, Standard::ConcreteConstructor::Create::symbol() } }));
 }
 
-shared_ptr<Opaque> OpaqueManager::Use(OpaqueAccess access)
+shared_ptr<Opaque> OpaqueManager::GetOpaque(OpaqueAccess access)
 {
 	const auto id = access.GetId();
 
 	{
 		unique_lock lk { GetOpaquesMutex() };
 
-		if (auto opaque = GetOpaque(id))
+		if (auto opaque = GetOpaqueById(id))
 			return opaque;
 		else
 		{
@@ -181,9 +169,9 @@ shared_ptr<Opaque> OpaqueManager::Use(OpaqueAccess access)
 	}
 }
 
-shared_ptr<Opaque> OpaqueManager::Use(Opaque* obj)
+shared_ptr<Opaque> OpaqueManager::GetOpaque(Opaque* obj)
 {
-	return Use((OpaqueAccess)obj);
+	return GetOpaque((OpaqueAccess)obj);
 }
 
 void OpaqueManager::ReleaseStub(OpaqueId id)

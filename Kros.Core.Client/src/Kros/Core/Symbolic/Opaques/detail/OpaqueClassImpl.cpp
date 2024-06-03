@@ -28,7 +28,7 @@ shared_ptr<OpaqueClassImpl> OpaqueClassImpl::GenerateOpaqueClassOpaqueClassImpl(
 {
 	const auto id = Channel::GetCurrent()->GetOpaqueClassOpaqueId();
 	auto stub = shared_ptr<OpaqueStubImpl>(new OpaqueStubImpl(id, OpaqueStubImpl::uninitialized_class));
-	auto access = shared_ptr<OpaqueAccessImpl>(new OpaqueAccessImpl(move(stub)));
+	auto access = shared_ptr<OpaqueAccessImpl>(new OpaqueAccessImpl(stub));
 	auto impl = shared_ptr<OpaqueClassImpl>(new OpaqueClassImpl(move(access)));
 
 	stub->mClass = impl;
@@ -45,7 +45,11 @@ const OpaqueClassInfo& OpaqueClassImpl::GetInfo() const
 	// TODO: Thread-safety
 	if (!mInfoCached)
 	{
-		mInfoCached = (OpaqueClassInfo)ThisContext::Evaluate(Access { (Expression)Literal { (Object)(const_cast<OpaqueClassImpl*>(this)) }, Standard::OpaqueClass::Info::symbol() });
+		mInfoCached =
+			object_cast<OpaqueClassInfo>
+			(
+				ThisContext::Evaluate(Access { (Expression)Literal { (Object)(const_cast<OpaqueClassImpl*>(this)) }, Standard::OpaqueClass::Info::symbol() })
+			);
 	}
 
 	return *mInfoCached;

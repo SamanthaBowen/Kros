@@ -50,14 +50,14 @@ OpaqueClass Context::symbolic_type()
 
 shared_ptr<Context> Context::GetCurrent()
 {
-	static pid_t gPid = getpid();
+	static pid_t gTid = gettid();
 	thread_local shared_ptr<Context> tContext;
 
 	// TODO: Make this more thread safe.
 	// Detect if there was a context switch.
-	if (gPid != getpid())
+	if (gTid != gettid())
 	{
-		gPid = getpid();
+		gTid = gettid();
 		tContext = nullptr;
 	}
 

@@ -1,5 +1,6 @@
 #include <mutex>
 #include <shared_mutex>
+#include <boost/thread/tss.hpp>
 
 #include "Kros/Core/Domain.hpp"
 #include "Kros/Core/Runtimes/Runtime.hpp"
@@ -11,12 +12,65 @@ using namespace std;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
+using boost::thread_specific_ptr;
+
 namespace
 {
+	class ThisRuntimeInstance
+	{
+		private:
+			thread_specific_ptr<shared_ptr<Channel>> mChannelTs;
+			unordered_map<Interface, shared_ptr<const InterfaceDefinition>> mInterfaceDefinitions;
+			thread_specific_ptr<shared_ptr<Context>> mContextTs;
+		public:
+			shared_ptr<Channel> GetCurrentChannel()
+			{
+				if (auto channel = mChannelTs.get())
+					return *channel;
+				else
+					return nullptr;
+			}
+
+			void SetCurrentChannel(shared_ptr<Channel> channel)
+			{
+				if (channel)
+					mChannelTs.reset(new shared_ptr<Channel>(move(channel)));
+				else
+					mChannelTs.reset(nullptr);
+			}
+
+			unordered_map<Interface, shared_ptr<const InterfaceDefinition>>& GetInterfaceDefinitions()
+			{
+				return mInterfaceDefinitions;
+			}
+
+			shared_ptr<Context> GetCurrentContext()
+			{
+				if (auto context = mContextTs.get())
+					return *context;
+				else
+					return nullptr;
+			}
+
+			void SetCurrentContext(shared_ptr<Context> context)
+			{
+				if (context)
+					mContextTs.reset(new shared_ptr<Context>(move(context)));
+				else
+					mContextTs.reset(nullptr);
+			}
+	};
+
+	ThisRuntimeInstance& GetThisRuntimeInstance()
+	{
+		static ThisRuntimeInstance gInstance;
+
+		return gInstance;
+	}
+
 	unordered_map<Interface, shared_ptr<const InterfaceDefinition>>& GetInterfaceDefinitions()
 	{
-		static unordered_map<Interface, shared_ptr<const InterfaceDefinition>> gInterfaceDefinitions;
-		return gInterfaceDefinitions;
+		return GetThisRuntimeInstance().GetInterfaceDefinitions();
 	}
 
 	shared_mutex& GetInterfaceDefinitionsMutex()
@@ -25,7 +79,7 @@ namespace
 		return gInterfaceDefinitionsMutex;
 	}
 
-	void SetInterfaceDefinition(unique_ptr<const InterfaceDefinition>&& interfaceDefinition)
+	void SetInterfaceDefinition(shared_ptr<const InterfaceDefinition> interfaceDefinition)
 	{
 		auto& interfaceDefinitions = GetInterfaceDefinitions();
 		auto key = interfaceDefinition->GetInterface();
@@ -38,21 +92,75 @@ namespace
 
 	Listener& InitListener()
 	{
-		auto& listener = Listener::GetInstance();
+		static Listener gListener;
 
-		listener.SubscribeInterfaceDefined(&SetInterfaceDefinition);
+		gListener.SubscribeInterfaceDefined(&SetInterfaceDefinition);
 
-		return listener;
+		return gListener;
+	}
+}
+
+namespace Kros::Core::ThisRuntime::detail
+{
+	shared_ptr<Channel> GetCurrentChannel()
+	{
+		auto channel = GetThisRuntimeInstance().GetCurrentChannel();
+
+		if (!channel)
+		{
+			channel = make_shared<Channel>();
+			GetThisRuntimeInstance().SetCurrentChannel(channel);
+		}
+
+		return channel;
 	}
 
-	void ListenInterface(const Interface& interface)
+	OpaqueId GetOpaqueClassOpaqueId()
 	{
-		static Channel gChannel;
+		return GetCurrentChannel()->GetOpaqueClassOpaqueId();
+	}
 
-		auto definition = gChannel.TryGetInterfaceDefinition(interface);
+	OpaqueClass GetOpaqueClass(OpaqueId id)
+	{
+		return GetCurrentChannel()->GetOpaqueClass(id);
+	}
 
-		if (definition)
-			SetInterfaceDefinition(move(definition));
+	Object Invoke(OpaqueId opaqueProcFuncId, Object argument)
+	{
+		return GetCurrentChannel()->Invoke(opaqueProcFuncId, move(argument));
+	}
+
+	void ReleaseOpaqueStub(OpaqueId id)
+	{
+		return GetCurrentChannel()->ReleaseOpaqueStub(id);
+	}
+
+	void ReleaseOpaqueAccess(OpaqueId id)
+	{
+		return GetCurrentChannel()->ReleaseOpaqueAccess(id);
+	}
+
+	shared_ptr<Context> GetCurrentContext()
+	{
+		static pid_t gTid = gettid();
+
+		// TODO: Make this more thread safe.
+		// Detect if there was a context switch.
+		if (gTid != gettid())
+		{
+			gTid = gettid();
+			GetThisRuntimeInstance().SetCurrentContext(nullptr);
+		}
+
+		auto context = GetThisRuntimeInstance().GetCurrentContext();
+
+		if (!context)
+		{
+			context = GetCurrentChannel()->GetContext();
+			GetThisRuntimeInstance().SetCurrentContext(context);
+		}
+
+		return context;
 	}
 }
 
@@ -63,14 +171,22 @@ namespace Kros::Core::ThisDomain
 		auto& interfaceDefinitions = GetInterfaceDefinitions();
 		shared_ptr<const InterfaceDefinition> result = nullptr;
 
-		ListenInterface(interface);
-
 		{
 			shared_lock lk { GetInterfaceDefinitionsMutex() };
 
 			auto iter = interfaceDefinitions.find(interface);
 			if (iter != interfaceDefinitions.end())
 				result = iter->second;
+		}
+
+		if (!result)
+		{
+			unique_lock lk { GetInterfaceDefinitionsMutex() };
+
+			result = ThisRuntime::detail::GetCurrentChannel()->TryGetInterfaceDefinition(interface);
+
+			if (result)
+				SetInterfaceDefinition(result);
 		}
 
 		return result;

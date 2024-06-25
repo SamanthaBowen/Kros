@@ -9,7 +9,7 @@
 #include <Kros/Core/Symbolic/Expressions/Literal.hpp>
 #include <Kros/Core/Symbolic/Opaques/OpaqueClass.hpp>
 
-#include "Kros/Core/detail/Channel.hpp"
+#include "Kros/Core/detail/ThisRuntime.hpp"
 #include "Kros/Core/Symbolic/Opaques/detail/OpaqueClassManager.hpp"
 #include "Kros/Core/Symbolic/Opaques/detail/OpaqueClassImpl.hpp"
 #include "Kros/Core/Symbolic/Opaques/detail/OpaqueProcFuncImpl.hpp"
@@ -50,21 +50,7 @@ OpaqueClass Context::symbolic_type()
 
 shared_ptr<Context> Context::GetCurrent()
 {
-	static pid_t gTid = gettid();
-	thread_local shared_ptr<Context> tContext;
-
-	// TODO: Make this more thread safe.
-	// Detect if there was a context switch.
-	if (gTid != gettid())
-	{
-		gTid = gettid();
-		tContext = nullptr;
-	}
-
-	if (!tContext)
-		tContext = Channel::GetCurrent()->GetContext();
-
-	return tContext;
+	return ThisRuntime::detail::GetCurrentContext();
 }
 
 Context::Context(OpaqueAccess access) :

@@ -51,13 +51,6 @@ namespace
 	}
 }
 
-shared_ptr<Channel> Channel::GetCurrent()
-{
-	thread_local shared_ptr<Channel> tChannel = make_shared<Channel>();
-
-	return tChannel;
-}
-
 struct Channel::Impl
 {
 	int Fd;

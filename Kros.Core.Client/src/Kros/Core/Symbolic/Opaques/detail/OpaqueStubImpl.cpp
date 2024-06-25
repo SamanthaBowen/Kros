@@ -2,7 +2,7 @@
 
 #include <utility>
 
-#include "Kros/Core/detail/Channel.hpp"
+#include "Kros/Core/detail/ThisRuntime.hpp"
 #include "Kros/Core/Symbolic/Opaques/detail/OpaqueManager.hpp"
 
 using namespace std;
@@ -17,7 +17,7 @@ OpaqueStubImpl::OpaqueStubImpl(OpaqueStubImpl&& other) :
 
 OpaqueStubImpl::OpaqueStubImpl(OpaqueId id) :
 	mId(id),
-	mClass(Channel::GetCurrent()->GetOpaqueClass(id))
+	mClass(ThisRuntime::detail::GetOpaqueClass(id))
 {
 }
 

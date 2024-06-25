@@ -17,3 +17,5 @@ target_link_libraries("Kros.Core.Client" "Kros.Utils")
 #target_link_libraries("Kros.Core.Client" "Kros.Core.Common")
 
 target_link_libraries("Kros.Core.Client" "libancillary")
+target_link_libraries("Kros.Core.Client" "boost_atomic")
+target_link_libraries("Kros.Core.Client" "boost_thread")

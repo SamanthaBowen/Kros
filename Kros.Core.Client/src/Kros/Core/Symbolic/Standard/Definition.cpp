@@ -44,9 +44,7 @@ namespace
 
 Core::InterfaceDefinition Standard::definition()
 {
-	static const auto standardDefinition = ThisDomain::TryGetInterfaceDefinition(Standard::interface());
-
-	return *standardDefinition;
+	return *ThisDomain::TryGetInterfaceDefinition(Standard::interface());
 }
 
 FiatDataClass Standard::Void::value()

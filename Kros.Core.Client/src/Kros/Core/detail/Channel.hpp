@@ -19,8 +19,6 @@ namespace Kros::Core::detail
 	class Channel
 	{
 		public:
-			static std::shared_ptr<Channel> GetCurrent();
-
 			struct Event
 			{
 				Native::detail::EventType Type;

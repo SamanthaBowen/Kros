@@ -5,7 +5,7 @@
 #include <Kros/Core/Symbolic/Opaques/detail/OpaqueAccessImpl.hpp>
 #include <Kros/Core/Symbolic/Standard/Standard.hpp>
 
-#include "Kros/Core/detail/Channel.hpp"
+#include "Kros/Core/detail/ThisRuntime.hpp"
 #include "Kros/Core/Symbolic/Opaques/OpaqueClass.hpp"
 
 using namespace std;
@@ -26,7 +26,7 @@ OpaqueClass OpaqueClassImpl::symbolic_type()
 
 shared_ptr<OpaqueClassImpl> OpaqueClassImpl::GenerateOpaqueClassOpaqueClassImpl()
 {
-	const auto id = Channel::GetCurrent()->GetOpaqueClassOpaqueId();
+	const auto id = ThisRuntime::detail::GetOpaqueClassOpaqueId();
 	auto stub = shared_ptr<OpaqueStubImpl>(new OpaqueStubImpl(id, OpaqueStubImpl::uninitialized_class));
 	auto access = shared_ptr<OpaqueAccessImpl>(new OpaqueAccessImpl(stub));
 	auto impl = shared_ptr<OpaqueClassImpl>(new OpaqueClassImpl(move(access)));

@@ -7,7 +7,7 @@
 #include <Kros/Core/Symbolic/Opaques/OpaqueConcreteConstructor.hpp>
 #include <Kros/Core/Symbolic/Standard/Opaques.hpp>
 
-#include "Kros/Core/detail/Channel.hpp"
+#include "Kros/Core/detail/ThisRuntime.hpp"
 #include "Kros/Core/Symbolic/Opaques/Opaque.hpp"
 #include "Kros/Core/Symbolic/Opaques/detail/OpaqueAccessImpl.hpp"
 #include "Kros/Core/Symbolic/Opaques/detail/OpaqueStubImpl.hpp"
@@ -83,7 +83,7 @@ namespace
 
 	OpaqueId GetOpaqueClassOpaqueId()
 	{
-		static OpaqueId gOpaqueClassOpaqueId = Channel::GetCurrent()->GetOpaqueClassOpaqueId();
+		static OpaqueId gOpaqueClassOpaqueId = ThisRuntime::detail::GetOpaqueClassOpaqueId();
 
 		return gOpaqueClassOpaqueId;
 	}
@@ -182,7 +182,7 @@ void OpaqueManager::ReleaseStub(OpaqueId id)
 		GetOpaqueStubs().erase(id);
 	}
 
-	Channel::GetCurrent()->ReleaseOpaqueStub(id);
+	ThisRuntime::detail::ReleaseOpaqueStub(id);
 }
 
 void OpaqueManager::ReleaseAccess(OpaqueId id)
@@ -193,5 +193,5 @@ void OpaqueManager::ReleaseAccess(OpaqueId id)
 		GetOpaqueAccesses().erase(id);
 	}
 
-	Channel::GetCurrent()->ReleaseOpaqueAccess(id);
+	ThisRuntime::detail::ReleaseOpaqueAccess(id);
 }

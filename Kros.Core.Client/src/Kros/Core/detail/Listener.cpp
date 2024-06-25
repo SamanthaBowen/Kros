@@ -8,6 +8,7 @@
 #include <Kros/Core/Symbolic/detail/Serializers/Reflection.hpp>
 
 #include "Channel.hpp"
+#include "ThisRuntime.hpp"
 
 using namespace std;
 using namespace boost::signals2;
@@ -23,9 +24,13 @@ struct Listener::Impl
 	thread Thread;
 	atomic_bool Continue = true;
 
+	Impl()
+	{
+	}
+
 	void HandleThread()
 	{
-		Channel = Channel::GetCurrent();
+		Channel = ThisRuntime::detail::GetCurrentChannel();
 
 		while (Continue)
 		{
@@ -49,15 +54,8 @@ struct Listener::Impl
 	}
 };
 
-Listener& Listener::GetInstance()
-{
-	static Listener gListener;
-
-	return gListener;
-}
-
 Listener::Listener() :
-	mImpl(unique_ptr<Impl>(new Impl()))
+	mImpl(make_unique<Impl>())
 {
 }
 

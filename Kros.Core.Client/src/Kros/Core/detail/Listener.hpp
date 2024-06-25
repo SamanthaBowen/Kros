@@ -11,17 +11,15 @@ namespace Kros::Core::detail
 	class Listener
 	{
 		public:
-			static Listener& GetInstance();
-
 			boost::signals2::scoped_connection SubscribeInterfaceDefined
 			(std::function<void(std::unique_ptr<const InterfaceDefinition>&&)> handler);
+
+			Listener();
+			~Listener();
 		private:
 			struct Impl;
 
 			std::unique_ptr<Impl> mImpl;
-
-			Listener();
-			~Listener();
 	};
 }
 

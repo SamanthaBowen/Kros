@@ -1,6 +1,6 @@
 #include "OpaqueProcFuncImpl.hpp"
 
-#include <Kros/Core/detail/Channel.hpp>
+#include <Kros/Core/detail/ThisRuntime.hpp>
 #include <Kros/Core/Symbolic/Opaques/OpaqueProc.hpp>
 #include <Kros/Core/Symbolic/Opaques/OpaqueProcFunc.hpp>
 #include <Kros/Core/Symbolic/Opaques/detail/OpaqueManager.hpp>
@@ -27,5 +27,5 @@ OpaqueProcFuncImpl::OpaqueProcFuncImpl(OpaqueAccess access) :
 
 Object OpaqueProcFuncImpl::ApplyAndInvoke(const Object& argument)
 {
-	return Channel::GetCurrent()->Invoke(((OpaqueAccess)this).GetId(), argument);
+	return ThisRuntime::detail::Invoke(((OpaqueAccess)this).GetId(), argument);
 }

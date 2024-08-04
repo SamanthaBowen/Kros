@@ -214,10 +214,10 @@ namespace Kros::Core
 	}
 
 	template <typename T>
-	T object_cast(const Object& obj);
+	auto object_cast(const Object& obj) -> decltype(detail::ObjectCaster<T>::FromObject(std::declval<const Object&>()));
 
 	template <typename T>
-	T object_cast(Object&& obj);
+	auto object_cast(Object&& obj) -> decltype(detail::ObjectCaster<T>::FromObject(std::declval<Object&&>()));
 
 	// HACK: Have this defined here instead of Nullable.hpp so that header can be included without this header.
 	template <typename T>
@@ -248,13 +248,13 @@ namespace std
 namespace Kros::Core
 {
 	template <typename T>
-	T object_cast(const Object& obj)
+	auto object_cast(const Object& obj) -> decltype(detail::ObjectCaster<T>::FromObject(std::declval<const Object&>()))
 	{
 		return detail::ObjectCaster<T>::FromObject(obj);
 	}
 
 	template <typename T>
-	T object_cast(Object&& obj)
+	auto object_cast(Object&& obj) -> decltype(detail::ObjectCaster<T>::FromObject(std::declval<Object&&>()))
 	{
 		return detail::ObjectCaster<T>::FromObject(std::move(obj));
 	}

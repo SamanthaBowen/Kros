@@ -3,17 +3,20 @@
 #include <Kros/Core/detail/symbols.hpp>
 
 #include "Kros/Core/Resources/detail/GeneralContentProvider.hpp"
+#include "Kros/Core/Runtimes/Native/detail/GnuLinuxRuntime.hpp"
+#include "Kros/Core/Runtimes/Native/detail/GnuLinuxRuntimeSetup.hpp"
 
-#include "Context.hpp"
+#include "Contexts/Context.hpp"
 
 using namespace std;
 using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
+using namespace Kros::Core::Native::detail;
 
 Symbol Domain::symbol()
 {
-	return detail::symbols::Domain::symbol();
+	return symbols::Domain::symbol();
 }
 
 OpaqueClass Domain::symbolic_type()
@@ -97,4 +100,25 @@ registration<shared_ptr<ContentProvider>> Domain::RegisterContentProvider(shared
 	// TODO: Assert Permission
 	
 	return mContentProviders.insert(move(contentProvider));
+}
+
+shared_ptr<Runtime> Domain::CreateRuntime(const RuntimeSetup& runtimeSetup)
+{
+	// TODO: Use registered Runtime Factories.
+	if (const auto gnuLinux = dynamic_cast<const GnuLinuxRuntimeSetup*>(&runtimeSetup))
+		return GnuLinuxRuntime::Create(*gnuLinux);
+	else
+		throw std::logic_error("Runtime factories not yet implemented.");
+}
+
+shared_ptr<AppInstance> Domain::CreateAppInstance(shared_ptr<Application> application)
+{
+	auto appInstance =
+		shared_ptr<AppInstance>
+		(
+			new AppInstance(static_pointer_cast<Domain>(shared_from_this()), move(application))
+		);
+
+	appInstance->Initialize();
+	return appInstance;
 }

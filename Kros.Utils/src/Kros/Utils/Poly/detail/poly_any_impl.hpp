@@ -165,13 +165,13 @@ namespace Kros::Utils::detail
 
 	template <typename T>
 	inline poly_any_impl<T>::poly_any_impl(const T &value) :
-		mValue((T*)value.clone())
+		mValue(value.clone_unique())
 	{
 	}
 
 	template <typename T>
 	inline poly_any_impl<T>::poly_any_impl(T &&value) :
-		mValue((T*)std::move(value).clone())
+		mValue(std::move(value).clone_unique())
 	{
 	}
 

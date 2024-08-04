@@ -1,9 +1,26 @@
 #include "Runtime.hpp"
 
+#include <Kros/Core/detail/symbols.hpp>
+#include <Kros/Core/Contexts/Context.hpp>
+
 using namespace std;
 using namespace Kros::Core;
 
-Runtime::Runtime()
+Symbol Runtime::symbol()
+{
+	return detail::symbols::Runtime::symbol();
+}
+
+OpaqueClass Runtime::symbolic_type()
+{
+	static const OpaqueClass gSymbolicType = OpaqueClass::Export<Runtime>();
+
+	return gSymbolicType;
+}
+
+Runtime::Runtime() :
+	Opaque(symbolic_type()),
+	mAppInstance(Context::GetCurrent()->GetAppInstance())
 {
 	if (GetAppInstance() == nullptr)
 		throw logic_error("Runtime created outside an App Instance.");
@@ -11,10 +28,5 @@ Runtime::Runtime()
 
 shared_ptr<AppInstance> Runtime::GetAppInstance()
 {
-	return GetParent()->GetAppInstance();
-}
-
-shared_ptr<Domain> Runtime::GetDomain()
-{
-	return GetParent()->GetDomain();
+	return mAppInstance;
 }

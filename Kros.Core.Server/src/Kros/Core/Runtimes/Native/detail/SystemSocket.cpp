@@ -9,11 +9,14 @@
 #include <sys/un.h>
 
 #include <Kros/Utils/Posix/PosixError.hpp>
+#include "Kros/Core/detail/ContextScope.hpp"
+#include "Kros/Core/Contexts/EntryContext.hpp"
 
 #include "LinuxRuntime.hpp"
 
 using namespace std;
 using namespace Kros::Utils::Posix;
+using namespace Kros::Core::detail;
 using namespace Kros::Core::Native::detail;
 
 namespace
@@ -68,7 +71,10 @@ struct SystemSocket::Impl
 				check(getsockopt(channelFd, SOL_SOCKET, SO_PEERCRED, &credentials, &credentialsLength));
 
 				if (auto runtime = LinuxRuntime::TryGetByPid(credentials.pid))
+				{
+					ContextScope ctx { make_shared<EntryContext>(runtime) };
 					runtime->AddChannel(channelFd);
+				}
 				else
 					check(close(channelFd));
 			}

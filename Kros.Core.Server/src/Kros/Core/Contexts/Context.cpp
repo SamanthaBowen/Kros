@@ -4,8 +4,6 @@
 #include <Kros/Core/Symbolic/Procedure.hpp>
 #include <Kros/Core/Symbolic/Struct.hpp>
 
-#include "Domain.hpp"
-
 using namespace std;
 using namespace Kros::Core;
 using namespace Kros::Core::Expressions;

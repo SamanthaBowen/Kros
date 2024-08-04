@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <exception>
+#include <fstream>
 
 #include <sys/ptrace.h>
 #include <sys/wait.h>
@@ -53,16 +54,19 @@ void LinuxRuntime::Initialize(pid_t preExecPid)
 {
 	mPid = preExecPid;
 
-	// Wait for Pre-Exec Pause
+	// Wait for Pre-Exec/Post-Fork Pause
 	siginfo_t preexecPauseSignal;
 	check(waitid(P_PID, mPid, &preexecPauseSignal, WSTOPPED));
 	ptrace(PTRACE_GETSIGINFO, mPid, nullptr, &preexecPauseSignal);
 
 	// Configure Trace
+	// TODO: Consider adding PTRACE_O_EXITKILL.
 	check(ptrace(PTRACE_SETOPTIONS, mPid, nullptr, PTRACE_O_TRACECLONE | PTRACE_O_TRACEFORK | PTRACE_O_TRACEVFORK | PTRACE_O_TRACEEXEC));
 
+	// Associate PID/TGID with Linux Runtime instance.
 	gRuntimesById.emplace(mPid, static_pointer_cast<LinuxRuntime>(shared_from_this()));
 
+	// Setup child signaled event handler.
 	mSignaledConnection =
 		Signals::Override(SIGCHLD).connect
 		(
@@ -73,7 +77,7 @@ void LinuxRuntime::Initialize(pid_t preExecPid)
 			}
 		);
 
-	// Resume from Pre-Exec Pause
+	// Resume from Pre-Exec/Post-Fork Pause
 	ptrace(PTRACE_CONT, mPid, 0, preexecPauseSignal.si_signo);
 	Resume();
 }
@@ -226,20 +230,60 @@ void LinuxRuntime::HandleChildContinued()
 	cout << "Resumed" << endl;
 }
 
+namespace
+{
+	bool starts_with(string_view str, string_view prefix)
+	{
+		str = str.substr(prefix.length());
+		return equal(str.begin(), str.end(), prefix.begin(), prefix.end());
+	}
+}
+
+optional<string> ParseProcStatus(pid_t pid, string_view fieldName)
+{
+	ifstream statusFs("/proc/" + to_string(pid) + "/status");
+
+	while (statusFs.good())
+	{
+		string line;
+		getline(statusFs, line);
+
+		// TODO: Switch to string_view.starts_with when we switch to C++20.
+		if (starts_with(line, fieldName))
+		{
+			string_view view(line.data(), line.size());
+
+			// Skip field name, colon, and tab.
+			view = view.substr(fieldName.size() + 2);
+			return string(view);
+		}
+	}
+
+	return nullopt;
+}
+
 void LinuxRuntime::HandleChildCloned(int ptraceEvent, pid_t newPid)
 {
+	bool forkedNewTgid = false;
+
 	switch (ptraceEvent)
 	{
 		case PTRACE_EVENT_CLONE:
 			cout << "Cloned to " << newPid << endl;
+
+			forkedNewTgid = (mPid != stoi(ParseProcStatus(newPid, "Tgid").value()));
 			break;
 		case PTRACE_EVENT_VFORK:
 			cout << "V Fork to " << newPid << endl;
+			forkedNewTgid = true;
 			break;
 		case PTRACE_EVENT_FORK:
 			cout << "Fork to " << newPid << endl;
+			forkedNewTgid = true;
 			break;
 	}
+
+	// TODO: How to store forked runtime, in App Instance?
 }
 
 void LinuxRuntime::HandleChildExec()
@@ -291,11 +335,13 @@ void LinuxRuntime::HandleChildSignal(const siginfo_t* info)
 							// TODO: Handle?
 							cout << "VFork Done" << endl;
 							break;
-						case PTRACE_EVENT_EXIT:
 						case PTRACE_EVENT_SECCOMP:
 						case PTRACE_EVENT_STOP:
 							// TODO: Handle?
 							cout << "Unhandled Ptrace Event" << endl;
+							break;
+						case PTRACE_EVENT_EXIT:
+							throw std::logic_error("This Ptrace event was not supposed to be traced.");
 							break;
 						default:
 							cout << "Unexpected Trap" << endl;

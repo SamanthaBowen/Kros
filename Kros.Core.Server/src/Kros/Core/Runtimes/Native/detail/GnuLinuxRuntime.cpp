@@ -107,7 +107,7 @@ namespace
 	}
 }
 
-shared_ptr<GnuLinuxRuntime> GnuLinuxRuntime::Create(GnuLinuxRuntimeSetup&& setup)
+shared_ptr<GnuLinuxRuntime> GnuLinuxRuntime::Create(GnuLinuxRuntimeSetup setup)
 {
 	auto runtime = shared_ptr<GnuLinuxRuntime>(new GnuLinuxRuntime());
 	runtime->Initialize(move(setup));
@@ -115,8 +115,21 @@ shared_ptr<GnuLinuxRuntime> GnuLinuxRuntime::Create(GnuLinuxRuntimeSetup&& setup
 	return runtime;
 }
 
+shared_ptr<LinuxRuntime> GnuLinuxRuntime::CreateFromFork(pid_t pid) const
+{
+	auto runtime = shared_ptr<GnuLinuxRuntime>(new GnuLinuxRuntime(mSystemSocket));
+	runtime->LinuxRuntime::Initialize(pid);
+
+	return runtime;
+}
+
 GnuLinuxRuntime::GnuLinuxRuntime() :
 	mSystemSocket(SystemSocket::GetInstance())
+{
+}
+
+GnuLinuxRuntime::GnuLinuxRuntime(shared_ptr<SystemSocket> systemSocket) :
+	mSystemSocket(move(systemSocket))
 {
 }
 

@@ -16,7 +16,11 @@
 
 namespace Kros::Core
 {
+	class Application;
+	class AppInstance;
 	class Opaque;
+	class Runtime;
+	class RuntimeSetup;
 
 	namespace detail
 	{
@@ -46,6 +50,12 @@ namespace Kros::Core
 
 			[[nodiscard]] const ContentProvider& GetGeneralContentProvider() const;
 			[[nodiscard]] Utils::registration<std::shared_ptr<ContentProvider>> RegisterContentProvider(std::shared_ptr<ContentProvider> contentProvider);
+
+			// TODO: Maybe move this to Current Context?
+			std::shared_ptr<Runtime> CreateRuntime(const RuntimeSetup& runtimeSetup);
+
+			// TODO: Make this private.
+			std::shared_ptr<AppInstance> CreateAppInstance(std::shared_ptr<Application> application);
 		protected:
 			explicit Domain(std::shared_ptr<Domain> parent);
 		private:
@@ -56,5 +66,7 @@ namespace Kros::Core
 			std::unique_ptr<ContentProvider> mContentProviderGeneral;
 	};
 };
+
+#include "Runtimes/Runtime.hpp"
 
 #endif

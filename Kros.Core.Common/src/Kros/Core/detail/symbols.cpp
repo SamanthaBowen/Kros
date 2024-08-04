@@ -13,3 +13,6 @@ Symbol symbols::Domain::symbol()				{ return Subsymbol { Core::interface(), "Dom
 
 Symbol symbols::AppInstance::symbol()			{ return Subsymbol { Core::interface(), "AppInstance" }; }
 Symbol symbols::AppInstance::Domain::symbol()	{ return Subsymbol { AppInstance::symbol(), "Domain" }; }
+
+Symbol symbols::Runtime::symbol()			{ return Subsymbol { Core::interface(), "Runtime" }; }
+Symbol symbols::Runtime::AppInstance::symbol()	{ return Subsymbol { Runtime::symbol(), "AppInstance" }; }

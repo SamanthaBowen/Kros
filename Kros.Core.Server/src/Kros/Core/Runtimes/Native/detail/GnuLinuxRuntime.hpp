@@ -16,13 +16,16 @@ namespace Kros::Core::Native::detail
 		public LinuxRuntime
 	{
 		public:
-			static std::shared_ptr<GnuLinuxRuntime> Create(GnuLinuxRuntimeSetup&& setup);
+			static std::shared_ptr<GnuLinuxRuntime> Create(GnuLinuxRuntimeSetup setup);
 		protected:
 			virtual StopReason InterpretExitCode(int exitCode) const override final;
 		private:
 			std::shared_ptr<SystemSocket> mSystemSocket;
 
 			GnuLinuxRuntime();
+			GnuLinuxRuntime(std::shared_ptr<SystemSocket> systemSocket);
+
+			virtual std::shared_ptr<LinuxRuntime> CreateFromFork(pid_t pid) const override;
 			void Initialize(GnuLinuxRuntimeSetup&& setup);
 	};
 }

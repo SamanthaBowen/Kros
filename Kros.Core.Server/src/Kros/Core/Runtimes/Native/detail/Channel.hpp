@@ -4,6 +4,11 @@
 #include <memory>
 #include <thread>
 
+namespace Kros::Core
+{
+	class Context;
+}
+
 namespace Kros::Core::Native::detail
 {
 	class LinuxRuntime;
@@ -22,7 +27,7 @@ namespace Kros::Core::Native::detail
 
 			Channel();
 
-			void HandleThread(std::shared_ptr<LinuxRuntime> runtime);
+			void HandleThread(std::shared_ptr<LinuxRuntime> runtime, std::shared_ptr<Context> context);
 	};
 }
 

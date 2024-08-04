@@ -4,9 +4,9 @@
 #include <Kros/Utils/Text/utf_view.hpp>
 
 #include "Kros/Core/System.hpp"
-#include "Kros/Core/detail/TestContext.hpp"
 #include "Kros/Core/detail/TestDomain.hpp"
 #include "Kros/Core/Applications/AppInstance.hpp"
+#include "Kros/Core/Applications/Application.hpp"
 #include "Kros/Core/Runtimes/Native/detail/GnuLinuxRuntime.hpp"
 #include "Kros/Core/Runtimes/Native/detail/GnuLinuxRuntimeSetup.hpp"
 
@@ -36,9 +36,6 @@ int main(int argc, char** argv, char* envp[])
 {
 	shared_ptr<System> system = make_shared<System>();
 	shared_ptr<TestDomain> domain = make_shared<TestDomain>(system);
-	shared_ptr<AppInstance> appInstance = make_shared<AppInstance>(domain);
-	shared_ptr<TestContext> context = make_shared<TestContext>(appInstance);
-	Context::SetCurrent(context);
 
 	//GnuLinuxRuntimeSetup runtimeSetup { MakeModuleReference("org.mesa3d", "mesa.demos.glxgears", Version()) };
 	//GnuLinuxRuntimeSetup runtimeSetup { MakeModuleReference("org.gnu", "coreutils.echo", Version()) };
@@ -65,8 +62,10 @@ int main(int argc, char** argv, char* envp[])
 	for (char** environmentVarIter = envp; *environmentVarIter != nullptr; ++environmentVarIter)
 		runtimeSetup.EnvironmentArguments.push_back(*environmentVarIter);
 
+	shared_ptr<Application> application = make_shared<Application>(move(runtimeSetup));
 	cout << "Staring Runtime" << endl;
-	GnuLinuxRuntime::Create(move(runtimeSetup))->GetStopReason().get();
+	shared_ptr<AppInstance> appInstance = domain->CreateAppInstance(application);
+	appInstance->GetInitialRuntime()->GetStopReason().get();
 	cout << "Runtime Stopped" << endl;
 
 	return EXIT_SUCCESS;

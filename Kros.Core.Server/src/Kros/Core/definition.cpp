@@ -6,9 +6,10 @@
 #include <Kros/Core/Symbolic/Expressions/Placeholder.hpp>
 #include <Kros/Core/Symbolic/Opaques/OpaqueProcFunc.hpp>
 
-#include "Kros/Core/Context.hpp"
+#include "Kros/Core/Contexts/Context.hpp"
 #include "Kros/Core/Domain.hpp"
 #include "Kros/Core/Applications/AppInstance.hpp"
+#include "Kros/Core/Runtimes/Runtime.hpp"
 
 using namespace std;
 using namespace Kros;
@@ -53,6 +54,7 @@ namespace
 		def.AddSymbolDefinition(DefineGlobalType<Context>());
 		def.AddSymbolDefinition(DefineGlobalType<Domain>());
 		def.AddSymbolDefinition(DefineGlobalType<AppInstance>());
+		def.AddSymbolDefinition(DefineGlobalType<Runtime>());
 
 		def.AddSymbolDefinition
 		(
@@ -72,12 +74,22 @@ namespace
 			)
 		);
 
+		static_assert(std::is_base_of_v<Opaque, AppInstance>);
 		def.AddSymbolDefinition
 		(
 			DefineConstantFieldSymbol
 			(
 				Core::detail::symbols::AppInstance::Domain::symbol(),
 				OpaqueProcFunc(&AppInstance::GetDomain)
+			)
+		);
+
+		def.AddSymbolDefinition
+		(
+			DefineConstantFieldSymbol
+			(
+				Core::detail::symbols::Runtime::AppInstance::symbol(),
+				OpaqueProcFunc(&Runtime::GetAppInstance)
 			)
 		);
 

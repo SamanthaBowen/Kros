@@ -12,6 +12,7 @@ extern "C"
 
 #include <Kros/Utils/Posix/PosixError.hpp>
 
+#include <Kros/Core/Contexts/Context.hpp>
 #include <Kros/Core/Runtimes/Native/detail/Channels.hpp>
 #include <Kros/Core/Symbolic/InterfaceDefinition.hpp>
 #include <Kros/Core/Symbolic/detail/Serializers/Integers.hpp>
@@ -85,7 +86,7 @@ Channel::Channel(shared_ptr<LinuxRuntime> runtime, int fd)
 	mRuntime = runtime.get();
 	mFd = fd;
 
-	mThread = thread(bind(&Channel::HandleThread, this, move(runtime)));
+	mThread = thread(bind(&Channel::HandleThread, this, move(runtime), Context::GetCurrent()));
 }
 
 Channel::~Channel()
@@ -101,9 +102,9 @@ Channel::~Channel()
 	close(mFd);
 }
 
-void Channel::HandleThread(shared_ptr<LinuxRuntime> runtime)
+void Channel::HandleThread(shared_ptr<LinuxRuntime> runtime, shared_ptr<Context> context)
 {
-	Context::SetCurrent(move(runtime));
+	Context::SetCurrent(move(context));
 
 	while (true)
 	{

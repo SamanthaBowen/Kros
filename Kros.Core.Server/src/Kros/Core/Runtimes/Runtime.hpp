@@ -3,22 +3,28 @@
 
 #include <future>
 #include <Kros/Core/Runtimes/RuntimeState.hpp>
-
-#include "Kros/Core/Context.hpp"
-#include "Kros/Core/Applications/AppInstance.hpp"
+#include <Kros/Core/Symbolic/Symbol.hpp>
+#include <Kros/Core/Symbolic/Opaques/Opaque.hpp>
+#include <Kros/Core/Symbolic/Opaques/OpaqueClass.hpp>
 
 #include "StopReason.hpp"
 
 namespace Kros::Core
 {
+	class AppInstance;
+
 	class Runtime :
-		public Context
+		public Opaque
 	{
 		public:
+			using direct_bases = std::tuple<Opaque>;
+
+			static Symbol symbol();
+			static OpaqueClass symbolic_type();
+
 			virtual ~Runtime() = default;
 
-			virtual std::shared_ptr<AppInstance> GetAppInstance() override final;
-			virtual std::shared_ptr<Domain> GetDomain() override final;
+			std::shared_ptr<AppInstance> GetAppInstance();
 
 			virtual RuntimeState GetState() const = 0;
 			virtual std::shared_future<StopReason> GetStopReason() const = 0;
@@ -28,7 +34,11 @@ namespace Kros::Core
 			virtual void ForceStop() = 0;
 		protected:
 			Runtime();
+		private:
+			std::shared_ptr<AppInstance> mAppInstance;
 	};
 }
+
+#include "Kros/Core/Applications/AppInstance.hpp"
 
 #endif

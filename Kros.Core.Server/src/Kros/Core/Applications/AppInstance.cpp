@@ -2,8 +2,12 @@
 
 #include <Kros/Core/detail/symbols.hpp>
 
-#include "Kros/Core/Context.hpp"
+#include "Kros/Core/detail/ContextScope.hpp"
+#include "Kros/Core/Contexts/Context.hpp"
 #include "Kros/Core/Symbolic/Opaques/detail/OpaqueManager.hpp"
+
+#include "Application.hpp"
+#include "detail/AppInstanceInitializationContext.hpp"
 
 using namespace std;
 using namespace Kros::Core;
@@ -29,15 +33,33 @@ shared_ptr<AppInstance> AppInstance::GetCurrent()
 		return nullptr;
 }
 
-AppInstance::AppInstance(shared_ptr<Domain> domain) :
+AppInstance::AppInstance(shared_ptr<Domain> domain, shared_ptr<Application> application) :
 	Opaque(symbolic_type()),
-	mDomain(move(domain))
+	mDomain(move(domain)),
+	mApplication(move(application))
 {
 }
 
-shared_ptr<Domain> AppInstance::GetDomain()
+void AppInstance::Initialize()
+{
+	ContextScope ctx { make_shared<AppInstanceInitializationContext>(static_pointer_cast<AppInstance>(shared_from_this())) };
+
+	mInitialRuntime = mDomain->CreateRuntime(mApplication->GetInitialRuntimeSetup());
+}
+
+shared_ptr<Domain> AppInstance::GetDomain() const
 {
 	return mDomain;
+}
+
+shared_ptr<Application> AppInstance::GetApplication() const
+{
+	return mApplication;
+}
+
+shared_ptr<Runtime> AppInstance::GetInitialRuntime() const
+{
+	return mInitialRuntime;
 }
 
 OpaqueId AppInstance::UseOpaqueStub(OpaqueStub opaqueStub)

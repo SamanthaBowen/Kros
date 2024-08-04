@@ -2,11 +2,13 @@
 #define Kros_Core_Applications_AppInstance_hpp
 
 #include "Kros/Core/Domain.hpp"
-#include "Kros/Core/Runtimes/Runtime.hpp"
 #include "Kros/Core/Symbolic/Opaques/Opaque.hpp"
 
 namespace Kros::Core
 {
+	class Domain;
+	class Runtime;
+
 	namespace detail
 	{
 		class OpaqueManager;
@@ -15,6 +17,7 @@ namespace Kros::Core
 	class AppInstance :
 		public Opaque
 	{
+		friend Domain;
 		friend detail::OpaqueManager;
 
 		public:
@@ -25,15 +28,15 @@ namespace Kros::Core
 
 			static std::shared_ptr<AppInstance> GetCurrent();
 
-			explicit AppInstance(std::shared_ptr<Domain> domain);
-
-			std::shared_ptr<Domain> GetDomain();
-			// TODO: GetApplication
+			std::shared_ptr<Domain> GetDomain() const;
+			std::shared_ptr<Application> GetApplication() const;
+			std::shared_ptr<Runtime> GetInitialRuntime() const;
 			// TODO: std::unordered_set<std::shared_ptr<Runtime>> GetRunningRuntimes();
 			// TODO: GetSpecifiedPermissions
 		private:
 			std::shared_ptr<Domain> mDomain;
-			// TODO: std::shared_ptr<Application> mApplication;
+			std::shared_ptr<Application> mApplication;
+			std::shared_ptr<Runtime> mInitialRuntime;
 			// TODO: std::unordered_set<std::shared_ptr<Runtime>> mRuntimesRunning;
 			std::unordered_map<OpaqueId, OpaqueStub> mOpaqueStubsUsing;
 			std::unordered_map<OpaqueId, OpaqueAccess> mOpaqueAccessesUsing;
@@ -46,7 +49,12 @@ namespace Kros::Core
 			OpaqueAccess GetUsedOpaque(OpaqueId id);
 			void ReleaseOpaqueStub(OpaqueId id);
 			void ReleaseOpaqueAccess(OpaqueId id);
+
+			explicit AppInstance(std::shared_ptr<Domain> domain, std::shared_ptr<Application> application);
+			void Initialize();
 	};
 }
+
+#include "Kros/Core/Runtimes/Runtime.hpp"
 
 #endif

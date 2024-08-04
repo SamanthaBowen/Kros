@@ -84,10 +84,9 @@ namespace Kros::Core
 		{
 			constexpr TempObjectCaster() = default;
 
-			template <typename U>
-			inline constexpr T operator()(U&& obj) const
+			inline constexpr T operator()(const Object& obj) const
 			{
-				return object_cast<T>(std::forward<U>(obj));
+				return object_cast<T>(obj);
 			}
 		};
 
@@ -96,17 +95,16 @@ namespace Kros::Core
 		{
 			constexpr TempObjectCaster() = default;
 
-			template <typename U>
-			inline constexpr const T& operator()(U&& obj) const
+			inline constexpr const T& operator()(const Object& obj) const
 			{
-				return object_cast<const T&>(std::forward<U>(obj));
+				return object_cast<const T&>(obj);
 			}
 		};
 
-		template <typename T, typename U>
-		inline T temp_object_cast(U&& obj)
+		template <typename T>
+		inline auto temp_object_cast(const Object& obj) -> decltype(TempObjectCaster<T>()(std::declval<Object>()))
 		{
-			return TempObjectCaster<T>()(std::forward<U>(obj));
+			return TempObjectCaster<T>()(obj);
 		}
 	}
 

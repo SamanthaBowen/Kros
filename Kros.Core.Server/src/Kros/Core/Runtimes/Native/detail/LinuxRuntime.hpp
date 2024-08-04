@@ -44,6 +44,8 @@ namespace Kros::Core::Native::detail
 
 			std::atomic_size_t mChannelCount;
 
+			virtual std::shared_ptr<LinuxRuntime> CreateFromFork(pid_t pid) const = 0;
+
 			void HandleChildSignal(const siginfo_t* info);
 			void HandleChildExit(int exitCode);
 			void HandleChildKilled(int signalNumber);

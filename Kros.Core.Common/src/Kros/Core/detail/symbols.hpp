@@ -26,6 +26,13 @@ namespace Kros::Core::detail
 
 			namespace Domain { Symbol symbol(); }
 		}
+
+		namespace Runtime
+		{
+			Symbol symbol();
+
+			namespace AppInstance { Symbol symbol(); }
+		}
 	}
 }
 

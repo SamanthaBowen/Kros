@@ -18,8 +18,31 @@ namespace Kros::Core
 
 namespace Kros::Core::detail
 {
+	template <typename T, typename Enable = void>
+	struct has_symbolic_traits :
+		public std::false_type
+	{
+	};
+
+	template <typename T>
+	struct has_symbolic_traits
+	<
+		T,
+		std::void_t<decltype(SymbolicTraits<T>::ToData(std::declval<T>())), decltype(SymbolicTraits<T>::FromData(std::declval<ObjectData>()))>
+	> :
+		public std::true_type
+	{
+	};
+
 	template <typename T, typename Enabled>
+	class ObjectCaster;
+
+	template <typename T>
 	class ObjectCaster
+	<
+		T,
+		std::enable_if_t<has_symbolic_traits<T>::value>
+	>
 	{
 		public:
 			// TODO:
@@ -35,7 +58,7 @@ namespace Kros::Core::detail
 				return Object(SymbolicTraits<T>::ToData(val));
 			}
 
-			inline static T FromObject(const Object& obj)
+			inline static auto FromObject(const Object& obj)
 			{
 				return SymbolicTraits<T>::FromData(obj.mData);
 			}
@@ -59,6 +82,7 @@ namespace Kros::Core::detail
 			inline static Object&& FromObject(Object&& obj) { return std::move(obj); }
 	};
 
+	/*
 	template <typename T>
 	class ObjectCaster<std::shared_ptr<T>, std::enable_if_t<std::is_base_of_v<Opaque, T> and !std::is_same_v<Opaque, T>>>
 	{
@@ -74,6 +98,7 @@ namespace Kros::Core::detail
 				return Utils::checked_dynamic_pointer_cast<T>(std::move(opaque));
 			}
 	};
+	*/
 
 	template <typename T>
 	class ObjectCaster<const T&, std::enable_if_t<std::is_base_of_v<Opaque, T>>>
@@ -82,7 +107,7 @@ namespace Kros::Core::detail
 			static const T& FromObject(const Object& obj)
 			{
 				// TODO: This will result in a use-after-free on client if this is the first time the Opaque has been used beyond as a stub. Fix.
-				return *((std::shared_ptr<T>)obj);
+				return *object_cast<std::shared_ptr<T>>(obj);
 			}
 	};
 

@@ -13,6 +13,7 @@
 #include "Kros/Core/Contexts/EntryContext.hpp"
 
 #include "LinuxRuntime.hpp"
+#include "GnuLinuxRuntimeManager.hpp"
 
 using namespace std;
 using namespace Kros::Utils::Posix;
@@ -52,6 +53,7 @@ namespace
 
 struct SystemSocket::Impl
 {
+	GnuLinuxRuntimeManager* Manager;
 	int Fd;
 	thread Thread;
 
@@ -70,7 +72,7 @@ struct SystemSocket::Impl
 				socklen_t credentialsLength = sizeof(credentials);
 				check(getsockopt(channelFd, SOL_SOCKET, SO_PEERCRED, &credentials, &credentialsLength));
 
-				if (auto runtime = LinuxRuntime::TryGetByPid(credentials.pid))
+				if (auto runtime = Manager->TryGetByPid(credentials.pid))
 				{
 					ContextScope ctx { make_shared<EntryContext>(runtime) };
 					runtime->AddChannel(channelFd);
@@ -88,25 +90,12 @@ struct SystemSocket::Impl
 	}
 };
 
-shared_ptr<SystemSocket> SystemSocket::GetInstance()
-{
-	static weak_ptr<SystemSocket> gInstance;
-
-	if (auto instance = gInstance.lock())
-		return instance;
-	else
-	{
-		instance = shared_ptr<SystemSocket>(new SystemSocket());
-		gInstance = instance;
-		return instance;
-	}
-}
-
-SystemSocket::SystemSocket() :
+SystemSocket::SystemSocket(GnuLinuxRuntimeManager* manager) :
 	mImpl(unique_ptr<Impl>(new Impl()))
 {
 	filesystem::create_directory("/tmp/.Kros");
 
+	mImpl->Manager = manager;
 	mImpl->Fd = CreateKrosSystemSocket();
 	mImpl->Thread = thread(bind(&Impl::HandleThread, mImpl.get()));
 }

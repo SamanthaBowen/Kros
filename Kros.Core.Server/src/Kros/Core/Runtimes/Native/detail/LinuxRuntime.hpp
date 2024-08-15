@@ -11,16 +11,16 @@ namespace Kros::Core::Native::detail
 {
 	class Channel;
 	class SystemSocket;
+	class GnuLinuxRuntimeManager;
 
 	class LinuxRuntime :
 		public Runtime
 	{
 		friend Channel;
 		friend SystemSocket;
+		friend GnuLinuxRuntimeManager;
 
 		public:
-			static std::shared_ptr<LinuxRuntime> TryGetByPid(pid_t pid);
-
 			~LinuxRuntime();
 			
 			virtual RuntimeState GetState() const override final;
@@ -30,13 +30,17 @@ namespace Kros::Core::Native::detail
 			virtual void ForcePause() override final;
 			virtual void ForceStop() override final;
 		protected:
-			LinuxRuntime();
+			LinuxRuntime(std::shared_ptr<GnuLinuxRuntimeManager> manager);
 			void Initialize(pid_t preExecPid);
+
+			std::shared_ptr<GnuLinuxRuntimeManager> GetManager();
 
 			virtual StopReason InterpretExitCode(int exitCode) const = 0;
 		private:
+			std::shared_ptr<GnuLinuxRuntimeManager> mManager;
 			pid_t mPid;
 			std::atomic<RuntimeState> mState;
+			bool mIsPtraceControlled;
 
 			std::promise<StopReason> mStopReasonPromise;
 			std::shared_future<StopReason> mStopReasonFuture;
@@ -44,7 +48,7 @@ namespace Kros::Core::Native::detail
 
 			std::atomic_size_t mChannelCount;
 
-			virtual std::shared_ptr<LinuxRuntime> CreateFromFork(pid_t pid) const = 0;
+			virtual std::shared_ptr<LinuxRuntime> CreateFromFork(pid_t pid) = 0;
 
 			void HandleChildSignal(const siginfo_t* info);
 			void HandleChildExit(int exitCode);
@@ -57,6 +61,11 @@ namespace Kros::Core::Native::detail
 			Channel* AddChannel(int fd);
 			void RemoveChannel(Channel* channel);
 	};
+
+	inline std::shared_ptr<GnuLinuxRuntimeManager> LinuxRuntime::GetManager()
+	{
+		return mManager;
+	}
 }
 
 #endif

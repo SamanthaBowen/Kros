@@ -5,11 +5,13 @@
 
 namespace Kros::Core::Native::detail
 {
+	class GnuLinuxRuntimeManager;
+
 	class SystemSocket
 	{
-		public:
-			static std::shared_ptr<SystemSocket> GetInstance();
+		friend GnuLinuxRuntimeManager;
 
+		public:
 			~SystemSocket();
 
 			int GetPosixFileDescriptor();
@@ -18,7 +20,7 @@ namespace Kros::Core::Native::detail
 
 			std::unique_ptr<Impl> mImpl;
 
-			SystemSocket();
+			SystemSocket(GnuLinuxRuntimeManager* manager);
 	};
 }
 

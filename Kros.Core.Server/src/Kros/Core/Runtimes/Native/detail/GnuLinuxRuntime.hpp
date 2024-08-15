@@ -6,27 +6,25 @@
 #include <signal.h>
 
 #include "LinuxRuntime.hpp"
-#include "SystemSocket.hpp"
 
 namespace Kros::Core::Native::detail
 {
 	struct GnuLinuxRuntimeSetup;
+	class GnuLinuxRuntimeManager;
 
 	class GnuLinuxRuntime :
 		public LinuxRuntime
 	{
+		friend GnuLinuxRuntimeManager;
+
 		public:
 			static std::shared_ptr<GnuLinuxRuntime> Create(GnuLinuxRuntimeSetup setup);
 		protected:
 			virtual StopReason InterpretExitCode(int exitCode) const override final;
 		private:
-			std::shared_ptr<SystemSocket> mSystemSocket;
+			GnuLinuxRuntime(std::shared_ptr<GnuLinuxRuntimeManager> manager);
 
-			GnuLinuxRuntime();
-			GnuLinuxRuntime(std::shared_ptr<SystemSocket> systemSocket);
-
-			virtual std::shared_ptr<LinuxRuntime> CreateFromFork(pid_t pid) const override;
-			void Initialize(GnuLinuxRuntimeSetup&& setup);
+			virtual std::shared_ptr<LinuxRuntime> CreateFromFork(pid_t pid) override;
 	};
 }
 

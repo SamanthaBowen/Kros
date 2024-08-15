@@ -14,6 +14,7 @@
 #include "Kros/Core/detail/Signals.hpp"
 
 #include "Channel.hpp"
+#include "GnuLinuxRuntimeManager.hpp"
 
 using namespace std;
 using namespace Kros::Utils::Posix;
@@ -21,31 +22,12 @@ using namespace Kros::Core;
 using namespace Kros::Core::detail;
 using namespace Kros::Core::Native::detail;
 
-namespace
-{
-	unordered_map<pid_t, weak_ptr<LinuxRuntime>> gRuntimesById;
-
-	void ReleasePid(pid_t pid)
-	{
-		gRuntimesById.erase(pid);
-		waitpid(pid, nullptr, 0);
-	}
-}
-
-shared_ptr<LinuxRuntime> LinuxRuntime::TryGetByPid(pid_t pid)
-{
-	auto iter = gRuntimesById.find(pid);
-
-	if (iter != gRuntimesById.end())
-		return iter->second.lock();
-	else
-		return nullptr;
-}
-
-LinuxRuntime::LinuxRuntime() :
+LinuxRuntime::LinuxRuntime(std::shared_ptr<GnuLinuxRuntimeManager> manager) :
+	mManager(move(manager)),
 	mState(RuntimeState::NotStarted),
 	mStopReasonPromise(),
-	mStopReasonFuture(mStopReasonPromise.get_future())
+	mStopReasonFuture(mStopReasonPromise.get_future()),
+	mIsPtraceControlled(false)
 {
 	Signals::Ignore(SIGPIPE);
 }
@@ -61,10 +43,8 @@ void LinuxRuntime::Initialize(pid_t preExecPid)
 
 	// Configure Trace
 	// TODO: Consider adding PTRACE_O_EXITKILL.
-	check(ptrace(PTRACE_SETOPTIONS, mPid, nullptr, PTRACE_O_TRACECLONE | PTRACE_O_TRACEFORK | PTRACE_O_TRACEVFORK | PTRACE_O_TRACEEXEC));
-
-	// Associate PID/TGID with Linux Runtime instance.
-	gRuntimesById.emplace(mPid, static_pointer_cast<LinuxRuntime>(shared_from_this()));
+	if (mIsPtraceControlled)
+		check(ptrace(PTRACE_SETOPTIONS, mPid, nullptr, PTRACE_O_TRACECLONE | PTRACE_O_TRACEFORK | PTRACE_O_TRACEVFORK | PTRACE_O_TRACEEXEC));
 
 	// Setup child signaled event handler.
 	mSignaledConnection =
@@ -78,7 +58,11 @@ void LinuxRuntime::Initialize(pid_t preExecPid)
 		);
 
 	// Resume from Pre-Exec/Post-Fork Pause
-	ptrace(PTRACE_CONT, mPid, 0, preexecPauseSignal.si_signo);
+	if (mIsPtraceControlled)
+		ptrace(PTRACE_CONT, mPid, 0, preexecPauseSignal.si_signo);
+	else
+		ptrace(PTRACE_DETACH, mPid, 0, preexecPauseSignal.si_signo);
+
 	Resume();
 }
 
@@ -128,7 +112,7 @@ void LinuxRuntime::HandleChildExit(int exitCode)
 	mStopReasonPromise.set_value(InterpretExitCode(exitCode));
 
 	cout << "Stopped by Exit " << exitCode << endl;
-	ReleasePid(mPid);
+	mManager->ReleasePid(mPid);
 }
 
 void LinuxRuntime::HandleChildKilled(int signalNumber)
@@ -215,7 +199,7 @@ void LinuxRuntime::HandleChildKilled(int signalNumber)
 			break;
 	}
 
-	ReleasePid(mPid);
+	mManager->ReleasePid(mPid);
 }
 
 void LinuxRuntime::HandleChildStopped()
@@ -304,55 +288,58 @@ void LinuxRuntime::HandleChildSignal(const siginfo_t* info)
 			HandleChildKilled(info->si_status);
 			break;
 		case CLD_TRAPPED:
-			siginfo_t trappedSignal;
-			ptrace(PTRACE_GETSIGINFO, mPid, nullptr, &trappedSignal);
-
-			switch (trappedSignal.si_signo)
+			if (mIsPtraceControlled)
 			{
-				case SIGTRAP:
+				siginfo_t trappedSignal;
+				ptrace(PTRACE_GETSIGINFO, mPid, nullptr, &trappedSignal);
+
+				switch (trappedSignal.si_signo)
 				{
-					// TODO: Trap
-					// TODO: mState?
-
-					int status;
-					waitpid(mPid, &status, 0);
-
-					const int event = (status >> 16);
-
-					switch (event)
+					case SIGTRAP:
 					{
-						case PTRACE_EVENT_FORK:
-						case PTRACE_EVENT_VFORK:
-						case PTRACE_EVENT_CLONE:
-							pid_t newPid;
-							check(ptrace(PTRACE_GETEVENTMSG, nullptr, &newPid));
-							HandleChildCloned(event, newPid);
-							break;
-						case PTRACE_EVENT_EXEC:
-							HandleChildExec();
-							break;
-						case PTRACE_EVENT_VFORK_DONE:
-							// TODO: Handle?
-							cout << "VFork Done" << endl;
-							break;
-						case PTRACE_EVENT_SECCOMP:
-						case PTRACE_EVENT_STOP:
-							// TODO: Handle?
-							cout << "Unhandled Ptrace Event" << endl;
-							break;
-						case PTRACE_EVENT_EXIT:
-							throw std::logic_error("This Ptrace event was not supposed to be traced.");
-							break;
-						default:
-							cout << "Unexpected Trap" << endl;
-					}
+						// TODO: Trap
+						// TODO: mState?
 
-					ptrace(PTRACE_CONT, mPid, 0, 0);
+						int status;
+						waitpid(mPid, &status, 0);
+
+						const int event = (status >> 16);
+
+						switch (event)
+						{
+							case PTRACE_EVENT_FORK:
+							case PTRACE_EVENT_VFORK:
+							case PTRACE_EVENT_CLONE:
+								pid_t newPid;
+								check(ptrace(PTRACE_GETEVENTMSG, nullptr, &newPid));
+								HandleChildCloned(event, newPid);
+								break;
+							case PTRACE_EVENT_EXEC:
+								HandleChildExec();
+								break;
+							case PTRACE_EVENT_VFORK_DONE:
+								// TODO: Handle?
+								cout << "VFork Done" << endl;
+								break;
+							case PTRACE_EVENT_SECCOMP:
+							case PTRACE_EVENT_STOP:
+								// TODO: Handle?
+								cout << "Unhandled Ptrace Event" << endl;
+								break;
+							case PTRACE_EVENT_EXIT:
+								throw std::logic_error("This Ptrace event was not supposed to be traced.");
+								break;
+							default:
+								cout << "Unexpected Trap" << endl;
+						}
+
+						ptrace(PTRACE_CONT, mPid, 0, 0);
+					}
+						break;
+					default:
+						ptrace(PTRACE_CONT, mPid, 0, trappedSignal.si_signo);
+						break;
 				}
-					break;
-				default:
-					ptrace(PTRACE_CONT, mPid, 0, trappedSignal.si_signo);
-					break;
 			}
 			break;
 		case CLD_STOPPED:

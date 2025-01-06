@@ -7,6 +7,7 @@
 #include <Kros/Utils/Hash/hash.hpp>
 
 #include "Symbol.hpp"
+#include "DataClassInfo.hpp"
 
 namespace Kros::Core
 {
@@ -18,12 +19,12 @@ namespace Kros::Core
 		public:
 			static FiatDataClass GetSymbolicType();
 
-			FiatDataClass(Symbol name, std::unordered_set<Symbol> canonicalFields);
+			FiatDataClass(Symbol name, DataClassInfo info);
 
 			operator DataClass() const;
 
 			Symbol GetName() const;
-			const std::unordered_set<Symbol>& GetCanonicalFields() const;
+			const DataClassInfo& GetInfo() const;
 
 			bool operator ==(const FiatDataClass& rhs) const;
 			bool operator !=(const FiatDataClass& rhs) const;
@@ -32,7 +33,7 @@ namespace Kros::Core
 			std::string to_string() const;
 		private:
 			Symbol mName;
-			std::unordered_set<Symbol> mCanonicalFields;
+			DataClassInfo mInfo;
 			
 			// TODO: Use Impl.
 	};
@@ -41,7 +42,7 @@ namespace Kros::Core
 	{
 		return
 			(mName == rhs.mName) and
-			(mCanonicalFields == rhs.mCanonicalFields);
+			(mInfo == rhs.mInfo);
 	}
 
 	inline bool FiatDataClass::operator !=(const FiatDataClass& rhs) const
@@ -51,7 +52,7 @@ namespace Kros::Core
 
 	inline size_t FiatDataClass::hash_code() const
 	{
-		return Utils::combined_hash(mName, mCanonicalFields);
+		return Utils::combined_hash(mName, mInfo);
 	}
 }
 

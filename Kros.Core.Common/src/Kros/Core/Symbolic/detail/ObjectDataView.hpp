@@ -14,6 +14,9 @@ namespace Kros::Core::detail
 		ObjectEncodingType Type;
 		Utils::array_view<uint8_t> CanonicalEncoded;
 		const ObjectDataMeta* Meta;
+
+		bool HasFieldOverride(Symbol field) const;
+		Object GetFieldOverride(Symbol field) const;
 	};
 }
 

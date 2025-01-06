@@ -56,7 +56,10 @@ namespace Kros::Utils
 
 			template <typename K>
 			[[nodiscard]] const_iterator find(K&& key) const;
-			
+
+			template <typename K>
+			const mapped_type& at(K&& key) const;
+
 			/*!
 				\brief Add an event handler for when an entry is added.
 
@@ -206,6 +209,13 @@ namespace Kros::Utils
 	typename registry_map<Key, T>::const_iterator registry_map<Key, T>::find(K&& key) const
 	{
 		return const_iterator(mImpl->mEntries.find(std::forward<K>(key)));
+	}
+
+	template <typename Key, typename T>
+	template <typename K>
+	const registry_map<Key, T>::mapped_type& registry_map<Key, T>::at(K&& key) const
+	{
+		return mImpl->mEntries.at(std::forward<K>(key));
 	}
 
 	template <typename Key, typename T>

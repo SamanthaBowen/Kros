@@ -14,7 +14,7 @@ namespace Kros::Core::detail
 		std::enable_shared_from_this<DataClassImpl>
 	{
 		Object Key;
-		std::unordered_set<Symbol> CanonicalFields;
+		DataClassInfo Info;
 		std::string String;
 
 		DataClassImpl(Object key);

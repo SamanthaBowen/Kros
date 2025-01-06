@@ -9,7 +9,7 @@
 
 #include "Kros/Core/Symbolic/Object.hpp"
 #include "Kros/Core/Symbolic/Opaques/Opaque.hpp"
-#include "Kros/Core/Symbolic/detail/SymbolicTraits.hpp"
+#include "Kros/Core/Symbolic/detail/SymbolicTraits/Base.hpp"
 
 namespace Kros::Core
 {
@@ -19,18 +19,40 @@ namespace Kros::Core
 namespace Kros::Core::detail
 {
 	template <typename T, typename Enable = void>
-	struct has_symbolic_traits :
+	struct is_castable_to_object :
 		public std::false_type
 	{
 	};
 
 	template <typename T>
-	struct has_symbolic_traits
+	struct is_castable_to_object
 	<
 		T,
-		std::void_t<decltype(SymbolicTraits<T>::ToData(std::declval<T>())), decltype(SymbolicTraits<T>::FromData(std::declval<ObjectData>()))>
+		std::void_t<decltype(SymbolicTraits<T>::ToData(std::declval<T>()))>
 	> :
 		public std::true_type
+	{
+	};
+
+	template <typename T, typename Enable = void>
+	struct is_castable_from_object :
+		public std::false_type
+	{
+	};
+
+	template <typename T>
+	struct is_castable_from_object
+	<
+		T,
+		std::void_t<decltype(SymbolicTraits<T>::FromData(std::declval<ObjectData>()))>
+	> :
+		public std::true_type
+	{
+	};
+
+	template <typename T, typename Enable = void>
+	struct has_full_symbolic_traits :
+		public std::bool_constant<is_castable_to_object<T>::value and is_castable_from_object<T>::value>
 	{
 	};
 
@@ -41,7 +63,7 @@ namespace Kros::Core::detail
 	class ObjectCaster
 	<
 		T,
-		std::enable_if_t<has_symbolic_traits<T>::value>
+		std::enable_if_t<has_full_symbolic_traits<T>::value>
 	>
 	{
 		public:
@@ -62,6 +84,28 @@ namespace Kros::Core::detail
 			{
 				return SymbolicTraits<T>::FromData(obj.mData);
 			}
+	};
+
+	template <typename T>
+	class ObjectCaster
+	<
+		T,
+		std::enable_if_t<is_castable_to_object<T>::value and !is_castable_from_object<T>::value>
+	>
+	{
+	public:
+		// TODO:
+		/*
+		inline static bool Is(const Object& obj)
+		{
+			return SymbolicTraits<T>::Is(obj.mData);
+		}
+		*/
+
+		inline static Object ToObject(const T& val)
+		{
+			return Object(SymbolicTraits<T>::ToData(val));
+		}
 	};
 
 	template <>
@@ -121,7 +165,12 @@ namespace Kros::Core::detail
 				return *object_cast<std::shared_ptr<T>>(obj);
 			}
 	};
+}
 
+#include "Kros/Core/Symbolic/detail/SymbolicTraits/Collections.hpp"
+
+namespace Kros::Core::detail
+{
 	template <typename T>
 	class ObjectCaster<std::vector<T>, std::enable_if_t<!std::is_same_v<T, Object>>>
 	{
@@ -272,5 +321,7 @@ namespace Kros::Core::detail
 			}
 	};
 }
+
+#include "Kros/Core/Symbolic/detail/SymbolicTraits.hpp"
 
 #endif

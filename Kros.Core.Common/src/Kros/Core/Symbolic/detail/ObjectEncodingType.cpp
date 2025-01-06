@@ -2,11 +2,16 @@
 
 #include "Kros/Core/Symbolic/Standard/Standard.hpp"
 
+// Fiat Objects
+#include "Kros/Core/Symbolic/FiatConceptClass.hpp"
 #include "Kros/Core/Symbolic/FiatDataClass.hpp"
+
+// Functions and Procedures
 #include "Kros/Core/Symbolic/Lambda.hpp"
 #include "Kros/Core/Symbolic/IntrinsicFuncs.hpp"
 #include "Kros/Core/Symbolic/IntrinsicProcs.hpp"
 #include "Kros/Core/Symbolic/Opaques/OpaqueProc.hpp"
+
 #include "Kros/Core/Symbolic/Struct.hpp"
 #include "Kros/Core/Symbolic/Interface.hpp"
 #include "Kros/Core/Symbolic/Symbol.hpp"
@@ -70,6 +75,8 @@ ObjectEncodingType::ObjectEncodingType(FiatDataClass other)
 		mValue = ObjectPrimitiveType::Void;
 	else if (other == Standard::Bool::value())
 		mValue = ObjectPrimitiveType::Bool;
+	else if (other == Standard::FiatConceptClass::value())
+		mValue = ObjectPrimitiveType::FiatConceptClass;
 	else if (other == Standard::FiatDataClass::value())
 		mValue = ObjectPrimitiveType::FiatDataClass;
 
@@ -203,6 +210,8 @@ DataClass ObjectEncodingType::GetDataClass() const
 			case ObjectPrimitiveType::ExtendedInteger:
 				return Standard::Integer::value();
 			// Fiat Objects
+			case ObjectPrimitiveType::FiatConceptClass:
+				return Standard::FiatConceptClass::value();
 			case ObjectPrimitiveType::FiatDataClass:
 				return Standard::FiatDataClass::value();
 			// Functions and Procedures
@@ -324,6 +333,8 @@ ObjectData ObjectEncodingType::ReadObjectData(array_view<uint8_t>& data, const O
 			return ReadObjectDataImpl<int64_t>(data, meta);
 		// TODO: case ObjectPrimitiveType::ExtendedInteger:
 		// Fiat Objects
+		case ObjectPrimitiveType::FiatConceptClass:
+			return ReadObjectDataImpl<FiatConceptClass>(data, meta);
 		case ObjectPrimitiveType::FiatDataClass:
 			return ReadObjectDataImpl<FiatDataClass>(data, meta);
 		// Functions and Procedures
@@ -424,6 +435,8 @@ void ObjectEncodingType::Write(vector<uint8_t>& data, ObjectDataMeta* meta, Obje
 			return WriteImpl<int32_t>(data, meta, obj);
 		case ObjectPrimitiveType::Int64:
 		// Fiat Objects
+		case ObjectPrimitiveType::FiatConceptClass:
+			return WriteImpl<FiatConceptClass>(data, meta, obj);
 		case ObjectPrimitiveType::FiatDataClass:
 			return WriteImpl<FiatDataClass>(data, meta, obj);
 		// Functions and Procedures

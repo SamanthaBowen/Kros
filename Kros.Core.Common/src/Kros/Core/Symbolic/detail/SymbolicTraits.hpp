@@ -13,7 +13,9 @@
 #include "SymbolicTraits/Collections.hpp"
 #include "SymbolicTraits/Object.hpp"
 #include "SymbolicTraits/Opaques.hpp"
+#include "SymbolicTraits/Types.hpp"
 #include "SymbolicTraits/Misc.hpp"
+#include "SymbolicTraits/Custom.hpp"
 
 namespace Kros::Core::detail
 {
@@ -29,11 +31,7 @@ namespace Kros::Core::detail
 	{
 	};
 
-	template <>
-	struct SymbolicTraits<FiatDataClass> :
-		SymbolicTraitsPrimitiveImpl<FiatDataClass, ObjectPrimitiveType::FiatDataClass>
-	{
-	};
+
 }
 
 #endif

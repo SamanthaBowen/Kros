@@ -42,7 +42,8 @@ namespace Kros::Core::detail
 		ExtendedInteger			= 0x40,
 
 		// Fiat Objects
-		FiatDataClass			= 0x50,
+		FiatConceptClass		= 0x50,
+		FiatDataClass			= 0x51,
 
 		// Functions and Procedures
 		Lambda					= 0x60,

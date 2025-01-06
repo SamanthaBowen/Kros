@@ -1,0 +1,98 @@
+#ifndef Kros_Core_Symbolic_ConceptClass_hpp
+#define Kros_Core_Symbolic_ConceptClass_hpp
+
+#include <memory>
+
+#include "FiatConceptClass.hpp"
+
+namespace Kros::Core
+{
+	class Object;
+
+	namespace detail
+	{
+		template <typename T, typename Enabled>
+		struct SymbolicTraits;
+	}
+
+	class ConceptClass
+	{
+		public:
+			template <typename T, typename Enabled>
+			friend struct detail::SymbolicTraits;
+
+			ConceptClass(FiatConceptClass other);
+
+			operator Object() const;
+
+			bool operator ==(const ConceptClass& rhs) const;
+			bool operator !=(const ConceptClass& rhs) const;
+			bool operator <(const ConceptClass& rhs) const;
+
+			size_t hash_code() const;
+			std::string to_string() const;
+
+			// TODO: Replace return type with std::strong_ordering.
+			int arbitrary_compare(const ConceptClass& rhs) const;
+
+			bool SubtypeOf(const ConceptClass& type) const;
+
+			const ConceptClassInfo& GetInfo() const;
+		private:
+			using ImplVariant =
+				std::variant
+				<
+					FiatConceptClass
+				>;
+
+			static ImplVariant MakeImplVariant(Object obj);
+
+			ImplVariant mValue;
+
+			ConceptClass(ImplVariant value);
+	};
+
+	inline ConceptClass::ConceptClass(FiatConceptClass other) :
+		mValue(std::move(other))
+	{
+	}
+
+	inline ConceptClass::ConceptClass(ImplVariant value) :
+		mValue(std::move(value))
+	{
+	}
+
+	inline bool ConceptClass::operator ==(const ConceptClass& rhs) const
+	{
+		return mValue == rhs.mValue;
+	}
+
+	inline bool ConceptClass::operator !=(const ConceptClass& rhs) const
+	{
+		return mValue != rhs.mValue;
+	}
+
+	inline bool ConceptClass::operator <(const ConceptClass& rhs) const
+	{
+		return arbitrary_compare(rhs) < 0;
+	}
+
+	inline size_t ConceptClass::hash_code() const
+	{
+		return std::hash<ImplVariant>()(mValue);
+	}
+}
+
+namespace std
+{
+	template <>
+	struct hash<Kros::Core::ConceptClass>
+	{
+		inline size_t operator ()(const Kros::Core::ConceptClass& obj) const
+		{
+			return obj.hash_code();
+		}
+	};
+}
+
+#endif

@@ -7,7 +7,7 @@
 
 namespace Kros::Utils
 {
-	template <typename Key>
+	template <typename Key = void>
 	class registration;
 
 	namespace detail
@@ -24,7 +24,48 @@ namespace Kros::Utils
 				virtual void increment(const Key &key) = 0;
 				virtual void decrement(const Key &key) = 0;
 		};
+
+		class registration_typeerased
+		{
+			public:
+				virtual void detach_copy() const = 0;
+				virtual void chain_registration(registration<void> next) = 0;
+		};
+
+		template <typename T>
+		class registration_typeerased_impl final :
+			public registration_typeerased
+		{
+			public:
+				registration_typeerased_impl(registration<T> registration);
+
+				virtual void detach_copy() const override final;
+				virtual void chain_registration(registration<void> next) override final;
+			private:
+				registration<T> mRegistration;
+		};
 	}
+
+	template <>
+	class registration<void>
+	{
+		public:
+			registration() = default;
+
+			template <typename T>
+			registration(registration<T> other);
+
+			void reset() noexcept;
+			void detach_copy() const;
+			void detach();
+		private:
+			std::shared_ptr<detail::registration_typeerased> mNext;
+
+			template <typename T0, typename... TRest>
+			registration(registration<void> base, registration<T0> next0, registration<TRest>... nextRest);
+
+			void chain_registration(registration<void> next);
+	};
 
 	/*!
 		\ingroup Kros_Cpp_Utils
@@ -46,6 +87,9 @@ namespace Kros::Utils
 			constexpr registration() noexcept = default;
 
 			registration(const registration &other);
+
+			template <typename... SubregistrationKeys>
+			registration(registration<Key> mainRegistration, registration<SubregistrationKeys>... subregistrations);
 
 			/*!
 				\brief Move Construct
@@ -99,7 +143,12 @@ namespace Kros::Utils
 			// TODO: weak_ptr like type to unique_ptr owned object?
 			std::weak_ptr<detail::registry_impl<Key>> mRegistry;
 
+			registration<void> mSubregistration;
+
 			registration(Key key, std::shared_ptr<detail::registry_impl<Key>> registry);
+
+			template <typename T>
+			void chain_registration(registration<void> next);
 	};
 
 	template <typename Key>
@@ -112,7 +161,8 @@ namespace Kros::Utils
 	template <typename Key>
 	inline registration<Key>::registration(const registration &other) :
 		mKey(other.mKey),
-		mRegistry(other.mRegistry)
+		mRegistry(other.mRegistry),
+		mSubregistration(other.mSubregistration)
 	{
 		if (const auto registry = mRegistry.lock())
 			registry->increment(*mKey);
@@ -121,15 +171,27 @@ namespace Kros::Utils
 	template <typename Key>
 	inline registration<Key>::registration(registration &&other) :
 		mKey(std::move(other.mKey)),
-		mRegistry(std::exchange(other.mRegistry, std::weak_ptr<detail::registry_impl<Key>>()))
+		mRegistry(std::exchange(other.mRegistry, std::weak_ptr<detail::registry_impl<Key>>())),
+		mSubregistration(std::move(other.mSubregistration))
 	{
 		other.mKey.reset();
+	}
+
+	// TODO: This might be able to be made more efficient.
+	template <typename Key>
+	template <typename... SubregistrationKeys>
+	inline registration<Key>::registration(registration<Key> mainRegistration, registration<SubregistrationKeys>... subregistrations) :
+		mKey(std::move(mainRegistration.mKey)),
+		mRegistry(std::exchange(mainRegistration.mRegistry, std::weak_ptr<detail::registry_impl<Key>>())),
+		mSubregistration(std::move(mainRegistration.mSubregistration), std::move(subregistrations)...)
+	{
 	}
 
 	template <typename Key>
 	inline registration<Key>::registration(Key key, std::shared_ptr<detail::registry_impl<Key>> registry) :
 		mKey(key),
-		mRegistry(registry)
+		mRegistry(registry),
+		mSubregistration()
 	{
 	}
 
@@ -148,6 +210,7 @@ namespace Kros::Utils
 
 		mKey = rhs.mKey;
 		mRegistry = rhs.mRegistry;
+		mSubregistration = rhs.mSubregistration;
 
 		if (const auto registry = mRegistry.lock())
 			registry->increment(*mKey);
@@ -163,6 +226,7 @@ namespace Kros::Utils
 
 		mKey = std::move(rhs.mKey);
 		mRegistry = std::move(rhs.mRegistry);
+		mSubregistration = std::move(rhs.mSubregistration);
 
 		rhs.mKey.reset();
 
@@ -177,6 +241,7 @@ namespace Kros::Utils
 
 		mKey.reset();
 		mRegistry.reset();
+		mSubregistration.reset();
 	}
 
 	template <typename Key>
@@ -190,6 +255,7 @@ namespace Kros::Utils
 	{
 		if (const auto registry = mRegistry.lock())
 			registry->increment(*mKey);
+		mSubregistration.detach_copy();
 	}
 
 	template <typename Key>
@@ -197,6 +263,63 @@ namespace Kros::Utils
 	{
 		mKey.reset();
 		mRegistry.reset();
+		mSubregistration.detach();
+	}
+
+	template <typename T>
+	inline detail::registration_typeerased_impl<T>::registration_typeerased_impl(registration<T> registration) :
+		mRegistration(std::move(registration))
+	{
+	}
+
+	template <typename T>
+	inline void detail::registration_typeerased_impl<T>::detach_copy() const
+	{
+		mRegistration.detach_copy();
+	}
+
+	template <typename T>
+	inline void detail::registration_typeerased_impl<T>::chain_registration(registration<void> next)
+	{
+		mRegistration.chain_registration(std::move(next));
+	}
+
+	template <typename T>
+	inline registration<void>::registration(registration<T> next) :
+		mNext(make_shared<detail::registration_typeerased_impl<T>>(std::move(next)))
+	{
+	}
+
+	template <typename T0, typename... TRest>
+	inline registration<void>::registration(registration<void> base, registration<T0> next0, registration<TRest>... nextRest) :
+		registration<void>(std::move(base))
+	{
+		chain_registration(registration<void>(std::move(next0), std::move(nextRest)...));
+	}
+
+	inline void registration<void>::reset() noexcept
+	{
+		mNext.reset();
+	}
+
+	inline void registration<void>::detach_copy() const
+	{
+		if (mNext)
+			mNext->detach_copy();
+	}
+
+	inline void registration<void>::detach()
+	{
+		detach_copy();
+		reset();
+	}
+
+	inline void registration<void>::chain_registration(registration<void> next)
+	{
+		if (mNext)
+			mNext->chain_registration(std::move(next));
+		else
+			std::exchange(mNext, next.mNext);
 	}
 }
 

@@ -13,6 +13,7 @@
 
 #include "Resources/ContentProvider.hpp"
 #include "Runtimes/ManagedModuleEntry.hpp"
+#include "Runtimes/RuntimeFactory.hpp"
 
 namespace Kros::Core
 {
@@ -51,6 +52,7 @@ namespace Kros::Core
 			[[nodiscard]] const ContentProvider& GetGeneralContentProvider() const;
 			[[nodiscard]] Utils::registration<std::shared_ptr<ContentProvider>> RegisterContentProvider(std::shared_ptr<ContentProvider> contentProvider);
 
+			[[nodiscard]] Utils::registration<std::shared_ptr<RuntimeFactory>> RegisterRuntimeFactory(std::shared_ptr<RuntimeFactory> runtimeFactory);
 			// TODO: Maybe move this to Current Context?
 			std::shared_ptr<Runtime> CreateRuntime(const RuntimeSetup& runtimeSetup);
 
@@ -64,6 +66,7 @@ namespace Kros::Core
 			Utils::registry_map<ManagedModuleId, ManagedModuleEntry> mModuleEntries;
 			Utils::registry_set<std::shared_ptr<ContentProvider>> mContentProviders;
 			std::unique_ptr<ContentProvider> mContentProviderGeneral;
+			Utils::registry_set<std::shared_ptr<RuntimeFactory>> mRuntimeFactories;
 	};
 };
 

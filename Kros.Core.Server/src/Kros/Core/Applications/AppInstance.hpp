@@ -6,6 +6,7 @@
 
 namespace Kros::Core
 {
+	class Application;
 	class Domain;
 	class Runtime;
 
@@ -55,6 +56,7 @@ namespace Kros::Core
 	};
 }
 
+#include "Application.hpp"
 #include "Kros/Core/Runtimes/Runtime.hpp"
 
 #endif

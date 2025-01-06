@@ -3,8 +3,8 @@
 
 #include <filesystem>
 #include <unordered_set>
+#include <Kros/Core/Runtimes/RuntimeSetup.hpp>
 
-#include "Kros/Core/Runtimes/RuntimeSetup.hpp"
 #include "Kros/Core/Runtimes/ManagedModuleReference.hpp"
 
 namespace Kros::Core::Native::detail

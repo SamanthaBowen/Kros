@@ -2,6 +2,10 @@
 
 #include "detail/SymbolicTraits.hpp"
 
+#include "Class.hpp"
+
+// Fiat Objects
+#include "FiatConceptClass.hpp"
 #include "FiatDataClass.hpp"
 
 // Functions and Procedures
@@ -46,6 +50,11 @@ Object::Object(ObjectData data) :
 {
 }
 
+Object::Object(ObjectDataView data) :
+	mData(data)
+{
+}
+
 namespace
 {
 	template <typename T>
@@ -59,7 +68,7 @@ namespace
 
 	ObjectData MakeData(DataClass dataClass, Symbol canonicalField, Object canonicalFieldValue)
 	{
-		const auto &canonicalFields = dataClass.GetCanonicalFields();
+		const auto &canonicalFields = dataClass.GetInfo().CanonicalFields;
 
 		if (canonicalFields.count(canonicalField))
 		{
@@ -86,6 +95,7 @@ Object::Object(uint32_t other) :					Object(SymbolicTraits<uint32_t>::ToData(oth
 Object::Object(int64_t other) :						Object(SymbolicTraits<int64_t>::ToData(other)) { }
 Object::Object(uint64_t other) :					Object(SymbolicTraits<uint64_t>::ToData(other)) { }
 // Fiat Objects
+Object::Object(FiatConceptClass other) :			Object(SymbolicTraits<FiatConceptClass>::ToData(other)) { }
 Object::Object(FiatDataClass other) :				Object(SymbolicTraits<FiatDataClass>::ToData(other)) { }
 // Functions and Procedures
 Object::Object(Lambda other) :						Object(SymbolicTraits<Lambda>::ToData(other)) { }
@@ -125,6 +135,11 @@ Object::Object(ComposeStruct other) :				Object(SymbolicTraits<ComposeStruct>::T
 Object::Object(RootObject other) :					Object(SymbolicTraits<RootObject>::ToData(other)) { }
 Object::Object(nullptr_t other) :					Object(SymbolicTraits<nullptr_t>::ToData(other)) { }
 
+Object::operator ObjectData() &&
+{
+	return std::move(mData);
+}
+
 string Object::to_literal_string() const
 {
 	switch (mData.Type.GetPrimitiveType())
@@ -159,6 +174,8 @@ string Object::to_literal_string() const
 			// TODO: implement
 			return "literal(Extened Integer ...)";
 		// Fiat Objects
+		case ObjectPrimitiveType::FiatConceptClass:
+			return object_cast<FiatConceptClass>(*this).to_string();
 		case ObjectPrimitiveType::FiatDataClass:
 			return object_cast<FiatDataClass>(*this).to_string();
 		// Functions and Procedures
@@ -269,7 +286,17 @@ DataClass Object::GetDataClass() const
 	return mData.Type.GetDataClass();
 }
 
+bool Object::Is(const Class& type) const
+{
+	return visit([this] (auto x) { return Object::Is(x); }, type);
+}
+
 bool Object::Is(const DataClass& type) const
+{
+	return GetDataClass().SubtypeOf(type);
+}
+
+bool Object::Is(const ConceptClass& type) const
 {
 	return GetDataClass().SubtypeOf(type);
 }

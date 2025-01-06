@@ -11,7 +11,9 @@
 
 namespace Kros::Core
 {
+	class Class;
 	class DataClass;
+	class ConceptClass;
 	class Symbol;
 	class InterfaceDefinition;
 	class SymbolDefinition;
@@ -20,6 +22,10 @@ namespace Kros::Core
 	class IntrinsicFunc;
 	struct ReturnProc;
 	class Struct;
+
+	// Fiat Objects
+	class FiatConceptClass;
+	class FiatDataClass;
 
 	// Opaques
 	class Constructor;
@@ -74,6 +80,7 @@ namespace Kros::Core
 	class Object
 	{
 		friend Context;
+		friend ConceptClass;
 		friend Function;
 		friend Constructor;
 		friend Object ThisContext::Evaluate(const Expression& expression);
@@ -97,6 +104,7 @@ namespace Kros::Core
 			Object(int64_t other);
 			Object(uint64_t other);
 			// Fiat Objects
+			Object(FiatConceptClass other);
 			Object(FiatDataClass other);
 			// Functions and Procedures
 			Object(Lambda other);
@@ -139,6 +147,8 @@ namespace Kros::Core
 			// TODO: other types
 			// Custom
 			template <typename T>
+			Object(const T& other);
+			template <typename T>
 			Object(const std::vector<T>& other);
 			template <typename... T>
 			Object(const std::tuple<T...>& other);
@@ -163,7 +173,9 @@ namespace Kros::Core
 			int arbitrary_compare(const Object& rhs) const;
 
 			DataClass GetDataClass() const;
+			bool Is(const Class& type) const;
 			bool Is(const DataClass& type) const;
+			bool Is(const ConceptClass& type) const;
 			bool Is(const OpaqueClass& type) const;
 
 			template <typename T>
@@ -174,7 +186,10 @@ namespace Kros::Core
 			detail::ObjectData mData;
 
 			Object(detail::ObjectData data);
+			Object(detail::ObjectDataView data);
 			Object(DataClass dataClass, Symbol canonicalField, Object canonicalFieldValue);
+
+			operator detail::ObjectData() &&;
 	};
 
 	inline bool Object::operator ==(const Object& rhs) const
@@ -242,7 +257,6 @@ namespace std
 	};
 }
 
-#include "Kros/Core/Symbolic/detail/SymbolicTraits.hpp"
 #include "Kros/Core/Symbolic/detail/ObjectCaster.hpp"
 
 namespace Kros::Core
@@ -260,9 +274,9 @@ namespace Kros::Core
 	}
 
 	template <typename T>
-	inline bool Object::Is() const
+	inline Object::Object(const T& other) :
+		Object(detail::ObjectCaster<T>::ToObject(other))
 	{
-		return detail::SymbolicTraits<T>::Is(mData);
 	}
 
 	template <typename T>
@@ -305,6 +319,15 @@ namespace Kros::Core
 	inline Object::Object(const std::shared_ptr<T>& other) :
 		Object(std::static_pointer_cast<Opaque>(other))
 	{
+	}
+}
+
+namespace Kros::Core
+{
+	template <typename T>
+	inline bool Object::Is() const
+	{
+		return detail::SymbolicTraits<T, void>::Is(mData);
 	}
 }
 

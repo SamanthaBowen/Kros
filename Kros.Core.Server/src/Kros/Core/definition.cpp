@@ -93,6 +93,15 @@ namespace
 			)
 		);
 
+		def.AddSymbolDefinition
+		(
+			DefineGlobalMemberSymbol
+			(
+				Core::detail::symbols::RuntimeSetup::symbol(),
+				FiatConceptClass(Core::detail::symbols::RuntimeSetup::symbol(), {})
+			)
+		);
+
 		return def;
 	}
 }

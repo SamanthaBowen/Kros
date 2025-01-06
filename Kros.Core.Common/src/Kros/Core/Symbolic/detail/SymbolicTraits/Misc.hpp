@@ -37,8 +37,8 @@ namespace Kros::Core::detail
 
 		inline static ObjectData ToData(const Nullable<T>& obj)
 		{
-			if (auto value = get_if(&obj))
-				return SymbolicTraits<T>::ToData(*value);
+			if (obj.is_notnull())
+				return SymbolicTraits<T>::ToData(*obj);
 			else
 				return SymbolicTraits<std::nullptr_t>::ToData(nullptr);
 		}

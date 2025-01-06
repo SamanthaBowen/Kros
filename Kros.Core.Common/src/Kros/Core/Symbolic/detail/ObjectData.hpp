@@ -30,6 +30,7 @@ namespace Kros::Core::detail
 		ObjectData(ObjectEncodingType type);
 		ObjectData(ObjectEncodingType type, std::vector<uint8_t> canonicalEncoded);
 		ObjectData(ObjectEncodingType type, Utils::array_view<uint8_t> canonicalEncoded);
+		ObjectData(ObjectEncodingType type, Symbol canonicalField, Object canonicalFieldValue);
 
 		ObjectData(ObjectDataView other);
 

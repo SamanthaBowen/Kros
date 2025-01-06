@@ -121,7 +121,7 @@ GnuLinuxRuntimeManager::GnuLinuxRuntimeManager() :
 {
 }
 
-shared_ptr<GnuLinuxRuntime> GnuLinuxRuntimeManager::Create(GnuLinuxRuntimeSetup setup)
+shared_ptr<GnuLinuxRuntime> GnuLinuxRuntimeManager::CreateRuntime(GnuLinuxRuntimeSetup setup)
 {
 	auto runtime = shared_ptr<GnuLinuxRuntime>(new GnuLinuxRuntime(shared_from_this()));
 	auto pid = ForkPreExec(move(setup));
@@ -134,7 +134,7 @@ shared_ptr<GnuLinuxRuntime> GnuLinuxRuntimeManager::Create(GnuLinuxRuntimeSetup 
 	return runtime;
 }
 
-shared_ptr<LinuxRuntime> GnuLinuxRuntimeManager::TryGetByPid(pid_t pid)
+shared_ptr<LinuxRuntime> GnuLinuxRuntimeManager::TryGetRuntimeByPid(pid_t pid)
 {
 	auto iter = mRuntimesById.find(pid);
 

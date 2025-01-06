@@ -26,6 +26,12 @@ namespace Kros::Core
 			Core::FiatDataClass value();
 		}
 
+		namespace FiatConceptClass
+		{
+			Subsymbol symbol();
+			Core::FiatDataClass value();
+		}
+
 		namespace FiatDataClass
 		{
 			Subsymbol symbol();

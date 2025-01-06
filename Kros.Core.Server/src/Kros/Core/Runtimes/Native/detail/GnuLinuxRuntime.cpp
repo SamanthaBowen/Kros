@@ -13,7 +13,7 @@ using namespace Kros::Core::Native::detail;
 
 shared_ptr<GnuLinuxRuntime> GnuLinuxRuntime::Create(GnuLinuxRuntimeSetup setup)
 {
-	return GnuLinuxRuntimeManager::GetInstance()->Create(move(setup));
+	return GnuLinuxRuntimeManager::GetInstance()->CreateRuntime(move(setup));
 }
 
 shared_ptr<LinuxRuntime> GnuLinuxRuntime::CreateFromFork(pid_t pid)

@@ -21,14 +21,14 @@ namespace Kros::Core::Native::detail
 		public:
 			static std::shared_ptr<GnuLinuxRuntimeManager> GetInstance();
 
-			std::shared_ptr<GnuLinuxRuntime> Create(GnuLinuxRuntimeSetup setup);
+			std::shared_ptr<GnuLinuxRuntime> CreateRuntime(GnuLinuxRuntimeSetup setup);
 		private:
 			std::unordered_map<pid_t, std::weak_ptr<LinuxRuntime>> mRuntimesById;
 			SystemSocket mSystemSocket;
 
 			GnuLinuxRuntimeManager();
 
-			std::shared_ptr<LinuxRuntime> TryGetByPid(pid_t pid);
+			std::shared_ptr<LinuxRuntime> TryGetRuntimeByPid(pid_t pid);
 			void ReleasePid(pid_t pid);
 	};
 }

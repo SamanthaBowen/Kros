@@ -15,10 +15,10 @@ DataClassImpl::DataClassImpl(Object key) :
 	if (Key.mData.Type.GetPrimitiveType() == ObjectPrimitiveType::FiatDataClass)
 	{
 		auto fiatDataClass = object_cast<FiatDataClass>(Key);
-		CanonicalFields = fiatDataClass.GetCanonicalFields();
+		Info = fiatDataClass.GetInfo();
 		String = fiatDataClass.to_string();
 
-		if (CanonicalFields.size() > 1)
+		if (Info.CanonicalFields.size() > 1)
 			throw logic_error("Internal Kros Error: Mutliple canonical fields not yet supported.");
 	}
 	else if (Key.Is(DataClass::GetSymbolicType()))
@@ -29,9 +29,11 @@ DataClassImpl::DataClassImpl(Object key) :
 
 Symbol DataClassImpl::GetCanonicalField() const
 {
-	if (CanonicalFields.size() == 1)
-		return *CanonicalFields.begin();
-	else if (CanonicalFields.size() == 0)
+	const auto& canonicalFields = Info.CanonicalFields;
+
+	if (canonicalFields.size() == 1)
+		return *canonicalFields.begin();
+	else if (canonicalFields.size() == 0)
 		throw logic_error("Not specified canonical fields.");
 	else
 		throw logic_error("Internal Kros Error: Multiple canonical fields not yet supported.");

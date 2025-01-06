@@ -2,6 +2,7 @@
 #define Kros_Core_Symbolic_detail_symbols_hpp
 
 #include "Kros/Core/Symbolic/Symbol.hpp"
+#include "Kros/Core/Symbolic/FiatConceptClass.hpp"
 
 namespace Kros::Core::detail
 {
@@ -32,6 +33,12 @@ namespace Kros::Core::detail
 			Symbol symbol();
 
 			namespace AppInstance { Symbol symbol(); }
+		}
+
+		namespace RuntimeSetup
+		{
+			Symbol symbol();
+			FiatConceptClass value();
 		}
 	}
 }

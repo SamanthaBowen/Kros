@@ -2,9 +2,8 @@
 #define Kros_Core_Symbolic_DataClass_hpp
 
 #include <memory>
-#include <unordered_set>
 
-#include "Symbol.hpp"
+#include "DataClassInfo.hpp"
 
 namespace Kros::Core
 {
@@ -15,6 +14,7 @@ namespace Kros::Core
 	namespace detail
 	{
 		struct ObjectData;
+		struct ObjectDataView;
 		class ObjectEncodingType;
 		struct DataClassImpl;
 	}
@@ -24,6 +24,7 @@ namespace Kros::Core
 		friend Context;
 		friend detail::DataClassImpl;
 		friend detail::ObjectData;
+		friend detail::ObjectDataView;
 		friend detail::ObjectEncodingType;
 
 		public:
@@ -45,9 +46,10 @@ namespace Kros::Core
 			int arbitrary_compare(const DataClass& rhs) const;
 
 			bool IsFiatDataClass() const;
+			bool SubtypeOf(const ConceptClass& type) const;
 			bool SubtypeOf(const DataClass& type) const;
 
-			std::unordered_set<Symbol> GetCanonicalFields() const;
+			const DataClassInfo& GetInfo() const;
 		private:
 			std::shared_ptr<const detail::DataClassImpl> mImpl;
 

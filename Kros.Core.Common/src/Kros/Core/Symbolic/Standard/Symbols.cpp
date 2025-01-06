@@ -34,8 +34,9 @@ Subsymbol Standard::Bool::symbol()			{ return Core::Subsymbol { Standard::interf
 Subsymbol Standard::Integer::symbol()		{ return Core::Subsymbol { Standard::interface(), "integer" }; }
 
 // Types
-Subsymbol Standard::DataClass::symbol()		{ return Core::Subsymbol { Standard::interface(), "dataclass" }; }
-Subsymbol Standard::FiatDataClass::symbol()	{ return Core::Subsymbol { Standard::interface(), "fiatdataclass" }; }
+Subsymbol Standard::DataClass::symbol()			{ return Core::Subsymbol { Standard::interface(), "dataclass" }; }
+Subsymbol Standard::FiatConceptClass::symbol()	{ return Core::Subsymbol { Standard::interface(), "fiatconceptclass" }; }
+Subsymbol Standard::FiatDataClass::symbol()		{ return Core::Subsymbol { Standard::interface(), "fiatdataclass" }; }
 
 // Functions and Procedures
 Subsymbol Standard::Lambda::symbol()		{ return Core::Subsymbol { Standard::interface(), "lambda" }; }

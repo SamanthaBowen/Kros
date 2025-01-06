@@ -119,6 +119,7 @@ Core::InterfaceDefinition Standard::definition()
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::Bool::symbol(), Standard::Bool::value()));
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::Integer::symbol(), Standard::Integer::value()));
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::DataClass::symbol(), Standard::DataClass::value()));
+	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::FiatConceptClass::symbol(), Standard::FiatConceptClass::value()));
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::FiatDataClass::symbol(), Standard::FiatDataClass::value()));
 
 	// Functions and Procedures
@@ -239,6 +240,11 @@ FiatDataClass Standard::DataClass::value()
 	return Core::FiatDataClass { Standard::DataClass::symbol(), {} };
 }
 
+FiatDataClass Standard::FiatConceptClass::value()
+{
+	return Core::FiatDataClass { Standard::FiatConceptClass::symbol(), {} };
+}
+
 FiatDataClass Standard::FiatDataClass::value()
 {
 	return Core::FiatDataClass { Standard::FiatDataClass::symbol(), {} };
@@ -286,17 +292,17 @@ OpaqueClass Standard::OpaqueClass::value()
 
 FiatDataClass Standard::OpaqueClassCreation::value()
 {
-	return Core::FiatDataClass { Standard::OpaqueClassCreation::symbol(), { Standard::Struct::symbol() } };
+	return Core::FiatDataClass { Standard::OpaqueClassCreation::symbol(), { {}, { Standard::Struct::symbol() } } };
 }
 
 FiatDataClass Standard::OpaqueClassInfo::value()
 {
-	return Core::FiatDataClass { Standard::OpaqueClassInfo::symbol(), { Standard::Struct::symbol() } };
+	return Core::FiatDataClass { Standard::OpaqueClassInfo::symbol(), { {}, { Standard::Struct::symbol() } } };
 }
 
 FiatDataClass Standard::OpaqueClassInit::value()
 {
-	return Core::FiatDataClass { Standard::OpaqueClassInit::symbol(), { Standard::Struct::symbol() } };
+	return Core::FiatDataClass { Standard::OpaqueClassInit::symbol(), { {}, { Standard::Struct::symbol() } } };
 }
 
 OpaqueClass Standard::OpaqueProcFunc::value()
@@ -311,7 +317,7 @@ FiatDataClass Standard::OpaqueProc::value()
 
 FiatDataClass Standard::ConstructorInfo::value()
 {
-	return Core::FiatDataClass { Standard::ConstructorInfo::symbol(), { Standard::Struct::symbol() } };
+	return Core::FiatDataClass { Standard::ConstructorInfo::symbol(), { {}, { Standard::Struct::symbol() } } };
 }
 
 OpaqueClass Standard::OpaqueConstructorFunc::value()
@@ -321,7 +327,7 @@ OpaqueClass Standard::OpaqueConstructorFunc::value()
 
 FiatDataClass Standard::OpaqueConstructorFuncData::value()
 {
-	return Core::FiatDataClass { Standard::OpaqueConstructorFuncData::symbol(), { Standard::Struct::symbol() } };
+	return Core::FiatDataClass { Standard::OpaqueConstructorFuncData::symbol(), { {}, { Standard::Struct::symbol() } } };
 }
 
 FiatDataClass Standard::OpaqueConstructor::value()

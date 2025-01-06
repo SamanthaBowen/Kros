@@ -67,6 +67,11 @@ FiatDataClass Standard::DataClass::value()
 	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::DataClass::symbol()));
 }
 
+FiatDataClass Standard::FiatConceptClass::value()
+{
+	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::FiatConceptClass::symbol()));
+}
+
 FiatDataClass Standard::FiatDataClass::value()
 {
 	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::FiatDataClass::symbol()));

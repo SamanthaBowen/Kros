@@ -4,6 +4,7 @@
 
 #include "Kros/Core/Resources/detail/FilesystemContentProvider.hpp"
 #include "Kros/Core/Runtimes/LowLevel/Abi.hpp"
+#include "Kros/Core/Runtimes/Native/detail/GnuLinuxRuntimeFactory.hpp"
 
 using namespace std;
 using namespace Kros::Utils;
@@ -18,7 +19,10 @@ struct TestDomain::Impl
 {
 	// Content Providers
 	registration<shared_ptr<ContentProvider>> FilesystemContentProvider;
-	
+
+	// Runtime Factories
+	registration<shared_ptr<RuntimeFactory>> GnuLinuxRuntimeFactory;
+
 	// Loader
 	registration<ManagedModuleId> GnuLinuxLoader;
 	
@@ -242,7 +246,10 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 {
 	mImpl->FilesystemContentProvider =
 		RegisterContentProvider(make_shared<detail::FilesystemContentProvider>());
-	
+
+	mImpl->GnuLinuxRuntimeFactory =
+		RegisterRuntimeFactory(make_shared<Native::detail::GnuLinuxRuntimeFactory>());
+
 	mImpl->GnuLinuxLoader =
 		RegisterModuleEntry
 		(

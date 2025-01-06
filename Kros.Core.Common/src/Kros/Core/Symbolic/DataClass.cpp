@@ -61,6 +61,16 @@ namespace
 	}
 }
 
+DataClass SymbolicTraits<DataClass>::FromData(ObjectDataView data)
+{
+	return DataClass(SymbolicTraits<Object>::FromData(data));
+}
+
+ObjectData SymbolicTraits<DataClass>::ToData(const DataClass& obj)
+{
+	return SymbolicTraits<Object>::ToData((Object)obj);
+}
+
 FiatDataClass DataClass::GetSymbolicType()
 {
 	return Standard::DataClass::value();
@@ -104,6 +114,18 @@ bool DataClass::IsFiatDataClass() const
 	return Object(*this).Is(FiatDataClass::GetSymbolicType());
 }
 
+bool DataClass::SubtypeOf(const ConceptClass& type) const
+{
+	// TODO: Cache indirect bases.
+	for (const auto &directConceptBase : GetInfo().DirectConceptBases)
+	{
+		if (directConceptBase.SubtypeOf(type))
+			return true;
+	}
+
+	return false;
+}
+
 bool DataClass::SubtypeOf(const DataClass& type) const
 {
 	// TODO: Implement bases.
@@ -111,7 +133,7 @@ bool DataClass::SubtypeOf(const DataClass& type) const
 	return *this == type;
 }
 
-unordered_set<Symbol> DataClass::GetCanonicalFields() const
+const DataClassInfo& DataClass::GetInfo() const
 {
-	return mImpl->CanonicalFields;
+	return mImpl->Info;
 }

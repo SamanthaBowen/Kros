@@ -3,12 +3,17 @@
 
 #include <Kros/Utils/cloneable.hpp>
 
+#include "Kros/Core/Symbolic/ConceptClass.hpp"
+
 namespace Kros::Core
 {
 	class RuntimeSetup :
 		public Utils::cloneable<RuntimeSetup>
 	{
 		public:
+			static Symbol symbol();
+			static ConceptClass symbolic_type();
+
 			virtual ~RuntimeSetup() = default;
 	};
 }

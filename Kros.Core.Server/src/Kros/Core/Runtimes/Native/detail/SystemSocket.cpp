@@ -72,7 +72,7 @@ struct SystemSocket::Impl
 				socklen_t credentialsLength = sizeof(credentials);
 				check(getsockopt(channelFd, SOL_SOCKET, SO_PEERCRED, &credentials, &credentialsLength));
 
-				if (auto runtime = Manager->TryGetByPid(credentials.pid))
+				if (auto runtime = Manager->TryGetRuntimeByPid(credentials.pid))
 				{
 					ContextScope ctx { make_shared<EntryContext>(runtime) };
 					runtime->AddChannel(channelFd);

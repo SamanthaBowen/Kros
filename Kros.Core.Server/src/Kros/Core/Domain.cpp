@@ -102,13 +102,21 @@ registration<shared_ptr<ContentProvider>> Domain::RegisterContentProvider(shared
 	return mContentProviders.insert(move(contentProvider));
 }
 
+registration<shared_ptr<RuntimeFactory>> Domain::RegisterRuntimeFactory(shared_ptr<RuntimeFactory> runtimeFactory)
+{
+	// TODO: Detect redundant input classes.
+	return mRuntimeFactories.insert(move(runtimeFactory));
+}
+
 shared_ptr<Runtime> Domain::CreateRuntime(const RuntimeSetup& runtimeSetup)
 {
-	// TODO: Use registered Runtime Factories.
-	if (const auto gnuLinux = dynamic_cast<const GnuLinuxRuntimeSetup*>(&runtimeSetup))
-		return GnuLinuxRuntime::Create(*gnuLinux);
-	else
-		throw std::logic_error("Runtime factories not yet implemented.");
+	for (const auto& runtimeFactory : mRuntimeFactories)
+	{
+		if (runtimeFactory->GetSetupType().Contains(runtimeSetup))
+			return runtimeFactory->CreateRuntime(runtimeSetup);
+	}
+
+	throw logic_error("No runtime factory supports the runtime setup type.");
 }
 
 shared_ptr<AppInstance> Domain::CreateAppInstance(shared_ptr<Application> application)

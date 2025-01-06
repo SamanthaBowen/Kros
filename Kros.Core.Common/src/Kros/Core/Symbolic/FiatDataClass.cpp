@@ -12,9 +12,9 @@ FiatDataClass FiatDataClass::GetSymbolicType()
 	return Standard::FiatDataClass::value();
 }
 
-FiatDataClass::FiatDataClass(Symbol name, unordered_set<Symbol> canonicalFields) :
+FiatDataClass::FiatDataClass(Symbol name, DataClassInfo info) :
 	mName(move(name)),
-	mCanonicalFields(move(canonicalFields))
+	mInfo(move(info))
 {
 }
 
@@ -30,7 +30,7 @@ string FiatDataClass::to_string() const
 	str << "fiatdataclass \"" << mName << "\" { CanonicalFields={";
 
 	bool isFirst = true;
-	for (const auto& canonicalField : mCanonicalFields)
+	for (const auto& canonicalField : mInfo.CanonicalFields)
 	{
 		if (exchange(isFirst, false))
 			str << " ";
@@ -49,7 +49,7 @@ Symbol FiatDataClass::GetName() const
 	return mName;
 }
 
-const unordered_set<Symbol>& FiatDataClass::GetCanonicalFields() const
+const DataClassInfo& FiatDataClass::GetInfo() const
 {
-	return mCanonicalFields;
+	return mInfo;
 }

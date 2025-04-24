@@ -4,7 +4,7 @@
 #include <Kros/Utils/Hash/hash.hpp>
 #include <Kros/Utils/Pointers/value_ptr.hpp>
 
-#include "Kros/Core/Symbolic/Symbol.hpp"
+#include "Kros/Core/Symbolic/detail/SymbolicTraits/GeneratedDataClass.hpp"
 
 namespace Kros::Core
 {
@@ -16,7 +16,7 @@ namespace Kros::Core::Expressions
 {
 	struct Invoke
 	{
-		static FiatDataClass SymbolicType;
+		static FiatDataClass symbolic_type();
 
 		Utils::value_ptr<Expression> Procedure;
 
@@ -37,6 +37,21 @@ namespace Kros::Core::Expressions
 		return Procedure != rhs.Procedure;
 	}
 };
+
+#include "Kros/Core/Symbolic/Standard/Reflection.hpp"
+
+namespace Kros::Core
+{
+	template <>
+	struct SymbolicTraits<Expressions::Invoke> :
+		GeneratedDataClassSymbolicTraits
+		<
+			Expressions::Invoke,
+			SymbolicCanonicalFieldTraits<Standard::Invoke::Procedure::symbol, &Expressions::Invoke::Procedure>
+		>
+	{
+	};
+}
 
 namespace std
 {

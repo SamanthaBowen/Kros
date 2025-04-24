@@ -8,13 +8,31 @@ using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
-OpaqueClassInfo::OpaqueClassInfo(set<OpaqueClass> directBases) :
-	DirectBases(move(directBases))
+FiatDataClass OpaqueClassInfo::symbolic_type()
+{
+	return Standard::OpaqueClassInfo::value();
+}
+
+OpaqueClassInfo::OpaqueClassInfo(set<OpaqueClass> directOpaqueBases, set<ConceptClass> directConceptBases) :
+	DirectOpaqueBases(move(directOpaqueBases)),
+	DirectConceptBases(move(directConceptBases))
 {
 }
 
+OpaqueClassInfo::OpaqueClassInfo(set<variant<OpaqueClass, ConceptClass>> directBases)
+{
+	for (auto& directBase : directBases)
+	{
+		if (auto directOpaqueBase = get_if<OpaqueClass>(&directBase))
+			DirectOpaqueBases.insert(move(*directOpaqueBase));
+		else if (auto directConceptBase = get_if<ConceptClass>(&directBase))
+			DirectConceptBases.insert(move(*directConceptBase));
+	}
+}
+
 OpaqueClassInfo::OpaqueClassInfo(const Struct& other) :
-	DirectBases(object_cast<set<OpaqueClass>>(other.at(Standard::OpaqueClassInfo::DirectBases::symbol())))
+	DirectOpaqueBases(object_cast<set<OpaqueClass>>(other.at(Standard::OpaqueClassInfo::DirectOpaqueBases::symbol()))),
+	DirectConceptBases(object_cast<set<ConceptClass>>(other.at(Standard::OpaqueClassInfo::DirectConceptBases::symbol())))
 {
 }
 
@@ -22,7 +40,8 @@ OpaqueClassInfo::operator Struct() const
 {
 	return
 		{
-			{ (Symbol)Standard::OpaqueClassInfo::DirectBases::symbol(), (Object)DirectBases }
+			{ (Symbol)Standard::OpaqueClassInfo::DirectOpaqueBases::symbol(), (Object)DirectOpaqueBases },
+			{ (Symbol)Standard::OpaqueClassInfo::DirectConceptBases::symbol(), (Object)DirectConceptBases }
 		};
 }
 
@@ -35,7 +54,17 @@ string OpaqueClassInfo::to_string() const
 
 	bool first = true;
 
-	for (const auto& directBase : DirectBases)
+	for (const auto& directBase : DirectOpaqueBases)
+	{
+		if (first)
+			first = false;
+		else
+			str << ", ";
+
+		str << ((Object)directBase).to_literal_string() << " ";
+	}
+
+	for (const auto& directBase : DirectConceptBases)
 	{
 		if (first)
 			first = false;
@@ -47,4 +76,14 @@ string OpaqueClassInfo::to_string() const
 
 	str << "} }";
 	return str.str();
+}
+
+set<variant<OpaqueClass, ConceptClass>> OpaqueClassInfo::GetBases() const
+{
+	set<variant<OpaqueClass, ConceptClass>> bases;
+
+	bases.insert(DirectOpaqueBases.begin(), DirectOpaqueBases.end());
+	bases.insert(DirectConceptBases.begin(), DirectConceptBases.end());
+
+	return bases;
 }

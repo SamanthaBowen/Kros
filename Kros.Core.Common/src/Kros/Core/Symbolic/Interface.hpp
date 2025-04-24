@@ -3,11 +3,10 @@
 
 #include <memory>
 
-#include "Kros/Core/Misc/Id.hpp"
-#include "Kros/Core/Misc/MajorVersion.hpp"
-
 namespace Kros::Core
 {
+	struct Id;
+	struct MajorVersion;
 	class Symbol;
 	class Subsymbol;
 
@@ -57,6 +56,9 @@ namespace Kros::Core
 		return std::hash<std::shared_ptr<Interface::Impl>>()(mImpl);
 	}
 };
+
+#include "Kros/Core/Misc/Id.hpp"
+#include "Kros/Core/Misc/MajorVersion.hpp"
 
 namespace std
 {

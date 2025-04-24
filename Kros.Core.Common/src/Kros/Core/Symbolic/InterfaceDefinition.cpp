@@ -10,6 +10,12 @@ using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
+void Serializer<InterfaceDefinition>::Skip(array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
+{
+	Serializer<Interface>::Skip(data, meta, outMeta);
+	Serializer<vector<SymbolDefinition>>::Skip(data, meta, outMeta);
+}
+
 InterfaceDefinition Serializer<InterfaceDefinition>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
 	auto interface = Serializer<Interface>::Read(data, meta);
@@ -35,6 +41,12 @@ void Serializer<InterfaceDefinition>::Write(vector<uint8_t>& data, ObjectDataMet
 		symbolDefinitions.insert(symbolDefinitionBySymbol.second);
 
 	Serializer<unordered_set<SymbolDefinition>>::Write(data, meta, symbolDefinitions);
+}
+
+void Serializer<SymbolDefinition>::Skip(array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
+{
+	Serializer<Symbol>::Skip(data, meta, outMeta);
+	Serializer<optional<Lambda>>::Skip(data, meta, outMeta);
 }
 
 SymbolDefinition Serializer<SymbolDefinition>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)

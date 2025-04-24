@@ -9,7 +9,7 @@ using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
-void Serializer<uuid>::Skip(array_view<uint8_t>& data)
+void Serializer<uuid>::Skip(array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
 {
 	data = data.subspan(16);
 }

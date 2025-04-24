@@ -62,9 +62,9 @@ FiatDataClass Standard::Integer::value()
 	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::Integer::symbol()));
 }
 
-FiatDataClass Standard::DataClass::value()
+FiatConceptClass Standard::DataClass::value()
 {
-	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::DataClass::symbol()));
+	return object_cast<Core::FiatConceptClass>(GetStandardGlobal(Standard::DataClass::symbol()));
 }
 
 FiatDataClass Standard::FiatConceptClass::value()
@@ -222,6 +222,26 @@ FiatDataClass Standard::ComposeStruct::value()
 	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::ComposeStruct::symbol()));
 }
 
+FiatDataClass Standard::Uri::value()
+{
+	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::Uri::symbol()));
+}
+
+FiatDataClass Standard::Uuid::value()
+{
+	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::Uuid::symbol()));
+}
+
+FiatDataClass Standard::TextCodepoint::value()
+{
+	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::TextCodepoint::symbol()));
+}
+
+FiatDataClass Standard::Text::value()
+{
+	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::Text::symbol()));
+}
+
 FiatDataClass Standard::RootObject::value()
 {
 	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::RootObject::symbol()));
@@ -229,5 +249,12 @@ FiatDataClass Standard::RootObject::value()
 
 FiatDataClass Standard::Nullable::OfNever::value()
 {
+	// TODO: This is wrong. It should be evaluating nullable(never).
 	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::Nullable::symbol()));
+}
+
+FiatDataClass Standard::MapEntry::OfObjectOfObject::value()
+{
+	// TODO: This is wrong. It should be evaluating mapentry(object)(object).
+	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::MapEntry::symbol()));
 }

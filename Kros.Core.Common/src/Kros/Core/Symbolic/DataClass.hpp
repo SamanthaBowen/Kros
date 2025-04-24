@@ -3,35 +3,43 @@
 
 #include <memory>
 
-#include "DataClassInfo.hpp"
+#include "detail/FiatDataClass.hpp"
 
 namespace Kros::Core
 {
 	class Context;
 	class Object;
+	class ConceptClass;
+	class DataClassInfo;
+	class FiatConceptClass;
 	class FiatDataClass;
+	class Symbol;
 
 	namespace detail
 	{
 		struct ObjectData;
 		struct ObjectDataView;
 		class ObjectEncodingType;
-		struct DataClassImpl;
+
+		template <typename T, typename Enabled>
+		class ObjectCaster;
 	}
 
 	class DataClass
 	{
 		friend Context;
-		friend detail::DataClassImpl;
+		friend Object;
 		friend detail::ObjectData;
 		friend detail::ObjectDataView;
 		friend detail::ObjectEncodingType;
 
-		public:
-			static FiatDataClass GetSymbolicType();
+		template <typename T, typename Enabled>
+		friend class detail::ObjectCaster;
 
-			explicit DataClass(const Object& other);
-			~DataClass();
+		public:
+			static FiatConceptClass symbolic_type();
+
+			DataClass(FiatDataClass other);
 
 			operator Object() const;
 			explicit operator FiatDataClass() const;
@@ -51,15 +59,19 @@ namespace Kros::Core
 
 			const DataClassInfo& GetInfo() const;
 		private:
-			std::shared_ptr<const detail::DataClassImpl> mImpl;
+			using ImplVariant =
+				std::variant
+				<
+					FiatDataClass
+				>;
 
-			DataClass(std::shared_ptr<const detail::DataClassImpl> impl);
+			static ImplVariant MakeImplVariant(const Object& obj);
+
+			ImplVariant mImpl;
+
+			DataClass(ImplVariant value);
+			Symbol GetPreferredCanonicalField() const;
 	};
-
-	inline DataClass::DataClass(std::shared_ptr<const detail::DataClassImpl> impl) :
-		mImpl(std::move(impl))
-	{
-	}
 
 	inline bool DataClass::operator ==(const DataClass& rhs) const
 	{
@@ -73,7 +85,7 @@ namespace Kros::Core
 
 	inline size_t DataClass::hash_code() const
 	{
-		return std::hash<std::shared_ptr<const detail::DataClassImpl>>()(mImpl);
+		return std::hash<ImplVariant>()(mImpl);
 	}
 }
 
@@ -89,6 +101,7 @@ namespace std
 	};
 }
 
-#include "FiatDataClass.hpp"
+#include "DataClassInfo.hpp"
+#include "detail/FiatDataClass.hpp"
 
 #endif

@@ -16,6 +16,7 @@ namespace Kros::Core
 			return lhs << rhs.to_string();
 		}
 
+		using direct_bases = std::tuple<>;
 		static FiatDataClass symbolic_type();
 
 		bool IsBase;

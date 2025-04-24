@@ -156,6 +156,17 @@ namespace Kros::Utils
 	}
 
 	/*!
+		\brief Cast the argument to a type using only implicit cast operators.
+
+		\tparam T The type to cast the object to.
+	*/
+	template <typename T>
+	inline std::shared_ptr<T> implicit_pointer_cast(std::shared_ptr<T> obj)
+	{
+		return obj;
+	}
+
+	/*!
 		\brief Cast the argument to a type using dynamic_cast, throwing an exception if the cast fails.
 
 		Unlike dynamic_cast, this throws an exception even if casting between pointer types, not just reference types.

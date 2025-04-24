@@ -12,6 +12,11 @@ using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
+void Serializer<IntrinsicFunc>::Skip(array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
+{
+	Serializer<Symbol>::Skip(data, meta, outMeta);
+}
+
 IntrinsicFunc Serializer<IntrinsicFunc>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
 	return IntrinsicFunc { Serializer<Symbol>::Read(data, meta) };

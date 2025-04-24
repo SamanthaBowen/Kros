@@ -22,6 +22,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<ConceptClassInfo>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static ConceptClassInfo Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const ConceptClassInfo& obj);
 	};
@@ -29,6 +30,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<DataClassInfo>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static DataClassInfo Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const DataClassInfo& obj);
 	};
@@ -36,6 +38,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<FiatConceptClass>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static FiatConceptClass Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const FiatConceptClass& obj);
 	};
@@ -43,6 +46,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<FiatDataClass>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static FiatDataClass Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const FiatDataClass& obj);
 	};
@@ -62,6 +66,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<OpaqueClass>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static OpaqueClass Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, OpaqueClass obj);
 	};

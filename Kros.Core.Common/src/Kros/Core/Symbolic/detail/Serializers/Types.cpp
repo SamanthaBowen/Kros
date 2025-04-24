@@ -1,5 +1,8 @@
 #include "Types.hpp"
 
+#include "Collections.hpp"
+#include "Reflection.hpp"
+
 #include "Kros/Core/Symbolic/FiatConceptClass.hpp"
 #include "Kros/Core/Symbolic/FiatDataClass.hpp"
 
@@ -7,6 +10,11 @@ using namespace std;
 using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
+
+void Serializer<ConceptClassInfo>::Skip(array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
+{
+	Serializer<set<ConceptClass>>::Skip(data, meta, outMeta);
+}
 
 ConceptClassInfo Serializer<ConceptClassInfo>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
@@ -18,6 +26,12 @@ ConceptClassInfo Serializer<ConceptClassInfo>::Read(array_view<uint8_t>& data, c
 void Serializer<ConceptClassInfo>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const ConceptClassInfo& obj)
 {
 	Serializer<set<ConceptClass>>::Write(data, meta, obj.DirectBases);
+}
+
+void Serializer<DataClassInfo>::Skip(array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
+{
+	Serializer<set<ConceptClass>>::Skip(data, meta, outMeta);
+	Serializer<unordered_set<Symbol>>::Skip(data, meta, outMeta);
 }
 
 DataClassInfo Serializer<DataClassInfo>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
@@ -34,6 +48,12 @@ void Serializer<DataClassInfo>::Write(vector<uint8_t>& data, ObjectDataMeta* met
 	Serializer<unordered_set<Symbol>>::Write(data, meta, obj.CanonicalFields);
 }
 
+void Serializer<FiatConceptClass>::Skip(array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
+{
+	Serializer<Symbol>::Skip(data, meta, outMeta);
+	Serializer<ConceptClassInfo>::Skip(data, meta, outMeta);
+}
+
 FiatConceptClass Serializer<FiatConceptClass>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
 	auto name = Serializer<Symbol>::Read(data, meta);
@@ -46,6 +66,12 @@ void Serializer<FiatConceptClass>::Write(vector<uint8_t>& data, ObjectDataMeta* 
 {
 	Serializer<Symbol>::Write(data, meta, obj.GetName());
 	Serializer<ConceptClassInfo>::Write(data, meta, obj.GetInfo());
+}
+
+void Serializer<FiatDataClass>::Skip(array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
+{
+	Serializer<Symbol>::Skip(data, meta, outMeta);
+	Serializer<DataClassInfo>::Skip(data, meta, outMeta);
 }
 
 FiatDataClass Serializer<FiatDataClass>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)

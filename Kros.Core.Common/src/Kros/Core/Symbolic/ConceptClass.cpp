@@ -1,23 +1,32 @@
 #include "ConceptClass.hpp"
 
-#include "detail/SymbolicTraits/Types.hpp"
+#include "Object.hpp"
+#include "detail/ObjectCasters/Types.hpp"
 
 using namespace std;
 using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
-ConceptClass SymbolicTraits<ConceptClass>::FromData(ObjectDataView data)
+bool ObjectCaster<ConceptClass>::Is(const Object& obj)
 {
-	return ConceptClass::MakeImplVariant(SymbolicTraits<Object>::FromData(data));
+	if (obj.mData.Type.GetPrimitiveType() == ObjectPrimitiveType::FiatConceptClass)
+		return true;
+	else
+		return false;
 }
 
-ObjectData SymbolicTraits<ConceptClass>::ToData(const ConceptClass& obj)
+Object ObjectCaster<ConceptClass>::ToObject(const ConceptClass& obj)
 {
-	return SymbolicTraits<Object>::ToData(obj);
+	return Object(obj);
 }
 
-ConceptClass::ImplVariant ConceptClass::MakeImplVariant(Object obj)
+ConceptClass ObjectCaster<ConceptClass>::FromObject(const Object& obj)
+{
+	return ConceptClass::MakeImplVariant(obj);
+}
+
+ConceptClass::ImplVariant ConceptClass::MakeImplVariant(const Object& obj)
 {
 	if (obj.mData.Type.GetPrimitiveType() == ObjectPrimitiveType::FiatConceptClass)
 		return object_cast<FiatConceptClass>(obj);

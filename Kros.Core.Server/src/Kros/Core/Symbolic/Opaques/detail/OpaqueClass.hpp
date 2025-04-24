@@ -10,6 +10,7 @@ namespace Kros::Core
 {
 	class Function;
 	class Object;
+	class ConceptClass;
 	class Opaque;
 	class OpaqueAccess;
 	class OpaqueClassCreation;
@@ -27,9 +28,6 @@ namespace Kros::Core
 		template <typename T, typename Enabled>
 		struct Serializer;
 
-		template <typename T, typename Enabled>
-		struct SymbolicTraits;
-
 		template <typename T>
 		class OpaqueClassExport;
 	}
@@ -41,9 +39,6 @@ namespace Kros::Core
 
 		template <typename T, typename Enabled>
 		friend struct detail::Serializer;
-
-		template <typename T, typename Enabled>
-		friend struct detail::SymbolicTraits;
 
 		template <typename T>
 		friend class detail::OpaqueClassExport;
@@ -57,7 +52,6 @@ namespace Kros::Core
 			static OpaqueClass Export();
 
 			explicit OpaqueClass(std::shared_ptr<Opaque> other);
-			explicit OpaqueClass(Object other);
 			~OpaqueClass();
 
 			operator std::shared_ptr<Opaque>() const;
@@ -71,6 +65,7 @@ namespace Kros::Core
 			size_t hash_code() const;
 
 			OpaqueClassInfo GetInfo() const;
+			bool SubtypeOf(const ConceptClass& type) const;
 			bool SubtypeOf(const OpaqueClass& type) const;
 
 			Nullable<Function> GetStandardConstructorFunction() const;
@@ -103,6 +98,8 @@ namespace Kros::Core
 		return std::hash<std::shared_ptr<const detail::OpaqueClassImpl>>()(mImpl);
 	}
 };
+
+#include <Kros/Core/Symbolic/ConceptClass.hpp>
 
 namespace std
 {

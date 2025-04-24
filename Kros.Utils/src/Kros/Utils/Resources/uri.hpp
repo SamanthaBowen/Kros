@@ -1,6 +1,7 @@
 #ifndef Kros_Utils_Resources_uri_hpp
 #define Kros_Utils_Resources_uri_hpp
 
+#include <filesystem>
 #include <optional>
 
 #include "Kros/Utils/Text/utf.hpp"
@@ -40,6 +41,7 @@ namespace Kros::Utils
 	};
 	
 	// TODO: uri and iri?
+	// TODO: uriparser uses strictly URIs and not IRIs. We should be translating to IRIs for the components, but still storing URI internally?
 	class uri
 	{
 		// TODO: URI normalization without Unicode normalization.
@@ -49,14 +51,18 @@ namespace Kros::Utils
 			static Text::utf8 percent_encode(Text::utf8_view decoded);
 			
 			uri(Text::utf8 value);
+			explicit uri(const std::filesystem::path& fsPath);
 			
 			template <size_t N>
 			uri(const char (&value)[N]);
 			
 			constexpr operator Text::utf8_view() const;
-			
+			explicit operator std::filesystem::path() const;
+
 			bool operator ==(const uri& rhs) const;
 			bool operator !=(const uri& rhs) const;
+
+			constexpr Text::utf8_view ascii() const;
 			
 			// TODO: Change to Text::ascii::caselesstext_view.
 			Text::utf8_view scheme() const;
@@ -114,6 +120,11 @@ namespace Kros::Utils
 	inline bool uri::operator !=(const uri& rhs) const
 	{
 		return mValue != rhs.mValue;
+	}
+
+	inline constexpr Text::utf8_view uri::ascii() const
+	{
+		return mValue;
 	}
 }
 

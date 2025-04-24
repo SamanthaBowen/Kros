@@ -7,7 +7,9 @@
 #include <Kros/Utils/Hash/hash.hpp>
 
 #include "Nullable.hpp"
-#include "Kros/Core/Symbolic/detail/ObjectData.hpp"
+#include "detail/ObjectData.hpp"
+#include "detail/ObjectCasters/Base.hpp"
+#include "detail/ObjectPrimitiveType.hpp"
 
 namespace Kros::Core
 {
@@ -20,7 +22,6 @@ namespace Kros::Core
 	class Function;
 	struct Lambda;
 	class IntrinsicFunc;
-	struct ReturnProc;
 	class Struct;
 
 	// Fiat Objects
@@ -70,16 +71,14 @@ namespace Kros::Core
 		template <typename T, typename Enabled>
 		struct Serializer;
 
-		template <typename T, typename Enabled>
-		struct SymbolicTraits;
-
-		template <typename T, typename Enabled = void>
-		class ObjectCaster;
+		template <typename T, ObjectPrimitiveType PrimitiveType>
+		struct GeneratedPrimitiveObjectCaster;
 	}
 
 	class Object
 	{
 		friend Context;
+		friend DataClass;
 		friend ConceptClass;
 		friend Function;
 		friend Constructor;
@@ -90,10 +89,10 @@ namespace Kros::Core
 		friend struct detail::Serializer;
 
 		template <typename T, typename Enabled>
-		friend struct detail::SymbolicTraits;
-
-		template <typename T, typename Enabled>
 		friend class detail::ObjectCaster;
+
+		template <typename T, detail::ObjectPrimitiveType PrimitiveType>
+		friend struct detail::GeneratedPrimitiveObjectCaster;
 
 		public:
 			// Basic
@@ -103,51 +102,14 @@ namespace Kros::Core
 			Object(uint32_t other);
 			Object(int64_t other);
 			Object(uint64_t other);
-			// Fiat Objects
-			Object(FiatConceptClass other);
-			Object(FiatDataClass other);
-			// Functions and Procedures
-			Object(Lambda other);
-			Object(IntrinsicFunc other);
-			Object(ReturnProc other);
 			// Structures
 			Object(const Struct& other);
 			// Opaques
 			Object(std::shared_ptr<Opaque> other);
 			explicit Object(Opaque* other);
-			Object(OpaqueAccess other);
-			Object(OpaqueStub other);
-			Object(const OpaqueClassInfo& other);
-			Object(const OpaqueClassInit& other);
-			Object(const OpaqueClassCreation& other);
-			Object(OpaqueProc other);
-			Object(OpaqueConstructor other);
-			Object(ConstructorInfo other);
 			// Collections
 			Object(std::vector<Object> other);
 			Object(std::unordered_multiset<Object> other);
-			// Reflection
-			Object(Symbol other);
-			Object(Interface other);
-			Object(Subsymbol other);
-			Object(InterfaceDefinition other);
-			Object(SymbolDefinition other);
-			Object(Expression other);
-			Object(Expressions::Access other);
-			Object(Expressions::Apply other);
-			Object(Expressions::Literal other);
-			Object(Expressions::Placeholder other);
-			Object(Expressions::ComposeLambda other);
-			Object(Expressions::ComposeList other);
-			Object(Expressions::ComposeStruct other);
-			// Misc
-			Object(RootObject other);
-			// TODO: Optimize to take a empty struct Nullable<void>.
-			Object(std::nullptr_t other);
-			// TODO: other types
-			// Custom
-			template <typename T>
-			Object(const T& other);
 			template <typename T>
 			Object(const std::vector<T>& other);
 			template <typename... T>
@@ -160,6 +122,16 @@ namespace Kros::Core
 			Object(const std::multiset<Key, Compare>& other);
 			template <typename Key, typename Compare>
 			Object(const std::set<Key, Compare>& other);
+			// Misc
+			Object(std::nullptr_t other);
+			template <typename T>
+			Object(const Nullable<T>& other);
+			// Custom
+			template <typename T>
+			Object(const T& other);
+			template <typename T>
+			Object(T&& other);
+
 			template <typename T, typename Enabled = std::enable_if_t<std::is_base_of_v<Opaque, T>>>
 			Object(const std::shared_ptr<T>& other);
 
@@ -233,16 +205,6 @@ namespace Kros::Core
 
 	template <typename T>
 	auto object_cast(Object&& obj) -> decltype(detail::ObjectCaster<T>::FromObject(std::declval<Object&&>()));
-
-	// HACK: Have this defined here instead of Nullable.hpp so that header can be included without this header.
-	template <typename T>
-	Nullable<T>::operator Object() const
-	{
-		if (mValue)
-			return *mValue;
-		else
-			return nullptr;
-	}
 }
 
 namespace std
@@ -275,7 +237,13 @@ namespace Kros::Core
 
 	template <typename T>
 	inline Object::Object(const T& other) :
-		Object(detail::ObjectCaster<T>::ToObject(other))
+		Object(detail::ObjectCaster<std::decay_t<T>>::ToObject(other))
+	{
+	}
+
+	template <typename T>
+	inline Object::Object(T&& other) :
+		Object(detail::ObjectCaster<std::decay_t<T>>::ToObject(std::move(other)))
 	{
 	}
 
@@ -320,6 +288,12 @@ namespace Kros::Core
 		Object(std::static_pointer_cast<Opaque>(other))
 	{
 	}
+
+	template <typename T>
+	inline Object::Object(const Nullable<T>& other) :
+		Object(detail::ObjectCaster<Nullable<T>>::ToObject(other))
+	{
+	}
 }
 
 namespace Kros::Core
@@ -327,7 +301,7 @@ namespace Kros::Core
 	template <typename T>
 	inline bool Object::Is() const
 	{
-		return detail::SymbolicTraits<T, void>::Is(mData);
+		return detail::ObjectCaster<T>::Is(mData);
 	}
 }
 

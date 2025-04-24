@@ -48,7 +48,7 @@ error_or<ContentGetAccess> FilesystemContentProvider::Get(const ContentRequest& 
 {
 	const auto& identifier = request.Identifier;
 	
-	if (identifier.GetScheme() == "file")
+	if (identifier.GetScheme() == u8"file")
 	{
 		if (!identifier.GetAuthority())
 		{

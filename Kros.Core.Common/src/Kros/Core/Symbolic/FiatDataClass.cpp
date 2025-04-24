@@ -7,7 +7,7 @@ using namespace std;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
-FiatDataClass FiatDataClass::GetSymbolicType()
+FiatDataClass FiatDataClass::symbolic_type()
 {
 	return Standard::FiatDataClass::value();
 }
@@ -16,11 +16,6 @@ FiatDataClass::FiatDataClass(Symbol name, DataClassInfo info) :
 	mName(move(name)),
 	mInfo(move(info))
 {
-}
-
-FiatDataClass::operator DataClass() const
-{
-	return DataClass(Object(*this));
 }
 
 string FiatDataClass::to_string() const

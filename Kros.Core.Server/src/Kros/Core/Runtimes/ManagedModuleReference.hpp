@@ -12,6 +12,8 @@ namespace Kros::Core
 {
 	struct ManagedModuleReference
 	{
+		static Symbol symbol();
+
 		Id Id;
 		Version Version;
 		ManagedModuleVariant Variant;
@@ -56,6 +58,25 @@ namespace Kros::Core
 	{
 		return Utils::combined_hash(Id, Version, Variant);
 	}
+}
+
+#include "Kros/Core/detail/symbols.hpp"
+#include <Kros/Core/Symbolic/SymbolicTraits.hpp>
+
+namespace Kros::Core
+{
+	template <>
+	struct SymbolicTraits<ManagedModuleReference> :
+		GeneratedDataClassSymbolicTraits
+		<
+			ManagedModuleReference,
+			SymbolicTypeImportTraits<detail::symbols::ManagedModuleReference::value>,
+			SymbolicCanonicalStructFieldTraits<[]() { return Subsymbol(detail::symbols::ManagedModuleReference::symbol(), "Id"); }, &ManagedModuleReference::Id>,
+			SymbolicCanonicalStructFieldTraits<[]() { return Subsymbol(detail::symbols::ManagedModuleReference::symbol(), "Version"); }, &ManagedModuleReference::Version>,
+			SymbolicCanonicalStructFieldTraits<[]() { return Subsymbol(detail::symbols::ManagedModuleReference::symbol(), "Variant"); }, &ManagedModuleReference::Variant>
+		>
+	{
+	};
 }
 
 namespace std

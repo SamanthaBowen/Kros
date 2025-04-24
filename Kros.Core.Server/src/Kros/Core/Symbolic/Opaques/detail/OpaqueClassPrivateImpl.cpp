@@ -51,7 +51,7 @@ void OpaqueClassPrivateImpl::ConstructBase(OpaqueConstructor baseConstructor, Op
 {
 	if (stub.GetClass().SubtypeOf(mObject))
 	{
-		if (mObject.GetInfo().DirectBases.count(baseConstructor.GetConstructedClass()))
+		if (mObject.GetInfo().DirectOpaqueBases.count(baseConstructor.GetConstructedClass()))
 			stub.mImpl->ConstructBase(baseConstructor);
 		else
 			throw invalid_argument("Wrong base class."); // TODO: Essentially an incorrect argument type error.

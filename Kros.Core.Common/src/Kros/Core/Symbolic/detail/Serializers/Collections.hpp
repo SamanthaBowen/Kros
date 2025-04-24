@@ -16,9 +16,27 @@
 
 namespace Kros::Core::detail
 {
+	template <typename T>
+	struct SerializerVariableSizedCollection
+	{
+		inline static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
+		{
+			const auto count = Serializer<uint64_t>::Read(data, meta);
+
+			for (size_t i = 0; i < count; ++i)
+				Serializer<T>::Skip(data, meta, outMeta);
+		}
+	};
+
 	template <typename First, typename Second>
 	struct Serializer<std::pair<First, Second>>
 	{
+		static size_t Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
+		{
+			Serializer<First>::Skip(data, meta, outMeta);
+			Serializer<Second>::Skip(data, meta, outMeta);
+		}
+
 		inline static std::pair<First, Second> Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
 		{
 			return
@@ -51,10 +69,10 @@ namespace Kros::Core::detail
 				return { ReadElement<Indexes>(data, meta)... };
 			}
 		public:
-			inline static void Skip(Utils::array_view<uint8_t>& data)
+			inline static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
 			{
 				for (size_t i = 0; i < L; ++i)
-					Serializer<T>::Skip(data);
+					Serializer<T>::Skip(data, meta, outMeta);
 			}
 
 			inline static std::array<T, L> Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
@@ -70,7 +88,7 @@ namespace Kros::Core::detail
 	};
 
 	template <typename T, typename Allocator>
-	struct Serializer<std::vector<T, Allocator>>
+	struct Serializer<std::vector<T, Allocator>> : SerializerVariableSizedCollection<T>
 	{
 		inline static std::vector<T, Allocator> Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
 		{
@@ -99,6 +117,12 @@ namespace Kros::Core::detail
 	{
 		private:
 			template <size_t... Indexes>
+			inline static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta, std::index_sequence<Indexes...>)
+			{
+				return (std::get<Indexes>(Serializer<T>::Skip(data, meta, outMeta)), ...);
+			}
+
+			template <size_t... Indexes>
 			inline static std::tuple<T...> Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, std::index_sequence<Indexes...>)
 			{
 				return { std::get<Indexes>(Serializer<T>::Read(data, meta))... };
@@ -110,6 +134,11 @@ namespace Kros::Core::detail
 				(Serializer<T>::Write(data, meta, std::get<Indexes>(obj)), ...);
 			}
 		public:
+			inline static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
+			{
+				return Skip(data, meta, outMeta, std::index_sequence_for<T...>());
+			}
+
 			inline static std::tuple<T...> Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
 			{
 				return Read(data, meta, std::index_sequence_for<T...>());
@@ -122,7 +151,7 @@ namespace Kros::Core::detail
 	};
 
 	template <typename Key, typename KeyCompare, typename Allocator>
-	struct Serializer<std::set<Key, KeyCompare, Allocator>>
+	struct Serializer<std::set<Key, KeyCompare, Allocator>> : SerializerVariableSizedCollection<Key>
 	{
 		inline static std::set<Key, KeyCompare, Allocator> Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
 		{
@@ -146,7 +175,7 @@ namespace Kros::Core::detail
 	};
 
 	template <typename Key, typename KeyCompare, typename Allocator>
-	struct Serializer<std::multiset<Key, KeyCompare, Allocator>>
+	struct Serializer<std::multiset<Key, KeyCompare, Allocator>> : SerializerVariableSizedCollection<Key>
 	{
 		inline static std::multiset<Key, KeyCompare, Allocator> Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
 		{
@@ -170,7 +199,7 @@ namespace Kros::Core::detail
 	};
 
 	template <typename Key, typename Hash, typename HashEqual, typename Allocator>
-	struct Serializer<std::unordered_set<Key, Hash, HashEqual, Allocator>>
+	struct Serializer<std::unordered_set<Key, Hash, HashEqual, Allocator>> : SerializerVariableSizedCollection<Key>
 	{
 		inline static std::unordered_set<Key, Hash, HashEqual, Allocator> Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
 		{
@@ -193,7 +222,7 @@ namespace Kros::Core::detail
 	};
 
 	template <typename Key, typename Hash, typename HashEqual, typename Allocator>
-	struct Serializer<std::unordered_multiset<Key, Hash, HashEqual, Allocator>>
+	struct Serializer<std::unordered_multiset<Key, Hash, HashEqual, Allocator>> : SerializerVariableSizedCollection<Key>
 	{
 		inline static std::unordered_multiset<Key, Hash, HashEqual, Allocator> Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
 		{
@@ -216,7 +245,7 @@ namespace Kros::Core::detail
 	};
 
 	template <typename Key, typename T, typename KeyCompare, typename Allocator>
-	struct Serializer<std::map<Key, T, KeyCompare, Allocator>>
+	struct Serializer<std::map<Key, T, KeyCompare, Allocator>> : SerializerVariableSizedCollection<std::pair<Key, T>>
 	{
 		inline static std::map<Key, T, KeyCompare, Allocator> Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
 		{

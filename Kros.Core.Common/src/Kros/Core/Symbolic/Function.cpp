@@ -1,6 +1,7 @@
 #include "Function.hpp"
 
 #include "Opaques/OpaqueProc.hpp"
+#include "detail/ObjectCasters/Functions.hpp"
 
 using namespace std;
 using namespace Kros::Utils;
@@ -8,33 +9,19 @@ using namespace Kros::Core;
 using namespace Kros::Core::detail;
 using namespace Kros::Core::Expressions;
 
-Function SymbolicTraits<Function>::FromData(ObjectDataView data)
+bool ObjectCaster<Function>::Is(const Object& obj)
 {
-	// TODO: Optimize
-	return Function::MakeFunctionVariant(SymbolicTraits<Object>::FromData(data));
+	return ObjectCaster<Function::FunctionVariant>::Is(obj);
 }
 
-ObjectData SymbolicTraits<Function>::ToData(const Function& obj)
+Object ObjectCaster<Function>::ToObject(const Function& val)
 {
-	return SymbolicTraits<Object>::ToData(obj);
+	return ObjectCaster<Function::FunctionVariant>::ToObject(val.mValue);
 }
 
-Function::FunctionVariant Function::MakeFunctionVariant(Object obj)
+Function ObjectCaster<Function>::FromObject(const Object& obj)
 {
-	if (obj.mData.Type.GetPrimitiveType() == ObjectPrimitiveType::Lambda)
-		return object_cast<Lambda>(obj);
-	else if (obj.mData.Type.GetPrimitiveType() == ObjectPrimitiveType::IntrinsicFunc)
-		return object_cast<IntrinsicFunc>(obj);
-	else if (obj.Is(OpaqueProcFunc::symbolic_type()))
-		return object_cast<OpaqueProcFunc>(obj);
-	else if (obj.Is(OpaqueConstructorFunc::symbolic_type()))
-		return object_cast<OpaqueConstructorFunc>(obj);
-	else
-	{
-		cerr << "Class " << obj.GetDataClass().to_string() << " is not a function?" << endl;
-		// TODO: customfunction
-		throw bad_cast();
-	}
+	return ObjectCaster<Function::FunctionVariant>::FromObject(obj);
 }
 
 Function::Function(FunctionVariant value) :

@@ -3,7 +3,7 @@
 
 #include <memory>
 
-#include "FiatConceptClass.hpp"
+#include "detail/FiatConceptClass.hpp"
 
 namespace Kros::Core
 {
@@ -12,14 +12,14 @@ namespace Kros::Core
 	namespace detail
 	{
 		template <typename T, typename Enabled>
-		struct SymbolicTraits;
+		struct ObjectCaster;
 	}
 
 	class ConceptClass
 	{
 		public:
 			template <typename T, typename Enabled>
-			friend struct detail::SymbolicTraits;
+			friend struct detail::ObjectCaster;
 
 			ConceptClass(FiatConceptClass other);
 
@@ -45,7 +45,7 @@ namespace Kros::Core
 					FiatConceptClass
 				>;
 
-			static ImplVariant MakeImplVariant(Object obj);
+			static ImplVariant MakeImplVariant(const Object& obj);
 
 			ImplVariant mValue;
 

@@ -45,4 +45,21 @@ namespace Kros::Core
 	}
 }
 
+#include "Kros/Core/detail/symbols.hpp"
+#include <Kros/Core/Symbolic/SymbolicTraits.hpp>
+
+namespace Kros::Core
+{
+	template <>
+	struct SymbolicTraits<ManagedModuleVariant> :
+		GeneratedDataClassSymbolicTraits
+		<
+			ManagedModuleVariant,
+			SymbolicTypeImportTraits<detail::symbols::ManagedModuleVariant::value>,
+			SymbolicCanonicalStructFieldTraits<[]() { return Subsymbol(detail::symbols::ManagedModuleVariant::symbol(), "Abi"); }, &ManagedModuleVariant::Abi>
+		>
+	{
+	};
+}
+
 #endif

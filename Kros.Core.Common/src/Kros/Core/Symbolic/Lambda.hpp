@@ -30,6 +30,21 @@ namespace Kros::Core
 		Expression Substitute(Expression argument) const&;
 		Expression Substitute(Expression argument) &&;
 	};
+}
+
+#include "Standard/Functions.hpp"
+
+namespace Kros::Core
+{
+	template <>
+	struct SymbolicTraits<Lambda> :
+		GeneratedDataClassSymbolicTraits
+		<
+			Lambda,
+			SymbolicCanonicalFieldTraits<Standard::Lambda::Body::symbol, &Lambda::Body>
+		>
+	{
+	};
 	
 	inline bool Lambda::operator ==(const Lambda& rhs) const
 	{

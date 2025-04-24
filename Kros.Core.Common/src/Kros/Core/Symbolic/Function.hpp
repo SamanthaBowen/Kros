@@ -13,7 +13,7 @@ namespace Kros::Core
 	namespace detail
 	{
 		template <typename T, typename Enabled>
-		struct SymbolicTraits;
+		struct ObjectCaster;
 	}
 
 	class Function
@@ -32,7 +32,7 @@ namespace Kros::Core
 			}
 
 			template <typename T, typename Enabled>
-			friend struct detail::SymbolicTraits;
+			friend struct detail::ObjectCaster;
 
 			Function(Lambda other);
 			Function(IntrinsicFunc other);
@@ -61,7 +61,7 @@ namespace Kros::Core
 					Lambda, IntrinsicFunc, OpaqueProcFunc, OpaqueConstructorFunc
 				>;
 
-			static FunctionVariant MakeFunctionVariant(Object obj);
+			static FunctionVariant MakeImplVariant(Object obj);
 
 			FunctionVariant mValue;
 

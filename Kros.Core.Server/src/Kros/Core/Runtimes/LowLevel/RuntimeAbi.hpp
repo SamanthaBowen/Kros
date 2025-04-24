@@ -16,6 +16,7 @@ namespace Kros::Core::LowLevel
 		
 		constexpr size_t hash_code() const;
 		
+		std::string GetHyphenatedTupleSuffix() const;
 		constexpr bool IsSubsetOf(SystemVAbi other) const;
 	};
 	
@@ -28,6 +29,7 @@ namespace Kros::Core::LowLevel
 		
 		constexpr size_t hash_code() const;
 		
+		std::string GetHyphenatedTupleSuffix() const;
 		constexpr bool IsSubsetOf(SystemVX32Abi other) const;
 	};
 	
@@ -35,15 +37,35 @@ namespace Kros::Core::LowLevel
 		public std::variant<SystemVAbi, SystemVX32Abi>
 	{
 		public:
-			RuntimeAbi(std::variant<SystemVAbi, SystemVX32Abi> other);
+			constexpr RuntimeAbi(std::variant<SystemVAbi, SystemVX32Abi> other);
 			constexpr RuntimeAbi(SystemVAbi other);
 			constexpr RuntimeAbi(SystemVX32Abi other);
+			constexpr RuntimeAbi(Architecture underlyingAbi, std::string_view runtime);
 			
+			std::string GetHyphenatedTupleSuffix() const;
+
 			Architecture GetUnderlyingAbi() const;
 			bool IsSubsetOf(RuntimeAbi other) const;
 			bool IsSubsetOf(Architecture other) const;
+		private:
+			static constexpr RuntimeAbi Parse(Architecture underlyingAbi, std::string_view runtime);
 	};
 	
+	inline std::string SystemVAbi::GetHyphenatedTupleSuffix() const
+	{
+		return "-systemv";
+	}
+
+	inline std::string SystemVX32Abi::GetHyphenatedTupleSuffix() const
+	{
+		return "-systemv_x32";
+	}
+
+	inline std::string RuntimeAbi::GetHyphenatedTupleSuffix() const
+	{
+		return std::visit([](auto obj) { return obj.GetHyphenatedTupleSuffix(); }, *this);
+	}
+
 	inline Architecture RuntimeAbi::GetUnderlyingAbi() const
 	{
 		return
@@ -99,7 +121,7 @@ namespace Kros::Core::LowLevel
 		return true;
 	}
 	
-	inline RuntimeAbi::RuntimeAbi(std::variant<SystemVAbi, SystemVX32Abi> other) :
+	inline constexpr RuntimeAbi::RuntimeAbi(std::variant<SystemVAbi, SystemVX32Abi> other) :
 		std::variant<SystemVAbi, SystemVX32Abi>(std::move(other))
 	{
 	}
@@ -113,7 +135,22 @@ namespace Kros::Core::LowLevel
 		std::variant<SystemVAbi, SystemVX32Abi>(std::move(other))
 	{
 	}
+
+	inline constexpr RuntimeAbi::RuntimeAbi(Architecture underlyingAbi, std::string_view runtime) :
+		RuntimeAbi(Parse(underlyingAbi, runtime))
+	{
+	}
 	
+	inline constexpr RuntimeAbi RuntimeAbi::Parse(Architecture underlyingAbi, std::string_view runtime)
+	{
+		if (runtime == "systemv")
+			return SystemVAbi(underlyingAbi);
+		else if (runtime == "systemv_x32" and underlyingAbi == SystemVX32Abi::Architecture)
+			return SystemVX32Abi();
+		else
+			throw std::invalid_argument("Invalid Runtime ABI type.");
+	}
+
 	inline bool RuntimeAbi::IsSubsetOf(RuntimeAbi other) const
 	{
 		if (index() == other.index())

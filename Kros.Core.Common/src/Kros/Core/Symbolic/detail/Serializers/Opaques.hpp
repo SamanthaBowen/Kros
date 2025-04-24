@@ -27,6 +27,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<OpaqueAccess>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static OpaqueAccess Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, OpaqueAccess obj);
 	};
@@ -34,6 +35,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<OpaqueStub>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static OpaqueStub Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, OpaqueStub obj);
 	};
@@ -41,6 +43,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<std::shared_ptr<Opaque>>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static std::shared_ptr<Opaque> Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, std::shared_ptr<Opaque> obj);
 	};
@@ -48,6 +51,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<Opaque*>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static Opaque* Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, Opaque* obj);
 	};
@@ -55,6 +59,11 @@ namespace Kros::Core::detail
 	template <typename T>
 	struct Serializer<std::shared_ptr<T>, std::enable_if_t<std::is_base_of_v<Opaque, T>>>
 	{
+		inline static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
+		{
+			return Serializer<std::shared_ptr<Opaque>>::Skip(data, meta, outMeta);
+		}
+
 		inline static std::shared_ptr<T> Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
 		{
 			return Utils::checked_dynamic_pointer_cast<T>(Serializer<std::shared_ptr<Opaque>>::Read(data, meta));
@@ -83,6 +92,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<OpaqueProcFunc>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static OpaqueProcFunc Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const OpaqueProcFunc& obj);
 	};
@@ -90,6 +100,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<OpaqueProc>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static OpaqueProc Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const OpaqueProc& obj);
 	};
@@ -97,20 +108,15 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<OpaqueConstructorFunc>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static OpaqueConstructorFunc Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const OpaqueConstructorFunc& obj);
 	};
 
 	template <>
-	struct Serializer<OpaqueConstructor>
-	{
-		static OpaqueConstructor Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
-		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const OpaqueConstructor& obj);
-	};
-
-	template <>
 	struct Serializer<OpaqueClassInfo>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static OpaqueClassInfo Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const OpaqueClassInfo& obj);
 	};

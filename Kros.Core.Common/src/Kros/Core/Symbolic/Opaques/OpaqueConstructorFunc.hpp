@@ -17,12 +17,6 @@ namespace Kros::Core
 		class OpaqueClassPrivateImpl;
 		class OpaqueConstructorFuncImpl;
 		class OpaqueStubImpl;
-
-		template <typename T, typename Enabled>
-		struct Serializer;
-
-		template <typename T, typename Enabled>
-		struct SymbolicTraits;
 	}
 
 	class OpaqueConstructorFunc
@@ -32,19 +26,13 @@ namespace Kros::Core
 		friend detail::OpaqueConstructorFuncImpl;
 		friend detail::OpaqueStubImpl;
 
-		template <typename T, typename Enabled>
-		friend struct detail::Serializer;
-
-		template <typename T, typename Enabled>
-		friend struct detail::SymbolicTraits;
-
 		public:
 			static OpaqueClass symbolic_type();
 
+			explicit OpaqueConstructorFunc(std::shared_ptr<Opaque> other);
 			~OpaqueConstructorFunc();
 
 			operator std::shared_ptr<Opaque>() const;
-			operator Object() const;
 
 			bool operator ==(const OpaqueConstructorFunc& rhs) const;
 			bool operator !=(const OpaqueConstructorFunc& rhs) const;

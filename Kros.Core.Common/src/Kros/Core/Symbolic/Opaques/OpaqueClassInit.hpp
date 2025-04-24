@@ -15,6 +15,7 @@ namespace Kros::Core
 
 	struct OpaqueClassInit
 	{
+		using direct_bases = std::tuple<>;
 		static FiatDataClass symbolic_type();
 
 		// TODO: _opaqueclass->void!

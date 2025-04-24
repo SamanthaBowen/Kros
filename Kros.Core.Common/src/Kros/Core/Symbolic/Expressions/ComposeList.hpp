@@ -6,6 +6,8 @@
 #include <Kros/Utils/Hash/hash.hpp>
 #include <Kros/Utils/Pointers/value_ptr.hpp>
 
+#include "Kros/Core/Symbolic/detail/SymbolicTraits/GeneratedDataClass.hpp"
+
 namespace Kros::Core
 {
 	struct Expression;
@@ -17,7 +19,7 @@ namespace Kros::Core::Expressions
 	// TODO: Separate this from the other "basic" Expression into a new category of "shortcut" or "simplified" Expressions.
 	struct ComposeList
 	{
-		static FiatDataClass SymbolicType;
+		static FiatDataClass symbolic_type();
 
 		std::vector<Utils::value_ptr<Expression>> Items;
 
@@ -38,6 +40,21 @@ namespace Kros::Core::Expressions
 		return !(*this == rhs);
 	}
 };
+
+#include "Kros/Core/Symbolic/Standard/Reflection.hpp"
+
+namespace Kros::Core
+{
+	template <>
+	struct SymbolicTraits<Expressions::ComposeList> :
+		GeneratedDataClassSymbolicTraits
+		<
+			Expressions::ComposeList,
+			SymbolicCanonicalFieldTraits<Standard::ComposeList::Items::symbol, &Expressions::ComposeList::Items>
+		>
+	{
+	};
+}
 
 namespace std
 {

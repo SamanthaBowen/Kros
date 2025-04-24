@@ -85,6 +85,11 @@ OpaqueClassInfo OpaqueClass::GetInfo() const
 	return mImpl->GetInfo();
 }
 
+bool OpaqueClass::SubtypeOf(const ConceptClass& type) const
+{
+	return mImpl->SubtypeOf(type);
+}
+
 bool OpaqueClass::SubtypeOf(const OpaqueClass& type) const
 {
 	return mImpl->SubtypeOf(type.mImpl.get());
@@ -97,5 +102,5 @@ Nullable<Function> OpaqueClass::GetStandardConstructorFunction() const
 
 shared_ptr<Opaque> OpaqueClass::CreateInstance(Object argument) const
 {
-	return ConcreteConstructor(GetStandardConstructorFunction().value().Apply(move(argument))).CreateInstance();
+	return object_cast<ConcreteConstructor>(GetStandardConstructorFunction().value().Apply(move(argument))).CreateInstance();
 }

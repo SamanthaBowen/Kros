@@ -11,7 +11,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<uint8_t>
 	{
-		static void Skip(Utils::array_view<uint8_t>& data);
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static uint8_t Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, uint8_t obj);
 	};
@@ -19,7 +19,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<uint16_t>
 	{
-		static void Skip(Utils::array_view<uint8_t>& data);
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static uint16_t Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, uint16_t obj);
 	};
@@ -27,7 +27,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<uint32_t>
 	{
-		static void Skip(Utils::array_view<uint8_t>& data);
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static uint32_t Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, uint32_t obj);
 	};
@@ -35,7 +35,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<uint64_t>
 	{
-		static void Skip(Utils::array_view<uint8_t>& data);
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static uint64_t Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, uint64_t obj);
 	};
@@ -43,9 +43,9 @@ namespace Kros::Core::detail
 	template <typename T, typename Unsigned>
 	struct SerializerSigned
 	{
-		inline static void Skip(Utils::array_view<uint8_t>& data)
+		inline static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
 		{
-			return Serializer<Unsigned>::Skip(data);
+			return Serializer<Unsigned>::Skip(data, meta, outMeta);
 		}
 
 		inline static T Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)

@@ -9,6 +9,11 @@ using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
+void Serializer<Struct>::Skip(array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
+{
+	return Serializer<map<Symbol, Object>>::Skip(data, meta, outMeta);
+}
+
 Struct Serializer<Struct>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
 	return Struct { Serializer<map<Symbol, Object>>::Read(data, meta) };

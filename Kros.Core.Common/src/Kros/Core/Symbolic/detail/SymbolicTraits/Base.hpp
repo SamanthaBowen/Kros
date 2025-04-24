@@ -1,62 +1,50 @@
 #ifndef Kros_Core_Symbolic_detail_SymbolicTraits_Base_hpp
 #define Kros_Core_Symbolic_detail_SymbolicTraits_Base_hpp
 
-#include "../ObjectDataView.hpp"
-#include "../ObjectData.hpp"
+#include <type_traits>
 
-#include "../Serializers/Base.hpp"
-
-namespace Kros::Core::detail
+namespace Kros::Core
 {
+	// Exposition
+	/*
+	template <typename T>
+	struct SymbolicTraits
+	{
+		static Type GetType();
+
+		// For Custom Data Classes
+		static Object GetCanonicalFieldValue(const T& obj, Symbol field);
+		static T InstanceFromCanonical(Symbol field, Object value);
+
+		// For Generated Custom Data Classes
+		static DataClassInfo GetInfo();
+		static std::vector<Symbol> GetCanonicalFields();
+
+		// For Custom Opaque Classes
+		static std::shared_ptr<Opaque> GetOpaque(T obj);
+		static T InstanceFromOpaque(std::shared_ptr<decltype(GetOpaque(std::declval<T>()))> opaque);
+
+		// For Alterantive Object Representations
+		static U GetObjectCastableValue(const T& val);
+		static T GetFromObjectCastableValue(const U& val);
+	}
+	*/
+
 	template <typename T, typename Enabled = void>
 	struct SymbolicTraits;
 
-	template <typename T, ObjectPrimitiveType Type>
-	struct SymbolicTraitsPrimitiveImpl
+	template <typename T, typename Enabled = void>
+	struct HasSymbolicTraits : std::false_type
 	{
-		inline static bool Is(ObjectDataView data)
-		{
-			return data.Type == Type;
-		}
-
-		inline static T FromData(ObjectDataView data)
-		{
-			if (data.Type == Type)
-			{
-				auto canonicalEncoded = data.CanonicalEncoded;
-				return Serializer<T>::Read(canonicalEncoded, data.Meta);
-			}
-			else
-				throw std::bad_cast();
-		}
-
-		inline static ObjectData ToData(const T& obj)
-		{
-			ObjectData data { Type };
-
-			Serializer<T>::Write(data.CanonicalEncoded, &data.Meta, obj);
-			return data;
-		}
 	};
 
-	template <typename T, typename Impl>
-	struct SymbolicTraitsOpaqueImpl
+	template <typename T>
+	struct HasSymbolicTraits<T, std::void_t<decltype(SymbolicTraits<T>::GetType())>> : std::true_type
 	{
-		inline static bool Is(ObjectDataView data)
-		{
-			return SymbolicTraits<std::shared_ptr<Impl>>::Is(data);
-		}
-
-		inline static T FromData(ObjectDataView data)
-		{
-			return SymbolicTraits<std::shared_ptr<Impl>>::FromData(data);
-		}
-
-		inline static ObjectData ToData(const T& obj)
-		{
-			return SymbolicTraits<std::shared_ptr<Impl>>::ToData(obj);
-		}
 	};
+
+	template <typename T>
+	inline const bool HasSymbolicTraits_v = HasSymbolicTraits<T>::value;
 }
 
 #endif

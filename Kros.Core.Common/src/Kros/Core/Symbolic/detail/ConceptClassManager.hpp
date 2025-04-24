@@ -1,18 +1,19 @@
 #ifndef Kros_Core_Symbolic_detail_ConceptClassManager_hpp
 #define Kros_Core_Symbolic_detail_ConceptClassManager_hpp
 
-#include <any>
 #include <iostream>
+#include <Kros/Utils/move_only_any.hpp>
 #include <Kros/Utils/registration.hpp>
 #include <Kros/Utils/registry_map.hpp>
 #include <Kros/Utils/registry_set.hpp>
+
+#include "Kros/Core/Symbolic/DataClass.hpp"
 
 namespace Kros::Core
 {
 	class Object;
 	class ConceptClass;
 	struct ConceptClassInfo;
-	class DataClass;
 }
 
 namespace Kros::Core::detail
@@ -39,14 +40,31 @@ namespace Kros::Core::detail
 					template <typename D>
 					Utils::registration<DataClass> RegisterDataClass(DataClass class_);
 				private:
-					Utils::registry_map<DataClass, std::function<std::unique_ptr<T> (Object)>> mDataClassDeserializers;
-					Utils::registry_map<std::type_index, std::function<Object (const T &)>> mDataClassSerializers;
+					Utils::registry_set<DataClass> mDataClasses;
+					std::unordered_map<DataClass, std::type_index> mDataClassTypes;
+					std::unordered_map<DataClass, std::function<std::unique_ptr<T> (Object)>> mDataClassDeserializers;
+					std::unordered_map<std::type_index, std::function<Object (const T &)>> mDataClassSerializers;
+					boost::signals2::scoped_connection mDataClassDeregisteredConnection;
 				public:
+					inline ConceptClassAdapter()
+					{
+						mDataClassDeregisteredConnection =
+						mDataClasses.connect_removed
+						(
+							[this](const auto& key)
+							{
+								mDataClassSerializers.erase(mDataClassTypes.at(key));
+								mDataClassDeserializers.erase(key);
+								mDataClassTypes.erase(key);
+							}
+						);
+					}
+
 					std::unique_ptr<T> Deserialize(Object obj);
 					Object Serialize(const T& value);
 			};
 
-			static std::unordered_map<std::type_index, std::any> gConceptClassAdapters;
+			static std::unordered_map<std::type_index, Utils::move_only_any> gConceptClassAdapters;
 
 			static Utils::registry_set<std::type_index>& GetConceptClassTypes()
 			{
@@ -59,7 +77,7 @@ namespace Kros::Core::detail
 			}
 
 			template <typename D, typename C>
-			static Utils::registration<D> RegisterConceptBaseOfDataClass(DataClass dataClass);
+			static Utils::registration<DataClass> RegisterConceptBaseOfDataClass(DataClass dataClass);
 
 			template <typename T>
 			static Utils::registration<std::type_index> RegisterConceptClassAdapter();
@@ -122,11 +140,11 @@ namespace Kros::Core::detail
 	}
 
 	template <typename D, typename C>
-	Utils::registration<D> ConceptClassManager::RegisterConceptBaseOfDataClass(DataClass dataClass)
+	Utils::registration<DataClass> ConceptClassManager::RegisterConceptBaseOfDataClass(DataClass dataClass)
 	{
 		auto reg = RegisterConceptClassAdapter<C>();
 		// TODO: Uh, what do we do with reg, combine it?
-		return GetConceptClassAdapter<C>().RegisterDataClass(std::move(dataClass));
+		return GetConceptClassAdapter<C>().template RegisterDataClass<D>(std::move(dataClass));
 	}
 
 	template <typename T>
@@ -145,7 +163,7 @@ namespace Kros::Core::detail
 	template <typename T>
 	ConceptClassManager::ConceptClassAdapter<T>& ConceptClassManager::GetConceptClassAdapter()
 	{
-		return *std::any_cast<ConceptClassAdapter<T>>(&gConceptClassAdapters.at(typeid(T)));
+		return *any_cast<ConceptClassAdapter<T>>(&gConceptClassAdapters.at(typeid(T)));
 	}
 
 	// TODO: Ensure that delete unique_ptr<T>(new D()) is safe.
@@ -153,12 +171,14 @@ namespace Kros::Core::detail
 	template <typename D>
 	Utils::registration<DataClass> ConceptClassManager::ConceptClassAdapter<T>::RegisterDataClass(DataClass class_)
 	{
-		return
-		Utils::registration<DataClass>
-		{
-			mDataClassDeserializers.emplace(class_, [](Object obj) { return std::make_unique<D>(object_cast<D>(std::move(obj))); }),
-			mDataClassSerializers.emplace(typeid(D), [](const T& value) { return dynamic_cast<T>(value); })
-		};
+		auto registration = mDataClasses.insert(class_);
+		const std::type_index type = typeid(D);
+
+		mDataClassTypes.emplace(class_, type);
+		mDataClassDeserializers.emplace(class_, [](Object obj) { return std::make_unique<D>(object_cast<D>(std::move(obj))); }),
+		mDataClassSerializers.emplace(type, [](const T& value) { return dynamic_cast<const D&>(value); });
+
+		return registration;
 	}
 
 	template <typename T>

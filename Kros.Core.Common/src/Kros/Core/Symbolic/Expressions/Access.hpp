@@ -5,6 +5,7 @@
 #include <Kros/Utils/Pointers/value_ptr.hpp>
 
 #include "Kros/Core/Symbolic/Symbol.hpp"
+#include "Kros/Core/Symbolic/detail/SymbolicTraits/GeneratedDataClass.hpp"
 
 namespace Kros::Core
 {
@@ -16,7 +17,7 @@ namespace Kros::Core::Expressions
 {
 	struct Access
 	{
-		static FiatDataClass SymbolicType;
+		static FiatDataClass symbolic_type();
 
 		Utils::value_ptr<Expression> Container;
 		Symbol Field;
@@ -40,6 +41,22 @@ namespace Kros::Core::Expressions
 		return !(*this == rhs);
 	}
 };
+
+#include "Kros/Core/Symbolic/Standard/Reflection.hpp"
+
+namespace Kros::Core
+{
+	template <>
+	struct SymbolicTraits<Expressions::Access> :
+		GeneratedDataClassSymbolicTraits
+		<
+			Expressions::Access,
+			SymbolicCanonicalStructFieldTraits<Standard::Access::Container::symbol, &Expressions::Access::Container>,
+			SymbolicCanonicalStructFieldTraits<Standard::Access::Field::symbol, &Expressions::Access::Field>
+		>
+	{
+	};
+}
 
 namespace std
 {

@@ -13,6 +13,29 @@ namespace Kros::Core::LowLevel
 		Wasi,
 		Linux,
 	};
+
+	inline std::string to_string(KernelId obj)
+	{
+		switch (obj)
+		{
+			case KernelId::Wasi:
+				return "wasi";
+			case KernelId::Linux:
+				return "linux";
+		}
+
+		throw std::invalid_argument("Invalid enum value.");
+	}
+
+	inline KernelId MakeKernelId(std::string_view str)
+	{
+		if (str == "wasi")
+			return KernelId::Wasi;
+		else if (str == "linux")
+			return KernelId::Linux;
+		else
+			throw std::invalid_argument("Unknown enum value string.");
+	}
 	
 	struct KernelAbi
 	{
@@ -21,7 +44,7 @@ namespace Kros::Core::LowLevel
 		
 		constexpr bool operator ==(const KernelAbi& rhs) const;
 		constexpr bool operator !=(const KernelAbi& rhs) const;
-		
+
 		constexpr size_t hash_code() const;
 		
 		constexpr enum Architecture GetUnderlyingAbi() const;

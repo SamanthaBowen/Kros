@@ -44,6 +44,7 @@ namespace Kros::Core::detail
 
 			const OpaqueClassInfo& GetInfo() const;
 			const OpaqueClassInit& GetInit() const;
+			bool SubtypeOf(const ConceptClass& type) const;
 			bool SubtypeOf(const OpaqueClassImpl* type) const;
 		private:
 			struct BootstrappedClasses

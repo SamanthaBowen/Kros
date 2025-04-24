@@ -20,9 +20,6 @@ namespace Kros::Core
 
 		template <typename T, typename Enabled>
 		struct Serializer;
-
-		template <typename T, typename Enabled>
-		struct SymbolicTraits;
 	}
 
 	template <typename T = void>
@@ -37,16 +34,12 @@ namespace Kros::Core
 		template <typename T, typename Enabled>
 		friend struct detail::Serializer;
 
-		template <typename T, typename Enabled>
-		friend struct detail::SymbolicTraits;
-
 		public:
 			static OpaqueClass symbolic_type();
 
 			OpaqueClassPrivate(const OpaqueClassPrivate& other) = default;
 			OpaqueClassPrivate(OpaqueClassPrivate&& other) = default;
 			explicit OpaqueClassPrivate(std::shared_ptr<Opaque> other);
-			explicit OpaqueClassPrivate(Object other);
 
 			~OpaqueClassPrivate();
 

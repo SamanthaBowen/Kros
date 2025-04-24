@@ -6,7 +6,7 @@ using namespace std;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
-FiatDataClass FiatConceptClass::GetSymbolicType()
+FiatDataClass FiatConceptClass::symbolic_type()
 {
 	return Standard::FiatConceptClass::value();
 }

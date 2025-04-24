@@ -7,13 +7,24 @@ namespace Kros::Core::detail
 {
 	struct ObjectDataMeta;
 
+	// Exposition
+	/*
+	template <typename T>
+	struct Serializer
+	{
+		static size_t Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
+		static T Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
+		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, T obj);
+	}
+	*/
+
 	template <typename T, typename Enabled = void>
 	struct Serializer;
 
 	template <typename T>
-	struct SerializerVoid
+	struct SerializerEmpty
 	{
-		inline static void Skip(Utils::array_view<uint8_t>& data)
+		inline static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
 		{
 		}
 

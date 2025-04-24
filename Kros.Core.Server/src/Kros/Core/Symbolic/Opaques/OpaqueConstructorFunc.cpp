@@ -28,11 +28,6 @@ OpaqueConstructorFunc::operator shared_ptr<Opaque>() const
 	return mImpl;
 }
 
-OpaqueConstructorFunc::operator Object() const
-{
-	return mImpl;
-}
-
 ConstructorInfo OpaqueConstructorFunc::GetInfo() const
 {
 	return mImpl->GetInfo();

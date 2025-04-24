@@ -13,10 +13,17 @@ namespace Kros::Core
 	struct OpaqueConstructor
 	{
 		public:
+			using direct_bases = std::tuple<>;
+
 			static FiatDataClass symbolic_type();
 
 			OpaqueConstructorFunc Function;
 			Object Argument;
+
+			OpaqueConstructor(OpaqueConstructorFunc function, Object argument);
+			explicit OpaqueConstructor(const Struct& other);
+
+			explicit operator Struct() const;
 
 			bool operator ==(const OpaqueConstructor& rhs) const;
 			bool operator !=(const OpaqueConstructor& rhs) const;
@@ -27,6 +34,12 @@ namespace Kros::Core
 			ConstructorInfo GetInfo() const;
 			OpaqueClass GetConstructedClass() const;
 	};
+
+	inline OpaqueConstructor::OpaqueConstructor(OpaqueConstructorFunc function, Object argument) :
+		Function(std::move(function)),
+		Argument(std::move(argument))
+	{
+	}
 
 	inline bool OpaqueConstructor::operator ==(const OpaqueConstructor& rhs) const
 	{

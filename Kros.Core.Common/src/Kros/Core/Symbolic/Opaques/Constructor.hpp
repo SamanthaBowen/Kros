@@ -6,12 +6,20 @@
 namespace Kros::Core
 {
 	class Object;
-
 	class ConcreteConstructor;
+
+	namespace detail
+	{
+		template <typename T, typename Enabled>
+		struct ObjectCaster;
+	}
 
 	class Constructor
 	{
 		friend ConcreteConstructor;
+
+		template <typename T, typename Enabled>
+		friend struct detail::ObjectCaster;
 
 		public:
 			template <typename S>
@@ -21,7 +29,6 @@ namespace Kros::Core
 			}
 
 			Constructor(OpaqueConstructor other);
-			explicit Constructor(Object other);
 
 			operator Object() const;
 			explicit operator OpaqueConstructor() const;
@@ -40,8 +47,6 @@ namespace Kros::Core
 				<
 					OpaqueConstructor
 				>;
-
-			static ConstructorVariant MakeVariant(Object obj);
 
 			ConstructorVariant mValue;
 

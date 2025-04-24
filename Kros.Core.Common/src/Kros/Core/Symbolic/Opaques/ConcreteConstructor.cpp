@@ -1,5 +1,7 @@
 #include "ConcreteConstructor.hpp"
 
+#include "Kros/Core/Symbolic/detail/ObjectCasters/Opaques.hpp"
+
 #include "OpaqueConcreteConstructor.hpp"
 
 using namespace std;
@@ -7,14 +9,19 @@ using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
-ConcreteConstructor SymbolicTraits<ConcreteConstructor>::FromData(ObjectDataView data)
+bool ObjectCaster<ConcreteConstructor>::Is(const Object& obj)
 {
-	return ConcreteConstructor(SymbolicTraits<Constructor>::FromData(data));
+	return obj.Is<Constructor>() and object_cast<Constructor>(obj).GetInfo().IsConcrete;
 }
 
-ObjectData SymbolicTraits<ConcreteConstructor>::ToData(const ConcreteConstructor& obj)
+Object ObjectCaster<ConcreteConstructor>::ToObject(const ConcreteConstructor& obj)
 {
-	return SymbolicTraits<Constructor>::ToData(obj);
+	return Object(Constructor(obj));
+}
+
+ConcreteConstructor ObjectCaster<ConcreteConstructor>::FromObject(const Object& obj)
+{
+	return ConcreteConstructor(object_cast<Constructor>(obj));
 }
 
 ConcreteConstructor::operator Constructor() const

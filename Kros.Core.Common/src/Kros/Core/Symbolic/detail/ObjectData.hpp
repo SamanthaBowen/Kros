@@ -29,6 +29,7 @@ namespace Kros::Core::detail
 		ObjectData();
 		ObjectData(ObjectEncodingType type);
 		ObjectData(ObjectEncodingType type, std::vector<uint8_t> canonicalEncoded);
+		ObjectData(ObjectEncodingType type, std::vector<uint8_t> canonicalEncoded, ObjectDataMeta meta);
 		ObjectData(ObjectEncodingType type, Utils::array_view<uint8_t> canonicalEncoded);
 		ObjectData(ObjectEncodingType type, Symbol canonicalField, Object canonicalFieldValue);
 
@@ -53,6 +54,13 @@ namespace Kros::Core::detail
 	inline ObjectData::ObjectData(ObjectEncodingType type, std::vector<uint8_t> canonicalEncoded) :
 		Type(std::move(type)),
 		CanonicalEncoded(std::move(canonicalEncoded))
+	{
+	}
+
+	inline ObjectData::ObjectData(ObjectEncodingType type, std::vector<uint8_t> canonicalEncoded, ObjectDataMeta meta) :
+		Type(std::move(type)),
+		CanonicalEncoded(std::move(canonicalEncoded)),
+		Meta(std::move(meta))
 	{
 	}
 

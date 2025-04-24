@@ -1,5 +1,7 @@
 #include "Procedure.hpp"
 
+#include "detail/ObjectCasters/Functions.hpp"
+
 using namespace std;
 using namespace Kros::Utils;
 using namespace Kros::Core;
@@ -24,15 +26,24 @@ namespace
 	}
 }
 
-Procedure SymbolicTraits<Procedure>::FromData(ObjectDataView data)
+bool ObjectCaster<Procedure>::Is(const Object& obj)
 {
-	// TODO: Optimize
-	return MakeProcedureVariant(SymbolicTraits<Object>::FromData(data));
+	if (obj.Is(ReturnProc::symbolic_type()))
+		return true;
+	if (obj.Is(OpaqueProc::symbolic_type()))
+		return true;
+	else
+		return false;
 }
 
-ObjectData SymbolicTraits<Procedure>::ToData(const Procedure& obj)
+Object ObjectCaster<Procedure>::ToObject(const Procedure& obj)
 {
-	return SymbolicTraits<Object>::ToData(obj);
+	return Object(obj);
+}
+
+Procedure ObjectCaster<Procedure>::FromObject(const Object& obj)
+{
+	return MakeProcedureVariant(obj);
 }
 
 Procedure::Procedure(ProcedureVariant value) :

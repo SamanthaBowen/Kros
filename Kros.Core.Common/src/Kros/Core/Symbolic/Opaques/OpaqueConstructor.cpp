@@ -10,18 +10,19 @@ using namespace Kros::Core;
 using namespace Kros::Core::detail;
 using namespace Kros::Core::Expressions;
 
-OpaqueConstructor Serializer<OpaqueConstructor>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
+OpaqueConstructor::OpaqueConstructor(const Struct& other) :
+	Function(object_cast<OpaqueConstructorFunc>(other.at(Standard::OpaqueConstructor::Function::symbol()))),
+	Argument(other.at(Standard::OpaqueConstructor::Argument::symbol()))
 {
-	auto function = Serializer<OpaqueConstructorFunc>::Read(data, meta);
-	auto argument = Serializer<Object>::Read(data, meta);
-
-	return OpaqueConstructor { move(function), move(argument) };
 }
 
-void Serializer<OpaqueConstructor>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const OpaqueConstructor& obj)
+OpaqueConstructor::operator Struct() const
 {
-	Serializer<OpaqueConstructorFunc>::Write(data, meta, obj.Function);
-	Serializer<Object>::Write(data, meta, obj.Argument);
+	return
+		{
+			{ (Symbol)Standard::OpaqueConstructor::Function::symbol(), (Object)Function },
+			{ (Symbol)Standard::OpaqueConstructor::Argument::symbol(), Argument },
+		};
 }
 
 FiatDataClass OpaqueConstructor::symbolic_type()

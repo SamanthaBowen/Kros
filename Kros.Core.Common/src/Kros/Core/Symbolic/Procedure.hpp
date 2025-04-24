@@ -12,13 +12,13 @@ namespace Kros::Core
 	namespace detail
 	{
 		template <typename T, typename Enabled>
-		struct SymbolicTraits;
+		struct ObjectCaster;
 	}
 
 	class Procedure
 	{
 		template <typename T, typename Enabled>
-		friend struct detail::SymbolicTraits;
+		friend struct detail::ObjectCaster;
 
 		public:
 			Procedure(OpaqueProc other);

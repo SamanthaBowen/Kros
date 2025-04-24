@@ -15,7 +15,6 @@ namespace Kros::Core
 			}
 
 			explicit ConcreteConstructor(Constructor other);
-			explicit ConcreteConstructor(Object other);
 
 			operator Constructor() const;
 
@@ -34,13 +33,6 @@ namespace Kros::Core
 	};
 
 	inline ConcreteConstructor::ConcreteConstructor(Constructor other) :
-		mValue(std::move(other))
-	{
-		if (!mValue.GetInfo().IsConcrete)
-			throw std::bad_cast();
-	}
-
-	inline ConcreteConstructor::ConcreteConstructor(Object other) :
 		mValue(std::move(other))
 	{
 		if (!mValue.GetInfo().IsConcrete)

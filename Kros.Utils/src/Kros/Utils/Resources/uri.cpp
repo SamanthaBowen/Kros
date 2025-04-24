@@ -95,6 +95,54 @@ utf8 uri::percent_decode(utf8_view encoded)
 	return decoded;
 }
 
+uri::uri(const filesystem::path& fsPath)
+{
+	// TODO: Assert all filesystem::paths are POSIX FS paths.
+
+	const auto fsPathStr = fsPath.native();
+	const auto uriBufferLength = (fsPath.is_absolute() ? 7 : 0) + 3 * fsPathStr.size() + 1;
+	vector<char> uriBuffer(uriBufferLength);
+
+	uriUnixFilenameToUriStringA(fsPathStr.c_str(), uriBuffer.data());
+
+	// Defensive programming.
+	uriBuffer[uriBuffer.size() - 1] = '\0';
+
+	mValue = utf8(uriBuffer.data());
+}
+
+uri::operator filesystem::path() const
+{
+	if (scheme() == "file")
+	{
+		if (const auto auth = authority())
+		{
+			if (!(auth->host() == "" or auth->host() == "localhost"))
+				throw logic_error("C++ filesystem paths do not currently support non-localhost hosts.");
+		}
+
+		if (query_encoded() or fragment_encoded())
+			throw logic_error("C++ filesystem paths do not support URI queries or fragments.");
+
+		const auto uriPath = path();
+		filesystem::path fsPath = uriPath.is_absolute() ? "/" : filesystem::path();
+
+		for (const auto& segmentEncoded : uriPath.segments_encoded())
+		{
+			auto segmentDecoded = percent_decode(segmentEncoded);
+
+			if (segmentDecoded.find('/') != string::npos or segmentDecoded.find(filesystem::path::preferred_separator) != string::npos)
+				throw logic_error("File separators in file path segments are not supported.");
+
+			fsPath /= string_view(segmentDecoded);
+		}
+
+		return fsPath;
+	}
+	else
+		throw logic_error("URI does not have the file scheme.");
+}
+
 utf8 uri::percent_encode(utf8_view decoded)
 {
 	utf8 encoded;
@@ -143,7 +191,7 @@ uri::uri(utf8 value) :
 {
 	UriUriA uri;
 	
-	if (uriParseSingleUriA(&uri, mValue.c_str(), nullptr) != 0)
+	if (uriParseSingleUriA(&uri, mValue.char_c_str(), nullptr) != 0)
 	{
 		// According to uriparser's documentation, freeing is not required when parsing failed.
 		throw invalid_argument("Failed to parse URI.");
@@ -157,9 +205,9 @@ utf8_view uri::scheme() const
 	utf8_view result;
 	
 	UriUriA uri;
-	uriParseSingleUriA(&uri, mValue.c_str(), nullptr);
+	uriParseSingleUriA(&uri, mValue.char_c_str(), nullptr);
 	
-	result = utf8_view(uri.scheme.first, uri.scheme.afterLast - uri.scheme.first);
+	result = utf8_view((const char8_t*)uri.scheme.first, uri.scheme.afterLast - uri.scheme.first);
 	
 	uriFreeUriMembersA(&uri);
 	
@@ -171,7 +219,7 @@ optional<uriauthority_view> uri::authority() const
 	optional<uriauthority_view> result;
 	
 	UriUriA uri;
-	uriParseSingleUriA(&uri, mValue.c_str(), nullptr);
+	uriParseSingleUriA(&uri, mValue.char_c_str(), nullptr);
 	
 	if ((uri.hostText.first == nullptr) or (uri.hostText.afterLast == nullptr))
 		result = nullopt;
@@ -179,13 +227,13 @@ optional<uriauthority_view> uri::authority() const
 	{
 		result = uriauthority_view();
 		
-		result->mHostText = utf8_view(uri.hostText.first, uri.hostText.afterLast - uri.hostText.first);
+		result->mHostText = utf8_view((const char8_t*)uri.hostText.first, uri.hostText.afterLast - uri.hostText.first);
 		
 		if ((uri.userInfo.first != nullptr) and (uri.userInfo.afterLast != nullptr))
-			result->mUserInfo = utf8_view(uri.userInfo.first, uri.userInfo.afterLast - uri.userInfo.first);
+			result->mUserInfo = utf8_view((const char8_t*)uri.userInfo.first, uri.userInfo.afterLast - uri.userInfo.first);
 		
 		if ((uri.portText.first != nullptr) and (uri.portText.afterLast != nullptr))
-			result->mPortText = utf8_view(uri.portText.first, uri.portText.afterLast - uri.portText.first);
+			result->mPortText = utf8_view((const char8_t*)uri.portText.first, uri.portText.afterLast - uri.portText.first);
 	}
 	
 	uriFreeUriMembersA(&uri);
@@ -198,7 +246,7 @@ uripath_view uri::path() const
 	uripath_view result;
 	
 	UriUriA uri;
-	uriParseSingleUriA(&uri, mValue.c_str(), nullptr);
+	uriParseSingleUriA(&uri, mValue.char_c_str(), nullptr);
 	
 	result.mIsAbsolute = uri.absolutePath;
 	
@@ -207,7 +255,7 @@ uripath_view uri::path() const
 		// TODO: Refactor function to convert from uriparser's UriTextRangeA to utf8_view.
 		result.mSegments.emplace_back
 		(
-			utf8_view(segment->text.first, segment->text.afterLast - segment->text.first)
+			utf8_view((const char8_t*)segment->text.first, segment->text.afterLast - segment->text.first)
 		);
 		
 		// In case uriparser optimizes weirdly.
@@ -225,12 +273,12 @@ optional<utf8_view> uri::query_encoded() const
 	optional<utf8_view> result;
 	
 	UriUriA uri;
-	uriParseSingleUriA(&uri, mValue.c_str(), nullptr);
+	uriParseSingleUriA(&uri, mValue.char_c_str(), nullptr);
 	
 	if ((uri.query.first == nullptr) or (uri.query.afterLast == nullptr))
 		result = nullopt;
 	else
-		result = utf8_view(uri.query.first, uri.query.afterLast - uri.query.first);
+		result = utf8_view((const char8_t*)uri.query.first, uri.query.afterLast - uri.query.first);
 	
 	uriFreeUriMembersA(&uri);
 	
@@ -242,12 +290,12 @@ optional<utf8_view> uri::fragment_encoded() const
 	optional<utf8_view> result;
 	
 	UriUriA uri;
-	uriParseSingleUriA(&uri, mValue.c_str(), nullptr);
+	uriParseSingleUriA(&uri, mValue.char_c_str(), nullptr);
 	
 	if ((uri.fragment.first == nullptr) or (uri.fragment.afterLast == nullptr))
 		result = nullopt;
 	else
-		result = utf8_view(uri.fragment.first, uri.fragment.afterLast - uri.fragment.first);
+		result = utf8_view((const char8_t*)uri.fragment.first, uri.fragment.afterLast - uri.fragment.first);
 	
 	uriFreeUriMembersA(&uri);
 	

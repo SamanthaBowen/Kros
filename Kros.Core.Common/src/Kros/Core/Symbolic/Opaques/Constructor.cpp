@@ -1,39 +1,29 @@
 #include "Constructor.hpp"
 
+#include "Kros/Core/Symbolic/detail/ObjectCasters/Opaques.hpp"
+
 using namespace std;
 using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
-Constructor SymbolicTraits<Constructor>::FromData(ObjectDataView data)
+bool ObjectCaster<Constructor>::Is(const Object& obj)
 {
-	// TODO: Optimize
-	return Constructor(SymbolicTraits<Object>::FromData(data));
+	return ObjectCaster<Constructor::ConstructorVariant>::Is(obj);
 }
 
-ObjectData SymbolicTraits<Constructor>::ToData(const Constructor& obj)
+Object ObjectCaster<Constructor>::ToObject(const Constructor& val)
 {
-	return SymbolicTraits<Object>::ToData(obj);
+	return ObjectCaster<Constructor::ConstructorVariant>::ToObject(val.mValue);
 }
 
-Constructor::ConstructorVariant Constructor::MakeVariant(Object obj)
+Constructor ObjectCaster<Constructor>::FromObject(const Object& obj)
 {
-	if (obj.mData.Type.GetPrimitiveType() == ObjectPrimitiveType::OpaqueConstructor)
-		return object_cast<OpaqueConstructor>(obj);
-	else
-	{
-		cerr << "Class " << obj.GetDataClass().to_string() << " is not a constructor?" << endl;
-		throw bad_cast();
-	}
+	return ObjectCaster<Constructor::ConstructorVariant>::FromObject(obj);
 }
 
 Constructor::Constructor(ConstructorVariant value) :
 	mValue(move(value))
-{
-}
-
-Constructor::Constructor(Object other) :
-	mValue(MakeVariant(move(other)))
 {
 }
 

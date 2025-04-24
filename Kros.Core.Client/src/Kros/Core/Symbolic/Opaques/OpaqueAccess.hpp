@@ -44,6 +44,7 @@ namespace Kros::Core
 			OpaqueStub GetStub() const;
 			OpaqueId GetId() const;
 			const OpaqueClass& GetClass() const;
+			std::shared_ptr<Opaque> GetOpaque() const;
 		private:
 			std::shared_ptr<detail::OpaqueAccessImpl> mImpl;
 

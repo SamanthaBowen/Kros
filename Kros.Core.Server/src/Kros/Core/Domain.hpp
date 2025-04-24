@@ -19,7 +19,6 @@ namespace Kros::Core
 {
 	class Application;
 	class AppInstance;
-	class Opaque;
 	class Runtime;
 	class RuntimeSetup;
 

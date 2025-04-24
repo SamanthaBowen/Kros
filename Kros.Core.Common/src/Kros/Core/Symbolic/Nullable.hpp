@@ -5,8 +5,6 @@
 
 namespace Kros::Core
 {
-	class Object;
-
 	template <typename T>
 	class Nullable
 	{
@@ -15,7 +13,6 @@ namespace Kros::Core
 			Nullable(T other);
 			explicit Nullable(std::optional<T> other);
 
-			operator Object() const;
 			operator const std::optional<T>&() const&;
 			operator std::optional<T>() &&;
 

@@ -1,6 +1,8 @@
 #include <Kros/Core/interface.hpp>
 #include <Kros/Core/detail/symbols.hpp>
 
+#include <Kros/Core/Symbolic/FiatConceptClass.hpp>
+#include <Kros/Core/Symbolic/FiatDataClass.hpp>
 #include <Kros/Core/Symbolic/Expressions/Apply.hpp>
 #include <Kros/Core/Symbolic/Expressions/Literal.hpp>
 #include <Kros/Core/Symbolic/Expressions/Placeholder.hpp>
@@ -10,6 +12,8 @@
 #include "Kros/Core/Domain.hpp"
 #include "Kros/Core/Applications/AppInstance.hpp"
 #include "Kros/Core/Runtimes/Runtime.hpp"
+#include "Kros/Core/Runtimes/RuntimeSetup.hpp"
+#include "Kros/Core/Runtimes/Native/GnuLinuxRuntimeSetup.hpp"
 
 using namespace std;
 using namespace Kros;
@@ -33,6 +37,12 @@ namespace
 	SymbolDefinition DefineGlobalType()
 	{
 		return DefineGlobalMemberSymbol(T::symbol(), T::symbolic_type());
+	}
+
+	template <typename T>
+	SymbolDefinition DefineExportGlobalFiatDataClass()
+	{
+		return DefineGlobalMemberSymbol(SymbolicTraits<T>::GetSymbol(), FiatDataClass::Export<T>());
 	}
 
 	SymbolDefinition DefineConstantFieldSymbol(Symbol symbol, OpaqueProcFunc function)
@@ -98,9 +108,11 @@ namespace
 			DefineGlobalMemberSymbol
 			(
 				Core::detail::symbols::RuntimeSetup::symbol(),
-				FiatConceptClass(Core::detail::symbols::RuntimeSetup::symbol(), {})
+				FiatConceptClass::Export<Core::RuntimeSetup>()
 			)
 		);
+
+		def.AddSymbolDefinition(DefineExportGlobalFiatDataClass<Core::Native::GnuLinuxRuntimeSetup>());
 
 		return def;
 	}

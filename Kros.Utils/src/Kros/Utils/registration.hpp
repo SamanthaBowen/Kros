@@ -49,8 +49,11 @@ namespace Kros::Utils
 	template <>
 	class registration<void>
 	{
+		template <typename Key>
+		friend class registration;
+
 		public:
-			registration() = default;
+			constexpr registration() noexcept = default;
 
 			template <typename T>
 			registration(registration<T> other);
@@ -79,6 +82,7 @@ namespace Kros::Utils
 	class registration
 	{
 		friend class detail::registry_impl<Key>;
+		friend class detail::registration_typeerased_impl<Key>;
 
 		public:
 			/*!
@@ -147,7 +151,6 @@ namespace Kros::Utils
 
 			registration(Key key, std::shared_ptr<detail::registry_impl<Key>> registry);
 
-			template <typename T>
 			void chain_registration(registration<void> next);
 	};
 
@@ -266,6 +269,12 @@ namespace Kros::Utils
 		mSubregistration.detach();
 	}
 
+	template <typename Key>
+	inline void registration<Key>::chain_registration(registration<void> next)
+	{
+		mSubregistration.chain_registration(std::move(next));
+	}
+
 	template <typename T>
 	inline detail::registration_typeerased_impl<T>::registration_typeerased_impl(registration<T> registration) :
 		mRegistration(std::move(registration))
@@ -286,7 +295,7 @@ namespace Kros::Utils
 
 	template <typename T>
 	inline registration<void>::registration(registration<T> next) :
-		mNext(make_shared<detail::registration_typeerased_impl<T>>(std::move(next)))
+		mNext(std::make_shared<detail::registration_typeerased_impl<T>>(std::move(next)))
 	{
 	}
 

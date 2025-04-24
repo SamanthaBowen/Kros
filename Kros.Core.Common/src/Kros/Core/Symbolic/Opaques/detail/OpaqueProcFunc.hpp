@@ -16,12 +16,6 @@ namespace Kros::Core
 		class OpaqueClassImpl;
 		class OpaqueProcFuncImpl;
 
-		template <typename T, typename Enabled>
-		struct Serializer;
-
-		template <typename T, typename Enabled>
-		struct SymbolicTraits;
-
 		template <typename F>
 		class OpaqueProcFuncExport;
 	}
@@ -30,12 +24,6 @@ namespace Kros::Core
 	{
 		friend detail::OpaqueClassImpl;
 		friend detail::OpaqueProcFuncImpl;
-
-		template <typename T, typename Enabled>
-		friend struct detail::Serializer;
-
-		template <typename T, typename Enabled>
-		friend struct detail::SymbolicTraits;
 
 		public:
 			static OpaqueClass symbolic_type();
@@ -70,6 +58,7 @@ namespace Kros::Core
 			template <typename R, typename This>
 			explicit OpaqueProcFunc(R (This::*implementation)() const);
 
+			explicit OpaqueProcFunc(std::shared_ptr<Opaque> other);
 			~OpaqueProcFunc();
 
 			operator std::shared_ptr<Opaque>() const;

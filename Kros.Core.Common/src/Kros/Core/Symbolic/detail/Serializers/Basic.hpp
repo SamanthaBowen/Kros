@@ -12,6 +12,8 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<bool>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
+		static void WriteBuffer(std::vector<uint8_t>& data, ObjectDataMeta* meta, Utils::array_view<uint8_t>& buffer);
 		static bool Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, bool obj);
 	};
@@ -19,6 +21,11 @@ namespace Kros::Core::detail
 	template <typename T>
 	struct Serializer<T, std::enable_if_t<std::is_enum_v<T>>>
 	{
+		inline static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
+		{
+			return Serializer<std::underlying_type_t<T>>::Skip(data, meta, outMeta);
+		}
+
 		inline static T Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
 		{
 			return T(Serializer<std::underlying_type_t<T>>::Read(data, meta));
@@ -33,6 +40,11 @@ namespace Kros::Core::detail
 	template <typename T>
 	struct Serializer<Kros::Utils::value_ptr<T>>
 	{
+		inline static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
+		{
+			return Serializer<T>::Skip(data, meta, outMeta);
+		}
+
 		static Kros::Utils::value_ptr<T> Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
 		{
 			return Serializer<T>::Read(data, meta);

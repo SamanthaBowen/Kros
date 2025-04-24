@@ -15,6 +15,11 @@ namespace Kros::Core
 
 		public:
 			Subsymbol(Symbol supersymbol, Utils::Text::utf8_view name);
+			Subsymbol(Symbol supersymbol, Utils::Text::utf8&& name);
+
+			template <size_t N>
+			Subsymbol(Symbol supersymbol, const char (&name)[N]);
+
 			~Subsymbol();
 
 			bool operator <(const Subsymbol& rhs) const;
@@ -75,6 +80,12 @@ namespace Kros::Core
 
 			Symbol(std::shared_ptr<Impl> impl);
 	};
+
+	template <size_t N>
+	inline Subsymbol::Subsymbol(Symbol supersymbol, const char (&name)[N]) :
+		Subsymbol(std::move(supersymbol), Utils::Text::utf8_view(name))
+	{
+	}
 
 	inline bool Symbol::operator ==(const Symbol& rhs) const
 	{

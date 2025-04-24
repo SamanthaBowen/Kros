@@ -23,11 +23,15 @@ namespace Kros::Core::LowLevel::CCpp
 		public std::variant<SystemVCLanguageAbi>
 	{
 		public:
-			CLanguageAbi(std::variant<SystemVCLanguageAbi> other);
+			constexpr CLanguageAbi(std::variant<SystemVCLanguageAbi> other);
 			constexpr CLanguageAbi(SystemVCLanguageAbi other);
+			constexpr CLanguageAbi(RuntimeAbi underlyingAbi, std::string_view cLanguageAbi);
 			
+			std::string GetHyphenatedTupleSuffix() const;
 			RuntimeAbi GetUnderlyingAbi() const;
 			bool IsSubsetOf(CLanguageAbi other) const;
+		private:
+			static constexpr CLanguageAbi Parse(RuntimeAbi underlyingAbi, std::string_view cLanguageAbi);
 	};
 	
 	inline constexpr bool SystemVCLanguageAbi::operator ==(const SystemVCLanguageAbi& rhs) const
@@ -50,7 +54,7 @@ namespace Kros::Core::LowLevel::CCpp
 		return RuntimeAbi.IsSubsetOf(other.RuntimeAbi);
 	}
 	
-	inline CLanguageAbi::CLanguageAbi(std::variant<SystemVCLanguageAbi> other) :
+	inline constexpr CLanguageAbi::CLanguageAbi(std::variant<SystemVCLanguageAbi> other) :
 		std::variant<SystemVCLanguageAbi>(std::move(other))
 	{
 	}
@@ -58,6 +62,24 @@ namespace Kros::Core::LowLevel::CCpp
 	inline constexpr CLanguageAbi::CLanguageAbi(SystemVCLanguageAbi other) :
 		std::variant<SystemVCLanguageAbi>(std::move(other))
 	{
+	}
+
+	inline constexpr CLanguageAbi::CLanguageAbi(RuntimeAbi underlyingAbi, std::string_view cLanguageAbi) :
+		CLanguageAbi(Parse(std::move(underlyingAbi), cLanguageAbi))
+	{
+	}
+
+	inline constexpr CLanguageAbi CLanguageAbi::Parse(RuntimeAbi underlyingAbi, std::string_view cLanguageAbi)
+	{
+		if (cLanguageAbi == "c_systemv")
+			return SystemVCLanguageAbi { std::get<SystemVAbi>(underlyingAbi) };
+		else
+			throw std::invalid_argument("Unknown C Language ABI.");
+	}
+
+	inline std::string CLanguageAbi::GetHyphenatedTupleSuffix() const
+	{
+		return "-c_systemv";
 	}
 	
 	inline RuntimeAbi CLanguageAbi::GetUnderlyingAbi() const

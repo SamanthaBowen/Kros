@@ -55,26 +55,45 @@ const OpaqueClassInfo& OpaqueClassImpl::GetInfo() const
 	return *mInfoCached;
 }
 
-const set<const OpaqueClassImpl*>& OpaqueClassImpl::GetIndirectBases() const
+const set<const OpaqueClassImpl*>& OpaqueClassImpl::GetIndirectOpaqueBases() const
 {
 	// TODO: Thread-safety
-	if (!mIndirectBasesCached)
+	if (!mIndirectOpaqueBasesCached)
 	{
-		set<const OpaqueClassImpl*> indirectBases;
+		set<const OpaqueClassImpl*> indirectOpaqueBases;
 
 		const auto& info = GetInfo();
 
-		for (const auto& directBase : info.DirectBases)
+		for (const auto& directOpaqueBase : info.DirectOpaqueBases)
 		{
-			indirectBases.insert(directBase.mImpl.get());
-			const auto& directBaseIndirectBases = directBase.mImpl->GetIndirectBases();
-			indirectBases.insert(directBaseIndirectBases.begin(), directBaseIndirectBases.end());
+			indirectOpaqueBases.insert(directOpaqueBase.mImpl.get());
+			const auto& directOpaqueBaseIndirectBases = directOpaqueBase.mImpl->GetIndirectOpaqueBases();
+			indirectOpaqueBases.insert(directOpaqueBaseIndirectBases.begin(), directOpaqueBaseIndirectBases.end());
 		}
 
-		mIndirectBasesCached = indirectBases;
+		mIndirectOpaqueBasesCached = indirectOpaqueBases;
 	}
 
-	return *mIndirectBasesCached;
+	return *mIndirectOpaqueBasesCached;
+}
+
+bool OpaqueClassImpl::SubtypeOf(const ConceptClass& type) const
+{
+	const auto& info = GetInfo();
+
+	for (const auto& directConceptBase : info.DirectConceptBases)
+	{
+		if (directConceptBase.SubtypeOf(type))
+			return true;
+	}
+
+	for (const auto& directOpaqueBase : info.DirectOpaqueBases)
+	{
+		if (directOpaqueBase.mImpl->SubtypeOf(type))
+			return true;
+	}
+
+	return false;
 }
 
 bool OpaqueClassImpl::SubtypeOf(const OpaqueClassImpl* type) const
@@ -82,5 +101,5 @@ bool OpaqueClassImpl::SubtypeOf(const OpaqueClassImpl* type) const
 	if (this == type)
 		return true;
 	else
-		return GetIndirectBases().count(type);
+		return GetIndirectOpaqueBases().count(type);
 }

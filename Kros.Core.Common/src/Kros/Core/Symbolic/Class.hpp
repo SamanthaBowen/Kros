@@ -24,9 +24,6 @@ namespace Kros::Core
 				return lhs << rhs.to_string();
 			}
 
-			template <typename T, typename Enabled>
-			friend struct detail::SymbolicTraits;
-
 			Class(ConceptClass other);
 			Class(DataClass other);
 			Class(OpaqueClass other);
@@ -38,14 +35,14 @@ namespace Kros::Core
 
 			size_t hash_code() const;
 			std::string to_string() const;
+
+			bool SubtypeOf(const ConceptClass& type) const;
 		private:
 			using ValueVariant =
 				std::variant
 				<
 					ConceptClass, DataClass, OpaqueClass
 				>;
-
-
 
 			static ValueVariant MakeValueVariant(Object obj);
 
@@ -106,6 +103,11 @@ namespace Kros::Core
 	inline size_t Class::hash_code() const
 	{
 		return std::hash<ValueVariant>()(mValue);
+	}
+
+	inline bool Class::SubtypeOf(const ConceptClass& type) const
+	{
+		return visit([&type](const auto& c) { return c.SubtypeOf(type); });
 	}
 }
 

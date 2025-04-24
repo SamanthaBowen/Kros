@@ -7,111 +7,77 @@
 #include "Kros/Core/Symbolic/Object.hpp"
 
 #include "Standard/Standard.hpp"
-#include "detail/DataClassImpl.hpp"
-#include "detail/SymbolicTraits.hpp"
+#include "detail/ObjectCasters/Types.hpp"
 
 using namespace std;
 using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
-namespace
+bool ObjectCaster<DataClass>::Is(const Object& obj)
 {
-	shared_mutex gMutex;
-	// TODO: Replace with something like tbb::concurrent_unordered_map?
-	unordered_map<Object, weak_ptr<DataClassImpl>> gImpls;
-
-	shared_ptr<DataClassImpl> FindImpl(const Object& obj)
-	{
-		const auto iter = gImpls.find(obj);
-		if (iter != gImpls.end())
-		{
-			if (auto impl = iter->second.lock())
-				return impl;
-		}
-
-		return nullptr;
-	}
-
-	shared_ptr<DataClassImpl> GetImpl(const Object& obj)
-	{
-		{
-			shared_lock lk { gMutex };
-
-			if (auto impl = FindImpl(obj))
-				return impl;
-		}
-
-		shared_ptr<DataClassImpl> impl;
-
-		{
-			unique_lock lk { gMutex };
-
-			// HACK: We have have check again in case two threads try and fail at the same time.
-			impl = FindImpl(obj);
-			if (impl)
-				return impl;
-
-			impl = make_shared<DataClassImpl>(obj);
-			gImpls.erase(obj);
-			gImpls.emplace(obj, impl);
-		}
-
-		return impl;
-	}
+	if (obj.mData.Type.GetPrimitiveType() == ObjectPrimitiveType::FiatDataClass)
+		return true;
+	else
+		return false;
 }
 
-DataClass SymbolicTraits<DataClass>::FromData(ObjectDataView data)
+Object ObjectCaster<DataClass>::ToObject(const DataClass& obj)
 {
-	return DataClass(SymbolicTraits<Object>::FromData(data));
+	return Object(obj);
 }
 
-ObjectData SymbolicTraits<DataClass>::ToData(const DataClass& obj)
+DataClass ObjectCaster<DataClass>::FromObject(const Object& obj)
 {
-	return SymbolicTraits<Object>::ToData((Object)obj);
+	return DataClass::MakeImplVariant(obj);
 }
 
-FiatDataClass DataClass::GetSymbolicType()
+DataClass::ImplVariant DataClass::MakeImplVariant(const Object& obj)
+{
+	if (obj.mData.Type.GetPrimitiveType() == ObjectPrimitiveType::FiatDataClass)
+		return object_cast<FiatDataClass>(obj);
+	else
+		throw bad_cast();
+}
+
+FiatConceptClass DataClass::symbolic_type()
 {
 	return Standard::DataClass::value();
 }
 
-DataClass::DataClass(const Object& other) :
-	mImpl(GetImpl(other))
+DataClass::DataClass(ImplVariant value) :
+	mImpl(move(value))
 {
 }
 
-DataClass::~DataClass()
+DataClass::DataClass(FiatDataClass other) :
+	mImpl(move(other))
 {
-	// TODO: Clean cache if needed.
 }
 
 DataClass::operator Object() const
 {
-	return mImpl->Key;
+	return visit([](auto&& arg) { return (Object)arg; }, mImpl);
 }
 
 DataClass::operator FiatDataClass() const
 {
-	return object_cast<FiatDataClass>((Object)(*this));
+	return get<FiatDataClass>(mImpl);
 }
 
 string DataClass::to_string() const
 {
-	return mImpl->String;
+	return visit([](auto&& arg) { return arg.to_string(); }, mImpl);
 }
 
 int DataClass::arbitrary_compare(const DataClass& rhs) const
 {
-	if (mImpl == rhs.mImpl)
-		return 0;
-	else
-		return mImpl->Key.arbitrary_compare(rhs.mImpl->Key);
+	return Object(*this).arbitrary_compare(rhs);
 }
 
 bool DataClass::IsFiatDataClass() const
 {
-	return Object(*this).Is(FiatDataClass::GetSymbolicType());
+	return get_if<FiatDataClass>(&mImpl);
 }
 
 bool DataClass::SubtypeOf(const ConceptClass& type) const
@@ -135,5 +101,17 @@ bool DataClass::SubtypeOf(const DataClass& type) const
 
 const DataClassInfo& DataClass::GetInfo() const
 {
-	return mImpl->Info;
+	return visit([](auto&& arg) { return arg.GetInfo(); }, mImpl);
+}
+
+Symbol DataClass::GetPreferredCanonicalField() const
+{
+	const auto& canonicalFields = GetInfo().CanonicalFields;
+
+	if (canonicalFields.size() == 1)
+		return *canonicalFields.begin();
+	else if (canonicalFields.size() == 0)
+		throw logic_error("Not specified canonical fields.");
+	else
+		throw logic_error("Internal Kros Error: Multiple canonical fields not yet supported.");
 }

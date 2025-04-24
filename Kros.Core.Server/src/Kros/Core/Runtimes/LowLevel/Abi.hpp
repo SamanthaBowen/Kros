@@ -2,6 +2,7 @@
 #define Kros_Core_Runtimes_LowLevel_Abi_hpp
 
 #include <Kros/Utils/Hash/hash.hpp>
+#include <Kros/Utils/Text/utf.hpp>
 
 #include "Subarchitecture.hpp"
 #include "KernelAbi.hpp"
@@ -23,6 +24,7 @@ namespace Kros::Core::LowLevel
 			static const Abi Any;
 			
 			constexpr Abi() = default;
+			Abi(Utils::Text::utf8_view hyphenatedTuple);
 			constexpr Abi(Architecture architecture);
 			constexpr Abi(Subarchitecture subarchitecture);
 			constexpr Abi(KernelAbi kernelAbi);
@@ -37,6 +39,8 @@ namespace Kros::Core::LowLevel
 			
 			bool IsSubsetOf(const Abi& other) const;
 			
+			Utils::Text::utf8 GetHyphenatedTuple() const;
+
 			constexpr std::optional<Architecture> GetArchitecture() const;
 			constexpr std::optional<Subarchitecture> GetSubarchitecture() const;
 			constexpr std::optional<KernelAbi> GetKernelAbi() const;
@@ -191,5 +195,22 @@ namespace Kros::Core::LowLevel
 		return mCpp;
 	}
 };
+
+#include "Kros/Core/detail/symbols.hpp"
+#include <Kros/Core/Symbolic/SymbolicTraits.hpp>
+
+namespace Kros::Core
+{
+	template <>
+	struct SymbolicTraits<LowLevel::Abi> :
+		GeneratedDataClassSymbolicTraits
+		<
+			LowLevel::Abi,
+			SymbolicTypeImportTraits<detail::symbols::LowLevel::Abi::value>,
+			SymbolicCanonicalFieldTraits<[]() { return detail::symbols::LowLevel::Abi::HyphenatedTuple::symbol(); }, &LowLevel::Abi::GetHyphenatedTuple>
+		>
+	{
+	};
+}
 
 #endif

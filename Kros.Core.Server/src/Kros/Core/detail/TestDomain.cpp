@@ -218,7 +218,7 @@ namespace
 			MakeCppLibraryEntry
 			(
 				utf8("file:/mnt/Common/Samantha/Syncthing/Extra/Krosworld/Development/Kros/build/Debug/") + moduleName + "/" + libraryFileName,
-				MakeId("dev.kros", moduleName), Version(0, ReleaseStage::Alpha), Version(0, ReleaseStage::Alpha),
+				MakeId(u8"dev.kros", moduleName), Version(0, ReleaseStage::Alpha), Version(0, ReleaseStage::Alpha),
 				ManagedModuleReference(forward<Deps>(dependancies))...
 			);
 	}
@@ -257,7 +257,7 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 			{
 				MakeCLoaderInfo
 				(
-					MakeId("org.gnu", "ld-linux"), Version(2, 35), Version(2, 2, 5)
+					MakeId(u8"org.gnu", u8"ld-linux"), Version(2, 35), Version(2, 2, 5)
 				),
 				"file:/usr/lib/ld-linux-x86-64.so.2"
 			}
@@ -266,14 +266,14 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 	mImpl->CStdLib =
 		RegisterModuleEntry
 		(
-			MakeGnuLibcLibraryEntry("file:/usr/lib/libc.so.6", MakeId("org.gnu", "libc"))
+			MakeGnuLibcLibraryEntry("file:/usr/lib/libc.so.6", MakeId(u8"org.gnu", u8"libc"))
 		);
 	mImpl->CStdLibMath =
 		RegisterModuleEntry
 		(
 			MakeGnuLibcLibraryEntry
 			(
-				"file:/usr/lib/libm.so.6", MakeId("org.gnu", "libc.libm"),
+				"file:/usr/lib/libm.so.6", MakeId(u8"org.gnu", u8"libc.libm"),
 				mImpl->CStdLib.get_key()
 			)
 		);
@@ -282,7 +282,7 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 		(
 			MakeGnuLibcLibraryEntry
 			(
-				"file:/usr/lib/libpthread.so.0", MakeId("org.gnu", "libc.libpthread"),
+				"file:/usr/lib/libpthread.so.0", MakeId(u8"org.gnu", u8"libc.libpthread"),
 				mImpl->CStdLib.get_key()
 			)
 		);
@@ -291,7 +291,7 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 		(
 			MakeGnuLibcLibraryEntry
 			(
-				"file:/usr/lib/libdl.so.2", MakeId("org.gnu", "libc.libdl"),
+				"file:/usr/lib/libdl.so.2", MakeId(u8"org.gnu", u8"libc.libdl"),
 				mImpl->CStdLib.get_key()
 			)
 		);
@@ -302,7 +302,7 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 			MakeCLibraryEntry
 			(
 				"file:/usr/lib/libgcc_s.so.1",
-				MakeId("org.gnu", "gcc.libgcc_s"), Version(11, 2, 0), Version(3, 0),
+				MakeId(u8"org.gnu", u8"gcc.libgcc_s"), Version(11, 2, 0), Version(3, 0),
 				mImpl->CStdLib.get_key()
 			)
 		);
@@ -313,7 +313,7 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 			MakeCLibraryEntry
 			(
 				"file:/usr/lib/libstdc++.so.6.0.30",
-				MakeId("org.gnu", "gcc.libstdc++"), Version(12, 1, 0), Version(3, 4, 0),
+				MakeId(u8"org.gnu", u8"gcc.libstdc++"), Version(12, 1, 0), Version(3, 4, 0),
 				mImpl->CStdLib.get_key(), mImpl->CStdLibMath.get_key(), mImpl->GccRuntime.get_key()
 			)
 		);
@@ -324,7 +324,7 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 			MakeIcuLibraryEntry
 			(
 				"file:/usr/lib/libicudata.so.71.1",
-				MakeId("org.unicode", "icu.data")
+				MakeId(u8"org.unicode", u8"icu.data")
 			)
 		);
 
@@ -334,7 +334,7 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 			MakeIcuLibraryEntry
 			(
 				"file:/usr/lib/libicuuc.so.71.1",
-				MakeId("org.unicode", "icu.uc"),
+				MakeId(u8"org.unicode", u8"icu.uc"),
 				mImpl->CStdLib.get_key(), mImpl->CStdLibMath.get_key(), mImpl->GccRuntime.get_key(),
 				mImpl->GccLibStdCpp.get_key(),
 				mImpl->IcuData.get_key()
@@ -347,7 +347,7 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 			MakeIcuLibraryEntry
 			(
 				"file:/usr/lib/libicui18n.so.71.1",
-				MakeId("org.unicode", "icu.i18n"),
+				MakeId(u8"org.unicode", u8"icu.i18n"),
 				mImpl->CStdLib.get_key(), mImpl->CStdLibMath.get_key(), mImpl->GccRuntime.get_key(),
 				mImpl->GccLibStdCpp.get_key(),
 				mImpl->IcuUc.get_key()
@@ -386,7 +386,7 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 			MakeCLibraryEntry
 			(
 				"file:/usr/lib/libXau.so.6.0.0",
-				MakeId("org.freedesktop", "xorg.xau"), Version(1, 0, 9), Version(1, 0, 9),
+				MakeId(u8"org.freedesktop", u8"xorg.xau"), Version(1, 0, 9), Version(1, 0, 9),
 				mImpl->CStdLib.get_key()
 			)
 		);
@@ -396,7 +396,7 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 			MakeCLibraryEntry
 			(
 				"file:/usr/lib/libXdmcp.so.6.0.0",
-				MakeId("org.freedesktop", "xorg.xdmcp"), Version(1, 1, 3), Version(1, 1, 3),
+				MakeId(u8"org.freedesktop", u8"xorg.xdmcp"), Version(1, 1, 3), Version(1, 1, 3),
 				mImpl->CStdLib.get_key()
 			)
 		);
@@ -406,7 +406,7 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 			MakeCLibraryEntry
 			(
 				"file:/usr/lib/libxcb.so.1.1.0",
-				MakeId("org.freedesktop", "xcb"), Version(1, 14), Version(1, 14),
+				MakeId(u8"org.freedesktop", u8"xcb"), Version(1, 14), Version(1, 14),
 				mImpl->CStdLib.get_key(), mImpl->XorgXau.get_key(), mImpl->XorgXdmcp.get_key()
 			)
 		);
@@ -416,7 +416,7 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 			MakeCLibraryEntry
 			(
 				"file:/usr/lib/libX11.so.6.4.0",
-				MakeId("org.freedesktop", "x11"), Version(1, 7, 3, 1), Version(1, 7, 3, 1),
+				MakeId(u8"org.freedesktop", u8"x11"), Version(1, 7, 3, 1), Version(1, 7, 3, 1),
 				mImpl->CStdLib.get_key(), mImpl->Dl.get_key(), mImpl->XorgXcb.get_key()
 			)
 		);
@@ -427,7 +427,7 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 			MakeGlvndLibraryEntry
 			(
 				"file:/usr/lib/libGLdispatch.so.0",
-				MakeId("org.freedesktop", "glvnd.dispatch"),
+				MakeId(u8"org.freedesktop", u8"glvnd.dispatch"),
 				mImpl->CStdLib.get_key(), mImpl->Dl.get_key()
 			)
 		);
@@ -438,7 +438,7 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 			MakeGlvndLibraryEntry
 			(
 				"file:/usr/lib/libOpenGL.so.0",
-				MakeId("org.freedesktop", "glvnd.opengl"),
+				MakeId(u8"org.freedesktop", u8"glvnd.opengl"),
 				mImpl->CStdLib.get_key(), mImpl->GlvndDispatch.get_key()
 			)
 		);
@@ -448,7 +448,7 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 		(
 			MakeGlvndLibraryEntry
 			(
-				"file:/usr/lib/libGLX.so.0", MakeId("org.freedesktop", "glvnd.glx"),
+				"file:/usr/lib/libGLX.so.0", MakeId(u8"org.freedesktop", u8"glvnd.glx"),
 				mImpl->CStdLib.get_key(), mImpl->GlvndDispatch.get_key(), mImpl->Dl.get_key(),
 				mImpl->XorgX11.get_key()
 			)
@@ -459,7 +459,7 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 		(
 			MakeGlvndLibraryEntry
 			(
-				"file:/usr/lib/libGL.so.1", MakeId("org.freedesktop", "glvnd.gl"),
+				"file:/usr/lib/libGL.so.1", MakeId(u8"org.freedesktop", u8"glvnd.gl"),
 				mImpl->CStdLib.get_key(), mImpl->GlvndDispatch.get_key(), mImpl->GlvndGlx.get_key()
 			)
 		);
@@ -470,7 +470,7 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 			MakeExecutableEntry
 			(
 				"file:/usr/bin/echo",
-				MakeId("org.gnu", "coreutils.echo"), Version(9, 1),
+				MakeId(u8"org.gnu", u8"coreutils.echo"), Version(9, 1),
 				mImpl->CStdLib.get_key()
 			)
 		);
@@ -481,7 +481,7 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 			MakeExecutableEntry
 			(
 				"file:/usr/bin/glxgears",
-				MakeId("org.mesa3d", "mesa.demos.glxgears"), Version(8, 4, 0),
+				MakeId(u8"org.mesa3d", u8"mesa.demos.glxgears"), Version(8, 4, 0),
 				mImpl->CStdLib.get_key(), mImpl->CStdLibMath.get_key(), mImpl->GlvndOpenglLegacy.get_key(), mImpl->XorgX11.get_key()
 			)
 		);
@@ -492,7 +492,7 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 			MakeExecutableEntry
 			(
 				"file:/usr/bin/gdb",
-				MakeId("org.gnu", "gdb"), Version(12, 1),
+				MakeId(u8"org.gnu", u8"gdb"), Version(12, 1),
 				mImpl->CStdLib.get_key(), mImpl->CStdLibMath.get_key(), mImpl->GccRuntime.get_key(),
 				mImpl->GccLibStdCpp.get_key()
 				// TODO: more GDB dependancies

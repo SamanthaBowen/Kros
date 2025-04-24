@@ -25,7 +25,9 @@ namespace Kros::Utils::Text
 	class utf8_view :
 		public detail::text_base_view<char>
 	{
+		friend utf8;
 		friend utf8 operator +(const utf8 &lhs, utf8_view rhs);
+		friend utf8 operator +(utf8_view lhs, const utf8& rhs);
 
 		public:
 			class text_iterator
@@ -35,10 +37,10 @@ namespace Kros::Utils::Text
 				public:
 					operator const char*() const;
 
-					constexpr bool operator ==(const text_iterator &rhs) const;
-					constexpr bool operator !=(const text_iterator &rhs) const;
-					constexpr bool operator <(const text_iterator &rhs) const;
-					constexpr bool operator <=(const text_iterator &rhs) const;
+					constexpr bool operator ==(const text_iterator& rhs) const;
+					constexpr bool operator !=(const text_iterator& rhs) const;
+					constexpr bool operator <(const text_iterator& rhs) const;
+					constexpr bool operator <=(const text_iterator& rhs) const;
 
 					size_t hash_code() const;
 
@@ -65,15 +67,33 @@ namespace Kros::Utils::Text
 			};
 
 			constexpr utf8_view() = default;
-			constexpr utf8_view(const utf8_view &obj) = default;
-			constexpr utf8_view(const std::string_view &other);
+			constexpr utf8_view(const utf8_view& obj) = default;
+			utf8_view(std::u8string_view other);
+			constexpr utf8_view(std::string_view other);
+			constexpr utf8_view(const std::string& other);
 
-			//! \brief Construct or implicit cast from null-terminated string literal.
+			//! \brief Construct or implicit cast from null-terminated UTF-8 string literal.
+			template <size_t N>
+			utf8_view(const char8_t (&data)[N]);
+
+			//! \brief Construct or implicit cast from null-terminated UTF-8 string literal.
 			template <size_t N>
 			constexpr utf8_view(const char (&data)[N]);
 
-			constexpr explicit utf8_view(const char *data);
-			constexpr utf8_view(const char *data, size_type count);
+			explicit utf8_view(const char8_t* data);
+			utf8_view(const char8_t* data, size_type count);
+			constexpr explicit utf8_view(const char* data);
+			constexpr utf8_view(const char* data, size_type count);
+
+			inline bool operator ==(utf8_view rhs) const
+			{
+				return mData == rhs.mData;
+			}
+
+			inline bool operator !=(utf8_view rhs) const
+			{
+				return mData != rhs.mData;
+			}
 
 			size_t length(segment_type segmentType) const;	//!< Get the number of segments of the given segment type.
 			constexpr text_iterator begin() const;
@@ -159,8 +179,24 @@ namespace Kros::Utils::Text
 			mCodeUnitIndex <= rhs.mCodeUnitIndex;
 	}
 
-	inline constexpr utf8_view::utf8_view(const std::string_view &other) :
+	inline utf8_view::utf8_view(std::u8string_view other) :
+		detail::text_base_view<char>(reinterpret_cast<const char*>(other.data()), other.size())
+	{
+	}
+
+	inline constexpr utf8_view::utf8_view(std::string_view other) :
 		detail::text_base_view<char>(other)
+	{
+	}
+
+	inline constexpr utf8_view::utf8_view(const std::string& other) :
+		detail::text_base_view<char>(std::string_view(other))
+	{
+	}
+
+	template <size_t N>
+	inline utf8_view::utf8_view(const char8_t (&data)[N]) :
+		detail::text_base_view<char>(reinterpret_cast<const char(&)[N]>(data))
 	{
 	}
 
@@ -170,8 +206,18 @@ namespace Kros::Utils::Text
 	{
 	}
 
+	inline utf8_view::utf8_view(const char8_t *data) :
+		detail::text_base_view<char>(reinterpret_cast<const char*>(data))
+	{
+	}
+
 	inline constexpr utf8_view::utf8_view(const char *data) :
 		detail::text_base_view<char>(data)
+	{
+	}
+
+	inline utf8_view::utf8_view(const char8_t *data, size_type count) :
+		detail::text_base_view<char>(reinterpret_cast<const char*>(data), count)
 	{
 	}
 

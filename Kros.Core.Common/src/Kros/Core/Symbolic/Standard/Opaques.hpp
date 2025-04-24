@@ -2,7 +2,7 @@
 #define Kros_Core_Symbolic_Standard_Opaques_hpp
 
 #include "Kros/Core/Symbolic/Symbol.hpp"
-#include "Kros/Core/Symbolic/FiatDataClass.hpp"
+#include "Kros/Core/Symbolic/detail/FiatDataClass.hpp"
 #include "Kros/Core/Symbolic/Opaques/OpaqueClass.hpp"
 
 namespace Kros::Core
@@ -11,106 +11,114 @@ namespace Kros::Core
 	{
 		namespace Opaque
 		{
-			Subsymbol symbol();
+			Core::Subsymbol symbol();
 			Core::FiatDataClass value();
 		}
 
 		namespace OpaqueStub
 		{
-			Subsymbol symbol();
+			Core::Subsymbol symbol();
 			Core::FiatDataClass value();
 		}
 
 		namespace OpaqueClass
 		{
-			Subsymbol symbol();
+			Core::Subsymbol symbol();
 			Core::OpaqueClass value();
 
-			namespace Info { Subsymbol symbol(); }
-			namespace CreateWith { Subsymbol symbol(); }
+			namespace Info { Core::Subsymbol symbol(); }
+			namespace CreateWith { Core::Subsymbol symbol(); }
 		}
 
 		namespace OpaqueClassInfo
 		{
-			Subsymbol symbol();
+			Core::Subsymbol symbol();
 			Core::FiatDataClass value();
 
-			namespace DirectBases { Subsymbol symbol(); }
+			namespace DirectBases { Core::Subsymbol symbol(); }
+			namespace DirectOpaqueBases { Core::Subsymbol symbol(); }
+			namespace DirectConceptBases { Core::Subsymbol symbol(); }
 		}
 
 		namespace OpaqueClassInit
 		{
-			Subsymbol symbol();
+			Core::Subsymbol symbol();
 			Core::FiatDataClass value();
 
-			namespace Initializer { Subsymbol symbol(); }
-			namespace StandardConstructorFunction { Subsymbol symbol(); }
-			namespace Destructor { Subsymbol symbol(); }
+			namespace Initializer { Core::Subsymbol symbol(); }
+			namespace StandardConstructorFunction { Core::Subsymbol symbol(); }
+			namespace Destructor { Core::Subsymbol symbol(); }
 		}
 
 		namespace OpaqueClassCreation
 		{
-			Subsymbol symbol();
+			Core::Subsymbol symbol();
 			Core::FiatDataClass value();
 
-			namespace Info { Subsymbol symbol(); }
-			namespace ClassInitializer { Subsymbol symbol(); }
+			namespace Info { Core::Subsymbol symbol(); }
+			namespace ClassInitializer { Core::Subsymbol symbol(); }
 		}
 
 		namespace OpaqueProcFunc
 		{
-			Subsymbol symbol();
+			Core::Subsymbol symbol();
 			Core::OpaqueClass value();
 		}
 
 		namespace OpaqueProc
 		{
-			Subsymbol symbol();
+			Core::Subsymbol symbol();
 			Core::FiatDataClass value();
+
+			namespace Function { Core::Subsymbol symbol(); }
+			namespace Argument { Core::Subsymbol symbol(); }
 		}
 
 		namespace Constructor
 		{
-			Subsymbol symbol();
+			Core::Subsymbol symbol();
 
-			namespace ConstructedClass { Subsymbol symbol(); }
-			namespace Info { Subsymbol symbol(); }
+			namespace ConstructedClass { Core::Subsymbol symbol(); }
+			namespace Info { Core::Subsymbol symbol(); }
 		}
 
 		namespace ConcreteConstructor
 		{
-			Subsymbol symbol();
+			Core::Subsymbol symbol();
 
-			namespace Create { Subsymbol symbol(); }
+			namespace Create { Core::Subsymbol symbol(); }
 		}
 
 		namespace ConstructorInfo
 		{
-			Subsymbol symbol();
+			Core::Subsymbol symbol();
 			Core::FiatDataClass value();
 
-			namespace IsBase { Subsymbol symbol(); }
-			namespace IsConcrete { Subsymbol symbol(); }
+			namespace IsBase { Core::Subsymbol symbol(); }
+			namespace IsConcrete { Core::Subsymbol symbol(); }
 		}
 
 		namespace OpaqueConstructorFunc
 		{
-			Subsymbol symbol();
+			Core::Subsymbol symbol();
 			Core::OpaqueClass value();
 		}
 
 		namespace OpaqueConstructorFuncData
 		{
-			Subsymbol symbol();
+			Core::Subsymbol symbol();
 			Core::FiatDataClass value();
 
-			namespace Implementation { Subsymbol symbol(); }
+			namespace Implementation { Core::Subsymbol symbol(); }
 		}
 
 		namespace OpaqueConstructor
 		{
-			Subsymbol symbol();
+			Core::Subsymbol symbol();
 			Core::FiatDataClass value();
+
+			namespace Function { Core::Subsymbol symbol(); }
+			namespace Argument { Core::Subsymbol symbol(); }
 		}
 	}
 }

@@ -20,12 +20,6 @@ namespace Kros::Core
 
 		template <typename T>
 		class OpaqueClassExport;
-
-		template <typename T, typename Enabled>
-		struct Serializer;
-
-		template <typename T, typename Enabled>
-		struct SymbolicTraits;
 	}
 
 	template <typename T = void>
@@ -37,24 +31,20 @@ namespace Kros::Core
 		friend detail::OpaqueClassImpl;
 		friend detail::OpaqueClassPrivateImpl;
 
-		template <typename T, typename Enabled>
-		friend struct detail::Serializer;
-
-		template <typename T, typename Enabled>
-		friend struct detail::SymbolicTraits;
-
 		public:
 			static OpaqueClass symbolic_type();
 
 			OpaqueClassPrivate(const OpaqueClassPrivate& other) = default;
 			OpaqueClassPrivate(OpaqueClassPrivate&& other) = default;
 			explicit OpaqueClassPrivate(std::shared_ptr<Opaque> other);
-			explicit OpaqueClassPrivate(Object other);
 
 			~OpaqueClassPrivate();
 
 			operator std::shared_ptr<Opaque>() const;
 			operator Object() const;
+
+			OpaqueClassPrivate& operator =(const OpaqueClassPrivate& other) = default;
+			OpaqueClassPrivate& operator =(OpaqueClassPrivate&& other) = default;
 
 			bool operator ==(const OpaqueClassPrivate& rhs) const;
 			bool operator !=(const OpaqueClassPrivate& rhs) const;
@@ -68,6 +58,8 @@ namespace Kros::Core
 			std::shared_ptr<detail::OpaqueClassPrivateImpl> mImpl;
 
 			OpaqueClassPrivate(std::shared_ptr<detail::OpaqueClassPrivateImpl> impl);
+
+			operator std::shared_ptr<detail::OpaqueClassPrivateImpl>() const;
 	};
 
 	inline bool OpaqueClassPrivate<void>::operator ==(const OpaqueClassPrivate& rhs) const

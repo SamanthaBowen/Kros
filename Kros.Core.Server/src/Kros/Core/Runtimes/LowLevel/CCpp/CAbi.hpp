@@ -26,6 +26,7 @@ namespace Kros::Core::LowLevel::CCpp
 			
 			size_t hash_code() const;
 			
+			std::string GetHyphenatedTupleSuffix() const;
 			constexpr RuntimeAbi GetUnderlyingAbi() const;
 			constexpr bool IsSubsetOf(RuntimeAbi other) const;
 			constexpr bool IsSubsetOf(CAbi other) const;
@@ -80,6 +81,14 @@ namespace Kros::Core::LowLevel::CCpp
 	inline size_t CAbi::hash_code() const
 	{
 		return Utils::combined_hash(mLanguage, mStandardLibrary);
+	}
+
+	inline std::string CAbi::GetHyphenatedTupleSuffix() const
+	{
+		if (auto standardLibraryAbi = GetStandardLibraryAbi())
+			return GetLanguageAbi().GetHyphenatedTupleSuffix() + "-" + to_string(standardLibraryAbi->StandardLibrary);
+		else
+			return GetLanguageAbi().GetHyphenatedTupleSuffix() + "-*";
 	}
 	
 	inline constexpr CLanguageAbi CAbi::GetLanguageAbi() const

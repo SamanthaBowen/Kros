@@ -14,7 +14,7 @@ namespace Kros::Core
 	struct Id
 	{
 		public:
-			boost::uuids::uuid Uuid;		//!< The UUID embedded in this identifier.
+			boost::uuids::uuid Uuid;				//!< The UUID embedded in this identifier.
 			Utils::Text::utf8 ReverseDomainName;	//!< The Reverse Domain Name embedded in this identifier.
 
 			/*!

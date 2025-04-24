@@ -4,6 +4,7 @@
 #include <memory>
 #include <string>
 
+#include <Kros/Utils/Casts.hpp>
 #include <Kros/Core/Symbolic/Opaques/OpaqueId.hpp>
 
 #include "detail/OpaqueAccessImpl.hpp"
@@ -29,6 +30,12 @@ namespace Kros::Core
 			OpaqueAccess(std::shared_ptr<Opaque> other);
 			OpaqueAccess(Opaque* other);
 
+			template <typename T>
+			inline OpaqueAccess(std::shared_ptr<T> other) :
+				OpaqueAccess(Utils::implicit_pointer_cast<Opaque>(std::move(other)))
+			{
+			}
+
 			~OpaqueAccess();
 
 			operator std::shared_ptr<Opaque>() const&;
@@ -46,6 +53,7 @@ namespace Kros::Core
 			OpaqueStub GetStub() const;
 			OpaqueId GetId() const;
 			const OpaqueClass& GetClass() const;
+			std::shared_ptr<Opaque> GetOpaque() const;
 		private:
 			std::shared_ptr<detail::OpaqueAccessImpl> mImpl;
 	};

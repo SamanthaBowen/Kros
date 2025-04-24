@@ -67,7 +67,7 @@ utf8_view utf8_view::text_iterator::get_character() const
 	// ICU
 	auto icuIter = CreateCharBreakIterator(*this, text_iterator(mStr, mStr.length()));
 	auto icuIndex = icuIter->next();
-	text_iterator charEnd(string_view(), 0);
+	text_iterator charEnd(utf8_view(), 0);
 
 	if (icuIndex == icuIter->DONE)
 		charEnd = text_iterator(mStr, mStr.length());

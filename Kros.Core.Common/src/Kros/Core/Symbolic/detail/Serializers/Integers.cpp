@@ -64,22 +64,22 @@ namespace
 	}
 }
 
-void Serializer<uint8_t>::Skip(array_view<uint8_t>& data)
+void Serializer<uint8_t>::Skip(array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
 {
 	data = data.subspan(1);
 }
 
-void Serializer<uint16_t>::Skip(array_view<uint8_t>& data)
+void Serializer<uint16_t>::Skip(array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
 {
 	data = data.subspan(2);
 }
 
-void Serializer<uint32_t>::Skip(array_view<uint8_t>& data)
+void Serializer<uint32_t>::Skip(array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
 {
 	data = data.subspan(4);
 }
 
-void Serializer<uint64_t>::Skip(array_view<uint8_t>& data)
+void Serializer<uint64_t>::Skip(array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
 {
 	data = data.subspan(8);
 }
@@ -87,7 +87,7 @@ void Serializer<uint64_t>::Skip(array_view<uint8_t>& data)
 uint8_t Serializer<uint8_t>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
 	auto result = data.at(0);
-	Skip(data);
+	Skip(data, meta, nullptr);
 	return result;
 }
 

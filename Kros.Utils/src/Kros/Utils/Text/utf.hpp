@@ -33,13 +33,16 @@ namespace Kros::Utils::Text
 	class utf8 :
 		public detail::text_base<char>
 	{
-		friend utf8 operator +(const utf8 &lhs, utf8_view rhs);
-		friend utf8 operator +(const utf8 &lhs, const char *rhs);
-		friend utf8 operator +(const utf8 &lhs, char rhs);
-		friend utf8 operator +(const char *lhs, const utf8 &rhs);
-		friend utf8 operator +(char lhs, const utf8 &rhs);
-		friend utf8 &operator +=(utf8 &lhs, const utf8 &rhs);
-		friend utf8 &operator +=(utf8 &lhs, const char *rhs);
+		friend utf8 operator +(const utf8& lhs, utf8_view rhs);
+		friend utf8 operator +(const utf8& lhs, const char8_t* rhs);
+		friend utf8 operator +(const utf8& lhs, const char* rhs);
+		friend utf8 operator +(const utf8& lhs, char8_t rhs);
+		friend utf8 operator +(const utf8& lhs, char rhs);
+		friend utf8 operator +(utf8_view lhs, const utf8& rhs);
+		friend utf8 operator +(const char8_t* lhs, const utf8& rhs);
+		friend utf8 operator +(const char* lhs, const utf8& rhs);
+		friend utf8 operator +(char8_t lhs, const utf8& rhs);
+		friend utf8 operator +(char lhs, const utf8& rhs);
 
 		public:
 			class text_iterator
@@ -73,24 +76,33 @@ namespace Kros::Utils::Text
 					const std::string *mStr;
 					std::string::size_type mCodeUnitIndex;
 
-					text_iterator(const std::string *str, std::string::size_type codeUnitIndex);
+					text_iterator(const std::string *str, std::u8string::size_type codeUnitIndex);
 			};
 
 			utf8() = default;
 			utf8(const utf8 &obj) = default;
 			utf8(utf8 &&obj) = default;
 
-			utf8(const utf8_view &other);			//!< Copy Construct from UTF-8 String View
-			utf8(const std::string_view &data);		//!< Copy Construct from Basic char String View (assumes each char is a UTF-8 code unit)
-			utf8(const std::string &data);			//!< Copy Construct from Basic char String (assumes each char is a UTF-8 code unit)
-			utf8(std::string &&data);				//!< Move Construct from Basic char String (assumes each char is a UTF-8 code unit)
+			utf8(utf8_view other);					//!< Copy Construct from UTF-8 String View
 			utf8(const utf16 &u16);					//!< Implicit Convert from UTF-16
 			utf8(const utf32 &u32);					//!< Implicit Convert from UTF-32
+			utf8(const utf8::text_iterator& begin, const utf8::text_iterator& end);
+
+			// char8_t
+			utf8(std::initializer_list<char8_t> l);
+			utf8(const char* s, size_t count);
+			utf8(const char* s);
+
+			// char
+			utf8(const std::string &data);			//!< Copy Construct from Basic char8_t String (assumes each char8_t is a UTF-8 code unit)
+			utf8(std::string &&data);				//!< Move Construct from Basic char8_t String (assumes each char8_t is a UTF-8 code unit)
 			utf8(std::initializer_list<char> l);
-			utf8(const char *s, size_t count);
-			utf8(const char *s);
-			utf8(const utf8::text_iterator &begin, const utf8::text_iterator &end);
-			utf8(utf8::text_iterator &&begin, utf8::text_iterator &&end);
+			utf8(const char8_t* s, size_t count);
+			utf8(const char8_t* s);
+
+			//! \brief Construct or implicit cast from null-terminated UTF-8 string literal.
+			template <size_t N>
+			utf8(const char8_t (&data)[N]);
 
 			//! \brief Construct or implicit cast from null-terminated string literal.
 			template <size_t N>
@@ -104,12 +116,30 @@ namespace Kros::Utils::Text
 			utf8 &operator=(const utf8 &rhs) = default;
 			utf8 &operator=(utf8 &&rhs) = default;
 
+			utf8& operator +=(utf8_view rhs);
+
+			inline bool operator ==(utf8_view rhs) const
+			{
+				return mData == rhs.mData;
+			}
+
+			inline bool operator !=(utf8_view rhs) const
+			{
+				return mData != rhs.mData;
+			}
+
 			size_t length(segment_type segmentType) const;	//!< Get the number of segments of the given segment type.
 			text_iterator begin() const;
 			text_iterator end() const;
 			utf8 substr(const text_iterator &first, const text_iterator &last) const;
 			text_iterator insert(const text_iterator &itr, const utf8 &text);
 			text_iterator erase(const text_iterator &first, const text_iterator &last);
+
+			// c_str alternative for classic char C strings.
+			inline const char* char_c_str() const
+			{
+				return reinterpret_cast<const char*>(c_str());
+			}
 	};
 
 	/*!
@@ -161,7 +191,7 @@ namespace Kros::Utils::Text
 			};
 
 			template <size_t N>
-			utf16(const char32_t (&data)[N]) :
+			utf16(const char16_t (&data)[N]) :
 				text_base(data)
 			{
 			}
@@ -303,42 +333,61 @@ namespace Kros::Utils::Text
 	{
 	}
 
-	inline utf8 operator +(const utf8 &lhs, utf8_view rhs)
+	inline utf8 operator +(const utf8& lhs, utf8_view rhs)
 	{
 		// TODO: Make this more efficent?
-		return utf8(lhs.mData + std::string(rhs.mData));
+		return utf8(lhs.mData + rhs.mData);
 	}
 
-	inline utf8 operator +(const utf8 &lhs, const char *rhs)
+	inline utf8 operator +(const utf8& lhs, const char8_t *rhs)
+	{
+		return utf8(lhs.mData + reinterpret_cast<const char*>(rhs));
+	}
+
+	inline utf8 operator +(const utf8& lhs, const char *rhs)
 	{
 		return utf8(lhs.mData + rhs);
 	}
 
-	inline utf8 operator +(const utf8 &lhs, char rhs)
+	inline utf8 operator +(const utf8& lhs, char8_t rhs)
+	{
+		return utf8(lhs.mData + char(rhs));
+	}
+
+	inline utf8 operator +(const utf8& lhs, char rhs)
 	{
 		return utf8(lhs.mData + rhs);
 	}
 
-	inline utf8 operator +(const char *lhs, const utf8 &rhs)
+	inline utf8 operator +(utf8_view lhs, const utf8& rhs)
+	{
+		return utf8(lhs.mData + rhs.mData);
+	}
+
+	inline utf8 operator +(const char8_t* lhs, const utf8& rhs)
+	{
+		return utf8(reinterpret_cast<const char*>(lhs) + rhs.mData);
+	}
+
+	inline utf8 operator +(const char* lhs, const utf8& rhs)
 	{
 		return utf8(lhs + rhs.mData);
 	}
 
-	inline utf8 operator +(char lhs, const utf8 &rhs)
+	inline utf8 operator +(char8_t lhs, const utf8& rhs)
+	{
+		return utf8(char(lhs) + rhs.mData);
+	}
+
+	inline utf8 operator +(char lhs, const utf8& rhs)
 	{
 		return utf8(lhs + rhs.mData);
 	}
 
-	inline utf8 &operator +=(utf8 &lhs, const utf8 &rhs)
+	inline utf8& utf8::operator +=(utf8_view rhs)
 	{
-		lhs.mData += rhs.mData;
-		return lhs;
-	}
-
-	inline utf8 &operator +=(utf8 &lhs, const char *rhs)
-	{
-		lhs.mData += rhs;
-		return lhs;
+		mData += rhs.mData;
+		return *this;
 	}
 
 	inline utf16 operator +(const utf16 &lhs, const utf16 &rhs)
@@ -415,7 +464,7 @@ namespace Kros::Utils::Text
 		return lhs;
 	}
 
-	inline utf8::utf8(const utf8_view &other) :
+	inline utf8::utf8(utf8_view other) :
 		text_base(other)
 	{
 	}
@@ -445,22 +494,17 @@ namespace Kros::Utils::Text
 		return utf32_view(mData);
 	}
 
-	inline utf8::utf8(const std::string_view &data) :
+	inline utf8::utf8(const std::string& data) :
 		text_base(data)
 	{
 	}
 
-	inline utf8::utf8(const std::string &data) :
-		text_base(data)
-	{
-	}
-
-	inline utf8::utf8(std::string &&data) :
+	inline utf8::utf8(std::string&& data) :
 		text_base(std::move(data))
 	{
 	}
 
-	inline utf8::utf8(const utf16 &u16) :
+	inline utf8::utf8(const utf16& u16) :
 		text_base(boost::locale::conv::utf_to_utf<char, char16_t>(u16))
 	{
 	}
@@ -470,28 +514,45 @@ namespace Kros::Utils::Text
 	{
 	}
 
+	inline utf8::utf8(std::initializer_list<char8_t> l) :
+		text_base(l.begin(), l.end())
+	{
+		static_assert(sizeof(char) == sizeof(char8_t));
+	}
+
 	inline utf8::utf8(std::initializer_list<char> l) :
 		text_base(l)
 	{
 	}
 
-	inline utf8::utf8(const char *s, size_t count) :
+	inline utf8::utf8(const char8_t* s, size_t count) :
+		text_base(reinterpret_cast<const char*>(s), count)
+	{
+	}
+
+	inline utf8::utf8(const char* s, size_t count) :
 		text_base(s, count)
 	{
 	}
 
-	inline utf8::utf8(const char *s) :
+	inline utf8::utf8(const char8_t* s) :
+		text_base(reinterpret_cast<const char*>(s))
+	{
+	}
+
+	inline utf8::utf8(const char* s) :
 		text_base(s)
 	{
 	}
 
-	inline utf8::utf8(const utf8::text_iterator &begin, const utf8::text_iterator &end) :
+	inline utf8::utf8(const utf8::text_iterator& begin, const utf8::text_iterator& end) :
 		utf8(begin.mStr->data() + begin.mCodeUnitIndex, end.mStr->data() + end.mCodeUnitIndex)
 	{
 	}
 
-	inline utf8::utf8(utf8::text_iterator &&begin, utf8::text_iterator &&end) :
-		utf8(begin.mStr->data() + begin.mCodeUnitIndex, end.mStr->data() + end.mCodeUnitIndex)
+	template <size_t N>
+	inline utf8::utf8(const char8_t (&data)[N]) :
+		text_base(std::begin(data), std::end(data))
 	{
 	}
 

@@ -38,7 +38,7 @@ if(KROS_WITH_OPENVR)
 	add_compile_definitions(KROS_WITH_OPENVR=1)
 endif()
 
-add_compile_options(-std=c++17)
+add_compile_options(-std=c++20)
 add_compile_options(-Wno-inconsistent-missing-override)
 
 # Debug Options

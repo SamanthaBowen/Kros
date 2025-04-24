@@ -15,6 +15,8 @@ namespace Kros::Core
 
 		Object Result;
 
+		explicit ReturnProc(Object result);
+
 		bool operator ==(const ReturnProc& rhs) const;
 		bool operator !=(const ReturnProc& rhs) const;
 
@@ -23,6 +25,26 @@ namespace Kros::Core
 
 		Object Invoke() const;
 	};
+}
+
+#include "Standard/Functions.hpp"
+
+namespace Kros::Core
+{
+	template <>
+	struct SymbolicTraits<ReturnProc> :
+		GeneratedDataClassSymbolicTraits
+		<
+			ReturnProc,
+			SymbolicCanonicalFieldTraits<Standard::ReturnProc::Result::symbol, &ReturnProc::Result>
+		>
+	{
+	};
+
+	inline ReturnProc::ReturnProc(Object result) :
+		Result(std::move(result))
+	{
+	}
 
 	inline bool ReturnProc::operator ==(const ReturnProc& rhs) const
 	{

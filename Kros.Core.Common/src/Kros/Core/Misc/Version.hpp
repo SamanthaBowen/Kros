@@ -141,6 +141,37 @@ namespace Kros::Core
 	}
 }
 
+#include "Kros/Core/detail/symbols.hpp"
+#include <Kros/Core/Symbolic/SymbolicTraits.hpp>
+
+namespace Kros::Core
+{
+	template <>
+	struct SymbolicTraits<VersionComponent>
+	{
+		inline static const std::variant<uint32_t, Branch>& GetObjectCastableValue(const VersionComponent& val)
+		{
+			return val;
+		}
+
+		inline static VersionComponent GetFromObjectCastableValue(std::variant<uint32_t, Branch> val)
+		{
+			return val;
+		}
+	};
+
+	template <>
+	struct SymbolicTraits<Version> :
+		GeneratedDataClassSymbolicTraits
+		<
+			Version,
+			SymbolicTypeImportTraits<detail::symbols::Version::value>,
+			SymbolicCanonicalFieldTraits<[]() { return Subsymbol(detail::symbols::Version::symbol(), "Components"); }, &Version::Components>
+		>
+	{
+	};
+}
+
 namespace std
 {
 	template <>

@@ -1,170 +1,40 @@
 #include "Expression.hpp"
 
-#include "detail/Serializers/Reflection.hpp"
-#include "detail/Serializers/Object.hpp"
-#include "detail/SymbolicTraits.hpp"
-
 using namespace std;
 using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 using namespace Kros::Core::Expressions;
 
-Expression SymbolicTraits<Expression>::FromData(ObjectDataView data)
+bool ObjectCaster<Expression>::Is(const Object& obj)
 {
-	switch (data.Type.GetPrimitiveType())
-	{
-		case ObjectPrimitiveType::Access:
-			return SymbolicTraits<Access>::FromData(data);
-		case ObjectPrimitiveType::Apply:
-			return SymbolicTraits<Apply>::FromData(data);
-		case ObjectPrimitiveType::Invoke:
-			return SymbolicTraits<Invoke>::FromData(data);
-		case ObjectPrimitiveType::Literal:
-			return SymbolicTraits<Literal>::FromData(data);
-		case ObjectPrimitiveType::Placeholder:
-			return SymbolicTraits<Placeholder>::FromData(data);
-
-		case ObjectPrimitiveType::ComposeLambda:
-			return SymbolicTraits<ComposeLambda>::FromData(data);
-		case ObjectPrimitiveType::ComposeList:
-			return SymbolicTraits<ComposeList>::FromData(data);
-		case ObjectPrimitiveType::ComposeStruct:
-			return SymbolicTraits<ComposeStruct>::FromData(data);
-
-		default:
-			throw bad_cast();
-	}
+	return ObjectCaster<ExpressionVariant>::Is(obj);
 }
 
-ObjectData SymbolicTraits<Expression>::ToData(const Expression& obj)
+Object ObjectCaster<Expression>::ToObject(const Expression& obj)
 {
 	return
 		visit
 		(
 			[](const auto& expr)
 			{
-				return SymbolicTraits<decay_t<decltype(expr)>>::ToData(expr);
+				return Object(expr);
 			},
 			obj
 		);
 }
 
-Access Serializer<Access>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
+Expression ObjectCaster<Expression>::FromObject(const Object& obj)
 {
-	auto container = Serializer<Expression>::Read(data, meta);
-	auto field = Serializer<Symbol>::Read(data, meta);
-
-	return Access { move(container), move(field) };
-}
-
-void Serializer<Access>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const Access& obj)
-{
-	Serializer<Expression>::Write(data, meta, *obj.Container);
-	Serializer<Symbol>::Write(data, meta, obj.Field);
-}
-
-Apply Serializer<Apply>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
-{
-	auto func = Serializer<Expression>::Read(data, meta);
-	auto argument = Serializer<Expression>::Read(data, meta);
-
-	return Apply { move(func), move(argument) };
-}
-
-void Serializer<Apply>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const Apply& obj)
-{
-	Serializer<Expression>::Write(data, meta, *obj.Function);
-	Serializer<Expression>::Write(data, meta, *obj.Argument);
-}
-
-Invoke Serializer<Invoke>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
-{
-	auto procedure = Serializer<Expression>::Read(data, meta);
-
-	return Invoke { move(procedure) };
-}
-
-void Serializer<Invoke>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const Invoke& obj)
-{
-	Serializer<Expression>::Write(data, meta, *obj.Procedure);
-}
-
-Literal Serializer<Literal>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
-{
-	return Literal { Serializer<Object>::Read(data, meta) };
-}
-
-void Serializer<Literal>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const Literal& obj)
-{
-	Serializer<Object>::Write(data, meta, obj.Value);
-}
-
-Placeholder Serializer<Placeholder>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
-{
-	auto identifier = Serializer<Object>::Read(data, meta);
-
-	switch (identifier.mData.Type.GetPrimitiveType())
-	{
-		case ObjectPrimitiveType::UInt7:
-		case ObjectPrimitiveType::UInt8:
-		case ObjectPrimitiveType::UInt15:
-		case ObjectPrimitiveType::UInt16:
-		case ObjectPrimitiveType::UInt31:
-		case ObjectPrimitiveType::UInt32:
-		case ObjectPrimitiveType::UInt63:
-		case ObjectPrimitiveType::UInt64:
-			return Placeholder { object_cast<uint64_t>(identifier) };
-		case ObjectPrimitiveType::Interface:
-		case ObjectPrimitiveType::Subsymbol:
-			return Placeholder { object_cast<Symbol>(identifier) };
-		default:
-			throw bad_cast();
-	}
-}
-
-void Serializer<Placeholder>::Write(vector<uint8_t>& data, ObjectDataMeta* extra, const Placeholder& obj)
-{
-	if (const auto identifier = get_if<uint64_t>(&obj.Identifier))
-		Serializer<Object>::Write(data, extra, *identifier);
-	else if (const auto identifier = get_if<Symbol>(&obj.Identifier))
-		Serializer<Object>::Write(data, extra, *identifier);
-	else
-		throw logic_error("Internal Kros Error: Invalid Variant Value");
-}
-
-ComposeLambda Serializer<ComposeLambda>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
-{
-	auto placeholder = Serializer<Placeholder>::Read(data, meta);
-	auto body = Serializer<Expression>::Read(data, meta);
-
-	return ComposeLambda { move(placeholder), move(body) };
-}
-
-void Serializer<ComposeLambda>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const ComposeLambda& obj)
-{
-	Serializer<Placeholder>::Write(data, meta, obj.Parameter);
-	Serializer<Expression>::Write(data, meta, *obj.Body);
-}
-
-ComposeList Serializer<ComposeList>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
-{
-	return ComposeList { Serializer<vector<value_ptr<Expression>>>::Read(data, meta) };
-}
-
-void Serializer<ComposeList>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const ComposeList& obj)
-{
-	Serializer<vector<value_ptr<Expression>>>::Write(data, meta, obj.Items);
-}
-
-ComposeStruct Serializer<ComposeStruct>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
-{
-	return ComposeStruct { Serializer<map<Symbol, value_ptr<Expression>>>::Read(data, meta) };
-}
-
-void Serializer<ComposeStruct>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const ComposeStruct& obj)
-{
-	Serializer<map<Symbol, value_ptr<Expression>>>::Write(data, meta, obj.MemberOverrides);
+	return
+		visit
+		(
+			[](const auto& expr)
+			{
+				return Expression(expr);
+			},
+			ObjectCaster<ExpressionVariant>::FromObject(obj)
+		);
 }
 
 string Expression::to_string() const
@@ -256,6 +126,15 @@ Expression Expression::Substituted(Placeholder parameter, Expression argument) &
 
 	return *this;
 }
+
+FiatDataClass Access::symbolic_type()			{ return Standard::Access::value(); }
+FiatDataClass Apply::symbolic_type()			{ return Standard::Apply::value(); }
+FiatDataClass Invoke::symbolic_type()			{ return Standard::Invoke::value(); }
+FiatDataClass Literal::symbolic_type()			{ return Standard::Literal::value(); }
+FiatDataClass Placeholder::symbolic_type()		{ return Standard::Placeholder::value(); }
+FiatDataClass ComposeLambda::symbolic_type()	{ return Standard::ComposeLambda::value(); }
+FiatDataClass ComposeList::symbolic_type()		{ return Standard::ComposeList::value(); }
+FiatDataClass ComposeStruct::symbolic_type()	{ return Standard::ComposeStruct::value(); }
 
 string Access::to_string() const
 {

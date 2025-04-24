@@ -46,6 +46,47 @@ namespace Kros::Core
 	}
 }
 
+#include <Kros/Core/Symbolic/SymbolicTraits.hpp>
+
+namespace Kros::Core
+{
+	template <>
+	struct SymbolicTraits<ReleaseStage> :
+		GeneratedEnumClassSymbolicTraits
+		<
+			ReleaseStage,
+			SymbolicTypeImportTraits<detail::symbols::ReleaseStage::value>,
+			SymbolicEnumSymbolCanonicalFieldTraits,
+			SymbolicEnumValueTraits<ReleaseStage::Alpha, detail::symbols::ReleaseStage::Alpha::symbol, true>,
+			SymbolicEnumValueTraits<ReleaseStage::Beta, detail::symbols::ReleaseStage::Beta::symbol, true>,
+			SymbolicEnumValueTraits<ReleaseStage::ReleaseCandidate, detail::symbols::ReleaseStage::ReleaseCandidate::symbol, true>,
+			SymbolicEnumValueTraits<ReleaseStage::Release, detail::symbols::ReleaseStage::Release::symbol, true>
+		>
+	{
+	};
+
+	static_assert
+	(
+		std::is_convertible_v<DataClass, decltype(SymbolicTraits<ReleaseStage>::GetType())> and
+		std::is_convertible_v<Object, decltype(SymbolicTraits<ReleaseStage>::GetCanonicalFieldValue(std::declval<ReleaseStage>(), std::declval<Symbol>()))> and
+		std::is_convertible_v<ReleaseStage, decltype(SymbolicTraits<ReleaseStage>::InstanceFromCanonical(std::declval<Symbol>(), std::declval<Object>()))>
+	);
+
+	template <>
+	struct SymbolicTraits<Branch>
+	{
+		inline static const std::variant<ReleaseStage, Utils::Text::utf8>& GetObjectCastableValue(const Branch& val)
+		{
+			return val;
+		}
+
+		inline static Branch GetFromObjectCastableValue(std::variant<ReleaseStage, Utils::Text::utf8> val)
+		{
+			return val;
+		}
+	};
+}
+
 namespace std
 {
 	template <>

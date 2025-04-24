@@ -1,6 +1,8 @@
 #include <Kros/Core/Symbolic/Standard/Standard.hpp>
 
+#include "Kros/Core/Symbolic/detail/SymbolicTraits/Kros.hpp"
 #include "Kros/Core/Symbolic/IntrinsicFuncs.hpp"
+#include "Kros/Core/Symbolic/RootObject.hpp"
 #include "Kros/Core/Symbolic/Expressions/Literal.hpp"
 #include "Kros/Core/Symbolic/Expressions/Placeholder.hpp"
 #include <Kros/Core/Symbolic/Opaques/ConcreteConstructor.hpp>
@@ -9,6 +11,7 @@
 
 using namespace std;
 using namespace Kros;
+using namespace Kros::Utils;
 using namespace Kros::Utils::Text;
 using namespace Kros::Core;
 using namespace Kros::Core::Expressions;
@@ -107,6 +110,18 @@ namespace
 							return a.GetOverride(symbol);
 					}
 				)
+			);
+	}
+
+	Object GetStandardGlobal(Core::Symbol symbol)
+	{
+		Core::Expression function = Core::Expressions::Literal { Standard::definition().GetSymbolDefinition(symbol).FieldDefinition.value() };
+		Core::Expression argument = Core::Expressions::Literal { Core::RootObject {} };
+
+		return
+			ThisContext::Evaluate
+			(
+				Core::Expressions::Apply { move(function), move(argument) }
 			);
 	}
 }
@@ -213,6 +228,13 @@ Core::InterfaceDefinition Standard::definition()
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::ComposeList::symbol(), Standard::ComposeList::value()));
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::ComposeStruct::symbol(), Standard::ComposeStruct::value()));
 
+	// Resources
+	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::Uri::symbol(), Core::FiatDataClass::Export<uri>()));
+
+	// Text
+	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::TextCodepoint::symbol(), Standard::TextCodepoint::value()));
+	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::Text::symbol(), Standard::Text::value()));
+
 	// Misc
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::RootObject::symbol(), Standard::RootObject::value()));
 	// TODO: Nullable
@@ -235,9 +257,9 @@ FiatDataClass Standard::Integer::value()
 	return Core::FiatDataClass { Standard::Integer::symbol(), {} };
 }
 
-FiatDataClass Standard::DataClass::value()
+FiatConceptClass Standard::DataClass::value()
 {
-	return Core::FiatDataClass { Standard::DataClass::symbol(), {} };
+	return Core::FiatConceptClass { Standard::DataClass::symbol(), {} };
 }
 
 FiatDataClass Standard::FiatConceptClass::value()
@@ -247,7 +269,7 @@ FiatDataClass Standard::FiatConceptClass::value()
 
 FiatDataClass Standard::FiatDataClass::value()
 {
-	return Core::FiatDataClass { Standard::FiatDataClass::symbol(), {} };
+	return Core::FiatDataClass { Standard::FiatDataClass::symbol(), DataClassInfo { { DataClass::value() }, {} } };
 }
 
 FiatDataClass Standard::Lambda::value()
@@ -355,24 +377,32 @@ FiatDataClass Standard::Subsymbol::value()
 	return Core::FiatDataClass { Standard::Subsymbol::symbol(), {} };
 }
 
-FiatDataClass Standard::InterfaceDefinition::value()		{ return Core::FiatDataClass { Standard::InterfaceDefinition::symbol(), {} }; }
-FiatDataClass Standard::SymbolDefinition::value()			{ return Core::FiatDataClass { Standard::SymbolDefinition::symbol(), {} }; }
+FiatDataClass Standard::InterfaceDefinition::value()	{ return Core::FiatDataClass { Standard::InterfaceDefinition::symbol(), {} }; }
+FiatDataClass Standard::SymbolDefinition::value()		{ return Core::FiatDataClass { Standard::SymbolDefinition::symbol(), {} }; }
 
-FiatDataClass Standard::Access::value()			{ return Core::FiatDataClass { Standard::Access::symbol(), {} }; }
-FiatDataClass Standard::Apply::value()			{ return Core::FiatDataClass { Standard::Apply::symbol(), {} }; }
-FiatDataClass Standard::Invoke::value()			{ return Core::FiatDataClass { Standard::Invoke::symbol(), {} }; }
-FiatDataClass Standard::Literal::value()		{ return Core::FiatDataClass { Standard::Literal::symbol(), {} }; }
-FiatDataClass Standard::Placeholder::value()	{ return Core::FiatDataClass { Standard::Placeholder::symbol(), {} }; }
-FiatDataClass Standard::ComposeLambda::value()	{ return Core::FiatDataClass { Standard::ComposeLambda::symbol(), {} }; }
-FiatDataClass Standard::ComposeList::value()	{ return Core::FiatDataClass { Standard::ComposeList::symbol(), {} }; }
-FiatDataClass Standard::ComposeStruct::value()	{ return Core::FiatDataClass { Standard::ComposeStruct::symbol(), {} }; }
+// Reflection
+FiatDataClass Standard::Access::value()					{ return Core::FiatDataClass { Standard::Access::symbol(), {} }; }
+FiatDataClass Standard::Apply::value()					{ return Core::FiatDataClass { Standard::Apply::symbol(), {} }; }
+FiatDataClass Standard::Invoke::value()					{ return Core::FiatDataClass { Standard::Invoke::symbol(), {} }; }
+FiatDataClass Standard::Literal::value()				{ return Core::FiatDataClass { Standard::Literal::symbol(), {} }; }
+FiatDataClass Standard::Placeholder::value()			{ return Core::FiatDataClass { Standard::Placeholder::symbol(), {} }; }
+FiatDataClass Standard::ComposeLambda::value()			{ return Core::FiatDataClass { Standard::ComposeLambda::symbol(), {} }; }
+FiatDataClass Standard::ComposeList::value()			{ return Core::FiatDataClass { Standard::ComposeList::symbol(), {} }; }
+FiatDataClass Standard::ComposeStruct::value()			{ return Core::FiatDataClass { Standard::ComposeStruct::symbol(), {} }; }
 
-FiatDataClass Standard::RootObject::value()
+// Resources
+FiatDataClass Standard::Uri::value()					{ return object_cast<Core::FiatDataClass>(GetStandardGlobal(symbol())); }
+FiatDataClass Standard::Uuid::value()					{ return object_cast<Core::FiatDataClass>(GetStandardGlobal(symbol())); }
+
+// Text
+FiatDataClass Standard::TextCodepoint::value()			{ return Core::FiatDataClass { Standard::TextCodepoint::symbol(), {} }; }
+FiatDataClass Standard::Text::value()					{ return Core::FiatDataClass { Standard::Text::symbol(), {} }; }
+
+FiatDataClass Standard::RootObject::value()				{ return Core::FiatDataClass { Standard::RootObject::symbol(), {} }; }
+
+FiatDataClass Standard::Nullable::OfNever::value()		{ return Core::FiatDataClass { Standard::Nullable::symbol(), {} }; }
+
+FiatDataClass Standard::MapEntry::OfObjectOfObject::value()
 {
-	return Core::FiatDataClass { Standard::RootObject::symbol(), {} };
-}
-
-FiatDataClass Standard::Nullable::OfNever::value()
-{
-	return Core::FiatDataClass { Standard::Nullable::symbol(), {} };
+	return Core::FiatDataClass { Standard::MapEntry::symbol(), { {}, { Standard::Struct::symbol() } } };
 }

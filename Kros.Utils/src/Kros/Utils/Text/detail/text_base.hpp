@@ -63,6 +63,11 @@ namespace Kros::Utils::Text::detail
 			{
 			}
 
+			operator const std::basic_string_view<Char>() const
+			{
+				return mData;
+			}
+
 			operator const std::basic_string<Char> &() const
 			{
 				return mData;
@@ -131,6 +136,12 @@ namespace Kros::Utils::Text::detail
 			decltype(auto) c_str() const
 			{
 				return mData.c_str();
+			}
+
+			template <typename T>
+			inline constexpr size_type find(T&& x, size_type pos = 0) const
+			{
+				return mData.find(std::forward<T>(x), pos);
 			}
 	};
 

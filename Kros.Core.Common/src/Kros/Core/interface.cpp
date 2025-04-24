@@ -14,13 +14,13 @@ namespace
 	{
 		static const auto nil = boost::uuids::nil_generator()();
 
-		return Id { nil, domain + utf8(".") + path };
+		return Id { nil, domain + utf8(u8".") + path };
 	}
 }
 
 Interface Core::interface()
 {
-	static Core::Interface sInterface { MakeId("dev.kros", "Kros.Core"), 1 };
+	static Core::Interface sInterface { MakeId(u8"dev.kros", u8"Kros.Core"), 1 };
 
 	return sInterface;
 }

@@ -7,21 +7,6 @@ using namespace std;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
-bool SymbolicTraits<OpaqueClassPrivate<void>>::Is(ObjectDataView data)
-{
-	return SymbolicTraits<shared_ptr<OpaqueClassPrivateImpl>>::Is(data);
-}
-
-OpaqueClassPrivate<void> SymbolicTraits<OpaqueClassPrivate<void>>::FromData(ObjectDataView data)
-{
-	return SymbolicTraits<shared_ptr<OpaqueClassPrivateImpl>>::FromData(data);
-}
-
-ObjectData SymbolicTraits<OpaqueClassPrivate<void>>::ToData(const OpaqueClassPrivate<void>& obj)
-{
-	return SymbolicTraits<shared_ptr<OpaqueClassPrivateImpl>>::ToData(obj.mImpl);
-}
-
 OpaqueClass OpaqueClassPrivate<void>::symbolic_type()
 {
 	static OpaqueClass sInstance = object_cast<OpaqueClass>(Standard::PrivateAccess::value().Apply(OpaqueClass::symbolic_type()));

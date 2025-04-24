@@ -16,6 +16,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<Object>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static Object Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Object& obj);
 	};
@@ -23,6 +24,7 @@ namespace Kros::Core::detail
 	template <typename T>
 	struct SerializerObject
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static T Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const T& obj);
 	};
@@ -32,6 +34,12 @@ namespace Kros::Core::detail
 
 namespace Kros::Core::detail
 {
+	template <typename T>
+	void SerializerObject<T>::Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
+	{
+		return Serializer<Object>::Skip(data, meta, outMeta);
+	}
+
 	template <typename T>
 	inline T SerializerObject<T>::Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
 	{

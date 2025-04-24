@@ -59,9 +59,9 @@ struct OpaqueStubImpl::CreatingStateImpl
 	{
 		if (ConstructorsByClass.count(class_))
 		{
-			for (const auto& directBase : class_.GetInfo().DirectBases)
+			for (const auto& directOpaqueBase : class_.GetInfo().DirectOpaqueBases)
 			{
-				if (!VerifyFullyConstructed(directBase))
+				if (!VerifyFullyConstructed(directOpaqueBase))
 					return false;
 			}
 

@@ -16,6 +16,7 @@ namespace Kros::Core::LowLevel::CCpp
 		
 		size_t hash_code() const;
 		
+		std::string GetHyphenatedTupleSuffix() const;
 		bool IsSubsetOf(ItaniumCppLanguageAbi other) const;
 	};
 	
@@ -23,12 +24,16 @@ namespace Kros::Core::LowLevel::CCpp
 		public std::variant<ItaniumCppLanguageAbi>
 	{
 		public:
-			CppLanguageAbi(std::variant<ItaniumCppLanguageAbi> other);
+			constexpr CppLanguageAbi(std::variant<ItaniumCppLanguageAbi> other);
 			constexpr CppLanguageAbi(ItaniumCppLanguageAbi other);
+			constexpr CppLanguageAbi(CLanguageAbi underlyingAbi, std::string_view cppLanguageAbi);
 
+			std::string GetHyphenatedTupleSuffix() const;
 			CLanguageAbi GetUnderlyingAbi() const;
 			bool IsSubsetOf(CLanguageAbi other) const;
 			bool IsSubsetOf(CppLanguageAbi other) const;
+		private:
+			static constexpr CppLanguageAbi Parse(CLanguageAbi underlyingAbi, std::string_view cppLanguageAbi);
 	};
 	
 	inline constexpr bool ItaniumCppLanguageAbi::operator ==(const ItaniumCppLanguageAbi& rhs) const
@@ -46,12 +51,17 @@ namespace Kros::Core::LowLevel::CCpp
 		return Utils::combined_hash(CLanguageAbi);
 	}
 	
+	inline std::string ItaniumCppLanguageAbi::GetHyphenatedTupleSuffix() const
+	{
+		return "-cpp_itanium";
+	}
+
 	inline bool ItaniumCppLanguageAbi::IsSubsetOf(ItaniumCppLanguageAbi other) const
 	{
 		return CLanguageAbi.IsSubsetOf(other.CLanguageAbi);
 	}
 	
-	inline CppLanguageAbi::CppLanguageAbi(std::variant<ItaniumCppLanguageAbi> other) :
+	inline constexpr CppLanguageAbi::CppLanguageAbi(std::variant<ItaniumCppLanguageAbi> other) :
 		std::variant<ItaniumCppLanguageAbi>(std::move(other))
 	{
 	}
@@ -59,6 +69,24 @@ namespace Kros::Core::LowLevel::CCpp
 	inline constexpr CppLanguageAbi::CppLanguageAbi(ItaniumCppLanguageAbi other) :
 		std::variant<ItaniumCppLanguageAbi>(std::move(other))
 	{
+	}
+
+	inline constexpr CppLanguageAbi::CppLanguageAbi(CLanguageAbi underlyingAbi, std::string_view cppLanguageAbi) :
+		CppLanguageAbi(Parse(std::move(underlyingAbi), cppLanguageAbi))
+	{
+	}
+
+	inline constexpr CppLanguageAbi CppLanguageAbi::Parse(CLanguageAbi underlyingAbi, std::string_view cppLanguageAbi)
+	{
+		if (cppLanguageAbi == "cpp_itanium")
+			return ItaniumCppLanguageAbi { std::move(underlyingAbi) };
+		else
+			throw std::invalid_argument("Unknown C++ Language ABI.");
+	}
+
+	inline std::string CppLanguageAbi::GetHyphenatedTupleSuffix() const
+	{
+		return std::visit([](auto obj) { return obj.GetHyphenatedTupleSuffix(); }, (const std::variant<ItaniumCppLanguageAbi>&)(*this));
 	}
 
 	inline CLanguageAbi CppLanguageAbi::GetUnderlyingAbi() const

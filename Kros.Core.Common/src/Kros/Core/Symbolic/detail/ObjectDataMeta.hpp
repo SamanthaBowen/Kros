@@ -31,6 +31,7 @@ namespace Kros::Core::detail
 
 			void Add(OpaqueAccess access);
 			void Add(OpaqueStub stub);
+			void Add(const ObjectDataMeta& meta);
 
 			std::vector<OpaqueAccess> MoveOpaqueAccesses();
 			std::vector<OpaqueStub> MoveOpaqueStubs();

@@ -13,10 +13,16 @@ namespace Kros::Core
 	struct OpaqueProc
 	{
 		public:
+			using direct_bases = std::tuple<>;
 			static FiatDataClass symbolic_type();
 
 			OpaqueProcFunc Function;
 			Object Argument;
+
+			OpaqueProc(OpaqueProcFunc function, Object argument);
+			explicit OpaqueProc(const Struct& other);
+
+			explicit operator Struct() const;
 
 			bool operator ==(const OpaqueProc& rhs) const;
 			bool operator !=(const OpaqueProc& rhs) const;
@@ -28,6 +34,12 @@ namespace Kros::Core
 
 			Object Invoke() const;
 	};
+
+	inline OpaqueProc::OpaqueProc(OpaqueProcFunc function, Object argument) :
+		Function(std::move(function)),
+		Argument(std::move(argument))
+	{
+	}
 
 	inline bool OpaqueProc::operator ==(const OpaqueProc& rhs) const
 	{

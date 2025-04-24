@@ -18,6 +18,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<Lambda>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static Lambda Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Lambda& obj);
 	};
@@ -25,6 +26,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<IntrinsicFunc>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static IntrinsicFunc Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const IntrinsicFunc& obj);
 	};
@@ -32,6 +34,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<ReturnProc>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static ReturnProc Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const ReturnProc& obj);
 	};

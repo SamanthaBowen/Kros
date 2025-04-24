@@ -2,7 +2,12 @@
 #define Kros_Core_Symbolic_detail_symbols_hpp
 
 #include "Kros/Core/Symbolic/Symbol.hpp"
-#include "Kros/Core/Symbolic/FiatConceptClass.hpp"
+
+namespace Kros::Core
+{
+	class FiatConceptClass;
+	class FiatDataClass;
+}
 
 namespace Kros::Core::detail
 {
@@ -21,12 +26,41 @@ namespace Kros::Core::detail
 			Symbol symbol();
 		}
 
+		// Misc
+
+		namespace Id
+		{
+			Symbol symbol();
+			FiatDataClass value();
+		}
+
+		namespace ReleaseStage
+		{
+			Symbol symbol();
+			FiatDataClass value();
+
+			namespace Alpha { Symbol symbol(); }
+			namespace Beta { Symbol symbol(); }
+			namespace ReleaseCandidate { Symbol symbol(); }
+			namespace Release { Symbol symbol(); }
+		}
+
+		namespace Version
+		{
+			Symbol symbol();
+			FiatDataClass value();
+		}
+
+		// Applications
+
 		namespace AppInstance
 		{
 			Symbol symbol();
 
 			namespace Domain { Symbol symbol(); }
 		}
+
+		// Runtimes
 
 		namespace Runtime
 		{
@@ -39,6 +73,47 @@ namespace Kros::Core::detail
 		{
 			Symbol symbol();
 			FiatConceptClass value();
+		}
+
+		namespace ManagedModuleReference
+		{
+			Symbol symbol();
+			FiatDataClass value();
+		}
+
+		namespace ManagedModuleVariant
+		{
+			Symbol symbol();
+			FiatDataClass value();
+		}
+
+		namespace LowLevel
+		{
+			Symbol symbol();
+
+			namespace Abi
+			{
+				Symbol symbol();
+				FiatDataClass value();
+
+				namespace HyphenatedTuple { Symbol symbol(); }
+			}
+		}
+
+		namespace Native
+		{
+			Symbol symbol();
+
+			namespace GnuLinux
+			{
+				Symbol symbol();
+
+				namespace RuntimeSetup
+				{
+					Symbol symbol();
+					FiatDataClass value();
+				}
+			}
 		}
 	}
 }

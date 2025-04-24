@@ -1,6 +1,8 @@
 #ifndef Kros_Core_Runtimes_LowLevel_Subarchitecture_hpp
 #define Kros_Core_Runtimes_LowLevel_Subarchitecture_hpp
 
+#include <string>
+
 #include "Architecture.hpp"
 
 namespace Kros::Core::LowLevel
@@ -43,11 +45,37 @@ namespace Kros::Core::LowLevel
 			>
 	{
 		public:
-			Architecture GetUnderlyingAbi() const;
-			bool IsSubsetOf(Architecture other) const;
-			bool IsSubsetOf(Subarchitecture other) const;
+			inline constexpr Subarchitecture(std::variant<Wasm64Subarchitecture, Wasm32Subarchitecture, X86_64Subarchitecture> obj) :
+				std::variant<Wasm64Subarchitecture, Wasm32Subarchitecture, X86_64Subarchitecture>(std::move(obj))
+			{
+			}
+
+			inline constexpr Subarchitecture(Wasm64Subarchitecture obj) :
+				std::variant<Wasm64Subarchitecture, Wasm32Subarchitecture, X86_64Subarchitecture>(std::move(obj))
+			{
+			}
+
+			inline constexpr Subarchitecture(Wasm32Subarchitecture obj) :
+				std::variant<Wasm64Subarchitecture, Wasm32Subarchitecture, X86_64Subarchitecture>(std::move(obj))
+			{
+			}
+
+			inline constexpr Subarchitecture(X86_64Subarchitecture obj) :
+				std::variant<Wasm64Subarchitecture, Wasm32Subarchitecture, X86_64Subarchitecture>(std::move(obj))
+			{
+			}
+
+			constexpr Subarchitecture(Architecture underlyingAbi, std::string_view subarchitecture);
+
+			std::string to_string() const;
+
+			constexpr Architecture GetUnderlyingAbi() const;
+			constexpr bool IsSubsetOf(Architecture other) const;
+			constexpr bool IsSubsetOf(Subarchitecture other) const;
 			
-			Architecture GetArchitecture() const;
+			constexpr Architecture GetArchitecture() const;
+		private:
+			static constexpr Subarchitecture Parse(Architecture underlyingAbi, std::string_view subarchitecture);
 	};
 	
 	constexpr size_t Wasm64Subarchitecture::hash_code() const
@@ -59,7 +87,34 @@ namespace Kros::Core::LowLevel
 	{
 		return 0;
 	}
-	
+
+	inline std::string to_string(Wasm64Subarchitecture obj)
+	{
+		return to_string(Architecture::Wasm64);
+	}
+
+	inline std::string to_string(Wasm32Subarchitecture obj)
+	{
+		return to_string(Architecture::Wasm32);
+	}
+
+	inline std::string to_string(X86_64Subarchitecture obj)
+	{
+		switch (obj)
+		{
+			case X86_64Subarchitecture::V1:
+				return "x86_64-v1";
+			case X86_64Subarchitecture::V2:
+				return "x86_64-v2";
+			case X86_64Subarchitecture::V3:
+				return "x86_64-v3";
+			case X86_64Subarchitecture::V4:
+				return "x86_64-v4";
+		}
+
+		throw std::logic_error("Invalid enum value.");
+	}
+
 	inline constexpr bool Wasm64Subarchitecture::operator ==(Wasm64Subarchitecture rhs) const
 	{
 		return true;
@@ -90,12 +145,46 @@ namespace Kros::Core::LowLevel
 		return true;
 	}
 	
-	inline Architecture Subarchitecture::GetUnderlyingAbi() const
+	inline constexpr Subarchitecture::Subarchitecture(Architecture underlyingAbi, std::string_view subarchitecture) :
+		Subarchitecture(Parse(underlyingAbi, subarchitecture))
+	{
+	}
+
+	inline constexpr Subarchitecture Subarchitecture::Parse(Architecture underlyingAbi, std::string_view subarchitecture)
+	{
+		switch (underlyingAbi)
+		{
+			case Architecture::Wasm64:
+				return Wasm64Subarchitecture {};
+			case Architecture::Wasm32:
+				return Wasm32Subarchitecture {};
+			case Architecture::X86_64:
+				if (subarchitecture == "v1")
+					return X86_64Subarchitecture::V1;
+				else if (subarchitecture == "v2")
+					return X86_64Subarchitecture::V2;
+				else if (subarchitecture == "v3")
+					return X86_64Subarchitecture::V3;
+				else if (subarchitecture == "v4")
+					return X86_64Subarchitecture::V4;
+				else
+					throw std::invalid_argument("Unknown Subarchitecture enum value string.");
+		}
+
+		throw std::invalid_argument("Invalid Architecture enum value.");
+	}
+
+	inline std::string Subarchitecture::to_string() const
+	{
+		std::visit([](auto x) { return LowLevel::to_string(x); }, *this);
+	}
+
+	inline constexpr Architecture Subarchitecture::GetUnderlyingAbi() const
 	{
 		return GetArchitecture();
 	}
 	
-	inline Architecture Subarchitecture::GetArchitecture() const
+	inline constexpr Architecture Subarchitecture::GetArchitecture() const
 	{
 		if (std::get_if<Wasm64Subarchitecture>(this))
 			return Architecture::Wasm64;
@@ -107,12 +196,12 @@ namespace Kros::Core::LowLevel
 			throw std::logic_error("Invalid Value");
 	}
 	
-	inline bool Subarchitecture::IsSubsetOf(Architecture other) const
+	inline constexpr bool Subarchitecture::IsSubsetOf(Architecture other) const
 	{
 		return GetArchitecture() == other;
 	}
 	
-	inline bool Subarchitecture::IsSubsetOf(Subarchitecture other) const
+	inline constexpr bool Subarchitecture::IsSubsetOf(Subarchitecture other) const
 	{
 		if (index() == other.index())
 		{

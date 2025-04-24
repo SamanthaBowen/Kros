@@ -35,12 +35,12 @@ namespace
 OpaqueClassImpl::BootstrappedClasses OpaqueClassImpl::GenerateBootstrappedClasses()
 {
 	// Create uninitialized class for OpaqueClass.
-	auto opaqueClassClassInfo = OpaqueClassInfo(set<OpaqueClass> {});
+	auto opaqueClassClassInfo = OpaqueClassInfo(set<variant<OpaqueClass, ConceptClass>> {});
 	auto opaqueClass = shared_ptr<OpaqueClassImpl>(new OpaqueClassImpl(Opaque::uninitialized_class, GenerateBootstrapCreation(move(opaqueClassClassInfo))));
 	opaqueClass->mStub.mImpl->mClass = opaqueClass;
 
 	// Create and initialize class for OpaqueProcFunc.
-	auto opaqueProcFuncClassInfo = OpaqueClassInfo(set<OpaqueClass> {});
+	auto opaqueProcFuncClassInfo = OpaqueClassInfo(set<variant<OpaqueClass, ConceptClass>> {});
 	auto opaqueProcFunc = shared_ptr<OpaqueClassImpl>(new OpaqueClassImpl(Opaque::uninitialized_class, GenerateBootstrapCreation(move(opaqueProcFuncClassInfo))));
 	{
 		opaqueProcFunc->mStub.mImpl->mClass = opaqueClass;
@@ -56,7 +56,7 @@ OpaqueClassImpl::BootstrappedClasses OpaqueClassImpl::GenerateBootstrappedClasse
 	}
 
 	// Create and initialize class for OpaqueConstructorFunc.
-	auto opaqueConstructorFuncClassInfo = OpaqueClassInfo(set<OpaqueClass> {});
+	auto opaqueConstructorFuncClassInfo = OpaqueClassInfo(set<variant<OpaqueClass, ConceptClass>> {});
 	auto opaqueConstructorFunc = shared_ptr<OpaqueClassImpl>(new OpaqueClassImpl(Opaque::uninitialized_class, GenerateBootstrapCreation(move(opaqueConstructorFuncClassInfo))));
 	{
 		opaqueConstructorFunc->mStub.mImpl->mClass = opaqueClass;
@@ -110,7 +110,7 @@ OpaqueClassImpl::BootstrappedClasses OpaqueClassImpl::GenerateBootstrappedClasse
 	}
 
 	// Create and initialize class for OpaqueClassPrivate.
-	auto opaqueClassPrivateClassInfo = OpaqueClassInfo(set<OpaqueClass> {});
+	auto opaqueClassPrivateClassInfo = OpaqueClassInfo(set<variant<OpaqueClass, ConceptClass>> {});
 	auto opaqueClassPrivate = shared_ptr<OpaqueClassImpl>(new OpaqueClassImpl(Opaque::uninitialized_class, GenerateBootstrapCreation(move(opaqueClassPrivateClassInfo))));
 	{
 		opaqueClassPrivate->mStub.mImpl->mClass = opaqueClass;
@@ -173,15 +173,32 @@ OpaqueClassPrivate<void> OpaqueClassImpl::CreatePrivate()
 		);
 }
 
+bool OpaqueClassImpl::SubtypeOf(const ConceptClass& type) const
+{
+	for (const auto& directConceptBase : mInfo.DirectConceptBases)
+	{
+		if (directConceptBase.SubtypeOf(type))
+			return true;
+	}
+
+	for (const auto& directOpaqueBase : mInfo.DirectOpaqueBases)
+	{
+		if (directOpaqueBase.mImpl->SubtypeOf(type))
+			return true;
+	}
+
+	return false;
+}
+
 bool OpaqueClassImpl::SubtypeOf(const OpaqueClassImpl* type) const
 {
 	if (this == type)
 		return true;
 	else
 	{
-		for (const auto& directBase : mInfo.DirectBases)
+		for (const auto& directOpaqueBase : mInfo.DirectOpaqueBases)
 		{
-			if (directBase.mImpl->SubtypeOf(type))
+			if (directOpaqueBase.mImpl->SubtypeOf(type))
 				return true;
 		}
 
@@ -194,19 +211,19 @@ const vector<OpaqueClass>& OpaqueClassImpl::GetInitializationOrder()
 	if (!mInitializationOrder)
 	{
 		vector<OpaqueClass> order;
-		set<OpaqueClass> remainingClasses { OpaqueClass(shared_from_this()) };
+		set<OpaqueClass> remainingOpaqueClasses { OpaqueClass(shared_from_this()) };
 
-		while (remainingClasses.size())
+		while (remainingOpaqueClasses.size())
 		{
-			vector<OpaqueClass> nextClasses;
+			vector<OpaqueClass> nextOpaqueClasses;
 
-			for (const auto& remainingClass : remainingClasses)
+			for (const auto& remainingOpaqueClass : remainingOpaqueClasses)
 			{
 				bool isNext = true;
 
-				for (const auto& otherRemainingClass : remainingClasses)
+				for (const auto& otherRemainingOpaqueClass : remainingOpaqueClasses)
 				{
-					if ((remainingClass != otherRemainingClass) and (otherRemainingClass.SubtypeOf(remainingClass)))
+					if ((remainingOpaqueClass != otherRemainingOpaqueClass) and (otherRemainingOpaqueClass.SubtypeOf(remainingOpaqueClass)))
 					{
 						isNext = false;
 						break;
@@ -214,19 +231,19 @@ const vector<OpaqueClass>& OpaqueClassImpl::GetInitializationOrder()
 				}
 
 				if (isNext)
-					nextClasses.push_back(remainingClass);
+					nextOpaqueClasses.push_back(remainingOpaqueClass);
 			}
 
-			if (!nextClasses.size())
+			if (!nextOpaqueClasses.size())
 				throw logic_error("Cyclical inheritance.");
 
-			for (const auto& nextClass : nextClasses)
+			for (const auto& nextOpaqueClass : nextOpaqueClasses)
 			{
-				order.push_back(nextClass);
-				remainingClasses.erase(nextClass);
+				order.push_back(nextOpaqueClass);
+				remainingOpaqueClasses.erase(nextOpaqueClass);
 
-				auto nextBases = nextClass.GetInfo().DirectBases;
-				remainingClasses.insert(nextBases.begin(), nextBases.end());
+				auto nextOpaqueBases = nextOpaqueClass.GetInfo().DirectOpaqueBases;
+				remainingOpaqueClasses.insert(nextOpaqueBases.begin(), nextOpaqueBases.end());
 			}
 		}
 

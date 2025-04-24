@@ -94,7 +94,7 @@ char32_t utf8::text_iterator::get_codepoint() const
 {
 	auto itr = mStr->begin() + mCodeUnitIndex;
 
-	return utf_traits<char>::decode(itr, mStr->end());
+	return utf_traits<char8_t>::decode(itr, mStr->end());
 }
 
 utf8_view utf8::text_iterator::get_character() const

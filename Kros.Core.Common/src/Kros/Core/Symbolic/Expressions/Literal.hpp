@@ -4,6 +4,7 @@
 #include <Kros/Utils/Hash/hash.hpp>
 
 #include "Kros/Core/Symbolic/Object.hpp"
+#include "Kros/Core/Symbolic/detail/SymbolicTraits/GeneratedDataClass.hpp"
 
 namespace Kros::Core
 {
@@ -14,7 +15,7 @@ namespace Kros::Core::Expressions
 {
 	struct Literal
 	{
-		static FiatDataClass SymbolicType;
+		static FiatDataClass symbolic_type();
 
 		Object Value;
 
@@ -39,6 +40,21 @@ namespace Kros::Core::Expressions
 	{
 		return std::hash<Object>()(Value);
 	}
+}
+
+#include "Kros/Core/Symbolic/Standard/Reflection.hpp"
+
+namespace Kros::Core
+{
+	template <>
+	struct SymbolicTraits<Expressions::Literal> :
+		GeneratedDataClassSymbolicTraits
+		<
+			Expressions::Literal,
+			SymbolicCanonicalFieldTraits<Standard::Literal::Value::symbol, &Expressions::Literal::Value>
+		>
+	{
+	};
 }
 
 namespace std

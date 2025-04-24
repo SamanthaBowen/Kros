@@ -11,6 +11,8 @@ namespace Kros::Core
 		public Utils::cloneable<RuntimeSetup>
 	{
 		public:
+			using direct_bases = std::tuple<>;
+
 			static Symbol symbol();
 			static ConceptClass symbolic_type();
 

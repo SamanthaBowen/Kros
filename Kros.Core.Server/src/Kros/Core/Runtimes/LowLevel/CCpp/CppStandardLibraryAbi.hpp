@@ -13,6 +13,29 @@ namespace Kros::Core::LowLevel::CCpp
 		GnuLibstdcpp,
 	};
 
+	inline std::string to_string(CppStandardLibraryId obj)
+	{
+		switch (obj)
+		{
+			case CppStandardLibraryId::LlvmLibcpp:
+				return "llvm_libc++";
+			case CppStandardLibraryId::GnuLibstdcpp:
+				return "gnu_libstdc++";
+		}
+
+		throw std::logic_error("Invalid enum value.");
+	}
+
+	inline CppStandardLibraryId MakeCppStandardLibraryId(std::string_view str)
+	{
+		if (str == "llvm_libc++")
+			return CppStandardLibraryId::LlvmLibcpp;
+		else if (str == "gnu_libstdc++")
+			return CppStandardLibraryId::GnuLibstdcpp;
+		else
+			throw std::invalid_argument("Unknown enum value string.");
+	}
+
 	struct CppStandardLibraryAbi
 	{
 		CppLanguageAbi LanguageAbi;

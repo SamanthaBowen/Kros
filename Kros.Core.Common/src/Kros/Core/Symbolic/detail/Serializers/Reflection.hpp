@@ -38,6 +38,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<Interface>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static Interface Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Interface& obj);
 	};
@@ -45,6 +46,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<Subsymbol>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static Subsymbol Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Subsymbol& obj);
 	};
@@ -52,6 +54,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<InterfaceDefinition>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static InterfaceDefinition Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const InterfaceDefinition& obj);
 	};
@@ -59,6 +62,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<SymbolDefinition>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static SymbolDefinition Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const SymbolDefinition& obj);
 	};
@@ -72,6 +76,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<Expressions::Access>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static Expressions::Access Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Expressions::Access& obj);
 	};
@@ -79,6 +84,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<Expressions::Apply>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static Expressions::Apply Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Expressions::Apply& obj);
 	};
@@ -86,6 +92,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<Expressions::Invoke>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static Expressions::Invoke Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Expressions::Invoke& obj);
 	};
@@ -93,6 +100,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<Expressions::Literal>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static Expressions::Literal Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Expressions::Literal& obj);
 	};
@@ -100,6 +108,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<Expressions::Placeholder>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static Expressions::Placeholder Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Expressions::Placeholder& obj);
 	};
@@ -107,6 +116,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<Expressions::ComposeLambda>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static Expressions::ComposeLambda Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Expressions::ComposeLambda& obj);
 	};
@@ -114,6 +124,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<Expressions::ComposeList>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static Expressions::ComposeList Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Expressions::ComposeList& obj);
 	};
@@ -121,6 +132,7 @@ namespace Kros::Core::detail
 	template <>
 	struct Serializer<Expressions::ComposeStruct>
 	{
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta);
 		static Expressions::ComposeStruct Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta);
 		static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const Expressions::ComposeStruct& obj);
 	};

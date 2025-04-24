@@ -3,10 +3,12 @@
 
 #include <set>
 #include <string>
+#include <variant>
 
 namespace Kros::Core
 {
 	class FiatDataClass;
+	class ConceptClass;
 	class OpaqueClass;
 	class Struct;
 
@@ -18,13 +20,18 @@ namespace Kros::Core
 			return lhs << rhs.to_string();
 		}
 
+		using direct_bases = std::tuple<>;
 		static FiatDataClass symbolic_type();
 
-		std::set<OpaqueClass> DirectBases;
+		std::set<OpaqueClass> DirectOpaqueBases;
+		std::set<ConceptClass> DirectConceptBases;
 
 		OpaqueClassInfo() = default;
-		explicit OpaqueClassInfo(std::set<OpaqueClass> directBases);
+		explicit OpaqueClassInfo(std::set<OpaqueClass> directOpaqueBases, std::set<ConceptClass> directConceptBases);
+		explicit OpaqueClassInfo(std::set<std::variant<OpaqueClass, ConceptClass>> directBases);
 		explicit OpaqueClassInfo(const Struct& other);
+
+		std::set<std::variant<OpaqueClass, ConceptClass>> GetBases() const;
 
 		explicit operator Struct() const;
 
@@ -33,6 +40,7 @@ namespace Kros::Core
 };
 
 #include "Kros/Core/Symbolic/FiatDataClass.hpp"
+#include "Kros/Core/Symbolic/ConceptClass.hpp"
 #include <Kros/Core/Symbolic/Opaques/detail/OpaqueClass.hpp>
 
 #endif

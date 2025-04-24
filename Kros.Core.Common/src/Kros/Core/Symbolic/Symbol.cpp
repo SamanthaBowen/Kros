@@ -4,12 +4,11 @@
 #include <mutex>
 #include <shared_mutex>
 #include <unordered_map>
-#include <string_view>
 
 #include <Kros/Utils/Hash/hash.hpp>
 
 #include "detail/Serializers/Reflection.hpp"
-#include "detail/SymbolicTraits/Reflection.hpp"
+#include "detail/ObjectCasters/Reflection.hpp"
 #include "detail/Serializers/Resources.hpp"
 #include "detail/Serializers/Text.hpp"
 
@@ -20,10 +19,17 @@ using namespace Kros::Utils::Text;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
+void Serializer<Interface>::Skip(array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
+{
+	Serializer<uuid>::Skip(data, meta, outMeta);
+	Serializer<utf8>::Skip(data, meta, outMeta);
+	Serializer<uint32_t>::Skip(data, meta, outMeta);
+}
+
 Interface Serializer<Interface>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
 	auto idUuid = Serializer<uuid>::Read(data, meta);
-	auto idRdn = Serializer<string>::Read(data, meta);
+	auto idRdn = Serializer<utf8>::Read(data, meta);
 	auto id = Id { move(idUuid), move(idRdn) };
 
 	const auto version = MajorVersion { Serializer<uint32_t>::Read(data, meta) };
@@ -36,45 +42,61 @@ void Serializer<Interface>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, c
 	const auto& id = obj.GetId();
 
 	Serializer<uuid>::Write(data, meta, id.Uuid);
-	Serializer<string>::Write(data, meta, id.ReverseDomainName);
+	Serializer<utf8>::Write(data, meta, id.ReverseDomainName);
 	Serializer<uint32_t>::Write(data, meta, obj.GetVersion().Major);
+}
+
+void Serializer<Subsymbol>::Skip(array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
+{
+	Serializer<Symbol>::Skip(data, meta, outMeta);
+	Serializer<utf8>::Skip(data, meta, outMeta);
 }
 
 Subsymbol Serializer<Subsymbol>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
 	auto supersymbol = Serializer<Symbol>::Read(data, meta);
-	auto name = Serializer<string>::Read(data, meta);
+	auto name = Serializer<utf8>::Read(data, meta);
 
-	return Subsymbol(move(supersymbol), string_view(name));
+	return Subsymbol(move(supersymbol), move(name));
 }
 
 void Serializer<Subsymbol>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const Subsymbol& obj)
 {
 	Serializer<Symbol>::Write(data, meta, obj.GetSupersymbol());
-	Serializer<string>::Write(data, meta, obj.GetName());
+	Serializer<utf8>::Write(data, meta, obj.GetName());
 }
 
-Symbol SymbolicTraits<Symbol>::FromData(ObjectDataView data)
+bool ObjectCaster<Symbol>::Is(const Object& obj)
 {
-	switch (data.Type.GetPrimitiveType())
+	switch (obj.mData.Type.GetPrimitiveType())
 	{
 		case ObjectPrimitiveType::Interface:
-			return SymbolicTraits<Interface>::FromData(data);
 		case ObjectPrimitiveType::Subsymbol:
-			return SymbolicTraits<Subsymbol>::FromData(data);
+			return true;
+		default:
+			return false;
+	}
+}
+
+Object ObjectCaster<Symbol>::ToObject(const Symbol& obj)
+{
+	if (obj.GetIsInterface())
+		return Interface(obj);
+	else
+		return Subsymbol(obj);
+}
+
+Symbol ObjectCaster<Symbol>::FromObject(const Object& obj)
+{
+	switch (obj.mData.Type.GetPrimitiveType())
+	{
+		case ObjectPrimitiveType::Interface:
+			return object_cast<Interface>(obj);
+		case ObjectPrimitiveType::Subsymbol:
+			return object_cast<Subsymbol>(obj);
 		default:
 			throw bad_cast();
 	}
-
-	throw logic_error("Internal Kros Error: Invalid Enum Value");
-}
-
-ObjectData SymbolicTraits<Symbol>::ToData(const Symbol& obj)
-{
-	if (obj.GetIsInterface())
-		return SymbolicTraits<Interface>::ToData(Interface(obj));
-	else
-		return SymbolicTraits<Subsymbol>::ToData(Subsymbol(obj));
 }
 
 namespace
@@ -167,6 +189,8 @@ class Symbol::Impl :
 		bool GetIsInterface() const;
 		size_t GetDepth() const;
 		shared_ptr<Subsymbol::Impl> Get(utf8_view name);
+		shared_ptr<Subsymbol::Impl> Get(const utf8& name);
+		shared_ptr<Subsymbol::Impl> Get(utf8&& name);
 	protected:
 		static shared_mutex sMutex;
 	private:
@@ -204,6 +228,11 @@ class Subsymbol::Impl :
 	private:
 		shared_ptr<Symbol::Impl> mSupersymbol;
 		utf8 mName;
+	public:
+		inline const utf8& GetName() const
+		{
+			return mName;
+		}
 };
 
 shared_mutex Symbol::Impl::sMutex;
@@ -243,6 +272,39 @@ shared_ptr<Subsymbol::Impl> Symbol::Impl::Get(utf8_view name)
 		impl->mInterface = mInterface;
 		mSubsymbols.erase(name);
 		mSubsymbols.emplace(name, impl);
+	}
+
+	return impl;
+}
+
+shared_ptr<Subsymbol::Impl> Symbol::Impl::Get(const utf8& name)
+{
+	return Get(utf8_view(name));
+}
+
+shared_ptr<Subsymbol::Impl> Symbol::Impl::Get(utf8&& name)
+{
+	{
+		shared_lock lk { sMutex };
+
+		if (auto impl = Find(name))
+			return impl;
+	}
+
+	shared_ptr<Subsymbol::Impl> impl;
+
+	{
+		unique_lock lk { sMutex };
+
+		// HACK: We have have check again in case two threads try and fail at the same time.
+		impl = Find(name);
+		if (impl)
+			return impl;
+
+		impl = make_shared<Subsymbol::Impl>(shared_from_this(), move(name));
+		impl->mInterface = mInterface;
+		mSubsymbols.erase(impl->GetName());
+		mSubsymbols.emplace(impl->GetName(), impl);
 	}
 
 	return impl;
@@ -492,6 +554,11 @@ Subsymbol::Subsymbol(shared_ptr<Impl> impl) :
 
 Subsymbol::Subsymbol(Symbol supersymbol, utf8_view name) :
 	mImpl(supersymbol.mImpl->Get(name))
+{
+}
+
+Subsymbol::Subsymbol(Symbol supersymbol, utf8&& name) :
+	mImpl(supersymbol.mImpl->Get(move(name)))
 {
 }
 

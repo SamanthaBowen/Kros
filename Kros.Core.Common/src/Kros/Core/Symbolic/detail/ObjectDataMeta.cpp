@@ -73,6 +73,12 @@ void ObjectDataMeta::Add(OpaqueStub stub)
 	mOpaqueStubs.push_back(move(stub));
 }
 
+void ObjectDataMeta::Add(const ObjectDataMeta& meta)
+{
+	mOpaqueAccesses.insert(mOpaqueAccesses.end(), meta.mOpaqueAccesses.begin(), meta.mOpaqueAccesses.end());
+	mOpaqueStubs.insert(mOpaqueStubs.end(), meta.mOpaqueStubs.begin(), meta.mOpaqueStubs.end());
+}
+
 vector<OpaqueAccess> ObjectDataMeta::MoveOpaqueAccesses()
 {
 	return move(mOpaqueAccesses);

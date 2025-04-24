@@ -14,6 +14,33 @@ namespace Kros::Core::LowLevel::CCpp
 		Bionic,
 	};
 
+	inline std::string to_string(CStandardLibraryId obj)
+	{
+		switch (obj)
+		{
+			case CStandardLibraryId::GnuLibc:
+				return "gnu";
+			case CStandardLibraryId::Musl:
+				return "musl";
+			case CStandardLibraryId::Bionic:
+				return "bionic";
+		}
+
+		throw std::logic_error("Invalid enum value.");
+	}
+
+	inline CStandardLibraryId MakeCStandardLibraryId(std::string_view str)
+	{
+		if (str == "gnu")
+			return CStandardLibraryId::GnuLibc;
+		else if (str == "musl")
+			return CStandardLibraryId::Musl;
+		else if (str == "bionic")
+			return CStandardLibraryId::Bionic;
+		else
+			throw std::invalid_argument("Unknown enum value string.");
+	}
+
 	struct CStandardLibraryAbi
 	{
 		CLanguageAbi LanguageAbi;

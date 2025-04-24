@@ -78,6 +78,11 @@ namespace
 	}
 }
 
+void Serializer<Lambda>::Skip(array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
+{
+	return Serializer<Expression>::Skip(data, meta, outMeta);
+}
+
 Lambda Serializer<Lambda>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
 	return Lambda { Serializer<Expression>::Read(data, meta) };

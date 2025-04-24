@@ -35,12 +35,12 @@ namespace
 	{
 		OpaqueClassAdaptor* candidate = nullptr;
 
-		for (const auto& directBase : class_.GetInfo().DirectBases)
+		for (const auto& directOpaqueBase : class_.GetInfo().DirectOpaqueBases)
 		{
-			OpaqueClassAdaptor* adaptor = GetAdaptor(directBase);
+			OpaqueClassAdaptor* adaptor = GetAdaptor(directOpaqueBase);
 
 			if (!adaptor)
-				adaptor = GetNearestAdaptor(directBase);
+				adaptor = GetNearestAdaptor(directOpaqueBase);
 
 			if (candidate)
 			{

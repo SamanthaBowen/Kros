@@ -91,13 +91,13 @@ namespace Kros::Core::detail
 			template <typename BasesTuple>
 			struct tag {};
 
-			inline static std::set<OpaqueClass> GetDirectBases()
+			inline static std::set<std::variant<OpaqueClass, ConceptClass>> GetDirectBases()
 			{
 				return GetDirectBases(tag<symbolic_direct_bases_v<T>> {});
 			}
 
 			template <typename... Bases>
-			inline static std::set<OpaqueClass> GetDirectBases(tag<std::tuple<Bases...>>)
+			inline static std::set<std::variant<OpaqueClass, ConceptClass>> GetDirectBases(tag<std::tuple<Bases...>>)
 			{
 				return { Bases::symbolic_type()... };
 			}

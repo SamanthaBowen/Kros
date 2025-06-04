@@ -2,6 +2,8 @@
 
 #include "detail/ObjectCasters/Functions.hpp"
 
+#include "Standard/Standard.hpp"
+
 using namespace std;
 using namespace Kros::Utils;
 using namespace Kros::Core;
@@ -13,9 +15,9 @@ namespace
 
 	ProcedureVariant MakeProcedureVariant(Object obj)
 	{
-		if (obj.Is(ReturnProc::symbolic_type()))
+		if (obj.Is(Standard::ReturnProc::value()))
 			return object_cast<ReturnProc>(obj);
-		if (obj.Is(OpaqueProc::symbolic_type()))
+		if (obj.Is(Standard::OpaqueProc::value()))
 			return object_cast<OpaqueProc>(obj);
 		else
 		{
@@ -28,9 +30,9 @@ namespace
 
 bool ObjectCaster<Procedure>::Is(const Object& obj)
 {
-	if (obj.Is(ReturnProc::symbolic_type()))
+	if (obj.Is(Standard::ReturnProc::value()))
 		return true;
-	if (obj.Is(OpaqueProc::symbolic_type()))
+	if (obj.Is(Standard::OpaqueProc::value()))
 		return true;
 	else
 		return false;

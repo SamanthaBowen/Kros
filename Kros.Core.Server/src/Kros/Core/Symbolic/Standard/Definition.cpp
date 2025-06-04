@@ -2,6 +2,7 @@
 
 #include "Kros/Core/Symbolic/detail/SymbolicTraits/Kros.hpp"
 #include "Kros/Core/Symbolic/IntrinsicFuncs.hpp"
+#include "Kros/Core/Symbolic/IntrinsicProcs.hpp"
 #include "Kros/Core/Symbolic/RootObject.hpp"
 #include "Kros/Core/Symbolic/Expressions/Literal.hpp"
 #include "Kros/Core/Symbolic/Expressions/Placeholder.hpp"
@@ -50,6 +51,12 @@ namespace
 				move(symbol),
 				Lambda(Placeholder(0), Invoke { move(procedureExpr) })
 			};
+	}
+
+	template <typename T>
+	SymbolDefinition DefineExportGlobalFiatDataClass()
+	{
+		return DefineGlobalMemberSymbol(SymbolicTraits<T>::GetSymbol(), FiatDataClass::Export<T>());
 	}
 
 	// TODO: Rename to clarify that one can only override if function doesn't handle argument.'
@@ -229,7 +236,7 @@ Core::InterfaceDefinition Standard::definition()
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::ComposeStruct::symbol(), Standard::ComposeStruct::value()));
 
 	// Resources
-	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::Uri::symbol(), Core::FiatDataClass::Export<uri>()));
+	def.AddSymbolDefinition(DefineExportGlobalFiatDataClass<uri>());
 
 	// Text
 	def.AddSymbolDefinition(DefineGlobalMemberSymbol(Standard::TextCodepoint::symbol(), Standard::TextCodepoint::value()));
@@ -272,19 +279,9 @@ FiatDataClass Standard::FiatDataClass::value()
 	return Core::FiatDataClass { Standard::FiatDataClass::symbol(), DataClassInfo { { DataClass::value() }, {} } };
 }
 
-FiatDataClass Standard::Lambda::value()
-{
-	return Core::FiatDataClass { Standard::Lambda::symbol(), {} };
-}
-
 FiatDataClass Standard::IntrinsicFunc::value()
 {
 	return Core::FiatDataClass { Standard::IntrinsicFunc::symbol(), {} };
-}
-
-FiatDataClass Standard::ReturnProc::value()
-{
-	return Core::FiatDataClass { Standard::ReturnProc::symbol(), {} };
 }
 
 Function Standard::PrivateAccess::value()
@@ -334,7 +331,7 @@ OpaqueClass Standard::OpaqueProcFunc::value()
 
 FiatDataClass Standard::OpaqueProc::value()
 {
-	return Core::FiatDataClass { Standard::OpaqueProc::symbol(), {} };
+	return Core::FiatDataClass { Standard::OpaqueProc::symbol(), { {}, { Standard::Struct::symbol() } } };
 }
 
 FiatDataClass Standard::ConstructorInfo::value()
@@ -379,16 +376,6 @@ FiatDataClass Standard::Subsymbol::value()
 
 FiatDataClass Standard::InterfaceDefinition::value()	{ return Core::FiatDataClass { Standard::InterfaceDefinition::symbol(), {} }; }
 FiatDataClass Standard::SymbolDefinition::value()		{ return Core::FiatDataClass { Standard::SymbolDefinition::symbol(), {} }; }
-
-// Reflection
-FiatDataClass Standard::Access::value()					{ return Core::FiatDataClass { Standard::Access::symbol(), {} }; }
-FiatDataClass Standard::Apply::value()					{ return Core::FiatDataClass { Standard::Apply::symbol(), {} }; }
-FiatDataClass Standard::Invoke::value()					{ return Core::FiatDataClass { Standard::Invoke::symbol(), {} }; }
-FiatDataClass Standard::Literal::value()				{ return Core::FiatDataClass { Standard::Literal::symbol(), {} }; }
-FiatDataClass Standard::Placeholder::value()			{ return Core::FiatDataClass { Standard::Placeholder::symbol(), {} }; }
-FiatDataClass Standard::ComposeLambda::value()			{ return Core::FiatDataClass { Standard::ComposeLambda::symbol(), {} }; }
-FiatDataClass Standard::ComposeList::value()			{ return Core::FiatDataClass { Standard::ComposeList::symbol(), {} }; }
-FiatDataClass Standard::ComposeStruct::value()			{ return Core::FiatDataClass { Standard::ComposeStruct::symbol(), {} }; }
 
 // Resources
 FiatDataClass Standard::Uri::value()					{ return object_cast<Core::FiatDataClass>(GetStandardGlobal(symbol())); }

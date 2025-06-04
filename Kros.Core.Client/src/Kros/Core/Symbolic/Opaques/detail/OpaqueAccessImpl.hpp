@@ -5,12 +5,12 @@
 
 namespace Kros::Core::detail
 {
-	class OpaqueManager;
+	class OpaqueManagerImpl;
 	class OpaqueClassImpl;
 
 	class OpaqueAccessImpl
 	{
-		friend OpaqueManager;
+		friend OpaqueManagerImpl;
 		friend OpaqueClassImpl;
 
 		public:

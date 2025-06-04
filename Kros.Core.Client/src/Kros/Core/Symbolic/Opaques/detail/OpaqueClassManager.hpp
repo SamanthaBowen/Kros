@@ -9,11 +9,11 @@
 
 namespace Kros::Core::detail
 {
-	class OpaqueManager;
+	class OpaqueManagerImpl;
 
 	class OpaqueClassManager
 	{
-		friend OpaqueManager;
+		friend OpaqueManagerImpl;
 
 		public:
 			template <typename T>

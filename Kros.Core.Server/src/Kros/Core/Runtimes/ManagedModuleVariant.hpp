@@ -55,6 +55,7 @@ namespace Kros::Core
 		GeneratedDataClassSymbolicTraits
 		<
 			ManagedModuleVariant,
+			SymbolicTypeExportTraits<detail::symbols::ManagedModuleVariant::symbol>,
 			SymbolicTypeImportTraits<detail::symbols::ManagedModuleVariant::value>,
 			SymbolicCanonicalStructFieldTraits<[]() { return Subsymbol(detail::symbols::ManagedModuleVariant::symbol(), "Abi"); }, &ManagedModuleVariant::Abi>
 		>

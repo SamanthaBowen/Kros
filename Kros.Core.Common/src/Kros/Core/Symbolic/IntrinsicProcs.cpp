@@ -19,11 +19,6 @@ void Serializer<ReturnProc>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, 
 	Serializer<Object>::Write(data, meta, obj.Result);
 }
 
-FiatDataClass ReturnProc::symbolic_type()
-{
-	return Standard::ReturnProc::value();
-}
-
 string ReturnProc::to_string() const
 {
 	ostringstream str;

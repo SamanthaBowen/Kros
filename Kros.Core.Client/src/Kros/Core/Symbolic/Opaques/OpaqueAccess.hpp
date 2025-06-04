@@ -16,12 +16,14 @@ namespace Kros::Core
 		class OpaqueAccessImpl;
 		class OpaqueClassImpl;
 		class OpaqueManager;
+		class OpaqueManagerImpl;
 	}
 
 	class OpaqueAccess
 	{
 		friend detail::OpaqueClassImpl;
 		friend detail::OpaqueManager;
+		friend detail::OpaqueManagerImpl;
 
 		public:
 			OpaqueAccess(const OpaqueAccess& other) = default;

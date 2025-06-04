@@ -51,6 +51,7 @@ namespace Kros::Core
 		GeneratedDataClassSymbolicTraits
 		<
 			Expressions::Literal,
+			SymbolicTypeExportTraits<&Standard::Literal::symbol>,
 			SymbolicCanonicalFieldTraits<Standard::Literal::Value::symbol, &Expressions::Literal::Value>
 		>
 	{

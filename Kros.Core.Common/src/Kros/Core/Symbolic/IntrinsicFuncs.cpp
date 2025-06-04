@@ -27,11 +27,6 @@ void Serializer<IntrinsicFunc>::Write(vector<uint8_t>& data, ObjectDataMeta* met
 	Serializer<Symbol>::Write(data, meta, obj.GetName());
 }
 
-FiatDataClass IntrinsicFunc::symbolic_type()
-{
-	return Standard::IntrinsicFunc::value();
-}
-
 IntrinsicFunc::IntrinsicFunc(Symbol name) :
 	mName(move(name))
 {

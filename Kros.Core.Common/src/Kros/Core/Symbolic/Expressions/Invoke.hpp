@@ -47,6 +47,7 @@ namespace Kros::Core
 		GeneratedDataClassSymbolicTraits
 		<
 			Expressions::Invoke,
+			SymbolicTypeExportTraits<&Standard::Invoke::symbol>,
 			SymbolicCanonicalFieldTraits<Standard::Invoke::Procedure::symbol, &Expressions::Invoke::Procedure>
 		>
 	{

@@ -29,6 +29,8 @@ namespace Kros::Core
 		Version(const Version& other) = default;
 		Version(Version& other) = default;
 		Version(Version&& other) = default;
+
+		Version(std::vector<VersionComponent> components);
 		
 		template <typename... C>
 		Version(C&&... components);
@@ -109,6 +111,11 @@ namespace Kros::Core
 		return std::hash<std::variant<uint32_t, Branch>>()(*this);
 	}
 	
+	inline Version::Version(std::vector<VersionComponent> components) :
+		Components(std::move(components))
+	{
+	}
+
 	template <typename... C>
 	inline Version::Version(C&&... components) :
 		Components({ VersionComponent(std::forward<C>(components))... })
@@ -165,6 +172,7 @@ namespace Kros::Core
 		GeneratedDataClassSymbolicTraits
 		<
 			Version,
+			SymbolicTypeExportTraits<detail::symbols::Version::symbol>,
 			SymbolicTypeImportTraits<detail::symbols::Version::value>,
 			SymbolicCanonicalFieldTraits<[]() { return Subsymbol(detail::symbols::Version::symbol(), "Components"); }, &Version::Components>
 		>

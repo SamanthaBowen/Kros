@@ -50,6 +50,7 @@ namespace Kros::Core
 		GeneratedDataClassSymbolicTraits
 		<
 			Expressions::Apply,
+			SymbolicTypeExportTraits<&Standard::Apply::symbol>,
 			SymbolicCanonicalStructFieldTraits<Standard::Apply::Function::symbol, &Expressions::Apply::Function>,
 			SymbolicCanonicalStructFieldTraits<Standard::Apply::Argument::symbol, &Expressions::Apply::Argument>
 		>

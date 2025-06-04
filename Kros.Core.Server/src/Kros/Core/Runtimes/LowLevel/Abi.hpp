@@ -206,6 +206,7 @@ namespace Kros::Core
 		GeneratedDataClassSymbolicTraits
 		<
 			LowLevel::Abi,
+			SymbolicTypeExportTraits<detail::symbols::LowLevel::Abi::symbol>,
 			SymbolicTypeImportTraits<detail::symbols::LowLevel::Abi::value>,
 			SymbolicCanonicalFieldTraits<[]() { return detail::symbols::LowLevel::Abi::HyphenatedTuple::symbol(); }, &LowLevel::Abi::GetHyphenatedTuple>
 		>

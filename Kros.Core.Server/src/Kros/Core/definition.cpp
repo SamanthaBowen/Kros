@@ -20,6 +20,7 @@ using namespace Kros;
 using namespace Kros::Utils::Text;
 using namespace Kros::Core;
 using namespace Kros::Core::Expressions;
+using namespace Kros::Core::detail;
 
 namespace
 {
@@ -60,6 +61,9 @@ namespace
 	InterfaceDefinition GenerateDefinition()
 	{
 		InterfaceDefinition def { Core::interface() };
+
+		def.AddSymbolDefinition(DefineGlobalMemberSymbol(symbols::Id::symbol(), symbols::Id::value()));
+		def.AddSymbolDefinition(DefineGlobalMemberSymbol(symbols::ReleaseStage::symbol(), symbols::ReleaseStage::value()));
 
 		def.AddSymbolDefinition(DefineGlobalType<Context>());
 		def.AddSymbolDefinition(DefineGlobalType<Domain>());
@@ -107,12 +111,37 @@ namespace
 		(
 			DefineGlobalMemberSymbol
 			(
-				Core::detail::symbols::RuntimeSetup::symbol(),
-				FiatConceptClass::Export<Core::RuntimeSetup>()
+				symbols::ManagedModuleReference::symbol(),
+				symbols::ManagedModuleReference::value()
 			)
 		);
 
-		def.AddSymbolDefinition(DefineExportGlobalFiatDataClass<Core::Native::GnuLinuxRuntimeSetup>());
+		def.AddSymbolDefinition
+		(
+			DefineGlobalMemberSymbol
+			(
+				symbols::ManagedModuleVariant::symbol(),
+				symbols::ManagedModuleVariant::value()
+			)
+		);
+
+		def.AddSymbolDefinition
+		(
+			DefineGlobalMemberSymbol
+			(
+				symbols::RuntimeSetup::symbol(),
+				symbols::RuntimeSetup::value()
+			)
+		);
+
+		def.AddSymbolDefinition
+		(
+			DefineGlobalMemberSymbol
+			(
+				symbols::Native::GnuLinux::RuntimeSetup::symbol(),
+				symbols::Native::GnuLinux::RuntimeSetup::value()
+			)
+		);
 
 		return def;
 	}
@@ -123,4 +152,52 @@ InterfaceDefinition Core::definition()
 	static const auto gDefinition = GenerateDefinition();
 
 	return gDefinition;
+}
+
+FiatDataClass symbols::Id::value()
+{
+	static const auto val = FiatDataClass::Export<Core::Id>();
+	return val;
+}
+
+FiatDataClass symbols::ReleaseStage::value()
+{
+	static const auto val = FiatDataClass::Export<Core::ReleaseStage>();
+	return val;
+}
+
+FiatDataClass symbols::Version::value()
+{
+	static const auto val = FiatDataClass::Export<Core::Version>();
+	return val;
+}
+
+FiatDataClass symbols::ManagedModuleReference::value()
+{
+	static const auto val = FiatDataClass::Export<Core::ManagedModuleReference>();
+	return val;
+}
+
+FiatDataClass symbols::ManagedModuleVariant::value()
+{
+	static const auto val = FiatDataClass::Export<Core::ManagedModuleVariant>();
+	return val;
+}
+
+FiatConceptClass symbols::RuntimeSetup::value()
+{
+	static const auto val = FiatConceptClass::Export<Core::RuntimeSetup>();
+	return val;
+}
+
+FiatDataClass symbols::LowLevel::Abi::value()
+{
+	static const auto val = FiatDataClass::Export<Core::LowLevel::Abi>();
+	return val;
+}
+
+FiatDataClass symbols::Native::GnuLinux::RuntimeSetup::value()
+{
+	static const auto val = FiatDataClass::Export<Core::Native::GnuLinuxRuntimeSetup>();
+	return val;
 }

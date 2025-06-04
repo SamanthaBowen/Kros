@@ -51,7 +51,9 @@ void Serializer<Object>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, cons
 {
 	Serializer<ObjectEncodingType>::Write(data, meta, obj.mData.Type);
 	data.insert(data.end(), obj.mData.CanonicalEncoded.begin(), obj.mData.CanonicalEncoded.end());
-	meta->Add(obj.mData.Meta);
+
+	if (meta)
+		meta->Add(obj.mData.Meta);
 }
 
 Object::Object(ObjectData data) :

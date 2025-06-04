@@ -9,6 +9,14 @@
 
 namespace Kros::Core
 {
+	namespace detail
+	{
+		inline Utils::Text::utf8 GetUriAscii(const Utils::uri& val)
+		{
+			return val.ascii();
+		}
+	}
+
 	template <>
 	struct SymbolicTraits<Utils::uri> :
 		GeneratedDataClassSymbolicTraits
@@ -16,7 +24,7 @@ namespace Kros::Core
 			Utils::uri,
 			SymbolicTypeExportTraits<Standard::Uri::symbol>,
 			SymbolicTypeImportTraits<Standard::Uri::value>,
-			SymbolicCanonicalFieldTraits<[]() { return Subsymbol(Standard::Uri::AsciiUri::symbol()); }, [] (const Utils::uri& val) { return Utils::Text::utf8(val.ascii()); }>
+			SymbolicCanonicalFieldTraits<&Standard::Uri::AsciiUri::symbol, &detail::GetUriAscii>
 		>
 	{
 	};
@@ -28,9 +36,10 @@ namespace Kros::Core
 		GeneratedDataClassSymbolicTraits
 		<
 			Id,
+			SymbolicTypeExportTraits<detail::symbols::Id::symbol>,
 			SymbolicTypeImportTraits<detail::symbols::Id::value>,
-			SymbolicCanonicalStructFieldTraits<[]() { return Subsymbol(detail::symbols::Id::symbol(), "Uuid"); }, &Id::Uuid>,
-			SymbolicCanonicalStructFieldTraits<[]() { return Subsymbol(detail::symbols::Id::symbol(), "ReverseDomainName"); }, &Id::ReverseDomainName>
+			SymbolicCanonicalStructFieldTraits<&detail::symbols::Id::Uuid::symbol, &Id::Uuid>,
+			SymbolicCanonicalStructFieldTraits<&detail::symbols::Id::ReverseDomainName::symbol, &Id::ReverseDomainName>
 		>
 	{
 	};

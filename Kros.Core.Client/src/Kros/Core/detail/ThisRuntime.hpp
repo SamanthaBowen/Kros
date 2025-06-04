@@ -12,12 +12,14 @@ namespace Kros::Core
 	namespace detail
 	{
 		class Channel;
+		class OpaqueManagerImpl;
 	}
 
 	namespace ThisRuntime::detail
 	{
 		[[nodiscard]] std::shared_ptr<Core::detail::Channel> GetCurrentChannel();
 
+		Core::detail::OpaqueManagerImpl& GetOpaqueManagerImpl();
 		[[nodiscard]] OpaqueId GetOpaqueClassOpaqueId();
 		[[nodiscard]] OpaqueClass GetOpaqueClass(OpaqueId id);
 		Object Invoke(OpaqueId opaqueProcFuncId, Object argument);

@@ -41,7 +41,6 @@ namespace Kros::Core
 
 			DataClass(FiatDataClass other);
 
-			operator Object() const;
 			explicit operator FiatDataClass() const;
 
 			bool operator ==(const DataClass& rhs) const;

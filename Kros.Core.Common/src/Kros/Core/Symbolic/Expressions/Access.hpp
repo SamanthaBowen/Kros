@@ -51,6 +51,7 @@ namespace Kros::Core
 		GeneratedDataClassSymbolicTraits
 		<
 			Expressions::Access,
+			SymbolicTypeExportTraits<&Standard::Access::symbol>,
 			SymbolicCanonicalStructFieldTraits<Standard::Access::Container::symbol, &Expressions::Access::Container>,
 			SymbolicCanonicalStructFieldTraits<Standard::Access::Field::symbol, &Expressions::Access::Field>
 		>

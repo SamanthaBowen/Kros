@@ -12,8 +12,6 @@ namespace Kros::Core
 {
 	struct ManagedModuleReference
 	{
-		static Symbol symbol();
-
 		Id Id;
 		Version Version;
 		ManagedModuleVariant Variant;
@@ -70,6 +68,7 @@ namespace Kros::Core
 		GeneratedDataClassSymbolicTraits
 		<
 			ManagedModuleReference,
+			SymbolicTypeExportTraits<detail::symbols::ManagedModuleReference::symbol>,
 			SymbolicTypeImportTraits<detail::symbols::ManagedModuleReference::value>,
 			SymbolicCanonicalStructFieldTraits<[]() { return Subsymbol(detail::symbols::ManagedModuleReference::symbol(), "Id"); }, &ManagedModuleReference::Id>,
 			SymbolicCanonicalStructFieldTraits<[]() { return Subsymbol(detail::symbols::ManagedModuleReference::symbol(), "Version"); }, &ManagedModuleReference::Version>,

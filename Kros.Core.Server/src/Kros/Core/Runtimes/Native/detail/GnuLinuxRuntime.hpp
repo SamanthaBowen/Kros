@@ -7,9 +7,13 @@
 
 #include "LinuxRuntime.hpp"
 
-namespace Kros::Core::Native::detail
+namespace Kros::Core::Native
 {
 	struct GnuLinuxRuntimeSetup;
+}
+
+namespace Kros::Core::Native::detail
+{
 	class GnuLinuxRuntimeManager;
 
 	class GnuLinuxRuntime :

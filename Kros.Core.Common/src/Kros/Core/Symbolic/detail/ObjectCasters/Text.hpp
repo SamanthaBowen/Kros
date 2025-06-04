@@ -24,6 +24,21 @@ namespace Kros::Core::detail
 		static Object ToObject(const Utils::Text::utf8& obj);
 	};
 
+	template <>
+	struct ObjectCaster<Utils::Text::utf8_view>
+	{
+		inline static bool Is(const Object& obj)
+		{
+			return ObjectCaster<Utils::Text::utf8>::Is(obj);
+		}
+
+		inline static Object ToObject(Utils::Text::utf8_view obj)
+		{
+			// TODO: Optimize
+			return ObjectCaster<Utils::Text::utf8>::ToObject(obj);
+		}
+	};
+
 	template <typename T>
 	struct ObjectCasterStringImpl
 	{

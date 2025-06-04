@@ -50,6 +50,7 @@ namespace Kros::Core
 		GeneratedDataClassSymbolicTraits
 		<
 			Expressions::ComposeList,
+			SymbolicTypeExportTraits<&Standard::ComposeList::symbol>,
 			SymbolicCanonicalFieldTraits<Standard::ComposeList::Items::symbol, &Expressions::ComposeList::Items>
 		>
 	{

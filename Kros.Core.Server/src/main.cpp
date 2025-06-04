@@ -7,14 +7,13 @@
 #include "Kros/Core/detail/TestDomain.hpp"
 #include "Kros/Core/Applications/AppInstance.hpp"
 #include "Kros/Core/Applications/Application.hpp"
-#include "Kros/Core/Runtimes/Native/detail/GnuLinuxRuntime.hpp"
-#include "Kros/Core/Runtimes/Native/detail/GnuLinuxRuntimeSetup.hpp"
+#include "Kros/Core/Runtimes/Native/GnuLinuxRuntimeSetup.hpp"
 
 using namespace std;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 using namespace Kros::Core::Expressions;
-using namespace Kros::Core::Native::detail;
+using namespace Kros::Core::Native;
 using namespace Kros::Utils::Text;
 
 namespace
@@ -47,9 +46,9 @@ int main(int argc, char** argv, char* envp[])
 	runtimeSetup.Libraries.insert(MakeModuleReference("org.gnu", "libc.libm", Version(2, 2, 5)));
 	runtimeSetup.Libraries.insert(MakeModuleReference("org.gnu", "gcc.libgcc_s", Version(11, 2, 0)));
 	runtimeSetup.Libraries.insert(MakeModuleReference("org.gnu", "gcc.libstdc++", Version(12, 1, 0)));
-	runtimeSetup.Libraries.insert(MakeModuleReference("org.unicode", "icu.data", Version(71, 1)));
-	runtimeSetup.Libraries.insert(MakeModuleReference("org.unicode", "icu.uc", Version(71, 1)));
-	runtimeSetup.Libraries.insert(MakeModuleReference("org.unicode", "icu.i18n", Version(71, 1)));
+	runtimeSetup.Libraries.insert(MakeModuleReference("org.unicode", "icu.data", Version(76, 1)));
+	runtimeSetup.Libraries.insert(MakeModuleReference("org.unicode", "icu.uc", Version(76, 1)));
+	runtimeSetup.Libraries.insert(MakeModuleReference("org.unicode", "icu.i18n", Version(76, 1)));
 	runtimeSetup.Libraries.insert(MakeModuleReference("dev.kros", "Kros.Utils", Version(0, ReleaseStage::Alpha)));
 	//runtimeSetup.Libraries.insert(MakeModuleReference("org.freedesktop", "glvnd.gl", Version(1, 4, 0)));
 	//runtimeSetup.Libraries.insert(MakeModuleReference("org.freedesktop", "x11", Version(1, 7, 3, 1)));
@@ -63,10 +62,10 @@ int main(int argc, char** argv, char* envp[])
 		runtimeSetup.EnvironmentArguments.push_back(*environmentVarIter);
 
 	shared_ptr<Application> application = make_shared<Application>(move(runtimeSetup));
-	cout << "Staring Runtime" << endl;
+	cout << "Server: Staring Runtime" << endl;
 	shared_ptr<AppInstance> appInstance = domain->CreateAppInstance(application);
 	appInstance->GetInitialRuntime()->GetStopReason().get();
-	cout << "Runtime Stopped" << endl;
+	cout << "Server: Runtime Stopped" << endl;
 
 	return EXIT_SUCCESS;
 }

@@ -55,6 +55,7 @@ namespace Kros::Core
 		GeneratedEnumClassSymbolicTraits
 		<
 			ReleaseStage,
+			SymbolicTypeExportTraits<detail::symbols::ReleaseStage::symbol>,
 			SymbolicTypeImportTraits<detail::symbols::ReleaseStage::value>,
 			SymbolicEnumSymbolCanonicalFieldTraits,
 			SymbolicEnumValueTraits<ReleaseStage::Alpha, detail::symbols::ReleaseStage::Alpha::symbol, true>,

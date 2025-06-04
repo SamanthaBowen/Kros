@@ -1,8 +1,8 @@
 #include "GnuLinuxRuntime.hpp"
 
 #include "Kros/Core/Domain.hpp"
+#include "Kros/Core/Runtimes/Native/GnuLinuxRuntimeSetup.hpp"
 
-#include "GnuLinuxRuntimeSetup.hpp"
 #include "GnuLinuxFailureExit.hpp"
 #include "GnuLinuxRuntimeManager.hpp"
 

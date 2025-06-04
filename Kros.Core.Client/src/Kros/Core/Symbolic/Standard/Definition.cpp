@@ -77,19 +77,9 @@ FiatDataClass Standard::FiatDataClass::value()
 	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::FiatDataClass::symbol()));
 }
 
-FiatDataClass Standard::Lambda::value()
-{
-	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::Lambda::symbol()));
-}
-
 FiatDataClass Standard::IntrinsicFunc::value()
 {
 	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::IntrinsicFunc::symbol()));
-}
-
-FiatDataClass Standard::ReturnProc::value()
-{
-	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::ReturnProc::symbol()));
 }
 
 Function Standard::PrivateAccess::value()
@@ -182,70 +172,16 @@ FiatDataClass Standard::SymbolDefinition::value()
 	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::SymbolDefinition::symbol()));
 }
 
-FiatDataClass Standard::Access::value()
-{
-	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::Access::symbol()));
-}
+// Resources
+FiatDataClass Standard::Uri::value() { return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::Uri::symbol())); }
+FiatDataClass Standard::Uuid::value() { return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::Uuid::symbol())); }
 
-FiatDataClass Standard::Apply::value()
-{
-	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::Apply::symbol()));
-}
+// Text
+FiatDataClass Standard::TextCodepoint::value() { return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::TextCodepoint::symbol())); }
+FiatDataClass Standard::Text::value() { return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::Text::symbol())); }
 
-FiatDataClass Standard::Invoke::value()
-{
-	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::Invoke::symbol()));
-}
-
-FiatDataClass Standard::Literal::value()
-{
-	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::Literal::symbol()));
-}
-
-FiatDataClass Standard::Placeholder::value()
-{
-	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::Placeholder::symbol()));
-}
-
-FiatDataClass Standard::ComposeLambda::value()
-{
-	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::ComposeLambda::symbol()));
-}
-
-FiatDataClass Standard::ComposeList::value()
-{
-	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::ComposeList::symbol()));
-}
-
-FiatDataClass Standard::ComposeStruct::value()
-{
-	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::ComposeStruct::symbol()));
-}
-
-FiatDataClass Standard::Uri::value()
-{
-	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::Uri::symbol()));
-}
-
-FiatDataClass Standard::Uuid::value()
-{
-	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::Uuid::symbol()));
-}
-
-FiatDataClass Standard::TextCodepoint::value()
-{
-	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::TextCodepoint::symbol()));
-}
-
-FiatDataClass Standard::Text::value()
-{
-	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::Text::symbol()));
-}
-
-FiatDataClass Standard::RootObject::value()
-{
-	return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::RootObject::symbol()));
-}
+// Misc
+FiatDataClass Standard::RootObject::value() { return object_cast<Core::FiatDataClass>(GetStandardGlobal(Standard::RootObject::symbol())); }
 
 FiatDataClass Standard::Nullable::OfNever::value()
 {

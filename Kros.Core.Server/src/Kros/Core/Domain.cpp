@@ -3,8 +3,6 @@
 #include <Kros/Core/detail/symbols.hpp>
 
 #include "Kros/Core/Resources/detail/GeneralContentProvider.hpp"
-#include "Kros/Core/Runtimes/Native/detail/GnuLinuxRuntime.hpp"
-#include "Kros/Core/Runtimes/Native/detail/GnuLinuxRuntimeSetup.hpp"
 
 #include "Contexts/Context.hpp"
 
@@ -12,7 +10,6 @@ using namespace std;
 using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
-using namespace Kros::Core::Native::detail;
 
 Symbol Domain::symbol()
 {

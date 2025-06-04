@@ -29,17 +29,11 @@ namespace Kros::Core::detail
 			template <typename D, typename DirectBasesTuple>
 			struct DataClassBasesRegisterer;
 
-			template <typename D, typename Base, typename Enabled = void>
-			struct DataClassBaseRegisterer;
-
 			template <typename D, typename... Bases>
 			struct DataClassBasesRegisterer<D, std::tuple<Bases...>>;
 
-			template <typename D, typename Base, typename Enabled>
+			template <typename D, typename Base, typename Enabled = void>
 			struct DataClassBaseRegisterer;
-
-			template <typename D, typename Base>
-			struct DataClassBaseRegisterer<D, Base, std::enable_if_t<std::is_same_v<decltype(Base::symbolic_type()), ConceptClass>>>;
 
 			template <typename T>
 			static DataClassInfo GenerateInfo();

@@ -143,8 +143,7 @@ namespace Kros::Core::detail
 	Utils::registration<DataClass> ConceptClassManager::RegisterConceptBaseOfDataClass(DataClass dataClass)
 	{
 		auto reg = RegisterConceptClassAdapter<C>();
-		// TODO: Uh, what do we do with reg, combine it?
-		return GetConceptClassAdapter<C>().template RegisterDataClass<D>(std::move(dataClass));
+		return Utils::registration<DataClass> { GetConceptClassAdapter<C>().template RegisterDataClass<D>(std::move(dataClass)), std::move(reg) };
 	}
 
 	template <typename T>

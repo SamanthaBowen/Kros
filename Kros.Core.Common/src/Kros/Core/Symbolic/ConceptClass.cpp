@@ -16,9 +16,9 @@ bool ObjectCaster<ConceptClass>::Is(const Object& obj)
 		return false;
 }
 
-Object ObjectCaster<ConceptClass>::ToObject(const ConceptClass& obj)
+Object ObjectCaster<ConceptClass>::ToObject(const ConceptClass& val)
 {
-	return Object(obj);
+	return visit([](auto&& arg) { return (Object)arg; }, val.mValue);
 }
 
 ConceptClass ObjectCaster<ConceptClass>::FromObject(const Object& obj)
@@ -37,11 +37,6 @@ ConceptClass::ImplVariant ConceptClass::MakeImplVariant(const Object& obj)
 string ConceptClass::to_string() const
 {
 	return visit([](auto&& arg) { return arg.to_string(); }, mValue);
-}
-
-ConceptClass::operator Object() const
-{
-	return visit([](auto&& arg) { return (Object)arg; }, mValue);
 }
 
 int ConceptClass::arbitrary_compare(const ConceptClass& rhs) const

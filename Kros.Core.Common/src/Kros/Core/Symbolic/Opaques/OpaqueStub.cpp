@@ -12,8 +12,8 @@ OpaqueStub::~OpaqueStub()
 
 string OpaqueStub::to_string() const
 {
-	// TODO: implement
-	return "opaquestub {...}";
+	// TODO: Use hex.
+	return "opaquestub(" + std::to_string(GetId()) + ")";
 }
 
 OpaqueId OpaqueStub::GetId() const

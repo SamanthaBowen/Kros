@@ -1,9 +1,12 @@
+#include <atomic>
 #include <mutex>
 #include <shared_mutex>
+#include <thread>
 #include <boost/thread/tss.hpp>
 
 #include "Kros/Core/Domain.hpp"
 #include "Kros/Core/Runtimes/Runtime.hpp"
+#include "Kros/Core/Symbolic/Opaques/detail/OpaqueManagerImpl.hpp"
 
 #include "Channel.hpp"
 #include "Listener.hpp"
@@ -20,6 +23,7 @@ namespace
 	{
 		private:
 			thread_specific_ptr<shared_ptr<Channel>> mChannelTs;
+			OpaqueManagerImpl mOpaqueManager;
 			unordered_map<Interface, shared_ptr<const InterfaceDefinition>> mInterfaceDefinitions;
 			thread_specific_ptr<shared_ptr<Context>> mContextTs;
 		public:
@@ -37,6 +41,11 @@ namespace
 					mChannelTs.reset(new shared_ptr<Channel>(move(channel)));
 				else
 					mChannelTs.reset(nullptr);
+			}
+
+			OpaqueManagerImpl& GetOpaqueManagerImpl()
+			{
+				return mOpaqueManager;
 			}
 
 			unordered_map<Interface, shared_ptr<const InterfaceDefinition>>& GetInterfaceDefinitions()
@@ -73,9 +82,82 @@ namespace
 		return GetThisRuntimeInstance().GetInterfaceDefinitions();
 	}
 
-	shared_mutex& GetInterfaceDefinitionsMutex()
+	// HACK: This is basically a shared mutex that is recursive under very limited circumstances.
+	class InterfaceDefinitionsMutex
 	{
-		static shared_mutex gInterfaceDefinitionsMutex;
+		private:
+			shared_mutex mInner;
+			atomic<thread::id> mUniqueLockThreadId;
+			size_t mUniqueLockCount = 0;
+		public:
+			inline void lock()
+			{
+				const auto thisThreadId = this_thread::get_id();
+
+				if (mUniqueLockThreadId == thisThreadId)
+					++mUniqueLockCount;
+				else
+				{
+					mInner.lock();
+					mUniqueLockThreadId = thisThreadId;
+					++mUniqueLockCount;
+				}
+			}
+
+			inline bool try_lock()
+			{
+				const auto thisThreadId = this_thread::get_id();
+
+				if (mUniqueLockThreadId == thisThreadId)
+				{
+					++mUniqueLockCount;
+					return true;
+				}
+				else if (mInner.try_lock())
+				{
+					mUniqueLockThreadId = thisThreadId;
+					++mUniqueLockCount;
+					return true;
+				}
+				else
+					return false;
+			}
+
+			inline void unlock()
+			{
+				if (mUniqueLockThreadId == this_thread::get_id())
+				{
+					if (--mUniqueLockCount <= 0)
+						mUniqueLockThreadId = thread::id();
+					
+					mInner.unlock();
+				}
+			}
+
+			inline void lock_shared()
+			{
+				if (mUniqueLockThreadId != this_thread::get_id())
+					mInner.lock_shared();
+			}
+
+			inline bool try_lock_shared()
+			{
+				if (mUniqueLockThreadId == this_thread::get_id())
+					return true;
+				else
+					return mInner.try_lock_shared();
+			}
+
+			inline void unlock_shared()
+			{
+				if (mUniqueLockThreadId != this_thread::get_id())
+					mInner.unlock_shared();
+			}
+	};
+
+	InterfaceDefinitionsMutex& GetInterfaceDefinitionsMutex()
+	{
+		static InterfaceDefinitionsMutex gInterfaceDefinitionsMutex;
 		return gInterfaceDefinitionsMutex;
 	}
 
@@ -113,6 +195,11 @@ namespace Kros::Core::ThisRuntime::detail
 		}
 
 		return channel;
+	}
+
+	OpaqueManagerImpl& GetOpaqueManagerImpl()
+	{
+		return GetThisRuntimeInstance().GetOpaqueManagerImpl();
 	}
 
 	OpaqueId GetOpaqueClassOpaqueId()

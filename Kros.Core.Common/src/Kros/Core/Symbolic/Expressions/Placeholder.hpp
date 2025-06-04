@@ -71,6 +71,7 @@ namespace Kros::Core
 		GeneratedDataClassSymbolicTraits
 		<
 			Expressions::Placeholder,
+			SymbolicTypeExportTraits<&Standard::Placeholder::symbol>,
 			SymbolicCanonicalFieldTraits<&Standard::Placeholder::Identifier::symbol, &Expressions::Placeholder::Identifier>
 		>
 	{

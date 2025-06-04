@@ -51,6 +51,7 @@ namespace Kros::Core
 		GeneratedDataClassSymbolicTraits
 		<
 			Expressions::ComposeStruct,
+			SymbolicTypeExportTraits<&Standard::ComposeStruct::symbol>,
 			SymbolicCanonicalFieldTraits<Standard::ComposeStruct::MemberOverrides::symbol, &Expressions::ComposeStruct::MemberOverrides>
 		>
 	{

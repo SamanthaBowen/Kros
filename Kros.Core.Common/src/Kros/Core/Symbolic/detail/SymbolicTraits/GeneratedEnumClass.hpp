@@ -81,17 +81,18 @@ namespace Kros::Core
 			public:
 				static Symbol GetCanonicalFieldValue(T enumValue);
 				static T InstanceFromCanonical(const Symbol& symbol);
+				static T InstanceFromCanonicalObject(const Object& symbol);
 
-				using type = SymbolicCanonicalFieldTraits<Standard::EnumValue::Symbol::symbol, GetCanonicalFieldValue, InstanceFromCanonical>;
+				using type = SymbolicCanonicalFieldTraits<Standard::EnumValue::Symbol::symbol, GetCanonicalFieldValue, InstanceFromCanonicalObject>;
 		};
 
-		template <typename T, typename EnumAttribute>
-		using SymbolicEnumAttributeAsDataAttribute_t = SymbolicEnumAttributeAsDataAttribute<T, EnumAttribute>::type;
+		template <typename T, typename EnumAttribute, typename... OtherAttributes>
+		using SymbolicEnumAttributeAsDataAttribute_t = SymbolicEnumAttributeAsDataAttribute<T, EnumAttribute, OtherAttributes...>::type;
 	}
 
 	template <typename T, typename... Attributes>
 	class GeneratedEnumClassSymbolicTraits :
-		public GeneratedDataClassSymbolicTraits<T, detail::SymbolicEnumAttributeAsDataAttribute_t<T, Attributes>...>
+		public GeneratedDataClassSymbolicTraits<T, detail::SymbolicEnumAttributeAsDataAttribute_t<T, Attributes, Attributes...>...>
 	{
 	};
 }
@@ -101,7 +102,7 @@ namespace Kros::Core
 	template <auto Value, auto GetSymbol, bool IsCanonical>
 	inline std::optional<Symbol> SymbolicEnumValueTraits<Value, GetSymbol, IsCanonical>::TryGetCanonicalFieldValue(ValueType enumValue)
 	{
-		if constexpr (IsCanonical and (Value == enumValue))
+		if (IsCanonical and (Value == enumValue))
 			return std::invoke(GetSymbol);
 		else
 			return std::nullopt;
@@ -110,7 +111,7 @@ namespace Kros::Core
 	template <auto Value, auto GetSymbol, bool IsCanonical>
 	inline std::optional<decltype(Value)> SymbolicEnumValueTraits<Value, GetSymbol, IsCanonical>::TryInstanceFromCanonical(const Symbol& symbol)
 	{
-		if (std::invoke(GetSymbol()) == symbol)
+		if (std::invoke(GetSymbol) == symbol)
 			return Value;
 		else
 			return std::nullopt;
@@ -174,6 +175,12 @@ namespace Kros::Core
 	inline T detail::SymbolicEnumAttributeAsDataAttribute<T, SymbolicEnumSymbolCanonicalFieldTraits, OtherAttributes...>::InstanceFromCanonical(const Symbol& symbol)
 	{
 		return detail::SymbolicEnumValueTraitsAggregate<T, OtherAttributes...>::InstanceFromCanonical(symbol);
+	}
+
+	template <typename T, typename... OtherAttributes>
+	inline T detail::SymbolicEnumAttributeAsDataAttribute<T, SymbolicEnumSymbolCanonicalFieldTraits, OtherAttributes...>::InstanceFromCanonicalObject(const Object& symbol)
+	{
+		return InstanceFromCanonical(object_cast<Symbol>(symbol));
 	}
 }
 

@@ -23,8 +23,6 @@ namespace Kros::Core
 
 			ConceptClass(FiatConceptClass other);
 
-			operator Object() const;
-
 			bool operator ==(const ConceptClass& rhs) const;
 			bool operator !=(const ConceptClass& rhs) const;
 			bool operator <(const ConceptClass& rhs) const;

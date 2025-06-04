@@ -24,8 +24,8 @@ OpaqueAccess::~OpaqueAccess()
 
 string OpaqueAccess::to_string() const
 {
-	// TODO: implement
-	return "opaque {...}";
+	// TODO: Use hex.
+	return "opaque(" + std::to_string(GetId()) + ")";
 }
 
 OpaqueStub OpaqueAccess::GetStub() const

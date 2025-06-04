@@ -9,4 +9,4 @@ Object ObjectCaster<shared_ptr<Opaque>>::ToObject(const shared_ptr<Opaque>& val)
 shared_ptr<Opaque> ObjectCaster<shared_ptr<Opaque>>::FromObject(const Object& obj)	{ return object_cast<OpaqueAccess>(obj).GetOpaque(); }
 
 bool ObjectCaster<Opaque*>::Is(const Object& obj)									{ return obj.Is<OpaqueAccess>(); }
-Object ObjectCaster<Opaque*>::ToObject(Opaque* val)									{ return OpaqueAccess(val).GetOpaque(); }
+Object ObjectCaster<Opaque*>::ToObject(Opaque* val)									{ return OpaqueAccess(val); }

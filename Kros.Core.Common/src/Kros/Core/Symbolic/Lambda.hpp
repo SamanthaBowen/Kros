@@ -41,6 +41,8 @@ namespace Kros::Core
 		GeneratedDataClassSymbolicTraits
 		<
 			Lambda,
+			SymbolicTypeExportTraits<Standard::Lambda::symbol>,
+			SymbolicTypeImportTraits<Standard::Lambda::value>,
 			SymbolicCanonicalFieldTraits<Standard::Lambda::Body::symbol, &Lambda::Body>
 		>
 	{

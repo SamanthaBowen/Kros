@@ -11,8 +11,6 @@ namespace Kros::Core
 
 	struct ReturnProc
 	{
-		static FiatDataClass symbolic_type();
-
 		Object Result;
 
 		explicit ReturnProc(Object result);
@@ -36,6 +34,8 @@ namespace Kros::Core
 		GeneratedDataClassSymbolicTraits
 		<
 			ReturnProc,
+			SymbolicTypeExportTraits<Standard::ReturnProc::symbol>,
+			SymbolicTypeImportTraits<Standard::ReturnProc::value>,
 			SymbolicCanonicalFieldTraits<Standard::ReturnProc::Result::symbol, &ReturnProc::Result>
 		>
 	{

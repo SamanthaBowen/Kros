@@ -22,9 +22,9 @@ bool ObjectCaster<DataClass>::Is(const Object& obj)
 		return false;
 }
 
-Object ObjectCaster<DataClass>::ToObject(const DataClass& obj)
+Object ObjectCaster<DataClass>::ToObject(const DataClass& val)
 {
-	return Object(obj);
+	return visit([](auto&& arg) { return (Object)arg; }, val.mImpl);
 }
 
 DataClass ObjectCaster<DataClass>::FromObject(const Object& obj)
@@ -53,11 +53,6 @@ DataClass::DataClass(ImplVariant value) :
 DataClass::DataClass(FiatDataClass other) :
 	mImpl(move(other))
 {
-}
-
-DataClass::operator Object() const
-{
-	return visit([](auto&& arg) { return (Object)arg; }, mImpl);
 }
 
 DataClass::operator FiatDataClass() const
@@ -101,16 +96,17 @@ bool DataClass::SubtypeOf(const DataClass& type) const
 
 const DataClassInfo& DataClass::GetInfo() const
 {
-	return visit([](auto&& arg) { return arg.GetInfo(); }, mImpl);
+	return visit([](auto&& arg) -> const DataClassInfo& { return arg.GetInfo(); }, mImpl);
 }
 
 Symbol DataClass::GetPreferredCanonicalField() const
 {
 	const auto& canonicalFields = GetInfo().CanonicalFields;
+	const auto canonicalFieldsCount = canonicalFields.size();
 
-	if (canonicalFields.size() == 1)
+	if (canonicalFieldsCount == 1)
 		return *canonicalFields.begin();
-	else if (canonicalFields.size() == 0)
+	else if (canonicalFieldsCount == 0)
 		throw logic_error("Not specified canonical fields.");
 	else
 		throw logic_error("Internal Kros Error: Multiple canonical fields not yet supported.");

@@ -10,12 +10,13 @@
 
 #include <Kros/Utils/Posix/PosixError.hpp>
 
-#include "GnuLinuxRuntimeSetup.hpp"
+#include "Kros/Core/Runtimes/Native/GnuLinuxRuntimeSetup.hpp"
 
 using namespace std;
 using namespace Kros::Utils::Posix;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
+using namespace Kros::Core::Native;
 using namespace Kros::Core::Native::detail;
 
 namespace
@@ -24,7 +25,7 @@ namespace
 	{
 		const auto size = access.GetInfo().SizeInBytes;
 
-		auto fd = memfd_create("GNU/Linux Runtime Module", MFD_CLOEXEC);
+		auto fd = memfd_create("Kros GNU/Linux Runtime Module", MFD_CLOEXEC);
 		ftruncate(fd, size);
 
 		auto mapped = mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
@@ -40,10 +41,10 @@ namespace
 		const auto& currentDomain = Domain::GetCurrent();
 		auto executableLocation = currentDomain->TryGetModuleEntry(move(setup.Executable)).value().Location;
 		const auto executable =
-		MakeAnonymousFile
-		(
-			Domain::GetCurrent()->GetGeneralContentProvider().Get(move(executableLocation)).value()
-		);
+			MakeAnonymousFile
+			(
+				Domain::GetCurrent()->GetGeneralContentProvider().Get(move(executableLocation)).value()
+			);
 
 		const auto arguments = move(setup.Arguments);
 		const auto environment = move(setup.EnvironmentArguments);
@@ -75,12 +76,12 @@ namespace
 				envs[envI] = nullptr;
 
 				// Trace
-				check(ptrace(PTRACE_TRACEME, 0, nullptr, nullptr));
+				//check(ptrace(PTRACE_TRACEME, 0, nullptr, nullptr));
 
 				// Pause before execution.
 				check(raise(SIGSTOP));
 
-				cout << "Executing" << endl;
+				cout << "Pre-Client: Executing" << endl;
 
 				// Execute.
 				check(fexecve(executable, const_cast<char**>(args), const_cast<char**>(envs)));

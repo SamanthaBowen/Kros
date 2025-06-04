@@ -6,6 +6,7 @@
 namespace Kros::Core
 {
 	class Object;
+	class ConceptClass;
 	class DataClass;
 	struct DataClassInfo;
 	class Struct;
@@ -80,6 +81,43 @@ namespace Kros::Core
 	template <auto GetSymbolicSymbol>
 	struct IsSymbolicTypeExportTraits_t<SymbolicTypeExportTraits<GetSymbolicSymbol>> : std::true_type
 	{
+	};
+
+	// Exposition
+	/*
+	template <typename... DirectBases>
+	struct SymbolicTypeDirectBasesTraits
+	{
+	};
+	*/
+	template <typename... DirectBases>
+	struct SymbolicTypeDirectBasesTraits
+	{
+	};
+
+	template <typename T, typename Enabled = void>
+	struct IsSymbolicTypeDirectBasesTraits_t : std::false_type
+	{
+		using DirectBasesTuple = std::tuple<>;
+		using DirectConceptBasesTuple = std::tuple<>;
+	};
+
+	template <typename... DirectBases>
+	struct IsSymbolicTypeDirectBasesTraits_t<SymbolicTypeDirectBasesTraits<DirectBases...>> : std::true_type
+	{
+		using DirectBasesTuple = std::tuple<DirectBases...>;
+
+		using DirectConceptBasesTuple =
+			decltype(std::tuple_cat
+			(
+				std::declval
+				<
+					std::conditional_t
+					<
+						std::is_convertible_v<decltype(SymbolicTraits<DirectBases>::GetType()), ConceptClass>, std::tuple<DirectBases>, std::tuple<>
+					>
+				>()...
+			));
 	};
 
 	// Exposition
@@ -162,6 +200,9 @@ namespace Kros::Core
 			template <typename Attr0, typename... AttrR>
 			static std::optional<Symbol> TryGetSymbol();
 
+			template <typename... Bases>
+			static std::set<ConceptClass> GetDirectConceptBases(const std::tuple<Bases...>* nullpointer);
+
 			static std::optional<Object> TryGetCanonicalFieldValueImpl(const T& obj, Symbol field);
 
 			template <typename Attr0, typename... AttrR>
@@ -185,8 +226,8 @@ namespace Kros::Core
 			template <typename Attr>
 			static std::optional<Symbol> GetCanonicalFieldImpl();
 		public:
-			// TODO: Support adding bases.
-			using DirectBases = std::tuple<>;
+			using DirectBases = decltype(std::tuple_cat(std::declval<typename IsSymbolicTypeDirectBasesTraits_t<Attributes>::DirectBasesTuple>()...));
+			using DirectConceptBases = decltype(std::tuple_cat(std::declval<typename IsSymbolicTypeDirectBasesTraits_t<Attributes>::DirectConceptBasesTuple>()...));
 
 			static DataClass GetType();
 			static Symbol GetSymbol();
@@ -408,11 +449,18 @@ namespace Kros::Core
 	}
 
 	template <typename T, typename... Attributes>
+	template <typename... Bases>
+	static std::set<ConceptClass> GeneratedDataClassSymbolicTraits<T, Attributes...>::GetDirectConceptBases(const std::tuple<Bases...>* nullpointer)
+	{
+		return { SymbolicTraits<Bases>::GetType()... };
+	}
+
+	template <typename T, typename... Attributes>
 	inline DataClassInfo GeneratedDataClassSymbolicTraits<T, Attributes...>::GetInfo()
 	{
-		// TODO: Support Direct Concept Bases
+		auto&& directConceptBases = GetDirectConceptBases((const DirectConceptBases *)(nullptr));
 		auto&& canonicalFields = GetCanonicalFields();
-		return DataClassInfo { {}, std::unordered_set<Symbol>(std::make_move_iterator(canonicalFields.begin()), std::make_move_iterator(canonicalFields.end())) };
+		return DataClassInfo { std::move(directConceptBases), std::unordered_set<Symbol>(std::make_move_iterator(canonicalFields.begin()), std::make_move_iterator(canonicalFields.end())) };
 	}
 
 	template <typename T, typename... Attributes>

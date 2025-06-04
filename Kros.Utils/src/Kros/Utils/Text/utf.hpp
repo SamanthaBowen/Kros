@@ -335,8 +335,8 @@ namespace Kros::Utils::Text
 
 	inline utf8 operator +(const utf8& lhs, utf8_view rhs)
 	{
-		// TODO: Make this more efficent?
-		return utf8(lhs.mData + rhs.mData);
+		// HACK: Avoid recursion.
+		return utf8(lhs.mData + std::string(rhs.mData));
 	}
 
 	inline utf8 operator +(const utf8& lhs, const char8_t *rhs)
@@ -361,7 +361,8 @@ namespace Kros::Utils::Text
 
 	inline utf8 operator +(utf8_view lhs, const utf8& rhs)
 	{
-		return utf8(lhs.mData + rhs.mData);
+		// HACK: Avoid recursion.
+		return utf8(std::string(lhs.mData) + rhs.mData);
 	}
 
 	inline utf8 operator +(const char8_t* lhs, const utf8& rhs)

@@ -217,7 +217,7 @@ namespace
 		return
 			MakeCppLibraryEntry
 			(
-				utf8("file:/mnt/Common/Samantha/Syncthing/Extra/Krosworld/Development/Kros/build/Debug/") + moduleName + "/" + libraryFileName,
+				utf8("file:/home/samantha/Common/Local/Krosworld/Development/Kros/build/Debug/") + moduleName + "/" + libraryFileName,
 				MakeId(u8"dev.kros", moduleName), Version(0, ReleaseStage::Alpha), Version(0, ReleaseStage::Alpha),
 				ManagedModuleReference(forward<Deps>(dependancies))...
 			);
@@ -323,7 +323,7 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 		(
 			MakeIcuLibraryEntry
 			(
-				"file:/usr/lib/libicudata.so.71.1",
+				"file:/usr/lib/libicudata.so.76.1",
 				MakeId(u8"org.unicode", u8"icu.data")
 			)
 		);
@@ -333,7 +333,7 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 		(
 			MakeIcuLibraryEntry
 			(
-				"file:/usr/lib/libicuuc.so.71.1",
+				"file:/usr/lib/libicuuc.so.76.1",
 				MakeId(u8"org.unicode", u8"icu.uc"),
 				mImpl->CStdLib.get_key(), mImpl->CStdLibMath.get_key(), mImpl->GccRuntime.get_key(),
 				mImpl->GccLibStdCpp.get_key(),
@@ -346,7 +346,7 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 		(
 			MakeIcuLibraryEntry
 			(
-				"file:/usr/lib/libicui18n.so.71.1",
+				"file:/usr/lib/libicui18n.so.76.1",
 				MakeId(u8"org.unicode", u8"icu.i18n"),
 				mImpl->CStdLib.get_key(), mImpl->CStdLibMath.get_key(), mImpl->GccRuntime.get_key(),
 				mImpl->GccLibStdCpp.get_key(),

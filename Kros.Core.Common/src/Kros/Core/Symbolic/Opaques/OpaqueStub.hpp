@@ -14,6 +14,7 @@ namespace Kros::Core
 	namespace detail
 	{
 		class OpaqueManager;
+		class OpaqueManagerImpl;
 		class OpaqueClassImpl;
 		class OpaqueClassPrivateImpl;
 		class OpaqueStubImpl;
@@ -25,6 +26,7 @@ namespace Kros::Core
 		friend detail::OpaqueClassImpl;
 		friend detail::OpaqueClassPrivateImpl;
 		friend detail::OpaqueManager;
+		friend detail::OpaqueManagerImpl;
 		friend detail::OpaqueStubImpl;
 
 		public:

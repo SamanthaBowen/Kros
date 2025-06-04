@@ -32,6 +32,9 @@ namespace Kros::Core::detail
 		{
 			Symbol symbol();
 			FiatDataClass value();
+
+			namespace Uuid { Symbol symbol(); }
+			namespace ReverseDomainName { Symbol symbol(); }
 		}
 
 		namespace ReleaseStage

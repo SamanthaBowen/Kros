@@ -2,6 +2,7 @@
 #define Kros_Aux_Media_Buffer_hpp
 
 #include <memory>
+#include <utility>
 #include <Kros/Utils/array_proxy.hpp>
 
 namespace Kros::Aux::Media

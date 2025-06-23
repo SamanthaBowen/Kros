@@ -113,8 +113,26 @@ namespace Kros::Utils::Text
 
 			operator utf8_view() const;
 
-			utf8 &operator=(const utf8 &rhs) = default;
-			utf8 &operator=(utf8 &&rhs) = default;
+			utf8& operator =(const utf8 &rhs) = default;
+			utf8& operator =(utf8 &&rhs) = default;
+			
+			inline utf8& operator =(utf8_view rhs)
+			{
+				mData = rhs.mData;
+				return *this;
+			}
+
+			inline utf8& operator =(const std::string& rhs)
+			{
+				mData = rhs;
+				return *this;
+			}
+
+			inline utf8& operator =(std::string&& rhs)
+			{
+				mData = std::move(rhs);
+				return *this;
+			}
 
 			utf8& operator +=(utf8_view rhs);
 
@@ -219,8 +237,8 @@ namespace Kros::Utils::Text
 
 			operator utf16_view() const;
 
-			utf16 &operator=(const utf16 &rhs) = default;
-			utf16 &operator=(utf16 &&rhs) = default;
+			utf16& operator =(const utf16 &rhs) = default;
+			utf16& operator =(utf16 &&rhs) = default;
 
 			size_t length(segment_type segmentType) const;
 			text_iterator begin() const;
@@ -316,8 +334,8 @@ namespace Kros::Utils::Text
 
 			operator utf32_view() const;
 
-			utf32 &operator=(const utf32 &rhs) = default;
-			utf32 &operator=(utf32 &&rhs) = default;
+			utf32& operator =(const utf32 &rhs) = default;
+			utf32& operator =(utf32 &&rhs) = default;
 
 			size_t length(segment_type segmentType) const;
 			text_iterator begin() const;

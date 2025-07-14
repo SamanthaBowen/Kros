@@ -217,7 +217,7 @@ namespace
 		return
 			MakeCppLibraryEntry
 			(
-				utf8("file:/home/samantha/Common/Local/Krosworld/Development/Kros/build/Debug/") + moduleName + "/" + libraryFileName,
+				utf8("file:/home/samantha/Common/Local/Krosworld/Development/Kros/build/RelWithDebInfo/") + moduleName + "/" + libraryFileName,
 				MakeId(u8"dev.kros", moduleName), Version(0, ReleaseStage::Alpha), Version(0, ReleaseStage::Alpha),
 				ManagedModuleReference(forward<Deps>(dependancies))...
 			);

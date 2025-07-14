@@ -1,5 +1,3 @@
-cmake_minimum_required(VERSION 3.10)
-
 file(GLOB_RECURSE KrosXrUiSrv_Src "${PROJECT_SOURCE_DIR}/Kros.XrUi.Server/src/*.cpp")
 add_library("Kros.XrUi.Server" SHARED ${KrosXrUiSrv_Src})
 

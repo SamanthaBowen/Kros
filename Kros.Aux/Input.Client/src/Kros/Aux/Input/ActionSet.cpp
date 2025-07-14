@@ -5,6 +5,7 @@
 using namespace std;
 using namespace Kros::Utils;
 using namespace Kros::Utils::Text;
+using namespace Kros::Core;
 using namespace Kros::Aux::Input;
 
 ActionSet::const_iterator::const_iterator(internal_iterator obj) :

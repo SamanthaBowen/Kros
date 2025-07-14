@@ -14,10 +14,10 @@ namespace Kros::Aux::Input::detail
 		friend ActionSet;
 
 		public:
-			const Utils::Id Id;
+			const Core::Id Id;
 			const ActionSetInfo Info;
 
-			ActionSetImpl(Utils::Id id, ActionSetInfo info);
+			ActionSetImpl(Core::Id id, ActionSetInfo info);
 			~ActionSetImpl();
 		private:
 			std::unordered_map<Utils::Text::utf8, std::unique_ptr<detail::ActionImpl>> mActions;

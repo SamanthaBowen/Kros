@@ -1,5 +1,3 @@
-cmake_minimum_required(VERSION 3.10)
-
 file(GLOB_RECURSE KrosUtils_Src "${PROJECT_SOURCE_DIR}/Kros.Utils/src/*.cpp")
 add_library("Kros.Utils" SHARED ${KrosUtils_Src})
 

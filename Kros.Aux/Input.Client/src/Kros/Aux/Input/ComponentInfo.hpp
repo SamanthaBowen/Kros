@@ -4,7 +4,6 @@
 #include <optional>
 
 #include <Kros/Utils/Text/utf.hpp>
-#include <OISKeyboard.h>
 
 namespace Kros::Aux::Input
 {
@@ -34,8 +33,6 @@ namespace Kros::Aux::Input
 
 		//! \brief The corresponding HID (Human Input Device) Usage ID on either a generic device or a USA English keyboard.
 		std::optional<HidUsage> EngUsaHidUsage;
-
-		std::optional<OIS::KeyCode> OisKeyCode;	//!< Key code in OIS (Object oriented Input System)
 	};
 
 	inline constexpr HidUsage::HidUsage(HidUsagePage page, uint16_t id) :

@@ -8,14 +8,14 @@ namespace Kros::Aux::Input::detail
 	class ComponentImpl
 	{
 		public:
-			const Utils::Id Id;
+			const Core::Id Id;
 			const std::type_index Type;
 			const ComponentInfo Info;
 
-			ComponentImpl(Utils::Id id, std::type_index type, ComponentInfo info);
+			ComponentImpl(Core::Id id, std::type_index type, ComponentInfo info);
 	};
 
-	inline ComponentImpl::ComponentImpl(Utils::Id id, std::type_index type, ComponentInfo info) :
+	inline ComponentImpl::ComponentImpl(Core::Id id, std::type_index type, ComponentInfo info) :
 		Id(std::move(id)),
 		Type(type),
 		Info(std::move(info))

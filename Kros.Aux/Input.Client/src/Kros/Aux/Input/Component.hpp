@@ -3,7 +3,7 @@
 
 #include <memory>
 #include <typeindex>
-#include <Kros/Utils/Id.hpp>
+#include <Kros/Core/Misc/Id.hpp>
 
 #include "ComponentInfo.hpp"
 #include "Variable.hpp"
@@ -46,20 +46,20 @@ namespace Kros::Aux::Input
 		friend class Input::Component;
 
 		public:
-			bool operator==(const Component &rhs) const;
-			bool operator!=(const Component &rhs) const;
+			bool operator==(const Component& rhs) const;
+			bool operator!=(const Component& rhs) const;
 			size_t hash_code() const;
 
-			const Utils::Id &GetId() const;
+			const Core::Id& GetId() const;
 
 			//! \brief Get the Component value type (or void if not applicable).
 			std::type_index GetType() const;
 
-			const ComponentInfo &GetInfo() const;
+			const ComponentInfo& GetInfo() const;
 		private:
-			const detail::ComponentImpl *mImpl;
+			const detail::ComponentImpl* mImpl;
 
-			Component(const detail::ComponentImpl *impl);
+			Component(const detail::ComponentImpl* impl);
 	};
 
 	template <typename T>
@@ -73,7 +73,7 @@ namespace Kros::Aux::Input
 			template <typename U>
 			explicit Component(Component<U> other);
 		private:
-			Component(const detail::ComponentImpl *impl);
+			Component(const detail::ComponentImpl* impl);
 	};
 
 	//! \brief Input or output component that identifies a stored variable input (e.g. clicked).
@@ -90,7 +90,7 @@ namespace Kros::Aux::Input
 	}
 
 	template <typename T>
-	inline Component<T>::Component(const detail::ComponentImpl *impl) :
+	inline Component<T>::Component(const detail::ComponentImpl* impl) :
 		Component<void>(impl)
 	{
 	}

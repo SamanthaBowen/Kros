@@ -1,5 +1,3 @@
-cmake_minimum_required(VERSION 3.10)
-
 file(GLOB_RECURSE KrosAuxMediaTest_Src "${PROJECT_SOURCE_DIR}/Kros.Aux/Media.Test/src/*.cpp")
 add_executable("Kros.Aux.Media.Test" ${KrosAuxMediaTest_Src})
 

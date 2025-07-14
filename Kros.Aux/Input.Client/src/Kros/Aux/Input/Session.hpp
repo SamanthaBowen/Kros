@@ -17,31 +17,31 @@ namespace Kros::Aux::Input
 			static Session &GetInstance();
 
 			//! \brief Get ActionSet by ID.
-			ActionSet GetActionSet(const Utils::Id &id) const;
+			ActionSet GetActionSet(const Core::Id &id) const;
 
 			//! \brief Create and export ActionSet with given ID and info.
-			ActionSet ExportActionSet(Utils::Id &&id, ActionSetInfo &&info);
+			ActionSet ExportActionSet(Core::Id &&id, ActionSetInfo &&info);
 
 			//! \brief Get Component by ID.
 			template <typename T = void>
-			Component<T> GetComponent(const Utils::Id &id) const;
+			Component<T> GetComponent(const Core::Id &id) const;
 
 			//! \brief Create and export Component with given ID and info.
 			template <typename T>
-			Component<T> ExportComponent(Utils::Id &&id, ComponentInfo &&info);
+			Component<T> ExportComponent(Core::Id &&id, ComponentInfo &&info);
 		private:
-			std::unordered_map<Utils::Id, std::unique_ptr<detail::ActionSetImpl>> mActionSets;
-			std::unordered_map<Utils::Id, std::unique_ptr<detail::ComponentImpl>> mComponents;
+			std::unordered_map<Core::Id, std::unique_ptr<detail::ActionSetImpl>> mActionSets;
+			std::unordered_map<Core::Id, std::unique_ptr<detail::ComponentImpl>> mComponents;
 
 			Session();
 			~Session();
 
-			Component<void> GetComponentImpl(const Utils::Id &id) const;
-			Component<void> ExportComponentImpl(Utils::Id &&id, std::type_index type, ComponentInfo &&info);
+			Component<void> GetComponentImpl(const Core::Id &id) const;
+			Component<void> ExportComponentImpl(Core::Id &&id, std::type_index type, ComponentInfo &&info);
 	};
 
 	template <typename T>
-	inline Component<T> Session::GetComponent(const Utils::Id &id) const
+	inline Component<T> Session::GetComponent(const Core::Id &id) const
 	{
 		const auto component = GetComponentImpl(id);
 
@@ -57,7 +57,7 @@ namespace Kros::Aux::Input
 	}
 
 	template <typename T>
-	Component<T> Session::ExportComponent(Utils::Id &&id, ComponentInfo &&info)
+	Component<T> Session::ExportComponent(Core::Id &&id, ComponentInfo &&info)
 	{
 		return Component<T>(ExportComponentImpl(std::move(id), typeid(T), std::move(info)));
 	}

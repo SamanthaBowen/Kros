@@ -17,6 +17,10 @@ DOS2UNIX = dos2unix
 # Use Clang
 CC = clang
 
+# Enforce C89 GNU dialect and C++14 since Zlib and OpenEXR are broken with C23 and C++17.
+CFLAGS += -std=gnu89
+CXXFLAGS += -std=c++14
+
 # Use libstdc++
 LIBRARIES = -lstdc++
 

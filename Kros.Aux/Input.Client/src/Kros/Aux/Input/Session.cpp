@@ -5,6 +5,7 @@
 
 using namespace std;
 using namespace Kros::Utils;
+using namespace Kros::Core;
 using namespace Kros::Aux::Input;
 using namespace Kros::Aux::Input::detail;
 

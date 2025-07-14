@@ -2,7 +2,7 @@
 #define Kros_Aux_Input_ActionSet_hpp
 
 #include <unordered_map>
-#include <Kros/Utils/Id.hpp>
+#include <Kros/Core/Misc/Id.hpp>
 
 namespace Kros::Aux::Input
 {
@@ -62,7 +62,7 @@ namespace Kros::Aux::Input
 			const_iterator begin() const;	//!< Get the begin iterator of Actions within this set.
 			const_iterator end() const;		//!< Get the end (after-the-last) iterator of Actions within this set.
 
-			const Utils::Id &GetId() const;
+			const Core::Id &GetId() const;
 			const ActionSetInfo &GetInfo() const;
 
 			/*!

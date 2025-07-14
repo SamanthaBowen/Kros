@@ -1,5 +1,3 @@
-cmake_minimum_required(VERSION 3.10)
-
 file(GLOB_RECURSE KrosAuxGeoSrv_Src "${PROJECT_SOURCE_DIR}/Kros.Aux/Geolocation.Server/src/*.cpp")
 add_library("Kros.Aux.Geolocation.Server" SHARED ${KrosAuxGeoSrv_Src})
 

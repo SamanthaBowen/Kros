@@ -1,5 +1,3 @@
-cmake_minimum_required(VERSION 3.10)
-
 file(GLOB_RECURSE KrosAuxEditSrv_Src "${PROJECT_SOURCE_DIR}/Kros.Aux/Editing.Server/src/*.cpp")
 add_library("Kros.Aux.Editing.Server" SHARED ${KrosAuxEditSrv_Src})
 

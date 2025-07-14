@@ -33,12 +33,14 @@ namespace Kros::Utils::Text
 	class utf8 :
 		public detail::text_base<char>
 	{
+		friend utf8 operator +(const utf8& lhs, const utf8& rhs);
 		friend utf8 operator +(const utf8& lhs, utf8_view rhs);
 		friend utf8 operator +(const utf8& lhs, const char8_t* rhs);
 		friend utf8 operator +(const utf8& lhs, const char* rhs);
 		friend utf8 operator +(const utf8& lhs, char8_t rhs);
 		friend utf8 operator +(const utf8& lhs, char rhs);
 		friend utf8 operator +(utf8_view lhs, const utf8& rhs);
+		friend utf8 operator +(const std::string& lhs, const utf8& rhs);
 		friend utf8 operator +(const char8_t* lhs, const utf8& rhs);
 		friend utf8 operator +(const char* lhs, const utf8& rhs);
 		friend utf8 operator +(char8_t lhs, const utf8& rhs);

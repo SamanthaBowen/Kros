@@ -1,5 +1,3 @@
-cmake_minimum_required(VERSION 3.10)
-
 file(GLOB_RECURSE KrosAuxClipSrv_Src "${PROJECT_SOURCE_DIR}/Kros.Aux/Clipboards.Server/src/*.cpp")
 add_library("Kros.Aux.Clipboards.Server" SHARED ${KrosAuxClipSrv_Src})
 

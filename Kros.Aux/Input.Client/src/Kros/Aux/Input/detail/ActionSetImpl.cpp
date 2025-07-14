@@ -3,12 +3,13 @@
 #include "ActionImpl.hpp"
 
 using namespace std;
+using namespace Kros::Core;
 using namespace Kros::Utils::Text;
 
 using namespace Kros::Aux::Input;
 using namespace Kros::Aux::Input::detail;
 
-ActionSetImpl::ActionSetImpl(Utils::Id id, ActionSetInfo info) :
+ActionSetImpl::ActionSetImpl(Core::Id id, ActionSetInfo info) :
 	Id(std::move(id)),
 	Info(std::move(info))
 {

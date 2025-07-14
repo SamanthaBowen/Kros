@@ -9,6 +9,7 @@ using namespace boost::qvm;
 using namespace boost::uuids;
 using namespace Kros::Utils;
 using namespace Kros::Utils::Text;
+using namespace Kros::Core;
 using namespace Kros::Aux::Input;
 
 namespace

@@ -1,5 +1,3 @@
-cmake_minimum_required(VERSION 3.10)
-
 file(GLOB_RECURSE KrosAuxMediaCln_Src "${PROJECT_SOURCE_DIR}/Kros.Aux/Media.Client/src/*.cpp")
 add_library("Kros.Aux.Media.Client" SHARED ${KrosAuxMediaCln_Src})
 

@@ -1,5 +1,3 @@
-cmake_minimum_required(VERSION 3.10)
-
 file(GLOB_RECURSE KrosAuxGraphicsColorsCln_Src "${PROJECT_SOURCE_DIR}/Kros.Aux/Graphics/Colors.Client/src/*.cpp")
 add_library("Kros.Aux.Graphics.Colors.Client" SHARED ${KrosAuxGraphicsColorsCln_Src})
 

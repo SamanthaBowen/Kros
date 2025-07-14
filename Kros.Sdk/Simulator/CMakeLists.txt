@@ -1,5 +1,3 @@
-cmake_minimum_required(VERSION 3.10)
-
 file(GLOB_RECURSE KrosSdkSimulator_Src "${PROJECT_SOURCE_DIR}/Kros.Sdk/Simulator/src/*.cpp")
 add_executable("Kros.Sdk.Simulator" ${KrosSdkSimulator_Src})
 

@@ -1,5 +1,3 @@
-cmake_minimum_required(VERSION 3.10)
-
 file(GLOB_RECURSE KrosCoreSrv_Src "${PROJECT_SOURCE_DIR}/Kros.Core.Server/src/*.cpp")
 file(GLOB_RECURSE KrosCoreCom_Src "${PROJECT_SOURCE_DIR}/Kros.Core.Common/src/*.cpp")
 add_executable("Kros.Core.Server" ${KrosCoreSrv_Src} ${KrosCoreCom_Src})

@@ -15,7 +15,7 @@ Layer::Layer()
 	mViewers.connect_removed(bind(&Layer::OnViewerRemoved, this, _1));
 }
 
-const registry<Viewer *> &Layer::GetViewers()
+const registry_set<Viewer *> &Layer::GetViewers()
 {
 	return mViewers;
 }

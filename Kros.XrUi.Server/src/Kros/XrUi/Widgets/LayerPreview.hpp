@@ -2,7 +2,7 @@
 #define Kros_XrUi_Widgets_LayerPreview_hpp
 
 #include <memory>
-#include <Kros/Utils/registry.hpp>
+#include <Kros/Utils/registry_set.hpp>
 
 #include "Kros/XrUi/Layer.hpp"
 #include "Kros/XrUi/detail/Parts/Cube.hpp"
@@ -34,7 +34,7 @@ namespace Kros::XrUi::Widgets
 			Aux::Media::Video::PixelImageEncoding mImageEncoding;
 			std::unique_ptr<XrUi::detail::Parts::Cube> mCube;
 			std::shared_ptr<Layer> mLayer;
-			Utils::registry<Viewer *> mViewers;
+			Utils::registry_set<Viewer *> mViewers;
 			std::unordered_map<const Viewer *, std::unique_ptr<ViewerInfo>> mViewerInfos;
 			Scenes::TextureWindowMaterial mPreviewMaterial;
 			std::shared_ptr<Scenes::TextureUnitView> mPreviewTextureUnitView;

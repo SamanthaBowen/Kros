@@ -44,7 +44,7 @@ namespace Kros::Utils::Threadsafe
 				public:
 					const_view(const const_view &other) :
 						mInternal(other.mInternal),
-						mLock(other.mLock.mutex()->lock_shared())
+						mLock(*other.mLock.mutex())
 					{
 					}
 

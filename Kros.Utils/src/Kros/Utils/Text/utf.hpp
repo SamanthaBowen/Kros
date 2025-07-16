@@ -92,15 +92,15 @@ namespace Kros::Utils::Text
 
 			// char8_t
 			utf8(std::initializer_list<char8_t> l);
-			utf8(const char* s, size_t count);
-			utf8(const char* s);
+			utf8(const char8_t* s, size_t count);
+			utf8(const char8_t* s);
 
 			// char
 			utf8(const std::string &data);			//!< Copy Construct from Basic char8_t String (assumes each char8_t is a UTF-8 code unit)
 			utf8(std::string &&data);				//!< Move Construct from Basic char8_t String (assumes each char8_t is a UTF-8 code unit)
 			utf8(std::initializer_list<char> l);
-			utf8(const char8_t* s, size_t count);
-			utf8(const char8_t* s);
+			utf8(const char* s, size_t count);
+			utf8(const char* s);
 
 			//! \brief Construct or implicit cast from null-terminated UTF-8 string literal.
 			template <size_t N>
@@ -133,6 +133,19 @@ namespace Kros::Utils::Text
 			inline utf8& operator =(std::string&& rhs)
 			{
 				mData = std::move(rhs);
+				return *this;
+			}
+
+			template <size_t N>
+			inline utf8& operator =(const char (&data)[N])
+			{
+				mData = data;
+				return *this;
+			}
+
+			inline utf8& operator =(const char* data)
+			{
+				mData = data;
 				return *this;
 			}
 

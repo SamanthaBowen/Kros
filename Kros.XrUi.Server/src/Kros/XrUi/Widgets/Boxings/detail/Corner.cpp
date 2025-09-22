@@ -4,6 +4,7 @@
 
 using namespace std;
 using namespace boost::qvm;
+using namespace Kros::Utils::Geometry;
 
 using namespace Kros::XrUi::detail::Parts;
 using namespace Kros::XrUi::Geometry;
@@ -11,7 +12,7 @@ using namespace Kros::XrUi::Gestures;
 using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Widgets::detail;
 
-Corner::Corner(vec<bool, 3> position) :
+Corner::Corner(Vec3<bool> position) :
 	FramePiece("Frame Corner"),
 	mPosition(position),
 	mMode(Mode::Solid),
@@ -81,9 +82,9 @@ void Corner::UpdateParts()
 	
 	vec<Length, 3> offset;
 	
-	X(offset) = X(mPosition) ? offsetScalar : -offsetScalar;
-	Y(offset) = Y(mPosition) ? offsetScalar : -offsetScalar;
-	Z(offset) = Z(mPosition) ? offsetScalar : -offsetScalar;
+	X(offset) = mPosition.X() ? offsetScalar : -offsetScalar;
+	Y(offset) = mPosition.Y() ? offsetScalar : -offsetScalar;
+	Z(offset) = mPosition.Z() ? offsetScalar : -offsetScalar;
 	
 	mCube->SetPosition(offset);
 }

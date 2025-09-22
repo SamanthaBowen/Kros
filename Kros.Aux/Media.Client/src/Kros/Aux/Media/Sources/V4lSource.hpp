@@ -2,6 +2,7 @@
 #define Kros_Aux_Media_Sources_V4lSource_hpp
 
 #include <atomic>
+#include <bitset>
 #include <filesystem>
 #include <future>
 #include <memory>

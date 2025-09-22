@@ -6,18 +6,13 @@
 #include <boost/qvm/vec.hpp>
 #include <boost/units/systems/si/velocity.hpp>
 
-#include <OgreWindowEventUtilities.h>
-
-#include <OISEvents.h>
-#include <OISInputManager.h>
-#include <OISMouse.h>
-
 #include <Kros/Aux/Clipboards/Clipboard.hpp>
 
+#include <Kros/XrUi/detail/Sdl3/Sdl3Mouse.hpp>
 #include <Kros/XrUi/Compositor.hpp>
 #include <Kros/XrUi/SpatialAnchor.hpp>
+#include <Kros/XrUi/detail/Sdl3/Sdl3Window.hpp>
 #include <Kros/XrUi/Geolocation/Earth.hpp>
-#include <Kros/XrUi/Input/OisKeyboard.hpp>
 
 #include "Kros/Sdk/Simulator/Controllers/LeapMotionV2.hpp"
 #include "Kros/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
@@ -56,15 +51,13 @@ namespace Kros::Sdk::Simulator::Viewers
 
 	//! \brief Viewer usable by traditional desktop input environments.
 	class DesktopViewer :
-		public SimulatorViewer,
-		private OgreBites::WindowEventListener,
-		private OIS::MouseListener
+		public SimulatorViewer
 	{
 		public:
 			DesktopViewer
 			(
-				Ogre::RenderWindow *window,
-				OIS::InputManager* inputManager,
+				XrUi::detail::Sdl3Window* sdl3Window,
+				Ogre::RenderWindow* ogreWindow,
 				XrUi::Geolocation::Earth *earth,
 				std::optional<RlCameraSet> &&rlCameraSet,
 				std::function<std::unique_ptr<Controllers::SkeletonController> (SimulatorViewer*)> skeletonControllerFactory
@@ -91,12 +84,12 @@ namespace Kros::Sdk::Simulator::Viewers
 				Cursor = 1,
 			};
 
-			Ogre::RenderWindow *mWindow;
+			XrUi::detail::Sdl3Window* mSdl3Window;
+			Ogre::RenderWindow* mOgreWindow;
 			std::unique_ptr<XrUi::View> mViewMono;
 			XrUi::Compositor mCompositor;
 
-			OIS::InputManager* mInputManager;
-			OIS::Mouse* mMouse;
+			std::shared_ptr<XrUi::detail::Sdl3Mouse> mMouse;
 
 			std::unique_ptr<Cursor> mXrCursor;
 			std::unique_ptr<Cursor> mXrCursorSecondaryGrab;
@@ -113,7 +106,8 @@ namespace Kros::Sdk::Simulator::Viewers
 			std::shared_ptr<XrUi::TextCaret> mXrCaret;
 
 			MouseMode mXrMouseMode;
-			boost::qvm::vec<int, 2> mXrMouseXYi;
+			boost::qvm::vec<double, 2> mXrMouseXY;
+			boost::qvm::vec<double, 2> mXrMouseXYDelta;
 			XrUi::Geometry::Length mXrMouseZ;
 
 			std::unique_ptr<XrUi::SpatialAnchor> mStationOrbitAnchor;
@@ -123,26 +117,29 @@ namespace Kros::Sdk::Simulator::Viewers
 			boost::units::quantity<boost::units::si::velocity> mTopSpeed;
 			boost::units::quantity<boost::units::si::angular_velocity> mTopTwistSpeed;
 
+			boost::signals2::scoped_connection mWindowResizedConnection;
+			boost::signals2::scoped_connection mWindowClosedConnection;
+			boost::signals2::scoped_connection mKeyboardKeyClickChangedConnection;
+			boost::signals2::scoped_connection mMouseScrollWheelVerticalSignaledConnection;
+			boost::signals2::scoped_connection mMouseButtonClickChangedConnection;
+
 			void SetMouseMode(MouseMode mouseMode);
 
 			virtual void HandleParentChanged(Entity *oldParent, Entity *newParent) override;
 
 			void HandleInput(Duration timeDelta);
 
-			//virtual void windowMoved(Ogre::RenderWindow* rw) override;
-			virtual void windowResized(Ogre::RenderWindow* rw) override;
-			//virtual bool windowClosing(Ogre::RenderWindow* rw) override;
-			virtual void windowClosed(Ogre::RenderWindow* rw) override;
-			//virtual void windowFocusChange(Ogre::RenderWindow* rw) override;
+			void HandleWindowResized();
+			void HandleWindowClosed();
 
-			bool keyPressed(Aux::Input::Component<void> key);
-			bool keyReleased(Aux::Input::Component<void> key);
-			bool keyRepeated(Aux::Input::Component<void> key);
+			void HandleKeyPressed(Aux::Input::Component<void> key);
+			void HandleKeyReleased(Aux::Input::Component<void> key);
 			void HandleCaretSelectKey();
 
-			virtual bool mouseMoved(const OIS::MouseEvent &arg) override;
-			virtual bool mousePressed(const OIS::MouseEvent &arg, OIS::MouseButtonID id) override;
-			virtual bool mouseReleased(const OIS::MouseEvent &arg, OIS::MouseButtonID id) override;
+			void HandleMouseCursorMoved(boost::qvm::vec<double, 2> cursor);
+			void HandleMouseScrollVertical(double scrollVertical);
+			void HandleMouseButtonPressed(Aux::Input::Component<void> mouseButton);
+			void HandleMouseButtonReleased(Aux::Input::Component<void> mouseButton);
 	};
 }
 

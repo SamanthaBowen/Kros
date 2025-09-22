@@ -1,6 +1,7 @@
 #ifndef Kros_XrUi_Input_OisKeyboard
 #define Kros_XrUi_Input_OisKeyboard
 
+/*
 #include <unordered_map>
 
 #include <OgreFrameListener.h>
@@ -70,5 +71,6 @@ namespace Kros::XrUi::Input
 		return mKeyRepeated.connect(std::forward<H>(handler));
 	}
 }
+*/
 
 #endif

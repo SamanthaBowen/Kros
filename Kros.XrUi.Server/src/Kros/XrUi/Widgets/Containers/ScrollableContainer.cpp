@@ -8,6 +8,7 @@ using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
 
+using namespace Kros::Utils::Geometry;
 using namespace Kros::Utils::Text;
 
 using namespace Kros::XrUi;
@@ -27,8 +28,8 @@ namespace
 		static constexpr Direction Direction = Direction::Right;
 		//static constexpr const char *Name = "X";
 
-		template <typename V> static auto &A(V &&v) { return X(v); }
-		template <typename V> static auto A(const V &v) { return X(v); }
+		template <typename V> static auto& A(V&& v) { return X(v); }
+		template <typename V> static auto A(const V& v) { return X(v); }
 	};
 
 	struct Ydim
@@ -36,8 +37,8 @@ namespace
 		static constexpr Direction Direction = Direction::Up;
 		//static constexpr const char *Name = "Y";
 
-		template <typename V> static auto &A(V &&v) { return Y(v); }
-		template <typename V> static auto A(const V &v) { return Y(v); }
+		template <typename V> static auto& A(V&& v) { return Y(v); }
+		template <typename V> static auto A(const V& v) { return Y(v); }
 	};
 
 	struct Zdim
@@ -45,11 +46,11 @@ namespace
 		static constexpr Direction Direction = Direction::Front;
 		//static constexpr const char *Name = "Z";
 
-		template <typename V> static auto &A(V &&v) { return Z(v); }
-		template <typename V> static auto A(const V &v) { return Z(v); }
+		template <typename V> static auto& A(V&& v) { return Z(v); }
+		template <typename V> static auto A(const V& v) { return Z(v); }
 	};
 
-	using Vec3Range = vec<pair<Length, Length>, 3>;
+	using Vec3Range = Vec<pair<Length, Length>, 3>;
 
 	Vec3Range ToRange(const vec<Length, 3> &position, const vec<Length, 3> &windowSize)
 	{
@@ -180,7 +181,7 @@ ScrollableContainer::ScrollableContainer() :
 ScrollableContainer::ScrollableContainer(utf8 name) :
 	Container(move(name)),
 	mWidget(nullptr),
-	mScrollableDimensions({ true, true, true }),
+	mScrollableDimensions(true, true, true),
 	mScrollPosition({ 0, 0, 0 }),
 	mScrollWindowOffset({ 0, 0, 0 }),
 	mScrollWindowSize({ 0, 0, 0 }),
@@ -245,12 +246,12 @@ void ScrollableContainer::RemoveWidget(Widget *widget)
 		SetWidgetImpl(nullptr);
 }
 
-vec<bool, 3> ScrollableContainer::GetScrollableDimensions() const
+Vec3<bool> ScrollableContainer::GetScrollableDimensions() const
 {
 	return mScrollableDimensions;
 }
 
-void ScrollableContainer::SetScrollableDimensions(vec<bool, 3> scrollableDimensions)
+void ScrollableContainer::SetScrollableDimensions(Vec3<bool> scrollableDimensions)
 {
 	mScrollableDimensions = scrollableDimensions;
 	// TODO: Update internal scroll bar visibilities.

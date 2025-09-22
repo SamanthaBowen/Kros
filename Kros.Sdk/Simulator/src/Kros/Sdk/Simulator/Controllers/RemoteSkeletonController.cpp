@@ -115,8 +115,7 @@ RemoteSkeletonController::Impl::Impl(ip::tcp::endpoint serverEndpoint, utf8_view
 			{
 				while (!mIoContextThreadStopping)
 				{
-					boost::system::error_code ec;
-					mIoContext.run(ec);
+					mIoContext.run();
 				}
 			});
 	
@@ -177,7 +176,7 @@ void RemoteSkeletonController::Impl::Write(string_view value)
 }
 
 RemoteSkeletonController::RemoteSkeletonController(const RemoteSkeletonAuthority& authority, bool useTls) :
-	mImpl(make_unique<Impl>(ip::tcp::endpoint(ip::make_address(authority.Host), 60740), authority.Passphrase, useTls))
+	mImpl(make_unique<Impl>(ip::tcp::endpoint(ip::make_address(string_view(authority.Host)), 60740), authority.Passphrase, useTls))
 {
 }
 

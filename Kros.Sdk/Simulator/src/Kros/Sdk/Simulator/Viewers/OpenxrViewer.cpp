@@ -42,6 +42,7 @@ using namespace Kros::Aux::Media;
 
 using Kros::XrUi::Light;
 using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
 using namespace Kros::XrUi::Geolocation;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Input::Skeletons;
@@ -196,8 +197,9 @@ struct OpenxrViewer::Impl
 
 OpenxrViewer::OpenxrViewer
 (
-	Ogre::RenderWindow *monoWindow,
-	Earth *earth,
+	Sdl3Window* sdl3Window,
+	Ogre::RenderWindow* ogreWindow,
+	Earth* earth,
 	optional<RlCameraSet> &&rlCameraSet,
 	function<unique_ptr<SkeletonController> (SimulatorViewer*)> skeletonControllerFactory
 ) :
@@ -208,14 +210,15 @@ OpenxrViewer::OpenxrViewer
 	),
 	mImpl(make_unique<Impl>()),
 	mCompositor(make_unique<Compositor>()),
-	mWindow(monoWindow),
+	mSdl3Window(move(sdl3Window)),
+	mOgreWindow(ogreWindow),
 	mStationOrbitAnchor(nullptr),
 	mStationOrbit(nullptr),
 	mStation(nullptr)
 {
 	AddChild(make_unique<PointLight>());
 	
-	InitializeOpenxr(monoWindow);
+	InitializeOpenxr(mOgreWindow);
 	
 	//if (remoteSkeletonAuthority)
 	//	mSkeletonController = CreateSkeletonController(*remoteSkeletonAuthority);
@@ -476,8 +479,8 @@ void OpenxrViewer::InitializeOpenxr(Ogre::RenderWindow *monoWindow)
 	// HACK: Pretend memory managing mWindow is unnecessary.
 	mCompositor->SetViewRenderTarget(mViewDebug.get(), shared_ptr<Ogre::RenderTarget>(monoWindow, [](auto ptr) {}));
 	
-	OgreBites::WindowEventUtilities::addWindowEventListener(monoWindow, this);
-	windowResized(monoWindow);
+	mWindowResizedConnection = mSdl3Window->ConnectSizeInPixelsChangedHandler(bind(&OpenxrViewer::HandleWindowResized, this));
+	HandleWindowResized();
 	
 	optional<Xr::EnvironmentBlendMode> environmentBlendMode;
 	for (const auto ebm : viewConfig.GetEnvironmentBlendModes())
@@ -704,11 +707,11 @@ void OpenxrViewer::HandleHandsMoved()
 	}
 }
 
-void OpenxrViewer::windowResized(Ogre::RenderWindow* rw)
+void OpenxrViewer::HandleWindowResized()
 {
-	unsigned int width, height;
-	int left, top;
-	rw->getMetrics(width, height, left, top);
+	const auto size = mSdl3Window->GetSizeInPixels();
+	const auto width = X(size);
+	const auto height = Y(size);
 
 	const double aspectRatio = double(width)/double(height);
 	const quantity<si::plane_angle> fovY(50 * degree::degrees);

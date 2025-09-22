@@ -64,5 +64,5 @@ bool ConceptClass::SubtypeOf(const ConceptClass& type) const
 
 const ConceptClassInfo& ConceptClass::GetInfo() const
 {
-	return visit([](auto&& arg) { return arg.GetInfo(); }, mValue);
+	return visit([](auto&& arg) -> const ConceptClassInfo& { return arg.GetInfo(); }, mValue);
 }

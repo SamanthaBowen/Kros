@@ -6,6 +6,9 @@
 
 #include "Kros/Aux/Input/Component.hpp"
 
+#include "Generic/Actuations.hpp"
+#include "Generic/Axises.hpp"
+
 //! \brief %Generic Controller %Components.
 namespace Kros::Aux::Input::Components::Generic
 {
@@ -18,28 +21,6 @@ namespace Kros::Aux::Input::Components::Generic
 	extern Component<void> Trigger;		//!< Analogous to OpenXR's "trigger" subpath.
 	extern Component<void> System;		//!< Analogous to OpenXR's "system" subpath.
 	extern Component<void> Menu;		//!< Analogous to OpenXR's "menu" subpath.
-
-	// TODO: Grip or "squeeze"?
-	extern Component<void> Grip;
-
-	// Device Part Variable
-	extern VariableComponent<const bool> Touch;	//!< Analogous to OpenXR's "touch" subpath.
-
-	/*!
-		\brief Addresses where on a touch sensor the touch is occuring.
-
-		Analogous to OpenXR's "x" and "y" for Trackpad.
-	*/
-	extern VariableComponent<const std::optional<boost::qvm::vec<double, 2>>> TouchTrack;
-
-	/*!
-		\brief Addresses the pressure on a pressure or touch sensor.
-
-		Analogous to OpenXR's "value" for Trigger.
-	*/
-	extern VariableComponent<const double> Press;
-
-	extern VariableComponent<const bool> Click;	//!< Similar to OpenXR's "click" subpath.
 }
 
 #endif

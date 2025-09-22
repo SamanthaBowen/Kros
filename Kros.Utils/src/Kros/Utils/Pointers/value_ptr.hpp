@@ -49,38 +49,38 @@ namespace Kros::Utils
 			explicit operator bool() const noexcept;
 
 			value_ptr &operator =(std::nullptr_t rhs);
-			value_ptr &operator =(const T &rhs);
-			value_ptr &operator =(T &&rhs);
-			value_ptr &operator =(const value_ptr<T> &rhs);
-			value_ptr &operator =(value_ptr<T> &&rhs);
+			value_ptr &operator =(const T& rhs);
+			value_ptr &operator =(T&& rhs);
+			value_ptr &operator =(const value_ptr<T>& rhs);
+			value_ptr &operator =(value_ptr<T>&& rhs);
 
 			/*!
 				\brief Compares this and rhs for equality.
 
 				\returns Whether the value held by this is equal to rhs.
 			*/
-			bool operator==(const T &rhs) const;
+			bool operator==(const T& rhs) const;
 
 			/*!
 				\brief Compares this and rhs for inequality.
 
 				\returns Whether this is empty or the value held by this is not equal to rhs.
 			*/
-			bool operator!=(const T &rhs) const;
+			bool operator!=(const T& rhs) const;
 
 			/*!
 				\brief Compares the values of this and rhs for equality
 
 				\returns Whether the values held by this and rhs are equal or both this and rhs are empty.
 			*/
-			bool operator==(const value_ptr<T> &rhs) const;
+			bool operator==(const value_ptr<T>& rhs) const;
 
 			/*!
 				\brief Compares the values of this and rhs for inequality
 
 				\returns Whether the values held by this and rhs are inequal.
 			*/
-			bool operator!=(const value_ptr<T> &rhs) const;
+			bool operator!=(const value_ptr<T>& rhs) const;
 
 			const T &operator *() const&;
 			T &operator *() &;
@@ -93,8 +93,11 @@ namespace Kros::Utils
 		private:
 			std::unique_ptr<T> mPtr;
 
-			value_ptr(std::unique_ptr<T> &&other);
+			value_ptr(std::unique_ptr<T>&& other);
 	};
+
+	template <typename T>
+	value_ptr(T) -> value_ptr<T>;
 
 	template <typename T>
 	inline value_ptr<T>::value_ptr()
@@ -133,13 +136,13 @@ namespace Kros::Utils
 	}
 
 	template <typename T>
-	inline value_ptr<T>::value_ptr(std::unique_ptr<T> &&other) :
+	inline value_ptr<T>::value_ptr(std::unique_ptr<T>&& other) :
 		mPtr(std::move(other))
 	{
 	}
 
 	template <typename T, typename... Args>
-	inline value_ptr<T> make_value(Args &&... args)
+	inline value_ptr<T> make_value(Args&&... args)
 	{
 		return value_ptr<T>(std::make_unique<T>(std::forward<Args>(args)...));
 	}
@@ -158,7 +161,7 @@ namespace Kros::Utils
 	}
 
 	template <typename T>
-	inline value_ptr<T> &value_ptr<T>::operator =(const T &rhs)
+	inline value_ptr<T> &value_ptr<T>::operator =(const T& rhs)
 	{
 		if (mPtr)
 			*mPtr = rhs;
@@ -169,7 +172,7 @@ namespace Kros::Utils
 	}
 
 	template <typename T>
-	inline value_ptr<T> &value_ptr<T>::operator =(T &&rhs)
+	inline value_ptr<T> &value_ptr<T>::operator =(T&& rhs)
 	{
 		if (mPtr)
 			*mPtr = std::move(rhs);
@@ -180,7 +183,7 @@ namespace Kros::Utils
 	}
 
 	template <typename T>
-	inline value_ptr<T> &value_ptr<T>::operator =(const value_ptr<T> &rhs)
+	inline value_ptr<T> &value_ptr<T>::operator =(const value_ptr<T>& rhs)
 	{
 		if (rhs)
 			return (*this = *rhs);
@@ -189,26 +192,26 @@ namespace Kros::Utils
 	}
 
 	template <typename T>
-	inline value_ptr<T> &value_ptr<T>::operator =(value_ptr<T> &&rhs)
+	inline value_ptr<T> &value_ptr<T>::operator =(value_ptr<T>&& rhs)
 	{
 		mPtr = std::move(rhs.mPtr);
 		return *this;
 	}
 
 	template <typename T>
-	inline bool value_ptr<T>::operator ==(const T &rhs) const
+	inline bool value_ptr<T>::operator ==(const T& rhs) const
 	{
 		return mPtr ? (*mPtr == rhs) : false;
 	}
 
 	template <typename T>
-	inline bool value_ptr<T>::operator !=(const T &rhs) const
+	inline bool value_ptr<T>::operator !=(const T& rhs) const
 	{
 		return mPtr ? (*mPtr != rhs) : true;
 	}
 
 	template <typename T>
-	inline bool value_ptr<T>::operator ==(const value_ptr &rhs) const
+	inline bool value_ptr<T>::operator ==(const value_ptr& rhs) const
 	{
 		return
 			mPtr ?
@@ -217,7 +220,7 @@ namespace Kros::Utils
 	}
 
 	template <typename T>
-	inline bool value_ptr<T>::operator !=(const value_ptr &rhs) const
+	inline bool value_ptr<T>::operator !=(const value_ptr& rhs) const
 	{
 		return
 			mPtr ?
@@ -266,7 +269,7 @@ namespace Kros::Utils
 	}
 
 	template <typename T>
-	inline size_t hash_value(const value_ptr<T> &obj)
+	inline size_t hash_value(const value_ptr<T>& obj)
 	{
 		return obj.hash_code();
 	}
@@ -277,7 +280,7 @@ namespace std
 	template <typename T>
 	struct hash<Kros::Utils::value_ptr<T>>
 	{
-		size_t operator()(const Kros::Utils::value_ptr<T> &obj) const
+		size_t operator()(const Kros::Utils::value_ptr<T>& obj) const
 		{
 			return obj.hash_code();
 		}

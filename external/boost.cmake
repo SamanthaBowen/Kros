@@ -1,5 +1,3 @@
-cmake_minimum_required(VERSION 3.10)
-
 ExternalProject_Add(
 	"Project_boost"
 	
@@ -12,7 +10,7 @@ ExternalProject_Add(
 	
 	# Build
 	BINARY_DIR "${CMAKE_SOURCE_DIR}/external/boost"
-	BUILD_COMMAND "./b2" toolset=clang cxxflags="-stdlib=libstdc++" linkflags="-stdlib=libstdc++" --with-atomic --with-chrono --with-iostreams --with-program_options --with-locale --with-system --with-thread
+	BUILD_COMMAND ./b2 --with-system --with-atomic --with-chrono --with-iostreams --with-program_options --with-locale --with-system --with-thread
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/boost/stage/lib/libboost_atomic.so"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/boost/stage/lib/libboost_chrono.so"
 	BUILD_BYPRODUCTS "${PROJECT_SOURCE_DIR}/external/boost/stage/lib/libboost_iostreams.so"

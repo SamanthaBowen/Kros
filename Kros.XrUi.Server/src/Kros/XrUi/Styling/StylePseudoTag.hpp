@@ -1,6 +1,7 @@
 #ifndef Kros_XrUi_Styling_StylePseudoTag_hpp
 #define Kros_XrUi_Styling_StylePseudoTag_hpp
 
+#include <cstdint>
 #include <bitset>
 #include <Kros/Utils/array_view.hpp>
 

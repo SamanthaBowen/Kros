@@ -2,11 +2,11 @@
 #define Kros_Utils_Geometry_Plane_hpp
 
 #include <optional>
-#include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_operations.hpp>
 #include <boost/units/quantity.hpp>
 #include <boost/units/systems/si/length.hpp>
 
+#include "Vec.hpp"
 #include "Ray.hpp"
 
 namespace Kros::Utils::Geometry
@@ -24,7 +24,11 @@ namespace Kros::Utils::Geometry
 			Plane();
 
 			//! \brief Construct a plane using a point and normal.
-			Plane(boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3> point, boost::qvm::vec<double, 3> normal);
+			Plane
+			(
+				boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3> point,
+				boost::qvm::vec<double, 3> normal
+			);
 
 			//! \brief Construct a plane using a point and two vectors on the plane.
 			Plane
@@ -40,13 +44,18 @@ namespace Kros::Utils::Geometry
 			boost::qvm::vec<double, 3> GetNormal() const;
 
 			// TODO: variant<nullopt, ray, point> GetIntersection
-			std::optional<boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3>> GetIntersectionPoint(Ray ray) const;
+			std::optional<boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3>>
+			GetIntersectionPoint(Ray ray) const;
 		private:
 			boost::qvm::vec<double, 3> mDirection;
 			boost::units::quantity<boost::units::si::length> mDistance;
 	};
 
-	inline Plane::Plane(boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3> point, boost::qvm::vec<double, 3> normal) :
+	inline Plane::Plane
+	(
+		boost::qvm::vec<boost::units::quantity<boost::units::si::length>, 3> point,
+		boost::qvm::vec<double, 3> normal
+	) :
 		mDirection(normalized(normal)),
 		mDistance(dot(mDirection, point))
 	{

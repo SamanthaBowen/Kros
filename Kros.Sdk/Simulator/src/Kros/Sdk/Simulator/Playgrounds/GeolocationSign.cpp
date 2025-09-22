@@ -46,7 +46,7 @@ GeolocationSign::GeolocationSign(const shared_ptr<Measurer> &geolocationMeasurer
 		(
 			static_pointer_cast<Source<Status>>
 			(
-				make_shared<PropertySource<Status>>
+				std::make_shared<PropertySource<Status>>
 				(
 					bind(&Measurer::GetStatus, mGeolocationMeasurer),
 					nullptr,

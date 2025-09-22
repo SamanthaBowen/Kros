@@ -3,10 +3,9 @@
 
 #include <boost/qvm/mat.hpp>
 #include <boost/qvm/swizzle.hpp>
-#include <boost/qvm/vec.hpp>
-#include <boost/qvm/vec_access.hpp>
 #include <boost/qvm/vec_mat_operations.hpp>
 
+#include "Vec.hpp"
 #include "Pose.hpp"
 
 namespace Kros::Utils::Geometry

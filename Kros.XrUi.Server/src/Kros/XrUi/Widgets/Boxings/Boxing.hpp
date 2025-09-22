@@ -6,6 +6,7 @@
 
 #include <boost/signals2/connection.hpp>
 #include <boost/signals2/signal.hpp>
+#include <Kros/Utils/Geometry/Vec.hpp>
 
 #include "Kros/XrUi/SimpleUiElement.hpp"
 #include "Kros/XrUi/Gestures/Grab.hpp"
@@ -61,7 +62,7 @@ namespace Kros::XrUi::Widgets
 
 			std::unique_ptr<BoxingFrame> mFrame;
 			bool mAllowUserMovement;
-			boost::qvm::vec<bool, 3> mResizability;
+			Utils::Geometry::Vec3<bool> mResizability;
 
 			boost::signals2::signal<void (bool grabbed)> mGrabbedChanged;
 			std::unordered_map<std::shared_ptr<Gestures::Grab>, GrabInfo> mGrabs;

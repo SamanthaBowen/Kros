@@ -1,5 +1,7 @@
 #include "Signals.hpp"
 
+#include <optional>
+
 using namespace std;
 using namespace Kros::Core::detail;
 

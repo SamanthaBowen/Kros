@@ -2,6 +2,7 @@
 #define Kros_XrUi_Widgets_Boxings_detail_Corner_hpp
 
 #include <memory>
+#include <Kros/Utils/Geometry/Vec.hpp>
 
 #include "Kros/XrUi/detail/Parts/Cube.hpp"
 
@@ -16,12 +17,12 @@ namespace Kros::XrUi::Widgets::detail
 		public FramePiece
 	{
 		public:
-			Corner(boost::qvm::vec<bool, 3> position);
+			Corner(Utils::Geometry::Vec3<bool> position);
 
 			virtual Mode GetMode() const override;
 			virtual void SetMode(Mode mode) override;
 		private:
-			boost::qvm::vec<bool, 3> mPosition;
+			Utils::Geometry::Vec3<bool> mPosition;
 			Mode mMode;
 			std::unique_ptr<XrUi::detail::Parts::Cube> mCube;
 

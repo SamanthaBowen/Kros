@@ -4,6 +4,7 @@
 #include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 #include <Kros/Utils/Geometry/BoxEdges2d.hpp>
+#include <Kros/Utils/Geometry/BoostExtension/qvm_units.hpp>
 #include <Kros/Utils/Hash/hash.hpp>
 #include <Kros/Aux/Fonts/FontDescription.hpp>
 

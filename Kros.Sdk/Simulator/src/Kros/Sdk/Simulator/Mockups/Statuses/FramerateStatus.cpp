@@ -24,7 +24,7 @@ using namespace Kros::Sdk::Simulator::Mockups;
 using namespace Kros::Sdk::Simulator::Mockups::Statuses;
 using namespace Kros::Sdk::Simulator::Viewers;
 
-FramerateStatus::FramerateStatus(SimulatorViewer *viewer) :
+FramerateStatus::FramerateStatus(SimulatorViewer* viewer) :
 	StatusSection("Framerate Status", Tomato),
 	mGrid(make_unique<Grid2dContainer>())
 {

@@ -12,8 +12,6 @@
 #include <OgreGpuProgram.h>
 #include <OgreGpuProgramParams.h>
 #include <OgreGpuProgramManager.h>
-#include <OgreHighLevelGpuProgram.h>
-#include <OgreUnifiedHighLevelGpuProgram.h>
 #include <GLSL/OgreGLSLShaderCommon.h>
 #include <OgreMaterialManager.h>
 #include <OgreRenderWindow.h>
@@ -22,14 +20,13 @@
 #include <OgreSceneNode.h>
 #include <OgreTextureManager.h>
 #include <OgreViewport.h>
-#include <OgreWindowEventUtilities.h>
-
-#include <OISInputManager.h>
 
 #include "Root.hpp"
 #include "Viewer.hpp"
 #include "detail/BoostQvmToOgre.hpp"
 #include "detail/ClipNode.hpp"
+#include "detail/Sdl3/Sdl3EventHandler.hpp"
+#include "detail/Sdl3/Sdl3Window.hpp"
 #include "Geometry/Plane.hpp"
 #include "Reference/HumanScale.hpp"
 #include "Reference/MeasurementUnits.hpp"
@@ -96,6 +93,7 @@ void XrUiSession::StartAndWaitForStop()
 	mRunFuture.get();
 }
 
+/*
 bool XrUiSession::SetupOgreAndOis()
 {
 	mConfigGeneral = "config/ogre.cfg";
@@ -134,12 +132,81 @@ bool XrUiSession::SetupOgreAndOis()
 
 	map<string, string> windowMiscParams = { { "gamma", "true" } };
 
-	//mWindow = mOgreRoot->initialise(true, "Kros XR UI Server Simulator");
+	//mOgreWindow = mOgreRoot->initialise(true, "Kros XR UI Server Simulator");
 	mOgreRoot->initialise(false);
-	mWindow = mOgreRoot->createRenderWindow("Kros XR UI Server Simulator", 1280, 720, false, &windowMiscParams);
+	mOgreWindow = mOgreRoot->createRenderWindow("Kros XR UI Server Simulator", 1280, 720, false, &windowMiscParams);
 
-	OgreBites::WindowEventUtilities::_addRenderWindow(mWindow);
+	OgreBites::WindowEventUtilities::_addRenderWindow(mOgreWindow);
 
+	mSceneManager = mOgreRoot->createSceneManager();
+
+	Ogre::TextureManager::getSingleton().setDefaultNumMipmaps(5);
+	Ogre::ResourceGroupManager::getSingleton().initialiseAllResourceGroups();
+
+	*//*
+	auto &materialManager = Ogre::MaterialManager::getSingleton();
+	const auto shadowCasterMaterial = materialManager.getByName("Ogre/shadow/depth/caster");
+	
+	if (!shadowCasterMaterial)
+		throw logic_error("Internal Kros Error: Shadow Caster Material not Found");
+	
+	mSceneManager->setShadowTextureCasterMaterial(shadowCasterMaterial);
+	mSceneManager->setShadowTechnique(Ogre::SHADOWTYPE_TEXTURE_ADDITIVE);
+	*//*
+
+	size_t windowHnd;
+	mOgreWindow->getCustomAttribute("WINDOW", &windowHnd);
+	mInputManager = OIS::InputManager::createInputSystem(windowHnd);
+
+	mOgreRoot->addFrameListener(this);
+	mSceneManager->addRenderObjectListener(this);
+
+	Renderer::SetInstance(make_unique<OgreClassicRenderer>());
+
+	return true;
+}
+*/
+
+bool XrUiSession::SetupOgreAndSdl3()
+{
+	mConfigGeneral = "config/ogre.cfg";
+	mConfigResources = "data/resources.cfg";
+	mConfigPlugins = "config/ogre-plugins.cfg";
+
+	mOgreRoot = make_unique<Ogre::Root>(mConfigPlugins, mConfigGeneral, "ogre.log");
+
+	Ogre::ConfigFile cf;
+	cf.load(mConfigResources);
+
+	for (auto &&section : cf.getSettingsBySection())
+	{
+		auto sectionName = section.first;
+		const Ogre::ConfigFile::SettingsMultiMap &settings = section.second;
+
+		for (auto &&setting : settings)
+		{
+			auto locType = setting.first;
+			auto name = setting.second;
+
+			Ogre::ResourceGroupManager::getSingleton().addResourceLocation(name, locType, sectionName);
+		}
+	}
+
+	if (!mOgreRoot->restoreConfig())
+	{
+		// TODO: Bring back Config Dialog.
+		throw logic_error("Internal Kros Error: OGRE Config Dialog not supported.");
+		
+		//if (!mOgreRoot->showConfigDialog(nullptr))
+		//	return false;
+		
+		//mOgreRoot->saveConfig();
+	}
+
+	mSdl3Window = make_unique<Sdl3Window>("Kros XR UI Server Simulator", 1280, 720);
+
+	mOgreRoot->initialise(false);
+	mOgreWindow = mSdl3Window->CreateOgreWindow(mOgreRoot.get());
 	mSceneManager = mOgreRoot->createSceneManager();
 
 	Ogre::TextureManager::getSingleton().setDefaultNumMipmaps(5);
@@ -155,10 +222,6 @@ bool XrUiSession::SetupOgreAndOis()
 	mSceneManager->setShadowTextureCasterMaterial(shadowCasterMaterial);
 	mSceneManager->setShadowTechnique(Ogre::SHADOWTYPE_TEXTURE_ADDITIVE);
 	*/
-
-	size_t windowHnd;
-	mWindow->getCustomAttribute("WINDOW", &windowHnd);
-	mInputManager = OIS::InputManager::createInputSystem(windowHnd);
 
 	mOgreRoot->addFrameListener(this);
 	mSceneManager->addRenderObjectListener(this);
@@ -182,8 +245,8 @@ bool XrUiSession::RunUi()
 {
 	//try
 	{
-		if (!SetupOgreAndOis())
-			throw runtime_error("Failed to setup Ogre or OIS.");
+		if (!SetupOgreAndSdl3())
+			throw runtime_error("Failed to setup Ogre or SDL3.");
 
 		if (!SetupXrUi())
 			throw runtime_error("Failed to setup XR UI.");
@@ -203,8 +266,7 @@ bool XrUiSession::RunUi()
 				}
 			}
 
-			// TODO: Remove dependency on OgreBites::WindowEventUtilities?
-			OgreBites::WindowEventUtilities::messagePump();
+			Sdl3EventHandler::GetInstance()->Update();
 
 			if (!mOgreRoot->_fireFrameStarted())
 				return false;
@@ -430,11 +492,11 @@ namespace
 
 	void SetPreprocessorDefines
 	(
-		const shared_ptr<Ogre::UnifiedHighLevelGpuProgram> &program,
+		const shared_ptr<Ogre::GpuProgram> &program,
 		const string &preprocessorDefines
 	)
 	{
-		auto glslDelegate = static_pointer_cast<Ogre::GLSLShaderCommon>(program->_getDelegate());
+		auto glslDelegate = static_cast<Ogre::GLSLShaderCommon*>(program->_getBindingDelegate());
 
 		glslDelegate->setPreprocessorDefines(preprocessorDefines);
 
@@ -470,8 +532,8 @@ void XrUiSession::notifyRenderSingleObject
 {
 	auto passMutable = pass->getParent()->getPass(pass->getIndex());
 
-	const auto vertProgHl = dynamic_pointer_cast<Ogre::UnifiedHighLevelGpuProgram>(pass->getVertexProgram());
-	const auto fragProgHl = dynamic_pointer_cast<Ogre::UnifiedHighLevelGpuProgram>(pass->getFragmentProgram());
+	const auto vertProgHl = pass->getVertexProgram();
+	const auto fragProgHl = pass->getFragmentProgram();
 
 	if (!vertProgHl or !fragProgHl)
 	{

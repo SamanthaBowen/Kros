@@ -258,7 +258,7 @@ int main(int argc, char** argv)
 				auto viewerDesktop =
 					make_shared<DesktopViewer>
 					(
-						session.GetWindow(), session.GetInputManager(), earth,
+						session.GetSdl3Window(), session.GetOgreWindow(), earth,
 						move(rlCameraSet),
 						move(skeletonControllerFactory)
 					);
@@ -272,7 +272,7 @@ int main(int argc, char** argv)
 				viewer =
 					make_shared<OpenxrViewer>
 					(
-						session.GetWindow(), earth,
+						session.GetSdl3Window(), session.GetOgreWindow(), earth,
 						move(rlCameraSet),
 						move(skeletonControllerFactory)
 					);
@@ -285,7 +285,7 @@ int main(int argc, char** argv)
 					viewer =
 						make_shared<OpenvrViewer>
 						(
-							session.GetWindow(), earth,
+							session.GetOgreWindow(), earth,
 							move(rlCameraSet),
 							move(skeletonControllerFactory)
 						);

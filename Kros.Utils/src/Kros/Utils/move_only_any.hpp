@@ -137,6 +137,8 @@ namespace Kros::Utils
 	{
 		mValue = std::move(rhs.mValue);
 		mType = std::exchange(rhs.mType, &typeid(void));
+
+		return *this;
 	}
 
 	inline bool move_only_any::has_value() const noexcept
@@ -152,8 +154,11 @@ namespace Kros::Utils
 	template <typename T, typename... Args>
 	inline std::decay_t<T>& move_only_any::emplace(Args&&... args)
 	{
-		mValue = ValuePtr(new T(std::forward<Args>(args)...), [](void* ptr) { delete (T*)ptr; });
+		auto value = new T(std::forward<Args>(args)...);
+		mValue = ValuePtr(value, [](void* ptr) { delete (T*)ptr; });
 		mType = &typeid(T);
+
+		return *value;
 	}
 
 	inline void move_only_any::reset() noexcept

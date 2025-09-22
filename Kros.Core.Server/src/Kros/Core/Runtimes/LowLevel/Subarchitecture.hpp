@@ -176,7 +176,7 @@ namespace Kros::Core::LowLevel
 
 	inline std::string Subarchitecture::to_string() const
 	{
-		std::visit([](auto x) { return LowLevel::to_string(x); }, *this);
+		return std::visit([](auto x) { return LowLevel::to_string(x); }, *this);
 	}
 
 	inline constexpr Architecture Subarchitecture::GetUnderlyingAbi() const

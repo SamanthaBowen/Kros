@@ -20,6 +20,8 @@ using namespace std::placeholders;
 using namespace boost::qvm;
 using namespace boost::units;
 
+using namespace Kros::Utils::Geometry;
+
 using namespace Kros::XrUi;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Gestures;
@@ -37,7 +39,7 @@ Boxing::Boxing(Widget *inner) :
 	mInner(inner),
 	mFrame(AddChildUnowned(make_unique<BoxingFrame>())),
 	mAllowUserMovement(false),
-	mResizability({ false, false, false })
+	mResizability(false, false, false)
 {
 	SetAllowUserMovement(false);
 	
@@ -244,7 +246,7 @@ void Boxing::HandleGrabMove(shared_ptr<Grab> grab, const Pose &grabOldRootPose, 
 		if
 		(
 			mAllowUserMovement and
-			(X(mResizability) or Y(mResizability) or Z(mResizability))
+			(mResizability.X() or mResizability.Y() or mResizability.Z())
 		)
 		{
 			const auto &gci0 = mFrame->GetCornerInfo(grab->GetTarget());
@@ -252,11 +254,11 @@ void Boxing::HandleGrabMove(shared_ptr<Grab> grab, const Pose &grabOldRootPose, 
 
 			if (gci0 && gci1)
 			{
-				const vec<bool, 3> resizeDimensions
+				const Vec3<bool> resizeDimensions
 				{
-					X(mResizability) and (X(*gci0) xor X(*gci1)),
-					Y(mResizability) and (Y(*gci0) xor Y(*gci1)),
-					Z(mResizability) and (Z(*gci0) xor Z(*gci1))
+					mResizability.X() and (X(*gci0) xor X(*gci1)),
+					mResizability.Y() and (Y(*gci0) xor Y(*gci1)),
+					mResizability.Z() and (Z(*gci0) xor Z(*gci1))
 				};
 
 				/*

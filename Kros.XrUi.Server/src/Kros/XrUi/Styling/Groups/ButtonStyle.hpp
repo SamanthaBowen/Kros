@@ -2,6 +2,7 @@
 #define Kros_XrUi_Styling_Groups_ButtonStyle_hpp
 
 #include <boost/qvm/vec.hpp>
+#include <Kros/Utils/Geometry/BoostExtension/qvm_units.hpp>
 #include <Kros/Utils/Hash/hash.hpp>
 #include <Kros/Utils/Poly/poly_any.hpp>
 

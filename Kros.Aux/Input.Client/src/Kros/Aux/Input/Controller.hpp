@@ -26,33 +26,33 @@ namespace Kros::Aux::Input
 			class ControllerBuilder;
 
 			//! \brief Try to access the value within Controller at the given Path address.
-			const std::any *TryAccess(const Path<void> &path) const;
+			const std::any* TryAccess(const Path<void>& path) const;
 
 			//! \brief Access the value within Controller at the given Path address.
-			const std::any &Access(const Path<void> &path) const;
+			const std::any& Access(const Path<void>& path) const;
 
 			//! \brief Try to access the value within Controller at the given Path address.
 			template <typename T>
-			const T *TryAccess(const Path<T> &path) const;
+			const T* TryAccess(const Path<T>& path) const;
 
 			//! \brief Access the value within Controller at the given Path address.
 			template <typename T>
-			const T &Access(const Path<T> &path) const;
+			const T& Access(const Path<T>& path) const;
 
 			// To avoid the std::any overloads getting used.
 
 			//! \brief Try to access the value within Controller at the given Component as a Path.
 			template <typename T>
-			const T *TryAccess(Component<T> path) const;
+			const T* TryAccess(Component<T> path) const;
 
 			//! \brief Access the value within Controller at the given Component as a Path.
 			template <typename T>
-			const T &Access(Component<T> path) const;
+			const T& Access(Component<T> path) const;
 		protected:
 			Controller(ControllerBuilder &&builder);
 
 			template <typename T, typename P>
-			T Access(const Path<P> &path);
+			T Access(const Path<P>& path);
 
 			template <typename T, typename P>
 			T Access(Component<P> path);
@@ -67,7 +67,7 @@ namespace Kros::Aux::Input
 
 		public:
 			template <typename T>
-			T &Access(const Path<T> &path);
+			T& Access(const Path<T>& path);
 
 			template <typename P, typename F>
 			ControllerBuilder &AddField(const Path<P> &path, F field) &;
@@ -94,7 +94,7 @@ namespace Kros::Aux::Input
 	};
 
 	template <typename T>
-	inline const T *Controller::TryAccess(const Path<T> &path) const
+	inline const T* Controller::TryAccess(const Path<T>& path) const
 	{
 		if (const auto result = TryAccess(Path<void>(path)))
 			return std::any_cast<const T>(result);
@@ -103,25 +103,25 @@ namespace Kros::Aux::Input
 	}
 
 	template <typename T>
-	inline const T &Controller::Access(const Path<T> &path) const
+	inline const T& Controller::Access(const Path<T>& path) const
 	{
 		return std::any_cast<const T &>(Access(Path<void>(path)));
 	}
 
 	template <typename T>
-	inline const T *Controller::TryAccess(Component<T> path) const
+	inline const T* Controller::TryAccess(Component<T> path) const
 	{
 		return TryAccess<T>(Path<T>(path));
 	}
 
 	template <typename T>
-	inline const T &Controller::Access(Component<T> path) const
+	inline const T& Controller::Access(Component<T> path) const
 	{
 		return Access<T>(Path<T>(path));
 	}
 
 	template <typename T, typename P>
-	inline T Controller::Access(const Path<P> &path)
+	inline T Controller::Access(const Path<P>& path)
 	{
 		return Utils::smart_explicit_cast<T>(Access(path));
 		//return T(Access(path));

@@ -3,8 +3,7 @@
 
 #include <Kros/XrUi/Compositor.hpp>
 #include <Kros/XrUi/SpatialAnchor.hpp>
-
-#include <OgreWindowEventUtilities.h>
+#include <Kros/XrUi/detail/Sdl3/Sdl3Window.hpp>
 
 #include "Kros/Sdk/Simulator/Controllers/RemoteSkeletonController.hpp"
 #include "SimulatorViewer.hpp"
@@ -25,13 +24,13 @@ namespace Kros::Sdk::Simulator::Viewers
 
 	//! \brief VR Viewer implemented using Khronos' OpenXR API.
 	class OpenxrViewer :
-		public SimulatorViewer,
-		private OgreBites::WindowEventListener
+		public SimulatorViewer
 	{
 		public:
 			OpenxrViewer
 			(
-				Ogre::RenderWindow *monoWindow,
+				XrUi::detail::Sdl3Window* sdl3Window,
+				Ogre::RenderWindow* ogreWindow,
 				XrUi::Geolocation::Earth *earth,
 				std::optional<RlCameraSet> &&rlCameraSet,
 				std::function<std::unique_ptr<Controllers::SkeletonController> (SimulatorViewer*)> skeletonControllerFactory
@@ -55,12 +54,15 @@ namespace Kros::Sdk::Simulator::Viewers
 			std::unique_ptr<Impl> mImpl;
 			// TODO: Use OpenXR's projection layers instead of Compositor.
 			std::unique_ptr<XrUi::Compositor> mCompositor;
-			Ogre::RenderWindow *mWindow;
+			XrUi::detail::Sdl3Window* mSdl3Window;
+			Ogre::RenderWindow* mOgreWindow;
 			std::unique_ptr<XrUi::View> mViewDebug;
 
 			std::unique_ptr<XrUi::SpatialAnchor> mStationOrbitAnchor;
 			std::unique_ptr<Mockups::Orbiting::Orbit> mStationOrbit;
 			std::unique_ptr<Mockups::Station> mStation;
+
+			boost::signals2::scoped_connection mWindowResizedConnection;
 
 			void InitializeOpenxr(Ogre::RenderWindow *monoWindow);
 			void InitializeOgre();
@@ -69,7 +71,7 @@ namespace Kros::Sdk::Simulator::Viewers
 
 			void HandleHandsMoved();
 
-			virtual void windowResized(Ogre::RenderWindow* rw) override;
+			void HandleWindowResized();
 	};
 }
 

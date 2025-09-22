@@ -43,4 +43,16 @@ namespace Kros::XrUi::Scenes
 	};
 }
 
+namespace boost
+{
+	namespace qvm
+	{
+		template <>
+		struct is_scalar<Kros::XrUi::Scenes::TextureEdge> :
+			public std::true_type
+		{
+		};
+	}
+}
+
 #endif

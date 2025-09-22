@@ -1,6 +1,7 @@
 #include "LinearContainer.hpp"
 
 #include <stdexcept>
+#include <Kros/Utils/Geometry/Vec.hpp>
 
 #include "Kros/XrUi/Sources/Source.hpp"
 #include "Kros/XrUi/Sources/DefaultedSource.hpp"
@@ -10,6 +11,7 @@ using namespace std;
 using namespace boost::qvm;
 using namespace boost::units;
 
+using namespace Kros::Utils::Geometry;
 using namespace Kros::Utils::Text;
 
 using namespace Kros::XrUi;
@@ -221,23 +223,23 @@ void LinearContainer::HandleArrangementBoxChanged(Widget *widget, const Box &old
 namespace
 {
 	template <typename L, typename R>
-	inline vec<decltype(declval<L>() * declval<R>()), 3> cwise_product(const vec<L, 3> &a, const vec<R, 3> &b)
+	inline vec<decltype(declval<L>() * declval<R>()), 3> cwise_product(vec<L, 3> a, vec<R, 3> b)
 	{
 		return { X(a) * X(b), Y(a) * Y(b), Z(a) * Z(b) };
 	}
 
 	template <typename L, typename R>
-	inline auto cwise_product_sum(const vec<L, 3> &a, const vec<R, 3> &b)
+	inline auto cwise_product_sum(vec<L, 3> a, vec<R, 3> b)
 	{
 		return X(a) * X(b) + Y(a) * Y(b) + Z(a) * Z(b);
 	}
 
-	inline vec<bool, 3> cwise_not(const vec<bool, 3> &v)
+	inline Vec<bool, 3> cwise_not(Vec<bool, 3> v)
 	{
 		return { !X(v), !Y(v), !Z(v) };
 	}
 
-	inline vec<bool, 3> cwise_or(const vec<bool, 3> &a, const vec<bool, 3> &b)
+	inline Vec<bool, 3> cwise_or(Vec<bool, 3> a, Vec<bool, 3> b)
 	{
 		return { X(a) || X(b), Y(a) || Y(b), Z(a) || Z(b) };
 	}

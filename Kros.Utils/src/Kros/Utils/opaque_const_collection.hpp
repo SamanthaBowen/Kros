@@ -1,6 +1,8 @@
 #ifndef Kros_Utils_opaque_const_collection_hpp
 #define Kros_Utils_opaque_const_collection_hpp
 
+#include <utility>
+
 #include "Kros/Utils/Pointers/fake_ptr.hpp"
 
 namespace Kros::Utils

@@ -1,6 +1,7 @@
 #ifndef Kros_Core_Symbolic_DataClassInfo_hpp
 #define Kros_Core_Symbolic_DataClassInfo_hpp
 
+#include <set>
 #include <unordered_set>
 
 #include "Symbol.hpp"

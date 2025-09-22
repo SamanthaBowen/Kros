@@ -2,7 +2,7 @@
 #define Kros_XrUi_Styling_Layout_Resizability_hpp
 
 #include <cstddef>
-#include <boost/qvm/vec.hpp>
+#include <Kros/Utils/Geometry/Vec.hpp>
 #include <Kros/Utils/Hash/hash.hpp>
 
 namespace Kros::XrUi::Styling
@@ -18,7 +18,7 @@ namespace Kros::XrUi::Styling
 		constexpr Resizability(bool horizontal, bool vertical);
 		constexpr Resizability(bool horizontal, bool vertical, bool depthical);
 
-		operator boost::qvm::vec<bool, 3>() const;
+		operator Utils::Geometry::Vec3<bool>() const;
 
 		constexpr bool operator ==(Resizability rhs) const;
 		constexpr bool operator !=(Resizability rhs) const;
@@ -48,7 +48,7 @@ namespace Kros::XrUi::Styling
 	{
 	}
 
-	inline Resizability::operator boost::qvm::vec<bool, 3>() const
+	inline Resizability::operator Utils::Geometry::Vec3<bool>() const
 	{
 		return { Horizontal, Vertical, Depthical };
 	}

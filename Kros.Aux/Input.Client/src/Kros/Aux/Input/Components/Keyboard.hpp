@@ -55,7 +55,7 @@ namespace Kros::Aux::Input::Components::Keyboard
 	extern Component<void> LeftBracket;		//!< Addresses the left square bracket ("[") key.
 	extern Component<void> RightBracket;	//!< Addresses the right square bracket ("]") key.
 	extern Component<void> Backslash;		//!< Addresses the backslash ("\") key.
-	extern Component<void> NumberSign;
+	extern Component<void> NumberSign;		//!< Addresses the number sign ("#") key.
 	extern Component<void> Semicolon;		//!< Addresses the semicolon (";") key.
 	extern Component<void> Apostrophe;		//!< Addresses the apostrophe ("'") key.
 	extern Component<void> GraveAccent;		//!< Addresses the grave accent ("`") key.

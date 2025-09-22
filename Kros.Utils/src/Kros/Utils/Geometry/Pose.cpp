@@ -41,7 +41,7 @@ Pose Pose::OffsetBy(Pose offset) const
 		);
 }
 
-Pose Pose::OffsetBy(vec<Length, 3> positionOffset) const
+Pose Pose::OffsetBy(boost::qvm::vec<Length, 3> positionOffset) const
 {
 	return
 		Pose

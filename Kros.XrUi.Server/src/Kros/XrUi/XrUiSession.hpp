@@ -42,6 +42,11 @@ namespace Kros::XrUi
 	class Cursor;
 	class Viewer;
 
+	namespace detail
+	{
+		class Sdl3Window;
+	}
+
 	namespace Gestures
 	{
 		class AbsolutePointing;
@@ -110,10 +115,12 @@ namespace Kros::XrUi
 			XrUi::Geolocation::Earth *GetEarth();
 			const std::vector<Viewer *> &GetViewers();
 
+			detail::Sdl3Window* GetSdl3Window();
+
 			// TODO: Move Window and InputManager from XrUiSession to Sdk Simulator.
-			Ogre::Root *GetOgreRoot();
-			Ogre::RenderWindow *GetWindow();
-			OIS::InputManager *GetInputManager();
+			Ogre::Root* GetOgreRoot();
+			Ogre::RenderWindow* GetOgreWindow();
+			//OIS::InputManager* GetInputManager();
 		private:
 			static XrUiSession *sInstance;
 
@@ -127,10 +134,11 @@ namespace Kros::XrUi
 			Ogre::String mConfigGeneral;
 			Ogre::String mConfigResources;
 			Ogre::String mConfigPlugins;
-			Ogre::RenderWindow *mWindow;
+			std::unique_ptr<detail::Sdl3Window> mSdl3Window;
+			Ogre::RenderWindow *mOgreWindow;
 			Ogre::SceneManager *mSceneManager;
 
-			OIS::InputManager* mInputManager;
+			//OIS::InputManager* mInputManager;
 
 			std::unique_ptr<Root> mXrUiRoot;
 			std::unique_ptr<XrUi::Geolocation::Earth> mEarth;
@@ -141,7 +149,8 @@ namespace Kros::XrUi
 
 			void InvokeOnUiThreadImpl(Utils::move_only_function<void()> func);
 
-			bool SetupOgreAndOis();
+			//bool SetupOgreAndOis();
+			bool SetupOgreAndSdl3();
 			bool SetupXrUi();
 
 			bool RunUi();
@@ -222,20 +231,27 @@ namespace Kros::XrUi
 		return mViewers;
 	}
 
-	inline Ogre::Root *XrUiSession::GetOgreRoot()
+	inline detail::Sdl3Window* XrUiSession::GetSdl3Window()
+	{
+		return mSdl3Window.get();
+	}
+
+	inline Ogre::Root* XrUiSession::GetOgreRoot()
 	{
 		return mOgreRoot.get();
 	}
 
-	inline Ogre::RenderWindow *XrUiSession::GetWindow()
+	inline Ogre::RenderWindow* XrUiSession::GetOgreWindow()
 	{
-		return mWindow;
+		return mOgreWindow;
 	}
 
-	inline OIS::InputManager *XrUiSession::GetInputManager()
+	/*
+	inline OIS::InputManager* XrUiSession::GetInputManager()
 	{
 		return mInputManager;
 	}
+	*/
 }
 
 #endif

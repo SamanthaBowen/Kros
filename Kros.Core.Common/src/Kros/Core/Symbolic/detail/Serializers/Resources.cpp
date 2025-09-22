@@ -26,12 +26,12 @@ uuid Serializer<uuid>::Read(array_view<uint8_t>& data, const ObjectDataMeta* met
 {
 	return
 		uuid
-		{
+		({
 			ReadByte(data, meta), ReadByte(data, meta), ReadByte(data, meta), ReadByte(data, meta),
 			ReadByte(data, meta), ReadByte(data, meta), ReadByte(data, meta), ReadByte(data, meta),
 			ReadByte(data, meta), ReadByte(data, meta), ReadByte(data, meta), ReadByte(data, meta),
 			ReadByte(data, meta), ReadByte(data, meta), ReadByte(data, meta), ReadByte(data, meta)
-		};
+		});
 }
 
 void Serializer<uuid>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, uuid obj)

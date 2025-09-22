@@ -7,6 +7,7 @@
 #include <boost/qvm/vec.hpp>
 #include <boost/signals2/connection.hpp>
 
+#include <Kros/Utils/Geometry/Vec.hpp>
 #include <Kros/Utils/Text/utf.hpp>
 
 #include "Kros/XrUi/detail/Parts/InsideOutCube.hpp"
@@ -103,8 +104,8 @@ namespace Kros::XrUi
 				ScrollBarVisibility GetTertiaryScrollBarVisibility() const;
 				void SetTertiaryScrollBarVisibility(ScrollBarVisibility visibility);
 
-				boost::qvm::vec<bool, 3> GetScrollableDimensions() const;
-				void SetScrollableDimensions(boost::qvm::vec<bool, 3> resizableDimensions);
+				Utils::Geometry::Vec3<bool> GetScrollableDimensions() const;
+				void SetScrollableDimensions(Utils::Geometry::Vec3<bool> resizableDimensions);
 			private:
 				struct GrabInfo
 				{
@@ -122,8 +123,8 @@ namespace Kros::XrUi
 				<
 					void
 					(
-						const boost::qvm::vec<std::pair<Geometry::Length, Geometry::Length>, 3> &,
-						const boost::qvm::vec<std::pair<Geometry::Length, Geometry::Length>, 3> &
+						const Utils::Geometry::Vec3<std::pair<Geometry::Length, Geometry::Length>> &,
+						const Utils::Geometry::Vec3<std::pair<Geometry::Length, Geometry::Length>> &
 					)
 				>
 				mScrollRangeChanged;
@@ -142,7 +143,7 @@ namespace Kros::XrUi
 				mScrollContentSizeChanged;
 
 				Widget *mWidget;
-				boost::qvm::vec<bool, 3> mScrollableDimensions;
+				Utils::Geometry::Vec3<bool> mScrollableDimensions;
 				boost::qvm::vec<Geometry::Length, 3> mScrollPosition;
 				boost::qvm::vec<Geometry::Length, 3> mScrollWindowOffset;
 				boost::qvm::vec<Geometry::Length, 3> mScrollWindowSize;

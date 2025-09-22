@@ -93,4 +93,16 @@ namespace Kros::XrUi::Widgets::Containers::detail
 	}
 }
 
+namespace boost
+{
+	namespace qvm
+	{
+		template <>
+		struct is_scalar<Kros::XrUi::Widgets::Containers::detail::MaxSizeAllocation> :
+			public std::true_type
+		{
+		};
+	}
+}
+
 #endif

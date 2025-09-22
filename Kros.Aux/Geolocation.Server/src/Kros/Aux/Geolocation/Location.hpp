@@ -3,6 +3,7 @@
 
 #include <optional>
 #include <boost/qvm/vec.hpp>
+#include <Kros/Utils/Geometry/BoostExtension/qvm_units.hpp>
 
 #include "Ecef.hpp"
 #include "Wgs.hpp"
@@ -19,7 +20,7 @@ namespace Kros::Aux::Geolocation
 			// TODO: constexpr Location() = Center of Earth or Null Island? Though we don't want to contribute to the Null Island problem.
 
 			//! \brief Construct from ECEF coordinates.
-			explicit Location(const boost::qvm::vec<Length, 3> &ecef);
+			explicit Location(boost::qvm::vec<Length, 3> ecef);
 
 			//! \brief Construct from ECEF coordinates.
 			Location(const Ecef &ecef);

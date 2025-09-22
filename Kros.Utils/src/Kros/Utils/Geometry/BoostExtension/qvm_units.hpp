@@ -7,6 +7,7 @@
 #include <stdexcept>
 
 #include <boost/qvm/deduce_scalar.hpp>
+#include <boost/qvm/vec.hpp>
 #include <boost/qvm/vec_access.hpp>
 #include <boost/units/quantity.hpp>
 
@@ -103,6 +104,12 @@ namespace boost
 {
 	namespace qvm
 	{
+		template <typename Unit, typename Y>
+		struct is_scalar<boost::units::quantity<Unit, Y>> :
+			public std::true_type
+		{
+		};
+
 		template <typename Unit, typename Y>
 		struct deduce_scalar<Y, boost::units::quantity<Unit, Y>>
 		{

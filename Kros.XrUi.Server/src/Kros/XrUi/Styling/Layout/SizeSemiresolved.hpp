@@ -2,7 +2,7 @@
 #define Kros_XrUi_Styling_Layout_SizeSemiresolved_hpp
 
 #include <variant>
-#include <boost/qvm/vec_access.hpp>
+#include <Kros/Utils/Geometry/Vec.hpp>
 #include <Kros/Utils/Hash/hash.hpp>
 #include "Kros/XrUi/Geometry/Quantities.hpp"
 #include "SizeLengthSemiresolved.hpp"
@@ -24,7 +24,7 @@ namespace Kros::XrUi::Styling
 			/* TODO: constexpr */ SizeSemiresolved(SizeLengthSemiresolved x, SizeLengthSemiresolved y, SizeLengthSemiresolved z);
 			constexpr SizeSemiresolved(Geometry::Length x, Geometry::Length y, Geometry::Length z);
 
-			operator boost::qvm::vec<SizeLengthSemiresolved, 3>() const;
+			operator Utils::Geometry::Vec3<SizeLengthSemiresolved>() const;
 
 			constexpr bool operator ==(const SizeSemiresolved &rhs) const;
 			constexpr bool operator !=(const SizeSemiresolved &rhs) const;
@@ -40,17 +40,17 @@ namespace Kros::XrUi::Styling
 			boost::qvm::vec<Geometry::Length, 3> Resolve() const;
 	};
 
-	inline const SizeLengthSemiresolved &X(const SizeSemiresolved &obj) { return obj.X; }
-	inline SizeLengthSemiresolved &X(SizeSemiresolved &obj) { return obj.X; }
-	inline SizeLengthSemiresolved &&X(SizeSemiresolved &&obj) { return std::move(obj.X); }
+	inline const SizeLengthSemiresolved& X(const SizeSemiresolved& obj) { return obj.X; }
+	inline SizeLengthSemiresolved& X(SizeSemiresolved& obj) { return obj.X; }
+	inline SizeLengthSemiresolved&& X(SizeSemiresolved&& obj) { return std::move(obj.X); }
 
-	inline const SizeLengthSemiresolved &Y(const SizeSemiresolved &obj) { return obj.Y; }
-	inline SizeLengthSemiresolved &Y(SizeSemiresolved &obj) { return obj.Y; }
-	inline SizeLengthSemiresolved &&Y(SizeSemiresolved &&obj) { return std::move(obj.Y); }
+	inline const SizeLengthSemiresolved& Y(const SizeSemiresolved& obj) { return obj.Y; }
+	inline SizeLengthSemiresolved& Y(SizeSemiresolved& obj) { return obj.Y; }
+	inline SizeLengthSemiresolved&& Y(SizeSemiresolved&& obj) { return std::move(obj.Y); }
 
-	inline const SizeLengthSemiresolved &Z(const SizeSemiresolved &obj) { return obj.Z; }
-	inline SizeLengthSemiresolved &Z(SizeSemiresolved &obj) { return obj.Z; }
-	inline SizeLengthSemiresolved &&Z(SizeSemiresolved &&obj) { return std::move(obj.Z); }
+	inline const SizeLengthSemiresolved& Z(const SizeSemiresolved& obj) { return obj.Z; }
+	inline SizeLengthSemiresolved& Z(SizeSemiresolved& obj) { return obj.Z; }
+	inline SizeLengthSemiresolved&& Z(SizeSemiresolved&& obj) { return std::move(obj.Z); }
 
 	inline SizeSemiresolved::SizeSemiresolved(SizeLengthSemiresolved value) :
 		SizeSemiresolved(value, value, value)
@@ -81,7 +81,7 @@ namespace Kros::XrUi::Styling
 		Geometry::Length::from_value(std::numeric_limits<double>::infinity())
 	};
 
-	inline SizeSemiresolved::operator boost::qvm::vec<SizeLengthSemiresolved, 3>() const
+	inline SizeSemiresolved::operator Utils::Geometry::Vec3<SizeLengthSemiresolved>() const
 	{
 		return { X, Y, Z };
 	}

@@ -2,6 +2,7 @@
 #define Kros_XrUi_Widgets_Boxings_detail_Edge_hpp
 
 #include <memory>
+#include <Kros/Utils/Geometry/Vec.hpp>
 
 #include "Kros/XrUi/detail/Parts/Cube.hpp"
 #include "Kros/XrUi/Styling/Axis.hpp"
@@ -30,7 +31,7 @@ namespace Kros::XrUi::Widgets::detail
 			struct
 			{
 				Styling::Axis Axis;
-				boost::qvm::vec<bool, 2> Position;
+				Utils::Geometry::Vec2<bool> Position;
 			}
 			mPosition;
 			

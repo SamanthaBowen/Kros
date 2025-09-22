@@ -7,7 +7,7 @@ using namespace boost::units;
 using namespace boost::qvm;
 using namespace Kros::Aux::Geolocation;
 
-Location::Location(const vec<Length, 3> &ecef) :
+Location::Location(vec<Length, 3> ecef) :
 	mEcef(X(ecef), Y(ecef), Z(ecef))
 {
 }

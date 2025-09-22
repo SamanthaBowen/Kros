@@ -1,5 +1,6 @@
 #include "RasterPicture.hpp"
 
+#include <boost/qvm/vec_access.hpp>
 #include <boost/qvm/vec_operations.hpp>
 
 using namespace std;

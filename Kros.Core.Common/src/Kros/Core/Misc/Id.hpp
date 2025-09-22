@@ -1,5 +1,5 @@
-#ifndef Kros_Core_Id_hpp
-#define Kros_Core_Id_hpp
+#ifndef Kros_Core_Misc_Id_hpp
+#define Kros_Core_Misc_Id_hpp
 
 #include <string>
 #include <boost/uuid/uuid.hpp>

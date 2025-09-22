@@ -9,6 +9,7 @@ using namespace std;
 using namespace boost::algorithm;
 using namespace boost::qvm;
 
+using namespace Kros::Utils::Geometry;
 using namespace Kros::Utils::Text;
 
 using namespace Kros::XrUi;
@@ -27,7 +28,7 @@ FreeformContainer::FreeformContainer() :
 
 FreeformContainer::FreeformContainer(utf8 name) :
 	SimpleContainer(move(name)),
-	mArrangeableDimensions({ true, true, true })
+	mArrangeableDimensions(true, true, true)
 {
 }
 
@@ -359,12 +360,12 @@ void FreeformContainer::ConstrictDimensions(Geometry::Box &box) const
 		Z(box.Pose.Position) = -Z(size)/2 + Z(box.Size)/2;
 }
 
-vec<bool, 3> FreeformContainer::GetArrangeableDimensions() const
+Vec3<bool> FreeformContainer::GetArrangeableDimensions() const
 {
 	return mArrangeableDimensions;
 }
 
-void FreeformContainer::SetArrangeableDimensions(vec<bool, 3> arrangeableDimensions)
+void FreeformContainer::SetArrangeableDimensions(Vec3<bool> arrangeableDimensions)
 {
 	mArrangeableDimensions = arrangeableDimensions;
 

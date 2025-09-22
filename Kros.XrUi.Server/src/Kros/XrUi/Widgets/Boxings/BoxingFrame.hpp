@@ -2,6 +2,7 @@
 #define Kros_XrUi_Widgets_Boxings_BoxingFrame_hpp
 
 #include <optional>
+#include <Kros/Utils/Geometry/Vec.hpp>
 
 #include "detail/FramePiece.hpp"
 #include "detail/Corner.hpp"
@@ -47,7 +48,7 @@ namespace Kros::XrUi::Widgets
 			boost::signals2::scoped_connection mStyleEffectiveChangedConnection;
 
 			void SetInnerSize(boost::qvm::vec<Geometry::Length, 3> innerSize);
-			std::optional<boost::qvm::vec<bool, 3>> GetCornerInfo(Entity *corner) const;
+			std::optional<Utils::Geometry::Vec3<bool>> GetCornerInfo(Entity *corner) const;
 
 			template <typename Func>
 			boost::signals2::connection AddPieceGrabChangedHandler(Func &&func) { return mPieceGrabChanged.connect(func); }

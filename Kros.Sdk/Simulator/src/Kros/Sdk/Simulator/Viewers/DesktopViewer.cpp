@@ -15,9 +15,12 @@
 #include <Kros/Aux/Geolocation/Measurers/FixedMeasurer.hpp>
 #include <Kros/Aux/Input/Components/Generic.hpp>
 #include <Kros/Aux/Input/Components/Keyboard.hpp>
+#include <Kros/Aux/Input/Components/Mouse.hpp>
 
 #include <Kros/XrUi/Root.hpp>
 #include <Kros/XrUi/XrUiSession.hpp>
+
+#include <Kros/XrUi/detail/Sdl3/Sdl3MouseProvider.hpp>
 
 #include <Kros/XrUi/Geolocation/EarthView.hpp>
 #include <Kros/XrUi/Geolocation/TrackedEntityMeasurer.hpp>
@@ -27,7 +30,7 @@
 #include <Kros/XrUi/Gestures/Grab.hpp>
 #include <Kros/XrUi/Gestures/Push.hpp>
 
-#include <Kros/XrUi/Input/Components/Ois.hpp>
+#include <Kros/XrUi/Input/Components/Sdl3.hpp>
 #include <Kros/XrUi/Input/SkeletonOverlays/SkeletonOverlay.hpp>
 
 #include <Kros/XrUi/Reference/HumanScale.hpp>
@@ -58,6 +61,7 @@ using namespace Kros::Aux::Input::Components;
 using namespace Kros::Aux::Media;
 
 using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
 using namespace Kros::XrUi::Geolocation;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Gestures;
@@ -84,9 +88,9 @@ namespace
 
 DesktopViewer::DesktopViewer
 (
-	Ogre::RenderWindow *window,
-	OIS::InputManager* inputManager,
-	Earth *earth,
+	Sdl3Window* sdl3Window,
+	Ogre::RenderWindow* ogreWindow,
+	Earth* earth,
 	optional<RlCameraSet> &&rlCameraSet,
 	function<unique_ptr<SkeletonController> (SimulatorViewer*)> skeletonControllerFactory
 ) :
@@ -95,8 +99,8 @@ DesktopViewer::DesktopViewer
 		"Desktop Simulator Viewer", earth, move(rlCameraSet),
 		move(skeletonControllerFactory)
 	),
-	mWindow(window),
-	mInputManager(inputManager),
+	mSdl3Window(move(sdl3Window)),
+	mOgreWindow(ogreWindow),
 	mXrCursor(AddChildUnowned(make_unique<Cursor>())),
 	mXrCursorSecondaryGrab(make_unique<Cursor>()),
 	//mXrDummy(make_unique<Reference::HumanDummy>()),
@@ -109,6 +113,7 @@ DesktopViewer::DesktopViewer
 		make_shared<Gestures::AbsoluteTouch>(this, GetSpace())
 	),
 	mXrMouseMode(MouseMode::Cursor),
+	mXrMouseXYDelta(zero_vec<double, 2>()),
 	mXrMouseZ(Reference::Human::ThumbTipReach::cFemale5p),
 	mTopSpeed(0.5 * si::meters_per_second),
 	//mTopSpeed(10 * si::meters_per_second),
@@ -117,35 +122,52 @@ DesktopViewer::DesktopViewer
 	mStationOrbit(nullptr),
 	mStation(make_unique<Station>(this))
 {
-	mWindow->setAutoUpdated(false);
-	mWindow->removeAllViewports();
+	mOgreWindow->setAutoUpdated(false);
+	mOgreWindow->removeAllViewports();
 
-	mKeyboard->AddKeyClickChangedHandler
-	(
-		[this](const auto key, const auto oldValue, const auto newValue)
-		{
-			if (newValue)
-				keyPressed(key);
-			else
-				keyReleased(key);
-		}
-	);
+	mKeyboardKeyClickChangedConnection =
+		mKeyboard->AddKeyClickChangedHandler
+		(
+			[this](const auto key, const auto oldValue, const auto newValue)
+			{
+				if (newValue)
+					HandleKeyPressed(key);
+				else
+					HandleKeyReleased(key);
+			}
+		);
 
-	mKeyboard->AddKeyRepeatedHandler(bind(&DesktopViewer::keyRepeated, this, _1));
+	mMouse = Sdl3MouseProvider::GetInstance()->GetControllers().at(0);
+	mSdl3Window->SetGrabsMouse(false);
+	Sdl3Mouse::SetCursorIsVisible(true);
+	
+	mMouseScrollWheelVerticalSignaledConnection =
+		mMouse->Access(Aux::Input::Components::Mouse::ScrollWheelVertical)->AddSignaledHandler
+		(
+			bind(&DesktopViewer::HandleMouseScrollVertical, this, _1)
+		);
 
-	mMouse = static_cast<OIS::Mouse*>(mInputManager->createInputObject(OIS::OISMouse, true));
-	mMouse->setGrab(false);
-	mMouse->setHide(false);
-	mMouse->capture();
-	mMouse->setEventCallback(this);
+	mMouseButtonClickChangedConnection =
+		mMouse->AddButtonClickChangedHandler
+		(
+			[this](const auto key, const auto oldValue, const auto newValue)
+			{
+				if (newValue)
+					HandleMouseButtonPressed(key);
+				else
+					HandleMouseButtonReleased(key);
+			}
+		);
 
 	mViewMono = AddView(Video::StereoChannel::Center, GetSpace());
 
-	// HACK: Pretend memory managing mWindow is unnecessary.
-	mCompositor.SetViewRenderTarget(mViewMono.get(), shared_ptr<Ogre::RenderTarget>(mWindow, [](auto ptr) {}));
+	// HACK: Pretend memory managing mOgreWindow is unnecessary.
+	mCompositor.SetViewRenderTarget(mViewMono.get(), shared_ptr<Ogre::RenderTarget>(mOgreWindow, [](auto ptr) {}));
 
-	OgreBites::WindowEventUtilities::addWindowEventListener(mWindow, this);
-	windowResized(mWindow);
+	mWindowResizedConnection = mSdl3Window->ConnectSizeInPixelsChangedHandler(bind(&DesktopViewer::HandleWindowResized, this));
+	mWindowClosedConnection = mSdl3Window->ConnectDestroyedHandler(bind(&DesktopViewer::HandleWindowClosed, this));
+
+	HandleWindowResized();
 
 	//if (remoteSkeletonAuthority)
 	//	mSkeletonController = CreateSkeletonController(*remoteSkeletonAuthority);
@@ -160,10 +182,10 @@ DesktopViewer::DesktopViewer
 
 DesktopViewer::~DesktopViewer()
 {
-	if (mWindow)
+	if (mOgreWindow)
 	{
-		windowClosed(mWindow);
-		mWindow->destroy();
+		HandleWindowClosed();
+		mOgreWindow->destroy();
 	}
 }
 
@@ -210,13 +232,13 @@ void DesktopViewer::SetMouseMode(MouseMode mouseMode)
 	switch (mouseMode)
 	{
 		case MouseMode::Freelook:
-			mMouse->setGrab(true);
-			mMouse->setHide(true);
+			mSdl3Window->SetGrabsMouse(true);
+			Sdl3Mouse::SetCursorIsVisible(false);
 			break;
 		case MouseMode::Cursor:
-			mMouse->setMousePosition(X(mXrMouseXYi), Y(mXrMouseXYi));
-			mMouse->setGrab(false);
-			mMouse->setHide(false);
+			Sdl3Mouse::SetCursorPositionInWindow(mSdl3Window, mXrMouseXY);
+			mSdl3Window->SetGrabsMouse(false);
+			Sdl3Mouse::SetCursorIsVisible(true);
 			break;
 	}
 }
@@ -245,8 +267,6 @@ void DesktopViewer::HandleParentChanged(Entity *oldParent, Entity *newParent)
 
 void DesktopViewer::HandleInput(Duration timeDelta)
 {
-	mMouse->capture();
-
 	vec<double, 3> positionDeltaDir = { 0, 0, 0 };
 
 	if (mKeyboard->Access(Keyboard::Num4 / Generic::Click)->GetValue())
@@ -274,18 +294,18 @@ void DesktopViewer::HandleInput(Duration timeDelta)
 	vec<Length, 3> positionDelta = oldPose.Orientation * (timeDelta * mTopSpeed * positionDeltaDir);
 	SetPosition(oldPose.Position + positionDelta);
 
-	auto &&mouseState = mMouse->getMouseState();
+	vec<int, 2> windowSize = mSdl3Window->GetSizeInPixels();
 	quat<double> orientationDelta = identity_quat<double>();
 
 	if (mXrMouseMode == MouseMode::Cursor)
 	{
-		X(mXrMouseXYi) = mouseState.X.abs;
-		Y(mXrMouseXYi) = mouseState.Y.abs;
+		mXrMouseXY =
+			mMouse->Access(XrUi::Input::Components::Sdl3::Mouse::PointerPositionInWindowSpace)->GetValue();
 	}
 	else if (mXrMouseMode == MouseMode::Freelook)
 	{
-		auto dx = double(mouseState.X.rel) / mouseState.width;
-		auto dy = double(mouseState.Y.rel) / mouseState.height;
+		auto dx = double(X(mXrMouseXYDelta)) / X(windowSize);
+		auto dy = double(Y(mXrMouseXYDelta)) / Y(windowSize);
 
 		const auto fov = mViewMono->GetFov();
 		const double dYaw = -dx * (fov.Right - fov.Left) / si::radians;
@@ -295,18 +315,20 @@ void DesktopViewer::HandleInput(Duration timeDelta)
 		orientationDelta = inverse(oldPose.Orientation) * roty_quat(dYaw) * oldPose.Orientation * rotx_quat(dPitch);
 	}
 
+	mXrMouseXYDelta = zero_vec<double, 2>();
+
 	// TODO: Have Mouse use Kros Input system.
 	double twist = 0;
-	if (mouseState.buttonDown(OIS::MouseButtonID::MB_Button3))
+	if (mMouse->Access(Aux::Input::Components::Mouse::BackButton / Aux::Input::Components::Generic::Click)->GetValue())
 		twist += 1;
-	if (mouseState.buttonDown(OIS::MouseButtonID::MB_Button4))
+	if (mMouse->Access(Aux::Input::Components::Mouse::ForwardButton / Aux::Input::Components::Generic::Click)->GetValue())
 		twist -= 1;
 
 	mXrCursor->SetOrientation(rotz_quat((timeDelta * mTopTwistSpeed * twist).value()) * mXrCursor->GetOrientation());
 
 	const auto fov = mViewMono->GetFov();
-	const auto dx = double(X(mXrMouseXYi))/mouseState.width - 0.5;
-	const auto dy = double(Y(mXrMouseXYi))/mouseState.height - 0.5;
+	const auto dx = X(mXrMouseXY)/X(windowSize) - 0.5;
+	const auto dy = Y(mXrMouseXY)/Y(windowSize) - 0.5;
 
 	// TODO: Support asymeteric FOVs.
 	const auto fovX = fov.Right - fov.Left;
@@ -360,11 +382,11 @@ void DesktopViewer::HandleInput(Duration timeDelta)
 	}
 }
 
-void DesktopViewer::windowResized(Ogre::RenderWindow* rw)
+void DesktopViewer::HandleWindowResized()
 {
-	unsigned int width, height;
-	int left, top;
-	rw->getMetrics(width, height, left, top);
+	const auto size = mSdl3Window->GetSizeInPixels();
+	const auto width = X(size);
+	const auto height = Y(size);
 
 	const double aspectRatio = double(width)/double(height);
 	const quantity<si::plane_angle> fovY(45 * degree::degrees);
@@ -372,30 +394,18 @@ void DesktopViewer::windowResized(Ogre::RenderWindow* rw)
 	// https://en.wikipedia.org/wiki/Field_of_view_in_video_games
 	mViewMono->SetFov(Fov(2 * atan(tan(fovY/2) * aspectRatio), fovY));
 	mViewMono->SetRecommendedImageResolution(width, height);
-
-	const OIS::MouseState &ms = mMouse->getMouseState();
-	ms.width = width;
-	ms.height = height;
 }
 
-void DesktopViewer::windowClosed(Ogre::RenderWindow* rw)
+void DesktopViewer::HandleWindowClosed()
 {
-	if (rw == mWindow)
-	{
-		OgreBites::WindowEventUtilities::removeWindowEventListener(mWindow, this);
-
-		if (mInputManager)
-		{
-			mInputManager->destroyInputObject(mMouse);
-			mKeyboard = nullptr;
-
-			OIS::InputManager::destroyInputSystem(mInputManager);
-			mInputManager = nullptr;
-		}
-	}
+	mWindowResizedConnection.disconnect();
+	mWindowClosedConnection.disconnect();
+	mKeyboardKeyClickChangedConnection.disconnect();
+	mMouseScrollWheelVerticalSignaledConnection.disconnect();
+	mMouseButtonClickChangedConnection.disconnect();
 }
 
-bool DesktopViewer::keyPressed(Component<void> key)
+void DesktopViewer::HandleKeyPressed(Component<void> key)
 {
 	const bool ctrlModifier =
 		mKeyboard->Access(Keyboard::LeftControl / Generic::Click)->GetValue() or
@@ -464,98 +474,88 @@ bool DesktopViewer::keyPressed(Component<void> key)
 			}
 		}
 	}
-
-	return true;
 }
 
-bool DesktopViewer::keyReleased(Component<void> key)
+void DesktopViewer::HandleKeyReleased(Component<void> key)
 {
 	if (key == Keyboard::NumDot)
 		SetMouseMode(MouseMode::Cursor);
-
-	return true;
 }
 
-bool DesktopViewer::keyRepeated(Component<void> key)
+void DesktopViewer::HandleMouseCursorMoved(vec<double, 2> cursor)
 {
-	return true;
+	mXrMouseXYDelta += cursor;
 }
 
-bool DesktopViewer::mouseMoved(const OIS::MouseEvent &arg)
+void DesktopViewer::HandleMouseScrollVertical(double scrollVertical)
 {
 	const auto scrollUnit = 120;
 	const auto scrollSpeedPerUnit = 0.5*cm;
 
-	auto &&mouseZ = arg.state.Z.rel;
+	const auto mouseZ = scrollVertical;
 
 	if (mouseZ != 0)
 		mXrMouseZ = clamp(mXrMouseZ + mouseZ * scrollSpeedPerUnit/scrollUnit, 0.0*m, Reference::Human::ThumbTipReach::cMale95p);
-
-	return true;
 }
 
-bool DesktopViewer::mousePressed(const OIS::MouseEvent &arg, OIS::MouseButtonID id)
+void DesktopViewer::HandleMouseButtonPressed(Component<void> mouseButton)
 {
-	switch (id)
+	if (mouseButton == Mouse::PrimaryButton)
 	{
-		case OIS::MB_Left:
-			mXrGestureGrabPrimary =
+		mXrGestureGrabPrimary =
+			make_shared<AbsoluteGrab>
+			(
+				this,
+				mXrCursor->GetSpace(), 0*m
+			);
+	}
+	else if (mouseButton == Mouse::SecondaryButton)
+	{
+		if (mXrGestureGrabSecondary)
+		{
+			mXrGestureGrabSecondary->Unmake();
+			GetRoot()->RemoveChild(mXrCursorSecondaryGrab);
+			mXrGestureGrabSecondary = nullptr;
+		}
+		else
+		{
+			GetRoot()->AddChildUnowned(mXrCursorSecondaryGrab);
+			mXrCursorSecondaryGrab->SetPose(mXrCursor->GetAbsolutePose());
+			mXrGestureGrabSecondary =
 				make_shared<AbsoluteGrab>
 				(
 					this,
-					mXrCursor->GetSpace(), 0*m
+					mXrCursorSecondaryGrab->GetSpace(), 0*m
 				);
-			break;
-		case OIS::MB_Right:
-			if (mXrGestureGrabSecondary)
-			{
-				mXrGestureGrabSecondary->Unmake();
-				GetRoot()->RemoveChild(mXrCursorSecondaryGrab);
-				mXrGestureGrabSecondary = nullptr;
-			}
-			else
-			{
-				GetRoot()->AddChildUnowned(mXrCursorSecondaryGrab);
-				mXrCursorSecondaryGrab->SetPose(mXrCursor->GetAbsolutePose());
-				mXrGestureGrabSecondary =
-					make_shared<AbsoluteGrab>
-					(
-						this,
-						mXrCursorSecondaryGrab->GetSpace(), 0*m
-					);
-			}
-			break;
-		case OIS::MB_Middle:
-			if (mXrGesturePush)
-			{
-				mXrCursor->SetMode(Cursor::Mode::Normal);
-				mXrGesturePush->Unmake();
-				mXrGesturePush = nullptr;
-			}
-			else
-			{
-				mXrCursor->SetMode(Cursor::Mode::Push);
-
-				mXrGesturePush =
-					make_shared<AbsolutePush>
-					(
-						this,
-						GetSpace(),
-						Box(mXrCursor->GetPose(), { 1*cm, 1*cm, 1*cm }),
-						vec<double, 3>{ 0, 0, -1 }
-					);
-			}
-			break;
-		default:
-			break;
+		}
 	}
+	else if (mouseButton == Mouse::TertiaryButton)
+	{
+		if (mXrGesturePush)
+		{
+			mXrCursor->SetMode(Cursor::Mode::Normal);
+			mXrGesturePush->Unmake();
+			mXrGesturePush = nullptr;
+		}
+		else
+		{
+			mXrCursor->SetMode(Cursor::Mode::Push);
 
-	return true;
+			mXrGesturePush =
+				make_shared<AbsolutePush>
+				(
+					this,
+					GetSpace(),
+					Box(mXrCursor->GetPose(), { 1*cm, 1*cm, 1*cm }),
+					vec<double, 3>{ 0, 0, -1 }
+				);
+		}
+	}
 }
 
-bool DesktopViewer::mouseReleased(const OIS::MouseEvent &arg, OIS::MouseButtonID id)
+void DesktopViewer::HandleMouseButtonReleased(Component<void> mouseButton)
 {
-	if (id == OIS::MB_Left)
+	if (mouseButton == Mouse::PrimaryButton)
 	{
 		if (mXrGestureGrabPrimary)
 		{
@@ -563,6 +563,4 @@ bool DesktopViewer::mouseReleased(const OIS::MouseEvent &arg, OIS::MouseButtonID
 			mXrGestureGrabPrimary = nullptr;
 		}
 	}
-
-	return true;
 }

@@ -13,15 +13,12 @@
 #include <boost/qvm/quat_vec_operations.hpp>
 
 #include <boost/qvm/swizzle.hpp>
-
-#include <boost/qvm/vec.hpp>
-#include <boost/qvm/vec_access.hpp>
 #include <boost/qvm/vec_operations.hpp>
 
 #include <boost/units/quantity.hpp>
 #include <boost/units/systems/si/length.hpp>
 
-#include "BoostExtension/qvm_units.hpp"
+#include "Vec.hpp"
 
 namespace Kros::Utils::Geometry
 {
@@ -41,7 +38,7 @@ namespace Kros::Utils::Geometry
 		//! \brief Construct a pose at the center of the parent space with no rotation in the parent space
 		Pose();
 
-		Pose(const boost::qvm::vec<Length, 3> &position, const boost::qvm::quat<double> &orientation);
+		Pose(boost::qvm::vec<Length, 3> position, boost::qvm::quat<double> orientation);
 
 		//! \brief Construct a pose with the given position and with no rotation in the parent space.
 		explicit Pose(boost::qvm::vec<Length, 3> position);
@@ -96,7 +93,7 @@ namespace Kros::Utils::Geometry
 	{
 	}
 
-	inline Pose::Pose(const boost::qvm::vec<Length, 3> &position, const boost::qvm::quat<double> &orientation) :
+	inline Pose::Pose(boost::qvm::vec<Length, 3> position, boost::qvm::quat<double> orientation) :
 		Position(position),
 		Orientation(orientation)
 	{

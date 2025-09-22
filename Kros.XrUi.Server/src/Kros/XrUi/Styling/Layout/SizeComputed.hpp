@@ -3,6 +3,7 @@
 
 #include <variant>
 #include <boost/qvm/vec_access.hpp>
+#include <Kros/Utils/Geometry/BoostExtension/qvm_units.hpp>
 #include <Kros/Utils/Hash/hash.hpp>
 #include "Kros/XrUi/Geometry/Quantities.hpp"
 #include "SizeLengthComputed.hpp"

@@ -2,6 +2,7 @@
 
 #include <Kros/Aux/Geolocation/Measurers/FixedMeasurer.hpp>
 
+#include <Kros/XrUi/detail/Sdl3/Sdl3KeyboardProvider.hpp>
 #include <Kros/XrUi/Geolocation/EarthView.hpp>
 #include <Kros/XrUi/Geolocation/TrackedEntityMeasurer.hpp>
 #include <Kros/XrUi/Input/BasicTextInputMethod.hpp>
@@ -24,6 +25,7 @@ using namespace Kros::Aux::Media::Video;
 using namespace Kros::Aux::Input;
 
 using namespace Kros::XrUi;
+using namespace Kros::XrUi::detail;
 using namespace Kros::XrUi::Geolocation;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Input;
@@ -86,7 +88,7 @@ SimulatorViewer::SimulatorViewer
 
 	AddChild(make_shared<EarthView>(earth, mGeolocationMeasurer));
 
-	mKeyboard = make_shared<OisKeyboard>();
+	mKeyboard = Sdl3KeyboardProvider::GetInstance()->Sdl3KeyboardProvider::GetControllers().at(0);
 
 	{
 		auto physicalKeyboardInputMethod =

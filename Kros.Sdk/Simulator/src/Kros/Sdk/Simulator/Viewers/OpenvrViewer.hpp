@@ -6,8 +6,6 @@
 #include <atomic>
 #include <vector>
 
-#include <OgreWindowEventUtilities.h>
-
 #include <openvr.h>
 
 #include <Kros/XrUi/Compositor.hpp>

@@ -33,6 +33,9 @@ namespace Kros::Utils::Text
 	class utf8 :
 		public detail::text_base<char>
 	{
+		friend class utf16;
+		friend class utf32;
+
 		friend utf8 operator +(const utf8& lhs, const utf8& rhs);
 		friend utf8 operator +(const utf8& lhs, utf8_view rhs);
 		friend utf8 operator +(const utf8& lhs, const char8_t* rhs);
@@ -151,14 +154,58 @@ namespace Kros::Utils::Text
 
 			utf8& operator +=(utf8_view rhs);
 
+			inline bool operator ==(const utf8& rhs) const
+			{
+				return mData == rhs.mData;
+			}
+
 			inline bool operator ==(utf8_view rhs) const
 			{
 				return mData == rhs.mData;
 			}
 
+			inline bool operator ==(std::string_view rhs) const
+			{
+				return mData == rhs;
+			}
+
+			template <size_t N>
+			inline bool operator ==(const char8_t (&data)[N]) const
+			{
+				return mData == reinterpret_cast<const char(&)[N]>(data);
+			}
+
+			template <size_t N>
+			inline bool operator ==(const char (&data)[N]) const
+			{
+				return mData == data;
+			}
+
+			inline bool operator !=(const utf8& rhs) const
+			{
+				return mData != rhs.mData;
+			}
+
 			inline bool operator !=(utf8_view rhs) const
 			{
 				return mData != rhs.mData;
+			}
+
+			inline bool operator !=(std::string_view rhs) const
+			{
+				return mData != rhs;
+			}
+
+			template <size_t N>
+			inline bool operator !=(const char8_t (&data)[N]) const
+			{
+				return mData != reinterpret_cast<const char(&)[N]>(data);
+			}
+
+			template <size_t N>
+			inline bool operator !=(const char (&data)[N]) const
+			{
+				return mData != data;
 			}
 
 			size_t length(segment_type segmentType) const;	//!< Get the number of segments of the given segment type.
@@ -183,6 +230,8 @@ namespace Kros::Utils::Text
 	class utf16 :
 		public detail::text_base<char16_t>
 	{
+		friend class utf8;
+
 		friend utf16 operator +(const utf16 &lhs, const utf16 &rhs);
 		friend utf16 operator +(const utf16 &lhs, const char16_t *rhs);
 		friend utf16 operator +(const utf16 &lhs, char16_t rhs);
@@ -271,6 +320,8 @@ namespace Kros::Utils::Text
 	class utf32 :
 		public detail::text_base<char32_t>
 	{
+		friend class utf8;
+
 		friend utf32 operator +(const utf32 &lhs, const utf32 &rhs);
 		friend utf32 operator +(const utf32 &lhs, const char32_t *rhs);
 		friend utf32 operator +(const utf32 &lhs, char32_t rhs);
@@ -364,6 +415,11 @@ namespace Kros::Utils::Text
 		mStr(nullptr),
 		mCodeUnitIndex()
 	{
+	}
+
+	inline utf8 operator +(const utf8& lhs, const utf8& rhs)
+	{
+		return utf8(lhs.mData + rhs.mData);
 	}
 
 	inline utf8 operator +(const utf8& lhs, utf8_view rhs)
@@ -539,12 +595,12 @@ namespace Kros::Utils::Text
 	}
 
 	inline utf8::utf8(const utf16& u16) :
-		text_base(boost::locale::conv::utf_to_utf<char, char16_t>(u16))
+		text_base(boost::locale::conv::utf_to_utf<char, char16_t>(u16.mData.data()))
 	{
 	}
 
 	inline utf8::utf8(const utf32 &u32) :
-		text_base(boost::locale::conv::utf_to_utf<char, char32_t>(u32))
+		text_base(boost::locale::conv::utf_to_utf<char, char32_t>(u32.mData.data()))
 	{
 	}
 
@@ -628,7 +684,7 @@ namespace Kros::Utils::Text
 	}
 
 	inline utf16::utf16(const utf8 &u8)  :
-		text_base(boost::locale::conv::utf_to_utf<char16_t, char>(u8))
+		text_base(boost::locale::conv::utf_to_utf<char16_t, char>(u8.mData.data()))
 	{
 	}
 
@@ -683,7 +739,7 @@ namespace Kros::Utils::Text
 	}
 
 	inline utf32::utf32(const utf8 &u8)  :
-		text_base(boost::locale::conv::utf_to_utf<char32_t, char>(u8))
+		text_base(boost::locale::conv::utf_to_utf<char32_t, char>(u8.mData.data()))
 	{
 	}
 

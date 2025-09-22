@@ -1,6 +1,9 @@
 #ifndef Kros_Core_Symbolic_detail_SymbolicTraits_GeneratedDataClass_hpp
 #define Kros_Core_Symbolic_detail_SymbolicTraits_GeneratedDataClass_hpp
 
+#include <map>
+#include <set>
+
 #include "Base.hpp"
 
 namespace Kros::Core
@@ -310,7 +313,7 @@ namespace Kros::Core
 
 	template <typename T, typename... Attributes>
 	template <typename Attr0, typename... AttrR>
-	static std::optional<Symbol> GeneratedDataClassSymbolicTraits<T, Attributes...>::TryGetSymbol()
+	inline std::optional<Symbol> GeneratedDataClassSymbolicTraits<T, Attributes...>::TryGetSymbol()
 	{
 		if constexpr (IsSymbolicTypeExportTraits_t<Attr0>::value)
 			return Attr0::GetSymbol();
@@ -450,7 +453,7 @@ namespace Kros::Core
 
 	template <typename T, typename... Attributes>
 	template <typename... Bases>
-	static std::set<ConceptClass> GeneratedDataClassSymbolicTraits<T, Attributes...>::GetDirectConceptBases(const std::tuple<Bases...>* nullpointer)
+	inline std::set<ConceptClass> GeneratedDataClassSymbolicTraits<T, Attributes...>::GetDirectConceptBases(const std::tuple<Bases...>* nullpointer)
 	{
 		return { SymbolicTraits<Bases>::GetType()... };
 	}

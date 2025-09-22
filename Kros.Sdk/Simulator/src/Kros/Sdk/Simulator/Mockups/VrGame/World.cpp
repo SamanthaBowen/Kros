@@ -77,13 +77,13 @@ World::World() :
 	mPhysicsDispatcher(make_unique<btCollisionDispatcher>(mPhysicsConfiguration.get())),
 	mPhysicsBroadphaseInterface(make_unique<btDbvtBroadphase>()),
 	mPhysicsWorld(make_unique<btCollisionWorld>(mPhysicsDispatcher.get(), mPhysicsBroadphaseInterface.get(), mPhysicsConfiguration.get())),
-	mGround(mScene->createEntity(Ogre::SceneManager::PrefabType::PT_PLANE)),
-	mSky(mScene->createEntity(Ogre::SceneManager::PrefabType::PT_CUBE)),
-	mArena(mScene->createEntity(Ogre::SceneManager::PrefabType::PT_CUBE)),
+	mGround(mScene->createEntity(Ogre::SceneManager::PT_PLANE)),
+	mSky(mScene->createEntity(Ogre::SceneManager::PT_CUBE)),
+	mArena(mScene->createEntity(Ogre::SceneManager::PT_CUBE)),
 	mArenaFence(mScene->createEntity("Fence.mesh")),
 	mCastle0(mScene->createEntity("Castle.mesh")),
 	mCastle1(mScene->createEntity("Castle.mesh")),
-	mMessage(mScene->createEntity(Ogre::SceneManager::PrefabType::PT_PLANE)),
+	mMessage(mScene->createEntity(Ogre::SceneManager::PT_PLANE)),
 	mPlayer(new Player(this)),
 	mRobot(new Robot(this))
 {

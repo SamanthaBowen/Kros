@@ -50,7 +50,7 @@ PoseSign::PoseSign(Space space, const shared_ptr<Entity> &trackedEntity) :
 		(
 			static_pointer_cast<Source<optional<Pose>>>
 			(
-				make_shared<PropertySource<optional<Pose>>>
+				std::make_shared<PropertySource<optional<Pose>>>
 				(
 					bind(&Space::GetRelationPose, trackedEntityRaw->GetSpace(), space),
 					nullptr,

@@ -144,6 +144,8 @@ utf8 Abi::GetHyphenatedTuple() const
 					result += mCpp->GetHyphenatedTupleSuffix();
 			}
 		}
+
+		return result;
 	}
 	else
 		return "any";

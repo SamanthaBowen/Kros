@@ -14,6 +14,7 @@ using namespace std;
 using namespace std::placeholders;
 using namespace boost::qvm;
 
+using namespace Kros::Utils::Geometry;
 using namespace Kros::XrUi::Geometry;
 using namespace Kros::XrUi::Styling;
 using namespace Kros::XrUi::Widgets;
@@ -125,7 +126,7 @@ void BoxingFrame::SetInnerSize(vec<Length, 3> innerSize)
 	UpdateFence();
 }
 
-optional<vec<bool, 3>> BoxingFrame::GetCornerInfo(Entity *corner) const
+optional<Vec3<bool>> BoxingFrame::GetCornerInfo(Entity *corner) const
 {
 	/*
 	if (corner == mCornerX0Y0Z0.get())

@@ -12,6 +12,7 @@
 #include <Kros/Aux/Input/MultiInputMethod.hpp>
 
 #include <Kros/XrUi/Viewer.hpp>
+#include <Kros/XrUi/detail/Sdl3/Sdl3Keyboard.hpp>
 #include <Kros/XrUi/Geolocation/Earth.hpp>
 #include <Kros/XrUi/Geometry/Space.hpp>
 #include <Kros/XrUi/Layers/RlLayer.hpp>
@@ -26,7 +27,7 @@
 #include "Kros/Sdk/Simulator/Mockups/MediaControl/Player.hpp"
 #include "Kros/Sdk/Simulator/Mockups/Orbiting/Orbit.hpp"
 
-#include <Kros/XrUi/Input/OisKeyboard.hpp>
+#include <Kros/XrUi/Input/SimpleKeyboard.hpp>
 
 namespace Kros::Sdk::Simulator
 {
@@ -98,7 +99,7 @@ namespace Kros::Sdk::Simulator::Viewers
 			using XrUi::Entity::GetSceneNode;
 
 			std::shared_ptr<Aux::Geolocation::Measurer> mGeolocationMeasurer;
-			std::shared_ptr<XrUi::Input::OisKeyboard> mKeyboard;
+			std::shared_ptr<XrUi::detail::Sdl3Keyboard> mKeyboard;
 			std::shared_ptr<Aux::Input::MultiInputMethod> mTextInputMethod;
 			std::unique_ptr<Controllers::SkeletonController> mSkeletonController;
 

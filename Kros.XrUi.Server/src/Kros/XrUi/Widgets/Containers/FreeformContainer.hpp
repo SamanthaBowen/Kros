@@ -4,6 +4,8 @@
 #include <memory>
 #include <unordered_map>
 #include <boost/qvm/vec.hpp>
+
+#include <Kros/Utils/Geometry/Vec.hpp>
 #include <Kros/Utils/Text/utf.hpp>
 
 #include "Kros/XrUi/Geometry/Box.hpp"
@@ -56,13 +58,13 @@ namespace Kros::XrUi::Widgets::Containers
 			virtual void RemoveWidget(Widget *widget) override;
 			using Container::RemoveWidget;
 
-			boost::qvm::vec<bool, 3> GetArrangeableDimensions() const;
-			void SetArrangeableDimensions(boost::qvm::vec<bool, 3> arrangeableDimensions);
+			Utils::Geometry::Vec3<bool> GetArrangeableDimensions() const;
+			void SetArrangeableDimensions(Utils::Geometry::Vec3<bool> arrangeableDimensions);
 			void SetArrangeableDimensions(bool x, bool y, bool z);
 		protected:
 			virtual void HandleSizeChanged(const Geometry::Size &oldSize, const Geometry::Size &newSize) override;
 		private:
-			boost::qvm::vec<bool, 3> mArrangeableDimensions;
+			Utils::Geometry::Vec3<bool> mArrangeableDimensions;
 			boost::qvm::vec<detail::MaxSizeAllocation, 3> mSizeAllocations;
 
 			void AddWidgetImpl(Widget *widget, bool keepPose);

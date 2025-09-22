@@ -1,6 +1,7 @@
 #ifndef Kros_XrUi_Graphics_RasterPicture_hpp
 #define Kros_XrUi_Graphics_RasterPicture_hpp
 
+#include <Kros/Utils/Geometry/BoostExtension/qvm_units.hpp>
 #include <Kros/Aux/Graphics/Colors/Color.hpp>
 #include <Kros/Aux/Graphics/Colors/Rgb.hpp>
 #include <Kros/Aux/Graphics/Colors/IccProfile.hpp>

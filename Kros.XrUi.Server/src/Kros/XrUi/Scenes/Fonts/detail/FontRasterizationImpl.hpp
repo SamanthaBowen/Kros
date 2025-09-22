@@ -1,6 +1,8 @@
 #ifndef Kros_XrUi_Scenes_Fonts_detail_FontRasterizationImpl_hpp
 #define Kros_XrUi_Scenes_Fonts_detail_FontRasterizationImpl_hpp
 
+#include <map>
+
 #include <freetype2/ft2build.h>
 #include <freetype/freetype.h>
 

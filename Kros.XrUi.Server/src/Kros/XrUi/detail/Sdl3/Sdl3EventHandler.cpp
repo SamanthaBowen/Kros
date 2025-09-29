@@ -1,5 +1,8 @@
 #include "Sdl3EventHandler.hpp"
 
+#include <iostream>
+#include <SDL3/SDL_init.h>
+
 using namespace std;
 using namespace Kros::XrUi::detail;
 
@@ -12,10 +15,12 @@ Sdl3EventHandler* Sdl3EventHandler::GetInstance()
 
 Sdl3EventHandler::Sdl3EventHandler()
 {
+	SDL_InitSubSystem(SDL_INIT_EVENTS);
 }
 
 Sdl3EventHandler::~Sdl3EventHandler()
 {
+	SDL_QuitSubSystem(SDL_INIT_EVENTS);
 }
 
 void Sdl3EventHandler::Update()
@@ -40,6 +45,8 @@ void Sdl3EventHandler::Update()
 			{
 				// App
 				case SDL_EVENT_QUIT:
+					mQuitEventOccurred(event.quit);
+					break;
 				case SDL_EVENT_TERMINATING:
 				case SDL_EVENT_LOW_MEMORY:
 				case SDL_EVENT_WILL_ENTER_BACKGROUND:
@@ -186,6 +193,7 @@ void Sdl3EventHandler::Update()
 				
 				default:
 					// TODO: Should we throw an exception for unrecognized events?
+					cout << "Unrecognized event type returned by SDL_PollEvent()." << endl;
 					break;
 			}
 		}

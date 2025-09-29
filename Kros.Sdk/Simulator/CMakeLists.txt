@@ -21,8 +21,6 @@ target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/e
 
 target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/ogre/build/include")
 target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/ogre/OgreMain/include")
-target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/ogre/Components/Bites/include")
-target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/ogre/Components/Overlay/include")
 target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/ogre/RenderSystems/GLSupport/include")
 target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/ogre/RenderSystems/GL3Plus/include")
 

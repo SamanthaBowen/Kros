@@ -146,6 +146,7 @@ namespace Kros::XrUi
 
 			std::thread mThreadOgre;
 			std::atomic_bool mShutdown;
+			boost::signals2::scoped_connection mSdl3QuitConnection;
 
 			void InvokeOnUiThreadImpl(Utils::move_only_function<void()> func);
 

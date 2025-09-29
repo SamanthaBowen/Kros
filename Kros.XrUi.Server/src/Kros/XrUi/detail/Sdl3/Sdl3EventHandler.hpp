@@ -13,8 +13,8 @@ namespace Kros::XrUi::detail
 
 			void Update();
 
-			template <typename Handler>
-			boost::signals2::connection ConnectWindowEventOccuredHandler(Handler&& handler);
+			template <typename Handler> boost::signals2::connection ConnectQuitEventOccuredHandler(Handler&& handler);
+			template <typename Handler> boost::signals2::connection ConnectWindowEventOccuredHandler(Handler&& handler);
 
 			template <typename Handler> boost::signals2::connection ConnectKeyboardDeviceEventOccuredHandler(Handler&& handler);
 			template <typename Handler> boost::signals2::connection ConnectKeyboardEventOccuredHandler(Handler&& handler);
@@ -24,6 +24,7 @@ namespace Kros::XrUi::detail
 			template <typename Handler> boost::signals2::connection ConnectMouseButtonEventOccuredHandler(Handler&& handler);
 			template <typename Handler> boost::signals2::connection ConnectMouseWheelEventOccuredHandler(Handler&& handler);
 		private:
+			boost::signals2::signal<void (const SDL_QuitEvent& quitEvent)> mQuitEventOccurred;
 			boost::signals2::signal<void (const SDL_WindowEvent& windowEvent)> mWindowEventOccurred;
 
 			boost::signals2::signal<void (const SDL_KeyboardDeviceEvent& keyboardDeviceEvent)> mKeyboardDeviceEventOccurred;
@@ -37,6 +38,12 @@ namespace Kros::XrUi::detail
 			Sdl3EventHandler();
 			~Sdl3EventHandler();
 	};
+
+	template <typename Handler>
+	boost::signals2::connection Sdl3EventHandler::ConnectQuitEventOccuredHandler(Handler&& handler)
+	{
+		return mQuitEventOccurred.connect(std::forward<Handler>(handler));
+	}
 
 	template <typename Handler>
 	boost::signals2::connection Sdl3EventHandler::ConnectWindowEventOccuredHandler(Handler&& handler)

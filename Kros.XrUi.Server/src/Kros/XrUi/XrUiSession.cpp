@@ -227,6 +227,7 @@ bool XrUiSession::SetupOgreAndSdl3()
 	mSceneManager->addRenderObjectListener(this);
 
 	Renderer::SetInstance(make_unique<OgreClassicRenderer>());
+	mSdl3QuitConnection = Sdl3EventHandler::GetInstance()->ConnectQuitEventOccuredHandler(bind(&XrUiSession::InvokeStop, this));
 
 	return true;
 }
@@ -269,16 +270,25 @@ bool XrUiSession::RunUi()
 			Sdl3EventHandler::GetInstance()->Update();
 
 			if (!mOgreRoot->_fireFrameStarted())
+			{
+				mRunPromise.set_value();
 				return false;
+			}
 
 			if (!mOgreRoot->_fireFrameRenderingQueued())
+			{
+				mRunPromise.set_value();
 				return false;
+			}
 
 			for (const auto &viewer : mViewers)
 				viewer->Update();
 
 			if (!mOgreRoot->_fireFrameEnded())
+			{
+				mRunPromise.set_value();
 				return false;
+			}
 		}
 	}
 	//catch (...)

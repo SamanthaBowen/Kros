@@ -2,6 +2,7 @@
 
 #include <charconv>
 #include <boost/qvm/vec_access.hpp>
+#include <SDL3/SDL_init.h>
 #include <SDL3/SDL_video.h>
 #include <OgreRoot.h>
 
@@ -20,6 +21,7 @@ Sdl3Window::Sdl3Window(const string& title, int width, int height) :
 
 Sdl3Window::Sdl3Window(const string& title, vec<int, 2> size)
 {
+	SDL_InitSubSystem(SDL_INIT_VIDEO);
 	mWindow = SDL_CreateWindow(title.c_str(), X(size), Y(size), 0);
 
 	if (!mWindow)
@@ -32,6 +34,7 @@ Sdl3Window::Sdl3Window(const string& title, vec<int, 2> size)
 Sdl3Window::~Sdl3Window()
 {
 	SDL_DestroyWindow(mWindow);
+	SDL_QuitSubSystem(SDL_INIT_VIDEO);
 }
 
 SDL_Window* Sdl3Window::GetSdlWindow()
@@ -47,7 +50,9 @@ Ogre::RenderWindow* Sdl3Window::CreateOgreWindow(Ogre::Root* ogreRoot)
 
 	if (sdlVideoDriver == "wayland")
 	{
+		auto waylandDisplay = SDL_GetPointerProperty(SDL_GetWindowProperties(mWindow), SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, nullptr);
 		auto waylandSurface = SDL_GetPointerProperty(SDL_GetWindowProperties(mWindow), SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, nullptr);
+		miscParams.emplace("externalWlDisplay", to_string(uintptr_t(waylandDisplay)));
 		miscParams.emplace("externalWlSurface", to_string(uintptr_t(waylandSurface)));
 	}
 	else if (sdlVideoDriver == "x11")

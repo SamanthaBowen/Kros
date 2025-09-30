@@ -489,13 +489,12 @@ void DesktopViewer::HandleMouseCursorMoved(vec<double, 2> cursor)
 
 void DesktopViewer::HandleMouseScrollVertical(double scrollVertical)
 {
-	const auto scrollUnit = 120;
 	const auto scrollSpeedPerUnit = 0.5*cm;
 
 	const auto mouseZ = scrollVertical;
 
 	if (mouseZ != 0)
-		mXrMouseZ = clamp(mXrMouseZ + mouseZ * scrollSpeedPerUnit/scrollUnit, 0.0*m, Reference::Human::ThumbTipReach::cMale95p);
+		mXrMouseZ = clamp(mXrMouseZ + mouseZ * scrollSpeedPerUnit, 0.0*m, Reference::Human::ThumbTipReach::cMale95p);
 }
 
 void DesktopViewer::HandleMouseButtonPressed(Component<void> mouseButton)

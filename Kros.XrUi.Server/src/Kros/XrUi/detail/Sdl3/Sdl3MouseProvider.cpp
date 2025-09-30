@@ -36,11 +36,14 @@ Sdl3MouseProvider::Sdl3MouseProvider() :
 	if (!mouseIter)
 		throw logic_error("Failed to query SDL3 mice.");
 
+	auto defaultMouse = make_shared<Sdl3Mouse>(0);
+	mImpl->Devices.emplace(0, move(defaultMouse));
+
 	for (int i = 0; i < deviceCount; ++i)
 	{
 		const auto mouseId = mouseIter[i];
 		auto mouse = make_shared<Sdl3Mouse>(mouseId);
-		mImpl->Devices.emplace(mouseId, mouse);
+		mImpl->Devices.emplace(mouseId, move(mouse));
 	}
 
 	const auto eventHandler = Sdl3EventHandler::GetInstance();

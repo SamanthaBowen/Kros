@@ -89,7 +89,8 @@ namespace Kros::Sdk::Simulator::Viewers
 			std::unique_ptr<XrUi::View> mViewMono;
 			XrUi::Compositor mCompositor;
 
-			std::shared_ptr<XrUi::detail::Sdl3Mouse> mMouse;
+			std::shared_ptr<XrUi::detail::Sdl3Mouse> mMouseDefault;
+			std::shared_ptr<XrUi::detail::Sdl3Mouse> mMouseReal;
 
 			std::unique_ptr<Cursor> mXrCursor;
 			std::unique_ptr<Cursor> mXrCursorSecondaryGrab;
@@ -120,6 +121,7 @@ namespace Kros::Sdk::Simulator::Viewers
 			boost::signals2::scoped_connection mWindowResizedConnection;
 			boost::signals2::scoped_connection mWindowClosedConnection;
 			boost::signals2::scoped_connection mKeyboardKeyClickChangedConnection;
+			boost::signals2::scoped_connection mMousePointerSignaledConnection;
 			boost::signals2::scoped_connection mMouseScrollWheelVerticalSignaledConnection;
 			boost::signals2::scoped_connection mMouseButtonClickChangedConnection;
 

@@ -30,6 +30,8 @@ namespace Kros::XrUi::detail
 			boost::qvm::vec<int, 2> GetSizeInPixels() const;
 			bool GetGrabsMouse() const;
 			void SetGrabsMouse(bool grabsMouse);
+			bool GetIsRelativeMouseModeEnabled() const;
+			void SetIsRelativeMouseModeEnabled(bool enabled);
 
 			template <typename Handler>
 			boost::signals2::connection ConnectSizeInPixelsChangedHandler(Handler&& handler);

@@ -3,6 +3,7 @@
 #include <charconv>
 #include <boost/qvm/vec_access.hpp>
 #include <SDL3/SDL_init.h>
+#include <SDL3/SDL_mouse.h>
 #include <SDL3/SDL_video.h>
 #include <OgreRoot.h>
 
@@ -93,6 +94,17 @@ void Sdl3Window::SetGrabsMouse(bool grabsMouse)
 {
 	if (!SDL_SetWindowMouseGrab(mWindow, grabsMouse))
 		throw logic_error("Failed to set SDL window mouse grab mode.");
+}
+
+bool Sdl3Window::GetIsRelativeMouseModeEnabled() const
+{
+	return SDL_GetWindowRelativeMouseMode(mWindow);
+}
+
+void Sdl3Window::SetIsRelativeMouseModeEnabled(bool enabled)
+{
+	if (!SDL_SetWindowRelativeMouseMode(mWindow, enabled))
+		throw logic_error("Failed to set SDL window relative mouse mode.");
 }
 
 void Sdl3Window::HandleEvent(const SDL_WindowEvent& event)

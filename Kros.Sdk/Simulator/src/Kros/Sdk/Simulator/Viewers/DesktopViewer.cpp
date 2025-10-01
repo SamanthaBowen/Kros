@@ -137,18 +137,25 @@ DesktopViewer::DesktopViewer
 			}
 		);
 
-	mMouse = Sdl3MouseProvider::GetInstance()->GetControllers().at(0);
+	mMouseDefault = Sdl3MouseProvider::GetInstance()->GetControllers().at(0);
+	mMouseReal = Sdl3MouseProvider::GetInstance()->GetControllers().at(1);
 	mSdl3Window->SetGrabsMouse(false);
 	Sdl3Mouse::SetCursorIsVisible(true);
 	
+	mMousePointerSignaledConnection =
+		mMouseReal->Access(Aux::Input::Components::Mouse::Pointer)->AddSignaledHandler
+		(
+			bind(&DesktopViewer::HandleMouseCursorMoved, this, _1)
+		);
+
 	mMouseScrollWheelVerticalSignaledConnection =
-		mMouse->Access(Aux::Input::Components::Mouse::ScrollWheelVertical)->AddSignaledHandler
+		mMouseDefault->Access(Aux::Input::Components::Mouse::ScrollWheelVertical)->AddSignaledHandler
 		(
 			bind(&DesktopViewer::HandleMouseScrollVertical, this, _1)
 		);
 
 	mMouseButtonClickChangedConnection =
-		mMouse->AddButtonClickChangedHandler
+		mMouseDefault->AddButtonClickChangedHandler
 		(
 			[this](const auto key, const auto oldValue, const auto newValue)
 			{
@@ -232,13 +239,15 @@ void DesktopViewer::SetMouseMode(MouseMode mouseMode)
 	switch (mouseMode)
 	{
 		case MouseMode::Freelook:
-			mSdl3Window->SetGrabsMouse(true);
-			Sdl3Mouse::SetCursorIsVisible(false);
+			mSdl3Window->SetIsRelativeMouseModeEnabled(true);
+			//mSdl3Window->SetGrabsMouse(true);
+			//Sdl3Mouse::SetCursorIsVisible(false);
 			break;
 		case MouseMode::Cursor:
 			Sdl3Mouse::SetCursorPositionInWindow(mSdl3Window, mXrMouseXY);
-			mSdl3Window->SetGrabsMouse(false);
-			Sdl3Mouse::SetCursorIsVisible(true);
+			mSdl3Window->SetIsRelativeMouseModeEnabled(false);
+			//mSdl3Window->SetGrabsMouse(false);
+			//Sdl3Mouse::SetCursorIsVisible(true);
 			break;
 	}
 }
@@ -300,7 +309,7 @@ void DesktopViewer::HandleInput(Duration timeDelta)
 	if (mXrMouseMode == MouseMode::Cursor)
 	{
 		mXrMouseXY =
-			mMouse->Access(XrUi::Input::Components::Sdl3::Mouse::PointerPositionInWindowSpace)->GetValue();
+			mMouseDefault->Access(XrUi::Input::Components::Sdl3::Mouse::PointerPositionInWindowSpace)->GetValue();
 	}
 	else if (mXrMouseMode == MouseMode::Freelook)
 	{
@@ -319,9 +328,9 @@ void DesktopViewer::HandleInput(Duration timeDelta)
 
 	// TODO: Have Mouse use Kros Input system.
 	double twist = 0;
-	if (mMouse->Access(Aux::Input::Components::Mouse::BackButton / Aux::Input::Components::Generic::Click)->GetValue())
+	if (mMouseDefault->Access(Aux::Input::Components::Mouse::BackButton / Aux::Input::Components::Generic::Click)->GetValue())
 		twist += 1;
-	if (mMouse->Access(Aux::Input::Components::Mouse::ForwardButton / Aux::Input::Components::Generic::Click)->GetValue())
+	if (mMouseDefault->Access(Aux::Input::Components::Mouse::ForwardButton / Aux::Input::Components::Generic::Click)->GetValue())
 		twist -= 1;
 
 	mXrCursor->SetOrientation(rotz_quat((timeDelta * mTopTwistSpeed * twist).value()) * mXrCursor->GetOrientation());

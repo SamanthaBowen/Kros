@@ -79,7 +79,7 @@ namespace
 
 	ObjectData MakeData(DataClass dataClass, Symbol canonicalField, Object canonicalFieldValue)
 	{
-		const auto &canonicalFields = dataClass.GetInfo().CanonicalFields;
+		const auto &canonicalFields = dataClass.GetCanonicalFields();
 
 		if (canonicalFields.count(canonicalField))
 		{
@@ -228,6 +228,18 @@ string Object::to_literal_string() const
 			return "literal(Interface Definition ...)";
 		case ObjectPrimitiveType::SymbolDefinition:
 			return "literal(Symbol Definition ...)";
+		// Resources
+		case ObjectPrimitiveType::Uuid:
+			// TODO: implement
+			return "uuid { ... }";
+		// Text
+		case ObjectPrimitiveType::TextCodepoint:
+			// TODO: implement
+			return "textcodepoint { ... }";
+		case ObjectPrimitiveType::Text:
+			// TODO: implement
+			return "text { ... }";
+		// Misc
 		case ObjectPrimitiveType::RootObject:
 			// TODO: RootObject::to_string
 			return "root";

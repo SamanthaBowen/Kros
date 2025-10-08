@@ -1,0 +1,126 @@
+#ifndef Kros_Core_Tasks_IntentClass_hpp
+#define Kros_Core_Tasks_IntentClass_hpp
+
+#include <memory>
+#include <optional>
+#include <Kros/Utils/Hash/hash.hpp>
+#include <Kros/Core/Symbolic/Symbol.hpp>
+
+namespace Kros::Core
+{
+	class IntentClassInfo;
+	class ActivityIntentClass;
+	class ServiceIntentClass;
+
+	namespace detail
+	{
+		struct IntentClassImpl;
+	}
+
+	namespace Intents
+	{
+		struct Classes;
+	}
+
+	class IntentClass
+	{
+		friend ActivityIntentClass;
+		friend ServiceIntentClass;
+
+		public:
+			~IntentClass();
+
+			bool operator ==(const IntentClass& rhs) const;
+			bool operator !=(const IntentClass& rhs) const;
+
+			size_t hash_code() const;
+			std::string to_string() const;
+
+			Symbol GetName() const;
+			const IntentClassInfo& GetInfo() const;
+
+			bool SubtypeOf(const IntentClass& type) const;
+		private:
+			std::shared_ptr<detail::IntentClassImpl> mImpl;
+			
+			IntentClass(Symbol name, IntentClassInfo info);
+
+			// TODO: Use Impl.
+	};
+
+	struct IntentClassInfo
+	{
+		// TODO: Enforce base to not be null unless this is a special base class (like ActivityIntent).
+		std::optional<IntentClass> DirectIntentBase;
+
+		bool operator ==(const IntentClassInfo& rhs) const;
+		bool operator !=(const IntentClassInfo& rhs) const;
+
+		size_t hash_code() const;
+	};
+
+	class ActivityIntentClass
+	{
+		friend Intents::Classes;
+
+		public:
+			operator IntentClass() const;
+
+			ActivityIntentClass(Symbol name);
+			ActivityIntentClass(Symbol name, ActivityIntentClass directIntentBase);
+
+			Symbol GetName() const;
+			const IntentClassInfo& GetInfo() const;
+		private:
+			IntentClass mValue;
+
+			ActivityIntentClass(Symbol name, IntentClassInfo info);
+	};
+
+	class ServiceIntentClass
+	{
+		friend Intents::Classes;
+
+		public:
+			operator IntentClass() const;
+
+			ServiceIntentClass(Symbol name);
+			ServiceIntentClass(Symbol name, ServiceIntentClass directIntentBase);
+
+			Symbol GetName() const;
+			const IntentClassInfo& GetInfo() const;
+		private:
+			IntentClass mValue;
+
+			ServiceIntentClass(Symbol name, IntentClassInfo info);
+	};
+
+	inline bool IntentClass::operator ==(const IntentClass& rhs) const
+	{
+		return mImpl == rhs.mImpl;
+	}
+
+	inline bool IntentClass::operator !=(const IntentClass& rhs) const
+	{
+		return *this != rhs;
+	}
+
+	inline size_t IntentClass::hash_code() const
+	{
+		return Utils::combined_hash(mImpl);
+	}
+};
+
+namespace std
+{
+	template <>
+	struct hash<Kros::Core::IntentClass>
+	{
+		inline size_t operator ()(const Kros::Core::IntentClass& obj) const
+		{
+			return obj.hash_code();
+		}
+	};
+}
+
+#endif

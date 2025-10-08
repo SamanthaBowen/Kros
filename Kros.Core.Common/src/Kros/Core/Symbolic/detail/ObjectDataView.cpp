@@ -69,7 +69,7 @@ bool ObjectDataView::HasFieldOverride(Symbol field) const
 		// Custom
 		case ObjectPrimitiveType::CustomFiatDataClass:
 		case ObjectPrimitiveType::CustomOtherDataClass:
-			return Type.GetDataClass().GetInfo().CanonicalFields.count(field);
+			return Type.GetDataClass().GetCanonicalFields().count(field);
 	}
 
 	throw logic_error("Internal Kros Error: Unsupported primitive type.");
@@ -133,7 +133,7 @@ Object ObjectDataView::GetFieldOverride(Symbol field) const
 
 				return Serializer<Object>::Read(data, Meta);
 			}
-			else if (Type.GetDataClass().GetInfo().CanonicalFields.count(field))
+			else if (Type.GetDataClass().GetCanonicalFields().count(field))
 				throw logic_error("Internal Kros Error: Multiple canonical fields not yet supported.");
 			else
 				throw logic_error("Internal Kros Error: No field override.");

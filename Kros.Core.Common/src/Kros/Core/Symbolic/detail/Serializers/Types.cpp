@@ -37,9 +37,9 @@ void Serializer<DataClassInfo>::Skip(array_view<uint8_t>& data, const ObjectData
 DataClassInfo Serializer<DataClassInfo>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
 	auto directConceptBases = Serializer<set<ConceptClass>>::Read(data, meta);
-	auto fields = Serializer<unordered_set<Symbol>>::Read(data, meta);
+	auto canonicalFields = Serializer<unordered_set<Symbol>>::Read(data, meta);
 
-	return DataClassInfo { move(directConceptBases), move(fields) };
+	return DataClassInfo { move(directConceptBases), move(canonicalFields) };
 }
 
 void Serializer<DataClassInfo>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const DataClassInfo& obj)

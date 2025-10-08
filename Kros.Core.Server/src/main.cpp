@@ -13,6 +13,7 @@ using namespace std;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 using namespace Kros::Core::Expressions;
+using namespace Kros::Core::Intents;
 using namespace Kros::Core::Native;
 using namespace Kros::Utils::Text;
 
@@ -33,7 +34,7 @@ namespace
 
 int main(int argc, char** argv, char* envp[])
 {
-	shared_ptr<System> system = make_shared<System>();
+	shared_ptr<System> system = make_shared<System>(ActivateSystemIntent());
 	shared_ptr<TestDomain> domain = make_shared<TestDomain>(system);
 
 	//GnuLinuxRuntimeSetup runtimeSetup { MakeModuleReference("org.mesa3d", "mesa.demos.glxgears", Version()) };

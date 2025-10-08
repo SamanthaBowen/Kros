@@ -14,7 +14,7 @@ ObjectData::ObjectData(ObjectEncodingType type, Symbol canonicalField, Object ca
 {
 	if (canonicalField == Type.GetDataClass().GetPreferredCanonicalField())
 		Serializer<Object>::Write(CanonicalEncoded, &Meta, canonicalFieldValue);
-	else if (Type.GetDataClass().GetInfo().CanonicalFields.count(canonicalField))
+	else if (Type.GetDataClass().GetCanonicalFields().count(canonicalField))
 		throw logic_error("Internal Kros Error: Multiple canonical fields not yet supported.");
 	else
 		throw invalid_argument("Specified field is not canonical.");

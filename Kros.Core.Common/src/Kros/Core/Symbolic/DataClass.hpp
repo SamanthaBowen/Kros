@@ -57,6 +57,7 @@ namespace Kros::Core
 			bool SubtypeOf(const DataClass& type) const;
 
 			const DataClassInfo& GetInfo() const;
+			const std::unordered_set<Symbol>& GetCanonicalFields() const;
 		private:
 			using ImplVariant =
 				std::variant

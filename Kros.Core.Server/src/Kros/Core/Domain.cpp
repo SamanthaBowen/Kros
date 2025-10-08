@@ -43,6 +43,14 @@ shared_ptr<Domain> Domain::GetParent()
 	return mParent.lock();
 }
 
+shared_ptr<System> Domain::GetSystem()
+{
+	if (auto system = dynamic_pointer_cast<System>(shared_from_this()))
+		return system;
+	else
+		return GetParent()->GetSystem();
+}
+
 const InterfaceDefinition* Domain::TryGetInterfaceDefinition(const Interface& interface) const
 {
 	// TODO: Assert Permission
@@ -121,7 +129,7 @@ shared_ptr<AppInstance> Domain::CreateAppInstance(shared_ptr<Application> applic
 	auto appInstance =
 		shared_ptr<AppInstance>
 		(
-			new AppInstance(static_pointer_cast<Domain>(shared_from_this()), move(application))
+			new AppInstance(dynamic_pointer_cast<Domain>(shared_from_this()), move(application))
 		);
 
 	appInstance->Initialize();

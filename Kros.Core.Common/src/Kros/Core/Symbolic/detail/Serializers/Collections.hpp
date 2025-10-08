@@ -31,7 +31,7 @@ namespace Kros::Core::detail
 	template <typename First, typename Second>
 	struct Serializer<std::pair<First, Second>>
 	{
-		static size_t Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
+		static void Skip(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
 		{
 			Serializer<First>::Skip(data, meta, outMeta);
 			Serializer<Second>::Skip(data, meta, outMeta);

@@ -39,6 +39,7 @@ endif()
 
 set(CMAKE_CXX_STANDARD 20)
 add_compile_options(-Wno-inconsistent-missing-override)
+add_compile_options(-Wno-unqualified-std-cast-call)
 
 # Debug Options
 if (CMAKE_BUILD_TYPE EQUAL "Debug")

@@ -241,6 +241,8 @@ namespace
 }
 
 TestDomain::TestDomain(shared_ptr<System> system) :
+	// HACK: Just to get this working since Opaque is a virtual base.
+	Opaque(Domain::symbolic_type()),
 	Domain(move(system)),
 	mImpl(make_unique<Impl>())
 {

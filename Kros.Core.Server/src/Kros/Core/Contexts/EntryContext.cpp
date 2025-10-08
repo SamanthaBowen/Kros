@@ -22,3 +22,8 @@ shared_ptr<Domain> EntryContext::GetDomain()
 {
 	return GetAppInstance()->GetDomain();
 }
+
+shared_ptr<Task> EntryContext::GetTask()
+{
+	return GetDomain()->GetSystem();
+}

@@ -7,6 +7,7 @@ namespace Kros::Core
 {
 	struct ContentRequest
 	{
+		// TODO: Replace this with ResourceAccess?
 		ResourceIdentifier Identifier;
 		// TODO: Representation?
 		

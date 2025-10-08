@@ -25,3 +25,8 @@ shared_ptr<Domain> AppInstanceInitializationContext::GetDomain()
 {
 	return GetAppInstance()->GetDomain();
 }
+
+shared_ptr<Task> AppInstanceInitializationContext::GetTask()
+{
+	return GetDomain()->GetSystem();
+}

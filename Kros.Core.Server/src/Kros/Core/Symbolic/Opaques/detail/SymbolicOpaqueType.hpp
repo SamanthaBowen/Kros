@@ -35,7 +35,7 @@ namespace Kros::Core::detail
 	template <typename T0, typename... TRest>
 	struct filter_symbolic<std::tuple<T0, TRest...>, std::enable_if_t<has_symbolic_type_v<T0>>>
 	{
-		using type = decltype(std::tuple_cat(std::declval<std::tuple<T0>>(), std::declval<filter_symbolic<std::tuple<TRest...>>>()));
+		using type = decltype(std::tuple_cat(std::declval<std::tuple<T0>>(), std::declval<typename filter_symbolic<std::tuple<TRest...>>::type>()));
 	};
 
 	template <typename T0, typename... TRest>

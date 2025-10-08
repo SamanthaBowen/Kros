@@ -19,6 +19,7 @@ namespace Kros::Core::detail
 			virtual std::shared_ptr<Runtime> GetRuntime() override final;
 			virtual std::shared_ptr<AppInstance> GetAppInstance() override final;
 			virtual std::shared_ptr<Domain> GetDomain() override final;
+			virtual std::shared_ptr<Task> GetTask() override final;
 		private:
 			std::shared_ptr<AppInstance> mAppInstance;
 	};

@@ -11,9 +11,10 @@
 
 namespace Kros::Core
 {
-	class Domain;
 	class AppInstance;
+	class Domain;
 	class Runtime;
+	class Task;
 
 	class Context :
 		public Opaque
@@ -35,6 +36,7 @@ namespace Kros::Core
 			virtual std::shared_ptr<Runtime> GetRuntime() = 0;
 			virtual std::shared_ptr<AppInstance> GetAppInstance() = 0;
 			virtual std::shared_ptr<Domain> GetDomain() = 0;
+			virtual std::shared_ptr<Task> GetTask() = 0;
 		private:
 			std::shared_ptr<Context> mParent;
 	};
@@ -48,5 +50,6 @@ namespace Kros::Core
 #include "Kros/Core/Domain.hpp"
 #include "Kros/Core/Applications/AppInstance.hpp"
 #include "Kros/Core/Runtimes/Runtime.hpp"
+#include "Kros/Core/Tasks/Task.hpp"
 
 #endif

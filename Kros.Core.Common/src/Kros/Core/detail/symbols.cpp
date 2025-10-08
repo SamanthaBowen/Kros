@@ -29,6 +29,7 @@ Symbol symbols::Context::symbol()				{ return Subsymbol { Core::interface(), "Co
 Symbol symbols::Context::AppInstance::symbol()	{ return Subsymbol { Context::symbol(), "AppInstance" }; }
 Symbol symbols::Context::Domain::symbol()		{ return Subsymbol { Context::symbol(), "Domain" }; }
 Symbol symbols::Domain::symbol()				{ return Subsymbol { Core::interface(), "Domain" }; }
+Symbol symbols::System::symbol()				{ return Subsymbol { Core::interface(), "System" }; }
 
 Symbol symbols::Id::symbol()								{ return Subsymbol { Core::interface(), "Id" }; }
 Symbol symbols::Id::Uuid::symbol()							{ return Subsymbol { Id::symbol(), "Uuid" }; }
@@ -56,3 +57,19 @@ Symbol symbols::LowLevel::Abi::HyphenatedTuple::symbol()	{ return Subsymbol { sy
 Symbol symbols::Native::symbol()							{ return Subsymbol { Core::interface(), "Native" }; }
 Symbol symbols::Native::GnuLinux::symbol()					{ return Subsymbol { symbols::Native::symbol(), "GnuLinux" }; }
 Symbol symbols::Native::GnuLinux::RuntimeSetup::symbol()	{ return Subsymbol { symbols::Native::GnuLinux::symbol(), "RuntimeSetup" }; }
+
+// Tasks
+Symbol symbols::Intent::symbol()							{ return Subsymbol { Core::interface(), "Intent" }; }
+Symbol symbols::Intent::Class::symbol()						{ return Subsymbol { symbols::Intent::symbol(), "Class" }; }
+Symbol symbols::Intent::Arguments::symbol()					{ return Subsymbol { symbols::Intent::symbol(), "Arguments" }; }
+Symbol symbols::ActivityIntent::symbol()					{ return Subsymbol { Core::interface(), "ActivityIntent" }; }
+Symbol symbols::ServiceIntent::symbol()						{ return Subsymbol { Core::interface(), "ServiceIntent" }; }
+Symbol symbols::Task::symbol()								{ return Subsymbol { Core::interface(), "Task" }; }
+Symbol symbols::Activity::symbol()							{ return Subsymbol { Core::interface(), "Activity" }; }
+Symbol symbols::Service::symbol()							{ return Subsymbol { Core::interface(), "Service" }; }
+Symbol symbols::Intents::symbol()							{ return Subsymbol { Core::interface(), "Intents" }; }
+Symbol symbols::Intents::Open::symbol()						{ return Subsymbol { symbols::Intents::symbol(), "Open" }; }
+Symbol symbols::Intents::View::symbol()						{ return Subsymbol { symbols::Intents::symbol(), "View" }; }
+Symbol symbols::Intents::Edit::symbol()						{ return Subsymbol { symbols::Intents::symbol(), "Edit" }; }
+Symbol symbols::Intents::Play::symbol()						{ return Subsymbol { symbols::Intents::symbol(), "Play" }; }
+Symbol symbols::Intents::detail::ActivateSystem::symbol()	{ return Subsymbol { symbols::Intents::symbol(), "ActivateSystem" }; }

@@ -32,7 +32,7 @@ Opaque::Opaque(OpaqueClass class_, DeferredOpaqueInitialization_t) :
 	mStub(shared_ptr<OpaqueStubImpl>(new OpaqueStubImpl(move(class_))))
 {
 	gOpaques.emplace(GetId(), this);
-	// We're explicitly deferring initialization.'
+	// We're explicitly deferring initialization.
 }
 
 Opaque::Opaque(OpaqueConcreteConstructor constructor) :

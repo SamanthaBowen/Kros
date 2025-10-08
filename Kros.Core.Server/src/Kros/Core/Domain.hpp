@@ -21,6 +21,7 @@ namespace Kros::Core
 	class AppInstance;
 	class Runtime;
 	class RuntimeSetup;
+	class System;
 
 	namespace detail
 	{
@@ -28,7 +29,7 @@ namespace Kros::Core
 	}
 
 	class Domain :
-		public Opaque
+		public virtual Opaque
 	{
 		friend detail::GeneralContentProvider;
 		
@@ -41,6 +42,7 @@ namespace Kros::Core
 			static std::shared_ptr<Domain> GetCurrent();
 
 			std::shared_ptr<Domain> GetParent();
+			std::shared_ptr<System> GetSystem();
 
 			[[nodiscard]] const InterfaceDefinition* TryGetInterfaceDefinition(const Interface& interface) const;
 			[[nodiscard]] Utils::registration<Interface> RegisterInterfaceDefinition(InterfaceDefinition interfaceDefinition);
@@ -69,6 +71,7 @@ namespace Kros::Core
 	};
 };
 
+#include "System.hpp"
 #include "Runtimes/Runtime.hpp"
 
 #endif

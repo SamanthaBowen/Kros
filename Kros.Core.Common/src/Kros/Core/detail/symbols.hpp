@@ -26,6 +26,11 @@ namespace Kros::Core::detail
 			Symbol symbol();
 		}
 
+		namespace System
+		{
+			Symbol symbol();
+		}
+
 		// Misc
 
 		namespace Id
@@ -117,6 +122,38 @@ namespace Kros::Core::detail
 					FiatDataClass value();
 				}
 			}
+		}
+
+		// Tasks
+
+		namespace Intent
+		{
+			Symbol symbol();
+			FiatDataClass value();
+
+			namespace Class { Symbol symbol(); }
+			namespace Arguments { Symbol symbol(); }
+		}
+
+		namespace ActivityIntent	{ Symbol symbol(); }
+		namespace ServiceIntent		{ Symbol symbol(); }
+
+		namespace Task				{ Symbol symbol(); }
+		namespace Activity			{ Symbol symbol(); }
+		namespace Service			{ Symbol symbol(); }
+
+		namespace Intents
+		{
+			Symbol symbol();
+
+			// Activity
+			namespace Open { Symbol symbol(); }
+			namespace View { Symbol symbol(); }
+			namespace Edit { Symbol symbol(); }
+			namespace Play { Symbol symbol(); }
+
+			// Service
+			namespace detail::ActivateSystem { Symbol symbol(); }
 		}
 	}
 }

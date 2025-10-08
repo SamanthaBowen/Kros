@@ -101,7 +101,7 @@ const DataClassInfo& DataClass::GetInfo() const
 
 Symbol DataClass::GetPreferredCanonicalField() const
 {
-	const auto& canonicalFields = GetInfo().CanonicalFields;
+	const auto& canonicalFields = GetCanonicalFields();
 	const auto canonicalFieldsCount = canonicalFields.size();
 
 	if (canonicalFieldsCount == 1)
@@ -110,4 +110,9 @@ Symbol DataClass::GetPreferredCanonicalField() const
 		throw logic_error("Not specified canonical fields.");
 	else
 		throw logic_error("Internal Kros Error: Multiple canonical fields not yet supported.");
+}
+
+const unordered_set<Symbol>& DataClass::GetCanonicalFields() const
+{
+	return GetInfo().CanonicalFields;
 }

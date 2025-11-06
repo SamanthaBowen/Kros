@@ -34,6 +34,7 @@ namespace Kros::Core::Intents
 
 			// TODO: Generalize or Refactor
 			ServiceIntentClass ActivateSystem;	//!< Activate the local System.
+			ServiceIntentClass ActivateSession;	//!< Activate a local Session.
 		private:
 			Classes();
 	};
@@ -52,9 +53,28 @@ namespace Kros::Core::Intents
 			Struct mArguments;
 	};
 
+	class ActivateSessionIntent
+	{
+		public:
+			ActivateSessionIntent();
+			ActivateSessionIntent(Struct arguments);
+
+			operator ServiceIntent() const;
+
+			const ServiceIntentClass& GetClass() const;
+			const Struct& GetArguments() const;
+		private:
+			Struct mArguments;
+	};
+
 	inline ActivateSystemIntent::operator ServiceIntent() const
 	{
 		return ServiceIntent(Intents::GetClasses().ActivateSystem, mArguments);
+	}
+
+	inline ActivateSessionIntent::operator ServiceIntent() const
+	{
+		return ServiceIntent(Intents::GetClasses().ActivateSession, mArguments);
 	}
 };
 

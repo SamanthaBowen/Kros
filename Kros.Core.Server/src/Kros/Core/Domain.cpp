@@ -71,6 +71,8 @@ registration<Interface> Domain::RegisterInterfaceDefinition(InterfaceDefinition 
 	
 	auto interface = interfaceDefinition.GetInterface();
 	return mInterfaceDefinitions.emplace(move(interface), move(interfaceDefinition));
+
+	// TODO: Send InterefaceDefined event to Runtimes.
 }
 
 optional<ManagedModuleEntry> Domain::TryGetModuleEntry(ManagedModuleReference ref) const

@@ -41,7 +41,7 @@ namespace Kros::Core::detail
 			{
 				const DataClass& type = SymbolicTraits<T>::GetType();
 				const auto& canonicalField = type.GetPreferredCanonicalField();
-				return SymbolicTraits<T>::InstanceFromCanonical(canonicalField, obj.GetOverride(canonicalField));
+				return SymbolicTraits<T>::InstanceFromCanonical(canonicalField, obj.GetMemberOverride(canonicalField));
 			}
 	};
 

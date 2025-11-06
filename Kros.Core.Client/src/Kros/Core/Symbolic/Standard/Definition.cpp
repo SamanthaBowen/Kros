@@ -6,7 +6,7 @@
 #include <Kros/Core/Symbolic/Function.hpp>
 #include <Kros/Core/Symbolic/RootObject.hpp>
 
-#include "Kros/Core/Context.hpp"
+#include "Kros/Core/Contexts/Context.hpp"
 #include "Kros/Core/Symbolic/Expressions/Apply.hpp"
 #include "Kros/Core/Symbolic/Expressions/Literal.hpp"
 #include "Kros/Core/Symbolic/Expressions/Placeholder.hpp"

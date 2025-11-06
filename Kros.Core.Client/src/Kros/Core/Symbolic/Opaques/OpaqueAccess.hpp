@@ -46,7 +46,9 @@ namespace Kros::Core
 			OpaqueStub GetStub() const;
 			OpaqueId GetId() const;
 			const OpaqueClass& GetClass() const;
-			std::shared_ptr<Opaque> GetOpaque() const;
+
+			template <typename T = Opaque>
+			std::shared_ptr<T> GetOpaque() const;
 		private:
 			std::shared_ptr<detail::OpaqueAccessImpl> mImpl;
 
@@ -54,6 +56,8 @@ namespace Kros::Core
 
 			operator std::shared_ptr<detail::OpaqueAccessImpl>() const&;
 			operator std::shared_ptr<detail::OpaqueAccessImpl>() &&;
+
+			std::shared_ptr<Opaque> GetOpaqueImpl() const;
 	};
 
 	inline OpaqueAccess::OpaqueAccess(std::shared_ptr<detail::OpaqueAccessImpl> impl) :
@@ -84,6 +88,12 @@ namespace Kros::Core
 	inline size_t OpaqueAccess::hash_code() const
 	{
 		return std::hash<std::shared_ptr<detail::OpaqueAccessImpl>>()(mImpl);
+	}
+
+	template <typename T>
+	std::shared_ptr<T> OpaqueAccess::GetOpaque() const
+	{
+		return std::static_pointer_cast<T>(GetOpaqueImpl());
 	}
 }
 

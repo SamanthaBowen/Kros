@@ -10,6 +10,8 @@ namespace Kros::Core
 	class ServiceIntent
 	{
 		public:
+			static ServiceIntentClass GetBaseClass();
+
 			ServiceIntent(ServiceIntentClass class_, Struct arguments);
 
 			operator Intent() const;

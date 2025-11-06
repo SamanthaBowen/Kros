@@ -42,6 +42,7 @@ namespace Kros::Core::detail
 
 #include "FiatDataClass.hpp"
 #include "ConceptClassManager.hpp"
+#include "Kros/Core/Symbolic/DataClassInfo.hpp"
 #include "Kros/Core/Symbolic/Struct.hpp"
 #include "Kros/Core/Symbolic/detail/SymbolicTraits/Base.hpp"
 
@@ -105,7 +106,7 @@ namespace Kros::Core::detail
 		ConceptClassManager::DirectBaseExtractor<typename SymbolicTraits<T>::DirectBases>::AddDirectBases(directConceptBases);
 		auto&& canonicalFields = SymbolicTraits<T>::GetCanonicalFields();
 
-		return DataClassInfo { std::move(directConceptBases), std::unordered_set<Symbol>(std::make_move_iterator(canonicalFields.begin()), std::make_move_iterator(canonicalFields.end())) };
+		return DataClassInfo { .DirectConceptBases=std::move(directConceptBases), .CanonicalFields=std::unordered_set<Symbol>(std::make_move_iterator(canonicalFields.begin()), std::make_move_iterator(canonicalFields.end())) };
 	}
 }
 

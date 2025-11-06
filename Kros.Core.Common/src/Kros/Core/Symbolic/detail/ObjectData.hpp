@@ -37,8 +37,8 @@ namespace Kros::Core::detail
 
 		operator ObjectDataView() const;
 
-		bool HasFieldOverride(Symbol field) const;
-		Object GetFieldOverride(Symbol field) const;
+		bool HasMemberOverride(Symbol field) const;
+		Object GetMemberOverride(Symbol field) const;
 	};
 
 	inline ObjectData::ObjectData() :

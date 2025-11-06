@@ -22,9 +22,8 @@ OpaqueProcFunc::OpaqueProcFunc(shared_ptr<detail::OpaqueProcFuncImpl> impl) :
 }
 
 OpaqueProcFunc::OpaqueProcFunc(function<Object(const Object&)> implementation) :
-	mImpl(nullptr)
+	mImpl(make_shared<detail::OpaqueProcFuncImpl>(move(implementation)))
 {
-	throw logic_error("Internal Kros Error: Not Yet Implemented");
 }
 
 OpaqueProcFunc::~OpaqueProcFunc()

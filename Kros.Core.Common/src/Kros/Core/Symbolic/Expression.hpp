@@ -2,7 +2,6 @@
 #define Kros_Core_Symbolic_Expression_hpp
 
 #include <variant>
-
 #include "Expressions/Access.hpp"
 #include "Expressions/Apply.hpp"
 #include "Expressions/Invoke.hpp"
@@ -151,5 +150,7 @@ namespace std
 		}
 	};
 }
+
+#include "Expressions/SymbolicTraits.hpp"
 
 #endif

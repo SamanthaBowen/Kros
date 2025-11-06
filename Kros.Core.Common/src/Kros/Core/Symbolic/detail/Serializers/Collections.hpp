@@ -5,6 +5,7 @@
 #include <set>
 #include <unordered_set>
 #include <map>
+#include <unordered_map>
 #include <tuple>
 #include <vector>
 #include <Kros/Utils/array_view.hpp>
@@ -260,6 +261,30 @@ namespace Kros::Core::detail
 		}
 
 		inline static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const std::map<Key, T, KeyCompare, Allocator>& obj)
+		{
+			Serializer<uint64_t>::Write(data, meta, obj.size());
+
+			for (const auto& item : obj)
+				Serializer<std::pair<Key, T>>::Write(data, meta, item);
+		}
+	};
+
+	template <typename Key, typename T, typename KeyCompare, typename Allocator>
+	struct Serializer<std::unordered_map<Key, T, KeyCompare, Allocator>> : SerializerVariableSizedCollection<std::pair<Key, T>>
+	{
+		inline static std::unordered_map<Key, T, KeyCompare, Allocator> Read(Utils::array_view<uint8_t>& data, const ObjectDataMeta* meta)
+		{
+			std::unordered_map<Key, T, KeyCompare, Allocator> result;
+
+			const auto count = Serializer<uint64_t>::Read(data, meta);
+
+			for (size_t i = 0; i < count; ++i)
+				result.insert(Serializer<std::pair<Key, T>>::Read(data, meta));
+
+			return result;
+		}
+
+		inline static void Write(std::vector<uint8_t>& data, ObjectDataMeta* meta, const std::unordered_map<Key, T, KeyCompare, Allocator>& obj)
 		{
 			Serializer<uint64_t>::Write(data, meta, obj.size());
 

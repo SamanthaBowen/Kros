@@ -2,7 +2,6 @@
 
 #include <Kros/Utils/registry_map.hpp>
 
-#include "Kros/Core/detail/Channel.hpp"
 #include "Derived.hpp"
 
 using namespace std;

@@ -5,12 +5,21 @@
 
 namespace Kros::Core
 {
+	class Class;
 	class ConceptClass;
 	class DataClass;
 }
 
 namespace Kros::Core::detail
 {
+	template <>
+	struct ObjectCaster<Class>
+	{
+		static bool Is(const Object& obj);
+		static Class FromObject(const Object &obj);
+		static Object ToObject(const Class& obj);
+	};
+
 	template <>
 	struct ObjectCaster<ConceptClass>
 	{

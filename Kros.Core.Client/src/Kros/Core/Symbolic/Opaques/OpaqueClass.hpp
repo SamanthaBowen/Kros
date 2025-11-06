@@ -7,6 +7,7 @@ namespace Kros::Core
 {
 	class Object;
 	class ConceptClass;
+	class DataClass;
 	class Opaque;
 	class OpaqueClassInfo;
 
@@ -48,6 +49,7 @@ namespace Kros::Core
 
 			OpaqueClassInfo GetInfo() const;
 			bool SubtypeOf(const ConceptClass& type) const;
+			bool SubtypeOf(const DataClass& type) const;
 			bool SubtypeOf(const OpaqueClass& type) const;
 		private:
 			std::shared_ptr<detail::OpaqueClassImpl> mImpl;

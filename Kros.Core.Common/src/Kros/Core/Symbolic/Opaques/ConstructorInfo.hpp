@@ -37,6 +37,6 @@ namespace Kros::Core
 	}
 };
 
-#include "Kros/Core/Symbolic/FiatDataClass.hpp"
+#include "Kros/Core/Symbolic/detail/FiatDataClass.hpp"
 
 #endif

@@ -6,6 +6,7 @@
 #include <Kros/Core/Symbolic/Opaques/OpaqueClass.hpp>
 
 #include "Intent.hpp"
+#include "TaskClass.hpp"
 
 namespace Kros::Core
 {
@@ -18,6 +19,8 @@ namespace Kros::Core
 			static Symbol symbol();
 			static OpaqueClass symbolic_type();
 
+			// TODO: TaskClass GetClass() const;
+			// TODO: std::shared_ptr<Agent> GetAgent() const;
 			Intent GetIntent() const;
 		private:
 			// TODO: std::shared_ptr<Agent> mAgent;

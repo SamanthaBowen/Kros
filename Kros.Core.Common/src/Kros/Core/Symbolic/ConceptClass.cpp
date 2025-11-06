@@ -2,6 +2,7 @@
 
 #include "Object.hpp"
 #include "detail/ObjectCasters/Types.hpp"
+#include "Opaques/OpaqueClassInfo.hpp"
 
 using namespace std;
 using namespace Kros::Utils;
@@ -50,9 +51,9 @@ bool ConceptClass::SubtypeOf(const ConceptClass& type) const
 		return true;
 	else
 	{
-		const auto& directBases = GetInfo().DirectBases;
+		const auto& directConceptBases = GetInfo().DirectConceptBases;
 
-		for (const auto& directBase : directBases)
+		for (const auto& directBase : directConceptBases)
 		{
 			if (directBase.SubtypeOf(type))
 				return true;
@@ -62,7 +63,101 @@ bool ConceptClass::SubtypeOf(const ConceptClass& type) const
 	return false;
 }
 
+bool ConceptClass::SubtypeOf(const DataClass& type) const
+{
+	const auto& directRequiredDataBases = GetInfo().DirectRequiredDataBases;
+	for (const auto& directBase : directRequiredDataBases)
+	{
+		if (directBase.SubtypeOf(type))
+			return true;
+	}
+
+	const auto& directRequiredOpaqueBases = GetInfo().DirectRequiredOpaqueBases;
+	for (const auto& directBase : directRequiredOpaqueBases)
+	{
+		if (directBase.SubtypeOf(type))
+			return true;
+	}
+
+	const auto& directConceptBases = GetInfo().DirectConceptBases;
+	for (const auto& directBase : directConceptBases)
+	{
+		if (directBase.SubtypeOf(type))
+			return true;
+	}
+
+	return false;
+}
+
+bool ConceptClass::SubtypeOf(const OpaqueClass& type) const
+{
+	const auto& directRequiredOpaqueBases = GetInfo().DirectRequiredOpaqueBases;
+	for (const auto& directBase : directRequiredOpaqueBases)
+	{
+		if (directBase.SubtypeOf(type))
+			return true;
+	}
+
+	const auto& directConceptBases = GetInfo().DirectConceptBases;
+	for (const auto& directBase : directConceptBases)
+	{
+		if (directBase.SubtypeOf(type))
+			return true;
+	}
+
+	return false;
+}
+
 const ConceptClassInfo& ConceptClass::GetInfo() const
 {
 	return visit([](auto&& arg) -> const ConceptClassInfo& { return arg.GetInfo(); }, mValue);
+}
+
+bool ConceptClass::GetIsCompliedBy(const DataClassInfo& info) const
+{
+	const auto& directRequiredDataBases = GetInfo().DirectRequiredDataBases;
+	for (const auto& directBase : directRequiredDataBases)
+	{
+		if (!info.StrictSubtypeOf(directBase))
+			return false;
+	}
+
+	const auto& directRequiredOpaqueBases = GetInfo().DirectRequiredOpaqueBases;
+	for (const auto& directBase : directRequiredOpaqueBases)
+		return false;
+
+	const auto& directConceptBases = GetInfo().DirectConceptBases;
+	for (const auto& directBase : directConceptBases)
+	{
+		if (!directBase.GetIsCompliedBy(info))
+			return false;
+	}
+
+	return true;
+}
+
+bool ConceptClass::GetIsCompliedBy(const OpaqueClassInfo& info) const
+{
+	const auto& directRequiredDataBases = GetInfo().DirectRequiredDataBases;
+	for (const auto& directBase : directRequiredDataBases)
+	{
+		if (!info.SubtypeOf(directBase))
+			return false;
+	}
+
+	const auto& directRequiredOpaqueBases = GetInfo().DirectRequiredOpaqueBases;
+	for (const auto& directBase : directRequiredOpaqueBases)
+	{
+		if (!info.StrictSubtypeOf(directBase))
+			return false;
+	}
+
+	const auto& directConceptBases = GetInfo().DirectConceptBases;
+	for (const auto& directBase : directConceptBases)
+	{
+		if (!directBase.GetIsCompliedBy(info))
+			return false;
+	}
+
+	return true;
 }

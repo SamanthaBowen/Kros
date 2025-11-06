@@ -11,6 +11,8 @@ namespace Kros::Core
 	class ActivityIntent
 	{
 		public:
+			static ActivityIntentClass GetBaseClass();
+
 			operator Intent() const;
 
 			const ActivityIntentClass& GetClass() const;
@@ -21,6 +23,21 @@ namespace Kros::Core
 			ResourceIdentifier mResource;
 			Struct mOptionArguments;
 	};
+
+	inline const ActivityIntentClass& ActivityIntent::GetClass() const
+	{
+		return mClass;
+	}
+
+	inline const ResourceIdentifier& ActivityIntent::GetResource() const
+	{
+		return mResource;
+	}
+
+	inline const Struct& ActivityIntent::GetOptionArguments() const
+	{
+		return mOptionArguments;
+	}
 };
 
 #endif

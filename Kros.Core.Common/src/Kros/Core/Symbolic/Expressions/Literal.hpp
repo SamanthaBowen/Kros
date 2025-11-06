@@ -3,8 +3,7 @@
 
 #include <Kros/Utils/Hash/hash.hpp>
 
-#include "Kros/Core/Symbolic/Object.hpp"
-#include "Kros/Core/Symbolic/detail/SymbolicTraits/GeneratedDataClass.hpp"
+#include "Kros/Core/Symbolic/detail/Object.hpp"
 
 namespace Kros::Core
 {
@@ -42,22 +41,6 @@ namespace Kros::Core::Expressions
 	}
 }
 
-#include "Kros/Core/Symbolic/Standard/Reflection.hpp"
-
-namespace Kros::Core
-{
-	template <>
-	struct SymbolicTraits<Expressions::Literal> :
-		GeneratedDataClassSymbolicTraits
-		<
-			Expressions::Literal,
-			SymbolicTypeExportTraits<&Standard::Literal::symbol>,
-			SymbolicCanonicalFieldTraits<Standard::Literal::Value::symbol, &Expressions::Literal::Value>
-		>
-	{
-	};
-}
-
 namespace std
 {
 	template <>
@@ -70,6 +53,6 @@ namespace std
 	};
 }
 
-#include "Kros/Core/Symbolic/FiatDataClass.hpp"
+#include "Kros/Core/Symbolic/detail/FiatDataClass.hpp"
 
 #endif

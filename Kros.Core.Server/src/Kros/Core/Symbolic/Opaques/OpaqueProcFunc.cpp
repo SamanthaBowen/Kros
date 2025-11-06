@@ -22,6 +22,11 @@ OpaqueProcFunc::OpaqueProcFunc(function<Object(const Object&)> implementation) :
 {
 }
 
+OpaqueProcFunc::OpaqueProcFunc(SelfReferentialTag_t tag, function<Object(OpaqueProc)> selfReferentialImplementation) :
+	mImpl(make_shared<OpaqueProcFuncImpl>(OpaqueProcFuncImpl::SelfReferentialTag, move(selfReferentialImplementation)))
+{
+}
+
 OpaqueProcFunc::~OpaqueProcFunc()
 {
 }

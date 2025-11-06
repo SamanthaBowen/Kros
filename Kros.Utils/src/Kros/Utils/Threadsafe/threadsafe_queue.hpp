@@ -1,8 +1,10 @@
 #ifndef Kros_Utils_Threadsafe_threadsafe_queue_hpp
 #define Kros_Utils_Threadsafe_threadsafe_queue_hpp
 
-#include <shared_mutex>
+#include <mutex>
 #include <queue>
+#include <shared_mutex>
+#include <utility>
 
 namespace Kros::Utils::Threadsafe
 {

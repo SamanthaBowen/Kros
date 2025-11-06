@@ -5,7 +5,7 @@
 #include <Kros/Core/Symbolic/Expressions/Access.hpp>
 #include <Kros/Core/Symbolic/Expressions/Literal.hpp>
 
-#include "Kros/Core/Context.hpp"
+#include "Kros/Core/Contexts/Context.hpp"
 #include "Kros/Core/Symbolic/Opaques/detail/OpaqueClassManager.hpp"
 
 using namespace std;

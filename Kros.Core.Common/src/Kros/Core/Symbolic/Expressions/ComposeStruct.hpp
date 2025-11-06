@@ -7,7 +7,6 @@
 #include <Kros/Utils/Pointers/value_ptr.hpp>
 
 #include "Kros/Core/Symbolic/Symbol.hpp"
-#include "Kros/Core/Symbolic/detail/SymbolicTraits/GeneratedDataClass.hpp"
 
 namespace Kros::Core
 {
@@ -42,22 +41,6 @@ namespace Kros::Core::Expressions
 	}
 };
 
-#include "Kros/Core/Symbolic/Standard/Reflection.hpp"
-
-namespace Kros::Core
-{
-	template <>
-	struct SymbolicTraits<Expressions::ComposeStruct> :
-		GeneratedDataClassSymbolicTraits
-		<
-			Expressions::ComposeStruct,
-			SymbolicTypeExportTraits<&Standard::ComposeStruct::symbol>,
-			SymbolicCanonicalFieldTraits<Standard::ComposeStruct::MemberOverrides::symbol, &Expressions::ComposeStruct::MemberOverrides>
-		>
-	{
-	};
-}
-
 namespace std
 {
 	template <>
@@ -80,6 +63,6 @@ namespace Kros::Core::Expressions
 	}
 }
 
-#include "Kros/Core/Symbolic/FiatDataClass.hpp"
+#include "Kros/Core/Symbolic/detail/FiatDataClass.hpp"
 
 #endif

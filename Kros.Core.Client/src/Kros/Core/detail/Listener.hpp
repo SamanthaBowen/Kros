@@ -4,6 +4,7 @@
 #include <memory>
 #include <boost/signals2/connection.hpp>
 
+#include <Kros/Core/Contexts/DelegatedEvaluation.hpp>
 #include <Kros/Core/Symbolic/InterfaceDefinition.hpp>
 
 namespace Kros::Core::detail
@@ -13,6 +14,9 @@ namespace Kros::Core::detail
 		public:
 			boost::signals2::scoped_connection SubscribeInterfaceDefined
 			(std::function<void(std::unique_ptr<const InterfaceDefinition>&&)> handler);
+
+			boost::signals2::scoped_connection SubscribeDelegatedEvaluation
+			(std::function<void(std::shared_ptr<DelegatedEvaluation>&&)> handler);
 
 			Listener();
 			~Listener();

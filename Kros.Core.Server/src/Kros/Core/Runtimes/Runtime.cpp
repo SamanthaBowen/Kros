@@ -30,3 +30,11 @@ shared_ptr<AppInstance> Runtime::GetAppInstance()
 {
 	return mAppInstance;
 }
+
+shared_ptr<EntryContext> Runtime::GetEntryContext()
+{
+	if (!mEntryContext)
+		mEntryContext = make_shared<EntryContext>(static_pointer_cast<Runtime>(shared_from_this()));
+
+	return mEntryContext;
+}

@@ -1,6 +1,7 @@
 #include "Function.hpp"
 
 #include "Opaques/OpaqueProc.hpp"
+#include "Opaques/OpaqueConstructor.hpp"
 #include "detail/ObjectCasters/Functions.hpp"
 
 using namespace std;

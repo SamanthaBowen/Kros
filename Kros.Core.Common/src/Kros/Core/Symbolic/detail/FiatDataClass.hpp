@@ -7,12 +7,20 @@
 #include <Kros/Utils/Hash/hash.hpp>
 
 #include "Kros/Core/Symbolic/Symbol.hpp"
-#include "Kros/Core/Symbolic/DataClassInfo.hpp"
 #include "Kros/Core/Symbolic/detail/SymbolicTraits/Base.hpp"
 
 namespace Kros::Core
 {
+	class ConceptClass;
+	class DataClass;
+	struct DataClassInfo;
 	class Object;
+	class OpaqueClass;
+
+	namespace detail
+	{
+		struct FiatDataClassImpl;
+	}
 
 	class FiatDataClass
 	{
@@ -23,6 +31,7 @@ namespace Kros::Core
 			static FiatDataClass Export();
 
 			FiatDataClass(Symbol name, DataClassInfo info);
+			~FiatDataClass();
 
 			Symbol GetName() const;
 			const DataClassInfo& GetInfo() const;
@@ -32,31 +41,15 @@ namespace Kros::Core
 
 			size_t hash_code() const;
 			std::string to_string() const;
+
+			bool SubtypeOf(const ConceptClass& type) const;
+			bool SubtypeOf(const DataClass& type) const;
+			inline bool SubtypeOf(const OpaqueClass& type) const { return false; }
 		private:
-			Symbol mName;
-			DataClassInfo mInfo;
-			
-			// TODO: Use Impl.
+			std::shared_ptr<detail::FiatDataClassImpl> mImpl;
+
+			void Validate();
 	};
-
-	class Object;
-
-	inline bool FiatDataClass::operator ==(const FiatDataClass& rhs) const
-	{
-		return
-			(mName == rhs.mName) and
-			(mInfo == rhs.mInfo);
-	}
-
-	inline bool FiatDataClass::operator !=(const FiatDataClass& rhs) const
-	{
-		return *this != rhs;
-	}
-
-	inline size_t FiatDataClass::hash_code() const
-	{
-		return Utils::combined_hash(mName, mInfo);
-	}
 }
 
 namespace std

@@ -5,6 +5,7 @@
 #include <unordered_map>
 
 #include <Kros/Utils/Casts.hpp>
+#include <Kros/Core/Symbolic/Standard/Standard.hpp>
 
 #include "detail/OpaqueClassImpl.hpp"
 
@@ -88,6 +89,11 @@ OpaqueClassInfo OpaqueClass::GetInfo() const
 bool OpaqueClass::SubtypeOf(const ConceptClass& type) const
 {
 	return mImpl->SubtypeOf(type);
+}
+
+bool OpaqueClass::SubtypeOf(const DataClass& type) const
+{
+	return Standard::Opaque::value().SubtypeOf(type);
 }
 
 bool OpaqueClass::SubtypeOf(const OpaqueClass& type) const

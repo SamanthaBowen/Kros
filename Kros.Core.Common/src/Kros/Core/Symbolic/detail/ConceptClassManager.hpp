@@ -2,6 +2,9 @@
 #define Kros_Core_Symbolic_detail_ConceptClassManager_hpp
 
 #include <iostream>
+#include <set>
+#include <unordered_map>
+
 #include <Kros/Utils/move_only_any.hpp>
 #include <Kros/Utils/registration.hpp>
 #include <Kros/Utils/registry_map.hpp>

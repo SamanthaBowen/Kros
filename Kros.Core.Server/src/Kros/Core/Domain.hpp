@@ -64,6 +64,7 @@ namespace Kros::Core
 		private:
 			std::weak_ptr<Domain> mParent;
 			Utils::registry_map<Interface, InterfaceDefinition> mInterfaceDefinitions;
+			// TODO: InterfaceDefined event
 			Utils::registry_map<ManagedModuleId, ManagedModuleEntry> mModuleEntries;
 			Utils::registry_set<std::shared_ptr<ContentProvider>> mContentProviders;
 			std::unique_ptr<ContentProvider> mContentProviderGeneral;

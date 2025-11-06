@@ -8,6 +8,14 @@ namespace Kros::Core
 {
 	namespace Standard
 	{
+		namespace ClassInfo
+		{
+			Core::Subsymbol symbol();
+			
+			namespace MemberOverrides { Core::Subsymbol symbol(); }
+			namespace NonBaseFieldOverrides { Core::Subsymbol symbol(); }
+		}
+
 		namespace DataClass
 		{
 			Core::Subsymbol symbol();

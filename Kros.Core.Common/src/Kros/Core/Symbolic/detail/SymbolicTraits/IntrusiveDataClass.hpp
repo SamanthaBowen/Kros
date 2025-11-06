@@ -7,6 +7,8 @@
 namespace Kros::Core
 {
 	class DataClass;
+	struct DataClassInfo;
+	class Object;
 	class Struct;
 
 	template <typename T>
@@ -41,6 +43,7 @@ namespace Kros::Core
 	};
 }
 
+#include "Kros/Core/Symbolic/DataClassInfo.hpp"
 #include "Kros/Core/Symbolic/Object.hpp"
 #include "Kros/Core/Symbolic/Struct.hpp"
 #include "Kros/Core/Symbolic/detail/DataClassManager.hpp"

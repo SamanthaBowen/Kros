@@ -16,7 +16,7 @@ namespace Kros::Core
 {
 	class Opaque;
 	class OpaqueProcFunc;
-	class OpaqueProc;
+	struct OpaqueProc;
 	class OpaqueClassInfo;
 	class OpaqueClassInit;
 	class OpaqueConstructorFunc;

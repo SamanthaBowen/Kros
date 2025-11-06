@@ -7,7 +7,7 @@
 
 #include "Kros/Core/Symbolic/Opaques/detail/OpaqueClassManager.hpp"
 
-#include "Context.hpp"
+#include "Contexts/Context.hpp"
 
 using namespace std;
 using namespace Kros::Utils;

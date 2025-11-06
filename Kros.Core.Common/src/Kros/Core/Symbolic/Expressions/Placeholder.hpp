@@ -5,7 +5,6 @@
 #include <Kros/Utils/Hash/hash.hpp>
 
 #include "Kros/Core/Symbolic/Symbol.hpp"
-#include "Kros/Core/Symbolic/detail/SymbolicTraits/GeneratedDataClass.hpp"
 
 namespace Kros::Core
 {
@@ -62,22 +61,6 @@ namespace Kros::Core::Expressions
 	}
 };
 
-#include "Kros/Core/Symbolic/Standard/Reflection.hpp"
-
-namespace Kros::Core
-{
-	template <>
-	struct SymbolicTraits<Expressions::Placeholder> :
-		GeneratedDataClassSymbolicTraits
-		<
-			Expressions::Placeholder,
-			SymbolicTypeExportTraits<&Standard::Placeholder::symbol>,
-			SymbolicCanonicalFieldTraits<&Standard::Placeholder::Identifier::symbol, &Expressions::Placeholder::Identifier>
-		>
-	{
-	};
-}
-
 namespace std
 {
 	template <>
@@ -90,6 +73,6 @@ namespace std
 	};
 }
 
-#include "Kros/Core/Symbolic/FiatDataClass.hpp"
+#include "Kros/Core/Symbolic/detail/FiatDataClass.hpp"
 
 #endif

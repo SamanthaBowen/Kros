@@ -289,7 +289,7 @@ namespace Kros::Core
 		if constexpr (InstanceFrom == nullptr)
 			return T { object_cast<Type<T>>(std::move(value)) };
 		else
-			std::invoke(InstanceFrom, std::move(value));
+			return std::invoke(InstanceFrom, std::move(value));
 	}
 
 	template <typename T, typename... Attributes>
@@ -463,7 +463,7 @@ namespace Kros::Core
 	{
 		auto&& directConceptBases = GetDirectConceptBases((const DirectConceptBases *)(nullptr));
 		auto&& canonicalFields = GetCanonicalFields();
-		return DataClassInfo { std::move(directConceptBases), std::unordered_set<Symbol>(std::make_move_iterator(canonicalFields.begin()), std::make_move_iterator(canonicalFields.end())) };
+		return DataClassInfo { .DirectConceptBases=std::move(directConceptBases), .CanonicalFields=std::unordered_set<Symbol>(std::make_move_iterator(canonicalFields.begin()), std::make_move_iterator(canonicalFields.end())) };
 	}
 
 	template <typename T, typename... Attributes>

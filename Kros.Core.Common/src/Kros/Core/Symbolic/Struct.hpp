@@ -3,11 +3,11 @@
 
 #include <map>
 #include <Kros/Utils/Hash/hash.hpp>
-#include "Kros/Core/Symbolic/Symbol.hpp"
 
 namespace Kros::Core
 {
 	class Object;
+	class Symbol;
 
 	class Struct
 	{
@@ -33,6 +33,7 @@ namespace Kros::Core
 }
 
 #include "Kros/Core/Symbolic/Object.hpp"
+#include "Kros/Core/Symbolic/Symbol.hpp"
 
 namespace Kros::Core
 {

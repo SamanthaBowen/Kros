@@ -11,6 +11,7 @@ namespace Kros::Core
 	class Function;
 	class Object;
 	class ConceptClass;
+	class DataClass;
 	class Opaque;
 	class OpaqueAccess;
 	class OpaqueClassCreation;
@@ -66,6 +67,7 @@ namespace Kros::Core
 
 			OpaqueClassInfo GetInfo() const;
 			bool SubtypeOf(const ConceptClass& type) const;
+			bool SubtypeOf(const DataClass& type) const;
 			bool SubtypeOf(const OpaqueClass& type) const;
 
 			Nullable<Function> GetStandardConstructorFunction() const;

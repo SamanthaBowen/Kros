@@ -12,16 +12,20 @@ namespace Kros::Core
 		public:
 			using direct_bases = std::tuple<Task>;
 
+			using Class = ServiceClass;
+			using Intent = ServiceIntent;
+
 			static Symbol symbol();
 			static OpaqueClass symbolic_type();
 
 			Service(ServiceIntent intent);
 
+			// TODO: ServiceClass GetClass() const;
 			ServiceIntent GetIntent() const;
 		private:
 			ServiceIntent mIntent;
 
-			virtual Intent GetIntentImpl() const override;
+			virtual Core::Intent GetIntentImpl() const override;
 	};
 };
 

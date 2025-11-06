@@ -13,23 +13,9 @@ namespace Kros::Core::detail
 {
 	namespace symbols
 	{
-		namespace Context
-		{
-			Symbol symbol();
-
-			namespace AppInstance { Symbol symbol(); }
-			namespace Domain { Symbol symbol(); }
-		}
-
-		namespace Domain
-		{
-			Symbol symbol();
-		}
-
-		namespace System
-		{
-			Symbol symbol();
-		}
+		namespace Domain { Symbol symbol(); }
+		namespace System { Symbol symbol(); }
+		namespace Session { Symbol symbol(); }
 
 		// Misc
 
@@ -66,6 +52,23 @@ namespace Kros::Core::detail
 			Symbol symbol();
 
 			namespace Domain { Symbol symbol(); }
+		}
+
+		// Contexts
+
+		namespace Context
+		{
+			Symbol symbol();
+
+			namespace AppInstance { Symbol symbol(); }
+			namespace Domain { Symbol symbol(); }
+		}
+
+		namespace DelegatedEvaluation
+		{
+			Symbol symbol();
+
+			namespace Expression { Symbol symbol(); }
 		}
 
 		// Runtimes
@@ -131,16 +134,46 @@ namespace Kros::Core::detail
 			Symbol symbol();
 			FiatDataClass value();
 
-			namespace Class { Symbol symbol(); }
-			namespace Arguments { Symbol symbol(); }
+			namespace Class		{ Symbol symbol(); }
+			namespace Arguments	{ Symbol symbol(); }
 		}
 
-		namespace ActivityIntent	{ Symbol symbol(); }
+		namespace IntentClass
+		{
+			Symbol symbol();
+			FiatDataClass value();
+
+			namespace Name	{ Symbol symbol(); }
+			namespace Info	{ Symbol symbol(); }
+		}
+
+		namespace IntentType
+		{
+			Symbol symbol();
+			FiatDataClass value();
+
+			namespace Class	{ Symbol symbol(); }
+		}
+
+		namespace ActivityIntent
+		{
+			Symbol symbol();
+
+			namespace Resource	{ Symbol symbol(); }
+		}
+
 		namespace ServiceIntent		{ Symbol symbol(); }
 
 		namespace Task				{ Symbol symbol(); }
 		namespace Activity			{ Symbol symbol(); }
 		namespace Service			{ Symbol symbol(); }
+
+		namespace TaskClass
+		{
+			Symbol symbol();
+
+			namespace IntentType	{ Symbol symbol(); }
+		}
 
 		namespace Intents
 		{
@@ -154,6 +187,7 @@ namespace Kros::Core::detail
 
 			// Service
 			namespace detail::ActivateSystem { Symbol symbol(); }
+			namespace detail::ActivateSession { Symbol symbol(); }
 		}
 	}
 }

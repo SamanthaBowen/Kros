@@ -149,6 +149,7 @@ OpaqueClassImpl::OpaqueClassImpl(Opaque::uninitialized_class_t class_, OpaqueCla
 	mInfo(move(creation.Info)),
 	mInitOrClassInitializer(move(creation.ClassInitializer))
 {
+	Validate();
 }
 
 OpaqueClassImpl::OpaqueClassImpl(OpaqueClassCreation creation, DeferredOpaqueInitialization_t tag) :
@@ -156,6 +157,7 @@ OpaqueClassImpl::OpaqueClassImpl(OpaqueClassCreation creation, DeferredOpaqueIni
 	mInfo(move(creation.Info)),
 	mInitOrClassInitializer(move(creation.ClassInitializer))
 {
+	Validate();
 }
 
 void OpaqueClassImpl::Initialize()
@@ -253,4 +255,15 @@ const vector<OpaqueClass>& OpaqueClassImpl::GetInitializationOrder()
 	}
 
 	return *mInitializationOrder;
+}
+
+void OpaqueClassImpl::Validate()
+{
+	const auto& info = GetInfo();
+
+	for (const auto &directConceptBase : info.DirectConceptBases)
+	{
+		if (!directConceptBase.GetIsCompliedBy(info))
+			throw logic_error("Opaque Class does not comply with base Concept Class requirements.");
+	}
 }

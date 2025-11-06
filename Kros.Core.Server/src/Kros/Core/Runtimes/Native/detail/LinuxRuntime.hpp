@@ -7,6 +7,8 @@
 
 #include "Kros/Core/Runtimes/Runtime.hpp"
 
+#include "EventQueue.hpp"
+
 namespace Kros::Core::Native::detail
 {
 	class Channel;
@@ -47,6 +49,9 @@ namespace Kros::Core::Native::detail
 			boost::signals2::scoped_connection mSignaledConnection;
 
 			std::atomic_size_t mChannelCount;
+			EventQueue mEventQueue;
+
+			OpaqueProcFunc CreateOpaqueProcFunc();
 
 			virtual std::shared_ptr<LinuxRuntime> CreateFromFork(pid_t pid) = 0;
 

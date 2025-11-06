@@ -74,7 +74,7 @@ struct SystemSocket::Impl
 
 				if (auto runtime = Manager->TryGetRuntimeByPid(credentials.pid))
 				{
-					ContextScope ctx { make_shared<EntryContext>(runtime) };
+					ContextScope ctx { runtime->GetEntryContext() };
 					runtime->AddChannel(channelFd);
 				}
 				else

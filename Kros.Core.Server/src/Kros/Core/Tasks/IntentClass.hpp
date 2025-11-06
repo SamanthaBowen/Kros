@@ -109,6 +109,26 @@ namespace Kros::Core
 	{
 		return Utils::combined_hash(mImpl);
 	}
+}
+
+#include <Kros/Core/Symbolic/SymbolicTraits.hpp>
+
+#include "Kros/Core/detail/symbols.hpp"
+
+namespace Kros::Core
+{
+	template <>
+	struct SymbolicTraits<IntentClass> :
+		GeneratedDataClassSymbolicTraits
+		<
+			IntentClass,
+			SymbolicTypeExportTraits<detail::symbols::IntentClass::symbol>,
+			SymbolicTypeImportTraits<detail::symbols::IntentClass::value>,
+			SymbolicCanonicalStructFieldTraits<&detail::symbols::IntentClass::Name::symbol, &IntentClass::GetName>,
+			SymbolicCanonicalStructFieldTraits<&detail::symbols::IntentClass::Info::symbol, &IntentClass::GetInfo>
+		>
+	{
+	};
 };
 
 namespace std

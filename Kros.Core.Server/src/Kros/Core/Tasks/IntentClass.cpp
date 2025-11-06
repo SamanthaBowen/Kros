@@ -21,6 +21,31 @@ IntentClass::~IntentClass()
 {
 }
 
+inline Symbol IntentClass::GetName() const
+{
+	return mImpl->Name;
+}
+
+inline const IntentClassInfo& IntentClass::GetInfo() const
+{
+	return mImpl->Info;
+}
+
+bool IntentClass::SubtypeOf(const IntentClass& type) const
+{
+	if (*this == type)
+		return true;
+	else
+	{
+		const auto& directBase = GetInfo().DirectIntentBase;
+
+		if (directBase and directBase->SubtypeOf(type))
+			return true;
+	}
+
+	return false;
+}
+
 ActivityIntentClass::ActivityIntentClass(Symbol name, IntentClassInfo info) :
 	mValue(move(name), move(info))
 {

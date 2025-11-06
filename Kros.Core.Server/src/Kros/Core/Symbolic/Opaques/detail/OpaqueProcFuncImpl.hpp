@@ -16,11 +16,15 @@ namespace Kros::Core::detail
 		friend OpaqueClassImpl;
 
 		public:
+			struct SelfReferentialTag_t {};
+			inline static constexpr const SelfReferentialTag_t SelfReferentialTag {};
+
 			using direct_bases = std::tuple<Opaque>;
 
 			static OpaqueClass symbolic_type();
 
 			OpaqueProcFuncImpl(std::function<Object(const Object&)> implementation);
+			OpaqueProcFuncImpl(SelfReferentialTag_t tag, std::function<Object(OpaqueProc)> selfReferentialImplementation);
 
 			Object ApplyAndInvoke(const Object& argument) const;
 		private:

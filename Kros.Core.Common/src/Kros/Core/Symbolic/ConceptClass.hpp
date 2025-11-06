@@ -8,15 +8,24 @@
 namespace Kros::Core
 {
 	class Object;
+	class DataClass;
+	class OpaqueClass;
+	struct OpaqueClassInfo;
+	class FiatDataClass;
 
 	namespace detail
 	{
+		class OpaqueClassImpl;
+
 		template <typename T, typename Enabled>
 		struct ObjectCaster;
 	}
 
 	class ConceptClass
 	{
+		friend FiatDataClass;
+		friend detail::OpaqueClassImpl;
+
 		public:
 			template <typename T, typename Enabled>
 			friend struct detail::ObjectCaster;
@@ -34,6 +43,8 @@ namespace Kros::Core
 			int arbitrary_compare(const ConceptClass& rhs) const;
 
 			bool SubtypeOf(const ConceptClass& type) const;
+			bool SubtypeOf(const DataClass& type) const;
+			bool SubtypeOf(const OpaqueClass& type) const;
 
 			const ConceptClassInfo& GetInfo() const;
 		private:
@@ -48,6 +59,9 @@ namespace Kros::Core
 			ImplVariant mValue;
 
 			ConceptClass(ImplVariant value);
+
+			bool GetIsCompliedBy(const DataClassInfo& info) const;
+			bool GetIsCompliedBy(const OpaqueClassInfo& info) const;
 	};
 
 	inline ConceptClass::ConceptClass(FiatConceptClass other) :

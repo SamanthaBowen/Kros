@@ -1,6 +1,6 @@
 #include <Kros/Core/interface.hpp>
 
-#include "Kros/Core/Context.hpp"
+#include "Kros/Core/Contexts/Context.hpp"
 
 #include <Kros/Core/Symbolic/Expression.hpp>
 #include <Kros/Core/Symbolic/RootObject.hpp>
@@ -40,3 +40,6 @@ FiatConceptClass	symbols::RuntimeSetup::value()						{ return object_cast<FiatCo
 FiatDataClass		symbols::LowLevel::Abi::value()						{ return object_cast<FiatDataClass>(GetStandardGlobal(symbol())); }
 
 FiatDataClass		symbols::Native::GnuLinux::RuntimeSetup::value()	{ return object_cast<FiatDataClass>(GetStandardGlobal(symbol())); }
+
+FiatDataClass		symbols::Intent::value()							{ return object_cast<FiatDataClass>(GetStandardGlobal(symbol())); }
+FiatDataClass		symbols::IntentClass::value()						{ return object_cast<FiatDataClass>(GetStandardGlobal(symbol())); }

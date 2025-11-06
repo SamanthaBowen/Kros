@@ -9,12 +9,11 @@
 #include <Kros/Core/Symbolic/Expressions/Literal.hpp>
 #include <Kros/Core/Symbolic/Opaques/OpaqueClass.hpp>
 
+#include "Kros/Core/Domain.hpp"
 #include "Kros/Core/detail/ThisRuntime.hpp"
 #include "Kros/Core/Symbolic/Opaques/detail/OpaqueClassManager.hpp"
 #include "Kros/Core/Symbolic/Opaques/detail/OpaqueClassImpl.hpp"
 #include "Kros/Core/Symbolic/Opaques/detail/OpaqueProcFuncImpl.hpp"
-
-#include "Domain.hpp"
 
 using namespace std;
 using namespace Kros::Utils;
@@ -117,8 +116,8 @@ Object ThisContext::Evaluate(const Expression& expression)
 						}
 					);
 			}
-			else if (container.mData.HasFieldOverride(field))
-				return container.mData.GetFieldOverride(field);
+			else if (container.mData.HasMemberOverride(field))
+				return container.mData.GetMemberOverride(field);
 			else
 				throw logic_error("Field \"" + field.to_string() + "\" not defined for given object.");
 		}

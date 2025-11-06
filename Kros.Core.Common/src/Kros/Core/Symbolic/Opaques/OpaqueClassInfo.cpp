@@ -1,5 +1,7 @@
 #include "OpaqueClassInfo.hpp"
 
+#include <Kros/Core/Symbolic/Standard/Standard.hpp>
+
 #include "Kros/Core/Symbolic/Struct.hpp"
 #include "Kros/Core/Symbolic/Standard/Standard.hpp"
 
@@ -31,6 +33,7 @@ OpaqueClassInfo::OpaqueClassInfo(set<variant<OpaqueClass, ConceptClass>> directB
 }
 
 OpaqueClassInfo::OpaqueClassInfo(const Struct& other) :
+	MemberOverrides(object_cast<map<Symbol, Object>>(other.at(Standard::ClassInfo::MemberOverrides::symbol()))),
 	DirectOpaqueBases(object_cast<set<OpaqueClass>>(other.at(Standard::OpaqueClassInfo::DirectOpaqueBases::symbol()))),
 	DirectConceptBases(object_cast<set<ConceptClass>>(other.at(Standard::OpaqueClassInfo::DirectConceptBases::symbol())))
 {
@@ -40,6 +43,7 @@ OpaqueClassInfo::operator Struct() const
 {
 	return
 		{
+			{ (Symbol)Standard::ClassInfo::MemberOverrides::symbol(), (Object)MemberOverrides },
 			{ (Symbol)Standard::OpaqueClassInfo::DirectOpaqueBases::symbol(), (Object)DirectOpaqueBases },
 			{ (Symbol)Standard::OpaqueClassInfo::DirectConceptBases::symbol(), (Object)DirectConceptBases }
 		};
@@ -50,6 +54,7 @@ string OpaqueClassInfo::to_string() const
 	ostringstream str;
 
 	str << "opaqueclassinfo { ";
+	str << "MemberOverrides = " << ((Object)MemberOverrides).to_literal_string() << ", ";
 	str << "DirectBases = { ";
 
 	bool first = true;
@@ -86,4 +91,20 @@ set<variant<OpaqueClass, ConceptClass>> OpaqueClassInfo::GetBases() const
 	bases.insert(DirectConceptBases.begin(), DirectConceptBases.end());
 
 	return bases;
+}
+
+bool OpaqueClassInfo::SubtypeOf(const DataClass& type) const
+{
+	return Standard::Opaque::value().SubtypeOf(type);
+}
+
+bool OpaqueClassInfo::StrictSubtypeOf(const OpaqueClass& type) const
+{
+	for (const auto& directBase : DirectOpaqueBases)
+	{
+		if (directBase.SubtypeOf(type))
+			return true;
+	}
+
+	return false;
 }

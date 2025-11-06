@@ -19,10 +19,12 @@ namespace Kros::Core::detail
 		public:
 			static OpaqueClass symbolic_type();
 
-			// TODO: OpaqueProcFuncImpl(std::function<Object(const Object&)> other);
+			OpaqueProcFuncImpl(std::function<Object(const Object&)> implementation);
 
 			Object ApplyAndInvoke(const Object& argument);
 		private:
+			std::function<Object(const Object&)> mImplementation;
+
 			OpaqueProcFuncImpl(OpaqueAccess access);
 	};
 }

@@ -9,8 +9,17 @@ namespace Kros::Core
 {
 	class Object;
 
+	namespace detail
+	{
+		template <typename T, typename Enabled>
+		struct ObjectCaster;
+	}
+
 	class Class
 	{
+		template <typename T, typename Enabled>
+		friend struct detail::ObjectCaster;
+
 		public:
 			template <typename T>
 			friend const T* get_if(const Class* obj);
@@ -36,7 +45,10 @@ namespace Kros::Core
 			size_t hash_code() const;
 			std::string to_string() const;
 
+			bool SubtypeOf(const Class& type) const;
 			bool SubtypeOf(const ConceptClass& type) const;
+			bool SubtypeOf(const DataClass& type) const;
+			bool SubtypeOf(const OpaqueClass& type) const;
 		private:
 			using ValueVariant =
 				std::variant
@@ -44,7 +56,7 @@ namespace Kros::Core
 					ConceptClass, DataClass, OpaqueClass
 				>;
 
-			static ValueVariant MakeValueVariant(Object obj);
+			static ValueVariant MakeValueVariant(const Object& obj);
 
 			ValueVariant mValue;
 
@@ -90,6 +102,11 @@ namespace Kros::Core
 	{
 	}
 
+	inline Class::Class(ValueVariant other) :
+		mValue(std::move(other))
+	{
+	}
+
 	inline bool Class::operator ==(const Class& rhs) const
 	{
 		return mValue == rhs.mValue;
@@ -105,7 +122,22 @@ namespace Kros::Core
 		return std::hash<ValueVariant>()(mValue);
 	}
 
+	inline bool Class::SubtypeOf(const Class& type) const
+	{
+		return type.visit([this](const auto& c) { return SubtypeOf(c); });
+	}
+
 	inline bool Class::SubtypeOf(const ConceptClass& type) const
+	{
+		return visit([&type](const auto& c) { return c.SubtypeOf(type); });
+	}
+
+	inline bool Class::SubtypeOf(const DataClass& type) const
+	{
+		return visit([&type](const auto& c) { return c.SubtypeOf(type); });
+	}
+
+	inline bool Class::SubtypeOf(const OpaqueClass& type) const
 	{
 		return visit([&type](const auto& c) { return c.SubtypeOf(type); });
 	}

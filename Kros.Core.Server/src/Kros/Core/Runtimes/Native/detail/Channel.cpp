@@ -149,7 +149,52 @@ void Channel::HandleThread(shared_ptr<LinuxRuntime> runtime, shared_ptr<Context>
 					break;
 			}
 				break;
-			// TODO: case Command::ReadEvent:
+			case Command::ReadEvent:
+			{
+				auto event = mRuntime->mEventQueue.Dequeue();
+
+				if (auto eventInterfaceDefined = get_if<EventQueue::EventInterfaceDefined>(&event))
+				{
+					Context::SetCurrent(mRuntime->GetEntryContext());
+
+					const EventType eventType = EventType::InterfaceDefined;
+					check(send(mFd, &eventType, sizeof(eventType), 0), error);
+
+					if (error != 0)
+						break;
+
+					vector<uint8_t> data;
+					ObjectDataMeta meta;
+
+					Serializer<InterfaceDefinition>::Write(data, &meta, *(eventInterfaceDefined->InterfaceDefinition));
+
+					Provide(&meta);
+					SendChunk(mFd, data, error);
+				}
+				else if (auto eventDelegatedEvaluation = get_if<EventQueue::EventDelegatedEvaluation>(&event))
+				{
+					Context::SetCurrent(eventDelegatedEvaluation->DelegatedEvaluation);
+
+					const EventType eventType = EventType::DelegatedEvaluation;
+					check(send(mFd, &eventType, sizeof(eventType), 0), error);
+
+					if (error != 0)
+						break;
+
+					vector<uint8_t> data;
+					ObjectDataMeta meta;
+
+					Serializer<OpaqueAccess>::Write(data, &meta, eventDelegatedEvaluation->DelegatedEvaluation);
+
+					Provide(&meta);
+					SendChunk(mFd, data, error);
+				}
+				else
+				{
+					throw std::logic_error("Event type not yet supported");
+				}
+			}
+				break;
 			case Command::GetInterfaceDefinition:
 			{
 				const auto interfaceBuffer = RecvChunk(mFd, error);
@@ -174,8 +219,8 @@ void Channel::HandleThread(shared_ptr<LinuxRuntime> runtime, shared_ptr<Context>
 				break;
 			case Command::GetOpaqueClassOpaqueId:
 			{
-				const EventType eventType = EventType::Result;
-				check(send(mFd, &eventType, sizeof(eventType), 0), error);
+				const ResponseType responseType = ResponseType::Result;
+				check(send(mFd, &responseType, sizeof(responseType), 0), error);
 
 				if (error != 0)
 					break;
@@ -206,8 +251,8 @@ void Channel::HandleThread(shared_ptr<LinuxRuntime> runtime, shared_ptr<Context>
 				// TODO: Handle Exception
 				const auto& class_ = OpaqueManager::GetOpaque(move(access))->GetClass();
 
-				const EventType eventType = EventType::Result;
-				check(send(mFd, &eventType, sizeof(eventType), 0), error);
+				const ResponseType responseType = ResponseType::Result;
+				check(send(mFd, &responseType, sizeof(responseType), 0), error);
 
 				if (error != 0)
 					break;
@@ -281,8 +326,8 @@ void Channel::HandleThread(shared_ptr<LinuxRuntime> runtime, shared_ptr<Context>
 
 					// TODO: Send exception.
 
-					const EventType eventType = EventType::Exception;
-					check(send(mFd, &eventType, sizeof(eventType), 0), error);
+					const ResponseType responseType = ResponseType::Exception;
+					check(send(mFd, &responseType, sizeof(responseType), 0), error);
 
 					if (error != 0)
 						break;
@@ -290,8 +335,8 @@ void Channel::HandleThread(shared_ptr<LinuxRuntime> runtime, shared_ptr<Context>
 
 				if (result)
 				{
-					const EventType eventType = EventType::Result;
-					check(send(mFd, &eventType, sizeof(eventType), 0), error);
+					const ResponseType responseType = ResponseType::Result;
+					check(send(mFd, &responseType, sizeof(responseType), 0), error);
 
 					if (error != 0)
 						break;
@@ -303,6 +348,91 @@ void Channel::HandleThread(shared_ptr<LinuxRuntime> runtime, shared_ptr<Context>
 
 					Provide(&meta);
 					SendChunk(mFd, resultBuffer, error);
+				}
+			}
+				break;
+			case Command::CreateRuntimeOpaqueProcFunc:
+			{
+				optional<OpaqueProcFunc> result;
+
+				try
+				{
+					result.emplace(mRuntime->CreateOpaqueProcFunc());
+				}
+				catch (...)
+				{
+					auto exceptionPtr = current_exception();
+
+					// TODO: Send exception.
+
+					const ResponseType responseType = ResponseType::Exception;
+					check(send(mFd, &responseType, sizeof(responseType), 0), error);
+
+					if (error != 0)
+						break;
+				}
+
+				if (result)
+				{
+					const ResponseType responseType = ResponseType::Result;
+					check(send(mFd, &responseType, sizeof(responseType), 0), error);
+
+					if (error != 0)
+						break;
+
+					vector<uint8_t> resultBuffer;
+					ObjectDataMeta meta;
+
+					Serializer<OpaqueProcFunc>::Write(resultBuffer, &meta, *result);
+
+					Provide(&meta);
+					SendChunk(mFd, resultBuffer, error);
+				}
+			}
+				break;
+			case Command::RespondToDelegatedEvaluation:
+			{
+				ResponseType responseType;
+
+				check(recv(mFd, &responseType, sizeof(responseType), 0), error);
+
+				if (error != 0)
+					break;
+
+				auto delegatedEvaluation = dynamic_pointer_cast<DelegatedEvaluation>(Context::GetCurrent());
+
+				switch (responseType)
+				{
+					case ResponseType::Result:
+						{
+							const auto resultBuffer = RecvChunk(mFd, error);
+
+							if (error != 0)
+								break;
+
+							auto resultBufferView = array_view<uint8_t>(resultBuffer.data(), resultBuffer.size());
+							auto result = Serializer<Object>::Read(resultBufferView, nullptr);
+
+							if (delegatedEvaluation)
+								delegatedEvaluation->SetResult(result);
+							else
+							{
+								// Shutdown the channel.
+								cerr << "server channel responding to nonexistant Delegated Evaluation" << endl;
+								mRuntime->RemoveChannel(this);
+							}
+						}
+						break;
+					case ResponseType::Exception:
+						if (delegatedEvaluation)
+							delegatedEvaluation->SetException();
+						else
+						{
+							// Shutdown the channel.
+							cerr << "server channel responding to nonexistant Delegated Evaluation" << endl;
+							mRuntime->RemoveChannel(this);
+						}
+						break;
 				}
 			}
 				break;

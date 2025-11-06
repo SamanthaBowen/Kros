@@ -10,6 +10,7 @@ namespace Kros::Core
 	class Object;
 	class Opaque;
 	class OpaqueClass;
+	struct OpaqueProc;
 
 	namespace detail
 	{
@@ -28,6 +29,9 @@ namespace Kros::Core
 		public:
 			static OpaqueClass symbolic_type();
 
+			struct SelfReferentialTag_t {};
+			inline static constexpr const SelfReferentialTag_t SelfReferentialTag {};
+
 			template <typename R, typename... Args>
 			static auto ExportCurriedProcedure(R (*implementation)(Args...)) -> typename detail::OpaqueProcFuncExport<R (Args...)>::curried_procedure_result_type;
 
@@ -45,6 +49,7 @@ namespace Kros::Core
 			//static auto ExportCurriedProcedure(Utils::move_only_function<F> implementation) -> typename detail::OpaqueProcFuncExport<F>::curried_procedure_result_type;
 
 			explicit OpaqueProcFunc(std::function<Object(const Object&)> implementation);
+			explicit OpaqueProcFunc(SelfReferentialTag_t tag, std::function<Object(OpaqueProc)> selfReferentialImplementation);
 
 			template <typename R, typename Arg>
 			explicit OpaqueProcFunc(std::function<R(Arg)> implementation);
@@ -72,6 +77,7 @@ namespace Kros::Core
 			size_t hash_code() const;
 			std::string to_string() const;
 
+			OpaqueProc Apply(Object argument) const;
 			Object ApplyAndInvoke(const Object& argument) const;
 		private:
 			std::shared_ptr<detail::OpaqueProcFuncImpl> mImpl;
@@ -106,5 +112,7 @@ namespace std
 		}
 	};
 }
+
+#include "Kros/Core/Symbolic/Opaques/OpaqueProc.hpp"
 
 #endif

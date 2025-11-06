@@ -4,7 +4,7 @@
 #include "Lambda.hpp"
 #include "IntrinsicFuncs.hpp"
 #include "Opaques/detail/OpaqueProcFunc.hpp"
-#include "Opaques/OpaqueConstructorFunc.hpp"
+#include "Opaques/detail/OpaqueConstructorFunc.hpp"
 
 namespace Kros::Core
 {

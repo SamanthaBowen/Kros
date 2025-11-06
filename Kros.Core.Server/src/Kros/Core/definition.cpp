@@ -201,3 +201,15 @@ FiatDataClass symbols::Native::GnuLinux::RuntimeSetup::value()
 	static const auto val = FiatDataClass::Export<Core::Native::GnuLinuxRuntimeSetup>();
 	return val;
 }
+
+FiatDataClass symbols::Intent::value()
+{
+	static const auto val = FiatDataClass::Export<Core::Intent>();
+	return val;
+}
+
+FiatDataClass symbols::IntentClass::value()
+{
+	static const auto val = FiatDataClass::Export<Core::IntentClass>();
+	return val;
+}

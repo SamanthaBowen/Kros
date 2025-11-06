@@ -2,16 +2,19 @@
 #define Kros_Core_Runtimes_Runtime_hpp
 
 #include <future>
+#include <Kros/Core/Contexts/EntryContext.hpp>
 #include <Kros/Core/Runtimes/RuntimeState.hpp>
 #include <Kros/Core/Symbolic/Symbol.hpp>
 #include <Kros/Core/Symbolic/Opaques/Opaque.hpp>
 #include <Kros/Core/Symbolic/Opaques/OpaqueClass.hpp>
+#include <Kros/Core/Symbolic/Opaques/OpaqueProcFunc.hpp>
 
 #include "StopReason.hpp"
 
 namespace Kros::Core
 {
 	class AppInstance;
+	class EntryContext;
 
 	class Runtime :
 		public Opaque
@@ -25,6 +28,7 @@ namespace Kros::Core
 			virtual ~Runtime() = default;
 
 			std::shared_ptr<AppInstance> GetAppInstance();
+			std::shared_ptr<EntryContext> GetEntryContext();
 
 			virtual RuntimeState GetState() const = 0;
 			virtual std::shared_future<StopReason> GetStopReason() const = 0;
@@ -36,6 +40,7 @@ namespace Kros::Core
 			Runtime();
 		private:
 			std::shared_ptr<AppInstance> mAppInstance;
+			std::shared_ptr<EntryContext> mEntryContext;
 	};
 }
 

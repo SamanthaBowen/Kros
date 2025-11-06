@@ -1,6 +1,7 @@
 #include "Types.hpp"
 
 #include "Collections.hpp"
+#include "Object.hpp"
 #include "Reflection.hpp"
 
 #include "Kros/Core/Symbolic/FiatConceptClass.hpp"
@@ -14,36 +15,45 @@ using namespace Kros::Core::detail;
 void Serializer<ConceptClassInfo>::Skip(array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
 {
 	Serializer<set<ConceptClass>>::Skip(data, meta, outMeta);
+	Serializer<set<DataClass>>::Skip(data, meta, outMeta);
+	Serializer<set<OpaqueClass>>::Skip(data, meta, outMeta);
 }
 
 ConceptClassInfo Serializer<ConceptClassInfo>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
-	auto directBases = Serializer<set<ConceptClass>>::Read(data, meta);
+	auto directConceptBases = Serializer<set<ConceptClass>>::Read(data, meta);
+	auto directRequiredDataBases = Serializer<set<DataClass>>::Read(data, meta);
+	auto directRequiredOpaqueBases = Serializer<set<OpaqueClass>>::Read(data, meta);
 
-	return ConceptClassInfo { move(directBases) };
+	return ConceptClassInfo { move(directConceptBases), move(directRequiredDataBases), move(directRequiredOpaqueBases) };
 }
 
 void Serializer<ConceptClassInfo>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const ConceptClassInfo& obj)
 {
-	Serializer<set<ConceptClass>>::Write(data, meta, obj.DirectBases);
+	Serializer<set<ConceptClass>>::Write(data, meta, obj.DirectConceptBases);
+	Serializer<set<DataClass>>::Write(data, meta, obj.DirectRequiredDataBases);
+	Serializer<set<OpaqueClass>>::Write(data, meta, obj.DirectRequiredOpaqueBases);
 }
 
 void Serializer<DataClassInfo>::Skip(array_view<uint8_t>& data, const ObjectDataMeta* meta, ObjectDataMeta* outMeta)
 {
+	Serializer<unordered_map<Symbol, Object>>::Skip(data, meta, outMeta);
 	Serializer<set<ConceptClass>>::Skip(data, meta, outMeta);
 	Serializer<unordered_set<Symbol>>::Skip(data, meta, outMeta);
 }
 
 DataClassInfo Serializer<DataClassInfo>::Read(array_view<uint8_t>& data, const ObjectDataMeta* meta)
 {
+	auto memberOverrides = Serializer<unordered_map<Symbol, Object>>::Read(data, meta);
 	auto directConceptBases = Serializer<set<ConceptClass>>::Read(data, meta);
 	auto canonicalFields = Serializer<unordered_set<Symbol>>::Read(data, meta);
 
-	return DataClassInfo { move(directConceptBases), move(canonicalFields) };
+	return DataClassInfo { move(memberOverrides), move(directConceptBases), move(canonicalFields) };
 }
 
 void Serializer<DataClassInfo>::Write(vector<uint8_t>& data, ObjectDataMeta* meta, const DataClassInfo& obj)
 {
+	Serializer<unordered_map<Symbol, Object>>::Write(data, meta, obj.MemberOverrides);
 	Serializer<set<ConceptClass>>::Write(data, meta, obj.DirectConceptBases);
 	Serializer<unordered_set<Symbol>>::Write(data, meta, obj.CanonicalFields);
 }

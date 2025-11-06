@@ -14,7 +14,8 @@ Intents::Classes::Classes() :
 	Play(symbols::Intents::Open::symbol(), Open),
 	// Service
 	Service(symbols::ServiceIntent::symbol(), {nullopt}),
-	ActivateSystem(symbols::Intents::detail::ActivateSystem::symbol(), Service)
+	ActivateSystem(symbols::Intents::detail::ActivateSystem::symbol(), Service),
+	ActivateSession(symbols::Intents::detail::ActivateSession::symbol(), Service)
 {
 }
 
@@ -31,6 +32,16 @@ ActivateSystemIntent::ActivateSystemIntent() :
 }
 
 ActivateSystemIntent::ActivateSystemIntent(Struct arguments) :
+	mArguments(move(arguments))
+{
+}
+
+ActivateSessionIntent::ActivateSessionIntent() :
+	ActivateSessionIntent(Struct {})
+{
+}
+
+ActivateSessionIntent::ActivateSessionIntent(Struct arguments) :
 	mArguments(move(arguments))
 {
 }

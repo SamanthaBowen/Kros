@@ -5,6 +5,7 @@
 #include <boost/thread/tss.hpp>
 
 #include "Kros/Core/Domain.hpp"
+#include "Kros/Core/detail/ThisRuntime.hpp"
 #include "Kros/Core/Runtimes/Runtime.hpp"
 #include "Kros/Core/Symbolic/Opaques/detail/OpaqueManagerImpl.hpp"
 
@@ -25,7 +26,7 @@ namespace
 			thread_specific_ptr<shared_ptr<Channel>> mChannelTs;
 			OpaqueManagerImpl mOpaqueManager;
 			unordered_map<Interface, shared_ptr<const InterfaceDefinition>> mInterfaceDefinitions;
-			thread_specific_ptr<shared_ptr<Context>> mContextTs;
+			//thread_specific_ptr<shared_ptr<Context>> mContextTs;
 		public:
 			shared_ptr<Channel> GetCurrentChannel()
 			{
@@ -53,6 +54,7 @@ namespace
 				return mInterfaceDefinitions;
 			}
 
+			/*
 			shared_ptr<Context> GetCurrentContext()
 			{
 				if (auto context = mContextTs.get())
@@ -68,6 +70,7 @@ namespace
 				else
 					mContextTs.reset(nullptr);
 			}
+			*/
 	};
 
 	ThisRuntimeInstance& GetThisRuntimeInstance()
@@ -172,11 +175,31 @@ namespace
 			interfaceDefinitions.emplace(move(key), move(interfaceDefinition));
 	}
 
+	void HandleDelegatedEvaluation(shared_ptr<DelegatedEvaluation> delegatedEvaluation)
+	{
+		Object result;
+
+		try
+		{
+			result = ThisContext::Evaluate(delegatedEvaluation->GetExpression());
+		}
+		catch (...)
+		{
+			//auto exceptionPtr = current_exception();
+
+			ThisRuntime::detail::ThrowDelegatedEvaluation(/* TODO: Send Exception */);
+			return;
+		}
+
+		ThisRuntime::detail::ReturnDelegatedEvaluation(move(result));
+	}
+
 	Listener& InitListener()
 	{
 		static Listener gListener;
 
 		gListener.SubscribeInterfaceDefined(&SetInterfaceDefinition);
+		gListener.SubscribeDelegatedEvaluation(&HandleDelegatedEvaluation);
 
 		return gListener;
 	}
@@ -227,6 +250,11 @@ namespace Kros::Core::ThisRuntime::detail
 		return GetCurrentChannel()->ReleaseOpaqueAccess(id);
 	}
 
+	OpaqueAccess CreateRuntimeOpaqueProcFunc()
+	{
+		return GetCurrentChannel()->CreateRuntimeOpaqueProcFunc();
+	}
+
 	shared_ptr<Context> GetCurrentContext()
 	{
 		static pid_t gTid = gettid();
@@ -236,9 +264,11 @@ namespace Kros::Core::ThisRuntime::detail
 		if (gTid != gettid())
 		{
 			gTid = gettid();
-			GetThisRuntimeInstance().SetCurrentContext(nullptr);
+			//GetThisRuntimeInstance().SetCurrentContext(nullptr);
 		}
 
+		// TODO: Cache, but detect context switches.
+		/*
 		auto context = GetThisRuntimeInstance().GetCurrentContext();
 
 		if (!context)
@@ -246,8 +276,9 @@ namespace Kros::Core::ThisRuntime::detail
 			context = GetCurrentChannel()->GetContext();
 			GetThisRuntimeInstance().SetCurrentContext(context);
 		}
+		*/
 
-		return context;
+		return GetCurrentChannel()->GetContext();
 	}
 }
 

@@ -10,6 +10,11 @@ ResourceIdentifier::ResourceIdentifier(uri uri) :
 {
 }
 
+ResourceIdentifier::operator Utils::uri() const
+{
+	return mUri;
+}
+
 utf8 ResourceIdentifier::GetScheme() const
 {
 	return mUri.scheme();

@@ -1,8 +1,8 @@
+// HACK: Include outside of include guard to get around compile errors.
+#include "Expression.hpp"
+
 #ifndef Kros_Core_Symbolic_Lambda_hpp
 #define Kros_Core_Symbolic_Lambda_hpp
-
-#include "Expression.hpp"
-#include "Expressions/Placeholder.hpp"
 
 namespace Kros::Core
 {

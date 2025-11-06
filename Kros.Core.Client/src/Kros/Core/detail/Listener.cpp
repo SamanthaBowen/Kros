@@ -4,7 +4,9 @@
 #include <thread>
 #include <boost/signals2/signal.hpp>
 
+#include <Kros/Core/Contexts/DelegatedEvaluation.hpp>
 #include <Kros/Core/Runtimes/Native/detail/Channels.hpp>
+#include <Kros/Core/Symbolic/detail/Serializers/Opaques.hpp>
 #include <Kros/Core/Symbolic/detail/Serializers/Reflection.hpp>
 
 #include "Channel.hpp"
@@ -21,6 +23,7 @@ struct Listener::Impl
 {
 	std::shared_ptr<Channel> Channel;
 	signal<void(std::unique_ptr<const InterfaceDefinition>&)> InterfaceDefined;
+	signal<void(std::shared_ptr<DelegatedEvaluation>&)> DelegatedEvaluation;
 	thread Thread;
 	atomic_bool Continue = true;
 
@@ -45,6 +48,13 @@ struct Listener::Impl
 					auto dataView = array_view<uint8_t>(event.Data.data(), event.Data.size());
 					auto interfaceDefinition = make_unique<const InterfaceDefinition>(Serializer<InterfaceDefinition>::Read(dataView, nullptr));
 					InterfaceDefined(interfaceDefinition);
+				}
+					break;
+				case EventType::DelegatedEvaluation:
+				{
+					auto dataView = array_view<uint8_t>(event.Data.data(), event.Data.size());
+					auto delegatedEvaluation = Serializer<shared_ptr<Core::DelegatedEvaluation>>::Read(dataView, nullptr);
+					DelegatedEvaluation(delegatedEvaluation);
 				}
 					break;
 				default:
@@ -73,6 +83,18 @@ scoped_connection Listener::SubscribeInterfaceDefined(function<void(unique_ptr<c
 			[handler { move(handler) }](auto& def)
 			{
 				handler(move(def));
+			}
+		);
+}
+
+scoped_connection Listener::SubscribeDelegatedEvaluation(function<void(shared_ptr<DelegatedEvaluation>&&)> handler)
+{
+	return
+		mImpl->DelegatedEvaluation.connect
+		(
+			[handler { move(handler) }](auto& delegatedEvaluation)
+			{
+				handler(move(delegatedEvaluation));
 			}
 		);
 }

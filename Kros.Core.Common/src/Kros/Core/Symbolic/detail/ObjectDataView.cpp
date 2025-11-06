@@ -1,16 +1,19 @@
 #include "ObjectDataView.hpp"
 
 #include "Kros/Core/Symbolic/Struct.hpp"
+#include "Kros/Core/Symbolic/Opaques/OpaqueClassInfo.hpp"
 
 #include "Serializers/Object.hpp"
+#include "Serializers/Opaques.hpp"
 #include "Serializers/Structures.hpp"
+#include "Serializers/Types.hpp"
 
 using namespace std;
 using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
-bool ObjectDataView::HasFieldOverride(Symbol field) const
+bool ObjectDataView::HasMemberOverride(Symbol field) const
 {
 	switch (Type.GetPrimitiveType())
 	{
@@ -36,26 +39,45 @@ bool ObjectDataView::HasFieldOverride(Symbol field) const
 		case ObjectPrimitiveType::ExtendedInteger:
 		// Fiat Objects
 		case ObjectPrimitiveType::FiatConceptClass:
+			return false;
 		case ObjectPrimitiveType::FiatDataClass:
+		{
+			// TODO: Generalize Member Overrides
+			auto data = array_view<uint8_t>(CanonicalEncoded.data(), CanonicalEncoded.size());
+			return Serializer<FiatDataClass>::Read(data, Meta).GetInfo().MemberOverrides.contains(field);
+		}
 		// Functions and Procedures
 		case ObjectPrimitiveType::IntrinsicFunc:
 		case ObjectPrimitiveType::OpaqueProc:
 			return false;
 		// Opaques
 		case ObjectPrimitiveType::Opaque:
+		{
 			// TODO: Opaque Stub field
-			return false;
+
+			auto data = array_view<uint8_t>(CanonicalEncoded.data(), CanonicalEncoded.size());
+			auto opaqueAccess = Serializer<OpaqueAccess>::Read(data, Meta);
+
+			if (opaqueAccess.GetClass() == OpaqueClass::symbolic_type())
+				return OpaqueClass(opaqueAccess.GetOpaque<Opaque>()).GetInfo().MemberOverrides.contains(field);
+			else
+				return false;
+		}
 		case ObjectPrimitiveType::OpaqueStub:
 			// TODO: Opaque Id field
 			return false;
 		case ObjectPrimitiveType::OpaqueClassInfo:
 		// Collections
+		case ObjectPrimitiveType::List:
 		case ObjectPrimitiveType::Multiset:
 		// Reflection
 		case ObjectPrimitiveType::Interface:
 		case ObjectPrimitiveType::Subsymbol:
 		case ObjectPrimitiveType::InterfaceDefinition:
 		case ObjectPrimitiveType::SymbolDefinition:
+		// Text
+		case ObjectPrimitiveType::TextCodepoint:
+		case ObjectPrimitiveType::Text:
 		// Misc
 		case ObjectPrimitiveType::RootObject:
 		case ObjectPrimitiveType::Null:
@@ -75,7 +97,7 @@ bool ObjectDataView::HasFieldOverride(Symbol field) const
 	throw logic_error("Internal Kros Error: Unsupported primitive type.");
 }
 
-Object ObjectDataView::GetFieldOverride(Symbol field) const
+Object ObjectDataView::GetMemberOverride(Symbol field) const
 {
 	switch (Type.GetPrimitiveType())
 	{
@@ -100,20 +122,42 @@ Object ObjectDataView::GetFieldOverride(Symbol field) const
 		// Other Numeric Types
 		case ObjectPrimitiveType::ExtendedInteger:
 		// Fiat Objects
+		case ObjectPrimitiveType::FiatConceptClass:
+			throw logic_error("Internal Kros Error: No field override.");
 		case ObjectPrimitiveType::FiatDataClass:
+		{
+			auto data = array_view<uint8_t>(CanonicalEncoded.data(), CanonicalEncoded.size());
+			return Serializer<FiatDataClass>::Read(data, Meta).GetInfo().MemberOverrides.at(field);
+		}
 		// Functions and Procedures
 		case ObjectPrimitiveType::IntrinsicFunc:
 		case ObjectPrimitiveType::OpaqueProc:
 		// Opaques
 		case ObjectPrimitiveType::Opaque:
+		{
 			// TODO: Opaque Stub field
+
+			auto data = array_view<uint8_t>(CanonicalEncoded.data(), CanonicalEncoded.size());
+			auto opaqueAccess = Serializer<OpaqueAccess>::Read(data, Meta);
+
+			if (opaqueAccess.GetClass() == OpaqueClass::symbolic_type())
+				return OpaqueClass(opaqueAccess.GetOpaque<Opaque>()).GetInfo().MemberOverrides.at(field);
+			else
+				throw logic_error("Internal Kros Error: No field override.");
+		}
 		case ObjectPrimitiveType::OpaqueStub:
 			// TODO: Opaque Id field
+		// Collections
+		case ObjectPrimitiveType::List:
+		case ObjectPrimitiveType::Multiset:
 		// Reflection
 		case ObjectPrimitiveType::Interface:
 		case ObjectPrimitiveType::Subsymbol:
 		case ObjectPrimitiveType::InterfaceDefinition:
 		case ObjectPrimitiveType::SymbolDefinition:
+		// Text
+		case ObjectPrimitiveType::TextCodepoint:
+		case ObjectPrimitiveType::Text:
 		// Misc
 		case ObjectPrimitiveType::RootObject:
 		case ObjectPrimitiveType::Null:
@@ -136,7 +180,7 @@ Object ObjectDataView::GetFieldOverride(Symbol field) const
 			else if (Type.GetDataClass().GetCanonicalFields().count(field))
 				throw logic_error("Internal Kros Error: Multiple canonical fields not yet supported.");
 			else
-				throw logic_error("Internal Kros Error: No field override.");
+				throw logic_error("Internal Kros Error: No member override.");
 	}
 
 	throw logic_error("Internal Kros Error: Unsupported primitive type.");

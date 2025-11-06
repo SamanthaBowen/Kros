@@ -37,8 +37,12 @@ namespace Kros::Core
 			virtual std::shared_ptr<AppInstance> GetAppInstance() = 0;
 			virtual std::shared_ptr<Domain> GetDomain() = 0;
 			virtual std::shared_ptr<Task> GetTask() = 0;
+		protected:
+			Context(OpaqueClass class_);
 		private:
 			std::shared_ptr<Context> mParent;
+
+			virtual Context* GetContinuation() = 0;
 	};
 
 	namespace ThisContext

@@ -7,10 +7,14 @@
 namespace Kros::Core
 {
 	class ConceptClass;
+	class DataClass;
+	class OpaqueClass;
 
 	struct ConceptClassInfo
 	{
-		std::set<ConceptClass> DirectBases;
+		std::set<ConceptClass> DirectConceptBases;
+		std::set<DataClass> DirectRequiredDataBases;
+		std::set<OpaqueClass> DirectRequiredOpaqueBases;
 		// TODO: ? Condition;
 
 		bool operator ==(const ConceptClassInfo& rhs) const;
@@ -21,7 +25,10 @@ namespace Kros::Core
 
 	inline bool ConceptClassInfo::operator ==(const ConceptClassInfo& rhs) const
 	{
-		return (DirectBases == rhs.DirectBases);
+		return
+			(DirectConceptBases == rhs.DirectConceptBases) and
+			(DirectRequiredDataBases == rhs.DirectRequiredDataBases) and
+			(DirectRequiredOpaqueBases == rhs.DirectRequiredOpaqueBases);
 	}
 
 	inline bool ConceptClassInfo::operator !=(const ConceptClassInfo& rhs) const
@@ -31,11 +38,13 @@ namespace Kros::Core
 
 	inline size_t ConceptClassInfo::hash_code() const
 	{
-		return Utils::combined_hash(DirectBases);
+		return Utils::combined_hash(DirectConceptBases, DirectRequiredDataBases, DirectRequiredOpaqueBases);
 	}
 }
 
 #include "ConceptClass.hpp"
+#include "DataClass.hpp"
+#include <Kros/Core/Symbolic/Opaques/detail/OpaqueClass.hpp>
 
 namespace std
 {

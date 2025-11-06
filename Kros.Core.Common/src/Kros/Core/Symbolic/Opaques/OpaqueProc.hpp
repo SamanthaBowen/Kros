@@ -35,6 +35,11 @@ namespace Kros::Core
 			Object Invoke() const;
 	};
 
+	inline OpaqueProc OpaqueProcFunc::Apply(Object argument) const
+	{
+		return OpaqueProc { *this, std::move(argument) };
+	}
+
 	inline OpaqueProc::OpaqueProc(OpaqueProcFunc function, Object argument) :
 		Function(std::move(function)),
 		Argument(std::move(argument))

@@ -243,23 +243,23 @@ OpaqueId Channel::GetOpaqueClassOpaqueId()
 	const Command command = Command::GetOpaqueClassOpaqueId;
 	check(send(fd, &command, sizeof(command), 0));
 
-	EventType eventType;
-	check(recv(fd, &eventType, sizeof(eventType), 0));
+	ResponseType responseType;
+	check(recv(fd, &responseType, sizeof(responseType), 0));
 
-	switch (eventType)
+	switch (responseType)
 	{
-		case EventType::Result:
+		case ResponseType::Result:
 		{
 			const auto data = RecvChunk(fd);
 			array_view<uint8_t> dataView = array_view<uint8_t>(data.data(), data.size());
 
 			return Serializer<OpaqueId>::Read(dataView, nullptr);
 		}
-		case EventType::Exception:
+		case ResponseType::Exception:
 			// TODO: Specific exception.
 			throw exception();
 		default:
-			throw logic_error("Internal Kros Error: Unexpected event type.");
+			throw logic_error("Internal Kros Error: Unexpected response type.");
 	}
 }
 
@@ -274,23 +274,23 @@ OpaqueClass Channel::GetOpaqueClass(OpaqueId id)
 	Serializer<OpaqueId>::Write(idBuffer, nullptr, id);
 	check(send(fd, idBuffer.data(), idBuffer.size(), 0));
 
-	EventType eventType;
-	check(recv(fd, &eventType, sizeof(eventType), 0));
+	ResponseType responseType;
+	check(recv(fd, &responseType, sizeof(responseType), 0));
 
-	switch (eventType)
+	switch (responseType)
 	{
-		case EventType::Result:
+		case ResponseType::Result:
 		{
 			const auto data = RecvChunk(fd);
 			array_view<uint8_t> dataView = array_view<uint8_t>(data.data(), data.size());
 
 			return Serializer<OpaqueClass>::Read(dataView, nullptr);
 		}
-		case EventType::Exception:
+		case ResponseType::Exception:
 			// TODO: Specific exception.
 			throw exception();
 		default:
-			throw logic_error("Internal Kros Error: Unexpected event type.");
+			throw logic_error("Internal Kros Error: Unexpected response type.");
 	}
 }
 
@@ -333,12 +333,12 @@ Object Channel::Invoke(OpaqueId opaqueProcFuncId, Object argument)
 	Serializer<Object>::Write(argumentBuffer, nullptr, argument);
 	SendChunk(fd, argumentBuffer);
 
-	EventType eventType;
-	check(recv(fd, &eventType, sizeof(eventType), 0));
+	ResponseType responseType;
+	check(recv(fd, &responseType, sizeof(responseType), 0));
 
-	switch (eventType)
+	switch (responseType)
 	{
-		case EventType::Result:
+		case ResponseType::Result:
 		{
 			const auto data = RecvChunk(fd);
 			array_view<uint8_t> dataView = array_view<uint8_t>(data.data(), data.size());
@@ -346,10 +346,38 @@ Object Channel::Invoke(OpaqueId opaqueProcFuncId, Object argument)
 			Object result = Serializer<Object>::Read(dataView, nullptr);
 			return result;
 		}
-		case EventType::Exception:
+		case ResponseType::Exception:
 			// TODO: Specific exception.
 			throw exception();
 		default:
-			throw logic_error("Internal Kros Error: Unexpected event type.");
+			throw logic_error("Internal Kros Error: Unexpected response type.");
+	}
+}
+
+OpaqueAccess Channel::CreateRuntimeOpaqueProcFunc()
+{
+	const int fd = mImpl->Fd;
+
+	const Command command = Command::CreateRuntimeOpaqueProcFunc;
+	check(send(fd, &command, sizeof(command), 0));
+
+	ResponseType responseType;
+	check(recv(fd, &responseType, sizeof(responseType), 0));
+
+	switch (responseType)
+	{
+		case ResponseType::Result:
+		{
+			const auto data = RecvChunk(fd);
+			array_view<uint8_t> dataView = array_view<uint8_t>(data.data(), data.size());
+
+			OpaqueAccess result = Serializer<OpaqueAccess>::Read(dataView, nullptr);
+			return result;
+		}
+		case ResponseType::Exception:
+			// TODO: Specific exception.
+			throw exception();
+		default:
+			throw logic_error("Internal Kros Error: Unexpected response type.");
 	}
 }

@@ -24,6 +24,8 @@ namespace Kros::Core
 			virtual std::shared_ptr<Task> GetTask() override final;
 		private:
 			std::shared_ptr<Runtime> mRuntime;
+
+			inline virtual Context* GetContinuation() override final { return this; }
 	};
 };
 

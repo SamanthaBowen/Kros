@@ -74,6 +74,8 @@ namespace Kros::Core::detail
 			const Function& GetInitializer() const;
 			const Function& GetDestructor() const;
 			const Nullable<Function>& GetStandardConstructorFunction() const;
+
+			void Validate();
 	};
 
 	inline const OpaqueClassInfo& OpaqueClassImpl::GetInfo() const

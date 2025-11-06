@@ -18,6 +18,8 @@ namespace Kros::Core
 			bool operator ==(const ResourceIdentifier& rhs) const;
 			bool operator !=(const ResourceIdentifier& rhs) const;
 			
+			operator Utils::uri() const;
+
 			// TODO: Return ResourceScheme.
 			Utils::Text::utf8 GetScheme() const;
 			

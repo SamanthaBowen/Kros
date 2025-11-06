@@ -1,5 +1,5 @@
-#ifndef Kros_Core_Context_hpp
-#define Kros_Core_Context_hpp
+#ifndef Kros_Core_Contexts_Context_hpp
+#define Kros_Core_Contexts_Context_hpp
 
 #include <Kros/Core/Symbolic/Symbol.hpp>
 #include <Kros/Core/Symbolic/Expression.hpp>
@@ -47,7 +47,7 @@ namespace Kros::Core
 };
 
 #include <Kros/Core/Symbolic/Object.hpp>
-#include "Domain.hpp"
-#include "Applications/AppInstance.hpp"
+#include "Kros/Core/Domain.hpp"
+#include "Kros/Core/Applications/AppInstance.hpp"
 
 #endif

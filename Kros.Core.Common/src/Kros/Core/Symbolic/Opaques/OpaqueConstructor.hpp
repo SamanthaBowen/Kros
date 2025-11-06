@@ -4,12 +4,13 @@
 #include <Kros/Utils/Hash/hash.hpp>
 
 #include <Kros/Core/Symbolic/Object.hpp>
-#include "Kros/Core/Symbolic/FiatDataClass.hpp"
 #include "ConstructorInfo.hpp"
 #include "OpaqueConstructorFunc.hpp"
 
 namespace Kros::Core
 {
+	class FiatDataClass;
+
 	struct OpaqueConstructor
 	{
 		public:
@@ -80,5 +81,7 @@ namespace std
 		}
 	};
 }
+
+#include "Kros/Core/Symbolic/detail/FiatDataClass.hpp"
 
 #endif

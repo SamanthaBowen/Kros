@@ -13,6 +13,7 @@ namespace Kros::Core
 	class DataClassInfo;
 	class FiatConceptClass;
 	class FiatDataClass;
+	class OpaqueClass;
 	class Symbol;
 
 	namespace detail
@@ -45,6 +46,7 @@ namespace Kros::Core
 
 			bool operator ==(const DataClass& rhs) const;
 			bool operator !=(const DataClass& rhs) const;
+			bool operator <(const DataClass& rhs) const;
 
 			size_t hash_code() const;
 			std::string to_string() const;
@@ -55,6 +57,7 @@ namespace Kros::Core
 			bool IsFiatDataClass() const;
 			bool SubtypeOf(const ConceptClass& type) const;
 			bool SubtypeOf(const DataClass& type) const;
+			inline bool SubtypeOf(const OpaqueClass& type) const { return false; }
 
 			const DataClassInfo& GetInfo() const;
 			const std::unordered_set<Symbol>& GetCanonicalFields() const;
@@ -72,7 +75,12 @@ namespace Kros::Core
 			DataClass(ImplVariant value);
 			Symbol GetPreferredCanonicalField() const;
 	};
+}
 
+#include "detail/FiatDataClass.hpp"
+
+namespace Kros::Core
+{
 	inline bool DataClass::operator ==(const DataClass& rhs) const
 	{
 		return mImpl == rhs.mImpl;
@@ -81,6 +89,11 @@ namespace Kros::Core
 	inline bool DataClass::operator !=(const DataClass& rhs) const
 	{
 		return mImpl != rhs.mImpl;
+	}
+
+	inline bool DataClass::operator <(const DataClass& rhs) const
+	{
+		return arbitrary_compare(rhs) < 0;
 	}
 
 	inline size_t DataClass::hash_code() const
@@ -100,8 +113,5 @@ namespace std
 		}
 	};
 }
-
-#include "DataClassInfo.hpp"
-#include "detail/FiatDataClass.hpp"
 
 #endif

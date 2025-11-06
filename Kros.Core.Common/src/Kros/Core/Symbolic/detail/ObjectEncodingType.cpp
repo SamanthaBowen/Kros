@@ -468,7 +468,7 @@ void ObjectEncodingType::Write(vector<uint8_t>& data, ObjectDataMeta* meta, Obje
 		case ObjectPrimitiveType::CustomOtherDataClass:
 		{
 			const auto dataClass = GetDataClass();
-			Serializer<Object>::Write(data, meta, obj.GetFieldOverride(dataClass.GetPreferredCanonicalField()));
+			Serializer<Object>::Write(data, meta, obj.GetMemberOverride(dataClass.GetPreferredCanonicalField()));
 		}
 	}
 

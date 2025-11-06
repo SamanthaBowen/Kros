@@ -74,7 +74,7 @@ namespace
 						if (a.Is<Arg>())
 							return function((Arg)move(a));
 						else
-							return a.GetOverride(symbol);
+							return a.GetMemberOverride(symbol);
 					}
 				)
 			);
@@ -94,7 +94,7 @@ namespace
 						if (a.Is<Arg>())
 							return invoke(function, (Arg&)move(a));
 						else
-							return a.GetOverride(symbol);
+							return a.GetMemberOverride(symbol);
 					}
 				)
 			);
@@ -114,7 +114,7 @@ namespace
 						if (a.Is<Arg>())
 							return invoke(function, (const Arg&)move(a));
 						else
-							return a.GetOverride(symbol);
+							return a.GetMemberOverride(symbol);
 					}
 				)
 			);
@@ -276,7 +276,7 @@ FiatDataClass Standard::FiatConceptClass::value()
 
 FiatDataClass Standard::FiatDataClass::value()
 {
-	return Core::FiatDataClass { Standard::FiatDataClass::symbol(), DataClassInfo { { DataClass::value() }, {} } };
+	return Core::FiatDataClass { Standard::FiatDataClass::symbol(), DataClassInfo { .DirectConceptBases={ DataClass::value() } } };
 }
 
 FiatDataClass Standard::IntrinsicFunc::value()
@@ -311,17 +311,17 @@ OpaqueClass Standard::OpaqueClass::value()
 
 FiatDataClass Standard::OpaqueClassCreation::value()
 {
-	return Core::FiatDataClass { Standard::OpaqueClassCreation::symbol(), { {}, { Standard::Struct::symbol() } } };
+	return Core::FiatDataClass { Standard::OpaqueClassCreation::symbol(), DataClassInfo { .CanonicalFields={ Standard::Struct::symbol() } } };
 }
 
 FiatDataClass Standard::OpaqueClassInfo::value()
 {
-	return Core::FiatDataClass { Standard::OpaqueClassInfo::symbol(), { {}, { Standard::Struct::symbol() } } };
+	return Core::FiatDataClass { Standard::OpaqueClassInfo::symbol(), DataClassInfo { .CanonicalFields={ Standard::Struct::symbol() } } };
 }
 
 FiatDataClass Standard::OpaqueClassInit::value()
 {
-	return Core::FiatDataClass { Standard::OpaqueClassInit::symbol(), { {}, { Standard::Struct::symbol() } } };
+	return Core::FiatDataClass { Standard::OpaqueClassInit::symbol(), DataClassInfo { .CanonicalFields={ Standard::Struct::symbol() } } };
 }
 
 OpaqueClass Standard::OpaqueProcFunc::value()
@@ -331,12 +331,12 @@ OpaqueClass Standard::OpaqueProcFunc::value()
 
 FiatDataClass Standard::OpaqueProc::value()
 {
-	return Core::FiatDataClass { Standard::OpaqueProc::symbol(), { {}, { Standard::Struct::symbol() } } };
+	return Core::FiatDataClass { Standard::OpaqueProc::symbol(), DataClassInfo { .CanonicalFields={ Standard::Struct::symbol() } } };
 }
 
 FiatDataClass Standard::ConstructorInfo::value()
 {
-	return Core::FiatDataClass { Standard::ConstructorInfo::symbol(), { {}, { Standard::Struct::symbol() } } };
+	return Core::FiatDataClass { Standard::ConstructorInfo::symbol(), DataClassInfo { .CanonicalFields={ Standard::Struct::symbol() } } };
 }
 
 OpaqueClass Standard::OpaqueConstructorFunc::value()
@@ -346,7 +346,7 @@ OpaqueClass Standard::OpaqueConstructorFunc::value()
 
 FiatDataClass Standard::OpaqueConstructorFuncData::value()
 {
-	return Core::FiatDataClass { Standard::OpaqueConstructorFuncData::symbol(), { {}, { Standard::Struct::symbol() } } };
+	return Core::FiatDataClass { Standard::OpaqueConstructorFuncData::symbol(), DataClassInfo { .CanonicalFields={ Standard::Struct::symbol() } } };
 }
 
 FiatDataClass Standard::OpaqueConstructor::value()
@@ -391,5 +391,5 @@ FiatDataClass Standard::Nullable::OfNever::value()		{ return Core::FiatDataClass
 
 FiatDataClass Standard::MapEntry::OfObjectOfObject::value()
 {
-	return Core::FiatDataClass { Standard::MapEntry::symbol(), { {}, { Standard::Struct::symbol() } } };
+	return Core::FiatDataClass { Standard::MapEntry::symbol(), DataClassInfo { .CanonicalFields={ Standard::Struct::symbol() } } };
 }

@@ -78,6 +78,6 @@ namespace std
 	};
 }
 
-#include "FiatDataClass.hpp"
+#include "detail/FiatDataClass.hpp"
 
 #endif

@@ -20,12 +20,12 @@ ObjectData::ObjectData(ObjectEncodingType type, Symbol canonicalField, Object ca
 		throw invalid_argument("Specified field is not canonical.");
 }
 
-bool ObjectData::HasFieldOverride(Symbol field) const
+bool ObjectData::HasMemberOverride(Symbol field) const
 {
-	return ObjectDataView(*this).HasFieldOverride(field);
+	return ObjectDataView(*this).HasMemberOverride(field);
 }
 
-Object ObjectData::GetFieldOverride(Symbol field) const
+Object ObjectData::GetMemberOverride(Symbol field) const
 {
-	return ObjectDataView(*this).GetFieldOverride(field);
+	return ObjectDataView(*this).GetMemberOverride(field);
 }

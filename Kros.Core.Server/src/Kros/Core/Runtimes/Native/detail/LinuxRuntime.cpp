@@ -12,6 +12,7 @@
 
 #include "Kros/Core/Domain.hpp"
 #include "Kros/Core/detail/Signals.hpp"
+#include "Kros/Core/Contexts/DelegatedEvaluation.hpp"
 
 #include "Channel.hpp"
 #include "GnuLinuxRuntimeManager.hpp"
@@ -27,7 +28,8 @@ LinuxRuntime::LinuxRuntime(std::shared_ptr<GnuLinuxRuntimeManager> manager) :
 	mState(RuntimeState::NotStarted),
 	mStopReasonPromise(),
 	mStopReasonFuture(mStopReasonPromise.get_future()),
-	mIsPtraceControlled(false)
+	mIsPtraceControlled(false),
+	mChannelCount(0)
 {
 	Signals::Ignore(SIGPIPE);
 }
@@ -102,6 +104,21 @@ void LinuxRuntime::ForcePause()
 void LinuxRuntime::ForceStop()
 {
 	check(kill(mPid, SIGKILL));
+}
+
+OpaqueProcFunc LinuxRuntime::CreateOpaqueProcFunc()
+{
+	return
+		OpaqueProcFunc
+		(
+			OpaqueProcFunc::SelfReferentialTag,
+			[thisShared = static_pointer_cast<LinuxRuntime>(shared_from_this())](OpaqueProc procedure)
+			{
+				auto delegatedEvaluation = make_shared<DelegatedEvaluation>(Expressions::Invoke(Expressions::Literal(move(procedure))));
+				thisShared->mEventQueue.QueueDelegatedEvaluation(delegatedEvaluation);
+				return delegatedEvaluation->GetResult().get();
+			}
+		);
 }
 
 void LinuxRuntime::HandleChildExit(int exitCode)

@@ -98,6 +98,11 @@ Object::Object(DataClass dataClass, Symbol canonicalField, Object canonicalField
 {
 }
 
+Object::Object() :
+	Object(nullptr)
+{
+}
+
 // Basic
 Object::Object(Void other) :						Object(ObjectCaster<Void>::ToObject(other)) { }
 Object::Object(bool other) :						Object(ObjectCaster<bool>::ToObject(other)) { }
@@ -245,6 +250,15 @@ string Object::to_literal_string() const
 			return "root";
 		case ObjectPrimitiveType::Null:
 			return "null";
+		case ObjectPrimitiveType::MapEntry:
+		{
+			ostringstream str;
+			const auto& val = object_cast<MapEntry<Object, Object>>(*this);
+
+			str << "mapentry { Key = " << val.Key.to_literal_string() << ", Value = " << val.Value.to_literal_string() << " }";
+
+			return str.str();
+		}
 		case ObjectPrimitiveType::CustomFiatDataClass:
 			if (Object::Is<Lambda>())
 			{
@@ -260,7 +274,7 @@ string Object::to_literal_string() const
 			{
 				const auto& dataClass = GetDataClass();
 				const auto& canonicalField = dataClass.GetPreferredCanonicalField();
-				return FiatDataClass(dataClass).GetName().to_string() + "{ " + canonicalField.to_string() + "=" + GetOverride(canonicalField).to_literal_string() + " }";
+				return FiatDataClass(dataClass).GetName().to_string() + "{ " + canonicalField.to_string() + "=" + GetMemberOverride(canonicalField).to_literal_string() + " }";
 			}
 		case ObjectPrimitiveType::CustomOtherDataClass:
 			// TODO: implement
@@ -296,7 +310,7 @@ bool Object::Is(const OpaqueClass& type) const
 		return false;
 }
 
-Object Object::GetOverride(Symbol field) const
+Object Object::GetMemberOverride(Symbol field) const
 {
-	return mData.GetFieldOverride(move(field));
+	return mData.GetMemberOverride(move(field));
 }

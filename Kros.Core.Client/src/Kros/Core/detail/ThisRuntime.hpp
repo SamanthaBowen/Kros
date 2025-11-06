@@ -2,6 +2,7 @@
 #define Kros_Core_detail_ThisRuntime_hpp
 
 #include <memory>
+#include <Kros/Core/Contexts/DelegatedEvaluation.hpp>
 #include <Kros/Core/Symbolic/Symbol.hpp>
 #include <Kros/Core/Symbolic/InterfaceDefinition.hpp>
 #include "Kros/Core/Symbolic/Opaques/Opaque.hpp"
@@ -25,6 +26,9 @@ namespace Kros::Core
 		Object Invoke(OpaqueId opaqueProcFuncId, Object argument);
 		void ReleaseOpaqueStub(OpaqueId id);
 		void ReleaseOpaqueAccess(OpaqueId id);
+		OpaqueAccess CreateRuntimeOpaqueProcFunc();
+		void ReturnDelegatedEvaluation(Object result);
+		void ThrowDelegatedEvaluation(/* TODO: Exception */);
 
 		[[nodiscard]] std::shared_ptr<Context> GetCurrentContext();
 	}

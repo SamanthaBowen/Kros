@@ -27,6 +27,11 @@ namespace
 
 shared_ptr<Context> Context::GetCurrent()
 {
+	const auto continuation = tContext->GetContinuation();
+
+	if (tContext.get() != continuation)
+		tContext = static_pointer_cast<Context>(continuation->shared_from_this());
+
 	return tContext;
 }
 
@@ -36,7 +41,12 @@ void Context::SetCurrent(shared_ptr<Context> context)
 }
 
 Context::Context() :
-	Opaque(symbolic_type()),
+	Context(symbolic_type())
+{
+}
+
+Context::Context(OpaqueClass class_) :
+	Opaque(move(class_)),
 	mParent(Context::GetCurrent())
 {
 }
@@ -79,8 +89,8 @@ Object ThisContext::Evaluate(const Expression& expression)
 						}
 					);
 			}
-			else if (container.mData.HasFieldOverride(field))
-				return container.mData.GetFieldOverride(field);
+			else if (container.mData.HasMemberOverride(field))
+				return container.mData.GetMemberOverride(field);
 			else
 				throw logic_error("Field \"" + field.to_string() + "\" not defined for given object.");
 		}

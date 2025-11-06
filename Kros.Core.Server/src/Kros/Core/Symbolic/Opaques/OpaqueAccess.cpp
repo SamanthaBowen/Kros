@@ -39,7 +39,7 @@ const OpaqueClass& OpaqueAccess::GetClass() const
 	return mImpl->GetClass();
 }
 
-shared_ptr<Opaque> OpaqueAccess::GetOpaque() const
+shared_ptr<Opaque> OpaqueAccess::GetOpaqueImpl() const
 {
 	return mImpl;
 }

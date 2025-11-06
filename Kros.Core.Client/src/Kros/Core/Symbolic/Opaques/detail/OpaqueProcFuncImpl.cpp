@@ -25,7 +25,16 @@ OpaqueProcFuncImpl::OpaqueProcFuncImpl(OpaqueAccess access) :
 {
 }
 
+OpaqueProcFuncImpl::OpaqueProcFuncImpl(std::function<Object(const Object&)> implementation) :
+	Opaque(ThisRuntime::detail::CreateRuntimeOpaqueProcFunc()),
+	mImplementation(move(implementation))
+{
+}
+
 Object OpaqueProcFuncImpl::ApplyAndInvoke(const Object& argument)
 {
-	return ThisRuntime::detail::Invoke(((OpaqueAccess)this).GetId(), argument);
+	if (mImplementation)
+		return mImplementation(argument);
+	else
+		return ThisRuntime::detail::Invoke(((OpaqueAccess)this).GetId(), argument);
 }

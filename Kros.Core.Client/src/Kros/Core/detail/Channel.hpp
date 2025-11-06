@@ -12,7 +12,7 @@
 #include <Kros/Core/Symbolic/Opaques/OpaqueClass.hpp>
 #include <Kros/Core/Symbolic/Opaques/OpaqueId.hpp>
 
-#include "Kros/Core/Context.hpp"
+#include "Kros/Core/Contexts/Context.hpp"
 
 namespace Kros::Core::detail
 {
@@ -44,6 +44,7 @@ namespace Kros::Core::detail
 			void ReleaseOpaqueStub(OpaqueId id);
 			void ReleaseOpaqueAccess(OpaqueId id);
 			Object Invoke(OpaqueId opaqueProcFuncId, Object argument);
+			OpaqueAccess CreateRuntimeOpaqueProcFunc();
 		private:
 			struct Impl;
 

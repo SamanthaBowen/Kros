@@ -23,6 +23,7 @@ namespace Kros::Core::Native::detail
 		Invoke							= 0x15,
 		CreateRuntimeOpaqueProcFunc		= 0x16,
 		RespondToDelegatedEvaluation	= 0x17,
+		NameAppInstanceOpaqueProcFunc	= 0x18,
 	};
 
 	enum class ResponseType :

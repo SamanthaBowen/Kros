@@ -21,12 +21,12 @@ IntentClass::~IntentClass()
 {
 }
 
-inline Symbol IntentClass::GetName() const
+Symbol IntentClass::GetName() const
 {
 	return mImpl->Name;
 }
 
-inline const IntentClassInfo& IntentClass::GetInfo() const
+const IntentClassInfo& IntentClass::GetInfo() const
 {
 	return mImpl->Info;
 }

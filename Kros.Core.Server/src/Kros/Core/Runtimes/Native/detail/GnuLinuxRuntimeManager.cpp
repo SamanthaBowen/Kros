@@ -10,6 +10,7 @@
 
 #include <Kros/Utils/Posix/PosixError.hpp>
 
+#include "Kros/Core/Domain.hpp"
 #include "Kros/Core/Runtimes/Native/GnuLinuxRuntimeSetup.hpp"
 
 using namespace std;
@@ -87,6 +88,7 @@ namespace
 				check(fexecve(executable, const_cast<char**>(args), const_cast<char**>(envs)));
 
 				// No need to clean up arrays, because we either successfully executed, or we are terminating soon.
+				terminate();
 			}
 			catch (const system_error& ex)
 			{

@@ -38,3 +38,8 @@ shared_ptr<EntryContext> Runtime::GetEntryContext()
 
 	return mEntryContext;
 }
+
+void Runtime::NameAppInstanceOpaqueProcFunc(OpaqueProcFunc opaqueProcFunc, Symbol symbol)
+{
+	GetAppInstance()->NameOpaqueProcFunc(move(opaqueProcFunc), move(symbol));
+}

@@ -38,6 +38,8 @@ namespace Kros::Core
 			virtual void ForceStop() = 0;
 		protected:
 			Runtime();
+
+			void NameAppInstanceOpaqueProcFunc(OpaqueProcFunc opaqueProcFunc, Symbol symbol);
 		private:
 			std::shared_ptr<AppInstance> mAppInstance;
 			std::shared_ptr<EntryContext> mEntryContext;

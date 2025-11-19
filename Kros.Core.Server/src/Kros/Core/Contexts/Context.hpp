@@ -17,7 +17,7 @@ namespace Kros::Core
 	class Task;
 
 	class Context :
-		public Opaque
+		public virtual Opaque
 	{
 		public:
 			using direct_bases = std::tuple<Opaque>;
@@ -37,8 +37,6 @@ namespace Kros::Core
 			virtual std::shared_ptr<AppInstance> GetAppInstance() = 0;
 			virtual std::shared_ptr<Domain> GetDomain() = 0;
 			virtual std::shared_ptr<Task> GetTask() = 0;
-		protected:
-			Context(OpaqueClass class_);
 		private:
 			std::shared_ptr<Context> mParent;
 
@@ -51,9 +49,8 @@ namespace Kros::Core
 	}
 };
 
-#include "Kros/Core/Domain.hpp"
+#include "Kros/Core/Tasks/Task.hpp"
 #include "Kros/Core/Applications/AppInstance.hpp"
 #include "Kros/Core/Runtimes/Runtime.hpp"
-#include "Kros/Core/Tasks/Task.hpp"
 
 #endif

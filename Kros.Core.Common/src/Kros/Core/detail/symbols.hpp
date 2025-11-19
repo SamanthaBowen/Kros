@@ -47,6 +47,11 @@ namespace Kros::Core::detail
 
 		// Applications
 
+		namespace Application
+		{
+			Symbol symbol();
+		}
+
 		namespace AppInstance
 		{
 			Symbol symbol();
@@ -136,6 +141,14 @@ namespace Kros::Core::detail
 
 			namespace Class		{ Symbol symbol(); }
 			namespace Arguments	{ Symbol symbol(); }
+		}
+
+		namespace IntentClassInfo
+		{
+			Symbol symbol();
+			FiatDataClass value();
+
+			namespace DirectIntentBase	{ Symbol symbol(); }
 		}
 
 		namespace IntentClass

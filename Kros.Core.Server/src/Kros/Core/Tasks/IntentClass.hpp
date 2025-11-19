@@ -66,6 +66,8 @@ namespace Kros::Core
 		public:
 			operator IntentClass() const;
 
+			explicit ActivityIntentClass(IntentClass value);
+
 			ActivityIntentClass(Symbol name);
 			ActivityIntentClass(Symbol name, ActivityIntentClass directIntentBase);
 
@@ -83,6 +85,8 @@ namespace Kros::Core
 
 		public:
 			operator IntentClass() const;
+
+			explicit ServiceIntentClass(IntentClass value);
 
 			ServiceIntentClass(Symbol name);
 			ServiceIntentClass(Symbol name, ServiceIntentClass directIntentBase);
@@ -117,6 +121,18 @@ namespace Kros::Core
 
 namespace Kros::Core
 {
+	template <>
+	struct SymbolicTraits<IntentClassInfo> :
+		GeneratedDataClassSymbolicTraits
+		<
+			IntentClassInfo,
+			SymbolicTypeExportTraits<detail::symbols::IntentClassInfo::symbol>,
+			SymbolicTypeImportTraits<detail::symbols::IntentClassInfo::value>,
+			SymbolicCanonicalStructFieldTraits<&detail::symbols::IntentClassInfo::DirectIntentBase::symbol, [](const IntentClassInfo& obj) { return Nullable<IntentClass>(obj.DirectIntentBase); }>
+		>
+	{
+	};
+
 	template <>
 	struct SymbolicTraits<IntentClass> :
 		GeneratedDataClassSymbolicTraits

@@ -23,6 +23,16 @@ namespace Kros::Core
 			Struct mArguments;
 	};
 
+	inline const IntentClass& Intent::GetClass() const
+	{
+		return mClass;
+	}
+
+	inline const Struct& Intent::GetArguments() const
+	{
+		return mArguments;
+	}
+
 	template <>
 	struct SymbolicTraits<Intent> :
 		GeneratedDataClassSymbolicTraits

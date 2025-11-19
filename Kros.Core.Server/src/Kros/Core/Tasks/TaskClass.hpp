@@ -5,9 +5,12 @@
 #include <Kros/Core/Symbolic/Class.hpp>
 
 #include "IntentType.hpp"
+#include "Intent.hpp"
 
 namespace Kros::Core
 {
+	class Task;
+
 	class TaskClass
 	{
 		public:
@@ -26,15 +29,17 @@ namespace Kros::Core
 			bool SubtypeOf(const TaskClass& type);
 
 			const IntentType& GetIntentType() const;
+
+			std::shared_ptr<Task> Launch(Intent intent);
 		private:
-			Class mValue;
+			OpaqueClass mValue;
 			IntentType mIntentType;
 	};
 
 	class ActivityClass
 	{
 		public:
-			ActivityClass(TaskClass value);
+			explicit ActivityClass(TaskClass value);
 
 			operator Class() const;
 
@@ -44,7 +49,7 @@ namespace Kros::Core
 			size_t hash_code() const;
 			std::string to_string() const;
 
-			const IntentType& GetIntentType() const;
+			ActivityIntentType GetIntentType() const;
 		private:
 			TaskClass mValue;
 	};
@@ -52,7 +57,7 @@ namespace Kros::Core
 	class ServiceClass
 	{
 		public:
-			ServiceClass(TaskClass value);
+			explicit ServiceClass(TaskClass value);
 
 			operator Class() const;
 
@@ -62,7 +67,7 @@ namespace Kros::Core
 			size_t hash_code() const;
 			std::string to_string() const;
 
-			const IntentType& GetIntentType() const;
+			ServiceIntentType GetIntentType() const;
 		private:
 			TaskClass mValue;
 	};
@@ -87,14 +92,14 @@ namespace Kros::Core
 		return Utils::combined_hash(mValue);
 	}
 
-	inline const IntentType& ActivityClass::GetIntentType() const
+	inline ActivityIntentType ActivityClass::GetIntentType() const
 	{
-		return mValue.GetIntentType();
+		return ActivityIntentType(mValue.GetIntentType());
 	}
 
-	inline const IntentType& ServiceClass::GetIntentType() const
+	inline ServiceIntentType ServiceClass::GetIntentType() const
 	{
-		return mValue.GetIntentType();
+		return ServiceIntentType(mValue.GetIntentType());
 	}
 };
 
@@ -109,5 +114,7 @@ namespace std
 		}
 	};
 }
+
+#include "Task.hpp"
 
 #endif

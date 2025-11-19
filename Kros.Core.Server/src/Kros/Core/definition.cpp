@@ -208,6 +208,12 @@ FiatDataClass symbols::Intent::value()
 	return val;
 }
 
+FiatDataClass symbols::IntentClassInfo::value()
+{
+	static const auto val = FiatDataClass::Export<Core::IntentClassInfo>();
+	return val;
+}
+
 FiatDataClass symbols::IntentClass::value()
 {
 	static const auto val = FiatDataClass::Export<Core::IntentClass>();

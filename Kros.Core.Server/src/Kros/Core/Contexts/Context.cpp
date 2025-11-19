@@ -4,6 +4,8 @@
 #include <Kros/Core/Symbolic/Procedure.hpp>
 #include <Kros/Core/Symbolic/Struct.hpp>
 
+#include "Kros/Core/Domain.hpp"
+
 using namespace std;
 using namespace Kros::Core;
 using namespace Kros::Core::Expressions;
@@ -30,7 +32,7 @@ shared_ptr<Context> Context::GetCurrent()
 	const auto continuation = tContext->GetContinuation();
 
 	if (tContext.get() != continuation)
-		tContext = static_pointer_cast<Context>(continuation->shared_from_this());
+		tContext = dynamic_pointer_cast<Context>(continuation->shared_from_this());
 
 	return tContext;
 }
@@ -41,12 +43,7 @@ void Context::SetCurrent(shared_ptr<Context> context)
 }
 
 Context::Context() :
-	Context(symbolic_type())
-{
-}
-
-Context::Context(OpaqueClass class_) :
-	Opaque(move(class_)),
+	Opaque(symbolic_type()),
 	mParent(Context::GetCurrent())
 {
 }

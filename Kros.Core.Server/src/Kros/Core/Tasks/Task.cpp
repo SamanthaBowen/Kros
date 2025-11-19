@@ -20,3 +20,23 @@ Intent Task::GetIntent() const
 {
 	return GetIntentImpl();
 }
+
+shared_ptr<Runtime> Task::GetRuntime()
+{
+	return GetParent()->GetRuntime();
+}
+
+shared_ptr<AppInstance> Task::GetAppInstance()
+{
+	return GetParent()->GetAppInstance();
+}
+
+shared_ptr<Domain> Task::GetDomain()
+{
+	return GetParent()->GetDomain();
+}
+
+shared_ptr<Task> Task::GetTask()
+{
+	return dynamic_pointer_cast<Task>(shared_from_this());
+}

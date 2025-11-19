@@ -9,11 +9,47 @@
 
 namespace Kros::Core
 {
+	struct ActivityIntentType;
+	struct ServiceIntentType;
+
 	struct IntentType
 	{
 		IntentClass Class;
+
+		explicit operator ActivityIntentType() const;
+		explicit operator ServiceIntentType() const;
 	};
 
+	struct ActivityIntentType
+	{
+		ActivityIntentClass Class;
+
+		inline operator IntentType() const
+		{
+			return IntentType { Class };
+		}
+	};
+
+	struct ServiceIntentType
+	{
+		ServiceIntentClass Class;
+
+		inline operator IntentType() const
+		{
+			return IntentType { Class };
+		}
+	};
+
+	inline IntentType::operator ActivityIntentType() const
+	{
+		return ActivityIntentType { ActivityIntentClass(Class) };
+	}
+
+	inline IntentType::operator ServiceIntentType() const
+	{
+		return ServiceIntentType { ServiceIntentClass(Class) };
+	}
+	
 	template <>
 	struct SymbolicTraits<IntentType> :
 		GeneratedDataClassSymbolicTraits

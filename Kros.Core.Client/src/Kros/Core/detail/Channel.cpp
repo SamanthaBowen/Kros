@@ -381,3 +381,19 @@ OpaqueAccess Channel::CreateRuntimeOpaqueProcFunc()
 			throw logic_error("Internal Kros Error: Unexpected response type.");
 	}
 }
+
+void Channel::NameAppInstanceOpaqueProcFunc(OpaqueId opaqueProcFuncId, Symbol symbol)
+{
+	const int fd = mImpl->Fd;
+
+	const Command command = Command::NameAppInstanceOpaqueProcFunc;
+	check(send(fd, &command, sizeof(command), 0));
+
+	vector<uint8_t> opaqueProcFuncBuffer;
+	Serializer<OpaqueId>::Write(opaqueProcFuncBuffer, nullptr, opaqueProcFuncId);
+	check(send(fd, opaqueProcFuncBuffer.data(), opaqueProcFuncBuffer.size(), 0));
+
+	vector<uint8_t> symbolBuffer;
+	Serializer<Symbol>::Write(symbolBuffer, nullptr, move(symbol));
+	SendChunk(fd, symbolBuffer);
+}

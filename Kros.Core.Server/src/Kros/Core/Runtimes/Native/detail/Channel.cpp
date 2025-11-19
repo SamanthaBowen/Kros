@@ -12,6 +12,7 @@ extern "C"
 
 #include <Kros/Utils/Posix/PosixError.hpp>
 
+#include <Kros/Core/Domain.hpp>
 #include <Kros/Core/Contexts/Context.hpp>
 #include <Kros/Core/Runtimes/Native/detail/Channels.hpp>
 #include <Kros/Core/Symbolic/InterfaceDefinition.hpp>
@@ -434,6 +435,29 @@ void Channel::HandleThread(shared_ptr<LinuxRuntime> runtime, shared_ptr<Context>
 						}
 						break;
 				}
+			}
+				break;
+			case Command::NameAppInstanceOpaqueProcFunc:
+			{
+				array<uint8_t, sizeof(OpaqueId)> functionBuffer;
+				check(recv(mFd, functionBuffer.data(), functionBuffer.size(), 0), error);
+
+				if (error != 0)
+					break;
+
+				auto functionBufferView = array_view<uint8_t>(functionBuffer.data(), functionBuffer.size());
+				auto function = Serializer<OpaqueProcFunc>::Read(functionBufferView, nullptr);
+
+				const auto symbolBuffer = RecvChunk(mFd, error);
+
+				if (error != 0)
+					break;
+
+				auto symbolBufferView = array_view<uint8_t>(symbolBuffer.data(), symbolBuffer.size());
+				auto symbol = Serializer<Symbol>::Read(symbolBufferView, nullptr);
+
+				// TODO: Error Handling
+				mRuntime->NameAppInstanceOpaqueProcFunc(move(function), move(symbol));
 			}
 				break;
 			default:

@@ -16,7 +16,7 @@ OpaqueClass DelegatedEvaluation::symbolic_type()
 }
 
 DelegatedEvaluation::DelegatedEvaluation(Expression expression) :
-	Context(symbolic_type()),
+	Opaque(symbolic_type()),
 	mExpression(move(expression)),
 	mFinished(false),
 	mResultFuture(mResultPromise.get_future())

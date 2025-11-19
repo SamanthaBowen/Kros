@@ -1,10 +1,13 @@
 #include "TaskClass.hpp"
 
+#include <Kros/Utils/Casts.hpp>
+
 #include "Task.hpp"
 #include "Activity.hpp"
 #include "Service.hpp"
 
 using namespace std;
+using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
 using namespace Kros::Core::Expressions;
@@ -66,4 +69,9 @@ ServiceClass::ServiceClass(TaskClass value) :
 const IntentType& TaskClass::GetIntentType() const
 {
 	return mIntentType;
+}
+
+shared_ptr<Task> TaskClass::Launch(Intent intent)
+{
+	return checked_dynamic_pointer_cast<Task>(mValue.CreateInstance(move(intent)));
 }

@@ -45,6 +45,7 @@ namespace Kros::Core::detail
 			void ReleaseOpaqueAccess(OpaqueId id);
 			Object Invoke(OpaqueId opaqueProcFuncId, Object argument);
 			OpaqueAccess CreateRuntimeOpaqueProcFunc();
+			void NameAppInstanceOpaqueProcFunc(OpaqueId opaqueProcFuncId, Symbol symbol);
 		private:
 			struct Impl;
 

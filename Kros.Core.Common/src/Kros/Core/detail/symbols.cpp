@@ -39,6 +39,8 @@ Symbol symbols::ReleaseStage::ReleaseCandidate::symbol()	{ return Subsymbol { Re
 Symbol symbols::ReleaseStage::Release::symbol()				{ return Subsymbol { ReleaseStage::symbol(), "Release" }; }
 Symbol symbols::Version::symbol()							{ return Subsymbol { Core::interface(), "Version" }; }
 
+// Applications
+Symbol symbols::Application::symbol()			{ return Subsymbol { Core::interface(), "Application" }; }
 Symbol symbols::AppInstance::symbol()			{ return Subsymbol { Core::interface(), "AppInstance" }; }
 Symbol symbols::AppInstance::Domain::symbol()	{ return Subsymbol { AppInstance::symbol(), "Domain" }; }
 
@@ -67,7 +69,11 @@ Symbol symbols::DelegatedEvaluation::Expression::symbol()	{ return Subsymbol { D
 Symbol symbols::Intent::symbol()							{ return Subsymbol { Core::interface(), "Intent" }; }
 Symbol symbols::Intent::Class::symbol()						{ return Subsymbol { symbols::Intent::symbol(), "Class" }; }
 Symbol symbols::Intent::Arguments::symbol()					{ return Subsymbol { symbols::Intent::symbol(), "Arguments" }; }
+Symbol symbols::IntentClassInfo::symbol()					{ return Subsymbol { Core::interface(), "IntentClassInfo" }; }
+Symbol symbols::IntentClassInfo::DirectIntentBase::symbol()	{ return Subsymbol { symbols::IntentClassInfo::symbol(), "DirectIntentBase" }; }
 Symbol symbols::IntentClass::symbol()						{ return Subsymbol { Core::interface(), "IntentClass" }; }
+Symbol symbols::IntentClass::Name::symbol()					{ return Subsymbol { symbols::IntentClass::symbol(), "Name" }; }
+Symbol symbols::IntentClass::Info::symbol()					{ return Subsymbol { symbols::IntentClass::symbol(), "Info" }; }
 Symbol symbols::IntentType::symbol()						{ return Subsymbol { Core::interface(), "IntentType" }; }
 Symbol symbols::IntentType::Class::symbol()					{ return Subsymbol { symbols::IntentType::symbol(), "Class" }; }
 Symbol symbols::ActivityIntent::symbol()					{ return Subsymbol { Core::interface(), "ActivityIntent" }; }

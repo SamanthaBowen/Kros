@@ -1,5 +1,6 @@
 #include "AppInstanceInitializationContext.hpp"
 
+#include "Kros/Core/Domain.hpp"
 #include "Kros/Core/Applications/AppInstance.hpp"
 
 using namespace std;
@@ -7,6 +8,8 @@ using namespace Kros::Core;
 using namespace Kros::Core::detail;
 
 AppInstanceInitializationContext::AppInstanceInitializationContext(shared_ptr<AppInstance> appInstance) :
+	// TODO: symbolic_type
+	Opaque(Context::symbolic_type()),
 	mAppInstance(move(appInstance))
 {
 }

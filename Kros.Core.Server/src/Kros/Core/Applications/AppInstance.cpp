@@ -2,6 +2,7 @@
 
 #include <Kros/Core/detail/symbols.hpp>
 
+#include "Kros/Core/Domain.hpp"
 #include "Kros/Core/detail/ContextScope.hpp"
 #include "Kros/Core/Contexts/Context.hpp"
 #include "Kros/Core/Symbolic/Opaques/detail/OpaqueManager.hpp"
@@ -38,6 +39,29 @@ AppInstance::AppInstance(shared_ptr<Domain> domain, shared_ptr<Application> appl
 	mDomain(move(domain)),
 	mApplication(move(application))
 {
+	auto namedOpaqueProcFuncSymbols = application->GetInstanceNamedOpaqueProcFuncSymbols();
+	mNamedOpaqueProcFuncExpectations.reserve(namedOpaqueProcFuncSymbols.size());
+
+	for (const auto& namedOpaqueProcFuncSymbol : namedOpaqueProcFuncSymbols)
+	{
+		mNamedOpaqueProcFuncExpectations.emplace
+		(
+			piecewise_construct,
+			forward_as_tuple(namedOpaqueProcFuncSymbol),
+			forward_as_tuple()
+		);
+	}
+}
+
+AppInstance::~AppInstance()
+{
+	for (auto& namedOpaqueProcFuncExpectationBySymbol : mNamedOpaqueProcFuncExpectations)
+	{
+		auto& expectation = namedOpaqueProcFuncExpectationBySymbol.second;
+
+		if (!expectation.ValueSet)
+			expectation.Promise.set_exception(make_exception_ptr(logic_error("App Instance Named Opaque Proc Func was never defined.")));
+	}
 }
 
 void AppInstance::Initialize()
@@ -99,4 +123,15 @@ void AppInstance::ReleaseOpaqueStub(OpaqueId id)
 void AppInstance::ReleaseOpaqueAccess(OpaqueId id)
 {
 	mOpaqueAccessesUsing.erase(id);
+}
+
+future<OpaqueProcFunc> AppInstance::GetNamedOpaqueProcFunc(Symbol symbol)
+{
+	return mNamedOpaqueProcFuncExpectations.at(symbol).Promise.get_future();
+}
+
+void AppInstance::NameOpaqueProcFunc(OpaqueProcFunc opaqueProcFunc, Symbol symbol)
+{
+	mNamedOpaqueProcFuncExpectations.at(symbol).ValueSet = true;
+	mNamedOpaqueProcFuncExpectations.at(symbol).Promise.set_value(move(opaqueProcFunc));
 }

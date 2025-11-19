@@ -20,6 +20,7 @@ namespace Kros::Core
 			bool operator !=(const Nullable& rhs) const;
 
 			const T& operator *() const;
+			const T* operator ->() const;
 
 			bool is_notnull() const;
 
@@ -76,6 +77,12 @@ namespace Kros::Core
 	inline const T& Nullable<T>::operator *() const
 	{
 		return *mValue;
+	}
+
+	template <typename T>
+	inline const T* Nullable<T>::operator ->() const
+	{
+		return &*mValue;
 	}
 
 	template <typename T>

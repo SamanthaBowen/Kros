@@ -1,6 +1,6 @@
 file(GLOB_RECURSE KrosCoreCln_Src "${PROJECT_SOURCE_DIR}/Kros.Core.Client/src/*.cpp")
 file(GLOB_RECURSE KrosCoreCom_Src "${PROJECT_SOURCE_DIR}/Kros.Core.Common/src/*.cpp")
-add_executable("Kros.Core.Client" "${KrosCoreCln_Src}" "${KrosCoreCom_Src}")
+add_library("Kros.Core.Client" SHARED "${KrosCoreCln_Src}" "${KrosCoreCom_Src}")
 
 set_target_properties("Kros.Core.Client" PROPERTIES PREFIX "")
 

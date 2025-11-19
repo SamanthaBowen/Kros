@@ -71,10 +71,14 @@ struct TestDomain::Impl
 	// TODO: registration<ManagedModuleId> GnuSourceHighlight;
 	// TODO: registration<ManagedModuleId> ElfutilsDebuginfo;
 
-	// Executables
+	// Native Executables
 	registration<ManagedModuleId> Echo;
 	registration<ManagedModuleId> Glxgears;
 	registration<ManagedModuleId> Gdb;
+
+	// Kros Executables
+	registration<ManagedModuleId> KrosTestAppsCliContext;
+	registration<ManagedModuleId> KrosTestAppsCliTextActivity;
 };
 
 namespace
@@ -219,6 +223,23 @@ namespace
 			(
 				utf8("file:/home/samantha/Common/Local/Krosworld/Development/Kros/build/RelWithDebInfo/") + moduleName + "/" + libraryFileName,
 				MakeId(u8"dev.kros", moduleName), Version(0, ReleaseStage::Alpha), Version(0, ReleaseStage::Alpha),
+				ManagedModuleReference(forward<Deps>(dependancies))...
+			);
+	}
+
+	template <typename... Deps>
+	ManagedModuleEntry MakeKrosTestAppEntry
+	(
+		utf8_view testAppName,
+		Deps&&... dependancies
+	)
+	{
+		// TODO: what is the real minimum version?
+		return
+			MakeCppLibraryEntry
+			(
+				utf8("file:/home/samantha/Common/Local/Krosworld/Development/Kros/build/RelWithDebInfo/Kros.TestApps/") + testAppName + "/Kros.TestApps." + testAppName,
+				MakeId(u8"dev.kros", utf8("Kros.TestApps.") + testAppName), Version(0, ReleaseStage::Alpha), Version(0, ReleaseStage::Alpha),
 				ManagedModuleReference(forward<Deps>(dependancies))...
 			);
 	}
@@ -373,11 +394,37 @@ TestDomain::TestDomain(shared_ptr<System> system) :
 		(
 			MakeKrosLibraryEntry
 			(
-				"Kros.Core.Client", "Kros.Core.Client",
+				"Kros.Core.Client", "Kros.Core.Client.so",
 				mImpl->CStdLib.get_key(), mImpl->CStdLibMath.get_key(), mImpl->GccRuntime.get_key(),
 				mImpl->GccLibStdCpp.get_key(),
 				mImpl->IcuData.get_key(), mImpl->IcuI18n.get_key(),
 				mImpl->KrosUtils.get_key()
+			)
+		);
+	
+	mImpl->KrosTestAppsCliContext =
+		RegisterModuleEntry
+		(
+			MakeKrosTestAppEntry
+			(
+				"Cli-Context",
+				mImpl->CStdLib.get_key(), mImpl->CStdLibMath.get_key(), mImpl->GccRuntime.get_key(),
+				mImpl->GccLibStdCpp.get_key(),
+				mImpl->IcuData.get_key(), mImpl->IcuI18n.get_key(),
+				mImpl->KrosUtils.get_key(), mImpl->KrosCore.get_key()
+			)
+		);
+	
+	mImpl->KrosTestAppsCliTextActivity =
+		RegisterModuleEntry
+		(
+			MakeKrosTestAppEntry
+			(
+				"Cli-TextActivity",
+				mImpl->CStdLib.get_key(), mImpl->CStdLibMath.get_key(), mImpl->GccRuntime.get_key(),
+				mImpl->GccLibStdCpp.get_key(),
+				mImpl->IcuData.get_key(), mImpl->IcuI18n.get_key(),
+				mImpl->KrosUtils.get_key(), mImpl->KrosCore.get_key()
 			)
 		);
 

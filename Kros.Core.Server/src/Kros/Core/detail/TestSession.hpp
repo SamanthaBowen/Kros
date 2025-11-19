@@ -14,7 +14,7 @@ namespace Kros::Core::detail
 			TestSession(Intents::ActivateSessionIntent intent);
 			virtual ~TestSession() = default;
 
-			void RunConsole();
+			void RunCli();
 	};
 };
 

@@ -14,7 +14,7 @@ TestSession::TestSession(ActivateSessionIntent intent) :
 {
 }
 
-void TestSession::RunConsole()
+void TestSession::RunCli()
 {
 	// TODO: Listen for commands, including "exit".
 }

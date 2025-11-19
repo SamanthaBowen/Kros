@@ -61,5 +61,8 @@ add_subdirectory("Kros.Aux/Media.Client")
 add_subdirectory("Kros.Aux/Media.Test")
 add_subdirectory("Kros.XrUi.Server")
 
+add_subdirectory("Kros.TestApps/Cli-Context")
+add_subdirectory("Kros.TestApps/Cli-TextActivity")
+
 #add_subdirectory("Kros.Shells/XrUi")
 add_subdirectory("Kros.Sdk/Simulator")

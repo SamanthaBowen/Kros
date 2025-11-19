@@ -29,7 +29,7 @@ namespace
 
 shared_ptr<Context> Context::GetCurrent()
 {
-	const auto continuation = tContext->GetContinuation();
+	const auto continuation = tContext ? tContext->GetContinuation() : nullptr;
 
 	if (tContext.get() != continuation)
 		tContext = dynamic_pointer_cast<Context>(continuation->shared_from_this());

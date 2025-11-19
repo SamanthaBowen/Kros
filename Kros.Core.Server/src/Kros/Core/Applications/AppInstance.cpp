@@ -39,7 +39,7 @@ AppInstance::AppInstance(shared_ptr<Domain> domain, shared_ptr<Application> appl
 	mDomain(move(domain)),
 	mApplication(move(application))
 {
-	auto namedOpaqueProcFuncSymbols = application->GetInstanceNamedOpaqueProcFuncSymbols();
+	auto namedOpaqueProcFuncSymbols = mApplication->GetInstanceNamedOpaqueProcFuncSymbols();
 	mNamedOpaqueProcFuncExpectations.reserve(namedOpaqueProcFuncSymbols.size());
 
 	for (const auto& namedOpaqueProcFuncSymbol : namedOpaqueProcFuncSymbols)

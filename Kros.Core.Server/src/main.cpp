@@ -39,7 +39,7 @@ int main(int argc, char** argv, char* envp[])
 
 	//GnuLinuxRuntimeSetup runtimeSetup { MakeModuleReference("org.mesa3d", "mesa.demos.glxgears", Version()) };
 	//GnuLinuxRuntimeSetup runtimeSetup { MakeModuleReference("org.gnu", "coreutils.echo", Version()) };
-	GnuLinuxRuntimeSetup runtimeSetup { MakeModuleReference("dev.kros", "Kros.Core.Client", Version(0, ReleaseStage::Alpha)) };
+	GnuLinuxRuntimeSetup runtimeSetup { MakeModuleReference("dev.kros", "Kros.TestApps.Cli-Context", Version(0, ReleaseStage::Alpha)) };
 
 	runtimeSetup.WorkingDirectory = "/home/samantha";
 
@@ -51,11 +51,12 @@ int main(int argc, char** argv, char* envp[])
 	runtimeSetup.Libraries.insert(MakeModuleReference("org.unicode", "icu.uc", Version(76, 1)));
 	runtimeSetup.Libraries.insert(MakeModuleReference("org.unicode", "icu.i18n", Version(76, 1)));
 	runtimeSetup.Libraries.insert(MakeModuleReference("dev.kros", "Kros.Utils", Version(0, ReleaseStage::Alpha)));
+	runtimeSetup.Libraries.insert(MakeModuleReference("dev.kros", "Kros.Core", Version(0, ReleaseStage::Alpha)));
 	//runtimeSetup.Libraries.insert(MakeModuleReference("org.freedesktop", "glvnd.gl", Version(1, 4, 0)));
 	//runtimeSetup.Libraries.insert(MakeModuleReference("org.freedesktop", "x11", Version(1, 7, 3, 1)));
 
 	//runtimeSetup.Arguments.push_back("glxgears");
-	runtimeSetup.Arguments.push_back("Kros.Core.Client");
+	runtimeSetup.Arguments.push_back("Kros.TestApps.Cli-Context");
 	//runtimeSetup.Arguments.push_back("echo");
 	//runtimeSetup.Arguments.push_back("Hello!");
 

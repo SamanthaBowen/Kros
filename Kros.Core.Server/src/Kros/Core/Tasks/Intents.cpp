@@ -8,7 +8,7 @@ using namespace Kros::Core::Intents;
 Intents::Classes::Classes() :
 	// Activity
 	Activity(symbols::ActivityIntent::symbol(), {nullopt}),
-	Open(symbols::Intents::Open::symbol()),
+	Open(symbols::Intents::Open::symbol(), Activity),
 	View(symbols::Intents::Open::symbol(), Open),
 	Edit(symbols::Intents::Open::symbol(), Open),
 	Play(symbols::Intents::Open::symbol(), Open),

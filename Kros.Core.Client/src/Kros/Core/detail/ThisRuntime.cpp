@@ -194,12 +194,18 @@ namespace
 		ThisRuntime::detail::ReturnDelegatedEvaluation(move(result));
 	}
 
+	void HandleRuntimeProvidedOpaqueReleased(OpaqueId id)
+	{
+		ThisRuntime::detail::GetOpaqueManagerImpl().Unprovide(id);
+	}
+
 	Listener& InitListener()
 	{
 		static Listener gListener;
 
 		gListener.SubscribeInterfaceDefined(&SetInterfaceDefinition);
 		gListener.SubscribeDelegatedEvaluation(&HandleDelegatedEvaluation);
+		gListener.SubscribeRuntimeProvidedOpaqueReleased(&HandleRuntimeProvidedOpaqueReleased);
 
 		return gListener;
 	}
@@ -255,6 +261,11 @@ namespace Kros::Core::ThisRuntime::detail
 		return GetCurrentChannel()->CreateRuntimeOpaqueProcFunc();
 	}
 
+	void NameAppInstanceOpaqueProcFunc(OpaqueId opaqueProcFuncId, Symbol symbol)
+	{
+		return GetCurrentChannel()->NameAppInstanceOpaqueProcFunc(opaqueProcFuncId, move(symbol));
+	}
+
 	shared_ptr<Context> GetCurrentContext()
 	{
 		static pid_t gTid = gettid();
@@ -279,6 +290,22 @@ namespace Kros::Core::ThisRuntime::detail
 		*/
 
 		return GetCurrentChannel()->GetContext();
+	}
+}
+
+namespace Kros::Core::ThisRuntime
+{
+	void WaitWhileProviding()
+	{
+		ThisRuntime::detail::GetOpaqueManagerImpl().WaitWhileProviding();
+	}
+}
+
+namespace Kros::Core::ThisAppInstance
+{
+	void NameOpaqueProcFunc(OpaqueProcFunc opaqueProcFunc, Symbol symbol)
+	{
+		ThisRuntime::detail::NameAppInstanceOpaqueProcFunc(OpaqueAccess(opaqueProcFunc).GetId(), move(symbol));
 	}
 }
 

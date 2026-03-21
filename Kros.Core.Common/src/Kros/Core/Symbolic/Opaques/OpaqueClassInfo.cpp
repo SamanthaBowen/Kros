@@ -15,6 +15,13 @@ FiatDataClass OpaqueClassInfo::symbolic_type()
 	return Standard::OpaqueClassInfo::value();
 }
 
+OpaqueClassInfo::OpaqueClassInfo(map<Symbol, Object> memberOverrides, set<OpaqueClass> directOpaqueBases, set<ConceptClass> directConceptBases) :
+	MemberOverrides(move(memberOverrides)),
+	DirectOpaqueBases(move(directOpaqueBases)),
+	DirectConceptBases(move(directConceptBases))
+{
+}
+
 OpaqueClassInfo::OpaqueClassInfo(set<OpaqueClass> directOpaqueBases, set<ConceptClass> directConceptBases) :
 	DirectOpaqueBases(move(directOpaqueBases)),
 	DirectConceptBases(move(directConceptBases))

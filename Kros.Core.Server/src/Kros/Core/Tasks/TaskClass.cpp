@@ -37,21 +37,21 @@ namespace
 
 TaskClass::TaskClass(OpaqueClass value) :
 	mValue(ValidateTaskClass(move(value))),
-	mIntentType(object_cast<IntentClass>(ThisContext::Evaluate(Access { Literal { Object(mValue) }, symbols::TaskClass::IntentType::symbol() })))
+	mIntentType(object_cast<IntentType>(ThisContext::Evaluate(Access { Literal { Object(mValue) }, symbols::TaskClass::IntentType::symbol() })))
 {
 }
 
-bool TaskClass::SubtypeOf(const ConceptClass& type)
-{
-	return mValue.SubtypeOf(type);
-}
-
-bool TaskClass::SubtypeOf(const OpaqueClass& type)
+bool TaskClass::SubtypeOf(const ConceptClass& type) const
 {
 	return mValue.SubtypeOf(type);
 }
 
-bool TaskClass::SubtypeOf(const TaskClass& type)
+bool TaskClass::SubtypeOf(const OpaqueClass& type) const
+{
+	return mValue.SubtypeOf(type);
+}
+
+bool TaskClass::SubtypeOf(const TaskClass& type) const
 {
 	return mValue.SubtypeOf(type.mValue);
 }
@@ -71,7 +71,12 @@ const IntentType& TaskClass::GetIntentType() const
 	return mIntentType;
 }
 
-shared_ptr<Task> TaskClass::Launch(Intent intent)
+shared_ptr<Task> TaskClass::Launch(Intent intent) const
 {
 	return checked_dynamic_pointer_cast<Task>(mValue.CreateInstance(move(intent)));
+}
+
+shared_ptr<Activity> ActivityClass::Launch(ActivityIntent intent) const
+{
+	return checked_dynamic_pointer_cast<Activity>(mValue.Launch(move(intent)));
 }

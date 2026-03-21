@@ -26,6 +26,8 @@ namespace Kros::Core::detail
 		friend detail::Derived<OpaqueClassImpl>;
 
 		public:
+			using direct_bases = std::tuple<Opaque>;
+
 			static OpaqueClass symbolic_type();
 
 			// TODO: OpaqueClassImpl(/* TODO: OpaqueClassInfo */);

@@ -29,6 +29,7 @@ namespace Kros::Core
 		OpaqueAccess CreateRuntimeOpaqueProcFunc();
 		void ReturnDelegatedEvaluation(Object result);
 		void ThrowDelegatedEvaluation(/* TODO: Exception */);
+		void NameAppInstanceOpaqueProcFunc(OpaqueId opaqueProcFuncId, Symbol symbol);
 
 		[[nodiscard]] std::shared_ptr<Context> GetCurrentContext();
 	}

@@ -10,6 +10,8 @@
 namespace Kros::Core
 {
 	class Task;
+	class Activity;
+	class ActivityIntent;
 
 	class TaskClass
 	{
@@ -24,13 +26,12 @@ namespace Kros::Core
 			size_t hash_code() const;
 			std::string to_string() const;
 
-			bool SubtypeOf(const ConceptClass& type);
-			bool SubtypeOf(const OpaqueClass& type);
-			bool SubtypeOf(const TaskClass& type);
+			bool SubtypeOf(const ConceptClass& type) const;
+			bool SubtypeOf(const OpaqueClass& type) const;
+			bool SubtypeOf(const TaskClass& type) const;
 
 			const IntentType& GetIntentType() const;
-
-			std::shared_ptr<Task> Launch(Intent intent);
+			std::shared_ptr<Task> Launch(Intent intent) const;
 		private:
 			OpaqueClass mValue;
 			IntentType mIntentType;
@@ -50,6 +51,7 @@ namespace Kros::Core
 			std::string to_string() const;
 
 			ActivityIntentType GetIntentType() const;
+			std::shared_ptr<Activity> Launch(ActivityIntent intent) const;
 		private:
 			TaskClass mValue;
 	};

@@ -44,6 +44,19 @@ OpaqueProcFuncImpl::OpaqueProcFuncImpl(SelfReferentialTag_t tag, function<Object
 {
 }
 
+OpaqueProcFuncImpl::OpaqueProcFuncImpl(OpaqueStub stub, SelfReferentialTag_t tag, function<Object(OpaqueProc)> selfReferentialImplementation) :
+	Opaque(move(stub)),
+	mImplementation
+	(
+		[this, selfReferentialImplementation=move(selfReferentialImplementation)]
+		(const Object& arg)
+		{
+			return selfReferentialImplementation(OpaqueProcFunc(shared_from_this()).Apply(arg));
+		}
+	)
+{
+}
+
 OpaqueProcFuncImpl::OpaqueProcFuncImpl(OpaqueClass class_, function<Object(const Object&)> implementation) :
 	Opaque(move(class_)),
 	mImplementation(move(implementation))

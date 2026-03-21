@@ -19,7 +19,7 @@ namespace
 
 void OpaqueManager::Provide(OpaqueStub stub)
 {
-	GetOpaqueManagerImpl().Provide(move(stub));
+	// Do nothing, since Stubs are always provided by the Core Server.
 }
 
 void OpaqueManager::Provide(OpaqueAccess access)

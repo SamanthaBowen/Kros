@@ -11,6 +11,8 @@
 
 namespace Kros::Core
 {
+	struct IntentType;
+
 	class Intent
 	{
 		public:
@@ -18,6 +20,8 @@ namespace Kros::Core
 
 			const IntentClass& GetClass() const;
 			const Struct& GetArguments() const;
+
+			bool Is(const IntentType& type) const;
 		private:
 			IntentClass mClass;
 			Struct mArguments;

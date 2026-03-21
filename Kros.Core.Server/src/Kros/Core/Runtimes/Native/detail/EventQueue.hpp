@@ -6,6 +6,7 @@
 
 #include <Kros/Core/Contexts/DelegatedEvaluation.hpp>
 #include <Kros/Core/Symbolic/InterfaceDefinition.hpp>
+#include <Kros/Core/Symbolic/Opaques/OpaqueId.hpp>
 #include <Kros/Core/Symbolic/Opaques/OpaqueProc.hpp>
 
 namespace Kros::Core::Native::detail
@@ -23,11 +24,17 @@ namespace Kros::Core::Native::detail
 				std::shared_ptr<DelegatedEvaluation> DelegatedEvaluation;
 			};
 
-			using Event = std::variant<EventInterfaceDefined, EventDelegatedEvaluation>;
+			struct EventRuntimeProvidedOpaqueReleased
+			{
+				OpaqueId OpaqueId;
+			};
+
+			using Event = std::variant<EventInterfaceDefined, EventDelegatedEvaluation, EventRuntimeProvidedOpaqueReleased>;
 
 			// TODO: Are all Events just forced Context changes?
 			void QueueInterfaceDefined(const InterfaceDefinition& interfaceDefinition);
 			void QueueDelegatedEvaluation(std::shared_ptr<DelegatedEvaluation> delegatedEvaluation);
+			void QueueEventRuntimeProvidedOpaqueReleased(OpaqueId opaqueId);
 
 			Event Dequeue();
 		private:

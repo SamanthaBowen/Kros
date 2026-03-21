@@ -6,6 +6,11 @@
 #include "Kros/Core/Symbolic/Object.hpp"
 #include "Kros/Core/Symbolic/Opaques/Opaque.hpp"
 
+namespace Kros::Core
+{
+	class Runtime;
+}
+
 namespace Kros::Core::detail
 {
 	class OpaqueClassImpl;
@@ -13,6 +18,7 @@ namespace Kros::Core::detail
 	class OpaqueProcFuncImpl :
 		public Opaque
 	{
+		friend Runtime;
 		friend OpaqueClassImpl;
 
 		public:
@@ -31,6 +37,7 @@ namespace Kros::Core::detail
 			std::function<Object(const Object&)> mImplementation;
 
 			OpaqueProcFuncImpl(OpaqueClass class_, std::function<Object(const Object&)> implementation);
+			OpaqueProcFuncImpl(OpaqueStub stub, SelfReferentialTag_t tag, std::function<Object(OpaqueProc)> selfReferentialImplementation);
 	};
 }
 

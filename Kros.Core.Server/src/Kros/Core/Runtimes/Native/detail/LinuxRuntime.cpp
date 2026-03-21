@@ -109,7 +109,7 @@ void LinuxRuntime::ForceStop()
 OpaqueProcFunc LinuxRuntime::CreateOpaqueProcFunc()
 {
 	return
-		OpaqueProcFunc
+		CreateProvidedOpaqueProcFunc
 		(
 			OpaqueProcFunc::SelfReferentialTag,
 			[thisShared = static_pointer_cast<LinuxRuntime>(shared_from_this())](OpaqueProc procedure)
@@ -119,6 +119,11 @@ OpaqueProcFunc LinuxRuntime::CreateOpaqueProcFunc()
 				return delegatedEvaluation->GetResult().get();
 			}
 		);
+}
+
+void LinuxRuntime::ReleaseProvidedOpaque(OpaqueStub stub)
+{
+	mEventQueue.QueueEventRuntimeProvidedOpaqueReleased(stub.GetId());
 }
 
 void LinuxRuntime::HandleChildExit(int exitCode)

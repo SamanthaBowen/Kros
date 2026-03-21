@@ -45,6 +45,9 @@ namespace Kros::Core
 			std::shared_ptr<Domain> GetParent();
 			std::shared_ptr<System> GetSystem();
 
+			std::unordered_set<std::shared_ptr<Application>> GetApplications() const;
+			[[nodiscard]] Utils::registration<std::shared_ptr<Application>> RegisterApplication(std::shared_ptr<Application> application);
+
 			[[nodiscard]] const InterfaceDefinition* TryGetInterfaceDefinition(const Interface& interface) const;
 			[[nodiscard]] Utils::registration<Interface> RegisterInterfaceDefinition(InterfaceDefinition interfaceDefinition);
 
@@ -67,6 +70,9 @@ namespace Kros::Core
 			explicit Domain(std::shared_ptr<Domain> parent);
 		private:
 			std::weak_ptr<Domain> mParent;
+
+			Utils::registry_set<std::shared_ptr<Application>> mApplications;
+
 			Utils::registry_map<Interface, InterfaceDefinition> mInterfaceDefinitions;
 			// TODO: InterfaceDefined event
 			Utils::registry_map<ManagedModuleId, ManagedModuleEntry> mModuleEntries;

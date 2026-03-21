@@ -10,6 +10,8 @@
 
 namespace Kros::Core
 {
+	class AppInstance;
+	class Runtime;
 	class Opaque;
 	class OpaqueConstructor;
 	class OpaqueConcreteConstructor;
@@ -24,6 +26,8 @@ namespace Kros::Core::detail
 	class OpaqueStubImpl :
 		public std::enable_shared_from_this<OpaqueStubImpl>
 	{
+		friend AppInstance;
+		friend Runtime;
 		friend Opaque;
 		friend OpaqueClassImpl;
 		friend OpaqueClassPrivateImpl;
@@ -37,18 +41,21 @@ namespace Kros::Core::detail
 		private:
 			struct CreatingStateImpl;
 			struct DestructingStateImpl;
+			struct ProvidedStateImpl;
 
 			struct CreatingState { CreatingState(); std::unique_ptr<CreatingStateImpl> Impl; };
 			struct DestructingState { DestructingState(); std::unique_ptr<DestructingStateImpl> Impl; };
+			struct ProvidedState { ProvidedState(std::function<OpaqueAccess (OpaqueStub)> useProvision, std::function<void (OpaqueStub)> releaseProvision); std::unique_ptr<ProvidedStateImpl> Impl; };
 
 			static OpaqueStub Get(OpaqueId id);
 
 			OpaqueId mId;
 			OpaqueClass mClass;
-			std::variant<CreatingState, DestructingState> mState;
+			std::variant<CreatingState, DestructingState, ProvidedState> mState;
 
 			OpaqueStubImpl(OpaqueClass class_);
 			OpaqueStubImpl(Opaque::uninitialized_class_t class_);
+			OpaqueStubImpl(OpaqueClass class_, std::function<OpaqueAccess (OpaqueStub)> useProvision, std::function<void (OpaqueStub)> releaseProvision);
 
 			bool GetIsConstructed(OpaqueClass class_) const;
 			void Construct(OpaqueConcreteConstructor constructor);
@@ -59,10 +66,19 @@ namespace Kros::Core::detail
 			template <typename T>
 			OpaqueConstructor GetConstructor(OpaqueClass class_) const;
 
+			bool GetIsInitialized() const;
 			bool GetIsInitialized(OpaqueClass class_) const;
 			void Initialize(std::shared_ptr<Opaque> constructed);
 
+			void ReleaseOpaque();
 			void Destruct();
+
+			// Provided
+			bool GetIsProvidable() const;
+			bool GetIsProvisionUsed() const;
+			OpaqueAccess UseProvision();
+			void ReleaseProvision();
+			void Unprovide();
 	};
 
 	inline OpaqueId OpaqueStubImpl::GetId() const

@@ -219,3 +219,9 @@ FiatDataClass symbols::IntentClass::value()
 	static const auto val = FiatDataClass::Export<Core::IntentClass>();
 	return val;
 }
+
+FiatDataClass symbols::IntentType::value()
+{
+	static const auto val = FiatDataClass::Export<Core::IntentType>();
+	return val;
+}

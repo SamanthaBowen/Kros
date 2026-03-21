@@ -6,6 +6,7 @@
 
 #include <Kros/Core/Contexts/DelegatedEvaluation.hpp>
 #include <Kros/Core/Symbolic/InterfaceDefinition.hpp>
+#include <Kros/Core/Symbolic/Opaques/OpaqueId.hpp>
 
 namespace Kros::Core::detail
 {
@@ -17,6 +18,9 @@ namespace Kros::Core::detail
 
 			boost::signals2::scoped_connection SubscribeDelegatedEvaluation
 			(std::function<void(std::shared_ptr<DelegatedEvaluation>&&)> handler);
+
+			boost::signals2::scoped_connection SubscribeRuntimeProvidedOpaqueReleased
+			(std::function<void(OpaqueId)> handler);
 
 			Listener();
 			~Listener();

@@ -52,6 +52,7 @@ namespace Kros::Core::Native::detail
 			EventQueue mEventQueue;
 
 			OpaqueProcFunc CreateOpaqueProcFunc();
+			virtual void ReleaseProvidedOpaque(OpaqueStub stub) override final;
 
 			virtual std::shared_ptr<LinuxRuntime> CreateFromFork(pid_t pid) = 0;
 

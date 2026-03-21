@@ -12,6 +12,8 @@ namespace Kros::Core
 		friend OpaqueAccess;
 
 		public:
+			using direct_bases = std::tuple<>;
+
 			Opaque(const Opaque&) = delete;
 
 			virtual ~Opaque();

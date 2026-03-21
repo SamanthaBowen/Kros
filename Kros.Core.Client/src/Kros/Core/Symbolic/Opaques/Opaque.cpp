@@ -1,7 +1,7 @@
 #include "Opaque.hpp"
 
-#include "Kros/Core/Symbolic/Opaques/detail/OpaqueManager.hpp"
 #include "Kros/Core/Symbolic/detail/Serializers/Opaques.hpp"
+#include "Kros/Core/Symbolic/Opaques/detail/OpaqueManager.hpp"
 
 using namespace std;
 using namespace Kros::Utils;

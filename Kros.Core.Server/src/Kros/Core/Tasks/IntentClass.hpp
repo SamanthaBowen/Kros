@@ -28,6 +28,7 @@ namespace Kros::Core
 		friend ServiceIntentClass;
 
 		public:
+			IntentClass(Symbol name, IntentClassInfo info);
 			~IntentClass();
 
 			bool operator ==(const IntentClass& rhs) const;
@@ -43,8 +44,6 @@ namespace Kros::Core
 		private:
 			std::shared_ptr<detail::IntentClassImpl> mImpl;
 			
-			IntentClass(Symbol name, IntentClassInfo info);
-
 			// TODO: Use Impl.
 	};
 
@@ -71,8 +70,15 @@ namespace Kros::Core
 			ActivityIntentClass(Symbol name);
 			ActivityIntentClass(Symbol name, ActivityIntentClass directIntentBase);
 
+			bool operator ==(const ActivityIntentClass& rhs) const;
+			bool operator !=(const ActivityIntentClass& rhs) const;
+
+			size_t hash_code() const;
+
 			Symbol GetName() const;
 			const IntentClassInfo& GetInfo() const;
+
+			bool SubtypeOf(const ActivityIntentClass& type) const;
 		private:
 			IntentClass mValue;
 
@@ -91,8 +97,15 @@ namespace Kros::Core
 			ServiceIntentClass(Symbol name);
 			ServiceIntentClass(Symbol name, ServiceIntentClass directIntentBase);
 
+			bool operator ==(const ServiceIntentClass& rhs) const;
+			bool operator !=(const ServiceIntentClass& rhs) const;
+
+			size_t hash_code() const;
+
 			Symbol GetName() const;
 			const IntentClassInfo& GetInfo() const;
+
+			bool SubtypeOf(const ServiceIntentClass& type) const;
 		private:
 			IntentClass mValue;
 
@@ -109,9 +122,39 @@ namespace Kros::Core
 		return *this != rhs;
 	}
 
+	inline bool ActivityIntentClass::operator ==(const ActivityIntentClass& rhs) const
+	{
+		return mValue == rhs.mValue;
+	}
+
+	inline bool ActivityIntentClass::operator !=(const ActivityIntentClass& rhs) const
+	{
+		return mValue != rhs.mValue;
+	}
+
+	inline bool ServiceIntentClass::operator ==(const ServiceIntentClass& rhs) const
+	{
+		return mValue == rhs.mValue;
+	}
+
+	inline bool ServiceIntentClass::operator !=(const ServiceIntentClass& rhs) const
+	{
+		return mValue != rhs.mValue;
+	}
+
 	inline size_t IntentClass::hash_code() const
 	{
 		return Utils::combined_hash(mImpl);
+	}
+
+	inline size_t ActivityIntentClass::hash_code() const
+	{
+		return mValue.hash_code();
+	}
+
+	inline size_t ServiceIntentClass::hash_code() const
+	{
+		return mValue.hash_code();
 	}
 }
 
@@ -153,6 +196,24 @@ namespace std
 	struct hash<Kros::Core::IntentClass>
 	{
 		inline size_t operator ()(const Kros::Core::IntentClass& obj) const
+		{
+			return obj.hash_code();
+		}
+	};
+
+	template <>
+	struct hash<Kros::Core::ActivityIntentClass>
+	{
+		inline size_t operator ()(const Kros::Core::ActivityIntentClass& obj) const
+		{
+			return obj.hash_code();
+		}
+	};
+
+	template <>
+	struct hash<Kros::Core::ServiceIntentClass>
+	{
+		inline size_t operator ()(const Kros::Core::ServiceIntentClass& obj) const
 		{
 			return obj.hash_code();
 		}

@@ -17,10 +17,13 @@ namespace Kros::Core::detail
 		friend detail::Derived<OpaqueProcFuncImpl>;
 
 		public:
+			using direct_bases = std::tuple<Opaque>;
+
 			static OpaqueClass symbolic_type();
 
 			OpaqueProcFuncImpl(std::function<Object(const Object&)> implementation);
 
+			bool GetIsThisRuntimeProvided() const;
 			Object ApplyAndInvoke(const Object& argument);
 		private:
 			std::function<Object(const Object&)> mImplementation;

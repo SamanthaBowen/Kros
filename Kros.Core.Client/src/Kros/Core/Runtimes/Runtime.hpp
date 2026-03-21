@@ -10,6 +10,8 @@ namespace Kros::Core
 		void HardPause();
 		void HardExit();
 		// TODO: void HardStop(StopReason);
+
+		void WaitWhileProviding();
 	}
 }
 

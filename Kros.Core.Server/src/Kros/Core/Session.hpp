@@ -19,11 +19,11 @@ namespace Kros::Core
 			Session(Intents::ActivateSessionIntent intent);
 
 			// TODO: std::shared_ptr<Agent> GetAgent() const;
-		private:
-			// TODO: Utils::registry_set<std::shared_ptr<ActivityClass>> mActivityClasses;
-			// TODO: std::unique_ptr<ActivityLauncher> mActivityLauncherGeneral;
-
+		protected:
 			std::shared_ptr<Activity> Launch(ActivityIntent intent);
+		private:
+			// TODO: Utils::registry_set<ActivityClass> mActivityClasses;
+			// TODO: std::unique_ptr<ActivityLauncher> mActivityLauncherGeneral;
 	};
 };
 

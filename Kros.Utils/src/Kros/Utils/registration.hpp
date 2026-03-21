@@ -58,14 +58,14 @@ namespace Kros::Utils
 			template <typename T>
 			registration(registration<T> other);
 
+			template <typename T0, typename... TRest>
+			registration(registration<void> base, registration<T0> next0, registration<TRest>... nextRest);
+
 			void reset() noexcept;
 			void detach_copy() const;
 			void detach();
 		private:
 			std::shared_ptr<detail::registration_typeerased> mNext;
-
-			template <typename T0, typename... TRest>
-			registration(registration<void> base, registration<T0> next0, registration<TRest>... nextRest);
 
 			void chain_registration(registration<void> next);
 	};

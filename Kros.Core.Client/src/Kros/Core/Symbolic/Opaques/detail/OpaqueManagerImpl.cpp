@@ -7,6 +7,7 @@
 #include "Kros/Core/detail/ThisRuntime.hpp"
 #include "Kros/Core/Symbolic/Opaques/detail/OpaqueAccessImpl.hpp"
 #include "Kros/Core/Symbolic/Opaques/detail/OpaqueStubImpl.hpp"
+#include "Kros/Core/Symbolic/Opaques/detail/OpaqueProcFuncImpl.hpp"
 
 #include "OpaqueClassManager.hpp"
 
@@ -46,14 +47,48 @@ shared_ptr<Opaque> OpaqueManagerImpl::TryGetOpaque(OpaqueId id)
 		return nullptr;
 }
 
-void OpaqueManagerImpl::Provide(OpaqueStub stub)
+bool OpaqueManagerImpl::GetIsThisRuntimeProvided(const shared_ptr<Opaque>& opaque)
 {
-	// TODO: Check if this client provides a Opaque Class of this object.
+	if (auto opaqueProcFuncImpl = dynamic_cast<const OpaqueProcFuncImpl*>(opaque.get()))
+		return opaqueProcFuncImpl->GetIsThisRuntimeProvided();
+	else
+		return false;
 }
 
 void OpaqueManagerImpl::Provide(OpaqueAccess access)
 {
-	// TODO: Check if this client provides a Opaque Class of this object.
+	auto opaque = access.GetOpaque();
+
+	if (GetIsThisRuntimeProvided(opaque))
+	{
+		unique_lock lk { mOpaquesMutex };
+
+		mOpaquesProvided.emplace(access.GetId(), move(opaque));
+	}
+}
+
+void OpaqueManagerImpl::Unprovide(OpaqueId id)
+{
+	bool stillProviding;
+
+	{
+		unique_lock lk { mOpaquesMutex };
+
+		mOpaquesProvided.erase(id);
+
+		stillProviding = mOpaquesProvided.size() > 0;
+	}
+
+	if (!stillProviding)
+		mOpaquesProvisionsStoppedCv.notify_all();
+}
+
+void OpaqueManagerImpl::WaitWhileProviding()
+{
+	unique_lock lk { mOpaquesMutex };
+
+	while (mOpaquesProvided.size() > 0)
+		mOpaquesProvisionsStoppedCv.wait(lk);
 }
 
 OpaqueStub OpaqueManagerImpl::UseStub(OpaqueId id)

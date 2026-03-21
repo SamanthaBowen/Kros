@@ -14,6 +14,11 @@ void EventQueue::QueueDelegatedEvaluation(shared_ptr<DelegatedEvaluation> delega
 	Queue(EventDelegatedEvaluation { move(delegatedEvaluation) });
 }
 
+void EventQueue::QueueEventRuntimeProvidedOpaqueReleased(OpaqueId opaqueId)
+{
+	Queue(EventRuntimeProvidedOpaqueReleased { opaqueId });
+}
+
 void EventQueue::Queue(Event event)
 {
 	mQueue.push(move(event));

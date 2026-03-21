@@ -22,6 +22,8 @@ namespace Kros::Core
 		friend detail::Derived<AppInstance>;
 
 		public:
+			using direct_bases = std::tuple<Opaque>;
+
 			static Symbol symbol();
 			static OpaqueClass symbolic_type();
 
@@ -33,6 +35,11 @@ namespace Kros::Core
 
 			AppInstance(OpaqueAccess access);
 	};
+
+	namespace ThisAppInstance
+	{
+		void NameOpaqueProcFunc(OpaqueProcFunc opaqueProcFunc, Symbol symbol);
+	}
 };
 
 #include "Kros/Core/Domain.hpp"

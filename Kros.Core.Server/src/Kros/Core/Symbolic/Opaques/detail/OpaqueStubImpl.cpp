@@ -1,6 +1,7 @@
 #include "OpaqueStubImpl.hpp"
 
 #include <map>
+#include <mutex>
 #include <unordered_map>
 #include <random>
 #include <boost/interprocess/mapped_region.hpp>
@@ -77,6 +78,21 @@ struct OpaqueStubImpl::DestructingStateImpl
 	set<OpaqueClass> DestructedClasses;
 };
 
+struct OpaqueStubImpl::ProvidedStateImpl
+{
+	bool IsProvided = true;
+	bool IsUsed = false;
+	mutex Mutex;
+	function<OpaqueAccess (OpaqueStub)> UseProvision;
+	function<void (OpaqueStub)> ReleaseProvision;
+
+	ProvidedStateImpl(function<OpaqueAccess (OpaqueStub)> useProvision, function<void (OpaqueStub)> releaseProvision) :
+		UseProvision(move(useProvision)),
+		ReleaseProvision(move(releaseProvision))
+	{
+	}
+};
+
 OpaqueStubImpl::CreatingState::CreatingState() :
 	Impl(make_unique<CreatingStateImpl>())
 {
@@ -84,6 +100,11 @@ OpaqueStubImpl::CreatingState::CreatingState() :
 
 OpaqueStubImpl::DestructingState::DestructingState() :
 	Impl(make_unique<DestructingStateImpl>())
+{
+}
+
+OpaqueStubImpl::ProvidedState::ProvidedState(function<OpaqueAccess (OpaqueStub)> useProvision, function<void (OpaqueStub)> releaseProvision) :
+	Impl(make_unique<ProvidedStateImpl>(move(useProvision), move(releaseProvision)))
 {
 }
 
@@ -98,6 +119,14 @@ OpaqueStubImpl::OpaqueStubImpl(Opaque::uninitialized_class_t class_) :
 	mId(MakeId(this)),
 	mClass(nullptr),
 	mState(CreatingState())
+{
+	gOpaqueStubs.emplace(GetId(), this);
+}
+
+OpaqueStubImpl::OpaqueStubImpl(OpaqueClass class_, function<OpaqueAccess (OpaqueStub)> useProvision, function<void (OpaqueStub)> releaseProvision) :
+	mId(MakeId(this)),
+	mClass(move(class_)),
+	mState(ProvidedState(move(useProvision), move(releaseProvision)))
 {
 	gOpaqueStubs.emplace(GetId(), this);
 }
@@ -257,6 +286,14 @@ void OpaqueStubImpl::Initialize(shared_ptr<Opaque> constructed)
 	creatingStateImpl = nullptr;
 }
 
+void OpaqueStubImpl::ReleaseOpaque()
+{
+	if (get_if<CreatingState>(&mState))
+		Destruct();
+	else if (get_if<ProvidedState>(&mState))
+		ReleaseProvision();
+}
+
 void OpaqueStubImpl::Destruct()
 {
 	mState = DestructingState();
@@ -280,6 +317,18 @@ bool OpaqueStubImpl::GetIsConstructed(OpaqueClass class_) const
 		else
 			return GetClass().SubtypeOf(class_);
 	}
+	else if (const auto providedState = get_if<ProvidedState>(&mState))
+	{
+		if (const auto& providedStateImpl = providedState->Impl)
+		{
+			if (providedStateImpl->IsProvided or providedStateImpl->IsUsed)
+				return GetClass().SubtypeOf(class_);
+			else
+				return false;
+		}
+		else
+			return false;
+	}
 	else
 		return false;
 }
@@ -295,6 +344,26 @@ OpaqueConstructor OpaqueStubImpl::GetConstructor(OpaqueClass class_) const
 	throw logic_error("Can not get constructor used on Opaque object once initialization is complete.");
 }
 
+bool OpaqueStubImpl::GetIsInitialized() const
+{
+	if (const auto creatingState = get_if<CreatingState>(&mState))
+	{
+		if (const auto& creatingStateImpl = creatingState->Impl)
+			return creatingStateImpl->InitializedClasses.count(GetClass());
+		else
+			return true;
+	}
+	else if (const auto providedState = get_if<ProvidedState>(&mState))
+	{
+		if (const auto& providedStateImpl = providedState->Impl)
+			return providedStateImpl->IsProvided or providedStateImpl->IsUsed;
+		else
+			return false;
+	}
+	else
+		return false;
+}
+
 bool OpaqueStubImpl::GetIsInitialized(OpaqueClass class_) const
 {
 	if (const auto creatingState = get_if<CreatingState>(&mState))
@@ -304,6 +373,87 @@ bool OpaqueStubImpl::GetIsInitialized(OpaqueClass class_) const
 		else
 			return GetClass().SubtypeOf(class_);
 	}
+	else if (const auto providedState = get_if<ProvidedState>(&mState))
+	{
+		if (const auto& providedStateImpl = providedState->Impl)
+		{
+			if (providedStateImpl->IsProvided or providedStateImpl->IsUsed)
+				return GetClass().SubtypeOf(class_);
+			else
+				return false;
+		}
+		else
+			return false;
+	}
 	else
 		return false;
+}
+
+bool OpaqueStubImpl::GetIsProvidable() const
+{
+	return get_if<ProvidedState>(&mState);
+}
+
+bool OpaqueStubImpl::GetIsProvisionUsed() const
+{
+	if (const auto providedState = get_if<ProvidedState>(&mState))
+	{
+		const auto& providedStateImpl = providedState->Impl;
+
+		return providedStateImpl->IsUsed;
+	}
+	else
+		return false;
+}
+
+OpaqueAccess OpaqueStubImpl::UseProvision()
+{
+	if (const auto providedState = get_if<ProvidedState>(&mState))
+	{
+		const auto& providedStateImpl = providedState->Impl;
+
+		if (providedStateImpl->IsProvided or providedStateImpl->IsUsed)
+		{
+			unique_lock lk { providedStateImpl->Mutex };
+
+			if (providedStateImpl->IsUsed)
+				return Opaque::Get(mId);
+			else
+			{
+				providedStateImpl->IsUsed = true;
+				return providedStateImpl->UseProvision(shared_from_this());
+			}
+		}
+		else
+			throw logic_error("Invalid Providable Opaque usage.");
+	}
+
+	throw logic_error("Opaque is not Providable.");
+}
+
+void OpaqueStubImpl::ReleaseProvision()
+{
+	if (const auto providedState = get_if<ProvidedState>(&mState))
+	{
+		const auto& providedStateImpl = providedState->Impl;
+
+		if (providedStateImpl->IsUsed)
+		{
+			providedStateImpl->IsUsed = false;
+			providedStateImpl->ReleaseProvision(shared_from_this());
+		}
+	}
+
+	throw logic_error("Opaque is not Providable.");
+}
+
+void OpaqueStubImpl::Unprovide()
+{
+	if (const auto providedState = get_if<ProvidedState>(&mState))
+	{
+		const auto& providedStateImpl = providedState->Impl;
+		providedStateImpl->IsProvided = false;
+	}
+
+	throw logic_error("Opaque is not Providable.");
 }

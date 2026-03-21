@@ -6,6 +6,7 @@
 
 #include <Kros/Core/Contexts/DelegatedEvaluation.hpp>
 #include <Kros/Core/Runtimes/Native/detail/Channels.hpp>
+#include <Kros/Core/Symbolic/detail/Serializers/Integers.hpp>
 #include <Kros/Core/Symbolic/detail/Serializers/Opaques.hpp>
 #include <Kros/Core/Symbolic/detail/Serializers/Reflection.hpp>
 
@@ -24,6 +25,7 @@ struct Listener::Impl
 	std::shared_ptr<Channel> Channel;
 	signal<void(std::unique_ptr<const InterfaceDefinition>&)> InterfaceDefined;
 	signal<void(std::shared_ptr<DelegatedEvaluation>&)> DelegatedEvaluation;
+	signal<void(OpaqueId)> RuntimeProvidedOpaqueReleased;
 	thread Thread;
 	atomic_bool Continue = true;
 
@@ -55,6 +57,13 @@ struct Listener::Impl
 					auto dataView = array_view<uint8_t>(event.Data.data(), event.Data.size());
 					auto delegatedEvaluation = Serializer<shared_ptr<Core::DelegatedEvaluation>>::Read(dataView, nullptr);
 					DelegatedEvaluation(delegatedEvaluation);
+				}
+					break;
+				case EventType::RuntimeProvidedOpaqueReleased:
+				{
+					auto dataView = array_view<uint8_t>(event.Data.data(), event.Data.size());
+					auto opaqueId = Serializer<OpaqueId>::Read(dataView, nullptr);
+					RuntimeProvidedOpaqueReleased(opaqueId);
 				}
 					break;
 				default:
@@ -97,4 +106,10 @@ scoped_connection Listener::SubscribeDelegatedEvaluation(function<void(shared_pt
 				handler(move(delegatedEvaluation));
 			}
 		);
+}
+
+scoped_connection Listener::SubscribeRuntimeProvidedOpaqueReleased(function<void(OpaqueId)> handler)
+{
+	return
+		mImpl->RuntimeProvidedOpaqueReleased.connect(handler);
 }

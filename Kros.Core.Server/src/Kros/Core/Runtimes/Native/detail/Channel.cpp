@@ -190,6 +190,24 @@ void Channel::HandleThread(shared_ptr<LinuxRuntime> runtime, shared_ptr<Context>
 					Provide(&meta);
 					SendChunk(mFd, data, error);
 				}
+				else if (auto eventRuntimeProvidedOpaqueReleased = get_if<EventQueue::EventRuntimeProvidedOpaqueReleased>(&event))
+				{
+					Context::SetCurrent(mRuntime->GetEntryContext());
+
+					const EventType eventType = EventType::RuntimeProvidedOpaqueReleased;
+					check(send(mFd, &eventType, sizeof(eventType), 0), error);
+
+					if (error != 0)
+						break;
+
+					vector<uint8_t> data;
+					ObjectDataMeta meta;
+
+					Serializer<OpaqueId>::Write(data, &meta, eventRuntimeProvidedOpaqueReleased->OpaqueId);
+
+					Provide(&meta);
+					SendChunk(mFd, data, error);
+				}
 				else
 				{
 					throw std::logic_error("Event type not yet supported");

@@ -8,6 +8,7 @@
 
 namespace Kros::Core
 {
+	class AppInstance;
 	class Opaque;
 	class OpaqueClass;
 
@@ -22,6 +23,7 @@ namespace Kros::Core
 
 	class OpaqueStub
 	{
+		friend AppInstance;
 		friend Opaque;
 		friend detail::OpaqueClassImpl;
 		friend detail::OpaqueClassPrivateImpl;

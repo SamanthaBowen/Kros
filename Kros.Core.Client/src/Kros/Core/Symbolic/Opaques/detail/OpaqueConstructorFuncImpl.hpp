@@ -20,6 +20,8 @@ namespace Kros::Core::detail
 		friend detail::Derived<OpaqueConstructorFuncImpl>;
 
 		public:
+			using direct_bases = std::tuple<Opaque>;
+
 			static OpaqueClass symbolic_type();
 
 			OpaqueClass GetConstructedClass() const;

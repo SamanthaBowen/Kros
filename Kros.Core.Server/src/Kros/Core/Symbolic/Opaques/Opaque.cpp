@@ -49,10 +49,21 @@ Opaque::Opaque(uninitialized_class_t class_) :
 	gOpaques.emplace(GetId(), this);
 }
 
+Opaque::Opaque(OpaqueStub stub) :
+	mStub(move(stub))
+{
+	if (mStub.mImpl->GetIsProvisionUsed())
+	{
+		gOpaques.emplace(GetId(), this);
+	}
+	else
+		throw logic_error("Can only materialize an Opaque from and existing Stub if the Opaque has a Used Provision.");
+}
+
 Opaque::~Opaque()
 {
 	gOpaques.erase(GetId());
-	mStub.mImpl->Destruct();
+	mStub.mImpl->ReleaseOpaque();
 }
 
 void Opaque::Initialize()

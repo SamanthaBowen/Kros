@@ -5,6 +5,7 @@
 #include "Kros/Core/Domain.hpp"
 
 using namespace std;
+using namespace Kros::Utils;
 using namespace Kros::Core;
 
 Symbol Application::symbol()
@@ -19,19 +20,30 @@ OpaqueClass Application::symbolic_type()
 	return gSymbolicType;
 }
 
-Application::Application(Utils::poly_any<RuntimeSetup> initialRuntimeSetup) :
-	Application({}, std::move(initialRuntimeSetup))
+Application::Application(poly_any<RuntimeSetup> initialRuntimeSetup) :
+	Application({}, move(initialRuntimeSetup))
 {
 }
 
 Application::Application
 (
-	std::unordered_set<Symbol> instanceNamedOpaqueProcFuncSymbols,
-	Utils::poly_any<RuntimeSetup> initialRuntimeSetup
+	unordered_set<Symbol> instanceNamedOpaqueProcFuncSymbols,
+	poly_any<RuntimeSetup> initialRuntimeSetup
+) :
+	Application({}, move(instanceNamedOpaqueProcFuncSymbols), move(initialRuntimeSetup))
+{
+}
+
+Application::Application
+(
+	unordered_set<TaskClass> taskClasses,
+	unordered_set<Symbol> instanceNamedOpaqueProcFuncSymbols,
+	poly_any<RuntimeSetup> initialRuntimeSetup
 ) :
 	Opaque(symbolic_type()),
-	mInstanceNamedOpaqueProcFuncSymbols(std::move(instanceNamedOpaqueProcFuncSymbols)),
-	mInitialRuntimeSetup(std::move(initialRuntimeSetup))
+	mTaskClasses(move(taskClasses)),
+	mInstanceNamedOpaqueProcFuncSymbols(move(instanceNamedOpaqueProcFuncSymbols)),
+	mInitialRuntimeSetup(move(initialRuntimeSetup))
 {
 }
 

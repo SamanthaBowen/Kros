@@ -1,9 +1,12 @@
 #ifndef Kros_Core_detail_TestSession_hpp
 #define Kros_Core_detail_TestSession_hpp
 
+#include <map>
 #include <memory>
+#include <string>
 
 #include "Kros/Core/Session.hpp"
+#include "Kros/Core/Tasks/IntentClass.hpp"
 
 namespace Kros::Core::detail
 {
@@ -15,6 +18,8 @@ namespace Kros::Core::detail
 			virtual ~TestSession() = default;
 
 			void RunCli();
+		private:
+			std::map<std::string, IntentClass> mIntentClassesByCommands;
 	};
 };
 

@@ -31,6 +31,11 @@ OpaqueProcFuncImpl::OpaqueProcFuncImpl(std::function<Object(const Object&)> impl
 {
 }
 
+bool OpaqueProcFuncImpl::GetIsThisRuntimeProvided() const
+{
+	return bool(mImplementation);
+}
+
 Object OpaqueProcFuncImpl::ApplyAndInvoke(const Object& argument)
 {
 	if (mImplementation)

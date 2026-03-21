@@ -1,5 +1,7 @@
 #include "Task.hpp"
 
+#include "Kros/Core/Domain.hpp"
+
 using namespace std;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
@@ -33,7 +35,10 @@ shared_ptr<AppInstance> Task::GetAppInstance()
 
 shared_ptr<Domain> Task::GetDomain()
 {
-	return GetParent()->GetDomain();
+	if (const auto domain = dynamic_pointer_cast<Domain>(shared_from_this()))
+		return domain;
+	else
+		return GetParent()->GetDomain();
 }
 
 shared_ptr<Task> Task::GetTask()

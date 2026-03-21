@@ -6,6 +6,8 @@
 namespace Kros::Core
 {
 	class BaseConstructor;
+	struct ConstructorInfo;
+	class Function;
 	class Object;
 	class Opaque;
 	class OpaqueStub;
@@ -53,6 +55,7 @@ namespace Kros::Core
 
 			OpaqueClass GetObject() const;
 			OpaqueConstructorFunc CreateOpaqueConstructorFunc(OpaqueConstructorFuncData data);
+			OpaqueConstructorFunc CreateOpaqueConstructorFunc(ConstructorInfo info, Function implementation);
 			void ConstructBase(BaseConstructor baseConstructor, OpaqueStub stub);
 		private:
 			std::shared_ptr<detail::OpaqueClassPrivateImpl> mImpl;

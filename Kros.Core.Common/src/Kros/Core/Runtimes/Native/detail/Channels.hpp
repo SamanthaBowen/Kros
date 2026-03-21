@@ -36,9 +36,10 @@ namespace Kros::Core::Native::detail
 	enum class EventType :
 		uint8_t
 	{
-		None				= 0x00,
-		InterfaceDefined	= 0x01,
-		DelegatedEvaluation	= 0x02,
+		None							= 0x00,
+		InterfaceDefined				= 0x01,
+		DelegatedEvaluation				= 0x02,
+		RuntimeProvidedOpaqueReleased	= 0x03,
 	};
 }
 

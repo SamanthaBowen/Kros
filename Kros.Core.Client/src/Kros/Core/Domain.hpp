@@ -22,6 +22,8 @@ namespace Kros::Core
 		friend detail::Derived<Domain>;
 
 		public:
+			using direct_bases = std::tuple<Opaque>;
+
 			static Symbol symbol();
 			static OpaqueClass symbolic_type();
 

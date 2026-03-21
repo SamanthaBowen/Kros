@@ -6,6 +6,7 @@
 #include <Kros/Core/Symbolic/Opaques/Opaque.hpp>
 #include <Kros/Core/Symbolic/Opaques/OpaqueProcFunc.hpp>
 #include "Kros/Core/Runtimes/RuntimeSetup.hpp"
+#include "Kros/Core/Tasks/TaskClass.hpp"
 
 namespace Kros::Core
 {
@@ -23,6 +24,15 @@ namespace Kros::Core
 			Application(Utils::poly_any<RuntimeSetup> initialRuntimeSetup);
 			Application(std::unordered_set<Symbol> instanceNamedOpaqueProcFuncSymbols, Utils::poly_any<RuntimeSetup> initialRuntimeSetup);
 
+			Application
+			(
+				std::unordered_set<TaskClass> taskClasses,
+				std::unordered_set<Symbol> instanceNamedOpaqueProcFuncSymbols,
+				Utils::poly_any<RuntimeSetup> initialRuntimeSetup
+			);
+
+			const std::unordered_set<TaskClass>& GetTaskClasses() const;
+
 			// TODO: Replace with exported App Instance info
 			// Instance Opaque Proc Funcs
 			const std::unordered_set<Symbol>& GetInstanceNamedOpaqueProcFuncSymbols() const;
@@ -31,11 +41,17 @@ namespace Kros::Core
 			const Utils::poly_any<RuntimeSetup>& GetInitialRuntimeSetup() const;
 			// TODO: GetSpecifiedPermissions
 		private:
+			std::unordered_set<TaskClass> mTaskClasses;
 			std::unordered_set<Symbol> mInstanceNamedOpaqueProcFuncSymbols;
 			Utils::poly_any<RuntimeSetup> mInitialRuntimeSetup;
 
 			std::shared_ptr<AppInstance> CreateAppInstance();
 	};
+
+	inline const std::unordered_set<TaskClass>& Application::GetTaskClasses() const
+	{
+		return mTaskClasses;
+	}
 
 	inline const std::unordered_set<Symbol>& Application::GetInstanceNamedOpaqueProcFuncSymbols() const
 	{

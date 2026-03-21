@@ -66,6 +66,7 @@ namespace Kros::Core
 
 			// Opaques
 			std::unordered_map<OpaqueId, OpaqueStub> mOpaqueStubsUsing;
+			std::unordered_map<OpaqueId, OpaqueStub> mOpaqueStubsProviding;
 			std::unordered_map<OpaqueId, OpaqueAccess> mOpaqueAccessesUsing;
 			std::unordered_map<Symbol, NamedOpaqueProcFuncExpectation> mNamedOpaqueProcFuncExpectations;
 
@@ -79,6 +80,7 @@ namespace Kros::Core
 			bool GetHasUsedOpaqueStub(OpaqueId id);
 			OpaqueStub GetUsedOpaqueStub(OpaqueId id);
 			OpaqueAccess GetUsedOpaque(OpaqueId id);
+			void Provide(OpaqueStub stub);
 			void ReleaseOpaqueStub(OpaqueId id);
 			void ReleaseOpaqueAccess(OpaqueId id);
 			void NameOpaqueProcFunc(OpaqueProcFunc opaqueProcFunc, Symbol symbol);

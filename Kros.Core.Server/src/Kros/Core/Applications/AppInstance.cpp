@@ -6,6 +6,7 @@
 #include "Kros/Core/detail/ContextScope.hpp"
 #include "Kros/Core/Contexts/Context.hpp"
 #include "Kros/Core/Symbolic/Opaques/detail/OpaqueManager.hpp"
+#include "Kros/Core/Symbolic/Opaques/detail/OpaqueStubImpl.hpp"
 
 #include "Application.hpp"
 #include "detail/AppInstanceInitializationContext.hpp"
@@ -112,7 +113,12 @@ OpaqueStub AppInstance::GetUsedOpaqueStub(OpaqueId id)
 
 OpaqueAccess AppInstance::GetUsedOpaque(OpaqueId id)
 {
-	return mOpaqueAccessesUsing.at(id);
+	auto iter = mOpaqueAccessesUsing.find(id);
+
+	if (iter != mOpaqueAccessesUsing.end())
+		return iter->second;
+	else
+		return mOpaqueStubsProviding.at(id).mImpl->UseProvision();
 }
 
 void AppInstance::ReleaseOpaqueStub(OpaqueId id)

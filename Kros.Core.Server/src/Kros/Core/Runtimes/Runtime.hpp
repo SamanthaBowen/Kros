@@ -40,9 +40,12 @@ namespace Kros::Core
 			Runtime();
 
 			void NameAppInstanceOpaqueProcFunc(OpaqueProcFunc opaqueProcFunc, Symbol symbol);
+			OpaqueProcFunc CreateProvidedOpaqueProcFunc(OpaqueProcFunc::SelfReferentialTag_t tag, std::function<Object (OpaqueProc)> implementation);
 		private:
 			std::shared_ptr<AppInstance> mAppInstance;
 			std::shared_ptr<EntryContext> mEntryContext;
+
+			virtual void ReleaseProvidedOpaque(OpaqueStub stub) = 0;
 	};
 }
 

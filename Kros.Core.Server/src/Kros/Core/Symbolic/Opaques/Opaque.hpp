@@ -16,6 +16,7 @@ namespace Kros::Core
 		class OpaqueClassImpl;
 		class OpaqueStubImpl;
 		class OpaqueManager;
+		class OpaqueProcFuncImpl;
 	}
 
 	struct DeferredOpaqueInitialization_t {};
@@ -27,6 +28,7 @@ namespace Kros::Core
 		friend detail::OpaqueClassImpl;
 		friend detail::OpaqueStubImpl;
 		friend detail::OpaqueManager;
+		friend detail::OpaqueProcFuncImpl;
 
 		public:
 			Opaque(const Opaque&) = delete;
@@ -50,6 +52,7 @@ namespace Kros::Core
 			OpaqueStub mStub;
 
 			Opaque(uninitialized_class_t class_);
+			Opaque(OpaqueStub stub);
 
 			void Initialize();
 	};

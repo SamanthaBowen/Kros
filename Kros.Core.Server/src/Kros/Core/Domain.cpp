@@ -51,6 +51,23 @@ shared_ptr<System> Domain::GetSystem()
 		return GetParent()->GetSystem();
 }
 
+unordered_set<shared_ptr<Application>> Domain::GetApplications() const
+{
+	return unordered_set<shared_ptr<Application>>(mApplications.begin(), mApplications.end());
+}
+
+registration<shared_ptr<Application>> Domain::RegisterApplication(shared_ptr<Application> application)
+{
+	// TODO: Assert Permission
+
+	registration reg;
+
+	for (const auto& taskClass : application->GetTaskClasses())
+		reg = {reg, RegisterTaskClass(taskClass)};
+
+	return {mApplications.insert(move(application)), reg};
+}
+
 const InterfaceDefinition* Domain::TryGetInterfaceDefinition(const Interface& interface) const
 {
 	// TODO: Assert Permission
@@ -68,7 +85,7 @@ const InterfaceDefinition* Domain::TryGetInterfaceDefinition(const Interface& in
 registration<Interface> Domain::RegisterInterfaceDefinition(InterfaceDefinition interfaceDefinition)
 {
 	// TODO: Assert Permission
-	
+
 	auto interface = interfaceDefinition.GetInterface();
 	return mInterfaceDefinitions.emplace(move(interface), move(interfaceDefinition));
 
@@ -82,7 +99,7 @@ optional<ManagedModuleEntry> Domain::TryGetModuleEntry(ManagedModuleReference re
 		if (moduleEntryById.second.Info.IsReferencedBy(ref))
 			return moduleEntryById.second;
 	}
-	
+
 	if (const auto parent = mParent.lock())
 		return parent->TryGetModuleEntry(move(ref));
 	else
@@ -92,7 +109,7 @@ optional<ManagedModuleEntry> Domain::TryGetModuleEntry(ManagedModuleReference re
 registration<ManagedModuleId> Domain::RegisterModuleEntry(ManagedModuleEntry moduleEntry)
 {
 	// TODO: Assert Permission
-	
+
 	auto id = moduleEntry.GetId();
 	return mModuleEntries.emplace(move(id), move(moduleEntry));
 }
@@ -107,6 +124,18 @@ registration<shared_ptr<ContentProvider>> Domain::RegisterContentProvider(shared
 	// TODO: Assert Permission
 	
 	return mContentProviders.insert(move(contentProvider));
+}
+
+unordered_set<TaskClass> Domain::GetTaskClasses() const
+{
+	return unordered_set<TaskClass>(mTaskClasses.begin(), mTaskClasses.end());
+}
+
+registration<TaskClass> Domain::RegisterTaskClass(TaskClass taskClass)
+{
+	// TODO: Assert Permission
+
+	return mTaskClasses.insert(move(taskClass));
 }
 
 registration<shared_ptr<RuntimeFactory>> Domain::RegisterRuntimeFactory(shared_ptr<RuntimeFactory> runtimeFactory)

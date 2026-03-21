@@ -224,6 +224,7 @@ namespace Kros::Core
 			template <typename Attr>
 			static auto GetCanonicalStructArgTupleImpl(Struct& struct_) -> typename IsSymbolicCanonicalStructFieldTraits<Attr>::template ArgTupleResult<T>;
 
+			static constexpr bool ConstructableFromCanonicalStruct();
 			static std::optional<T> TryInstanceFromCanonicalStruct(Struct value);
 
 			template <typename Attr>
@@ -413,9 +414,15 @@ namespace Kros::Core
 	}
 
 	template <typename T, typename... Attributes>
+	inline constexpr bool GeneratedDataClassSymbolicTraits<T, Attributes...>::ConstructableFromCanonicalStruct()
+	{
+		return detail::is_makeable_from_tuple_v<T, decltype(std::tuple_cat(GetCanonicalStructArgTupleImpl<Attributes>(std::declval<Struct&>())...))>;
+	}
+
+	template <typename T, typename... Attributes>
 	inline std::optional<T> GeneratedDataClassSymbolicTraits<T, Attributes...>::TryInstanceFromCanonicalStruct(Struct value)
 	{
-		if constexpr (detail::is_makeable_from_tuple_v<T, decltype(std::tuple_cat(GetCanonicalStructArgTupleImpl<Attributes>(value)...))>)
+		if constexpr (ConstructableFromCanonicalStruct())
 			return std::make_from_tuple<T>(std::tuple_cat(GetCanonicalStructArgTupleImpl<Attributes>(value)...));
 		else
 			return std::nullopt;

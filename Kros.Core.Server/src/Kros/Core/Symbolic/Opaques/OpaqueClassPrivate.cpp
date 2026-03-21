@@ -48,3 +48,8 @@ OpaqueConstructorFunc OpaqueClassPrivate<void>::CreateOpaqueConstructorFunc(Opaq
 {
 	return mImpl->CreateOpaqueConstructorFunc(move(data));
 }
+
+OpaqueConstructorFunc OpaqueClassPrivate<void>::CreateOpaqueConstructorFunc(ConstructorInfo info, Function implementation)
+{
+	return CreateOpaqueConstructorFunc(OpaqueConstructorFuncData { move(info), move(implementation) });
+}

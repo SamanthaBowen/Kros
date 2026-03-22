@@ -1,7 +1,7 @@
 #ifndef Kros_Aux_Media_Video_Subimage_hpp
 #define Kros_Aux_Media_Video_Subimage_hpp
 
-#include <Kros/Utils/Slicing/slice.hpp>
+#include <cupl/slicing/slice.hpp>
 
 #include "Image.hpp"
 
@@ -15,16 +15,16 @@ namespace Kros::Aux::Media::Video
 		public:
 			Subimage(Image &wholeImage);
 			Subimage(Image &&wholeImage);
-			constexpr Subimage(Image &wholeImage, const Utils::slice &pixelsSlice);
+			constexpr Subimage(Image &wholeImage, const cupl::slice &pixelsSlice);
 			
 			constexpr Image &GetWholeImage() const;
-			constexpr const Utils::slice &GetPixelsSlice() const;
-			Utils::slice GetPlaneDataSlice(size_t planeIndex) const;
+			constexpr const cupl::slice &GetPixelsSlice() const;
+			cupl::slice GetPlaneDataSlice(size_t planeIndex) const;
 
 			constexpr bool GetIsWholeImage() const;
 		private:
 			Image *mImageWhole;
-			Utils::slice mSlice;
+			cupl::slice mSlice;
 	};
 
 	//! \brief A sliced readonly view of an Image.
@@ -33,24 +33,24 @@ namespace Kros::Aux::Media::Video
 		public:
 			constexpr ConstSubimage(const Subimage &other);
 			ConstSubimage(const Image &wholeImage);
-			constexpr ConstSubimage(const Image &wholeImage, const Utils::slice &pixelsSlice);
+			constexpr ConstSubimage(const Image &wholeImage, const cupl::slice &pixelsSlice);
 
 			constexpr const Image &GetWholeImage() const;
-			constexpr const Utils::slice &GetPixelsSlice() const;
-			Utils::slice GetPlaneDataSlice(size_t planeIndex) const;
+			constexpr const cupl::slice &GetPixelsSlice() const;
+			cupl::slice GetPlaneDataSlice(size_t planeIndex) const;
 
 			constexpr bool GetIsWholeImage() const;
 		private:
 			const Image *mImageWhole;
-			Utils::slice mSlice;
+			cupl::slice mSlice;
 	};
 	
-	inline constexpr Subimage MakeSubimage(Image &wholeImage, const Utils::slice &pixelsSlice)
+	inline constexpr Subimage MakeSubimage(Image &wholeImage, const cupl::slice &pixelsSlice)
 	{
 		return Subimage(wholeImage, pixelsSlice);
 	}
 
-	inline constexpr ConstSubimage MakeSubimage(const Image &wholeImage, const Utils::slice &pixelsSlice)
+	inline constexpr ConstSubimage MakeSubimage(const Image &wholeImage, const cupl::slice &pixelsSlice)
 	{
 		return ConstSubimage(wholeImage, pixelsSlice);
 	}
@@ -59,7 +59,7 @@ namespace Kros::Aux::Media::Video
 		Subimage
 		(
 			wholeImage,
-			Utils::slice(0, wholeImage.GetFormat().get().GetPixelCount())
+			cupl::slice(0, wholeImage.GetFormat().get().GetPixelCount())
 		)
 	{
 	}
@@ -73,18 +73,18 @@ namespace Kros::Aux::Media::Video
 		ConstSubimage
 		(
 			wholeImage,
-			Utils::slice(0, wholeImage.GetFormat().get().GetPixelCount())
+			cupl::slice(0, wholeImage.GetFormat().get().GetPixelCount())
 		)
 	{
 	}
 
-	inline constexpr Subimage::Subimage(Image &wholeImage, const Utils::slice &pixelsSlice) :
+	inline constexpr Subimage::Subimage(Image &wholeImage, const cupl::slice &pixelsSlice) :
 		mImageWhole(&wholeImage),
 		mSlice(pixelsSlice)
 	{
 	}
 
-	inline constexpr ConstSubimage::ConstSubimage(const Image &wholeImage, const Utils::slice &pixelsSlice) :
+	inline constexpr ConstSubimage::ConstSubimage(const Image &wholeImage, const cupl::slice &pixelsSlice) :
 		mImageWhole(&wholeImage),
 		mSlice(pixelsSlice)
 	{
@@ -105,17 +105,17 @@ namespace Kros::Aux::Media::Video
 		return *mImageWhole;
 	}
 
-	inline constexpr const Utils::slice &Subimage::GetPixelsSlice() const
+	inline constexpr const cupl::slice &Subimage::GetPixelsSlice() const
 	{
 		return mSlice;
 	}
 
-	inline constexpr const Utils::slice &ConstSubimage::GetPixelsSlice() const
+	inline constexpr const cupl::slice &ConstSubimage::GetPixelsSlice() const
 	{
 		return mSlice;
 	}
 
-	inline Utils::slice Subimage::GetPlaneDataSlice(size_t planeIndex) const
+	inline cupl::slice Subimage::GetPlaneDataSlice(size_t planeIndex) const
 	{
 		const auto& planeFormat = mImageWhole->GetFormat().get().GetPlane(planeIndex);
 		const auto macropixelResolution = planeFormat.MacropixelResolution.value();
@@ -133,7 +133,7 @@ namespace Kros::Aux::Media::Video
 			throw std::logic_error("Slice can not include partial macropixels.");
 	}
 
-	inline Utils::slice ConstSubimage::GetPlaneDataSlice(size_t planeIndex) const
+	inline cupl::slice ConstSubimage::GetPlaneDataSlice(size_t planeIndex) const
 	{
 		const auto& planeFormat = mImageWhole->GetFormat().get().GetPlane(planeIndex);
 		const auto macropixelResolution = planeFormat.MacropixelResolution.value();
@@ -154,13 +154,13 @@ namespace Kros::Aux::Media::Video
 	inline constexpr bool Subimage::GetIsWholeImage() const
 	{
 		const auto wholeImageResolution = mImageWhole->GetFormat().get().GetResolution();
-		return mSlice == Utils::slice(0, X(wholeImageResolution)*Y(wholeImageResolution));
+		return mSlice == cupl::slice(0, X(wholeImageResolution)*Y(wholeImageResolution));
 	}
 
 	inline constexpr bool ConstSubimage::GetIsWholeImage() const
 	{
 		const auto wholeImageResolution = mImageWhole->GetFormat().get().GetResolution();
-		return mSlice == Utils::slice(0, X(wholeImageResolution)*Y(wholeImageResolution));
+		return mSlice == cupl::slice(0, X(wholeImageResolution)*Y(wholeImageResolution));
 	}
 }
 

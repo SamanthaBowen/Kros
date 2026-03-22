@@ -42,7 +42,7 @@ namespace Kros::Aux::Media::Video
 		const auto& image = subimage.GetWholeImage();
 		const auto& plane = image.GetPlane(planeIndex);
 		const auto dataSlice = subimage.GetPlaneDataSlice(planeIndex);
-		auto bufferSliced = dataSlice(plane.Buffer.ToArrayProxy());
+		auto bufferSliced = dataSlice(plane.Buffer.ToSpan());
 		const ImageFormat& imageFormat = image.GetFormat();
 		const auto imageResolution = imageFormat.GetResolution();
 		const auto imageEncoding = MacropixelImageEncodingInfo::TryGet(imageFormat.GetEncoding()).value();
@@ -57,7 +57,7 @@ namespace Kros::Aux::Media::Video
 		auto &image = subimage.GetWholeImage();
 		auto &plane = image.GetPlane(planeIndex);
 		const auto dataSlice = subimage.GetPlaneDataSlice(planeIndex);
-		auto bufferSliced = dataSlice(plane.Buffer.ToArrayProxy());
+		auto bufferSliced = dataSlice(plane.Buffer.ToSpan());
 		const ImageFormat& imageFormat = image.GetFormat();
 		const auto imageResolution = imageFormat.GetResolution();
 		const auto imageEncoding = MacropixelImageEncodingInfo::TryGet(imageFormat.GetEncoding()).value();

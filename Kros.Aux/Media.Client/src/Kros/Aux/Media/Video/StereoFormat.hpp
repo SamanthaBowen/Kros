@@ -27,7 +27,7 @@ namespace Kros::Aux::Media::Video
 			constexpr size_t GetImageCount() const;
 			Utils::enum_set<StereoChannel> GetChannels() const;
 			constexpr size_t GetImageIndex(StereoChannel channel) const;
-			constexpr const Utils::slice &GetImagePixelSlice(StereoChannel channel) const;
+			constexpr const cupl::slice &GetImagePixelSlice(StereoChannel channel) const;
 			boost::qvm::vec<size_t, 2> GetResolution(StereoChannel channel) const;
 		private:
 			std::vector<ImageStereoFormat> mImageFormats;
@@ -69,7 +69,7 @@ namespace Kros::Aux::Media::Video
 		return mImageIndexByChannel.at(channel);
 	}
 
-	inline constexpr const Utils::slice &StereoFormat::GetImagePixelSlice(StereoChannel channel) const
+	inline constexpr const cupl::slice &StereoFormat::GetImagePixelSlice(StereoChannel channel) const
 	{
 		return mImageFormats.at(GetImageIndex(channel)).GetPixelSlice(channel);
 	}

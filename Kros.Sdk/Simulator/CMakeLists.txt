@@ -18,6 +18,7 @@ target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/K
 target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/Kros.Aux/Media.Client/src")
 
 target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/boost")
+target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/Cupl-Cpp/include")
 
 target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/ogre/build/include")
 target_include_directories("Kros.Sdk.Simulator" PRIVATE "${PROJECT_SOURCE_DIR}/external/ogre/OgreMain/include")

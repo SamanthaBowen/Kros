@@ -4,8 +4,9 @@
 #include <map>
 #include <vector>
 #include <boost/qvm/vec.hpp>
+#include <cupl/slicing/slice.hpp>
 #include <Kros/Utils/enum_set.hpp>
-#include <Kros/Utils/Slicing/slice.hpp>
+#include <Kros/Utils/Hash/hash.hpp>
 
 #include "StereoChannel.hpp"
 #include "ImageStereoEncoding.hpp"
@@ -26,14 +27,14 @@ namespace Kros::Aux::Media::Video
 			size_t hash_code() const;
 			
 			const Utils::enum_set<StereoChannel> &GetChannels() const;
-			const Utils::slice &GetPixelSlice(StereoChannel channel) const;
+			const cupl::slice &GetPixelSlice(StereoChannel channel) const;
 			boost::qvm::vec<size_t, 2> GetResolution(StereoChannel channel) const;
 		private:
 			Utils::enum_set<StereoChannel> mChannels;
-			std::vector<Utils::slice> mSlices;
+			std::vector<cupl::slice> mSlices;
 			std::vector<boost::qvm::vec<size_t, 2>> mResolutions;
 			
-			void AddChannel(StereoChannel channel, const Utils::slice &slice, const boost::qvm::vec<size_t, 2> &resolution);
+			void AddChannel(StereoChannel channel, const cupl::slice &slice, const boost::qvm::vec<size_t, 2> &resolution);
 	};
 
 	inline ImageStereoFormat ImageStereoFormat::GetMonoFormat(const boost::qvm::vec<uint32_t, 2> &resolution)
@@ -70,7 +71,7 @@ namespace Kros::Aux::Media::Video
 		return mChannels;
 	}
 
-	inline const Utils::slice &ImageStereoFormat::GetPixelSlice(StereoChannel channel) const
+	inline const cupl::slice &ImageStereoFormat::GetPixelSlice(StereoChannel channel) const
 	{
 		const auto index = std::distance(mChannels.begin(), mChannels.find(channel));
 

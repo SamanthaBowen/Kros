@@ -145,8 +145,8 @@ void StereoCodec::Convert(Frame&& in, Frame& out)
 			const auto outDataSlice =
 				outSubimage.GetPixelsSlice() * pixelDataSize;
 
-			auto inPlaneBufferSliced = inDataSlice(inImage.GetPlane(p).Buffer.ToArrayProxy());
-			auto outPlaneBufferSliced = outDataSlice(outImage.GetPlane(p).Buffer.ToArrayProxy());
+			auto inPlaneBufferSliced = inDataSlice(inImage.GetPlane(p).Buffer.ToSpan());
+			auto outPlaneBufferSliced = outDataSlice(outImage.GetPlane(p).Buffer.ToSpan());
 
 			copy(inPlaneBufferSliced.begin(), inPlaneBufferSliced.end(), outPlaneBufferSliced.begin());
 

@@ -4,8 +4,8 @@
 
 using namespace std;
 using namespace boost::qvm;
+using namespace cupl;
 
-using namespace Kros::Utils;
 using namespace Kros::Aux::Media;
 using namespace Kros::Aux::Media::Video;
 
@@ -54,13 +54,13 @@ ImageStereoFormat::ImageStereoFormat(const vec<uint32_t, 2> &imageResolution, Im
 			AddChannel
 			(
 				StereoChannel::Left,
-				slice(0, X(imageResolution)*Y(imageResolution), X(imageResolution)/2, X(imageResolution)/2),
+				slice(0, X(imageResolution)*Y(imageResolution), X(imageResolution), X(imageResolution)/2),
 				{ X(imageResolution)/2, Y(imageResolution) }
 			);
 			AddChannel
 			(
 				StereoChannel::Right,
-				slice(X(imageResolution)/2, X(imageResolution)*Y(imageResolution), X(imageResolution)/2, X(imageResolution)/2),
+				slice(X(imageResolution)/2, X(imageResolution)*Y(imageResolution), X(imageResolution), X(imageResolution)/2),
 				{ X(imageResolution)/2, Y(imageResolution) }
 			);
 			break;

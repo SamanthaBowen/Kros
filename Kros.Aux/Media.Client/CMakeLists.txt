@@ -8,6 +8,7 @@ target_include_directories("Kros.Aux.Media.Client" PRIVATE "${PROJECT_SOURCE_DIR
 target_include_directories("Kros.Aux.Media.Client" PRIVATE "${PROJECT_SOURCE_DIR}/Kros.Aux/Graphics/Colors.Client/src")
 
 target_include_directories("Kros.Aux.Media.Client" PRIVATE "${PROJECT_SOURCE_DIR}/external/boost")
+target_include_directories("Kros.Aux.Media.Client" PRIVATE "${PROJECT_SOURCE_DIR}/external/Cupl-Cpp/include")
 
 target_include_directories("Kros.Aux.Media.Client" PRIVATE "${PROJECT_SOURCE_DIR}/external/opencv/build")
 target_include_directories("Kros.Aux.Media.Client" PRIVATE "${PROJECT_SOURCE_DIR}/external/opencv/modules/core/include")

@@ -43,3 +43,6 @@
 [submodule "external/uriparser"]
 	path = external/uriparser
 	url = https://github.com/uriparser/uriparser.git
+[submodule "external/Cupl-Cpp"]
+	path = external/Cupl-Cpp
+	url = https://github.com/SamanthaBowen/Cupl-Cpp.git

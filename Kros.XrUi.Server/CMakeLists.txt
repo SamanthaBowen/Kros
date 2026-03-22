@@ -19,6 +19,7 @@ target_include_directories("Kros.XrUi.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Kro
 target_include_directories("Kros.XrUi.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Kros.Aux/Media.Client/src")
 
 target_include_directories("Kros.XrUi.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/boost")
+target_include_directories("Kros.XrUi.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/Cupl-Cpp/include")
 target_include_directories("Kros.XrUi.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/FreeImage/Dist")
 
 target_include_directories("Kros.XrUi.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/ogre/build/include")

@@ -2,6 +2,7 @@
 #define Kros_Aux_Media_Buffer_hpp
 
 #include <memory>
+#include <span>
 #include <utility>
 #include <Kros/Utils/array_proxy.hpp>
 
@@ -24,8 +25,8 @@ namespace Kros::Aux::Media
 
 			~Buffer();
 
-			operator Utils::array_proxy<std::byte>();
-			operator Utils::array_view<std::byte>() const;
+			operator std::span<std::byte>();
+			operator std::span<const std::byte>() const;
 
 			Buffer& operator =(const Buffer& other);
 			Buffer& operator =(Buffer&& other);
@@ -39,8 +40,8 @@ namespace Kros::Aux::Media
 			std::byte* data();
 			const std::byte* data() const;
 
-			Utils::array_proxy<std::byte> ToArrayProxy();
-			Utils::array_view<std::byte> ToArrayProxy() const;
+			std::span<std::byte> ToSpan();
+			std::span<const std::byte> ToSpan() const;
 		private:
 			std::shared_ptr<detail::BufferPoolImpl> mPool;
 			std::unique_ptr<std::byte[]> mData;
@@ -92,14 +93,14 @@ namespace Kros::Aux::Media
 		return *(data() + i);
 	}
 
-	inline Buffer::operator Utils::array_proxy<std::byte>()
+	inline Buffer::operator std::span<std::byte>()
 	{
-		return Utils::array_proxy<std::byte>(data(), size());
+		return std::span<std::byte>(data(), size());
 	}
 
-	inline Buffer::operator Utils::array_view<std::byte>() const
+	inline Buffer::operator std::span<const std::byte>() const
 	{
-		return Utils::array_view<std::byte>(data(), size());
+		return std::span<const std::byte>(data(), size());
 	}
 
 	inline size_t Buffer::size() const
@@ -117,14 +118,14 @@ namespace Kros::Aux::Media
 		return mData.get();
 	}
 
-	inline Utils::array_proxy<std::byte> Buffer::ToArrayProxy()
+	inline std::span<std::byte> Buffer::ToSpan()
 	{
-		return Utils::array_proxy<std::byte>(*this);
+		return std::span<std::byte>(*this);
 	}
 
-	inline Utils::array_view<std::byte> Buffer::ToArrayProxy() const
+	inline std::span<const std::byte> Buffer::ToSpan() const
 	{
-		return Utils::array_view<std::byte>(*this);
+		return std::span<const std::byte>(*this);
 	}
 }
 

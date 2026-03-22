@@ -68,7 +68,7 @@ void RlLayer::ViewInfo::Update(const Subimage &subimage)
 	auto &image = subimage.GetWholeImage();
 	const auto &plane = image.GetPlane(0);
 	const auto dataSlice = subimage.GetPlaneDataSlice(0);
-	auto bufferSliced = dataSlice(plane.Buffer.ToArrayProxy());
+	auto bufferSliced = dataSlice(plane.Buffer.ToSpan());
 
 	// TODO: Scenes::ImageView instead of copying? except ImageView is already a term in the field of rendering.
 	copy(bufferSliced.begin(), bufferSliced.end(), mImage.GetPixelBuffer().GetData());

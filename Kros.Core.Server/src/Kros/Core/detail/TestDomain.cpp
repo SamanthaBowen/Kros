@@ -7,6 +7,7 @@
 #include "Kros/Core/Runtimes/Native/detail/GnuLinuxRuntimeFactory.hpp"
 
 using namespace std;
+using namespace cupl;
 using namespace Kros::Utils;
 using namespace Kros::Utils::Text;
 using namespace Kros::Core;

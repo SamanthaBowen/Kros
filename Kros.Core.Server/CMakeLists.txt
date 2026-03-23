@@ -9,6 +9,7 @@ target_include_directories("Kros.Core.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Kro
 target_include_directories("Kros.Core.Server" PRIVATE "${PROJECT_SOURCE_DIR}/Kros.Utils/src")
 
 target_include_directories("Kros.Core.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/boost")
+target_include_directories("Kros.Core.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/Cupl-Cpp/include")
 target_include_directories("Kros.Core.Server" PRIVATE "${PROJECT_SOURCE_DIR}/external/libancillary")
 
 target_link_libraries("Kros.Core.Server" "Kros.Utils")

@@ -3,8 +3,8 @@
 
 #include <memory>
 #include <unordered_set>
-#include <Kros/Utils/registry_set.hpp>
-#include <Kros/Utils/registry_map.hpp>
+#include <cupl/registries/registry_set.hpp>
+#include <cupl/registries/registry_map.hpp>
 
 #include <Kros/Core/Symbolic/Symbol.hpp>
 #include <Kros/Core/Symbolic/InterfaceDefinition.hpp>
@@ -46,21 +46,21 @@ namespace Kros::Core
 			std::shared_ptr<System> GetSystem();
 
 			std::unordered_set<std::shared_ptr<Application>> GetApplications() const;
-			[[nodiscard]] Utils::registration<std::shared_ptr<Application>> RegisterApplication(std::shared_ptr<Application> application);
+			[[nodiscard]] cupl::registration<std::shared_ptr<Application>> RegisterApplication(std::shared_ptr<Application> application);
 
-			[[nodiscard]] const InterfaceDefinition* TryGetInterfaceDefinition(const Interface& interface) const;
-			[[nodiscard]] Utils::registration<Interface> RegisterInterfaceDefinition(InterfaceDefinition interfaceDefinition);
+			[[nodiscard]] std::optional<InterfaceDefinition> TryGetInterfaceDefinition(const Interface& interface) const;
+			[[nodiscard]] cupl::registration<Interface> RegisterInterfaceDefinition(InterfaceDefinition interfaceDefinition);
 
 			[[nodiscard]] std::optional<ManagedModuleEntry> TryGetModuleEntry(ManagedModuleReference ref) const;
-			[[nodiscard]] Utils::registration<ManagedModuleId> RegisterModuleEntry(ManagedModuleEntry moduleEntry);
+			[[nodiscard]] cupl::registration<ManagedModuleId> RegisterModuleEntry(ManagedModuleEntry moduleEntry);
 
 			[[nodiscard]] const ContentProvider& GetGeneralContentProvider() const;
-			[[nodiscard]] Utils::registration<std::shared_ptr<ContentProvider>> RegisterContentProvider(std::shared_ptr<ContentProvider> contentProvider);
+			[[nodiscard]] cupl::registration<std::shared_ptr<ContentProvider>> RegisterContentProvider(std::shared_ptr<ContentProvider> contentProvider);
 
 			std::unordered_set<TaskClass> GetTaskClasses() const;
-			[[nodiscard]] Utils::registration<TaskClass> RegisterTaskClass(TaskClass taskClass);
+			[[nodiscard]] cupl::registration<TaskClass> RegisterTaskClass(TaskClass taskClass);
 
-			[[nodiscard]] Utils::registration<std::shared_ptr<RuntimeFactory>> RegisterRuntimeFactory(std::shared_ptr<RuntimeFactory> runtimeFactory);
+			[[nodiscard]] cupl::registration<std::shared_ptr<RuntimeFactory>> RegisterRuntimeFactory(std::shared_ptr<RuntimeFactory> runtimeFactory);
 			// TODO: Maybe move this to Current Context?
 			std::shared_ptr<Runtime> CreateRuntime(const RuntimeSetup& runtimeSetup);
 
@@ -71,15 +71,15 @@ namespace Kros::Core
 		private:
 			std::weak_ptr<Domain> mParent;
 
-			Utils::registry_set<std::shared_ptr<Application>> mApplications;
+			cupl::registry_set<std::shared_ptr<Application>> mApplications;
 
-			Utils::registry_map<Interface, InterfaceDefinition> mInterfaceDefinitions;
+			cupl::registry_map<Interface, InterfaceDefinition> mInterfaceDefinitions;
 			// TODO: InterfaceDefined event
-			Utils::registry_map<ManagedModuleId, ManagedModuleEntry> mModuleEntries;
-			Utils::registry_set<std::shared_ptr<ContentProvider>> mContentProviders;
+			cupl::registry_map<ManagedModuleId, ManagedModuleEntry> mModuleEntries;
+			cupl::registry_set<std::shared_ptr<ContentProvider>> mContentProviders;
 			std::unique_ptr<ContentProvider> mContentProviderGeneral;
-			Utils::registry_set<TaskClass> mTaskClasses;
-			Utils::registry_set<std::shared_ptr<RuntimeFactory>> mRuntimeFactories;
+			cupl::registry_set<TaskClass> mTaskClasses;
+			cupl::registry_set<std::shared_ptr<RuntimeFactory>> mRuntimeFactories;
 	};
 };
 

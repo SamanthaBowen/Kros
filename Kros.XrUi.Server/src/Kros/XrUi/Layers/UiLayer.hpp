@@ -36,7 +36,7 @@ namespace Kros::XrUi::Layers
 			std::unordered_map
 			<
 				std::pair<Widgets::LayerPreview *, Viewer *>,
-				Utils::registration<Viewer *>,
+				cupl::registration<Viewer *>,
 				boost::hash<std::pair<Widgets::LayerPreview *, Viewer *>>
 			>
 			mLayerPreviewViewerRegistrations;

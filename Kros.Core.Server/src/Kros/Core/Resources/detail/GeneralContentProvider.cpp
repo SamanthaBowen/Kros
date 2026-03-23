@@ -114,16 +114,32 @@ error_or<ContentGetAccess> GeneralContentProvider::Get(const ContentRequest& req
 {
 	error_code error = make_error_code(errc::protocol_not_supported);
 	
-	for (const auto& contentProvider : mDomain->mContentProviders)
 	{
-		auto value = contentProvider->Get(request);
+		optional<ContentGetAccess> result;
+
+		mDomain->mContentProviders.visit_while
+		(
+			[&](const auto& contentProvider)
+			{
+				auto value = contentProvider->Get(request);
 		
-		if (value)
-			return value.value();
-		else
-			error = SelectError(error, value.error());
+				if (value)
+				{
+					result = move(value.value());
+					return false;
+				}
+				else
+				{
+					error = SelectError(error, value.error());
+					return true;
+				}
+			}
+		);
+
+		if (result)
+			return *result;
 	}
-	
+
 	if (const auto parentDomain = mDomain->mParent.lock())
 	{
 		auto value = parentDomain->GetGeneralContentProvider().Get(request);

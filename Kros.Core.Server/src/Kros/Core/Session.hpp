@@ -22,7 +22,7 @@ namespace Kros::Core
 		protected:
 			std::shared_ptr<Activity> Launch(ActivityIntent intent);
 		private:
-			// TODO: Utils::registry_set<ActivityClass> mActivityClasses;
+			// TODO: cupl::registry_set<ActivityClass> mActivityClasses;
 			// TODO: std::unique_ptr<ActivityLauncher> mActivityLauncherGeneral;
 	};
 };

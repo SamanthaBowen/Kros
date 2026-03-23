@@ -18,8 +18,8 @@ namespace Kros::Core
 
 			System(Intents::ActivateSystemIntent intent);
 		private:
-			Utils::registration<Interface> mInterfaceRegistrationStandard;
-			Utils::registration<Interface> mInterfaceRegistrationKrosCore;
+			cupl::registration<Interface> mInterfaceRegistrationStandard;
+			cupl::registration<Interface> mInterfaceRegistrationKrosCore;
 	};
 };
 

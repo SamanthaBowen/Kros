@@ -7,5 +7,6 @@ file(GLOB_RECURSE KrosCoreCom_Src "${PROJECT_SOURCE_DIR}/Kros.Core.Common/src/*.
 #target_include_directories("Kros.Core.Common" PRIVATE "${PROJECT_SOURCE_DIR}/Kros.Utils/src")
 
 #target_include_directories("Kros.Core.Common" PRIVATE "${PROJECT_SOURCE_DIR}/external/boost")
+#target_include_directories("Kros.Core.Common" PRIVATE "${PROJECT_SOURCE_DIR}/external/Cupl-Cpp/include")
 
 #target_link_libraries("Kros.Core.Common" "Kros.Utils")

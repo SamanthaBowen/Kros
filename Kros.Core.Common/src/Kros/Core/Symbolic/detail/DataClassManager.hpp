@@ -2,7 +2,7 @@
 #define Kros_Core_Symbolic_detail_DataClassManager_hpp
 
 #include <iostream>
-#include <Kros/Utils/registration.hpp>
+#include <cupl/registries/registration.hpp>
 
 namespace Kros::Core
 {
@@ -21,7 +21,7 @@ namespace Kros::Core::detail
 
 		public:
 			template <typename T>
-			static Utils::registration<DataClass> Register(DataClass class_);
+			static cupl::registration<DataClass> Register(DataClass class_);
 
 			template <typename T>
 			static FiatDataClass ExportDataClass();
@@ -51,19 +51,19 @@ namespace Kros::Core::detail
 	template <typename D, typename... Bases>
 	struct DataClassManager::DataClassBasesRegisterer<D, std::tuple<Bases...>>
 	{
-		inline static Utils::registration<DataClass> RegisterBases(DataClass dataClass)
+		inline static cupl::registration<DataClass> RegisterBases(DataClass dataClass)
 		{
-			return Utils::registration<DataClass> { DataClassBaseRegisterer<D, Bases>::RegisterBase(dataClass)... };
+			return cupl::registration<DataClass> { DataClassBaseRegisterer<D, Bases>::RegisterBase(dataClass)... };
 		}
 	};
 
 	template <typename D, typename Base>
 	struct DataClassManager::DataClassBaseRegisterer<D, Base, std::enable_if_t<std::is_same_v<decltype(SymbolicTraits<Base>::GetType()), ConceptClass>>>
 	{
-		inline static Utils::registration<DataClass> RegisterBase(DataClass dataClass)
+		inline static cupl::registration<DataClass> RegisterBase(DataClass dataClass)
 		{
 			return
-				Utils::registration<DataClass>
+				cupl::registration<DataClass>
 				{
 					ConceptClassManager::RegisterConceptBaseOfDataClass<D, Base>(dataClass),
 					DataClassBasesRegisterer<D, typename SymbolicTraits<Base>::DirectBases>::RegisterBases(dataClass)
@@ -74,10 +74,10 @@ namespace Kros::Core::detail
 	template <typename D, typename Base, typename Enabled>
 	struct DataClassManager::DataClassBaseRegisterer
 	{
-		inline static Utils::registration<DataClass> RegisterBase(DataClass dataClass)
+		inline static cupl::registration<DataClass> RegisterBase(DataClass dataClass)
 		{
 			return
-				Utils::registration<DataClass>
+				cupl::registration<DataClass>
 				{
 					DataClassBasesRegisterer<D, typename SymbolicTraits<Base>::DirectBases>::RegisterBases(dataClass)
 				};
@@ -85,7 +85,7 @@ namespace Kros::Core::detail
 	};
 
 	template <typename T>
-	inline Utils::registration<DataClass> DataClassManager::Register(DataClass class_)
+	inline cupl::registration<DataClass> DataClassManager::Register(DataClass class_)
 	{
 		return DataClassBasesRegisterer<T, typename SymbolicTraits<T>::DirectBases>::RegisterBases(std::move(class_));
 	}

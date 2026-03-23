@@ -32,13 +32,13 @@ namespace Kros::Core
 			std::shared_ptr<Domain> GetParent();
 
 			[[nodiscard]] std::shared_ptr<const InterfaceDefinition> TryGetInterfaceDefinition(const Interface& interface) const;
-			// TODO: [[nodiscard]] Utils::registration<Interface> RegisterInterfaceDefinition(InterfaceDefinition interfaceDefinition);
+			// TODO: [[nodiscard]] cupl::registration<Interface> RegisterInterfaceDefinition(InterfaceDefinition interfaceDefinition);
 
 			// TODO: [[nodiscard]] std::optional<ManagedModuleEntry> TryGetModuleEntry(ManagedModuleReference ref) const;
-			// TODO: [[nodiscard]] Utils::registration<ManagedModuleId> RegisterModuleEntry(ManagedModuleEntry moduleEntry);
+			// TODO: [[nodiscard]] cupl::registration<ManagedModuleId> RegisterModuleEntry(ManagedModuleEntry moduleEntry);
 
 			// TODO: [[nodiscard]] const ContentProvider& GetGeneralContentProvider() const;
-			// TODO: [[nodiscard]] Utils::registration<std::shared_ptr<ContentProvider>> RegisterContentProvider(std::shared_ptr<ContentProvider> contentProvider);
+			// TODO: [[nodiscard]] cupl::registration<std::shared_ptr<ContentProvider>> RegisterContentProvider(std::shared_ptr<ContentProvider> contentProvider);
 		private:
 			Domain(OpaqueAccess access);
 	};

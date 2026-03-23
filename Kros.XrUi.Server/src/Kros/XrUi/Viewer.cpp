@@ -13,6 +13,7 @@ using namespace std;
 using namespace std::chrono;
 using namespace boost::qvm;
 using namespace boost::units;
+using namespace cupl;
 
 using namespace Kros::Utils;
 using namespace Kros::Utils::Text;

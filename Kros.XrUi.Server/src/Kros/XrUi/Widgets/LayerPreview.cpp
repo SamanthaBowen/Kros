@@ -10,6 +10,7 @@ using namespace std;
 using namespace std::placeholders;
 using namespace boost::qvm;
 using namespace boost::signals2;
+using namespace cupl;
 
 using namespace Kros::Utils;
 using namespace Kros::Aux::Graphics::Colors;
@@ -157,14 +158,24 @@ void LayerPreview::SetLayer(shared_ptr<Layer> layer)
 	{
 		if (oldLayer)
 		{
-			for (const auto &viewer : mViewers)
-				mViewerInfos.at(viewer)->LayerRegistration.reset();
+			mViewers.visit_all
+			(
+				[this](const auto& viewer)
+				{
+					mViewerInfos.at(viewer)->LayerRegistration.reset();
+				}
+			);
 		}
 
 		if (mLayer)
 		{
-			for (const auto &viewer : mViewers)
-				mViewerInfos.at(viewer)->LayerRegistration = mLayer->RegisterViewer(viewer);
+			mViewers.visit_all
+			(
+				[this](const auto& viewer)
+				{
+					mViewerInfos.at(viewer)->LayerRegistration = mLayer->RegisterViewer(viewer);
+				}
+			);
 		}
 
 		// Set Material

@@ -6,6 +6,7 @@
 
 using namespace std;
 using namespace std::placeholders;
+using namespace cupl;
 using namespace Kros::Utils;
 using namespace Kros::XrUi;
 

@@ -29,8 +29,13 @@ void WrapperLayer::SetInnerLayer(shared_ptr<Layer> innerLayer)
 
 		if (mInnerLayer)
 		{
-			for (const auto &viewer : GetViewers())
-				mViewerRegistrations.emplace(viewer, mInnerLayer->RegisterViewer(viewer));
+			GetViewers().visit_all
+			(
+				[this](const auto& viewer)
+				{
+					mViewerRegistrations.emplace(viewer, mInnerLayer->RegisterViewer(viewer));
+				}
+			);
 		}
 	}
 }

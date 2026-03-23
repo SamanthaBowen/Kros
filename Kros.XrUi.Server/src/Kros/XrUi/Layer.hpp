@@ -3,7 +3,7 @@
 
 #include <unordered_map>
 
-#include <Kros/Utils/registry_set.hpp>
+#include <cupl/registries/registry_set.hpp>
 
 #include "LayerFrame.hpp"
 #include "LayerViewImage.hpp"
@@ -35,7 +35,7 @@ namespace Kros::XrUi
 		protected:
 			Layer();
 
-			const Utils::registry_set<Viewer *> &GetViewers();
+			const cupl::registry_set<Viewer *> &GetViewers();
 
 			virtual void HandleViewerAdded(Viewer *viewer) {};
 			virtual void HandleViewerRemoved(Viewer *viewer) {};
@@ -46,11 +46,11 @@ namespace Kros::XrUi
 
 			// TODO: GetLatency? Or time from Render start to Render end?
 		private:
-			Utils::registry_set<Viewer *> mViewers;
+			cupl::registry_set<Viewer *> mViewers;
 			std::unordered_map<Viewer *, boost::signals2::scoped_connection> mViewRemovedConnections;
 			std::unordered_map<Viewer *, boost::signals2::scoped_connection> mViewAddedConnections;
 
-			Utils::registration<Viewer *> RegisterViewer(Viewer *viewer);
+			cupl::registration<Viewer *> RegisterViewer(Viewer *viewer);
 
 			void OnViewerAdded(Viewer *viewer);
 			void OnViewerRemoved(Viewer *viewer);

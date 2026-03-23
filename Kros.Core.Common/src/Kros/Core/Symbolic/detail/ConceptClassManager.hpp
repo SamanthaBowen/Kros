@@ -5,10 +5,11 @@
 #include <set>
 #include <unordered_map>
 
+#include <cupl/registries/registration.hpp>
+#include <cupl/registries/registry_map.hpp>
+#include <cupl/registries/registry_set.hpp>
+
 #include <Kros/Utils/move_only_any.hpp>
-#include <Kros/Utils/registration.hpp>
-#include <Kros/Utils/registry_map.hpp>
-#include <Kros/Utils/registry_set.hpp>
 
 #include "Kros/Core/Symbolic/DataClass.hpp"
 
@@ -41,9 +42,9 @@ namespace Kros::Core::detail
 			{
 				public:
 					template <typename D>
-					Utils::registration<DataClass> RegisterDataClass(DataClass class_);
+					cupl::registration<DataClass> RegisterDataClass(DataClass class_);
 				private:
-					Utils::registry_set<DataClass> mDataClasses;
+					cupl::registry_set<DataClass> mDataClasses;
 					std::unordered_map<DataClass, std::type_index> mDataClassTypes;
 					std::unordered_map<DataClass, std::function<std::unique_ptr<T> (Object)>> mDataClassDeserializers;
 					std::unordered_map<std::type_index, std::function<Object (const T &)>> mDataClassSerializers;
@@ -69,9 +70,9 @@ namespace Kros::Core::detail
 
 			static std::unordered_map<std::type_index, Utils::move_only_any> gConceptClassAdapters;
 
-			static Utils::registry_set<std::type_index>& GetConceptClassTypes()
+			static cupl::registry_set<std::type_index>& GetConceptClassTypes()
 			{
-				static Utils::registry_set<std::type_index> gConceptClassTypes;
+				static cupl::registry_set<std::type_index> gConceptClassTypes;
 
 				static boost::signals2::scoped_connection gConceptClassTypesRemovedConnection =
 					gConceptClassTypes.connect_removed([](const auto& type) { return gConceptClassAdapters.erase(type); });
@@ -80,10 +81,10 @@ namespace Kros::Core::detail
 			}
 
 			template <typename D, typename C>
-			static Utils::registration<DataClass> RegisterConceptBaseOfDataClass(DataClass dataClass);
+			static cupl::registration<DataClass> RegisterConceptBaseOfDataClass(DataClass dataClass);
 
 			template <typename T>
-			static Utils::registration<std::type_index> RegisterConceptClassAdapter();
+			static cupl::registration<std::type_index> RegisterConceptClassAdapter();
 
 			template <typename T>
 			static ConceptClassAdapter<T>& GetConceptClassAdapter();
@@ -143,14 +144,14 @@ namespace Kros::Core::detail
 	}
 
 	template <typename D, typename C>
-	Utils::registration<DataClass> ConceptClassManager::RegisterConceptBaseOfDataClass(DataClass dataClass)
+	cupl::registration<DataClass> ConceptClassManager::RegisterConceptBaseOfDataClass(DataClass dataClass)
 	{
 		auto reg = RegisterConceptClassAdapter<C>();
-		return Utils::registration<DataClass> { GetConceptClassAdapter<C>().template RegisterDataClass<D>(std::move(dataClass)), std::move(reg) };
+		return cupl::registration<DataClass> { GetConceptClassAdapter<C>().template RegisterDataClass<D>(std::move(dataClass)), std::move(reg) };
 	}
 
 	template <typename T>
-	Utils::registration<std::type_index> ConceptClassManager::RegisterConceptClassAdapter()
+	cupl::registration<std::type_index> ConceptClassManager::RegisterConceptClassAdapter()
 	{
 		std::type_index type = typeid(T);
 		auto result = GetConceptClassTypes().insert(type);
@@ -171,7 +172,7 @@ namespace Kros::Core::detail
 	// TODO: Ensure that delete unique_ptr<T>(new D()) is safe.
 	template <typename T>
 	template <typename D>
-	Utils::registration<DataClass> ConceptClassManager::ConceptClassAdapter<T>::RegisterDataClass(DataClass class_)
+	cupl::registration<DataClass> ConceptClassManager::ConceptClassAdapter<T>::RegisterDataClass(DataClass class_)
 	{
 		auto registration = mDataClasses.insert(class_);
 		const std::type_index type = typeid(D);

@@ -31,7 +31,7 @@ namespace Kros::XrUi::Layers
 			virtual LayerFrame Render(const Viewer *viewer) override;
 		private:
 			std::shared_ptr<Layer> mInnerLayer;
-			std::unordered_map<const Viewer *, Utils::registration<Viewer *>> mViewerRegistrations;
+			std::unordered_map<const Viewer *, cupl::registration<Viewer *>> mViewerRegistrations;
 	};
 }
 

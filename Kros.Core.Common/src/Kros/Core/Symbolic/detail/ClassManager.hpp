@@ -2,7 +2,7 @@
 #define Kros_Core_Symbolic_detail_ClassManager_hpp
 
 #include <iostream>
-#include <Kros/Utils/registration.hpp>
+#include <cupl/registries/registration.hpp>
 
 namespace Kros::Core
 {

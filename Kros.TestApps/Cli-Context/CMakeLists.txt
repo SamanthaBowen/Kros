@@ -6,4 +6,6 @@ target_include_directories("Kros.TestApps.Cli-Context" PRIVATE "${PROJECT_SOURCE
 target_include_directories("Kros.TestApps.Cli-Context" PRIVATE "${PROJECT_SOURCE_DIR}/Kros.Core.Common/src")
 target_include_directories("Kros.TestApps.Cli-Context" PRIVATE "${PROJECT_SOURCE_DIR}/Kros.Utils/src")
 
+target_include_directories("Kros.TestApps.Cli-Context" PRIVATE "${PROJECT_SOURCE_DIR}/external/Cupl-Cpp/include")
+
 target_link_libraries("Kros.TestApps.Cli-Context" "Kros.Core.Client")

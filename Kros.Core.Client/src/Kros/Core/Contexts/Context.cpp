@@ -16,6 +16,7 @@
 #include "Kros/Core/Symbolic/Opaques/detail/OpaqueProcFuncImpl.hpp"
 
 using namespace std;
+using namespace cupl;
 using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;

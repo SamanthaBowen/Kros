@@ -7,6 +7,7 @@
 #include "Contexts/Context.hpp"
 
 using namespace std;
+using namespace cupl;
 using namespace Kros::Utils;
 using namespace Kros::Core;
 using namespace Kros::Core::detail;
@@ -53,33 +54,42 @@ shared_ptr<System> Domain::GetSystem()
 
 unordered_set<shared_ptr<Application>> Domain::GetApplications() const
 {
-	return unordered_set<shared_ptr<Application>>(mApplications.begin(), mApplications.end());
+	return unordered_set<shared_ptr<Application>>(mApplications);
 }
 
 registration<shared_ptr<Application>> Domain::RegisterApplication(shared_ptr<Application> application)
 {
 	// TODO: Assert Permission
 
-	registration reg;
+	std::vector<registration<void>> subregistrations;
 
 	for (const auto& taskClass : application->GetTaskClasses())
-		reg = {reg, RegisterTaskClass(taskClass)};
+		subregistrations.push_back(RegisterTaskClass(taskClass));
 
-	return {mApplications.insert(move(application)), reg};
+	return {mApplications.insert(move(application)), move(subregistrations)};
 }
 
-const InterfaceDefinition* Domain::TryGetInterfaceDefinition(const Interface& interface) const
+optional<InterfaceDefinition> Domain::TryGetInterfaceDefinition(const Interface& interface) const
 {
 	// TODO: Assert Permission
 
-	const auto iter = mInterfaceDefinitions.find(interface);
-	if (iter != mInterfaceDefinitions.end())
-		return &(iter->second);
+	{
+		optional<InterfaceDefinition> result;
+		
+		mInterfaceDefinitions.visit
+		(
+			interface,
+			[&result](const auto& entry) { result = entry.second; }
+		);
+
+		if (result)
+			return result;
+	}
 
 	if (const auto parent = mParent.lock())
 		return parent->TryGetInterfaceDefinition(interface);
 	else
-		return nullptr;
+		return nullopt;
 }
 
 registration<Interface> Domain::RegisterInterfaceDefinition(InterfaceDefinition interfaceDefinition)
@@ -94,10 +104,25 @@ registration<Interface> Domain::RegisterInterfaceDefinition(InterfaceDefinition 
 
 optional<ManagedModuleEntry> Domain::TryGetModuleEntry(ManagedModuleReference ref) const
 {
-	for (const auto& moduleEntryById : mModuleEntries)
 	{
-		if (moduleEntryById.second.Info.IsReferencedBy(ref))
-			return moduleEntryById.second;
+		optional<ManagedModuleEntry> result;
+
+		mModuleEntries.visit_while
+		(
+			[&](const auto& entry)
+			{
+				if (entry.second.Info.IsReferencedBy(ref))
+				{
+					result = entry.second;
+					return false;
+				}
+				else
+					return true;
+			}
+		);
+
+		if (result)
+			return result;
 	}
 
 	if (const auto parent = mParent.lock())
@@ -128,7 +153,7 @@ registration<shared_ptr<ContentProvider>> Domain::RegisterContentProvider(shared
 
 unordered_set<TaskClass> Domain::GetTaskClasses() const
 {
-	return unordered_set<TaskClass>(mTaskClasses.begin(), mTaskClasses.end());
+	return unordered_set<TaskClass>(mTaskClasses);
 }
 
 registration<TaskClass> Domain::RegisterTaskClass(TaskClass taskClass)
@@ -146,13 +171,26 @@ registration<shared_ptr<RuntimeFactory>> Domain::RegisterRuntimeFactory(shared_p
 
 shared_ptr<Runtime> Domain::CreateRuntime(const RuntimeSetup& runtimeSetup)
 {
-	for (const auto& runtimeFactory : mRuntimeFactories)
-	{
-		if (runtimeFactory->GetSetupType().Contains(runtimeSetup))
-			return runtimeFactory->CreateRuntime(runtimeSetup);
-	}
+	shared_ptr<Runtime> result;
 
-	throw logic_error("No runtime factory supports the runtime setup type.");
+	mRuntimeFactories.visit_while
+	(
+		[&](const auto& runtimeFactory)
+		{
+			if (runtimeFactory->GetSetupType().Contains(runtimeSetup))
+			{
+				result = runtimeFactory->CreateRuntime(runtimeSetup);
+				return false;
+			}
+			else
+				return true;
+		}
+	);
+
+	if (result)
+		return result;
+	else
+		throw logic_error("No runtime factory supports the runtime setup type.");
 }
 
 shared_ptr<AppInstance> Domain::CreateAppInstance(shared_ptr<Application> application)

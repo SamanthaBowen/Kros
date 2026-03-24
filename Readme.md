@@ -1,8 +1,10 @@
 # Kros
 
+**<https://kros.dev>**
+
 This repository is for the development of the Kros operating system.
 
-Kros is an operating system and operating system interface primarily for portable wearable computers with a virtual reality and augmented reality user interface.
+Kros aims to be an operating system and operating system interface primarily for portable wearable computers with a virtual reality and augmented reality user interface.
 
 ## Subprojects
 
@@ -53,7 +55,9 @@ Please note that these descriptions are for what they should be and not what the
 These instructions assume that:
 
 * you have sufficient knowledge of Linux and software development so you can fill any gaps in these instructions.
-* that you have access to the asset and configuration files that are outside of this repository.
+* you either have access to the asset and configuration files not included in this repository, or can make changes so they're no longer required.
+
+If you're having trouble, feel free to reach out to me.
 
 ### On Ubuntu (including on NVIDIA Jetson)
 
@@ -72,11 +76,16 @@ First, go ahead and install everything you will need to build and run the Simula
 * for compiling and running
 	* `libatlas-base-dev`
 	* `libfreetype-dev`
+	* `libgl-dev`
+	* `libglfw3-dev`
+	* `libglm-dev`
 	* `libharfbuzz-dev`
 	* `liblcms2-dev`
 	* `libopenxr-dev`
+	* `libsdl3-dev`
 	* `libssl-dev`
 	* `libv4l-dev`
+	* `libvlc-dev`
 	* `libxaw7-dev`
 	* `libxrandr-dev`
 	* `qtbase5-dev`
@@ -91,7 +100,7 @@ Next, setup up the Kros directory and clone the repository into a subdirectory. 
 ```
 mkdir Kros
 cd Kros
-git clone --recursive git@bitbucket.org:SamBowen/kros.git repo
+git clone --recursive https://github.com/SamanthaBowen/Kros.git repo
 ```
 
 You can technically put your build directory anywhere, but for a Release with Debug information build using Ninja, you should set it up the following way.
@@ -145,6 +154,8 @@ Finally, when you're ready to run the Simulator, your current directory needs to
 * `Kros.Utils.Test`: C++ Utility library Test program.
 * `Kros.XrUi.Server`: XR UI Server library
 
-## Copyright
+## License
 
-See [`Copyright.md`](Copyright.md) for information.
+Kros is licensed under the **GNU General Public License v3.0** (see [`License.txt`](License.txt)).
+
+External software and assets, such as dependancies in `external` folder, are licensed under their respective licenses. You can find more information [here](external-licenses/index).

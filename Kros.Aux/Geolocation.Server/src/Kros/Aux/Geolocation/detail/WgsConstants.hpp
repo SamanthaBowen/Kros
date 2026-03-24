@@ -3,6 +3,7 @@
 
 namespace Kros::Aux::Geolocation::detail
 {
+	// https://epsg.org/ellipsoid_7030/WGS-84.html
 	namespace WgsConstants
 	{
 		// a

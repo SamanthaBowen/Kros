@@ -6,6 +6,8 @@ This repository is for the development of the Kros operating system.
 
 Kros aims to be an operating system and operating system interface primarily for portable wearable computers with a virtual reality and augmented reality user interface.
 
+Kros is currently incomplete and may or may not run at any given time.
+
 ## Subprojects
 
 Please note that these descriptions are for what they should be and not what they are. Functionality and usage is not guaranteed.
@@ -54,7 +56,7 @@ Please note that these descriptions are for what they should be and not what the
 
 These instructions assume that:
 
-* you have sufficient knowledge of Linux and software development so you can fill any gaps in these instructions.
+* you have sufficient knowledge of Linux and software development so you can fill in any gaps in these instructions.
 * you either have access to the asset and configuration files not included in this repository, or can make changes so they're no longer required.
 
 If you're having trouble, feel free to reach out to me.
@@ -158,4 +160,4 @@ Finally, when you're ready to run the Simulator, your current directory needs to
 
 Kros is licensed under the **GNU General Public License v3.0** (see [`License.txt`](License.txt)).
 
-External software and assets, such as dependancies in `external` folder, are licensed under their respective licenses. You can find more information [here](external-licenses/index).
+External software and assets, such as dependancies in the `external` folder, are licensed under their respective licenses. You can find more information [here](external-licenses/index).
